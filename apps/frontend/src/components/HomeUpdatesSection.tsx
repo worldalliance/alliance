@@ -3,7 +3,6 @@ import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { useHomeActionUpdates } from "@alliance/shared/lib/useActionUpdates";
 import type { ReactNode } from "react";
 import { href, Link } from "react-router";
-import { WalkthroughAnchor } from "../onboarding/walkthrough/steps";
 import HomeSectionHeading from "./HomeSectionHeading";
 import LoadFailed from "./LoadFailed";
 
@@ -24,11 +23,7 @@ export default function HomeUpdatesSection({
   const failed = failedToLoad(query);
 
   return (
-    <section
-      aria-label="Project updates"
-      className="flex flex-col"
-      data-walkthrough={WalkthroughAnchor.ActionUpdates}
-    >
+    <section aria-label="Project updates" className="flex flex-col">
       <HomeSectionHeading>
         <div className="flex flex-row justify-between items-center px-1">
           <p className="text-base font-semibold text-zinc-500">

@@ -32,7 +32,6 @@ import PillTab from "../../components/PillTab";
 import TwoColumnLayout from "../../components/TwoColumnLayout";
 import { useAuth } from "../../lib/AuthContext";
 import { useCommunityEditor } from "../../lib/useCommunityEditor";
-import { WalkthroughAnchor } from "../../onboarding/walkthrough/steps";
 import MyGroupsPage from "./MyGroupsPage";
 import PageSpinner from "./PageSpinner";
 
@@ -286,7 +285,6 @@ const CommunityPage = () => {
               <Card
                 style={CardStyle.WhiteBorder}
                 className="relative z-0 px-4 md:px-8 pb-6 gap-y-2"
-                data-walkthrough={WalkthroughAnchor.Group}
               >
                 <CommunityProfile
                   community={community}
