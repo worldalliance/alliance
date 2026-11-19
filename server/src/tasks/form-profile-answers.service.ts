@@ -9,13 +9,11 @@ import { isTimeZoneIdentifier } from "@alliance/common/timezone";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { updateLive } from "src/datasources/soft-delete";
 import { ImagesService } from "src/images/images.service";
-import { MmsNumberService } from "src/mms/mms-number.service";
-import { MmsService } from "src/mms/mms.service";
 import { NotificationSettingsService } from "src/notification-settings/notification-settings.service";
-import { welcomeMessage } from "src/notifs/textnotifcontents";
 import { UpdateProfileDto } from "src/user/dto/user.dto";
 import { User } from "src/user/entities/user.entity";
 import { PhoneNumberTakenException } from "src/user/phone-number-taken.exception";
+import { PhoneOptInService } from "src/user/phone-opt-in.service";
 import { UserService } from "src/user/user.service";
 import { toPlainTime } from "src/utils/plain-time";
 import { DataSource } from "typeorm";
@@ -120,8 +118,7 @@ export class FormProfileAnswersService {
   private readonly logger = new Logger(FormProfileAnswersService.name);
   constructor(
     private userService: UserService,
-    private mmsService: MmsService,
-    private mmsNumberService: MmsNumberService,
+    private phoneOptInService: PhoneOptInService,
     private notificationSettingsService: NotificationSettingsService,
     private imagesService: ImagesService,
     private dataSource: DataSource,
@@ -129,8 +126,8 @@ export class FormProfileAnswersService {
 
   /**
    * Copies auto-extract answers onto the member's profile and notification
-   * defaults, texting the welcome MMS to the extracted phone number if the
-   * member has not opted in. A phone number another account holds is
+   * defaults, then sends the opt-in confirmation to a saved phone number
+   * (PhoneOptInService.confirm). A phone number another account holds is
    * skipped, so the member finishes the form without it. Throws on an invalid
    * time zone or an unusable photo before any other side effect.
    */
@@ -179,6 +176,20 @@ export class FormProfileAnswersService {
       "textarea",
     );
 
+    const email = getCheckboxExtractionValue(
+      schema,
+      answers,
+      "emailNotifications",
+    );
+    if (text !== null || email !== null) {
+      await this.notificationSettingsService.update(user.id, {
+        defaults: {
+          ...(text !== null && { text }),
+          ...(email !== null && { email }),
+        },
+      });
+    }
+
     const userUpdates: Partial<UpdateProfileDto> = {};
 
     if (phoneNumber) {
@@ -188,29 +199,7 @@ export class FormProfileAnswersService {
       if (R.isFailure(parsed)) {
         this.logger.warn(`Could not parse phone number: ${phoneNumber}`);
       } else if (await this.savePhoneNumber(user, parsed.value)) {
-        const normalized = parsed.value;
-        this.logger.log(`Valid phone number: ${normalized}`);
-
-        // A failed lookup falls through: sendMms repeats it and reports the failure.
-        if (
-          !user.optInMms &&
-          text !== false &&
-          !R.unwrapOr(
-            await R.fromPromise(this.mmsNumberService.optedOut(normalized)),
-            false,
-          )
-        ) {
-          const mms = await this.mmsService.sendMms({
-            to: normalized,
-            userId: user.id,
-            body: welcomeMessage,
-            mediaUrls: [],
-            tracking: null,
-          });
-          if (mms) {
-            await this.userService.setOptInMms(user.id, mms.id);
-          }
-        }
+        await this.phoneOptInService.confirm(user.id);
       }
     }
 
@@ -254,20 +243,6 @@ export class FormProfileAnswersService {
 
     if (Object.keys(userUpdates).length > 0) {
       await this.userService.update(user.id, userUpdates);
-    }
-
-    const email = getCheckboxExtractionValue(
-      schema,
-      answers,
-      "emailNotifications",
-    );
-    if (text !== null || email !== null) {
-      await this.notificationSettingsService.update(user.id, {
-        defaults: {
-          ...(text !== null && { text }),
-          ...(email !== null && { email }),
-        },
-      });
     }
   }
 
