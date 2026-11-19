@@ -1,8 +1,9 @@
 import { AnalyticsEvent } from "@alliance/common/analytics";
 import { errorMessage } from "@alliance/common/errorMessage";
+import { isCanonicalE164 } from "@alliance/common/phone";
 import { R } from "@alliance/common/result";
 // eslint-disable-next-line api-client/named-hooks-only -- registration opens the session, and join reloads the member itself
-import { authRegister } from "@alliance/shared/client";
+import { authRegister, userUpdate } from "@alliance/shared/client";
 import { captureEvent } from "@alliance/shared/lib/analytics";
 import { membershipAgreement } from "@alliance/shared/lib/copy";
 import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
@@ -112,6 +113,10 @@ const OnboardingPage = () => {
   const [signedName, setSignedName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+  const [phoneRefused, setPhoneRefused] = useState(false);
+  const [joinedNow, setJoinedNow] = useState(false);
+  const [rejoined, setRejoined] = useState(false);
   const [joinPhase, setJoinPhase] = useState(JoinPhase.Idle);
   // A provider hands the member back on a later screen. Morphing the panel out
   // of the sign-up hero from there just plays the account screen underneath it.
@@ -121,6 +126,9 @@ const OnboardingPage = () => {
   // A provider signs the member in before the flow starts, so a session counts
   // as an account the same way registering at Join does.
   const registered = registeredRef.current || isAuthenticated;
+  // Signing reloads the member, but a failed reload leaves hasActiveContract
+  // false.
+  const joined = joinedNow || (user?.hasActiveContract ?? false);
 
   const goTo = useCallback(
     (next: OnboardingStep) => {
@@ -161,17 +169,19 @@ const OnboardingPage = () => {
     goTo(OnboardingStep.Account);
   }, [step, email, goTo, navigate, registered, authLoading]);
 
-  // Joining makes the contract active while this step still shows, until its
-  // own navigation commits, and Join picks its own destination.
+  // Back from the phone step shows a joined member their signed agreement, so
+  // only one who arrives at it from elsewhere is sent on.
+  const phoneShownRef = useRef(false);
   useEffect(() => {
-    if (authLoading || submitting || joinPhase !== JoinPhase.Idle) return;
+    if (step === OnboardingStep.Phone) phoneShownRef.current = true;
+    if (authLoading || submitting || joinedNow || phoneShownRef.current) return;
     if (step === OnboardingStep.Agreement && user?.hasActiveContract) {
       navigate(redirectAfterLogin, { replace: true });
     }
   }, [
     authLoading,
     submitting,
-    joinPhase,
+    joinedNow,
     step,
     user,
     navigate,
@@ -270,6 +280,10 @@ const OnboardingPage = () => {
   // signed agreement.
   const join = useCallback(async () => {
     if (submitting) return;
+    if (joined) {
+      goTo(OnboardingStep.Phone);
+      return;
+    }
     if (!latestContract) {
       setError("The membership agreement is unavailable. Please try again.");
       return;
@@ -335,24 +349,52 @@ const OnboardingPage = () => {
     //   goTo(OnboardingStep.MobileApp);
     //   return;
     // }
-    await enterPlatform(
-      rejoining ? redirectAfterLogin : walkthroughStartHref(),
-    );
+    setRejoined(rejoining);
+    setJoinedNow(true);
     setSubmitting(false);
+    goTo(OnboardingStep.Phone);
   }, [
     submitting,
     user,
-    redirectAfterLogin,
+    joined,
     registered,
     signedName,
     email,
     password,
     referralCode,
     latestContract,
-    enterPlatform,
+    goTo,
     clearInvite,
     fetchMe,
     contractSignature,
+  ]);
+
+  const shownPhoneNumber = phoneNumber ?? user?.phoneNumber ?? "";
+  const phoneComplete = isCanonicalE164(shownPhoneNumber);
+  // Only a member who joined for the first time in this visit gets the tour; a
+  // reload on the phone step, or a member coming back, goes on to their tasks.
+  const platformEntry =
+    joinedNow && !rejoined ? walkthroughStartHref() : redirectAfterLogin;
+
+  const savePhone = useCallback(async () => {
+    if (submitting || !phoneComplete) return;
+    setSubmitting(true);
+    const saved = await R.fromPromise(
+      userUpdate({ body: { phoneNumber: shownPhoneNumber } }),
+    );
+    if (!saved.ok || !saved.value.response.ok) {
+      setPhoneRefused(true);
+      setSubmitting(false);
+      return;
+    }
+    await enterPlatform(platformEntry);
+    setSubmitting(false);
+  }, [
+    submitting,
+    phoneComplete,
+    shownPhoneNumber,
+    enterPlatform,
+    platformEntry,
   ]);
 
   // Every provider sign-in returns here, so until auth says where the member
@@ -413,6 +455,7 @@ const OnboardingPage = () => {
           goNext={goNext}
           join={join}
           agreementSigned={agreementSigned}
+          joined={joined}
           submitting={submitting}
           latestContract={latestContract}
           inviter={inviter}
@@ -421,6 +464,17 @@ const OnboardingPage = () => {
           signedName={signedName}
           onSignedNameChange={setSignedName}
           error={error}
+          phone={{
+            number: shownPhoneNumber,
+            complete: phoneComplete,
+            onNumberChange: (number) => {
+              setPhoneNumber(number);
+              setPhoneRefused(false);
+            },
+            save: () => void savePhone(),
+            refused: phoneRefused,
+            skip: () => void enterPlatform(platformEntry),
+          }}
         />
       </div>
 
