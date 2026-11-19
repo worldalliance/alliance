@@ -38,11 +38,15 @@ import { LandingBody } from "../site/sections/LandingBody";
 import "../site/site.css";
 import { AccountStep } from "./AccountStep";
 import {
+  CONTINUE_PARAM,
+  deferPhoneStep,
   isOnboardingStep,
   // MOBILE_WEB_QUERY,
   OnboardingStep,
+  oweTour,
   stepAfter,
   stepBefore,
+  takeOwedTour,
 } from "./flow";
 import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
@@ -85,7 +89,13 @@ const OnboardingPage = () => {
   useSiteBackground();
   const navigate = useNavigate();
   const location = useLocation();
-  const { onLogin, isAuthenticated, user, loading: authLoading } = useAuth();
+  const {
+    onLogin,
+    logout,
+    isAuthenticated,
+    user,
+    loading: authLoading,
+  } = useAuth();
   const { fetch: fetchMe } = useMe();
   const { latestContract } = useContract();
   const contractSignature = useContractSignature();
@@ -120,6 +130,8 @@ const OnboardingPage = () => {
     [searchParams],
   );
 
+  const continueParam = searchParams.get(CONTINUE_PARAM);
+
   const draft = useInitialDraft(referralCode);
   const [email, setEmail] = useState(draft?.email ?? "");
   const [password, setPassword] = useState(draft?.password ?? "");
@@ -129,7 +141,10 @@ const OnboardingPage = () => {
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
   const [phoneRefused, setPhoneRefused] = useState(false);
   const [joinedNow, setJoinedNow] = useState(false);
-  const [rejoined, setRejoined] = useState(false);
+  // Set by Join: the member it signed in, whom `user` may not show yet when
+  // they leave, and whether this was their first time.
+  const joinedIdRef = useRef<number | undefined>(undefined);
+  const firstJoinRef = useRef(false);
   const [joinPhase, setJoinPhase] = useState(JoinPhase.Idle);
   // A provider hands the member back on a later screen. Morphing the panel out
   // of the sign-up hero from there just plays the account screen underneath it.
@@ -201,14 +216,15 @@ const OnboardingPage = () => {
     redirectAfterLogin,
   ]);
 
-  // Land back on the screen the draft left off at, once per load.
+  // Land back on the screen the draft left off at, once per load. A draft
+  // predates the account, so it never moves a member the platform sent here.
   const resumedRef = useRef(false);
   useEffect(() => {
     if (resumedRef.current) return;
     resumedRef.current = true;
-    if (oauthLanding) return;
+    if (oauthLanding || registered || continueParam !== null) return;
     if (draft && draft.step !== step) goTo(draft.step);
-  }, [draft, step, goTo, oauthLanding]);
+  }, [draft, step, goTo, oauthLanding, registered, continueParam]);
 
   const oauthError =
     oauthNotice?.kind === "error" ? oauthNoticeMessage(oauthNotice) : null;
@@ -273,21 +289,26 @@ const OnboardingPage = () => {
     if (previous) goTo(previous);
   }, [step, goTo]);
 
-  const enterPlatform = useCallback(
-    async (target: string) => {
-      if (leavingRef.current) return;
-      leavingRef.current = true;
-      setJoinPhase(JoinPhase.Leaving);
-      const fadeMs = prefersReducedMotion() ? 0 : PANEL_FADE_MS;
-      const fade = new Promise<void>((resolve) => {
-        window.setTimeout(resolve, fadeMs);
-      });
-      const sessionP = R.fromPromise(onLogin());
-      const [, session] = await Promise.all([fade, sessionP]);
-      navigate(session.ok ? target : href("/login"));
-    },
-    [onLogin, navigate],
-  );
+  const enterPlatform = useCallback(async () => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setJoinPhase(JoinPhase.Leaving);
+    const fadeMs = prefersReducedMotion() ? 0 : PANEL_FADE_MS;
+    const fade = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, fadeMs);
+    });
+    const sessionP = R.fromPromise(onLogin());
+    const [, session] = await Promise.all([fade, sessionP]);
+    if (!session.ok) {
+      navigate(href("/login"));
+      return;
+    }
+    navigate(
+      takeOwedTour(user?.id ?? joinedIdRef.current) || firstJoinRef.current
+        ? walkthroughStartHref()
+        : inAppPath(continueParam, redirectAfterLogin),
+    );
+  }, [onLogin, navigate, continueParam, redirectAfterLogin, user]);
 
   // Registration waits until Join, so an account only ever exists alongside a
   // signed agreement.
@@ -304,6 +325,7 @@ const OnboardingPage = () => {
     setError(null);
     setSubmitting(true);
     const rejoining = user?.lastContractEvent !== undefined;
+    let joinedId = user?.id;
 
     if (!registered) {
       const registration = await authRegister({
@@ -332,6 +354,7 @@ const OnboardingPage = () => {
 
       const me = await R.fromPromise(fetchMe());
       const user = me.ok ? me.value.user : undefined;
+      joinedId = user?.id;
       if (user) {
         posthog.identify(user.id.toString(), {
           email: user.email,
@@ -362,7 +385,9 @@ const OnboardingPage = () => {
     //   goTo(OnboardingStep.MobileApp);
     //   return;
     // }
-    setRejoined(rejoining);
+    joinedIdRef.current = joinedId;
+    firstJoinRef.current = !rejoining;
+    if (!rejoining && joinedId !== undefined) oweTour(joinedId);
     setJoinedNow(true);
     setSubmitting(false);
     goTo(OnboardingStep.Phone);
@@ -384,10 +409,6 @@ const OnboardingPage = () => {
 
   const shownPhoneNumber = phoneNumber ?? user?.phoneNumber ?? "";
   const phoneComplete = isCanonicalE164(shownPhoneNumber);
-  // Only a member who joined for the first time in this visit gets the tour; a
-  // reload on the phone step, or a member coming back, goes on to their tasks.
-  const platformEntry =
-    joinedNow && !rejoined ? walkthroughStartHref() : redirectAfterLogin;
 
   const savePhone = useCallback(async () => {
     if (submitting || !phoneComplete) return;
@@ -400,15 +421,9 @@ const OnboardingPage = () => {
       setSubmitting(false);
       return;
     }
-    await enterPlatform(platformEntry);
+    await enterPlatform();
     setSubmitting(false);
-  }, [
-    submitting,
-    phoneComplete,
-    shownPhoneNumber,
-    enterPlatform,
-    platformEntry,
-  ]);
+  }, [submitting, phoneComplete, shownPhoneNumber, enterPlatform]);
 
   // Every provider sign-in returns here, so until auth says where the member
   // belongs, any step shown is the wrong one for someone.
@@ -486,7 +501,11 @@ const OnboardingPage = () => {
             },
             save: () => void savePhone(),
             refused: phoneRefused,
-            skip: () => void enterPlatform(platformEntry),
+            skip: () => {
+              if (user) deferPhoneStep(user.id);
+              void enterPlatform();
+            },
+            logOut: continueParam !== null ? () => void logout() : undefined,
           }}
         />
       </div>
