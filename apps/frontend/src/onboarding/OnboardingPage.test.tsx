@@ -1,4 +1,4 @@
-/* alliance/max-lines 550 -- the phone step's tests move to their own file later in this branch */
+/* alliance/max-lines 600 -- the phone step's tests move to their own file later in this branch */
 import type { ContractDto, UserDto } from "@alliance/shared/client";
 import { membershipAgreement } from "@alliance/shared/lib/copy";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
@@ -179,6 +179,30 @@ test("a provider sign-in by a member who has entered it goes to the platform", a
   visit("/onboarding?google=signed_in", member(true));
 
   await waitFor(() => expect(pathname()).toBe("/tasks"));
+});
+
+test.each([
+  "//elsewhere.example",
+  "/%5Celsewhere.example",
+  "/%09/elsewhere.example",
+  "//%5B",
+])(
+  "a provider sign-in sends a member to no other site, given %s",
+  async (target) => {
+    visit(`/onboarding?google=signed_in&redirect=${target}`, member(true));
+
+    await waitFor(() => expect(pathname()).toBe("/tasks"));
+  },
+);
+
+test("a provider sign-in keeps a redirect on this site", async () => {
+  visit(
+    "/onboarding?google=signed_in&redirect=/actions/5%3Ftab%3D1",
+    member(true),
+  );
+
+  await waitFor(() => expect(pathname()).toBe("/actions/5"));
+  expect(search()).toBe("?tab=1");
 });
 
 test("a provider signup walks on from the screen it lands on", async () => {

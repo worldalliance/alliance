@@ -14,6 +14,10 @@
 - **A failed opt-in text raises one SMS-failure alert**, the one `MmsService` raises for every failed send; the opt-in path's own second alert is gone. That alert links the member's admin page from their phone number, where the removed one showed their name. (agent decision)
 - **The step saves the number without a one-time code**, through `POST /user/update`, the `BACKCOMPAT(phone-verification)` path Settings and task forms use, which refuses a number another live account holds with 409. `docs/provenance/01a1dd13-a21d-72ee-9b98-3eb3d46bb30f-verify-member-phone/REQUIREMENTS.md` has new numbers verified by code before they are saved; the web code step (ALL-2248) does not exist yet, so this step joins the callers ALL-2248 and ALL-2250 must move to it. Open for the user to decide whether the code step comes into this change. (agent decision)
 
+## Login redirect
+
+- **A login's `redirect` and `continue` targets are followed only if they resolve to this site.** The page resolves each against its own origin, as the browser will, and falls back to the tasks page when the result is another origin or doesn't parse; a check for a leading "/" let `//host`, `/\host` and a tab after the slash through to another site. The fix rides with this branch because the phone step adds `continue`, a second target read through the same check, and the branch ships whole. (agent decision)
+
 ## Walkthrough
 
 - **The tour is one step on `/tasks`** that spotlights the open task card, which on arrival is the first task in the list, with "Your first task" and "Welcome to the Alliance! Start with this task." Back, Skip, the progress bar and the steps on other pages are gone, along with the anchors, profile-menu tour state and `Card`'s `data-walkthrough` prop that only they used. (agent decision, copy open to change)

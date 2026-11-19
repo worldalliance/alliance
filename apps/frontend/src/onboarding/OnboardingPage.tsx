@@ -65,6 +65,19 @@ export function meta() {
   });
 }
 
+/**
+ * The target as a path on this site, or the fallback. Resolved the way the
+ * browser will, since `//host`, `/\host` and a tab after the slash all reach
+ * another site despite starting with "/".
+ */
+function inAppPath(target: string | null, fallback: string): string {
+  if (!target?.startsWith("/")) return fallback;
+  const url = R.fromThrowable(() => new URL(target, window.location.origin));
+  return url.ok && url.value.origin === window.location.origin
+    ? url.value.pathname + url.value.search + url.value.hash
+    : fallback;
+}
+
 /** The closing CTA sends people back up to the form rather than off the page. */
 const ACCOUNT_ANCHOR = "#create-account";
 
@@ -102,10 +115,10 @@ const OnboardingPage = () => {
   });
   const { data: memberCount } = useAllianceMemberCount();
 
-  const redirectAfterLogin = useMemo(() => {
-    const target = searchParams.get("redirect");
-    return target?.startsWith("/") ? target : href("/tasks");
-  }, [searchParams]);
+  const redirectAfterLogin = useMemo(
+    () => inAppPath(searchParams.get("redirect"), href("/tasks")),
+    [searchParams],
+  );
 
   const draft = useInitialDraft(referralCode);
   const [email, setEmail] = useState(draft?.email ?? "");
