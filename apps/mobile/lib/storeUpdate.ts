@@ -1,3 +1,4 @@
+import { APP_STORE_URL, googlePlayUrl } from "@alliance/common/app-stores";
 import { R, type Result } from "@alliance/common/result";
 import { run } from "@alliance/common/run";
 import type {
@@ -37,13 +38,13 @@ export const STORE = run((): { url: string; name: string } | null => {
   switch (platform) {
     case "ios":
       return {
-        url: "https://apps.apple.com/app/id6760088194",
+        url: APP_STORE_URL,
         name: "App Store",
       };
     case "android":
       return Application.applicationId
         ? {
-            url: `https://play.google.com/store/apps/details?id=${Application.applicationId}`,
+            url: googlePlayUrl(Application.applicationId),
             name: "Play Store",
           }
         : null;

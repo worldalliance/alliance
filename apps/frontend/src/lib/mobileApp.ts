@@ -1,6 +1,5 @@
+import { ANDROID_PACKAGE } from "@alliance/common/app-stores";
 import { NodeEnv } from "@alliance/common/node-env";
-
-export const ANDROID_PACKAGE = "com.alliance.alliancemobile";
 
 const oauthReturnAndroidPackages: Record<NodeEnv, string> = {
   [NodeEnv.Production]: ANDROID_PACKAGE,

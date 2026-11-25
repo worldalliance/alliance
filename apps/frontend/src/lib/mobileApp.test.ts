@@ -1,6 +1,7 @@
+import { ANDROID_PACKAGE } from "@alliance/common/app-stores";
 import { NodeEnv } from "@alliance/common/node-env";
 import { expect, it } from "bun:test";
-import { ANDROID_PACKAGE, oauthReturnAndroidPackage } from "./mobileApp";
+import { oauthReturnAndroidPackage } from "./mobileApp";
 
 it("returns staging sign-ins to the staging app", () => {
   expect(oauthReturnAndroidPackage(NodeEnv.Staging)).toBe(
