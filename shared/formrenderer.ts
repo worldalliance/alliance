@@ -120,6 +120,7 @@ const KNOWN_FORM_ELEMENT_KINDS_RECORD = {
   chatTranscript: true,
   expertMessage: true,
   accordion: true,
+  downloadApp: true,
 } as const satisfies Record<FormElementKind, true>;
 
 const KNOWN_FORM_ELEMENT_KINDS = new Set(

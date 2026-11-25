@@ -30,6 +30,7 @@ export const INTERACTIVE_ON_CANVAS: Record<
   previousAnswer: false,
   userLocation: false,
   chatTranscript: false,
+  downloadApp: false,
 };
 
 /** Rings are box shadows, so selecting or hovering never changes an item's size. */
