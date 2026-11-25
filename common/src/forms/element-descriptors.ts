@@ -52,6 +52,7 @@ export const DISPLAY_KIND_NAMES = {
   chatTranscript: "Chat Transcript Block",
   expertMessage: "Expert Message Block",
   accordion: "Accordion Block",
+  downloadApp: "Download app block",
 } as const satisfies Record<DisplayKind, string>;
 
 export const DISPLAY_KINDS = Object.keys(DISPLAY_KIND_NAMES) as DisplayKind[];
@@ -102,6 +103,8 @@ export function displayBlockPreview(block: DisplayBlock): string {
       return block.thickness ?? "";
     case "spacer":
       return block.size ?? "";
+    case "downloadApp":
+      return "";
     case "html":
       return block.html;
     case "images": {

@@ -21,6 +21,9 @@ const SHOWN_IN_APP = {
   previousAnswer: true,
   userLocation: true,
   accordion: true,
+  // A member viewing this already has the app, and App Review 2.3.10 bars
+  // Google Play from the iOS app.
+  downloadApp: false,
 } as const satisfies Record<DisplayKind, boolean>;
 
 /** Hides the display blocks the app leaves out, so they take no space, box or step. */

@@ -1,3 +1,4 @@
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@alliance/common/app-stores";
 import {
   CopyTextFormat,
   type AccordionBlock,
@@ -29,6 +30,24 @@ const accordion = (singleOpen?: boolean): AccordionBlock => ({
       blocks: [{ type: "display", kind: "label", id: "b", text: "Inside two" }],
     },
   ],
+});
+
+describe("the download app display block", () => {
+  it("links to each store in a new tab, saying so", () => {
+    render(
+      <RenderDisplayBlock block={{ type: "display", kind: "downloadApp" }} />,
+    );
+    for (const [badge, href] of [
+      ["Download on the App Store", APP_STORE_URL],
+      ["Get it on Google Play", GOOGLE_PLAY_URL],
+    ]) {
+      const link = screen.getByRole("link", {
+        name: `${badge} ${linkHints.opensInNewTab}`,
+      });
+      expect(link.getAttribute("href")).toBe(href);
+      expect(link.getAttribute("target")).toBe("_blank");
+    }
+  });
 });
 
 describe("the header display block", () => {

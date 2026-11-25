@@ -42,6 +42,7 @@ import {
   Puzzle,
   Quote,
   SlidersHorizontal,
+  Smartphone,
   SquareCheck,
   Tag,
   Timer,
@@ -90,6 +91,7 @@ const ICONS: Record<PageItem["kind"], LucideIcon> = {
   chatTranscript: MessageSquareText,
   expertMessage: BadgeCheck,
   accordion: ChevronsUpDown,
+  downloadApp: Smartphone,
 };
 
 /** The icon before an element's row in the outline; the row's name says its kind in words. */
