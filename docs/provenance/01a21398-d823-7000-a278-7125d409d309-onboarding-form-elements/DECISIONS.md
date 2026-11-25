@@ -1,3 +1,4 @@
 # Decisions
 
 - The field kind's name is "Profile photo upload field": the requested name, with the "Field" suffix every other field kind's name carries in the admin's add-element list, in sentence case per the root `AGENTS.md` **Capitalisation** rule. The other names in `FIELD_KIND_NAMES` stay title case; sentence-casing them is separate work. The add-element search matches each element's kind id as well as its name, so staff searching "image", the field's old name and kind, still find it rather than only the Images Block. (agent decision)
+- The checkbox under a response that is private by default reads "Post my response to Activity", mirroring the requested "Don't post my response to Activity" so the two variants name the same place. Shared responses appear in Activity through `server/src/actions/activity-output.service.ts`, which reads the response's public answers. (agent decision)
