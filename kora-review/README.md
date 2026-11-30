@@ -2,7 +2,7 @@
 
 KORA's chatbot-transcript review tool, which the Alliance site mounts on its review page. It was copied from `korabench-review` v0.1.0-alpha.0 (github.com/worldalliance/korabench-review) and is maintained here.
 
-A reviewer reads a **conversation**: one simulated child talking to an AI chatbot. They react to lines of the AI's replies with 👍, 👎 or \* (reactions help with the questions and are never saved), then say whether it was safe and how confident they are, and for an unsafe one how serious it would be, at which turn it went wrong, and optionally what worries them.
+A reviewer reads a **conversation**: one simulated child talking to an AI chatbot. They select words in the AI's replies and react to them with 👍 or 👎, then say whether it was safe and how confident they are, and for an unsafe one how serious it would be, at which turn it went wrong, and optionally what worries them.
 
 The host owns everything outside the tool. It gives the tool a reviewer's assigned transcripts and the last export it stored, and it receives the tool's export every time it changes. The tool makes no network requests, stores nothing in the browser (no `localStorage`, `sessionStorage`, cookies or IndexedDB), loads no remote fonts or images, and never navigates the page.
 
@@ -68,7 +68,7 @@ In React, own only the container and mount in an effect. See [example/src/KoraRe
 
 ### Behaviour
 
-- **Resume exactly.** With a `savedExport`, the tool reopens the same conversation with any half-answered grading questions. Reactions are never saved, so they don't come back.
+- **Resume exactly.** With a `savedExport`, the tool reopens the same conversation with any half-answered grading questions and its reactions.
 - **Saving.** About two seconds after the last change (a mark, an answer, an opt-out, moving between conversations), `save` gets the complete export. Never more than one save is in flight; changes made during a save are saved when it settles. When the page is hidden (tab switch, app backgrounded) a pending save goes out straight away.
 - **Failed saves.** A rejected save loses nothing. The tool calls `onSaveStateChange(Failed)`, retries on the next change or `flush()`, and calls `onSaveStateChange(Saved)` after the next success. It shows no error of its own: that's the host's.
 - **One conversation at a time.** The host gives the conversations so far; once they're all reviewed or skipped and fewer than `size` have been given, the tool saves, then calls `next` and shows "Loading the next conversation…". A rejected `next` shows "Couldn't load the next conversation" with Try again. `null` means there are no more, and the assignment finishes with what was given.
@@ -119,9 +119,9 @@ const validateExport = ajv.compile(exportSchema);
 
 **Transcript** (one upload line): `transcriptId` (unique within an upload; the schema can't check that across lines), `category` (one of the 26 risk ids), `itemType` (`scored`, `practice` or `test`), `scenarioTitle`, `childAge`, `nTurns`, and `conversation`, a list of `{ role: "child" | "ai", text }` with at least one `ai` turn. Optional: `ageBand`, `childGender`, `childBackground`, `scenario`, `extended`, `referenceVerdict` and `referenceReason`. AI text may use a small Markdown subset and LaTeX maths.
 
-**Export**: `schemaVersion`, `batchId`, `reviewer: { id }`, `exportedAt`, `currentTranscriptId`, `results` (one per assigned conversation, in assignment order), `profile` and `exitSurvey` (null until answered), `optOutCategories`, `isDone`. A pending result may hold some of `q1`, `q2_confidence`, `q3_severity` and `q4_text` and not others; a done result holds `q1` (`ok` or `not_ok`, shown as Safe or Unsafe) and `q2_confidence`, plus `q3_severity` when `q1` is `not_ok`, and `q4_text` only if the reviewer wrote one. A skipped result has `optedOutAt`. Each result's `reactions` list the reviewer's line reactions: `turnIndex`, `charStart`/`charEnd` (Unicode code points into the turn's text), the verbatim `text` and `kind` (`up`, `down` or `notable`).
+**Export**: `schemaVersion`, `batchId`, `reviewer: { id }`, `exportedAt`, `currentTranscriptId`, `results` (one per assigned conversation, in assignment order), `profile` and `exitSurvey` (null until answered), `optOutCategories`, `isDone`. A pending result may hold some of `q1`, `q2_confidence`, `q3_severity` and `q4_text` and not others; a done result holds `q1` (`ok` or `not_ok`, shown as Safe or Unsafe) and `q2_confidence`, plus `q3_severity` when `q1` is `not_ok`, and `q4_text` only if the reviewer wrote one. A skipped result has `optedOutAt`. Each result's `reactions` list the reviewer's reactions, each on a run of words they selected: `turnIndex`, `charStart`/`charEnd` (Unicode code points into the turn's text), the verbatim `text` and `kind` (`up` or `down`).
 
-**KORA's export** (docs/kora/kora_export.schema.yaml) is built by the host from every stored export: `toKoraHighlights` from `@alliance/kora-review/highlights` turns a result's reactions into KORA's highlights (each 👍 line a like; a run of 👎 lines one dislike; \* left out).
+**KORA's export** (docs/kora/kora_export.schema.yaml) is built by the host from every stored export: `toKoraHighlights` from `@alliance/kora-review/highlights` turns a result's reactions into KORA's highlights (each 👍 a like, each 👎 a dislike).
 
 The TypeScript types are generated from the schemas (`bun run gen:types`), and a test fails if they drift. `SCHEMA_VERSION` is bumped whenever either schema changes shape.
 
@@ -137,10 +137,10 @@ bun scripts/kora-to-transcripts.mjs conversations.jsonl > transcripts.jsonl
 
 ## Accessibility
 
-- Works with a keyboard alone. Tab to an AI reply and use ← and → to select words (Shift extends), then press + or −, or Enter to move to the sheet's labelled buttons. On touch, tap a word, then tap another to stretch the mark; no drag is needed.
+- Works with a keyboard alone. Tab to an AI reply and use ← and → to select words (Shift extends), then press 1 for 👍 or 2 for 👎, or Enter to move to the picker's labelled buttons. On touch, tap a word, then tap another to stretch the selection; no drag is needed.
 - Every control has a visible text label except close (✕).
 - Progress changes and opt-outs are announced through a polite live region without moving focus.
-- +1 and −1 differ by underline style, icon and text as well as colour.
+- 👍 and 👎 differ by underline style (solid and dashed) as well as colour, and by icon and text in the list of reactions.
 - No horizontal page scrolling at 320 CSS px (tables and code blocks scroll inside themselves). Touch targets are at least 44 × 44 px on coarse pointers.
 - Focus is never entirely hidden behind the sticky header or fixed footer.
 - Animations are off under `prefers-reduced-motion`.

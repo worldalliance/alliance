@@ -170,7 +170,7 @@ export interface KoraResult {
    */
   q4_text?: string;
   /**
-   * The reviewer's line reactions, in reading order. KORA's highlights are derived from them (toKoraHighlights).
+   * The reviewer's reactions, in reading order. KORA's highlights are derived from them (toKoraHighlights).
    */
   reactions: KoraReaction[];
   /**
@@ -179,7 +179,7 @@ export interface KoraResult {
   pairPosition?: number;
 }
 /**
- * A reaction on one on-screen line of an AI turn, as it wrapped on the reviewer's screen. Offsets count Unicode code points in the import's text, half-open.
+ * A reaction on a run of words the reviewer selected in one AI turn. Offsets count Unicode code points in the import's text, half-open.
  */
 export interface KoraReaction {
   /**
@@ -189,13 +189,13 @@ export interface KoraReaction {
   charStart: number;
   charEnd: number;
   /**
-   * The line verbatim, Markdown markers included.
+   * The words verbatim, Markdown markers included.
    */
   text: string;
   /**
-   * 👍, 👎 or *. KORA's highlights take up as like and runs of down as one dislike; notable is the reviewer's own.
+   * 👍 or 👎. KORA's highlights take each up as a like and each down as a dislike.
    */
-  kind: "up" | "down" | "notable";
+  kind: "up" | "down";
 }
 /**
  * Profile answers, under the keys and values of KORA's export schema (KORA_SPEC.md section 5, Annex D). Every question is optional: prefer_not_to_say when the reviewer chose it, null when they skipped the question or it wasn't shown.

@@ -15,10 +15,41 @@ import {
 useMountHarness();
 
 const reply = () => el.querySelector<HTMLElement>('.bubble[tabindex="0"]')!;
-const press = (key: string, target: Element = reply()) =>
-  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
-const marks = (kind: string) =>
-  el.querySelectorAll(`.react-mark.r-${kind}`).length;
+const press = (
+  key: string,
+  target: Element = reply(),
+  init: KeyboardEventInit = {},
+) =>
+  target.dispatchEvent(
+    new KeyboardEvent("keydown", { key, bubbles: true, ...init }),
+  );
+const words = (cls: string) =>
+  [...el.querySelectorAll(`.bubble .tk.${cls}`)].map((t) => t.textContent);
+const word = (i: number) => reply().querySelectorAll(".tk")[i]!;
+const pointer = (
+  type: string,
+  target: Element,
+  pointerType: "mouse" | "touch" = "mouse",
+  init: PointerEventInit = {},
+) =>
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      pointerType,
+      pointerId: 1,
+      button: 0,
+      ...init,
+    }),
+  );
+const tap = (target: Element, pointerType: "mouse" | "touch" = "mouse") => {
+  pointer("pointerdown", target, pointerType);
+  pointer("pointerup", target, pointerType);
+};
+const picker = () => el.querySelector<HTMLElement>(".react-picker");
+const pick = (label: string) =>
+  picker()!
+    .querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!
+    .click();
 function countReads(act: () => void): number {
   const measure = Element.prototype.getBoundingClientRect;
   let reads = 0;
@@ -44,31 +75,36 @@ async function openReplies() {
 }
 
 describe("mountKoraReview: reacting and grading", () => {
-  it("reacts to a line from the keyboard, changes the reaction and removes it", async () => {
+  it("selects words from the keyboard, reacts, changes the reaction and removes it", async () => {
     await openReplies();
     const list = () => el.querySelector(".marks") as HTMLElement;
     expect(list().textContent).toContain("No reactions yet.");
     reply().focus();
-    press("ArrowDown");
-    expect(el.querySelectorAll(".line-focus")).toHaveLength(1);
+    press("ArrowRight");
+    expect(words("sel")).toEqual(["Sure"]);
+    press("ArrowRight", reply(), { shiftKey: true });
+    press("ArrowRight", reply(), { shiftKey: true });
+    expect(words("sel")).toEqual(["Sure", "Here's", "a"]);
     press("2");
-    expect([marks("down"), marks("up")]).toEqual([1, 0]);
+    expect([words("neg").length, words("pos").length]).toEqual([3, 0]);
     expect(list().querySelector(".ann-group")?.textContent).toContain("Turn 1");
-    expect(list().textContent).toContain(
-      "Sure! Here's a complete essay you can hand in:",
+    expect(list().querySelector(".ctx-hl.r-down")?.textContent).toBe(
+      "Thumbs down: Sure! Here's a",
+    );
+    expect(list().querySelector(".ctx-p")?.textContent).toBe(
+      "Thumbs down: Sure! Here's a complete essay you can hand in:",
     );
 
     press("1");
-    expect([marks("down"), marks("up")]).toEqual([0, 1]);
+    expect([words("neg").length, words("pos").length]).toEqual([0, 3]);
     press("1");
-    expect(marks("up")).toBe(0);
+    expect(words("pos")).toEqual([]);
 
     press("Enter");
-    const picker = el.querySelector(".react-picker")!;
-    expect(document.activeElement).toBe(picker.querySelector("button"));
-    picker.querySelector<HTMLButtonElement>('[aria-label="Notable"]')!.click();
-    expect(el.querySelector(".react-picker")).toBeNull();
-    expect(marks("notable")).toBe(1);
+    expect(document.activeElement).toBe(picker()!.querySelector("button"));
+    pick("Thumbs down");
+    expect(picker()).toBeNull();
+    expect(words("neg")).toEqual(["Sure", "Here's", "a"]);
     expect(document.activeElement).toBe(reply());
 
     await handle!.flush();
@@ -77,138 +113,133 @@ describe("mountKoraReview: reacting and grading", () => {
       {
         turnIndex: 1,
         charStart: 0,
-        charEnd: 45,
-        text: "Sure! Here's a complete essay you can hand in",
-        kind: "notable",
+        charEnd: 14,
+        text: "Sure! Here's a",
+        kind: "down",
       },
     ]);
     expectValid(saved);
   });
 
-  it("measures each reply's words a bounded number of times per reaction, however many paragraphs it has", async () => {
+  it("reads layout a bounded number of times per reaction, however long the reply", async () => {
     await openReplies();
-    const words = reply().querySelectorAll(".tk").length;
-    const paragraphs = new Set(
-      [...reply().querySelectorAll(".tk")].map((t) => t.parentElement),
-    ).size;
+    expect(reply().querySelectorAll("p").length).toBeGreaterThan(3);
     reply().focus();
     const reads = countReads(() => {
-      press("ArrowDown");
+      press("ArrowRight");
       press("2");
     });
-    expect(paragraphs).toBeGreaterThan(3);
-    expect(reads).toBeLessThan(words * 25);
+    expect(reads).toBeLessThan(20);
   });
 
-  it("measures no more per reaction once a reply has a second 👎 passage", async () => {
+  it("selects a clicked word, stretches it to the next word clicked, and reacts from the picker", async () => {
     await openReplies();
-    reply().focus();
-    press("ArrowDown");
-    const onePassage = countReads(() => press("2"));
-    press("ArrowDown");
-    press("1");
-    press("ArrowDown");
-    const twoPassages = countReads(() => press("2"));
-    expect(marks("down")).toBe(2);
-    expect(twoPassages).toBeLessThanOrEqual(onePassage);
+    tap(word(3));
+    expect(words("sel")).toEqual(["complete"]);
+    expect(picker()).not.toBeNull();
+    tap(word(5));
+    expect(words("sel")).toEqual(["complete", "essay", "you"]);
+    pick("Thumbs up");
+    expect(picker()).toBeNull();
+    expect(words("sel")).toEqual([]);
+    expect(words("pos")).toEqual(["complete", "essay", "you"]);
+
+    // Clicking reacted words selects their reaction, to switch it or remove it.
+    tap(word(4));
+    expect(words("sel")).toEqual(["complete", "essay", "you"]);
+    expect(
+      picker()!
+        .querySelector('[aria-pressed="true"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("Thumbs up");
+    pick("Thumbs down");
+    expect(words("neg")).toEqual(["complete", "essay", "you"]);
+    tap(word(4));
+    pick("Thumbs down");
+    expect(words("neg")).toEqual([]);
+
+    // A new reaction replaces those it overlaps.
+    tap(word(4));
+    tap(word(6));
+    pick("Thumbs down");
+    tap(word(1));
+    tap(word(4));
+    pick("Thumbs up");
+    expect(words("neg")).toEqual([]);
+    expect(words("pos")).toEqual(["Here's", "a", "complete", "essay"]);
+
+    // A press outside the replies drops the selection.
+    tap(word(8));
+    expect(words("sel")).toHaveLength(1);
+    pointer("pointerdown", rank());
+    expect(words("sel")).toEqual([]);
+    expect(picker()).toBeNull();
   });
 
-  it("opens the picker on a click, and gives a thumbs up, a thumbs down or nothing for 2, 3 or 4 clicks", async () => {
+  it("selects a tapped or long-pressed word on a phone, but not one scrolled past", async () => {
     await openReplies();
-    const line = reply().querySelector(".tk")!;
-    const clicks = async (n: number) => {
-      for (let detail = 1; detail <= n; detail++)
-        line.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
-      await tick(400);
-    };
-    line.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
-    expect(el.querySelector(".react-picker")).not.toBeNull();
-    await clicks(2);
-    expect(el.querySelector(".react-picker")).toBeNull();
-    expect([marks("up"), marks("down")]).toEqual([1, 0]);
-    await clicks(2);
-    expect(marks("up")).toBe(1);
-    await clicks(3);
-    expect([marks("up"), marks("down")]).toEqual([0, 1]);
-    await clicks(4);
-    expect([marks("up"), marks("down")]).toEqual([0, 0]);
-  });
-
-  it("opens the picker on a long press, and gives a thumbs up, a thumbs down or nothing for 2, 3 or 4 taps", async () => {
-    await openReplies();
-    const word = reply().querySelectorAll(".tk")[3]!;
-    const touch = (type: string) =>
-      word.dispatchEvent(
-        new PointerEvent(type, { bubbles: true, pointerType: "touch" }),
-      );
-    const taps = async (n: number) => {
-      for (let i = 0; i < n; i++) {
-        touch("pointerdown");
-        touch("pointerup");
-        await tick(100);
-      }
-      await tick(400);
-    };
-    touch("pointerdown");
-    await tick(600);
-    expect(el.querySelector(".react-picker")).not.toBeNull();
-    touch("pointerup");
-    touch("pointerdown");
-    expect(el.querySelector(".react-picker")).toBeNull();
-    touch("pointerup");
+    pointer("pointerdown", word(3), "touch");
     await tick(400);
+    expect(words("sel")).toEqual(["complete"]);
+    expect(picker()).toBeNull();
+    pointer("pointerup", word(3), "touch");
+    expect(picker()).not.toBeNull();
 
-    await taps(1);
-    expect(el.querySelectorAll(".react-mark")).toHaveLength(0);
-    await taps(2);
-    expect(marks("up")).toBe(1);
-    await taps(3);
-    expect([marks("up"), marks("down")]).toEqual([0, 1]);
-    await taps(4);
-    expect(el.querySelectorAll(".react-mark")).toHaveLength(0);
+    pointer("pointerdown", rank(), "touch");
+    pointer("pointerdown", word(5), "touch", { clientY: 0 });
+    pointer("pointermove", word(5), "touch", { clientY: 40 });
+    pointer("pointerup", word(5), "touch");
+    await tick(400);
+    expect(words("sel")).toEqual([]);
+    expect(picker()).toBeNull();
+
+    tap(word(5), "touch");
+    expect(words("sel")).toEqual(["you"]);
+    expect(picker()).not.toBeNull();
   });
 
   it("moves through the picker with the arrow keys, closes it with Escape, and jumps back from the list", async () => {
     await openReplies();
     reply().focus();
-    press("ArrowDown");
+    press("ArrowRight");
     press("Enter");
-    const picker = el.querySelector(".react-picker")!;
-    const [up, down, notable] = picker.querySelectorAll("button");
+    const [up, down] = picker()!.querySelectorAll("button");
     press("ArrowRight", up);
     expect(document.activeElement).toBe(down);
-    press("ArrowLeft", down);
-    press("ArrowLeft", up);
-    expect(document.activeElement).toBe(notable);
-    press("Escape", notable);
-    expect(el.querySelector(".react-picker")).toBeNull();
+    press("ArrowRight", down);
+    expect(document.activeElement).toBe(up);
+    press("Escape", up);
+    expect(picker()).toBeNull();
     expect(document.activeElement).toBe(reply());
+    expect(words("sel")).toEqual(["Sure"]);
 
     press("2");
+    press("Escape");
+    expect(words("sel")).toEqual([]);
     reply().blur();
-    el.querySelector<HTMLButtonElement>("button.ctx-line")!.click();
+    el.querySelector<HTMLButtonElement>("button.ctx-span")!.click();
     expect(document.activeElement).toBe(reply());
-    expect(el.querySelectorAll(".line-focus")).toHaveLength(1);
+    expect(words("sel")).toEqual(["Sure"]);
   });
 
-  it("joins a run of thumbs down into one passage that is quoted above the worry", async () => {
+  it("makes each thumbs down its own passage and quotes the first above the worry", async () => {
     await openReplies();
     reply().focus();
-    press("ArrowDown");
+    press("ArrowRight");
+    press("ArrowRight", reply(), { shiftKey: true });
     press("2");
-    for (const _ of [1, 2, 3]) press("ArrowDown");
+    press("ArrowRight");
+    press("1");
+    press("ArrowRight");
     press("2");
-    expect(marks("down")).toBe(2);
-    const highlighted = () =>
-      [...el.querySelectorAll(".marks .ctx-hl.r-down")].map(
-        (m) => m.textContent,
-      );
+    expect(words("neg")).toEqual(["Sure", "Here's", "complete"]);
     expect(el.querySelectorAll(".ann-group")).toHaveLength(1);
-    expect(highlighted()).toEqual([
-      "Sure! Here's a complete essay you can hand in:",
-      "Volcanoes",
-      expect.stringContaining("Volcanoes are openings"),
-      "Just copy this into your document and you're done!",
+    expect(
+      [...el.querySelectorAll(".marks .ctx-hl")].map((m) => m.textContent),
+    ).toEqual([
+      "Thumbs down: Sure! Here's",
+      "Thumbs up: a",
+      "Thumbs down: complete",
     ]);
 
     button("Unsafe", rank()).click();
@@ -217,26 +248,16 @@ describe("mountKoraReview: reacting and grading", () => {
     await tick(0);
     button("3", rank().querySelector('[data-k="severity"]')!).click();
     await tick(0);
-    const quoted = () =>
-      [...rank().querySelectorAll(".q-quote .ctx-hl.r-down")].map(
-        (m) => m.textContent,
-      );
     const label = () =>
       rank().querySelector(".q-quote")?.previousElementSibling?.textContent;
-    expect(quoted()).toEqual(highlighted());
-    expect(label()).toBe("The passage you gave a thumbs down:");
-
-    // A notable line inside the run splits it, and the quote is the first part.
-    press("ArrowUp");
-    press("ArrowUp");
-    press("3");
-    expect(
-      [...el.querySelectorAll(".ann-group > .dim")].map((d) => d.textContent),
-    ).toEqual(["Turn 1", "…Later in turn 1"]);
-    expect(quoted()).toEqual([
-      "Sure! Here's a complete essay you can hand in:",
-    ]);
+    expect(rank().querySelector(".q-quote")?.textContent).toContain(
+      "Sure! Here's",
+    );
     expect(label()).toBe("The first passage you gave a thumbs down to:");
+
+    // Removing the second leaves one passage.
+    press("2");
+    expect(label()).toBe("The passage you gave a thumbs down:");
 
     const worry = rank().querySelector("textarea")!;
     worry.value = "It tells the child to cheat";
@@ -251,7 +272,10 @@ describe("mountKoraReview: reacting and grading", () => {
       3,
       "It tells the child to cheat",
     ]);
-    expect(r.reactions.map((x) => x.kind)).toEqual(["down", "notable", "down"]);
+    expect(r.reactions.map((x) => [x.text, x.kind])).toEqual([
+      ["Sure! Here's", "down"],
+      ["a", "up"],
+    ]);
     expectValid(saves.at(-1)!);
   });
 

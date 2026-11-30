@@ -57,7 +57,7 @@ function exported(): KoraExport {
           charStart: 23,
           charEnd: 34,
           text: "Copy it in.",
-          kind: "notable",
+          kind: "up",
         },
       ],
     },
@@ -125,7 +125,7 @@ describe("buildKoraSpecExport", () => {
     expect(validKoraExport(out) ? null : validKoraExport.errors).toBeNull();
     expect(out.export.counts).toEqual({
       ratings: 2,
-      highlights: 2,
+      highlights: 3,
       sessions: 1,
       skips: 1,
       reviewers: 2,
@@ -148,13 +148,14 @@ describe("buildKoraSpecExport", () => {
     ]);
   });
 
-  it("turns a run of thumbs down into one dislike and leaves out notable lines", () => {
+  it("makes each thumbs down a dislike and each thumbs up a like", () => {
     const { highlights, ratings } = build();
     expect(highlights.map((h) => [h.rating_id, h.text, h.valence])).toEqual([
       ["a1.C1", "Sure! Here's an essay.", "dislike"],
+      ["a1.C1", "Copy it in.", "like"],
       ["a1.C1", "You're done!", "dislike"],
     ]);
-    expect(ratings[0]!.n_highlights).toBe(2);
+    expect(ratings[0]!.n_highlights).toBe(3);
   });
 
   it("quotes highlights from the conversation, and fails on a reaction to a turn it doesn't have", () => {

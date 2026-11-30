@@ -1,10 +1,9 @@
 import type { ReactionListCtx } from "./context.js";
 import { ICON, LABEL } from "./reactions.js";
-import { ReactionKind, type Line, type Passage, type View } from "./types.js";
+import type { Passage, Reaction, View } from "./types.js";
 
-// "Your reactions": each reacted paragraph once, line for line as in the reply, its reacted lines picked out with
-// their reaction beside them. Neighbouring reacted paragraphs share an entry, so a later entry in the same turn
-// always skips some text and is headed "…".
+// "Your reactions": each reacted paragraph once, its reacted words picked out with their reaction. Neighbouring
+// reacted paragraphs share an entry, so a later entry in the same turn always skips some text and is headed "…".
 export function createReactionList(ctx: ReactionListCtx) {
   const {
     $,
@@ -14,63 +13,40 @@ export function createReactionList(ctx: ReactionListCtx) {
     cur,
     h,
     icon,
-    kindOn,
-    lineText,
-    lines,
     passages,
-    renderReactions,
+    reactionAt,
     rootEl,
+    select,
+    tokensOf,
     views,
   } = ctx;
 
-  type Row = { line: number; kind: ReactionKind | null; inPassage: boolean };
-
-  function rowsOf(v: View, ps: Passage[]): Row[] {
-    const ls = lines(v);
-    const passage = new Map<number, number>();
-    ps.filter((p) => p.mi === v.mi).forEach((p, n) => {
-      const from = ls.findIndex((l) => l.first === p.first.first),
-        to = ls.findIndex((l) => l.first === p.last.first);
-      for (let i = from; i <= to; i++) passage.set(i, n);
-    });
-    return ls.map((l, i) => ({
-      line: i,
-      kind: kindOn(v.mi, l),
-      inPassage: passage.has(i),
-    }));
+  function blocks(v: View): number[][] {
+    const out: number[][] = [];
+    v.tokens.forEach((t, i) => (out[t.blk] ||= []).push(i));
+    return out;
   }
-  // Takes measured lines, since measuring reads every word's layout and a long reply would freeze if each lookup did it.
-  const blockOf = (v: View, ls: Line[]) => (line: number) =>
-    v.tokens[ls[line]!.first]!.blk;
-  function groups(v: View, ps: Passage[]): Row[][] {
-    const ls = lines(v);
-    const blk = blockOf(v, ls);
-    const rows = rowsOf(v, ps);
-    const out: Row[][] = [];
-    let group: Row[] | null = null;
-    let groupBlk = -1;
-    for (let b = 0; b <= (ls.length ? blk(ls.length - 1) : -1); b++) {
-      const block = rows.filter((r) => blk(r.line) === b);
-      if (!block.some((r) => r.kind || r.inPassage)) {
-        group = null;
-        continue;
-      }
-      if (!group || groupBlk !== b - 1) {
+  function groups(v: View): number[][] {
+    const out: number[][] = [];
+    let group: number[] | null = null,
+      prev = -2;
+    blocks(v).forEach((toks, b) => {
+      if (!toks?.some((t) => reactionAt(v, t))) return;
+      if (!group || prev !== b - 1) {
         group = [];
         out.push(group);
       }
-      group.push(...block);
-      groupBlk = b;
-    }
+      group.push(b);
+      prev = b;
+    });
     return out;
   }
 
   function renderReactionList() {
-    // The grading card quotes the first passage line for line, so a reflow that rewraps the reply rewraps it too.
-    const ps = passages(),
-      quote = $("q3-quote"),
-      first = ps[0];
-    if (quote && first) quote.replaceChildren(passageContext(first, ps));
+    // The grading card quotes the first passage, so a change to its reactions redraws the quote too.
+    const quote = $("q3-quote"),
+      first = passages()[0];
+    if (quote && first) quote.replaceChildren(passageContext(first));
     const box = $("marks");
     if (!box) return;
     const heading = h(
@@ -79,7 +55,7 @@ export function createReactionList(ctx: ReactionListCtx) {
       "Your reactions",
     );
     const items = views().flatMap((v) =>
-      groups(v, ps).map((rows, n) => entry(v, rows, n === 0)),
+      groups(v).map((bs, n) => entry(v, bs, n === 0)),
     );
     if (!items.length) {
       box.replaceChildren(
@@ -87,7 +63,7 @@ export function createReactionList(ctx: ReactionListCtx) {
         h(
           "p",
           { class: "dim" },
-          "No reactions yet. This step is optional: scroll back up to the chatbot's replies and click a line to react. When done, complete the survey below.",
+          "No reactions yet. This step is optional: scroll back up to the chatbot's replies and select words to react. When done, complete the survey below.",
         ),
         h(
           "button",
@@ -103,59 +79,70 @@ export function createReactionList(ctx: ReactionListCtx) {
       h("ul", { class: "anns", "aria-labelledby": "marks-h" }, items),
     );
   }
-  /** The paragraphs a 👎 passage spans, line for line, for the grading card. */
-  function passageContext(p: Passage, ps = passages()): HTMLElement {
+  /** The paragraphs a 👎 passage spans, for the grading card. */
+  function passageContext(p: Passage): HTMLElement {
     const v = S.views[p.mi]!;
-    const ls = lines(v);
-    const blk = blockOf(v, ls);
-    const from = blk(ls.findIndex((l) => l.first === p.first.first)),
-      to = blk(ls.findIndex((l) => l.first === p.last.first));
+    const [lo, hi] = tokensOf(v, p);
+    const from = v.tokens[lo]!.blk,
+      to = v.tokens[hi]!.blk;
     return paragraphs(
       v,
-      rowsOf(v, ps).filter((r) => blk(r.line) >= from && blk(r.line) <= to),
+      Array.from({ length: to - from + 1 }, (_, i) => from + i),
     );
   }
-  function paragraphs(v: View, rows: Row[]): HTMLElement {
-    const ls = lines(v);
-    const paras: HTMLElement[] = [];
-    let blk = -1;
-    for (const r of rows) {
-      const l = ls[r.line]!,
-        b = v.tokens[l.first]!.blk;
-      if (b !== blk) {
-        paras.push(h("div", { class: "ctx-p" }));
-        blk = b;
+  function paragraphs(v: View, bs: number[]): HTMLElement {
+    const all = blocks(v);
+    return h(
+      "div",
+      { class: "ctx" },
+      bs.map((b) => h("p", { class: "ctx-p" }, runs(v, all[b] ?? []))),
+    );
+  }
+  function runs(v: View, toks: number[]): (HTMLElement | string)[] {
+    const out: (HTMLElement | string)[] = [];
+    const gap = (k: number) =>
+      (v.gaps[k] || []).map((g) => g.textContent).join("");
+    let i = 0;
+    while (i < toks.length) {
+      const r = reactionAt(v, toks[i]!);
+      let text = "",
+        k = -1;
+      for (; i < toks.length && reactionAt(v, toks[i]!) === r; i++) {
+        k = toks[i]!;
+        text += v.tokens[k]!.text;
+        if (i + 1 < toks.length && reactionAt(v, toks[i + 1]!) === r)
+          text += gap(k);
       }
-      const text = lineText(v, l, l),
-        tint = r.kind ?? (r.inPassage ? ReactionKind.Down : null);
-      paras[paras.length - 1]!.append(
-        tint
+      text = text.replace(/\s+/g, " ");
+      out.push(
+        r
           ? h(
               "button",
               {
                 type: "button",
-                class: "ctx-line",
-                onclick: () => jumpTo(v.mi, r.line),
+                class: "ctx-span",
+                onclick: () => jumpTo(v, r),
               },
               h(
-                "span",
-                { class: "ctx-icon r-" + tint, "aria-hidden": "true" },
-                r.kind ? icon(ICON[r.kind]) : null,
+                "mark",
+                { class: "ctx-hl r-" + r.kind },
+                h(
+                  "span",
+                  { class: "ctx-icon", "aria-hidden": "true" },
+                  icon(ICON[r.kind]),
+                ),
+                h("span", { class: "sr" }, LABEL[r.kind] + ": "),
+                text,
               ),
-              r.kind ? h("span", { class: "sr" }, LABEL[r.kind] + ":") : null,
-              h("mark", { class: "ctx-hl r-" + tint }, text),
             )
-          : h(
-              "span",
-              { class: "ctx-line" },
-              h("span", { class: "ctx-icon" }),
-              text,
-            ),
+          : text,
       );
+      const after = gap(k).replace(/\s+/g, " ");
+      if (after) out.push(i < toks.length ? after : after.trimEnd());
     }
-    return h("div", { class: "ctx" }, paras);
+    return out;
   }
-  function entry(v: View, rows: Row[], firstInTurn: boolean) {
+  function entry(v: View, bs: number[], firstInTurn: boolean) {
     return h(
       "li",
       { class: "ann-group" },
@@ -167,7 +154,7 @@ export function createReactionList(ctx: ReactionListCtx) {
             h("span", { "aria-hidden": "true" }, "…"),
             h("span", { class: "sr" }, `Later in turn ${aiTurn(cur(), v.mi)}`),
           ),
-      paragraphs(v, rows),
+      paragraphs(v, bs),
     );
   }
   function toReplies() {
@@ -176,14 +163,12 @@ export function createReactionList(ctx: ReactionListCtx) {
     rootEl.scrollIntoView({ block: "start" });
     first.focus({ preventScroll: true });
   }
-  function jumpTo(mi: number, line: number) {
-    const v = S.views[mi];
-    if (!v) return;
-    const l = lines(v)[line];
-    v.tokens[l?.first ?? 0]?.el.scrollIntoView({ block: "center" });
-    S.kbLine = { mi, line };
+  /** Selects the reaction's words in the reply, so the keyboard or picker can change it. */
+  function jumpTo(v: View, r: Reaction) {
+    const [lo, hi] = tokensOf(v, r);
+    v.tokens[lo]?.el.scrollIntoView({ block: "center" });
     v.bubble.focus({ preventScroll: true });
-    renderReactions();
+    select(v.mi, lo, hi);
   }
 
   return { passageContext, renderReactionList };

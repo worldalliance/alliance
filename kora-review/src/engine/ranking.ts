@@ -40,8 +40,8 @@ export function createRanking(ctx: RankingCtx) {
     reducedMotion,
     res,
   } = ctx;
-  const closePicker: Late["closePicker"] = (...args) =>
-    ctx.late().closePicker(...args);
+  const clearSelection: Late["clearSelection"] = (...args) =>
+    ctx.late().clearSelection(...args);
 
   function save() {
     const t = cur(),
@@ -55,8 +55,7 @@ export function createRanking(ctx: RankingCtx) {
     r.status = "done";
     r.completedAt = iso();
     changed();
-    S.kbLine = null;
-    closePicker();
+    clearSelection();
     announce(`Saved. ${progressText()}.`);
     goNext();
   }

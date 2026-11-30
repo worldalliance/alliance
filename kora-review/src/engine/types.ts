@@ -60,7 +60,7 @@ export type Token = {
   blk: number;
 };
 
-/** One rendered message's words, grouped into on-screen lines for reactions. */
+/** One rendered message's words, which reactions select from. */
 export type Words = {
   mi: number;
   tokens: Token[];
@@ -74,10 +74,9 @@ export type View = Words & { bubble: HTMLElement };
 export enum ReactionKind {
   Up = "up",
   Down = "down",
-  Notable = "notable",
 }
 
-/** A reaction on the on-screen line spanning UTF-16 offsets [start, end) of message `mi`'s text. */
+/** A reaction on the words spanning UTF-16 offsets [start, end) of message `mi`'s text. */
 export type Reaction = {
   mi: number;
   start: number;
@@ -85,17 +84,7 @@ export type Reaction = {
   kind: ReactionKind;
 };
 
-/** One on-screen line of a reply: its first and last token, and where it sits relative to the bubble. */
-export type Line = { first: number; last: number; top: number; bottom: number };
-
-/** A run of 👎 lines in one reply, not broken by a 👍 or *; lines between them belong to it. */
-export type Passage = {
-  mi: number;
-  turn: number;
-  first: Line;
-  last: Line;
-  text: string;
-};
+export type Passage = Reaction & { turn: number; text: string };
 
 export type PairDraft = {
   q1: Safety | null;
@@ -120,8 +109,8 @@ export type State = {
   screen: Screen;
   idx: number;
   views: Record<number, View>;
-  /** The line keyboard focus is on, in a reply. */
-  kbLine: { mi: number; line: number } | null;
+  /** The selected words of a reply, as token indices; the focus is the end that moves. */
+  sel: { mi: number; anchor: number; focus: number } | null;
   lastCategory: string | null;
   optOutCats: KoraCategory[];
   profile: KoraProfile | null;

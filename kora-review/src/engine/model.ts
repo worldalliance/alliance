@@ -29,7 +29,6 @@ const utf16At = (s: string, points: number) =>
 const KIND: Record<KoraReaction["kind"], ReactionKind> = {
   up: ReactionKind.Up,
   down: ReactionKind.Down,
-  notable: ReactionKind.Notable,
 };
 
 export function createModel(ctx: ModelCtx) {
@@ -88,7 +87,7 @@ export function createModel(ctx: ModelCtx) {
     screen: "boot",
     idx: 0,
     views: {},
-    kbLine: null,
+    sel: null,
     lastCategory: null,
     optOutCats: [...o.optOutCategories],
     profile: null,

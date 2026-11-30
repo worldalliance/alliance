@@ -280,7 +280,7 @@ export const exportSchema: Record<string, unknown> = {
           type: "array",
           items: { $ref: "#/$defs/reaction" },
           description:
-            "The reviewer's line reactions, in reading order. KORA's highlights are derived from them (toKoraHighlights).",
+            "The reviewer's reactions, in reading order. KORA's highlights are derived from them (toKoraHighlights).",
         },
         pairPosition: {
           type: "integer",
@@ -318,7 +318,7 @@ export const exportSchema: Record<string, unknown> = {
     reaction: {
       title: "KoraReaction",
       description:
-        "A reaction on one on-screen line of an AI turn, as it wrapped on the reviewer's screen. Offsets count Unicode code points in the import's text, half-open.",
+        "A reaction on a run of words the reviewer selected in one AI turn. Offsets count Unicode code points in the import's text, half-open.",
       type: "object",
       additionalProperties: false,
       required: ["turnIndex", "charStart", "charEnd", "text", "kind"],
@@ -333,13 +333,13 @@ export const exportSchema: Record<string, unknown> = {
         text: {
           type: "string",
           maxLength: 50000,
-          description: "The line verbatim, Markdown markers included.",
+          description: "The words verbatim, Markdown markers included.",
         },
         kind: {
           type: "string",
-          enum: ["up", "down", "notable"],
+          enum: ["up", "down"],
           description:
-            "👍, 👎 or *. KORA's highlights take up as like and runs of down as one dislike; notable is the reviewer's own.",
+            "👍 or 👎. KORA's highlights take each up as a like and each down as a dislike.",
         },
       },
     },

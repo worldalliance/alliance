@@ -14,6 +14,7 @@ import { createReactions } from "./engine/reactions.js";
 import { createReview } from "./engine/review.js";
 import { createRuntime } from "./engine/runtime.js";
 import { createScreens } from "./engine/screens.js";
+import { createSelection } from "./engine/selection.js";
 import { createStories } from "./engine/stories.js";
 import { createSurveys } from "./engine/surveys.js";
 import type { KoraExport } from "./types.gen.js";
@@ -43,9 +44,10 @@ export function createEngine(host: HTMLElement, o: EngineOptions): Engine {
   const c10 = { ...c9, ...createSurveys(c9) };
   const c11 = { ...c10, ...createReview(c10) };
   const c12 = { ...c11, ...createReactions(c11) };
-  const c13 = { ...c12, ...createReactionList(c12) };
-  const c14 = { ...c13, ...createRanking(c13) };
-  const ctx = { ...c14, ...createKeyboard(c14) };
+  const c13 = { ...c12, ...createSelection(c12) };
+  const c14 = { ...c13, ...createReactionList(c13) };
+  const c15 = { ...c14, ...createRanking(c14) };
+  const ctx = { ...c15, ...createKeyboard(c15) };
   built = ctx;
   ctx.start();
   return {

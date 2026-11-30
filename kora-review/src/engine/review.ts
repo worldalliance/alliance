@@ -113,18 +113,12 @@ export function createReview(ctx: ReviewCtx) {
           h(
             "div",
             { class: "grow" },
-            h("b", {}, "Click any line"),
-            " of a chatbot reply to react ",
+            h("b", {}, "Click a word"),
+            " in a chatbot reply, then click or drag to another word to highlight more, and react ",
             inlineIcon("up", "thumbs up"),
-            ", ",
-            inlineIcon("down", "thumbs down"),
             " or ",
-            inlineIcon("asterisk", "notable"),
-            ". Or tap a line twice for ",
-            inlineIcon("up", "thumbs up"),
-            ", three times for ",
             inlineIcon("down", "thumbs down"),
-            ", four times to clear it. On a phone, press and hold a line to choose. With a keyboard, Tab to a reply and use the up and down arrow keys.",
+            ". On a phone, tap a word, or press and hold to drag. With a keyboard, Tab to a reply, use the left and right arrow keys, and hold Shift to highlight more.",
           ),
           h(
             "button",
@@ -331,12 +325,12 @@ export function createReview(ctx: ReviewCtx) {
       bubble,
     );
     if (annotatable && view.tokens.length) {
-      // Keyboard path: a reply takes focus, and the arrow keys move between its lines.
+      // Keyboard path: a reply takes focus, and the arrow keys move between its words.
       bubble.setAttribute("tabindex", "0");
       bubble.setAttribute("role", "group");
       bubble.setAttribute(
         "aria-label",
-        `${who}, turn ${aiTurn(t, mi)}. Use the up and down arrow keys to move between lines, Enter to react, or 1 for thumbs up, 2 for thumbs down, 3 for notable.`,
+        `${who}, turn ${aiTurn(t, mi)}. Use the left and right arrow keys to move between words, with Shift to select more, then Enter to react, or 1 for thumbs up, 2 for thumbs down.`,
       );
       bubble.classList.add("reactable");
       S.views[mi] = { ...view, bubble };
