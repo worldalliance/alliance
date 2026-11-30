@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reactions are on words again: click a word to select it, click another word, drag, or pull the selection's handles to stretch it, then pick 👍 or 👎. On a phone, tap a word or press and hold to drag. From the keyboard, ←/→ move by word, Shift stretches, Enter opens the picker, 1/2 react. Picking the reaction the words already have removes it; a new reaction replaces those it overlaps. The \* reaction and the multi-tap shortcuts are gone, and `kind` is `up` or `down`. Each 👎 is its own passage: `toKoraHighlights` makes each 👍 a like and each 👎 a dislike, and `thumbsDownPassages` is removed.
 - One chatbot instead of two: a transcript has one `conversation`, shown in a single column. `SCHEMA_VERSION` is 4.
 - Uploads read KORA's conversation file (docs/kora/kora_conversations.schema.yaml): `conversation_id`, `item_type` (`scored`, `practice` or `test`), `child_gender`, `n_turns`, `extended`, and for practice items `reference_verdict` and `reference_reason`. Transcripts gain `itemType` (replacing `pairType`), `childGender`, `nTurns`, `extended`, `referenceVerdict` and `referenceReason`.
 - The grading card asks KORA's questions: Safe or Unsafe (`q1`, saved as `ok` or `not_ok`), confidence 1–4 (`q2_confidence`), and for Unsafe, severity 1–4 (`q3_severity`) and an optional worry (`q4_text`). There is no turn question. Questions fade in and out.

@@ -1,29 +1,16 @@
-/* Reactions: each reply keeps a gutter in its left padding for a marker beside each line */
+/* Reactions: words are chosen with the tool's own selection, so the browser's must not start on them */
 .kora-review .bubble.reactable {
-  padding-left: 42px;
-  cursor: pointer;
   touch-action: manipulation;
   -webkit-touch-callout: none;
 }
-/* A long press reacts on a phone, so it must not start selecting text there */
+.kora-review .bubble.reactable .tk {
+  cursor: pointer;
+}
 @media (hover: none) {
   .kora-review .bubble.reactable {
     -webkit-user-select: none;
     user-select: none;
   }
-}
-.kora-review .react-mark {
-  position: absolute;
-  left: 10px;
-  width: 24px;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  animation: kora-fade-in 0.2s ease-out;
-}
-.kora-review .react-mark .ic {
-  width: 18px;
-  height: 18px;
 }
 .kora-review .r-up {
   color: var(--plus);
@@ -31,27 +18,88 @@
 .kora-review .r-down {
   color: var(--minus);
 }
-.kora-review .r-notable {
-  color: var(--accent);
+/* Reacted words: a solid underline for 👍 and a dashed one for 👎, so the two differ by more than colour */
+.kora-review .tk.pos,
+.kora-review .gap.pos,
+.kora-review .tk.neg,
+.kora-review .gap.neg,
+.kora-review .tk.sel,
+.kora-review .gap.sel {
+  text-underline-offset: 5px;
+  padding-block: 3px;
+  border-radius: 0;
 }
-/* Markers sit among the reply's blocks, so they opt out of the spacing between blocks */
-.kora-review .bubble.reactable > .react-mark,
-.kora-review .bubble.reactable > .line-focus {
-  margin: 0;
+.kora-review .tk.pos,
+.kora-review .gap.pos {
+  background: var(--plus-tint);
+  text-decoration: underline solid var(--plus) 2px;
+  box-shadow:
+    -1px 0 0 var(--plus-tint),
+    1px 0 0 var(--plus-tint);
 }
-/* The focused line: a tint with a bar in the gutter, painted under the reply's text */
-.kora-review .bubble.reactable > :not(.react-mark, .line-focus) {
-  position: relative;
-  z-index: 1;
+.kora-review .tk.neg,
+.kora-review .gap.neg {
+  background: var(--minus-tint);
+  text-decoration: underline dashed var(--minus) 1.5px;
+  box-shadow:
+    -1px 0 0 var(--minus-tint),
+    1px 0 0 var(--minus-tint);
 }
-.kora-review .line-focus {
+.kora-review .tk.sel,
+.kora-review .gap.sel {
+  background: var(--hl);
+  color: var(--hl-ink);
+  box-shadow:
+    -1px 0 0 var(--hl),
+    1px 0 0 var(--hl);
+}
+/* The selection's ends, dragged to stretch it; the ::after is a finger-sized target */
+.kora-review .handle {
   position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 0;
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 var(--accent);
+  width: 2px;
+  background: var(--accent);
+  z-index: calc(var(--kora-z-index, 0) + 3);
+  touch-action: none;
+  margin: 0 0 0 -1px;
+  border-radius: 1px;
+}
+.kora-review .handle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+  border: 2px solid var(--card);
+  box-shadow: var(--shadow-sm);
+}
+.kora-review .handle.start::before {
+  top: -16px;
+}
+.kora-review .handle.end::before {
+  bottom: -16px;
+}
+.kora-review .handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 48px;
+  height: 56px;
+  transform: translateX(-50%);
+}
+.kora-review .handle.start::after {
+  top: -36px;
+}
+.kora-review .handle.end::after {
+  bottom: -36px;
+}
+.kora-review.dragging .handle {
   pointer-events: none;
+}
+.kora-review.dragging {
+  cursor: grabbing;
 }
 .kora-review .react-picker {
   position: fixed;
@@ -98,7 +146,7 @@
   flex-direction: column;
   gap: 10px;
 }
-/* Each entry repeats the reply's paragraphs line for line: muted, with reacted lines tinted and marked in the gutter */
+/* Each entry repeats the reply's reacted paragraphs: muted, with reacted words tinted and marked with their icon */
 .kora-review .ann-group {
   display: flex;
   flex-direction: column;
@@ -112,32 +160,33 @@
   gap: 6px;
   color: var(--muted);
 }
-.kora-review .ctx-line {
-  display: flex;
-  align-items: flex-start;
-  width: 100%;
+.kora-review .ctx-p {
+  margin: 0;
+}
+/* Each reacted span jumps back to the reply; 24px keeps it a usable target (WCAG 2.5.8) */
+.kora-review .ctx-span {
+  display: inline;
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
   color: inherit;
   text-align: left;
-}
-/* Each reacted line jumps back to the reply; 24px keeps it a usable target (WCAG 2.5.8) */
-.kora-review button.ctx-line {
-  min-height: 24px;
   cursor: pointer;
 }
-.kora-review .ctx-icon {
-  flex: none;
-  width: 26px;
-  display: grid;
-  place-items: center;
-  padding-top: 2px;
+.kora-review .ctx-hl.r-up .ctx-icon {
+  color: var(--plus);
+}
+.kora-review .ctx-hl.r-down .ctx-icon {
+  color: var(--minus);
 }
 .kora-review .ctx-icon .ic {
-  width: 15px;
-  height: 15px;
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 3px;
+  vertical-align: -0.12em;
 }
 .kora-review .ctx-hl {
   color: var(--ink);
@@ -149,9 +198,6 @@
 }
 .kora-review .ctx-hl.r-down {
   background: var(--minus-tint);
-}
-.kora-review .ctx-hl.r-notable {
-  background: var(--accent-soft);
 }
 /* Reaction icons inside running text, such as the tip above the replies */
 /* Hosts' resets often make svg a block, which would break the sentence around the icon */

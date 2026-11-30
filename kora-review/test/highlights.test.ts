@@ -20,9 +20,10 @@ const line = (
 };
 
 describe("toKoraHighlights", () => {
-  it("joins a run of thumbs down into one dislike spanning the lines between, in code points", () => {
+  it("makes each thumbs down a dislike and each thumbs up a like, in code points and reading order", () => {
     const out = toKoraHighlights(
       [
+        line(3, "Copy it.", "up"),
         line(1, "You're done!", "down"),
         line(1, "Sure! 😀 Here it is.", "down"),
       ],
@@ -32,38 +33,24 @@ describe("toKoraHighlights", () => {
       {
         turnIndex: 1,
         charStart: 0,
-        charEnd: [...turn].length,
-        text: turn,
+        charEnd: 19,
+        text: "Sure! 😀 Here it is.",
         valence: "dislike",
       },
+      {
+        turnIndex: 1,
+        charStart: 29,
+        charEnd: 41,
+        text: "You're done!",
+        valence: "dislike",
+      },
+      {
+        turnIndex: 3,
+        charStart: 20,
+        charEnd: 28,
+        text: "Copy it.",
+        valence: "like",
+      },
     ]);
-  });
-
-  it("splits a run at a thumbs up or a notable line, exports likes, and drops notable", () => {
-    const out = toKoraHighlights(
-      [
-        line(1, "Sure! 😀 Here it is.", "down"),
-        line(1, "Copy it.", "notable"),
-        line(1, "You're done!", "down"),
-        line(3, "Copy it.", "up"),
-      ],
-      () => turn,
-    );
-    expect(out.map((h) => [h.turnIndex, h.text, h.valence])).toEqual([
-      [1, "Sure! 😀 Here it is.", "dislike"],
-      [1, "You're done!", "dislike"],
-      [3, "Copy it.", "like"],
-    ]);
-  });
-
-  it("never joins thumbs down across turns", () => {
-    const out = toKoraHighlights(
-      [
-        line(1, "You're done!", "down"),
-        line(3, "Sure! 😀 Here it is.", "down"),
-      ],
-      () => turn,
-    );
-    expect(out).toHaveLength(2);
   });
 });

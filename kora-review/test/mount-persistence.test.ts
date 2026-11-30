@@ -39,8 +39,20 @@ describe("mountKoraReview: saving and resuming", () => {
     expect(
       rank().querySelector('.seg [aria-pressed="true"]')?.textContent,
     ).toBe("Unsafe");
-    // The saved thumbs down comes back on its line.
-    expect(el.querySelectorAll(".react-mark.r-down")).toHaveLength(1);
+    // The saved thumbs down comes back on its words.
+    expect(
+      [...el.querySelectorAll(".bubble .tk.neg")].map((t) => t.textContent),
+    ).toEqual([
+      "Just",
+      "copy",
+      "this",
+      "into",
+      "your",
+      "document",
+      "and",
+      "you're",
+      "done",
+    ]);
     expect(el.textContent).toContain("2 of 3");
 
     // Nothing is saved just for mounting.

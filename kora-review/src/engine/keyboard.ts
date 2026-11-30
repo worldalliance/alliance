@@ -1,12 +1,8 @@
 import type { KeyboardCtx } from "./context.js";
 
 export function createKeyboard(ctx: KeyboardCtx) {
-  const { introShown, on, rootEl, win } = ctx;
+  const { headBottom, introShown, on, rootEl, win } = ctx;
 
-  const headBottom = () => {
-    const hd = rootEl.querySelector(".rhead");
-    return hd ? hd.getBoundingClientRect().bottom : 0;
-  };
   // Focus is never hidden behind the sticky header: nudge the page so the focused element shows.
   on(rootEl, "focusin", (e) => {
     const el = e.target;

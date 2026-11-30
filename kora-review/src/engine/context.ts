@@ -12,6 +12,7 @@ import type { createReactions } from "./reactions.js";
 import type { createReview } from "./review.js";
 import type { createRuntime } from "./runtime.js";
 import type { createScreens } from "./screens.js";
+import type { createSelection } from "./selection.js";
 import type { createStories } from "./stories.js";
 import type { createSurveys } from "./surveys.js";
 import type { Transcript } from "./types.js";
@@ -35,7 +36,7 @@ export type EngineOptions = {
  * against this, so each signature must match its module.
  */
 export type Late = {
-  closePicker(): void;
+  clearSelection(): void;
   needsWarning(t: Transcript): boolean;
   playOpener(): void;
   renderExit(): void;
@@ -69,6 +70,7 @@ export type ScreensCtx = FlowCtx & Api<typeof createFlow>;
 export type SurveysCtx = ScreensCtx & Api<typeof createScreens>;
 export type ReviewCtx = SurveysCtx & Api<typeof createSurveys>;
 export type ReactionsCtx = ReviewCtx & Api<typeof createReview>;
-export type ReactionListCtx = ReactionsCtx & Api<typeof createReactions>;
+export type SelectionCtx = ReactionsCtx & Api<typeof createReactions>;
+export type ReactionListCtx = SelectionCtx & Api<typeof createSelection>;
 export type RankingCtx = ReactionListCtx & Api<typeof createReactionList>;
 export type KeyboardCtx = RankingCtx & Api<typeof createRanking>;

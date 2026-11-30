@@ -32,8 +32,8 @@ export function createFlow(ctx: FlowCtx) {
     restore,
     rootEl,
   } = ctx;
-  const closePicker: Late["closePicker"] = (...args) =>
-    ctx.late().closePicker(...args);
+  const clearSelection: Late["clearSelection"] = (...args) =>
+    ctx.late().clearSelection(...args);
   const playOpener: Late["playOpener"] = (...args) =>
     ctx.late().playOpener(...args);
   const needsWarning: Late["needsWarning"] = (...args) =>
@@ -60,8 +60,7 @@ export function createFlow(ctx: FlowCtx) {
     bankTime();
     const was = S.screen;
     S.screen = screen;
-    S.kbLine = null;
-    closePicker();
+    clearSelection();
     closeIntro();
     if (screen === "finish") renderFinish();
     else if (screen === "loading") renderLoading({ failed: false });
@@ -96,8 +95,7 @@ export function createFlow(ctx: FlowCtx) {
     const wasStarted = !!res(target).startedAt;
     S.idx = clamp(i, 0, S.list.length - 1);
     S.screen = "review";
-    S.kbLine = null;
-    closePicker();
+    clearSelection();
     const t = cur();
     ensure(t).startedAt ||= iso();
     renderReview(!wasStarted);
