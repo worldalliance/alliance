@@ -7,7 +7,9 @@ describe("notificationRoute", () => {
       "/forum/post/22?ref=push",
     );
     expect(notificationRoute("/actions/5")).toBe("/actions/5");
-    expect(notificationRoute("/a?next=/b?c=1")).toBe("/a?next=/b?c=1");
+    expect(notificationRoute("/actions/5?next=/b?c=1")).toBe(
+      "/actions/5?next=/b?c=1",
+    );
   });
 
   it("opens home for the web-only tasks page", () => {
