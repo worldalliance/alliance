@@ -109,7 +109,7 @@ export function createReview(ctx: ReviewCtx) {
         hidden: true,
         onclick: revealReplies,
       },
-      "Grade the chatbot's replies",
+      "Continue to grading the chatbot's replies",
     );
     const acts = h("div", { class: "acts-slot", id: "acts" });
     if (slow && opener) {
