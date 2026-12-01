@@ -186,6 +186,14 @@ describe("Kora review actions (e2e)", () => {
     expect(await started(kora.id)).toEqual({ started: true });
     expect(await started(other.id)).toEqual({ started: false });
 
+    const assignments = ctx.dataSource.getRepository(KoraAssignment);
+    const { id, closesAt } = await assignments.findOneByOrFail({
+      actionId: kora.id,
+    });
+    await assignments.update({ id }, { closesAt: new Date(0) });
+    expect(await started(kora.id)).toEqual({ started: false });
+    await assignments.update({ id }, { closesAt });
+
     await rate(member(), 2, reviewPath(kora.id));
     expect(await started(kora.id)).toEqual({ started: false });
     await request(ctx.app.getHttpServer())
