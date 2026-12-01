@@ -87,6 +87,32 @@ describe("Kora reviews (e2e)", () => {
     });
   });
 
+  it("starts a reviewer again when their saved review no longer fits the export schema", async () => {
+    await upload(3);
+    const browser = await participant();
+    const first = await state(browser);
+    const id = first.assignment?.id ?? "";
+    const done = exportOf(first, { done: ids(first.assignment) });
+    await save(browser, id, done).expect(200);
+    expect((await state(browser)).assignment?.savedExport).not.toBeNull();
+
+    const { schemaVersion } = done;
+    await h.ctx.dataSource
+      .getRepository(KoraAssignment)
+      .update(
+        { id },
+        { export: { ...done, schemaVersion: schemaVersion - 1 } },
+      );
+    const again = await state(browser);
+    expect(again.phase).toBe(KoraReviewPhase.Reviewing);
+    expect(again.assignment?.savedExport).toBeNull();
+    expect(ids(again.assignment)).toEqual(
+      expect.arrayContaining(ids(first.assignment)),
+    );
+    await save(browser, id, exportOf(again)).expect(200);
+    expect((await state(browser)).assignment?.savedExport).not.toBeNull();
+  });
+
   it("refuses an export for other content or another reviewer, and another's assignment", async () => {
     await upload(4);
     const browser = await participant();

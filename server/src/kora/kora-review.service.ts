@@ -50,7 +50,7 @@ import {
 } from "./kora-pool";
 import { KoraProjectService } from "./kora-project.service";
 import { redactExport } from "./kora-redact";
-import { koraAjv, storedTranscript } from "./kora-upload";
+import { ajvProblems, koraAjv, storedTranscript } from "./kora-upload";
 
 export type KoraIdentity = { userId: number } | { participantId: string };
 
@@ -454,12 +454,24 @@ export class KoraReviewService {
       extra: assignment.extra,
       size,
       transcripts: held.map(loadedTranscript),
-      savedExport: asRecord(assignment.export),
+      savedExport: this.readableExport(assignment),
     };
     return {
       ...(await this.summary(manager, reviewer, KoraReviewPhase.Reviewing)),
       assignment: loaded,
     };
+  }
+
+  /** A review saved under an earlier export schema can't be reopened, so its reviewer starts again. */
+  private readableExport(
+    assignment: KoraAssignment,
+  ): Record<string, unknown> | null {
+    const saved = asRecord(assignment.export);
+    if (saved === null || validExport(saved)) return saved;
+    this.logger.warn(
+      `Left out the saved review of Kora assignment ${assignment.id}: ${ajvProblems(validExport.errors).join("; ")}`,
+    );
+    return null;
   }
 
   /** `action` carries active time over from the action's earlier, closed assignment. */
