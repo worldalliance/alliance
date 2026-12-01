@@ -96,12 +96,16 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
             ...(exitSurvey
               ? {
                   exitSurvey: {
-                    exit_q1: "very",
+                    answeredAt: new Date().toISOString(),
+                    exit_q1: "fully",
                     exit_q2: null,
                     exit_q3: null,
                     exit_q4: null,
                     exit_q5: null,
                     exit_q6: null,
+                    exit_q7: null,
+                    exit_q8: null,
+                    exit_q9: null,
                   },
                 }
               : {}),
@@ -238,7 +242,7 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
     expect(answers).toMatchObject({ profiles: 1, exitSurveys: 1 });
     expect(answers.exitSurvey[0]).toEqual({
       question: "exit_q1",
-      answers: [{ value: "very", count: 1 }],
+      answers: [{ value: "fully", count: 1 }],
     });
   });
 
