@@ -480,6 +480,10 @@ export interface KoraProfile {
  * Exit survey answers, KORA's F1 to F7: exit_q1 to exit_q7 are F1 to F7, exit_q8 is F3's text and exit_q9 is F5's. All optional; null means skipped.
  */
 export interface KoraExitSurvey {
+  /**
+   * When the reviewer finished the survey.
+   */
+  answeredAt: string;
   exit_q1: "not_at_all" | "not_really" | "mostly" | "fully" | null;
   exit_q2: "very_easy" | "easy" | "hard" | "very_hard" | null;
   exit_q3: "yes" | "no" | null;

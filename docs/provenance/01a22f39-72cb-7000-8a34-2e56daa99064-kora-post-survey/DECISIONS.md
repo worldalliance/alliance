@@ -5,4 +5,4 @@
 - A follow-up hidden again by switching to No saves null, as the profile's hidden follow-ups do. The profile and exit survey now share one form painter. Agent decision.
 - Each question keeps the existing "(optional)" suffix the previous exit survey used. Agent decision.
 - The server redacts contact details from `exit_q7`, `exit_q8` and `exit_q9`, and the admin answer counts leave those free-text answers out, since that page promises counts only. Agent decision.
-- KORA's export from the server still writes null for `f1` to `f7` and `feedback_at`; filling them is left to a separate change, which also needs a time the survey was answered. Agent decision.
+- The time is `exitSurvey.answeredAt`, set when the reviewer presses Finish, so it is null exactly when the survey is. The admin answer counts leave it out with the free text. Agent decision.

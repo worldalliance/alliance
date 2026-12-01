@@ -10,9 +10,10 @@ const fields = (value: unknown): Record<string, unknown> | null =>
     ? Object.fromEntries(Object.entries(value))
     : null;
 
-const withoutFreeText = (answers: Record<string, unknown>, def: string) =>
+const NOT_COUNTED = new Set([...(FREE_TEXT.exitSurvey ?? []), "answeredAt"]);
+const exitChoices = (answers: Record<string, unknown>) =>
   Object.fromEntries(
-    Object.entries(answers).filter(([k]) => !FREE_TEXT[def]?.includes(k)),
+    Object.entries(answers).filter(([k]) => !NOT_COUNTED.has(k)),
   );
 
 function tally(answers: Record<string, unknown>[]): QuestionCounts[] {
@@ -57,7 +58,7 @@ export function countAnswers(
     const profile = fields(root?.profile);
     if (profile && !profiles.has(reviewerId)) profiles.set(reviewerId, profile);
     const exit = fields(root?.exitSurvey);
-    if (exit) exitSurveys.push(withoutFreeText(exit, "exitSurvey"));
+    if (exit) exitSurveys.push(exitChoices(exit));
   }
   return {
     profiles: profiles.size,

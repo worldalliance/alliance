@@ -371,14 +371,15 @@ export function createSurveys(ctx: SurveysCtx) {
     const ans: SurveyAnswers = {};
     const submit = (e: SubmitEvent) => {
       e.preventDefault();
-      S.exitSurvey = parseKoraExitSurvey(
-        Object.fromEntries(
+      S.exitSurvey = parseKoraExitSurvey({
+        answeredAt: new Date().toISOString(),
+        ...Object.fromEntries(
           EXIT.map((f) => {
             const v = shown(f, ans) ? ans[f.id] : undefined;
             return [f.id, v == null || v === "" ? null : v];
           }),
         ),
-      );
+      });
       complete();
     };
     app.replaceChildren(

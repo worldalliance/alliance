@@ -40,22 +40,22 @@ const NO_DEMOGRAPHICS = {
   english: null,
 };
 
-const NO_FEEDBACK = {
-  feedback_at: null,
-  f1: null,
-  f2: null,
-  f3: null,
-  f3_text: null,
-  f4: null,
-  f5: null,
-  f5_text: null,
-  f6: null,
-  f7: null,
-};
+const feedback = (s: KoraExport["exitSurvey"]) => ({
+  feedback_at: s?.answeredAt ?? null,
+  f1: s?.exit_q1 ?? null,
+  f2: s?.exit_q2 ?? null,
+  f3: s?.exit_q3 ?? null,
+  f3_text: s?.exit_q8 ?? null,
+  f4: s?.exit_q4 ?? null,
+  f5: s?.exit_q5 ?? null,
+  f5_text: s?.exit_q9 ?? null,
+  f6: s?.exit_q6 ?? null,
+  f7: s?.exit_q7 ?? null,
+});
 
 /**
- * KORA's five-table export from every stored review. Each assignment is a session. Reviewers' demographics, consent
- * and the end-of-session feedback aren't collected in KORA's shape yet, so they are null.
+ * KORA's five-table export from every stored review. Each assignment is a session, carrying its exit survey as KORA's
+ * feedback. Reviewers' demographics and consent aren't collected in KORA's shape yet, so they are null.
  */
 export function buildKoraSpecExport(input: KoraSpecInput) {
   type Row = Record<string, unknown>;
@@ -161,7 +161,7 @@ export function buildKoraSpecExport(input: KoraSpecInput) {
       started_at: iso(a.createdAt),
       ended_at: a.completedAt ? iso(a.completedAt) : null,
       ratings_completed: rated,
-      ...NO_FEEDBACK,
+      ...feedback(a.exported.exitSurvey),
     });
   }
 

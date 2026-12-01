@@ -323,6 +323,7 @@ describe("mountKoraReview: the exit survey", () => {
     const e = saves.at(-1)!;
     expectValid(e);
     expect(e.exitSurvey).toEqual({
+      answeredAt: expect.any(String),
       exit_q1: null,
       exit_q2: null,
       exit_q3: "yes",

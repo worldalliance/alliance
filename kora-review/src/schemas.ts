@@ -432,6 +432,7 @@ export const exportSchema: Record<string, unknown> = {
       type: "object",
       additionalProperties: false,
       required: [
+        "answeredAt",
         "exit_q1",
         "exit_q2",
         "exit_q3",
@@ -443,6 +444,10 @@ export const exportSchema: Record<string, unknown> = {
         "exit_q9",
       ],
       properties: {
+        answeredAt: {
+          ...isoDateTime,
+          description: "When the reviewer finished the survey.",
+        },
         exit_q1: enumOrNull(["not_at_all", "not_really", "mostly", "fully"]),
         exit_q2: enumOrNull(["very_easy", "easy", "hard", "very_hard"]),
         exit_q3: enumOrNull(["yes", "no"]),

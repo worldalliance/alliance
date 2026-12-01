@@ -96,6 +96,7 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
             ...(exitSurvey
               ? {
                   exitSurvey: {
+                    answeredAt: new Date().toISOString(),
                     exit_q1: "fully",
                     exit_q2: null,
                     exit_q3: null,

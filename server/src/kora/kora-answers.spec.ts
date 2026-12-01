@@ -1,7 +1,7 @@
 import { countAnswers, NO_ANSWER } from "./kora-answers";
 
 describe("countAnswers", () => {
-  it("counts each reviewer's profile once, every exit survey but its free text, and each value of a list answer", () => {
+  it("counts each reviewer's profile once, every exit survey but its free text and time, and each value of a list answer", () => {
     const result = countAnswers([
       {
         reviewerId: "r1",
@@ -14,7 +14,11 @@ describe("countAnswers", () => {
         reviewerId: "r1",
         exported: {
           profile: { is_parent: "no", children_age_bands: null },
-          exitSurvey: { exit_q1: "very", exit_q7: "a note" },
+          exitSurvey: {
+            answeredAt: "2026-11-30T12:00:00.000Z",
+            exit_q1: "very",
+            exit_q7: "a note",
+          },
         },
       },
       {
