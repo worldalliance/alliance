@@ -130,6 +130,17 @@ export class KoraExportSavedDto {
   }
 }
 
+export class KoraActionReviewProgressDto {
+  @ApiProperty({
+    description: "Whether opening the review resumes one already started",
+  })
+  started: boolean;
+
+  constructor(started: boolean) {
+    this.started = started;
+  }
+}
+
 export class KoraNextTranscriptDto {
   @ApiProperty({
     type: () => KoraTranscriptPreviewDto,

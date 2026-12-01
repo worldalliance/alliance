@@ -11,7 +11,10 @@ import {
 } from "@nestjs/common";
 import { ApiOkResponse } from "@nestjs/swagger";
 import type { JwtRequest } from "src/auth/tokens";
-import { KoraReviewStateDto } from "src/kora/dto/kora-review.dto";
+import {
+  KoraActionReviewProgressDto,
+  KoraReviewStateDto,
+} from "src/kora/dto/kora-review.dto";
 import { KoraReviewService } from "src/kora/kora-review.service";
 import { AuthGuard } from "../auth/guards/auth.guard";
 import {
@@ -61,5 +64,21 @@ export class KoraActionReviewController {
       });
     }
     return new KoraReviewStateDto(state);
+  }
+
+  /** Reads only, so a task card can ask without starting a review. */
+  @Get(":id/kora-review/progress")
+  @UseGuards(AuthGuard)
+  @ApiOkResponse({ type: KoraActionReviewProgressDto })
+  async progress(
+    @Param("id", ParseIntPipe) id: number,
+    @Request() req: JwtRequest,
+  ): Promise<KoraActionReviewProgressDto> {
+    return new KoraActionReviewProgressDto(
+      await this.reviewService.startedForAction({
+        userId: req.user.sub,
+        actionId: id,
+      }),
+    );
   }
 }

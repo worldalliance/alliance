@@ -17,6 +17,7 @@ import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
 import KoraActionTask from "./KoraActionTask";
 
 let phase: KoraReviewPhase;
+let started: boolean;
 
 const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
 
@@ -46,6 +47,8 @@ serveApi(
               }
             : undefined,
       }),
+    [`GET /actions/${action.id}/kora-review/progress`]: () =>
+      Response.json({ started }),
     "PUT /kora/review/assignments/as1/export": () =>
       Response.json({ completed: false, removed: [] }),
   }),
@@ -53,6 +56,7 @@ serveApi(
 
 beforeEach(() => {
   phase = KoraReviewPhase.Reviewing;
+  started = false;
 });
 
 function Where() {
@@ -86,24 +90,40 @@ const renderTask = (shown: ReturnType<typeof makeAction>) =>
       </QueryClientProvider>
     </MemoryRouter>,
   );
-const begin = () =>
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.begin }));
+const beginButton = () =>
+  waitFor(() => {
+    const button = screen.getByRole("button", { name: taskFlow.begin });
+    expect(button.getAttribute("aria-busy")).toBe("false");
+    return button;
+  });
+const begin = async () => fireEvent.click(await beginButton());
 
 test("opens the review over the page, with a close button that brings it back", async () => {
   renderTask(action);
-  begin();
+  await begin();
   await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
   expect(document.querySelector(".prog")?.textContent).toBe("1 of 10");
   fireEvent.click(
     screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
   );
   await waitFor(() => expect(document.querySelector(".kr-app")).toBeNull());
-  screen.getByRole("button", { name: taskFlow.begin });
+  await beginButton();
+});
+
+test("continues a review already started, and one just left", async () => {
+  renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  started = true;
+  fireEvent.click(
+    screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
+  );
+  await screen.findByRole("button", { name: taskFlow.continue });
 });
 
 test("stays open when the action completes behind it, and leaves with it on closing", async () => {
   renderTask(action);
-  begin();
+  await begin();
   await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
   fireEvent.click(screen.getByText("Refetch"));
   expect(document.querySelector(".kr-app")).not.toBeNull();
@@ -119,7 +139,7 @@ test("stays open when the action completes behind it, and leaves with it on clos
 test("says the task is complete, and offers more reviews", async () => {
   phase = KoraReviewPhase.Finished;
   renderTask(action);
-  begin();
+  await begin();
   await screen.findByRole("heading", { name: taskFlow.complete });
   screen.getByText(KORA_ACTION_COPY.continueNote);
   fireEvent.click(
@@ -131,7 +151,7 @@ test("says the task is complete, and offers more reviews", async () => {
 test("says when there is nothing to review, and leads back to the tasks", async () => {
   phase = KoraReviewPhase.NoneLeft;
   renderTask(action);
-  begin();
+  await begin();
   await screen.findByText(KORA_ACTION_COPY.noneLeft);
   fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
   await waitFor(() =>

@@ -8,14 +8,7 @@ import { exportSchema } from "@alliance/kora-review/schemas";
 import type { KoraExport } from "@alliance/kora-review/types";
 import { Injectable, Logger } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import {
-  DataSource,
-  type EntityManager,
-  In,
-  IsNull,
-  MoreThan,
-  Not,
-} from "typeorm";
+import { DataSource, type EntityManager, In, IsNull, Not } from "typeorm";
 import type {
   KoraLoadedAssignment,
   KoraReviewState,
@@ -41,6 +34,7 @@ import {
 import { currentExport } from "./kora-export-upgrade";
 import { type KoraHome, koraHome } from "./kora-home";
 import { koraOffer, koraProgress } from "./kora-home-queries";
+import { openAssignment } from "./kora-open-assignment";
 import {
   bindNext,
   candidates,
@@ -163,6 +157,19 @@ export class KoraReviewService {
         },
       });
     });
+  }
+
+  /** Whether the member has an unfinished review for the action that opening it would resume. */
+  async startedForAction(params: {
+    userId: number;
+    actionId: number;
+  }): Promise<boolean> {
+    return this.dataSource.getRepository(KoraAssignment).existsBy(
+      openAssignment({
+        actionId: params.actionId,
+        reviewer: { userId: params.userId },
+      }),
+    );
   }
 
   /** Adds the client's report of active review time, capped by the time since its last report. */
@@ -396,12 +403,8 @@ export class KoraReviewService {
   }
 
   private unfinished(manager: EntityManager, reviewerId: string) {
-    const open = { reviewerId, completedAt: IsNull() };
     return manager.findOne(KoraAssignment, {
-      where: [
-        { ...open, closesAt: IsNull() },
-        { ...open, closesAt: MoreThan(new Date()) },
-      ],
+      where: openAssignment({ reviewerId }),
       order: { createdAt: "DESC" },
     });
   }

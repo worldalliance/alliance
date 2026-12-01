@@ -4,6 +4,7 @@ import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
+import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { href, useNavigate } from "react-router";
@@ -34,6 +35,8 @@ export default function KoraActionTask({ action }: { action: ActionDto }) {
     });
   };
   const completed = action.viewer?.relation === "completed";
+  const canBegin = !completed && canCompleteAction(action);
+  const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
   return (
     <div ref={anchorRef}>
       {completed ? (
@@ -48,14 +51,15 @@ export default function KoraActionTask({ action }: { action: ActionDto }) {
             {KORA_ACTION_COPY.reviewMore}
           </FlowButton>
         </>
-      ) : canCompleteAction(action) ? (
+      ) : canBegin ? (
         <FlowButton
           kind={FlowButtonKind.Primary}
           className="w-full"
+          loading={label === null}
           onClick={() => setOpen(true)}
           iconRight={ArrowRight}
         >
-          {taskFlow.begin}
+          {label ?? taskFlow.begin}
         </FlowButton>
       ) : null}
       <FlowPanel
