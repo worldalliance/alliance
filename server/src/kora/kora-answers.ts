@@ -1,3 +1,5 @@
+import { FREE_TEXT } from "./kora-redact";
+
 export type AnswerCount = { value: string; count: number };
 export type QuestionCounts = { question: string; answers: AnswerCount[] };
 
@@ -7,6 +9,11 @@ const fields = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === "object" && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value))
     : null;
+
+const withoutFreeText = (answers: Record<string, unknown>, def: string) =>
+  Object.fromEntries(
+    Object.entries(answers).filter(([k]) => !FREE_TEXT[def]?.includes(k)),
+  );
 
 function tally(answers: Record<string, unknown>[]): QuestionCounts[] {
   const byQuestion = new Map<string, Map<string, number>>();
@@ -33,7 +40,7 @@ function tally(answers: Record<string, unknown>[]): QuestionCounts[] {
 
 /**
  * Counts each answer to the profile, once per reviewer from the first export
- * that carries it, and to each exit survey.
+ * that carries it, and to each exit survey's choice questions.
  */
 export function countAnswers(
   exports: { reviewerId: string; exported: unknown }[],
@@ -50,7 +57,7 @@ export function countAnswers(
     const profile = fields(root?.profile);
     if (profile && !profiles.has(reviewerId)) profiles.set(reviewerId, profile);
     const exit = fields(root?.exitSurvey);
-    if (exit) exitSurveys.push(exit);
+    if (exit) exitSurveys.push(withoutFreeText(exit, "exitSurvey"));
   }
   return {
     profiles: profiles.size,

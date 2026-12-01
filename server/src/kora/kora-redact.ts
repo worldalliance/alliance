@@ -40,9 +40,9 @@ function maxLength(def: string, property: string): number {
   return limit;
 }
 
-const FREE_TEXT: Record<string, string[]> = {
+export const FREE_TEXT: Record<string, string[]> = {
   result: ["q4_text"],
-  exitSurvey: ["exit_q6"],
+  exitSurvey: ["exit_q7", "exit_q8", "exit_q9"],
 };
 
 const LIMITS = new Map(

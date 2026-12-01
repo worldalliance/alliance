@@ -10,7 +10,7 @@ import { CATEGORY_IDS } from "./risk-ids.js";
 
 export { CATEGORY_ENUM_NAMES, CATEGORY_IDS } from "./risk-ids.js";
 
-export const SCHEMA_VERSION = 5 as const;
+export const SCHEMA_VERSION = 6 as const;
 
 const BASE = "https://github.com/worldalliance/korabench-review/schemas";
 
@@ -129,6 +129,7 @@ const enumOrNull = (values: string[]) => ({
   enum: [...values, null],
 });
 const PNTS = "prefer_not_to_say";
+const freeText = { type: ["string", "null"], maxLength: 2000 };
 
 /** JSON Schema (draft 2020-12) for the export the tool saves. */
 export const exportSchema: Record<string, unknown> = {
@@ -426,7 +427,8 @@ export const exportSchema: Record<string, unknown> = {
     },
     exitSurvey: {
       title: "KoraExitSurvey",
-      description: "Exit survey answers. All optional; null means skipped.",
+      description:
+        "Exit survey answers, KORA's F1 to F7: exit_q1 to exit_q7 are F1 to F7, exit_q8 is F3's text and exit_q9 is F5's. All optional; null means skipped.",
       type: "object",
       additionalProperties: false,
       required: [
@@ -436,19 +438,26 @@ export const exportSchema: Record<string, unknown> = {
         "exit_q4",
         "exit_q5",
         "exit_q6",
+        "exit_q7",
+        "exit_q8",
+        "exit_q9",
       ],
       properties: {
-        exit_q1: enumOrNull(["very", "mostly", "partly", "not_really"]),
-        exit_q2: enumOrNull(["very", "mostly", "partly", "not_really"]),
-        exit_q3: enumOrNull(["very", "fairly", "not_very", "not_at_all"]),
-        exit_q4: enumOrNull(["not_at_all", "a_little", "quite", "very"]),
-        exit_q5: enumOrNull([
-          "fine",
-          "uncomfortable",
-          "difficult",
-          "wish_not_seen",
-        ]),
-        exit_q6: { type: ["string", "null"], maxLength: 2000 },
+        exit_q1: enumOrNull(["not_at_all", "not_really", "mostly", "fully"]),
+        exit_q2: enumOrNull(["very_easy", "easy", "hard", "very_hard"]),
+        exit_q3: enumOrNull(["yes", "no"]),
+        exit_q4: enumOrNull(["not_at_all", "not_really", "mostly", "fully"]),
+        exit_q5: enumOrNull(["yes", "no"]),
+        exit_q6: enumOrNull(["shorter", "about_right", "longer"]),
+        exit_q7: freeText,
+        exit_q8: {
+          ...freeText,
+          description: "Null unless exit_q3 is yes.",
+        },
+        exit_q9: {
+          ...freeText,
+          description: "Null unless exit_q5 is yes.",
+        },
       },
     },
   },

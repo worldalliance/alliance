@@ -41,7 +41,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     await rankAndSave();
 
     expect(el.textContent).toContain("A few questions about the task");
-    expect(el.querySelector(".rhead")!.textContent).toBe("Post-survey");
+    expect(el.querySelector(".rhead")!.textContent).toBe("Wrap-up");
     expect(opts.onComplete).not.toHaveBeenCalled();
     button("Finish").click();
     await tick(0);
@@ -284,6 +284,54 @@ describe("mountKoraReview: moving through the pairs", () => {
       is_parent: "no",
       children_age_bands: null,
       child_ai_use: null,
+    });
+  });
+});
+
+describe("mountKoraReview: the exit survey", () => {
+  it("asks which conversation only after a yes, and saves null once it's hidden again", async () => {
+    mount({ assignment: assignment(["SAMPLE-01"]), collectExitSurvey: true });
+    await tick(10);
+    button("Got it").click();
+    await tick(1300);
+    await rankAndSave();
+    const pick = (question: string, value: string) => {
+      const i = el.querySelector<HTMLInputElement>(
+        `input[name$="sv-${question}"][value="${value}"]`,
+      )!;
+      i.checked = true;
+      i.dispatchEvent(new Event("change"));
+    };
+    const write = (id: string, text: string) => {
+      const t = el.querySelector<HTMLTextAreaElement>(`[id$="sv-${id}"]`)!;
+      t.value = text;
+      t.dispatchEvent(new Event("input"));
+    };
+    const followUp = (id: string) => el.querySelector(`[id$="sv-${id}"]`);
+    expect(followUp("exit_q8")).toBeNull();
+    expect(followUp("exit_q9")).toBeNull();
+    pick("exit_q3", "yes");
+    write("exit_q8", "The second one, it was borderline.");
+    pick("exit_q5", "yes");
+    write("exit_q9", "The first one.");
+    pick("exit_q5", "no");
+    expect(followUp("exit_q9")).toBeNull();
+    pick("exit_q6", "about_right");
+    button("Finish").click();
+    await tick(0);
+    await tick(0);
+    const e = saves.at(-1)!;
+    expectValid(e);
+    expect(e.exitSurvey).toEqual({
+      exit_q1: null,
+      exit_q2: null,
+      exit_q3: "yes",
+      exit_q4: null,
+      exit_q5: "no",
+      exit_q6: "about_right",
+      exit_q7: null,
+      exit_q8: "The second one, it was borderline.",
+      exit_q9: null,
     });
   });
 });

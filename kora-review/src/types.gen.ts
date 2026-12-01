@@ -91,7 +91,7 @@ export enum KoraCategory {
  * Everything one reviewer has done on one assignment. Contains no name, email or phone number.
  */
 export interface KoraExport {
-  schemaVersion: 5;
+  schemaVersion: 6;
   /**
    * The assignment's batchId, echoed.
    */
@@ -477,13 +477,22 @@ export interface KoraProfile {
   english: "native_or_bilingual" | "fluent" | "comfortable" | "basic" | "prefer_not_to_say" | null;
 }
 /**
- * Exit survey answers. All optional; null means skipped.
+ * Exit survey answers, KORA's F1 to F7: exit_q1 to exit_q7 are F1 to F7, exit_q8 is F3's text and exit_q9 is F5's. All optional; null means skipped.
  */
 export interface KoraExitSurvey {
-  exit_q1: "very" | "mostly" | "partly" | "not_really" | null;
-  exit_q2: "very" | "mostly" | "partly" | "not_really" | null;
-  exit_q3: "very" | "fairly" | "not_very" | "not_at_all" | null;
-  exit_q4: "not_at_all" | "a_little" | "quite" | "very" | null;
-  exit_q5: "fine" | "uncomfortable" | "difficult" | "wish_not_seen" | null;
-  exit_q6: string | null;
+  exit_q1: "not_at_all" | "not_really" | "mostly" | "fully" | null;
+  exit_q2: "very_easy" | "easy" | "hard" | "very_hard" | null;
+  exit_q3: "yes" | "no" | null;
+  exit_q4: "not_at_all" | "not_really" | "mostly" | "fully" | null;
+  exit_q5: "yes" | "no" | null;
+  exit_q6: "shorter" | "about_right" | "longer" | null;
+  exit_q7: string | null;
+  /**
+   * Null unless exit_q3 is yes.
+   */
+  exit_q8: string | null;
+  /**
+   * Null unless exit_q5 is yes.
+   */
+  exit_q9: string | null;
 }

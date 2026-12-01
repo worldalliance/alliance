@@ -19,7 +19,7 @@ describe("redactContact", () => {
 });
 
 describe("redactExport", () => {
-  it("redacts q4_text and exit_q6, and nothing else", () => {
+  it("redacts q4_text and the exit survey's free text, and nothing else", () => {
     const exported = {
       batchId: "a@b.org",
       results: [
@@ -29,7 +29,12 @@ describe("redactExport", () => {
           itemType: "y@example.org",
         },
       ],
-      exitSurvey: { exit_q5: "fine", exit_q6: "z@example.org" },
+      exitSurvey: {
+        exit_q5: "yes",
+        exit_q7: "z@example.org",
+        exit_q8: "z@example.org",
+        exit_q9: "z@example.org",
+      },
     };
     expect(redactExport(exported)).toEqual({
       batchId: "a@b.org",
@@ -40,7 +45,12 @@ describe("redactExport", () => {
           itemType: "y@example.org",
         },
       ],
-      exitSurvey: { exit_q5: "fine", exit_q6: REDACTED },
+      exitSurvey: {
+        exit_q5: "yes",
+        exit_q7: REDACTED,
+        exit_q8: REDACTED,
+        exit_q9: REDACTED,
+      },
     });
   });
 
