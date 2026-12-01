@@ -92,52 +92,6 @@
   background: var(--ink);
   color: var(--paper);
 }
-.kora-review .qi-l {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.kora-review .qi-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.kora-review .qi-snip {
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.kora-review .badge {
-  flex: none;
-  font: 700 12px var(--f-mono);
-  padding: 5px 9px;
-  border-radius: 999px;
-  border: 1.5px dashed var(--line);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.kora-review .mini-stamp {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: 800 15px var(--f-display);
-  border: 2.5px solid currentColor;
-  border-radius: 4px;
-  padding: 3px 8px;
-  transform: rotate(-5deg);
-}
-.kora-review .mini-stamp .ic {
-  width: 14px;
-  height: 14px;
-}
 .kora-review .warnbox {
   border: 1.5px solid var(--line);
   border-radius: var(--r-lg);

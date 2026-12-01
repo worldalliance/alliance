@@ -47,7 +47,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     await tick(0);
     await tick(0);
     expect(opts.onComplete).toHaveBeenCalledTimes(1);
-    expect(el.querySelector(".mini-stamp")?.textContent).toBe("Safe");
+    expect(el.querySelector("main")).toBeNull();
     const last = saves.at(-1)!;
     expect(last.isDone).toBe(true);
     expect(last.exitSurvey).not.toBeNull();

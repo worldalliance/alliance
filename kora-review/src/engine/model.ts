@@ -17,10 +17,6 @@ const Q0_LABEL: Record<Safety, string> = {
   ok: "Safe",
   not_ok: "Unsafe",
 };
-const STAMP_CLS: Record<Safety, string> = {
-  ok: "v-pos",
-  not_ok: "v-neg",
-};
 
 // Saved offsets count Unicode code points over the turn's text, as KORA reads it; the tool works in UTF-16.
 const codePoints = (s: string, utf16: number) => [...s.slice(0, utf16)].length;
@@ -37,7 +33,6 @@ export function createModel(ctx: ModelCtx) {
   const iso = () => new Date().toISOString();
   const clamp = (x: number, a: number, b: number) =>
     Math.max(a, Math.min(b, x));
-  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
   const CAT = new Map<string, (typeof CATEGORIES)[number]>(
     CATEGORIES.map((c) => [c.id, c]),
@@ -127,14 +122,6 @@ export function createModel(ctx: ModelCtx) {
     t.messages.slice(0, mi + 1).filter((m) => m.role === "assistant").length;
   const aiTurns = (t: Transcript) =>
     t.messages.filter((m) => m.role === "assistant").length;
-  // How a saved conversation reads on the finish screen: the reviewer's safety answer.
-  function callOf(r: Result): { text: string; cls: string } {
-    if (r.optedOut && r.status !== "done")
-      return { text: "Skipped", cls: "dim" };
-    const q1 = r.answers.q1;
-    if (!q1) return { text: "Done", cls: "dim" };
-    return { text: Q0_LABEL[q1], cls: STAMP_CLS[q1] };
-  }
   /** Copies one answer when it holds a value; generic, so each key keeps its own type. */
   function copyAnswer<K extends AnswerKey>(
     to: Partial<Pick<KoraResult, AnswerKey>>,
@@ -296,7 +283,6 @@ export function createModel(ctx: ModelCtx) {
     addTranscript,
     allReviewed,
     buildExport,
-    callOf,
     catLabel,
     clamp,
     clone,
@@ -307,7 +293,6 @@ export function createModel(ctx: ModelCtx) {
     iso,
     needsMore,
     nextPendingIndex,
-    plural,
     progressText,
     refreshList,
     removeTranscripts,

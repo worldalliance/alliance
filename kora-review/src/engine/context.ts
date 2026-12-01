@@ -40,7 +40,6 @@ export type Late = {
   needsWarning(t: Transcript): boolean;
   playOpener(): void;
   renderExit(): void;
-  renderFinish(): void;
   renderLoading(state: { failed: boolean }): void;
   renderProfile(): void;
   renderRank(): void;
