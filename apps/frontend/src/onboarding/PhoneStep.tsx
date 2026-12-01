@@ -25,27 +25,27 @@ export function PhoneStep({
   const labelId = useId();
   return (
     <>
-      <div className="flex flex-col gap-[clamp(0.4rem,1.2vh,0.85rem)]">
+      <div className="flex flex-col gap-1">
         <StepHeadline index={1}>{PHONE_HEADLINE}</StepHeadline>
         <StepNote index={2}>{PHONE_NOTE}</StepNote>
-      </div>
-      <div
-        className="ob-rise mx-auto flex w-full max-w-md flex-col gap-2 rounded-xl bg-white p-5"
-        style={riseStyle(3)}
-      >
-        <label id={labelId} className="font-medium text-zinc-900">
-          Phone number
-        </label>
-        <PhoneNumberInputWithCountry
-          labelId={labelId}
-          value={phoneNumber}
-          onChange={onPhoneNumberChange}
-        />
-        {refused && (
-          <p className="font-medium text-red-600" role="alert">
-            {PHONE_REFUSED}
-          </p>
-        )}
+        <div
+          className="ob-rise mx-auto mt-3 flex w-full max-w-md flex-col gap-2 rounded-xl bg-white p-3"
+          style={riseStyle(3)}
+        >
+          <span id={labelId} className="sr-only">
+            Phone number
+          </span>
+          <PhoneNumberInputWithCountry
+            labelId={labelId}
+            value={phoneNumber}
+            onChange={onPhoneNumberChange}
+          />
+          {refused && (
+            <p className="font-medium text-red-600" role="alert">
+              {PHONE_REFUSED}
+            </p>
+          )}
+        </div>
       </div>
       {onLogOut && (
         <button
