@@ -25,3 +25,14 @@ Read 2026-11-25 on `origin/main`: `findUnknownFormElementKind` in `shared/formre
 ## Google Play badge padding
 
 Measured 2026-11-25 by decoding the alpha channel of `sharedweb/forms/store-badges/google-play.png` (Google's `en_badge_web_generic.png`): a 646×250 image whose opaque pixels fill rows 41–208, so the badge is 168 rows tall with 41 transparent rows above and below. At 62px tall that is a ~41.7px badge with ~10.2px of padding on each side.
+
+## Photo upload fields
+
+Checked 2026-12-01 by reading each page.
+
+- Carbon, file uploader (common practice): https://carbondesignsystem.com/components/file-uploader/usage — a tertiary button when the page already has a primary one, left aligned; dropping a file is a separate drop-zone variant.
+- DWP Design System, file upload (common practice, stated as hypotheses without test results): https://design-system.dwp.gov.uk/research/file-upload/discoverable — dragging is a desktop pattern, with a visible button that opens native options on mobile.
+- WCAG 2.2 SC 2.5.7 (formal standard): https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html — anything done by dragging also works with a single pointer without dragging.
+- No source found compares photo field layouts by how many people add a photo.
+
+Read 2026-12-01: the dashed-box field had no drop handling (`sharedweb/forms/ImageUploadField.tsx`, `useImagePick.ts`). Measured 2026-12-01 from Tailwind's hex values against white: its zinc-200 icon is 1.27:1 and its zinc-300 border 1.48:1.
