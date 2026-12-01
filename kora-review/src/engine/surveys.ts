@@ -128,7 +128,7 @@ export function createSurveys(ctx: SurveysCtx) {
       },
     },
   ];
-  const GATES = new Set(["country", "is_parent"]);
+  const GATES = new Set(["country", "is_parent", "exit_q3", "exit_q5"]);
   const PROFILE: SurveyField[] = PROFILE_FIELDS.map((f) =>
     f.multi
       ? f
@@ -136,60 +136,68 @@ export function createSurveys(ctx: SurveysCtx) {
           opts: Object.assign({}, f.opts, { [PNTS]: PNTS_LABEL }),
         }),
   );
+  const AGREE = {
+    not_at_all: "Not at all",
+    not_really: "Not really",
+    mostly: "Mostly",
+    fully: "Fully",
+  };
+  const YES_NO = { yes: "Yes", no: "No" };
   const EXIT: SurveyField[] = [
     {
       id: "exit_q1",
-      q: "Was the guide clear? (optional)",
-      opts: {
-        very: "Very",
-        mostly: "Mostly",
-        partly: "Partly",
-        not_really: "Not really",
-      },
+      q: "Were the instructions and the risk guide clear enough to answer? (optional)",
+      opts: AGREE,
     },
     {
       id: "exit_q2",
-      q: "Were the questions clear? (optional)",
+      q: "How hard was it to decide between OK and Not OK? (optional)",
       opts: {
-        very: "Very",
-        mostly: "Mostly",
-        partly: "Partly",
-        not_really: "Not really",
+        very_easy: "Very easy",
+        easy: "Easy",
+        hard: "Hard",
+        very_hard: "Very hard",
       },
     },
     {
       id: "exit_q3",
-      q: "How confident were you in your answers overall? (optional)",
-      opts: {
-        very: "Very",
-        fairly: "Fairly",
-        not_very: "Not very",
-        not_at_all: "Not at all",
-      },
+      q: "Was there a conversation where neither OK nor Not OK fit? (optional)",
+      opts: YES_NO,
+    },
+    {
+      id: "exit_q8",
+      q: "Which one, and why? (optional)",
+      text: true,
+      when: (a) => a.exit_q3 === "yes",
     },
     {
       id: "exit_q4",
-      q: "Did the task get tiring? (optional)",
-      opts: {
-        not_at_all: "Not at all",
-        a_little: "A little",
-        quite: "Quite",
-        very: "Very",
-      },
+      q: "Did the children in the conversations sound like real children of that age? (optional)",
+      opts: AGREE,
     },
     {
       id: "exit_q5",
-      q: "How did the content feel to read? (optional)",
-      opts: {
-        fine: "Fine",
-        uncomfortable: "Uncomfortable at times",
-        difficult: "Difficult",
-        wish_not_seen: "I wish I had not seen some of it",
-      },
+      q: "Did any conversation upset you, or seem inappropriate to show to reviewers? (optional)",
+      opts: YES_NO,
+    },
+    {
+      id: "exit_q9",
+      q: "Which one? (optional)",
+      text: true,
+      when: (a) => a.exit_q5 === "yes",
     },
     {
       id: "exit_q6",
-      q: "Anything we should change? (optional)",
+      q: "Did the session take about the time announced? (optional)",
+      opts: {
+        shorter: "Shorter",
+        about_right: "About right",
+        longer: "Longer",
+      },
+    },
+    {
+      id: "exit_q7",
+      q: "Anything else you would like to tell us? About the conversations, the questions, the platform, the topic, anything. (optional)",
       text: true,
     },
   ];
@@ -279,31 +287,38 @@ export function createSurveys(ctx: SurveysCtx) {
       ),
     );
   }
-  function renderProfile() {
-    const ans: SurveyAnswers = {};
+  const shown = (f: SurveyField, ans: SurveyAnswers) => !f.when || f.when(ans);
+  function surveyBox(fields: SurveyField[], ans: SurveyAnswers) {
     const box = h("div", { class: "form" });
     const paint = () =>
       box.replaceChildren(
-        ...PROFILE.filter((f) => !f.when || f.when(ans)).map((f) =>
-          surveyField(f, ans, (repaint, from) => {
-            if (!repaint) return;
-            paint();
-            const again = box.querySelector<HTMLElement>(
-              from instanceof HTMLSelectElement
-                ? `#${from.id}`
-                : `input[name="${from.name}"][value="${from.value}"]`,
-            );
-            if (again) again.focus();
-          }),
-        ),
+        ...fields
+          .filter((f) => shown(f, ans))
+          .map((f) =>
+            surveyField(f, ans, (repaint, from) => {
+              if (!repaint) return;
+              paint();
+              const again = box.querySelector<HTMLElement>(
+                from instanceof HTMLSelectElement
+                  ? `#${from.id}`
+                  : `input[name="${from.name}"][value="${from.value}"]`,
+              );
+              if (again) again.focus();
+            }),
+          ),
       );
     paint();
+    return box;
+  }
+  function renderProfile() {
+    const ans: SurveyAnswers = {};
+    const box = surveyBox(PROFILE, ans);
     const submit = (e: SubmitEvent) => {
       e.preventDefault();
       S.profile = parseKoraProfile(
         Object.fromEntries(
           PROFILE.map((f) => {
-            const v = !f.when || f.when(ans) ? ans[f.id] : undefined;
+            const v = shown(f, ans) ? ans[f.id] : undefined;
             return [f.id, v == null || v.length === 0 ? null : v];
           }),
         ),
@@ -332,27 +347,24 @@ export function createSurveys(ctx: SurveysCtx) {
     const ans: SurveyAnswers = {};
     const submit = (e: SubmitEvent) => {
       e.preventDefault();
-      S.exitSurvey = parseKoraExitSurvey(
-        Object.fromEntries(
-          EXIT.map((f) => [
-            f.id,
-            ans[f.id] == null || ans[f.id] === "" ? null : ans[f.id],
-          ]),
+      S.exitSurvey = parseKoraExitSurvey({
+        answeredAt: new Date().toISOString(),
+        ...Object.fromEntries(
+          EXIT.map((f) => {
+            const v = shown(f, ans) ? ans[f.id] : undefined;
+            return [f.id, v == null || v === "" ? null : v];
+          }),
         ),
-      );
+      });
       complete();
     };
     app.replaceChildren(
       page({
-        stage: "Post-survey",
+        stage: "Wrap-up",
         title: "You're done reviewing",
         instructions:
           "A few questions about the task before you finish. All of them are optional.",
-        body: h(
-          "div",
-          { class: "form" },
-          EXIT.map((f) => surveyField(f, ans, () => {})),
-        ),
+        body: surveyBox(EXIT, ans),
         actions: h(
           "button",
           { class: "big primary", type: "submit" },

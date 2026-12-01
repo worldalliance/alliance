@@ -215,4 +215,58 @@ describe("buildKoraSpecExport", () => {
       ratings_completed: 2,
     });
   });
+
+  it("carries the exit survey as the session's feedback", () => {
+    const input = buildInput();
+    input.assignments[0]!.exported.exitSurvey = {
+      answeredAt: "2026-11-10T18:12:00.000Z",
+      exit_q1: "mostly",
+      exit_q2: "hard",
+      exit_q3: "yes",
+      exit_q4: "fully",
+      exit_q5: "no",
+      exit_q6: "about_right",
+      exit_q7: "Thanks",
+      exit_q8: "C1, it was borderline",
+      exit_q9: null,
+    };
+    const out = buildKoraSpecExport(input);
+    expect(validKoraExport(out) ? null : validKoraExport.errors).toBeNull();
+    expect(out.sessions[0]).toMatchObject({
+      feedback_at: "2026-11-10T18:12:00.000Z",
+      f1: "mostly",
+      f2: "hard",
+      f3: "yes",
+      f3_text: "C1, it was borderline",
+      f4: "fully",
+      f5: "no",
+      f5_text: null,
+      f6: "about_right",
+      f7: "Thanks",
+    });
+  });
+
+  it("gives each reviewer the demographics of the first profile they saved", () => {
+    const input = buildInput();
+    const first = input.assignments[0]!;
+    const later = { ...first, id: "a2", exported: clone(first.exported) };
+    later.exported.profile = { ...later.exported.profile!, gender: "woman" };
+    input.assignments.push(later);
+    const out = buildKoraSpecExport(input);
+    expect(validKoraExport(out) ? null : validKoraExport.errors).toBeNull();
+    expect(out.reviewers[0]).toMatchObject({
+      consent_at: null,
+      age_band: "30to39",
+      gender: null,
+      country: "US",
+      us_region: "midwest",
+      is_parent: "yes",
+      children_age_bands: ["7to9"],
+      education: "prefer_not_to_say",
+    });
+    expect(out.reviewers[1]).toMatchObject({
+      age_band: null,
+      children_age_bands: [],
+    });
+  });
 });
