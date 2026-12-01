@@ -164,8 +164,7 @@ export class ActionUpdatesController {
   @UseGuards(AuthGuard)
   @ApiOkResponse({ type: ActionUpdateDto, isArray: true })
   async allUpdates(@Request() req: JwtRequest): Promise<ActionUpdateDto[]> {
-    const updates = await this.actionUpdates.getActionUpdates(
-      undefined,
+    const updates = await this.actionUpdates.getNewestUpdatePerProject(
       req.user.sub,
     );
     return this.withParticipantPictures(updates);
