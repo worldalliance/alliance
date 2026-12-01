@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react-native";
 import { ScrollView, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppDrawer } from "../lib/AppDrawerContext";
 import { isPathActive } from "../lib/isPathActive";
 import { Anchor, WalkthroughAnchor } from "../lib/onboarding/walkthrough";
@@ -31,12 +32,6 @@ const navItems: NavItem[] = [
     href: "/actions",
     icon: Layers,
     matchPaths: ["/actions", "/action"],
-  },
-  {
-    name: "Information",
-    href: "/information",
-    icon: BookText,
-    matchPaths: ["/information"],
   },
   {
     name: "Search",
@@ -69,12 +64,19 @@ const navItems: NavItem[] = [
     icon: Settings,
     matchPaths: ["/settings"],
   },
+  {
+    name: "Information",
+    href: "/information",
+    icon: BookText,
+    matchPaths: ["/information"],
+  },
 ];
 
 export default function Sidebar() {
   const { closeDrawer } = useAppDrawer();
   const pathname = usePathname();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const handleNavigate = (href: RoutePath) => {
     closeDrawer();
@@ -83,10 +85,14 @@ export default function Sidebar() {
 
   return (
     <ScrollView
-      contentContainerStyle={{ paddingTop: 48, paddingBottom: 0 }}
-      style={{ backgroundColor: colors.grey[0] }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingTop: 48,
+        paddingBottom: insets.bottom + 16,
+      }}
+      style={{ flex: 1, backgroundColor: colors.grey[0] }}
     >
-      <View className="flex-1">
+      <View style={{ flexGrow: 1 }}>
         {/* Close button */}
         <View className="flex-row justify-end px-4">
           <TouchableOpacity onPress={closeDrawer} className="p-2">
@@ -115,7 +121,7 @@ export default function Sidebar() {
           </TouchableOpacity>
         </View>
 
-        <View className="px-4">
+        <View className="px-4" style={{ flexGrow: 1 }}>
           {navItems.map((item) => {
             const active = isPathActive(pathname, item.matchPaths);
             const Icon = item.icon;
@@ -140,12 +146,15 @@ export default function Sidebar() {
               </TouchableOpacity>
             );
 
+            const atFoot = item.href === "/information";
             return item.href === "/membership" ? (
               <Anchor key={item.name} name={WalkthroughAnchor.MembershipLink}>
                 {row}
               </Anchor>
             ) : (
-              <View key={item.name}>{row}</View>
+              <View key={item.name} className={atFoot ? "mt-auto" : undefined}>
+                {row}
+              </View>
             );
           })}
         </View>

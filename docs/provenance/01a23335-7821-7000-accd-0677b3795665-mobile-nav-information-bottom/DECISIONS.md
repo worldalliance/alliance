@@ -1,0 +1,3 @@
+- The mobile navbar is the drawer in `apps/mobile/components/Sidebar.tsx`. Information was the second item, under Projects. It is now the last item, after Settings.
+- The row sits at the foot of the drawer. The list is shorter than the screen, so last-in-list would leave Information under Settings in the upper half. Free space above the row (`margin-top: auto`) puts it at the foot, and when the list is taller than the drawer it stays last and scrolls with the rest. Bottom padding is the safe-area inset plus 16 so the row clears the home indicator.
+- The web side nav already lists Information last, in the same block as the other destinations, so this change leaves it alone.

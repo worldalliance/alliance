@@ -57,6 +57,7 @@ mock.module("react-native", () => ({
       children ?? null,
     ),
   TouchableOpacity: Host,
+  ScrollView: Host,
   StyleSheet: { absoluteFill: {}, create: (styles: unknown) => styles },
   ActivityIndicator: () => null,
   Image: ({
@@ -75,8 +76,13 @@ mock.module("react-native", () => ({
 }));
 mock.module("expo-router", () => ({
   useIsFocused: () => true,
+  usePathname: () => "/",
+  useRouter: () => ({ replace: () => {} }),
   useUnstableGlobalHref: () => "/",
   router: { push: () => {} },
+}));
+mock.module("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
 mock.module("expo-updates", () => ({
   useUpdates: () => ({ isUpdatePending: false }),
@@ -95,8 +101,16 @@ mock.module("expo-secure-store", () => ({
 // icon here when a component test renders it.
 mock.module("lucide-react-native", () => ({
   ArrowRight: () => null,
+  BookText: () => null,
   ClipboardList: () => null,
+  FileText: () => null,
+  Globe: () => null,
   Layers: () => null,
+  QrCode: () => null,
+  Search: () => null,
+  Settings: () => null,
   User: () => null,
+  UserPlus: () => null,
+  X: () => null,
 }));
 /* eslint-enable no-restricted-properties */
