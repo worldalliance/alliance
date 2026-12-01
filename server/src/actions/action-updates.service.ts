@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { max } from "date-fns";
+import { uniqBy } from "es-toolkit";
 import {
   assertLive,
   softDeleteCascade,
@@ -346,13 +347,15 @@ export class ActionUpdatesService {
   ): Promise<ActionUpdate[]> {
     const updates = await this.actionUpdateRepository.find({
       where: publishedActionUpdateWhere(new Date()),
-      order: { date: "DESC" },
-      relations: { action: true, schemaSnapshot: true },
+      order: { date: "DESC", id: "DESC" },
+      relations: { action: { project: true }, schemaSnapshot: true },
       select: {
         action: {
+          id: true,
           name: true,
           image: true,
           usersCompleted: true,
+          project: { id: true },
         },
       },
     });
@@ -362,6 +365,14 @@ export class ActionUpdatesService {
     });
     const visible = updates.filter((update) => visibleIds.has(update.actionId));
     return limit != null ? visible.slice(0, limit) : visible;
+  }
+
+  /** The newest update the member can see of each project, newest first. */
+  async getNewestUpdatePerProject(userId: number): Promise<ActionUpdate[]> {
+    const updates = await this.getActionUpdates(undefined, userId);
+    return uniqBy(updates, ({ actionId, action }) =>
+      action?.project ? `project-${action.project.id}` : `action-${actionId}`,
+    );
   }
 
   /**

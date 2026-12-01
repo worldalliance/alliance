@@ -1,7 +1,13 @@
+import { setEnv } from "@alliance/common/set-env";
 import type { ActionUpdateDto } from "@alliance/shared/client";
-import { act, render, screen } from "@testing-library/react";
-import { expect, it } from "bun:test";
+import { PLAY_MARKER_VIEW_BOX } from "@alliance/shared/lib/actionUpdateCard";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterAll, beforeAll, expect, it } from "bun:test";
 import HomeUpdateCard from "./HomeUpdateCard";
+
+const originalPort = process.env.EXPO_PUBLIC_ALLIANCE_API_PORT;
+beforeAll(() => setEnv("EXPO_PUBLIC_ALLIANCE_API_PORT", "4005"));
+afterAll(() => setEnv("EXPO_PUBLIC_ALLIANCE_API_PORT", originalPort));
 
 const update: ActionUpdateDto = {
   id: 3,
@@ -74,4 +80,31 @@ it("shows every participant picture above the web card's 20rem cutoff", () => {
   expect(shown).toHaveLength(2);
   expect(shown[0]?.parentElement?.className).not.toContain("-ml-2");
   expect(shown[1]?.parentElement?.className).toContain("-ml-2");
+});
+
+it("shows a video's still with a play marker, kept when the still fails to load", () => {
+  const { container } = render(
+    <HomeUpdateCard
+      update={{
+        ...update,
+        schema: {
+          blocks: [
+            { type: "display", kind: "video", src: "videos/123", videoId: 37 },
+          ],
+        },
+      }}
+      isNew={false}
+      onOpen={() => {}}
+    />,
+  );
+  const marker = () =>
+    container.querySelector(`svg[viewBox="${PLAY_MARKER_VIEW_BOX}"]`);
+
+  const still = container.querySelector("img")!;
+  expect(still.getAttribute("src")).toEndWith("/videos/37/poster.jpg");
+  expect(marker()).toBeTruthy();
+
+  fireEvent.error(still);
+  expect(container.querySelector("img")).toBeNull();
+  expect(marker()).toBeTruthy();
 });

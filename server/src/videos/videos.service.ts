@@ -1,3 +1,4 @@
+import { VIDEO_POSTER_FILENAME } from "@alliance/common/video-src";
 import {
   DeleteObjectCommand,
   ListObjectsV2Command,
@@ -11,11 +12,14 @@ import {
   Logger,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import sharp from "sharp";
 import { softDeleteCascade, updateLive } from "src/datasources/soft-delete";
 import type { Repository } from "src/utils/Repository";
 import { assetsBucket } from "../s3/assets-bucket";
 import type { VideoDetailResponse } from "./dto/video-response.dto";
 import { Video } from "./entities/video.entity";
+
+const POSTER_MAX_WIDTH = 1280;
 
 @Injectable()
 export class VideosService {
@@ -133,15 +137,39 @@ export class VideosService {
       }),
     );
 
-    const segments = (listResult.Contents ?? []).map((obj) => ({
-      filename: obj.Key!.split("/").pop()!,
-      size: obj.Size ?? 0,
-      key: obj.Key!,
-    }));
+    const segments = (listResult.Contents ?? [])
+      .map((obj) => ({
+        filename: obj.Key!.split("/").pop()!,
+        size: obj.Size ?? 0,
+        key: obj.Key!,
+      }))
+      .filter(({ filename }) => filename !== VIDEO_POSTER_FILENAME);
 
     const totalOutputSize = segments.reduce((sum, seg) => sum + seg.size, 0);
 
     return { video, segments, totalOutputSize };
+  }
+
+  async setVideoPoster(id: number, image: Buffer): Promise<boolean> {
+    const video = await this.getVideo(id);
+    if (!video) return false;
+
+    const poster = await sharp(image)
+      .resize({ width: POSTER_MAX_WIDTH, withoutEnlargement: true })
+      .jpeg({ quality: 80 })
+      .toBuffer()
+      .catch(() => {
+        throw new BadRequestException("The poster is not an image");
+      });
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: assetsBucket(),
+        Key: `${video.key}/${VIDEO_POSTER_FILENAME}`,
+        Body: poster,
+        ContentType: "image/jpeg",
+      }),
+    );
+    return true;
   }
 
   async replaceVideoContent(

@@ -9,3 +9,16 @@ const UPLOADED_VIDEO_SOURCE =
 export function uploadedVideoKey(src: string): string | undefined {
   return UPLOADED_VIDEO_SOURCE.exec(src)?.[1];
 }
+
+/** The still stored beside an uploaded video's playlist. */
+export const VIDEO_POSTER_FILENAME = "poster.jpg";
+
+export function videoPosterUrl({
+  videoId,
+  apiUrl,
+}: {
+  videoId: number;
+  apiUrl: string;
+}): string {
+  return `${apiUrl}/videos/${videoId}/${VIDEO_POSTER_FILENAME}`;
+}

@@ -34,6 +34,7 @@ serveApi(
       }
       return Response.json(video);
     },
+    "GET /videos/:id/poster.jpg": () => new Response(),
     "POST /videos/:id/replace": async ({ request }) => {
       const files = (await request.formData()).getAll("files");
       replacedWith.push(files.map((f) => (f instanceof File ? f.name : "")));

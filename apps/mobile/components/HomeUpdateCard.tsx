@@ -1,12 +1,18 @@
 import type { ActionUpdateDto } from "@alliance/shared/client";
-import { useUpdateCardContent } from "@alliance/shared/lib/actionUpdateCard";
+import {
+  coverImageUrl,
+  CoverKind,
+  PLAY_MARKER_VIEW_BOX,
+  useUpdateCardContent,
+  type UpdateCover,
+} from "@alliance/shared/lib/actionUpdateCard";
 import { formatTime } from "@alliance/shared/lib/utils";
 import { cn } from "@alliance/shared/styles/util";
 import { router } from "expo-router";
-import { ArrowRight, ClipboardList, Layers } from "lucide-react-native";
+import { ArrowRight, ClipboardList, Layers, Play } from "lucide-react-native";
 import { memo, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
-import { resolveImageSource } from "../lib/config";
+import { getApiUrl } from "../lib/config";
 import { colors } from "../lib/style/colors";
 import ProfileImage from "./ProfileImage";
 import Text, { FontWeight } from "./system/Text";
@@ -64,6 +70,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
             <MosaicTile
               cover={tiles[0]}
               onError={markFailed}
+              large
               className="flex-[2]"
             />
             <View className="flex-1 gap-0.5">
@@ -84,6 +91,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
               key={cover.src}
               cover={cover}
               onError={markFailed}
+              large={tiles.length === 1}
               className="flex-1"
             />
           ))
@@ -173,23 +181,52 @@ function MosaicTile({
   cover,
   onError,
   hiddenCount = 0,
+  large = false,
   className,
 }: {
-  cover: { src: string; alt: string };
+  cover: UpdateCover;
   onError: (src: string) => void;
   hiddenCount?: number;
+  large?: boolean;
   className?: string;
 }) {
+  const uri = coverImageUrl({ cover, apiUrl: getApiUrl() });
   return (
     <View className={cn("overflow-hidden", className)}>
-      <Image
-        source={{ uri: resolveImageSource(cover.src) }}
-        onError={() => onError(cover.src)}
-        accessibilityLabel={cover.alt}
-        accessibilityIgnoresInvertColors
-        resizeMode="cover"
-        style={StyleSheet.absoluteFill}
-      />
+      {uri === null ? (
+        <View
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={cover.alt}
+          className="absolute inset-0 bg-zinc-800"
+        />
+      ) : (
+        <Image
+          source={{ uri }}
+          onError={() => onError(cover.src)}
+          accessibilityLabel={cover.alt}
+          accessibilityIgnoresInvertColors
+          resizeMode="cover"
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      {cover.kind === CoverKind.Video && hiddenCount === 0 && (
+        <View
+          className="absolute inset-0 items-center justify-center"
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          <View className="opacity-50">
+            <Play
+              size={large ? 64 : 40}
+              viewBox={PLAY_MARKER_VIEW_BOX}
+              color={colors.text.disabled}
+              fill={colors.text.disabled}
+              accessible={false}
+            />
+          </View>
+        </View>
+      )}
       {hiddenCount > 0 && (
         <View
           className="absolute inset-0 items-center justify-center bg-black/50"

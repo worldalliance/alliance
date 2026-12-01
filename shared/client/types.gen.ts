@@ -15591,6 +15591,34 @@ export type VideosReplaceVideoAdminResponses = {
 
 export type VideosReplaceVideoAdminResponse = VideosReplaceVideoAdminResponses[keyof VideosReplaceVideoAdminResponses];
 
+export type VideosSetVideoPosterAdminData = {
+    body: {
+        file: Blob | File;
+    };
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/videos/{id}/poster';
+};
+
+export type VideosSetVideoPosterAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type VideosSetVideoPosterAdminError = VideosSetVideoPosterAdminErrors[keyof VideosSetVideoPosterAdminErrors];
+
+export type VideosSetVideoPosterAdminResponses = {
+    200: {
+        [key: string]: never;
+    };
+};
+
+export type VideosSetVideoPosterAdminResponse = VideosSetVideoPosterAdminResponses[keyof VideosSetVideoPosterAdminResponses];
+
 export type VideosStreamVideoFileData = {
     body?: never;
     path: {
