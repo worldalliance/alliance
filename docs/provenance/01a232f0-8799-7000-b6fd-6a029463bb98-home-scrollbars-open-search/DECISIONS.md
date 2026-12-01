@@ -1,0 +1,18 @@
+# Decisions
+
+- **Each column scrolls whole, and its bar's track is inset.** Native sticky headings need to sit inside the scroller, whose bar would otherwise start at the top bar. `::-webkit-scrollbar-track` takes a margin, and setting it means styling the whole bar. Firefox has no equivalent, so its bars start level with each other at the top bar. (agent decision)
+- **Only classic scroll bars are styled.** Styling an overlay bar, the macOS default with a trackpad, would make it always show and take up width. `data-classic-scrollbars` on `html` says the system's bars take width. (agent decision)
+- **The space between sections lives in the headings**, so one heading pushes out the last with no gap where neither is pinned. (agent decision)
+- **Sticky headings apply at every web width**, including "Project updates" in the main column below 1150px. (agent interpretation)
+- **With announcements above "Tasks" or progress bars above "Project updates"**, that heading becomes pinned once scrolled to; the scroll bar starts in the same place. (agent decision)
+- **The tour scrolls anchors clear of a pinned heading.** (agent decision)
+- **The search field shows focus by its caret and a darker grey**, since a focus ring would be a stroke. Its icon and placeholder are about the lightest grey that reaches 4.5:1 on the field's grey in every state. (agent decision)
+- **The nav's first button lines up with the top of the headings' letters**, 96px down, not the 6px of line space above them. (agent interpretation)
+- **One search position on every page.** The search bar belongs to the shared top bar, so it keeps the tasks page's main-column left edge on every page rather than moving with each page's own layout. `homeLayout.ts` holds the geometry both use, so they can't drift. (agent decision)
+- **The tasks page's column keeps the widths and gaps** set by docs/provenance/01a233a2-0dc6-7000-bcf1-2f4ebe08f642-homepage-sidebar-gap; the search follows them. From 900px the bell and profile lie over the search's row, so its column centres in the same width; below that the column is full width and both start at the same padding. (agent decision)
+- **Open at every width, phones included.** The icon-and-expand step is gone everywhere; on phones the results span the full width under the top bar. (agent interpretation)
+- **Industry standard means the WAI-ARIA APG editable combobox with a list popup**, plus a search landmark, a clear button, and ⌘K or Ctrl+K shown in the field. Escape closes the results, then clears the text. Leaving the field closes the results and keeps the text. Enter opens a result only while the results show. (agent decision; from the agent's knowledge of that pattern; no source was opened)
+- **Mobile app unchanged.** Its search is a screen of its own with the field already open, and its home screen has no sidebar. (agent decision)
+- **`/search` keeps its own field.** It takes focus on load; ⌘K goes to the top bar's. (agent decision)
+- **`isMac` moves to `sharedweb`**, since the search field is its second caller after the admin panel's shortcuts. (agent decision)
+- **Half width means 360px from `md` up**, half the main section's full 720px, sharing its left edge. Where the section is narrower the field stays up to 360px rather than shrinking to half, and on phones it keeps the space between the menu and the bell. (agent interpretation)

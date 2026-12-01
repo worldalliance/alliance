@@ -1,20 +1,18 @@
 import type { ActionUpdateDto } from "@alliance/shared/client";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { useHomeActionUpdates } from "@alliance/shared/lib/useActionUpdates";
-import { cn } from "@alliance/shared/styles/util";
 import type { ReactNode } from "react";
 import { href, Link } from "react-router";
 import { WalkthroughAnchor } from "../onboarding/walkthrough/steps";
+import HomeSectionHeading from "./HomeSectionHeading";
 import LoadFailed from "./LoadFailed";
 
 const NO_UPDATES: ActionUpdateDto[] = [];
 
 /** The tasks page's project updates: heading, load states, and the cards `children` lays out. */
 export default function HomeUpdatesSection({
-  className,
   children,
 }: {
-  className?: string;
   children: (params: {
     updates: ActionUpdateDto[];
     isNew: (updateId: number) => boolean;
@@ -28,18 +26,22 @@ export default function HomeUpdatesSection({
   return (
     <section
       aria-label="Project updates"
-      className={cn("flex flex-col gap-4", className)}
+      className="flex flex-col"
       data-walkthrough={WalkthroughAnchor.ActionUpdates}
     >
-      <div className="flex flex-row justify-between items-center px-1">
-        <p className="text-base font-semibold text-zinc-500">Project updates</p>
-        <Link
-          to={href("/action-updates")}
-          className="font-medium text-green hover:underline"
-        >
-          See all
-        </Link>
-      </div>
+      <HomeSectionHeading>
+        <div className="flex flex-row justify-between items-center px-1">
+          <p className="text-base font-semibold text-zinc-500">
+            Project updates
+          </p>
+          <Link
+            to={href("/action-updates")}
+            className="font-medium text-green hover:underline"
+          >
+            See all
+          </Link>
+        </div>
+      </HomeSectionHeading>
 
       {failed ? (
         <LoadFailed

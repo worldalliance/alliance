@@ -2,6 +2,7 @@ import useHomeFeed from "@alliance/shared/lib/useHomeFeed";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useInfiniteScrollSentinel } from "../hooks/useInfiniteScrollSentinel";
 import FeedItems from "./FeedItems";
+import HomeSectionHeading from "./HomeSectionHeading";
 
 const LIMIT = 5;
 
@@ -39,9 +40,9 @@ const HomeFeed = () => {
 
   return (
     <div className="flex flex-col">
-      <p className="text-base font-semibold text-zinc-500 mb-4">
-        Recent activity
-      </p>
+      <HomeSectionHeading>
+        <p className="text-base font-semibold text-zinc-500">Recent activity</p>
+      </HomeSectionHeading>
       <div className="flex flex-col gap-y-2 *:p-4">
         <FeedItems
           items={items}
