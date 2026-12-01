@@ -38,6 +38,7 @@ import {
   resultTranscriptIds,
   withoutResultsFor,
 } from "./kora-export-check";
+import { currentExport } from "./kora-export-upgrade";
 import { type KoraHome, koraHome } from "./kora-home";
 import { koraOffer, koraProgress } from "./kora-home-queries";
 import {
@@ -252,7 +253,10 @@ export class KoraReviewService {
           ? completionOf({ assignment, reviewer, statuses: statuses.values() })
           : null;
       const now = new Date();
-      const changed = changedResults(assignment.export, exported);
+      const changed = changedResults(
+        currentExport(assignment.export),
+        exported,
+      );
       await manager.update(
         KoraAssignment,
         { id: assignment.id },
@@ -454,7 +458,7 @@ export class KoraReviewService {
       extra: assignment.extra,
       size,
       transcripts: held.map(loadedTranscript),
-      savedExport: asRecord(assignment.export),
+      savedExport: asRecord(currentExport(assignment.export)),
     };
     return {
       ...(await this.summary(manager, reviewer, KoraReviewPhase.Reviewing)),
