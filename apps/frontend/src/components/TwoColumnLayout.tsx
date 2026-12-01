@@ -1,6 +1,5 @@
 import { cn } from "@alliance/shared/styles/util";
-import { ReactNode, RefObject } from "react";
-import { HOME_SIDEBAR_WIDTH } from "../lib/homeLayout";
+import { ReactNode, RefObject, useLayoutEffect, useRef } from "react";
 
 const TWO_COLUMN_LAYOUT_CLASSNAME =
   "w-full h-[calc(100vh-var(--navbar-top-bar-height))] bg-page";
@@ -24,14 +23,32 @@ interface TwoColumnLayoutProps {
 export default function TwoColumnLayout({
   main,
   sidebar,
-  sidebarWidth = HOME_SIDEBAR_WIDTH,
+  sidebarWidth = 380,
   className = "",
   noSidebarOverflow = false,
   mainScrollRef,
   stickyHeadings = false,
 }: TwoColumnLayoutProps) {
+  const scrollbarProbeRef = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!stickyHeadings) return;
+    document.documentElement.toggleAttribute(
+      "data-classic-scrollbars",
+      (scrollbarProbeRef.current?.offsetWidth ?? 0) > 0,
+    );
+  }, [stickyHeadings]);
+
   return (
     <div className={cn(TWO_COLUMN_LAYOUT_CLASSNAME, className)}>
+      {/* As wide as a scroll bar: none where the system's bars overlay content. */}
+      {stickyHeadings && (
+        <div
+          ref={scrollbarProbeRef}
+          className="invisible absolute max-h-0 overflow-y-scroll"
+          aria-hidden
+        />
+      )}
       <div className="absolute rounded-lg top-0 left-0 bottom-0 right-0 flex flex-row items-center overflow-hidden">
         <div
           ref={mainScrollRef}
