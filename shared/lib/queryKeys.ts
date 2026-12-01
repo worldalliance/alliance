@@ -159,6 +159,8 @@ export const queryKeys = {
   koraReview: () => ["koraReviewState"] as const,
   koraActionReview: (actionId: number) =>
     ["koraActionReviewState", actionId] as const,
+  koraActionProgress: (actionId: number) =>
+    ["koraActionReviewProgress", actionId] as const,
   koraHome: () => ["koraReviewHome"] as const,
   koraState: () => ["koraState"] as const,
   webHandoff: () => ["webHandoffCreate"] as const,

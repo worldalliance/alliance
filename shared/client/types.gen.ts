@@ -2414,6 +2414,13 @@ export type KoraReviewStateDto = {
     assignment?: KoraReviewAssignmentDto;
 };
 
+export type KoraActionReviewProgressDto = {
+    /**
+     * Whether opening the review resumes one already started
+     */
+    started: boolean;
+};
+
 export type ActionReviewerResponseDto = {
     /**
      * Display name of the reviewer
@@ -11429,6 +11436,30 @@ export type KoraActionReviewStateResponses = {
 };
 
 export type KoraActionReviewStateResponse = KoraActionReviewStateResponses[keyof KoraActionReviewStateResponses];
+
+export type KoraActionReviewProgressData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/kora-review/progress';
+};
+
+export type KoraActionReviewProgressErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraActionReviewProgressError = KoraActionReviewProgressErrors[keyof KoraActionReviewProgressErrors];
+
+export type KoraActionReviewProgressResponses = {
+    200: KoraActionReviewProgressDto;
+};
+
+export type KoraActionReviewProgressResponse = KoraActionReviewProgressResponses[keyof KoraActionReviewProgressResponses];
 
 export type ActionsFindAllLoggedInData = {
     body?: never;

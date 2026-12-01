@@ -164,6 +164,22 @@ export class KoraReviewService {
     });
   }
 
+  /** Whether the member has an unfinished review for the action that opening it would resume. */
+  async startedForAction(params: {
+    userId: number;
+    actionId: number;
+  }): Promise<boolean> {
+    const open = {
+      actionId: params.actionId,
+      reviewer: { userId: params.userId },
+      completedAt: IsNull(),
+    };
+    return this.dataSource.getRepository(KoraAssignment).existsBy([
+      { ...open, closesAt: IsNull() },
+      { ...open, closesAt: MoreThan(new Date()) },
+    ]);
+  }
+
   /** Adds the client's report of active review time, capped by the time since its last report. */
   async reportActiveTime(params: {
     identity: KoraIdentity;

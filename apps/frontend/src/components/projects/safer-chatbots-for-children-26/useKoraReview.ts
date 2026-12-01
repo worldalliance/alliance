@@ -86,6 +86,9 @@ export function useKoraActionReview(actionId: number) {
       });
       invalidateActions(queryClient);
       void queryClient.invalidateQueries({
+        queryKey: queryKeys.koraActionProgress(actionId),
+      });
+      void queryClient.invalidateQueries({
         queryKey: queryKeys.action(actionId),
       });
     },

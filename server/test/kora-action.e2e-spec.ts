@@ -169,6 +169,30 @@ describe("Kora review actions (e2e)", () => {
     expect(await completed(kora.id)).toBe(false);
   });
 
+  it("tells a card whether the member's review has started, without starting it", async () => {
+    await uploadTwo();
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    const other = await liveAction("Another one", ActionTaskKind.KoraReview);
+    const started = async (actionId: number) =>
+      (
+        await member()
+          .get(`${reviewPath(actionId)}/progress`)
+          .expect(200)
+      ).body;
+
+    expect(await started(kora.id)).toEqual({ started: false });
+    expect(await started(kora.id)).toEqual({ started: false });
+    await member().get(reviewPath(kora.id)).expect(200);
+    expect(await started(kora.id)).toEqual({ started: true });
+    expect(await started(other.id)).toEqual({ started: false });
+
+    await rate(member(), 2, reviewPath(kora.id));
+    expect(await started(kora.id)).toEqual({ started: false });
+    await request(ctx.app.getHttpServer())
+      .get(`${reviewPath(kora.id)}/progress`)
+      .expect(401);
+  });
+
   it("resumes the action's own assignment on a later visit", async () => {
     await uploadTwo();
     const kora = await liveAction(
