@@ -23,14 +23,12 @@ async function hasPoster(videoId: number): Promise<boolean> {
 }
 
 /** Stores a still for an uploaded video that has none, for update cards to show. */
-export function useVideoPoster(videoId: number | undefined) {
+export function useVideoPoster(videoId: number) {
   return useQuery({
-    queryKey: queryKeys.videoPoster(videoId ?? 0),
-    enabled: videoId !== undefined,
+    queryKey: queryKeys.videoPoster(videoId),
     staleTime: Infinity,
     retry: false,
     queryFn: async () => {
-      if (videoId === undefined) throw new Error("No video");
       if (await hasPoster(videoId)) return true;
       const manifestUrl = videoManifestUrl({
         src: "",
