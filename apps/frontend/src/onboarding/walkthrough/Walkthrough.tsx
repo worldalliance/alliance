@@ -154,6 +154,13 @@ function pinnedHeaderBottom(): number {
   return bottom;
 }
 
+/** What a heading pinned in `scroller` covers, unless it is `el`'s own. */
+function stickyHeadingHeight(scroller: Element | Window, el: Element): number {
+  if (!(scroller instanceof Element)) return 0;
+  const { scrollPaddingTop } = getComputedStyle(scroller);
+  return el.querySelector(".sticky") ? 0 : parseFloat(scrollPaddingTop) || 0;
+}
+
 /**
  * How far to scroll to bring `box` inside the band between the pinned header
  * and the dialogue. An anchor taller than the band gets its head pinned to the
@@ -287,13 +294,18 @@ export function Walkthrough() {
         // The dialogue covers the foot of the screen, so the anchor is scrolled
         // into what is left above it rather than to the viewport's own middle.
         const safeBottom = dialogueBox?.top ?? window.innerHeight;
-        const delta = scrollDelta(r, safeBottom, headerBottom);
+        const scroller = scrollParent(el);
+        const delta = scrollDelta(
+          r,
+          safeBottom,
+          headerBottom + stickyHeadingHeight(scroller, el),
+        );
         if (
           Math.abs(delta) > 8 &&
           scrolls < MAX_SCROLLS &&
           Date.now() - lastScroll > SCROLL_SETTLE_MS
         ) {
-          scrollParent(el).scrollBy({ top: delta, behavior: "smooth" });
+          scroller.scrollBy({ top: delta, behavior: "smooth" });
           scrolls += 1;
           lastScroll = Date.now();
         }

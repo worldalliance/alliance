@@ -260,7 +260,7 @@ const NavbarVertical: React.FC<{
         >
           <Link
             to={href("/")}
-            className="mb-12 h-sm md:mb-13 md:flex md:h-(--navbar-top-bar-height) md:items-center"
+            className="mb-12 h-sm md:mb-5.5 md:flex md:h-(--navbar-top-bar-height) md:items-center"
           >
             <p className="font-logotype p-3 text-xl whitespace-nowrap md:py-0">
               The Alliance

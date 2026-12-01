@@ -49,7 +49,7 @@ it.each([true, false])(
   (immersive) => {
     renderChrome({ immersive });
     expect(inertOf(screen.getByRole("main"))).toBe(immersive);
-    expect(inertOf(screen.getByRole("button", { name: "Search" }))).toBe(
+    expect(inertOf(screen.getByRole("combobox", { name: "Search" }))).toBe(
       immersive,
     );
     const bell = document.querySelector<HTMLElement>(".lucide-bell");
@@ -59,12 +59,12 @@ it.each([true, false])(
 );
 
 it.each([true, false])(
-  "opens search from Cmd+K only while not immersive (%s)",
+  "focuses search from Cmd+K only while not immersive (%s)",
   (immersive) => {
     renderChrome({ immersive });
-    fireEvent.keyDown(window, { key: "k", metaKey: true });
-    expect(
-      screen.queryByRole("button", { name: "Close search" }) === null,
-    ).toBe(immersive);
+    const input = screen.getByRole("combobox", { name: "Search" });
+    const prevented = !fireEvent.keyDown(window, { key: "k", metaKey: true });
+    expect(prevented).toBe(!immersive);
+    expect(document.activeElement === input).toBe(!immersive);
   },
 );

@@ -281,3 +281,37 @@ html[data-flow-panel] body {
   overflow: hidden;
   scrollbar-gutter: auto;
 }
+
+/* The tasks page's columns: the bar starts below the heading pinned at the top
+   of each. Overlay bars keep the system's look, since styling one would leave it
+   always showing. */
+.heading-inset-scroll {
+  scroll-padding-top: 4.5rem;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  html[data-classic-scrollbars] .heading-inset-scroll {
+    /* Any other value turns off the ::-webkit-scrollbar rules. */
+    scrollbar-color: auto;
+  }
+
+  html[data-classic-scrollbars] .heading-inset-scroll::-webkit-scrollbar {
+    width: 15px;
+  }
+
+  html[data-classic-scrollbars] .heading-inset-scroll::-webkit-scrollbar-track {
+    margin-top: 4.5rem;
+    background: transparent;
+  }
+
+  html[data-classic-scrollbars] .heading-inset-scroll::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 9999px;
+    background: #bbb padding-box;
+  }
+
+  html[data-classic-scrollbars]
+    .heading-inset-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #999;
+  }
+}

@@ -5,9 +5,9 @@ const SIDEBAR_UPDATES = 3;
 
 export default function HomeUpdatesSidebar() {
   return (
-    <HomeUpdatesSection className="min-h-0 flex-1">
+    <HomeUpdatesSection>
       {({ updates, isNew, markOpened }) => (
-        <ul className="flex min-h-0 flex-col gap-3 overflow-y-auto pb-4">
+        <ul className="flex flex-col gap-3">
           {updates.slice(0, SIDEBAR_UPDATES).map((update) => (
             <li key={update.id}>
               <HomeUpdateCard

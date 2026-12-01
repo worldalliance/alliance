@@ -1,19 +1,18 @@
-import {
-  NAV_BAR_CONTAINER_HEIGHT,
-  NAV_BAR_ICON_HEIGHT,
-} from "@alliance/shared/lib/constants";
 import { cn } from "@alliance/shared/styles/util";
-import { useOutsideClick } from "@alliance/sharedweb/lib/useOutsideClick";
-import { Menu, Search, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import {
   useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
 } from "react";
 import { useAuth } from "../lib/AuthContext";
+import {
+  HOME_COLUMN,
+  HOME_COLUMN_PADDING,
+  HOME_SIDEBAR_PADDING,
+} from "../lib/homeLayout";
 import {
   NavbarOptionsContext,
   useImmersiveChrome,
@@ -26,7 +25,7 @@ import { flowMotion, REDUCED_MOTION, transition } from "./taskflow/flowMotion";
 const HEADER_STYLE = {
   transition: transition(flowMotion.recolor, "background-color", "box-shadow"),
 };
-const ICON_STYLE = { transition: transition(flowMotion.fade, "opacity") };
+const FADE_STYLE = { transition: transition(flowMotion.fade, "opacity") };
 
 export function NavbarTopBar({
   onMenuClick,
@@ -42,9 +41,9 @@ export function NavbarTopBar({
     whiteBackgroundProp ?? navbarOptions?.options?.whiteBackground ?? false;
   const { immersive, success } = useImmersiveChrome();
   const { isAuthenticated } = useAuth();
-  const [searchExpanded, setSearchExpanded] = useState(false);
-  const searchContainerRef = useOutsideClick(() => setSearchExpanded(false));
   const navbarTopBarRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollbarSpacerRef = useRef<HTMLDivElement | null>(null);
 
   const updateNavbarTopBarHeight = useCallback(() => {
     if (navbarTopBarRef.current) {
@@ -66,7 +65,7 @@ export function NavbarTopBar({
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, [updateNavbarTopBarHeight, searchExpanded]);
+  }, [updateNavbarTopBarHeight]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -90,20 +89,12 @@ export function NavbarTopBar({
     }
   }, [isAuthenticated, updateNavbarTopBarHeight]);
 
-  useEffect(() => {
-    if (immersive) {
-      setSearchExpanded(false);
-      return;
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setSearchExpanded(true);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [immersive]);
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute(
+      "data-classic-scrollbars",
+      (scrollbarSpacerRef.current?.offsetWidth ?? 0) > 0,
+    );
+  }, [isAuthenticated]);
 
   if (!isAuthenticated) {
     return null;
@@ -112,7 +103,7 @@ export function NavbarTopBar({
   return (
     <header
       className={cn(
-        "z-20 flex items-center justify-between gap-2.5 px-3 py-2 md:px-4",
+        "z-20 flex items-center gap-2 px-3 py-2 md:gap-0 md:px-0",
         // From md the flow panel (zIndex.drawer) sits below the bar, not over
         // it; the bar's menus drop over the panel only if the bar outranks it.
         // It stays under the collapsed rail (md:z-36), whose logo overhangs
@@ -138,64 +129,38 @@ export function NavbarTopBar({
           <Menu size={24} />
         </button>
       )}
-      <div className="flex-1 flex justify-end items-center gap-2">
-        {/* Search: icon that expands to search bar */}
-        <div
-          ref={searchContainerRef}
-          inert={immersive}
-          className={cn(
-            "flex items-center",
-            immersive && "opacity-0",
-            searchExpanded ? "flex-1 min-w-0 max-w-md" : "shrink-0",
-            REDUCED_MOTION,
-          )}
-          style={ICON_STYLE}
-        >
-          {searchExpanded ? (
-            <div className="flex items-center w-full rounded-md bg-white overflow-visible">
-              <Search
-                size={NAV_BAR_ICON_HEIGHT}
-                className="shrink-0 ml-3 text-zinc-500"
-                aria-hidden
-              />
-              <SearchBar
-                autofocus
-                onCollapse={() => setSearchExpanded(false)}
-                inputClassName={cn(
-                  "border-0 rounded-none flex-1 min-w-0 focus:ring-0 pl-2 pr-1",
-                  "bg-white",
-                )}
-                containerClassName={`h-${NAV_BAR_CONTAINER_HEIGHT}`}
-              />
-              <button
-                onClick={() => setSearchExpanded(false)}
-                className={cn(
-                  "shrink-0 rounded hover:bg-grey-1 focus:outline-none text-zinc-500 px-2",
-                  `h-${NAV_BAR_CONTAINER_HEIGHT}`,
-                )}
-                aria-label="Close search"
-              >
-                <X size={NAV_BAR_ICON_HEIGHT} />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => setSearchExpanded(true)}
-              className={cn(
-                "bg-grey-2 hover:bg-grey-3 focus:outline-none rounded-full flex items-center justify-center",
-                `h-${NAV_BAR_CONTAINER_HEIGHT} w-${NAV_BAR_CONTAINER_HEIGHT}`,
-              )}
-              aria-label="Search"
-            >
-              <Search size={NAV_BAR_ICON_HEIGHT} />
-            </button>
-          )}
+      <div
+        inert={immersive}
+        className={cn(
+          "flex min-w-0 flex-1",
+          HOME_SIDEBAR_PADDING,
+          immersive && "opacity-0",
+          REDUCED_MOTION,
+        )}
+        style={FADE_STYLE}
+      >
+        <div className={cn(HOME_COLUMN_PADDING, "min-w-0 flex-1 max-md:px-0")}>
+          <div className={cn(HOME_COLUMN, "flex")}>
+            <SearchBar
+              shortcut={!immersive}
+              className="max-sm:static md:max-w-sm"
+            />
+          </div>
         </div>
-
+        {/* As wide as the scroll bar beside the tasks page's column. */}
+        <div
+          ref={scrollbarSpacerRef}
+          className="heading-inset-scroll invisible max-h-0 shrink-0 overflow-y-scroll max-[899px]:absolute"
+          aria-hidden
+        />
+      </div>
+      {/* From 900px it lies over the search's row, so that can centre as the
+          tasks page's column does with room to spare. */}
+      <div className="flex shrink-0 items-center gap-2 min-[900px]:absolute min-[900px]:right-0 md:pr-4">
         <div
           inert={immersive}
           className={cn("relative", immersive && "opacity-0", REDUCED_MOTION)}
-          style={ICON_STYLE}
+          style={FADE_STYLE}
         >
           <NotificationsIcon />
         </div>
