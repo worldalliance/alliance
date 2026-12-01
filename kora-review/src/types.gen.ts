@@ -91,7 +91,7 @@ export enum KoraCategory {
  * Everything one reviewer has done on one assignment. Contains no name, email or phone number.
  */
 export interface KoraExport {
-  schemaVersion: 6.1;
+  schemaVersion: 7;
   /**
    * The assignment's batchId, echoed.
    */

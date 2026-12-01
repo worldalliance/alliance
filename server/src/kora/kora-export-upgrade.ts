@@ -11,7 +11,7 @@ const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
  * A stored export in the current schema's shape. Versions 4 and 5 had other exit
  * survey questions, whose answers don't carry over, and a third reaction,
  * which KORA never received. Version 4's profile had other age bands, which
- * can't be mapped. Version 6 is version 6.1 without its added education answers.
+ * can't be mapped. Version 6 is version 7 without its added education answers.
  * Any other export is returned as it is.
  *
  * BACKCOMPAT(kora-export-v5): remove once no kora_assignment.export has schemaVersion 4, 5 or 6.
