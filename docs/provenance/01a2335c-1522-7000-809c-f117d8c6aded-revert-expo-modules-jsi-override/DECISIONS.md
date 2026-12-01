@@ -1,0 +1,3 @@
+- This supersedes the override recorded in `01a23302-6758-7000-a72c-87d5259867b3-ios-simulator-jsi-build`. That override fixed a local simulator build on Xcode 26.3, but because `expo-modules-jsi` is native iOS code, it moved the iOS fingerprint (staging `3fc25ecb…` → `25e3c0b7…`) and the production one away from the 1.3.6 store baseline. That blocked OTAs to installed iOS apps.
+- The lockfile entry is set back to `57.1.0` by hand. Removing the override alone leaves `57.1.3` resolved, because it still satisfies `expo-modules-core`'s `~57.1.0`.
+- Until the override ships in #822, building locally on Xcode 26.3 needs the override applied locally, without committing it.
