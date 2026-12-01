@@ -40,8 +40,6 @@ export function createFlow(ctx: FlowCtx) {
     ctx.late().needsWarning(...args);
   const renderExit: Late["renderExit"] = (...args) =>
     ctx.late().renderExit(...args);
-  const renderFinish: Late["renderFinish"] = (...args) =>
-    ctx.late().renderFinish(...args);
   const renderLoading: Late["renderLoading"] = (...args) =>
     ctx.late().renderLoading(...args);
   const renderProfile: Late["renderProfile"] = (...args) =>
@@ -62,7 +60,8 @@ export function createFlow(ctx: FlowCtx) {
     S.screen = screen;
     clearSelection();
     closeIntro();
-    if (screen === "finish") renderFinish();
+    // The host replaces the tool with its own finished screen on onComplete.
+    if (screen === "finish") app.replaceChildren();
     else if (screen === "loading") renderLoading({ failed: false });
     else if (screen === "warning" && opts) renderWarning(opts);
     else if (screen === "profile") renderProfile();

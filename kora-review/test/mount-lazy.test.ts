@@ -52,7 +52,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
     button(/^Skip all conversations of /).click();
     await tick(50);
     expect(next).toHaveBeenCalledTimes(2);
-    expect(heading()).toBe("2 of 2 reviewed.");
+    expect(el.querySelector("main")).toBeNull();
     expect(opts.onComplete).toHaveBeenCalledTimes(1);
     await handle!.flush();
     const last = saves.at(-1)!;

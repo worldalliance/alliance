@@ -10,8 +10,6 @@ export function createScreens(ctx: ScreensCtx) {
     announce,
     app,
     brandMark,
-    callOf,
-    catChip,
     catLabel,
     category,
     changed,
@@ -23,11 +21,9 @@ export function createScreens(ctx: ScreensCtx) {
     icon,
     iso,
     openTranscript,
-    plural,
     progressText,
     refreshList,
     res,
-    reviewed,
     transcript,
   } = ctx;
 
@@ -156,52 +152,5 @@ export function createScreens(ctx: ScreensCtx) {
     if (failed) announce("Couldn't load the next conversation.");
   }
 
-  /* ---------- Finish ---------- */
-  function renderFinish() {
-    const ts = S.all;
-    const done = ts.filter((t) => res(t).status === "done").length,
-      skipped = ts.filter(
-        (t) => res(t).optedOut && res(t).status !== "done",
-      ).length;
-    app.replaceChildren(
-      h(
-        "main",
-        { class: "finish wrap" },
-        h("div", { class: "brand" }, brandMark(), "TRANSCRIPT REVIEW"),
-        h(
-          "h1",
-          { class: "hero", tabindex: "-1", "data-focus": "" },
-          `${progressText()}.`,
-        ),
-        h(
-          "p",
-          { class: "lede" },
-          `You reviewed ${plural(done, "conversation")}${skipped ? ` and skipped ${skipped}` : ""}. Your answers are saved.`,
-        ),
-        h(
-          "ul",
-          { class: "flist" },
-          ts.map((t) => {
-            const r = res(t),
-              call = reviewed(r) ? callOf(r) : null;
-            return h(
-              "li",
-              { class: "frow" },
-              call
-                ? h("span", { class: "mini-stamp " + call.cls }, call.text)
-                : h("span", { class: "badge" }, "To do"),
-              h(
-                "span",
-                { class: "qi-l" },
-                h("span", { class: "qi-meta" }, catChip(t.category)),
-                h("span", { class: "qi-snip" }, t.context.title || t.id),
-              ),
-            );
-          }),
-        ),
-      ),
-    );
-  }
-
-  return { needsWarning, renderFinish, renderLoading, renderWarning };
+  return { needsWarning, renderLoading, renderWarning };
 }

@@ -11,28 +11,6 @@
   flex-direction: column;
   gap: 20px;
 }
-.kora-review .flist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.kora-review .frow {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 12px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  padding: 10px 12px;
-  min-width: 0;
-}
-.kora-review .frow .qi-meta {
-  flex-wrap: wrap;
-}
 /* Responses table (owner) */
 .kora-review table {
   border-collapse: collapse;

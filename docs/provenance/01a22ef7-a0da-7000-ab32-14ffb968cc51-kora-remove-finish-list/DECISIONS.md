@@ -1,0 +1,2 @@
+- **The finish state stays, drawing nothing.** `complete()` still moves to the `finish` screen, which clears the tool, then calls `onComplete`. Every host (the Kora review page, the Kora action review page, the example page) replaces the tool with its own done screen on `onComplete`, so an empty tool only shows for the final save and refetch. (agent decision)
+- Helpers and styles only that list used (`callOf`, `plural`, `STAMP_CLS`, `.flist`, `.frow`, `.qi-*`, `.badge`, `.mini-stamp`) are removed. `.finish` stays: the loading and survey screens use it. (agent decision)
