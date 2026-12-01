@@ -6,3 +6,4 @@
 - Each question keeps the existing "(optional)" suffix the previous exit survey used. Agent decision.
 - The server redacts contact details from `exit_q7`, `exit_q8` and `exit_q9`, and the admin answer counts leave those free-text answers out, since that page promises counts only. Agent decision.
 - The time is `exitSurvey.answeredAt`, set when the reviewer presses Finish, so it is null exactly when the survey is. The admin answer counts leave it out with the free text. Agent decision.
+- A reviewer's demographics come from the first export, oldest assignment first, that carries a profile, as the admin answer counts already do. `children_age_bands` becomes `[]` when null, since KORA's schema has no null for it. `consent_at` stays null: the tool records no consent time. Agent decision.

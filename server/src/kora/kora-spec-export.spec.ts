@@ -245,4 +245,28 @@ describe("buildKoraSpecExport", () => {
       f7: "Thanks",
     });
   });
+
+  it("gives each reviewer the demographics of the first profile they saved", () => {
+    const input = buildInput();
+    const first = input.assignments[0]!;
+    const later = { ...first, id: "a2", exported: clone(first.exported) };
+    later.exported.profile = { ...later.exported.profile!, gender: "woman" };
+    input.assignments.push(later);
+    const out = buildKoraSpecExport(input);
+    expect(validKoraExport(out) ? null : validKoraExport.errors).toBeNull();
+    expect(out.reviewers[0]).toMatchObject({
+      consent_at: null,
+      age_band: "30to39",
+      gender: null,
+      country: "US",
+      us_region: "midwest",
+      is_parent: "yes",
+      children_age_bands: ["7to9"],
+      education: "prefer_not_to_say",
+    });
+    expect(out.reviewers[1]).toMatchObject({
+      age_band: null,
+      children_age_bands: [],
+    });
+  });
 });

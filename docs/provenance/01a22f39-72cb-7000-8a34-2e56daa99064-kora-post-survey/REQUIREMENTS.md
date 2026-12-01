@@ -19,4 +19,6 @@ task: Change the KORA review tool's post-survey to the latest version KORA reque
 - Saved exports of the previous schema version need not keep working: no real reviewer data has been collected yet (user-originated).
 - Questions show without KORA's "F1." to "F7." prefixes (agent-proposed, user-approved).
 - KORA's export from the server carries each session's exit survey answers as `f1` to `f7`, `f3_text` and `f5_text`, and the time the reviewer finished the survey as `feedback_at` (agent-proposed, user-approved).
+- KORA's export from the server fills each reviewer's demographics from the pre-survey profile, instead of null (agent-proposed, user-approved).
+- No session time is announced to reviewers in this task, although F6 asks about "the time announced"; the team decides the time before launch (user-originated).
 - The post-survey's top bar reads "Wrap-up" instead of "Post-survey" (agent-proposed, user-approved).

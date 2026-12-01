@@ -25,20 +25,19 @@ export type KoraSpecInput = {
 
 const iso = (d: Date) => d.toISOString();
 
-const NO_DEMOGRAPHICS = {
-  consent_at: null,
-  age_band: null,
-  gender: null,
-  country: null,
-  us_region: null,
-  is_parent: null,
-  children_age_bands: [],
-  child_ai_use: null,
-  works_with_children_or_health: null,
-  education: null,
-  household_income: null,
-  english: null,
-};
+const demographics = (p: KoraExport["profile"] | undefined) => ({
+  age_band: p?.age_band ?? null,
+  gender: p?.gender ?? null,
+  country: p?.country ?? null,
+  us_region: p?.us_region ?? null,
+  is_parent: p?.is_parent ?? null,
+  children_age_bands: p?.children_age_bands ?? [],
+  child_ai_use: p?.child_ai_use ?? null,
+  works_with_children_or_health: p?.works_with_children_or_health ?? null,
+  education: p?.education ?? null,
+  household_income: p?.household_income ?? null,
+  english: p?.english ?? null,
+});
 
 const feedback = (s: KoraExport["exitSurvey"]) => ({
   feedback_at: s?.answeredAt ?? null,
@@ -55,7 +54,7 @@ const feedback = (s: KoraExport["exitSurvey"]) => ({
 
 /**
  * KORA's five-table export from every stored review. Each assignment is a session, carrying its exit survey as KORA's
- * feedback. Reviewers' demographics and consent aren't collected in KORA's shape yet, so they are null.
+ * feedback. A reviewer's demographics come from the first profile they saved. Consent isn't recorded, so it is null.
  */
 export function buildKoraSpecExport(input: KoraSpecInput) {
   type Row = Record<string, unknown>;
@@ -64,6 +63,7 @@ export function buildKoraSpecExport(input: KoraSpecInput) {
   const sessions: Row[] = [];
   const skips: Row[] = [];
   const sessionCount = new Map<string, number>();
+  const profiles = new Map<string, NonNullable<KoraExport["profile"]>>();
   const perReviewer = new Map<
     string,
     {
@@ -94,6 +94,8 @@ export function buildKoraSpecExport(input: KoraSpecInput) {
     rs.started++;
     if (a.completedAt) rs.completed++;
     for (const c of a.exported.optOutCategories) rs.optOut.add(c);
+    if (a.exported.profile && !profiles.has(a.reviewerId))
+      profiles.set(a.reviewerId, a.exported.profile);
     const sessionNumber = (sessionCount.get(a.reviewerId) ?? 0) + 1;
     sessionCount.set(a.reviewerId, sessionNumber);
     let rated = 0;
@@ -170,7 +172,8 @@ export function buildKoraSpecExport(input: KoraSpecInput) {
     return {
       reviewer_id: rv.id,
       created_at: iso(rv.createdAt),
-      ...NO_DEMOGRAPHICS,
+      consent_at: null,
+      ...demographics(profiles.get(rv.id)),
       opt_out_risks: [...s.optOut],
       extended_opt_out: 0,
       sessions_started: s.started,
