@@ -154,6 +154,16 @@ describe("HomePage resizing", () => {
       happyDOM.setViewport({ width: 1024 });
     }
   });
+
+  it("keeps side padding outside the max-width column", () => {
+    renderHomePage();
+
+    const column = screen.getByText("Tasks").closest(".max-w-3xl");
+    expect(column?.className).not.toContain("px-4");
+    expect(column?.className).not.toContain("xl:px-0");
+    expect(column?.parentElement?.className).toContain("px-4");
+    expect(column?.parentElement?.className).not.toContain("max-w-3xl");
+  });
 });
 
 describe("HomePage current-week summary", () => {

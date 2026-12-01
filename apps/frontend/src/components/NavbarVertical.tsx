@@ -315,7 +315,7 @@ const NavbarVertical: React.FC<{
                         <span
                           aria-hidden
                           className={cn(
-                            "absolute -top-0.5 left-3.5 hidden size-2 rounded-full md:block",
+                            "absolute top-0 left-4.5 hidden size-2 rounded-full md:block",
                             item.page === NavbarPage.Tasks
                               ? "bg-red-500"
                               : "bg-zinc-500",

@@ -154,149 +154,147 @@ const HomePage = () => {
     );
 
     return (
-      <div
-        className={
-          "flex flex-col gap-y-8 sm:gap-y-12 lg:gap-y-16 py-4 sm:py-8 px-4 xl:px-0 max-w-3xl mx-auto relative"
-        }
-      >
-        {isLargeScreen &&
-          ((generalUpdates?.length ?? 0) > 0 || generalUpdatesFailure) && (
-            <div className="flex flex-col gap-4">{generalUpdatesList}</div>
-          )}
-
-        <div className="flex flex-col gap-4 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="text-base font-semibold text-zinc-500">Tasks</p>
-            {currentWeekTodoActions.length > 0 && (
-              <p className="ml-auto text-zinc-600">
-                <span className="text-green font-medium mr-0.5">
-                  {currentWeekTodoActions.length} left
-                </span>
-                {remainingTasksEstimatedTimeCurrentWeek > 0 &&
-                  ` (${withCount(
-                    remainingTasksEstimatedTimeCurrentWeek,
-                    "minute",
-                  )} required)`}
-              </p>
+      <div className="px-4">
+        <div className="flex flex-col gap-y-8 sm:gap-y-12 lg:gap-y-16 py-4 sm:py-8 max-w-3xl mx-auto relative">
+          {isLargeScreen &&
+            ((generalUpdates?.length ?? 0) > 0 || generalUpdatesFailure) && (
+              <div className="flex flex-col gap-4">{generalUpdatesList}</div>
             )}
-          </div>
-          <TaskNavigatorList
-            actions={actions}
-            completedActions={completedActions}
-            currentWeekTodoActions={currentWeekTodoActions}
-            nextWeekTodoActions={nextWeekTodoActions}
-            activeCompletableFollowUpForms={activeCompletableFollowUpForms}
-            items={taskNavigatorItems}
-            selectedItem={selectedTaskNavigatorItem}
-            onSelectIndex={setTaskNavigatorIndex}
-          />
 
-          {selectedTaskNavigatorItem?.kind === "action" ? (
-            <div data-walkthrough={WalkthroughAnchor.CurrentTask}>
-              <LargeActionCard
-                action={selectedTaskNavigatorItem.action}
-                staticTaskFormSchema={
-                  mocked
-                    ? MOCK_TASK_FORMS[selectedTaskNavigatorItem.action.id]
-                    : undefined
-                }
-                dismissProps={
-                  taskDismissInfo
-                    ? {
-                        ...taskDismissInfo,
-                        onDismiss: () =>
-                          handleDismissAction(
-                            selectedTaskNavigatorItem.action.id,
-                          ).catch((caught: unknown) =>
-                            toastError(dismissActionErrorMessage(caught)),
-                          ),
-                      }
-                    : undefined
-                }
-                userRelation={
-                  selectedTaskNavigatorItem.action.userRelation ?? "none"
-                }
-                onCompleteAction={resetHomeFeed}
-                onUpdateActionState={() => {
-                  invalidateActions();
-                  mainScrollRef.current?.scrollTo({
-                    top: 0,
-                    behavior: "instant",
-                  });
-                  document.scrollingElement?.scrollTo({
-                    top: 0,
-                    behavior: "instant",
-                  });
-                  window.scrollTo({ top: 0, behavior: "instant" });
-                }}
-                onDeadlinePassed={() => {
-                  warning(
-                    MEMBER_ACTION_DEADLINE_PASSED,
-                    selectedTaskNavigatorItem.action.name,
-                  );
-                  invalidateActions();
-                }}
-                scrollContainerRef={mainScrollRef}
-              />
-            </div>
-          ) : selectedTaskNavigatorItem?.kind === "followUpForm" ? (
-            <div className="w-full mx-auto">
-              <FollowUpFormPanel
-                key={selectedTaskNavigatorItem.followUpForm.id}
-                followUpForm={selectedTaskNavigatorItem.followUpForm}
-                actionId={selectedTaskNavigatorItem.actionId}
-                border
-              />
-            </div>
-          ) : (
-            <div className="w-full flex flex-col items-center">
-              {user && !user.hasActiveContract ? (
-                <p className="text-center text-zinc-500">
-                  {noTasksContractSuspended}
+          <div className="flex flex-col gap-4 flex-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="text-base font-semibold text-zinc-500">Tasks</p>
+              {currentWeekTodoActions.length > 0 && (
+                <p className="ml-auto text-zinc-600">
+                  <span className="text-green font-medium mr-0.5">
+                    {currentWeekTodoActions.length} left
+                  </span>
+                  {remainingTasksEstimatedTimeCurrentWeek > 0 &&
+                    ` (${withCount(
+                      remainingTasksEstimatedTimeCurrentWeek,
+                      "minute",
+                    )} required)`}
                 </p>
-              ) : (
-                <>
-                  <div className="flex flex-col items-center w-full flex-8 gap-y-4">
-                    {activeCompletableFollowUpForms.length > 0 ? (
-                      <div className="flex flex-col gap-y-4 w-full max-w-2xl">
-                        {activeCompletableFollowUpForms.map(
-                          ({ followUpForm, actionId }) => (
-                            <FollowUpFormPanel
-                              key={followUpForm.id}
-                              followUpForm={followUpForm}
-                              actionId={actionId}
-                              border
-                            />
-                          ),
-                        )}
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-y-4 rounded border border-zinc-200 w-full py-8 lg:py-12 px-8">
-                        <CheckIcon size={32} />
-                        <p className="text-center text-zinc-500 text-lg lg:text-xl">
-                          {noTasksToDoRightNow}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </>
               )}
             </div>
-          )}
-        </div>
+            <TaskNavigatorList
+              actions={actions}
+              completedActions={completedActions}
+              currentWeekTodoActions={currentWeekTodoActions}
+              nextWeekTodoActions={nextWeekTodoActions}
+              activeCompletableFollowUpForms={activeCompletableFollowUpForms}
+              items={taskNavigatorItems}
+              selectedItem={selectedTaskNavigatorItem}
+              onSelectIndex={setTaskNavigatorIndex}
+            />
 
-        {!isLargeScreen && (
-          <div className="flex flex-col gap-4">
-            <HomeUpdatesCarousel />
-            {generalUpdatesList}
+            {selectedTaskNavigatorItem?.kind === "action" ? (
+              <div data-walkthrough={WalkthroughAnchor.CurrentTask}>
+                <LargeActionCard
+                  action={selectedTaskNavigatorItem.action}
+                  staticTaskFormSchema={
+                    mocked
+                      ? MOCK_TASK_FORMS[selectedTaskNavigatorItem.action.id]
+                      : undefined
+                  }
+                  dismissProps={
+                    taskDismissInfo
+                      ? {
+                          ...taskDismissInfo,
+                          onDismiss: () =>
+                            handleDismissAction(
+                              selectedTaskNavigatorItem.action.id,
+                            ).catch((caught: unknown) =>
+                              toastError(dismissActionErrorMessage(caught)),
+                            ),
+                        }
+                      : undefined
+                  }
+                  userRelation={
+                    selectedTaskNavigatorItem.action.userRelation ?? "none"
+                  }
+                  onCompleteAction={resetHomeFeed}
+                  onUpdateActionState={() => {
+                    invalidateActions();
+                    mainScrollRef.current?.scrollTo({
+                      top: 0,
+                      behavior: "instant",
+                    });
+                    document.scrollingElement?.scrollTo({
+                      top: 0,
+                      behavior: "instant",
+                    });
+                    window.scrollTo({ top: 0, behavior: "instant" });
+                  }}
+                  onDeadlinePassed={() => {
+                    warning(
+                      MEMBER_ACTION_DEADLINE_PASSED,
+                      selectedTaskNavigatorItem.action.name,
+                    );
+                    invalidateActions();
+                  }}
+                  scrollContainerRef={mainScrollRef}
+                />
+              </div>
+            ) : selectedTaskNavigatorItem?.kind === "followUpForm" ? (
+              <div className="w-full mx-auto">
+                <FollowUpFormPanel
+                  key={selectedTaskNavigatorItem.followUpForm.id}
+                  followUpForm={selectedTaskNavigatorItem.followUpForm}
+                  actionId={selectedTaskNavigatorItem.actionId}
+                  border
+                />
+              </div>
+            ) : (
+              <div className="w-full flex flex-col items-center">
+                {user && !user.hasActiveContract ? (
+                  <p className="text-center text-zinc-500">
+                    {noTasksContractSuspended}
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex flex-col items-center w-full flex-8 gap-y-4">
+                      {activeCompletableFollowUpForms.length > 0 ? (
+                        <div className="flex flex-col gap-y-4 w-full max-w-2xl">
+                          {activeCompletableFollowUpForms.map(
+                            ({ followUpForm, actionId }) => (
+                              <FollowUpFormPanel
+                                key={followUpForm.id}
+                                followUpForm={followUpForm}
+                                actionId={actionId}
+                                border
+                              />
+                            ),
+                          )}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center gap-y-4 rounded border border-zinc-200 w-full py-8 lg:py-12 px-8">
+                          <CheckIcon size={32} />
+                          <p className="text-center text-zinc-500 text-lg lg:text-xl">
+                            {noTasksToDoRightNow}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
-        )}
 
-        {!isLargeScreen && (
-          <SidebarProgressBars entries={sidebarProgressBarEntries} />
-        )}
+          {!isLargeScreen && (
+            <div className="flex flex-col gap-4">
+              <HomeUpdatesCarousel />
+              {generalUpdatesList}
+            </div>
+          )}
 
-        <HomeFeed />
+          {!isLargeScreen && (
+            <SidebarProgressBars entries={sidebarProgressBarEntries} />
+          )}
+
+          <HomeFeed />
+        </div>
       </div>
     );
   }, [
