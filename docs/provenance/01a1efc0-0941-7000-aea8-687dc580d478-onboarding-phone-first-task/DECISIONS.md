@@ -19,6 +19,7 @@
 - **Account deletion and an admin impersonating a member are not sent to the phone step.** Deleting an account should never wait on giving a number, and an admin must not be made to enter one for the member. (agent decision)
 - **A signup draft never moves a member the platform sent to the phone step off it**, even with a draft left in the browser from before: the page skips resuming one when the URL carries `continue`, or the session is already known. It doesn't wait for the session, which would hold every returning signed-out visitor on the sign-up screen until it loads, so a signed-in member who opens the sign-up page themselves can still be moved by a draft; a password login deletes the draft, which leaves that rare. (agent decision)
 - **The step saves the number without a one-time code**, through `POST /user/update`, the `BACKCOMPAT(phone-verification)` path Settings and task forms use, which refuses a number another live account holds with 409. `docs/provenance/01a1dd13-a21d-72ee-9b98-3eb3d46bb30f-verify-member-phone/REQUIREMENTS.md` has new numbers verified by code before they are saved; the web code step (ALL-2248) does not exist yet, so this step joins the callers ALL-2248 and ALL-2250 must move to it. Open for the user to decide whether the code step comes into this change. (agent decision)
+- **The field keeps a "Phone number" name for screen readers only**, so it still has one. (agent decision implementing REQUIREMENTS.md)
 
 ## Login redirect
 
