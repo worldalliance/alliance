@@ -1,0 +1,114 @@
+import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
+import { taskFlow } from "@alliance/shared/lib/copy";
+import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
+import { cn } from "@alliance/shared/styles/util";
+import Spinner from "@alliance/sharedweb/ui/Spinner";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Check, ListTodo } from "lucide-react";
+import type { ReactNode } from "react";
+import { useNavigate } from "react-router";
+import { z } from "zod";
+import { useKoraActiveTime } from "../lib/useKoraActiveTime";
+import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
+import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
+import { useKoraActionReview } from "./projects/safer-chatbots-for-children-26/useKoraReview";
+import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
+import TaskFlowHeader from "./taskflow/TaskFlowHeader";
+import { FLOW_COLUMN, TaskFlowPage } from "./taskflow/TaskFlowScreen";
+
+/** A Kora review action's task, filling the container it's in, such as the task panel or the mobile app's WebView. */
+export default function KoraActionReview({
+  actionId,
+  onClose,
+  onViewTasks,
+}: {
+  actionId: number;
+  onClose: () => void;
+  /** Null where closing returns to the action instead. */
+  onViewTasks: (() => void) | null;
+}) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const query = useKoraActionReview(actionId);
+  useKoraActiveTime(query.data?.assignment?.id ?? null);
+
+  const page = (children: ReactNode, footer?: ReactNode) => (
+    <>
+      <div className="pt-4">
+        <TaskFlowHeader
+          onClose={onClose}
+          disabled={false}
+          progressSaved={false}
+          onWithdraw={null}
+        />
+      </div>
+      <TaskFlowPage footer={footer}>{children}</TaskFlowPage>
+    </>
+  );
+  if (query.isPending) {
+    return page(
+      <div className={cn(FLOW_COLUMN, "flex justify-center py-12")}>
+        <Spinner />
+      </div>,
+    );
+  }
+  if (query.isError) {
+    return page(
+      <p role="alert" className="text-red-500">
+        {REVIEW_COPY.loadFailed}
+      </p>,
+    );
+  }
+  const done = (note: ReactNode, more?: ReactNode) =>
+    page(
+      <>
+        <h1 className="pt-4 text-4xl font-semibold text-green">
+          {taskFlow.complete}
+        </h1>
+        <p className="mt-3 text-base text-zinc-900">{note}</p>
+      </>,
+      <>
+        <FlowButton
+          kind={more ? FlowButtonKind.Secondary : FlowButtonKind.Primary}
+          onClick={onViewTasks ?? onClose}
+          iconLeft={onViewTasks ? ListTodo : Check}
+        >
+          {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
+        </FlowButton>
+        {more}
+      </>,
+    );
+  const state = query.data;
+  const phase = z.enum(KoraReviewPhase).parse(state.phase);
+  switch (phase) {
+    case KoraReviewPhase.Reviewing:
+      return (
+        <KoraAssignmentReview
+          state={state}
+          onClose={onClose}
+          onComplete={() =>
+            void queryClient.invalidateQueries({
+              queryKey: queryKeys.koraActionReview(actionId),
+            })
+          }
+        />
+      );
+    case KoraReviewPhase.Finished:
+      return done(
+        KORA_ACTION_COPY.continueNote,
+        <FlowButton
+          kind={FlowButtonKind.Primary}
+          onClick={() => void navigate(KORA_REVIEW_PATH)}
+          iconRight={ArrowRight}
+        >
+          {KORA_ACTION_COPY.reviewMore}
+        </FlowButton>,
+      );
+    case KoraReviewPhase.NoneLeft:
+    case KoraReviewPhase.NotActive:
+      return done(KORA_ACTION_COPY.noneLeft);
+    default:
+      throw new Error(`unknown phase: ${phase satisfies never}`);
+  }
+}

@@ -74,6 +74,15 @@ export const button = (text: string | RegExp, root: ParentNode = el) => {
     );
   return b;
 };
+/** Picks the radio button labelled `text`. */
+export function choose(text: string, root: ParentNode) {
+  const input = [
+    ...root.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+  ].find((i) => i.closest("label")?.textContent?.trim() === text);
+  if (!input) throw new Error(`No radio button "${text}".`);
+  input.checked = true;
+  input.dispatchEvent(new Event("change"));
+}
 export const rank = () => el.querySelector(".rank") as HTMLElement;
 export const tick = (ms = 0) => advanceTimersByTimeAsync(ms);
 

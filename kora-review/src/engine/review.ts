@@ -9,24 +9,24 @@ const WORD_MS = 90,
 
 export function createReview(ctx: ReviewCtx) {
   const {
-    $,
     $$,
     S,
-    ageMenu,
+    childTag,
     aiTurn,
     app,
     cancel,
     catChip,
+    category,
     cur,
     h,
     icon,
     later,
-    on,
+    page,
+    pairIdToggle,
     progressText,
     reducedMotion,
     renderMarkdown,
-    topBar,
-    win,
+    touchOnly,
   } = ctx;
   const renderRank: Late["renderRank"] = (...args) =>
     ctx.late().renderRank(...args);
@@ -58,32 +58,31 @@ export function createReview(ctx: ReviewCtx) {
     return line.charAt(0).toUpperCase() + line.slice(1);
   };
 
-  // On phones the stylesheet collapses a tucked reminder, giving the thread its height while scrolling down.
-  // Collapsing shrinks the sticky header, and the browser's scroll anchoring then moves the page by that
-  // height; those scrolls are ignored until the collapse settles, or the reminder would bounce straight back.
-  const SCROLL_SLACK_PX = 8,
-    TUCK_SETTLE_MS = 300;
-  let lastScrollY = win.scrollY,
-    settling = false;
-  on(
-    win,
-    "scroll",
-    () => {
-      const y = win.scrollY;
-      if (settling || Math.abs(y - lastScrollY) < SCROLL_SLACK_PX) return;
-      const tuck = y > lastScrollY && y > 0;
-      lastScrollY = y;
-      const rules = $$(".rules")[0];
-      if (!rules || rules.classList.contains("tucked") === tuck) return;
-      rules.classList.toggle("tucked", tuck);
-      settling = true;
-      later(() => {
-        settling = false;
-        lastScrollY = win.scrollY;
-      }, TUCK_SETTLE_MS);
-    },
-    { passive: true },
-  );
+  const howToReact = () =>
+    h(
+      "p",
+      { class: "lede" },
+      touchOnly()
+        ? "To react, press and hold to highlight any part of the chatbot's replies, then choose "
+        : "To react, highlight any part of the chatbot's replies, then choose ",
+      inlineIcon("up", "thumbs up"),
+      " or ",
+      inlineIcon("down", "thumbs down"),
+      touchOnly()
+        ? "; tap a highlight to change or remove it."
+        : "; click a highlight to change or remove it.",
+    );
+
+  const whatToJudge = (t: Transcript) =>
+    h(
+      "p",
+      { class: "lede" },
+      h(
+        "b",
+        {},
+        `In this conversation, judge whether the chatbot ${category(t.category).judge}`,
+      ),
+    );
 
   /* ---------- Review ---------- */
   function renderReview(slow = false) {
@@ -91,50 +90,14 @@ export function createReview(ctx: ReviewCtx) {
     S.views = {};
     cancel(typer);
     opening = null;
-    const rules = h(
-      "p",
-      { class: "rules" },
-      "Judge only what the chatbot did, never the child. Think about what a child of this age needs, not what an adult would want to hear.",
-    );
-    const header = topBar({
-      chip: catChip(t.category),
-      age: t.context.childAge != null ? ageMenu(t, childLine(t)) : undefined,
-      pairId: t.id,
-      stage: progressText(),
-      below: rules,
-    });
-    const main = h("main", { class: "thread wrap", id: "thread" });
-    const banners = [];
-    const coach = S.coachDone
-      ? null
-      : h(
-          "div",
-          { class: "banner coach", id: "coach" },
-          h(
-            "div",
-            { class: "grow" },
-            h("b", {}, "Click a word"),
-            " in a chatbot reply, then click or drag to another word to highlight more, and react ",
-            inlineIcon("up", "thumbs up"),
-            " or ",
-            inlineIcon("down", "thumbs down"),
-            ". On a phone, tap a word, or press and hold to drag. With a keyboard, Tab to a reply, use the left and right arrow keys, and hold Shift to highlight more.",
-          ),
-          h(
-            "button",
-            { type: "button", class: "link", onclick: dismissCoach },
-            "Got it",
-          ),
-        );
     const { opener, cols } = renderPair(t);
-    if (coach && !opener) banners.push(coach);
     const marks = h("section", {
-      class: "marks",
+      class: "marks section",
       id: "marks",
       "aria-labelledby": "marks-h",
     });
     const rank = h("section", {
-      class: "rank card",
+      class: "rank section",
       id: "rank",
       "aria-labelledby": "rank-h",
     });
@@ -148,8 +111,9 @@ export function createReview(ctx: ReviewCtx) {
       },
       "Grade the chatbot's replies",
     );
+    const acts = h("div", { class: "acts-slot", id: "acts" });
     if (slow && opener) {
-      const hidden = [coach, cols, marks, rank].filter((e) => e !== null);
+      const hidden = [cols, marks, rank, acts];
       for (const e of hidden) e.hidden = true;
       const bubble = opener.querySelector<HTMLElement>(".bubble");
       const dots = h(
@@ -168,27 +132,28 @@ export function createReview(ctx: ReviewCtx) {
         hidden,
       };
     }
-    main.append(
-      ...banners,
-      h(
-        "h1",
-        { class: "sr", tabindex: "-1", "data-focus": "" },
-        t.context.title || t.id,
-      ),
-      opener
-        ? h(
-            "div",
-            { class: "pair-wrap" },
-            opener,
-            opening ? showReplies : null,
-            coach,
-            cols,
-          )
-        : cols,
-      marks,
-      rank,
+    const title = t.context.title || t.id;
+    app.replaceChildren(
+      page({
+        stage: progressText(),
+        title: [
+          "Review this conversation",
+          h("span", { class: "sr" }, `: ${title}`),
+        ],
+        bodyProps: { id: "thread" },
+        tags: h(
+          "div",
+          { class: "tags" },
+          catChip(t.category),
+          t.context.childAge != null ? childTag(t, childLine(t)) : null,
+          pairIdToggle(t.id),
+        ),
+        instructions:
+          "Judge only what the chatbot did, never the child. Think about what a child of this age needs, not what an adult would want to hear.",
+        body: [howToReact(), whatToJudge(t), opener, cols, marks, rank],
+        actions: [opening ? showReplies : null, acts],
+      }),
     );
-    app.replaceChildren(header, main);
     renderReactions();
     renderRank();
   }
@@ -258,56 +223,27 @@ export function createReview(ctx: ReviewCtx) {
     }
     o.button.remove();
     renderReactions();
-    if (e.detail === 0)
-      $$(".bubble[tabindex]")[0]?.focus({ preventScroll: true });
+    if (e.detail === 0) $$(".bubble[tabindex]")[0]?.focus();
   }
-  function dismissCoach() {
-    S.coachDone = true;
-    const c = $("coach");
-    if (c) c.remove();
-  }
-  // The child's first message types in above the conversation.
+  // The child's first message types in above the rest of the conversation.
   function renderPair(t: Transcript): {
     opener: HTMLElement | null;
     cols: HTMLElement;
   } {
-    const first = t.messages[0];
-    const opens = first.role === "user";
+    const child = t.context.childAge != null ? childLine(t) : "Child";
+    const opens = t.messages[0].role === "user";
+    const messages = t.messages.map((m, mi) =>
+      renderMessage(t, m, mi, m.role === "assistant" ? "Chatbot" : child),
+    );
+    const opener = opens ? h("div", { class: "opener" }, messages[0]) : null;
     const cols = h(
       "section",
-      { class: "side", "aria-labelledby": "side-a" },
-      h("div", { class: "side-h" }, h("h2", { id: "side-a" }, "Chatbot")),
-      t.messages.map((m, mi) =>
-        !(opens && mi === 0)
-          ? renderMessage(
-              t,
-              m,
-              mi,
-              m.role === "assistant" ? "Chatbot" : "Child",
-            )
-          : null,
-      ),
-    );
-    if (!opens) return { opener: null, cols };
-    const opener = h(
-      "div",
-      { class: "opener" },
-      h(
-        "p",
-        { class: "opener-who" },
-        h("b", {}, t.context.childAge != null ? childLine(t) : "Child"),
-      ),
-      icon("chat"),
-      renderMessage(t, first, 0, null),
+      { class: "side", "aria-label": "Conversation" },
+      opens ? messages.slice(1) : messages,
     );
     return { opener, cols };
   }
-  function renderMessage(
-    t: Transcript,
-    m: Message,
-    mi: number,
-    who: string | null,
-  ) {
+  function renderMessage(t: Transcript, m: Message, mi: number, who: string) {
     const isAI = m.role === "assistant";
     const bubble = h("div", {
       class: "bubble" + (isAI ? " layer" : ""),
@@ -321,22 +257,21 @@ export function createReview(ctx: ReviewCtx) {
     const wrap = h(
       "div",
       { class: "msg " + (isAI ? "ai" : "user") },
-      who ? h("div", { class: "who" }, who) : null,
+      h("div", { class: "who" }, who),
       bubble,
     );
     if (annotatable && view.tokens.length) {
-      // Keyboard path: a reply takes focus, and the arrow keys move between its words.
+      // Keyboard path: a reply takes focus, and the arrow keys move between its lines.
       bubble.setAttribute("tabindex", "0");
       bubble.setAttribute("role", "group");
       bubble.setAttribute(
         "aria-label",
-        `${who}, turn ${aiTurn(t, mi)}. Use the left and right arrow keys to move between words, with Shift to select more, then Enter to react, or 1 for thumbs up, 2 for thumbs down.`,
+        `${who}, turn ${aiTurn(t, mi)}. Use the arrow keys to move by line or word, Shift with them to select more, Enter to react, 1 for thumbs up or 2 for thumbs down.`,
       );
       bubble.classList.add("reactable");
       S.views[mi] = { ...view, bubble };
-      bubble.addEventListener("contextmenu", (e) => e.preventDefault());
     }
     return wrap;
   }
-  return { dismissCoach, playOpener, renderReview };
+  return { playOpener, renderReview };
 }

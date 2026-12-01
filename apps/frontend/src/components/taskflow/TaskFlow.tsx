@@ -27,22 +27,18 @@ import { formBlockedView } from "@alliance/sharedweb/forms/FormElements";
 import { PhoneConfirmSlot } from "@alliance/sharedweb/forms/phoneConfirmSlot";
 import { useWebFormState } from "@alliance/sharedweb/forms/useWebFormState";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
-import { zIndex } from "@alliance/sharedweb/ui/zIndex";
-import { Dialog } from "@base-ui/react/dialog";
 import { ArrowRight } from "lucide-react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { href, matchPath, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../lib/AuthContext";
-import {
-  ImmersiveTone,
-  useImmersiveNavbar,
-} from "../../lib/NavbarOptionsContext";
+import { ImmersiveTone } from "../../lib/NavbarOptionsContext";
 import PhoneConfirm from "../phone/PhoneConfirm";
 import ProgressBar from "../system/ProgressBar";
 import { CardMenuSlotContext } from "./CardMenuSlot";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import { afterMotion, flowMotion, transition } from "./flowMotion";
+import FlowPanel, { useFlowPanel } from "./FlowPanel";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowComplete, {
   COMPLETION_TONE,
@@ -58,7 +54,6 @@ import TaskFlowScreen, {
   TaskFlowTitle,
 } from "./TaskFlowScreen";
 import TaskOutline from "./TaskOutline";
-import { useExpandingPanel } from "./useExpandingPanel";
 
 const PROGRESS_TRANSITION = transition(flowMotion.progress, "width");
 const TASKS_PATH = href("/tasks");
@@ -235,11 +230,8 @@ export default function TaskFlow({
     begin: flow.begin,
   });
 
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const { panel, panelRef, collapse } = useExpandingPanel(anchorRef);
   const closing = useRef(false);
   const [recoloring, setRecoloring] = useState(false);
-  const [navReleased, setNavReleased] = useState(false);
   const shown = flow.stage !== FlowStage.Closed;
   const complete = flow.stage === FlowStage.Complete;
   const completionPhase = useCompletionPhase(complete);
@@ -247,11 +239,7 @@ export default function TaskFlow({
     complete && !recoloring
       ? COMPLETION_TONE[completionPhase]
       : ImmersiveTone.Plain;
-  useImmersiveNavbar({
-    immersive: shown && !navReleased,
-    panelUp: shown,
-    tone,
-  });
+  const { anchorRef, panel, panelRef, leave } = useFlowPanel({ shown, tone });
 
   // A submit that lands mid-close would complete the task behind a closed flow.
   const close = async (then?: () => void) => {
@@ -261,17 +249,12 @@ export default function TaskFlow({
       setRecoloring(true);
       await afterMotion(flowMotion.recolor);
     }
-    // The nav widens before the panel shrinks, so the panel shrinks into the
-    // card where it will rest, and completing the task, which re-renders the
-    // page behind, can't stall the nav's width transition.
-    setNavReleased(true);
-    await afterMotion(flowMotion.nav, flowMotion.fade);
-    await collapse();
-    closing.current = false;
-    setRecoloring(false);
-    setNavReleased(false);
-    flow.close();
-    then?.();
+    await leave(() => {
+      closing.current = false;
+      setRecoloring(false);
+      flow.close();
+      then?.();
+    });
   };
   const finish = (then?: () => void) =>
     close(() => {
@@ -393,64 +376,46 @@ export default function TaskFlow({
           user={user}
         />
       ) : null}
-      <Dialog.Root
-        open={shown}
-        modal={false}
-        onOpenChange={(open, details) => {
-          // The nav stays usable beside the flow, so only Escape dismisses it.
-          if (
-            open ||
-            details.reason !== "escape-key" ||
-            details.event.defaultPrevented
-          ) {
-            return;
-          }
-          void (flow.stage === FlowStage.Complete ? finish() : close());
-        }}
+      <FlowPanel
+        shown={shown}
+        panel={panel}
+        panelRef={panelRef}
+        onEscape={() =>
+          void (flow.stage === FlowStage.Complete ? finish() : close())
+        }
       >
-        <Dialog.Portal>
-          <Dialog.Popup
-            ref={panelRef}
-            initialFocus={panel}
-            className={cn(
-              zIndex.drawer,
-              "fixed inset-0 top-[var(--site-nav-height)] flex flex-col bg-white outline-none md:top-[calc(var(--navbar-top-bar-height)+var(--site-nav-height))] md:left-[var(--nav-width)]",
-            )}
+        {flow.open ? (
+          <>
+            <div className={cn(FLOW_COLUMN, "pt-8")}>
+              <ProgressBar
+                progress={flow.progress}
+                total={100}
+                label={taskFlow.progress}
+                fillTransition={PROGRESS_TRANSITION}
+              />
+            </div>
+            <TaskFlowHeader
+              onClose={() => void close()}
+              disabled={form.submitting}
+              progressSaved={
+                blocked === null && !form.saveFailed && flow.progressSaved
+              }
+              onWithdraw={blocked === null ? onWithdraw : null}
+            />
+          </>
+        ) : null}
+        <StickyAccordionTitles.Provider value>
+          <PhoneConfirmSlot.Provider
+            value={
+              records && isAuthenticated && !isImpersonation
+                ? confirmFormPhone
+                : null
+            }
           >
-            {flow.open ? (
-              <>
-                <div className={cn(FLOW_COLUMN, "pt-8")}>
-                  <ProgressBar
-                    progress={flow.progress}
-                    total={100}
-                    label={taskFlow.progress}
-                    fillTransition={PROGRESS_TRANSITION}
-                  />
-                </div>
-                <TaskFlowHeader
-                  onClose={() => void close()}
-                  disabled={form.submitting}
-                  progressSaved={
-                    blocked === null && !form.saveFailed && flow.progressSaved
-                  }
-                  onWithdraw={blocked === null ? onWithdraw : null}
-                />
-              </>
-            ) : null}
-            <StickyAccordionTitles.Provider value>
-              <PhoneConfirmSlot.Provider
-                value={
-                  records && isAuthenticated && !isImpersonation
-                    ? confirmFormPhone
-                    : null
-                }
-              >
-                {renderStage()}
-              </PhoneConfirmSlot.Provider>
-            </StickyAccordionTitles.Provider>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
+            {renderStage()}
+          </PhoneConfirmSlot.Provider>
+        </StickyAccordionTitles.Provider>
+      </FlowPanel>
     </div>
   );
 }

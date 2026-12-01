@@ -179,7 +179,7 @@ export interface KoraResult {
   pairPosition?: number;
 }
 /**
- * A reaction on a run of words the reviewer selected in one AI turn. Offsets count Unicode code points in the import's text, half-open.
+ * A reaction on the text the reviewer highlighted in one AI turn. Offsets count Unicode code points in the import's text, half-open.
  */
 export interface KoraReaction {
   /**
@@ -189,7 +189,7 @@ export interface KoraReaction {
   charStart: number;
   charEnd: number;
   /**
-   * The words verbatim, Markdown markers included.
+   * The highlighted text verbatim, Markdown markers included.
    */
   text: string;
   /**

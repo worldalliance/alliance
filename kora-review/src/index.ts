@@ -45,6 +45,8 @@ export interface KoraReviewOptions {
   onComplete: () => void;
   /** Called when a save rejects and when a later save succeeds, so the host can show and clear its error. */
   onSaveStateChange: (state: KoraSaveState) => void;
+  /** Leave the review. Given, each screen shows a close button that calls it. */
+  onClose?: () => void;
 }
 
 export interface KoraAssignment {
@@ -223,6 +225,7 @@ export function mountKoraReview(
     },
     onChange: () => saver.changed(),
     onComplete,
+    onClose: options.onClose,
     // The page is being hidden (tab switch, app backgrounded, webview closing): save now rather than in 2 s.
     onHidden: () => {
       if (saver.dirty) saver.flush().catch(() => undefined);

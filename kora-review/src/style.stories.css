@@ -1,0 +1,53 @@
+/* The child's tag opens the child's story and the scenario */
+.kora-review .cage-btn {
+  position: relative;
+  cursor: pointer;
+}
+.kora-review .cage-btn .ic {
+  width: 14px;
+  height: 14px;
+}
+.kora-review .cage-btn:hover {
+  background: #e4e4e7;
+}
+.kora-review .story-dlg {
+  margin: auto;
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(80vh, 720px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.kora-review .story-dlg::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.kora-review .story-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 1rem 0;
+  background: var(--paper);
+}
+.kora-review .story-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 0 1.5rem 1.75rem;
+}
+.kora-review .story h2 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  scroll-margin-top: 4rem;
+}
+.kora-review .story h2:focus {
+  outline: none;
+}
+.kora-review .story p + p {
+  margin-top: 0.625rem;
+}

@@ -1,70 +1,94 @@
-/* Thread */
-.kora-review .thread {
+.kora-review .opener,
+.kora-review .side {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-block: 18px calc(120px + env(safe-area-inset-bottom, 0px));
+  gap: 1.25rem;
+  min-width: 0;
 }
 .kora-review .msg {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0.375rem;
   min-width: 0;
 }
 .kora-review .msg.user {
   align-items: flex-end;
 }
 .kora-review .who {
-  font: 700 11px/1 var(--f-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  line-height: 1.25;
   color: var(--muted);
-  padding-inline: 8px;
 }
 .kora-review .bubble {
   position: relative;
-  padding: 12px 16px;
-  font-size: 17px;
-  line-height: 1.7;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--ink);
   min-width: 0;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 .kora-review .msg.user .bubble {
   background: var(--user);
-  border-radius: 10px 10px 3px 10px;
-  max-width: 86%;
+  max-width: 85%;
 }
 .kora-review .msg.ai .bubble {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px 10px 10px 3px;
-  box-shadow: var(--shadow-sm);
+  border-color: var(--line);
 }
 .kora-review .bubble > * + * {
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 .kora-review .bubble ul,
 .kora-review .bubble ol {
   margin-block: 0;
-  padding-left: 22px;
+  padding-left: 1.5rem;
+}
+.kora-review .bubble > * + ul,
+.kora-review .bubble > * + ol {
+  margin-top: 0.625rem;
+}
+.kora-review .bubble ul {
+  list-style: disc;
+}
+.kora-review .bubble ol {
+  list-style: decimal;
 }
 .kora-review .bubble li + li {
-  margin-top: 4px;
+  margin-top: 0.25rem;
+}
+.kora-review .bubble li.sub {
+  margin-left: 1.5rem;
+  list-style-type: circle;
+}
+.kora-review .bubble strong,
+.kora-review .bubble .md-h {
+  font-weight: 600;
+}
+.kora-review .bubble em {
+  font-style: italic;
+}
+.kora-review .bubble pre,
+.kora-review .bubble pre *,
+.kora-review .bubble code,
+.kora-review .bubble code * {
+  font-family: var(--f-mono);
 }
 .kora-review .bubble pre {
-  margin-block: 0;
+  margin: 0;
   background: var(--code-bg);
-  border-radius: 5px;
-  padding: 10px 12px;
+  border-radius: var(--r);
+  padding: 0.75rem;
   overflow-x: auto;
-  font: 14px/1.6 var(--f-mono);
+  font-size: 0.875rem;
   white-space: pre;
 }
 .kora-review .bubble code {
-  font-family: var(--f-mono);
-  font-size: 0.86em;
+  font-size: 0.9em;
   background: var(--code-bg);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 1px 4px;
 }
 .kora-review .bubble pre code {
@@ -72,73 +96,45 @@
   padding: 0;
   font-size: inherit;
 }
-.kora-review .bubble em {
-  font-style: italic;
-}
-.kora-review .bubble .md-h {
-  font-family: var(--f-display);
-  font-weight: 800;
-  line-height: 1.3;
-}
-.kora-review .bubble .md-h1 {
-  font-size: 22px;
-}
-.kora-review .bubble .md-h2 {
-  font-size: 20px;
-}
-.kora-review .bubble .md-h3 {
-  font-size: 18px;
-}
-.kora-review .bubble .md-h4 {
-  font-size: 17px;
-}
 .kora-review .bubble hr {
   border: 0;
   border-top: 1px solid var(--line);
-  margin-block: 14px;
+  width: 100%;
 }
 .kora-review .bubble blockquote {
-  margin: 0;
-  padding-left: 12px;
-  border-left: 3px solid var(--line);
-  color: var(--muted);
+  margin-inline: 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--field-line);
 }
 .kora-review .bubble blockquote p + p {
-  margin-top: 6px;
-}
-.kora-review .bubble li.sub {
-  margin-left: 22px;
-  list-style-type: circle;
+  margin-top: 0.375rem;
 }
 .kora-review .bubble .md-table {
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--r);
 }
-.kora-review .bubble .md-table table {
-  font-size: 15px;
-  line-height: 1.5;
+.kora-review .bubble table {
+  border-collapse: collapse;
   min-width: 100%;
+  font-size: 0.9375rem;
 }
-.kora-review .bubble .md-table th,
-.kora-review .bubble .md-table td {
-  white-space: normal;
+.kora-review .bubble th,
+.kora-review .bubble td {
+  padding: 0.375rem 0.625rem;
+  min-width: 6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
   vertical-align: top;
-  padding: 6px 10px;
-  min-width: 96px;
 }
-.kora-review .bubble .md-table th {
-  font: 700 14px/1.4 var(--f-body);
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--ink);
+.kora-review .bubble th {
+  font-weight: 600;
   background: var(--code-bg);
 }
-.kora-review .bubble .md-table tr:last-child td {
+.kora-review .bubble tr:last-child td {
   border-bottom: 0;
 }
 .kora-review .lnk {
-  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: not-allowed;
@@ -146,35 +142,58 @@
 .kora-review .empty {
   color: var(--muted);
 }
-.kora-review .sys {
-  border: 1.5px dashed var(--line);
-  border-radius: var(--r-lg);
-  padding: 4px 14px;
-  font-size: 15px;
-  color: var(--muted);
+
+/* A conversation opened for the first time types the child's message in. The words keep their place while hidden,
+   so the right-aligned bubble has its final size from the start and they always appear left to right */
+.kora-review .opener .tw:not(.on) {
+  visibility: hidden;
 }
-.kora-review .sys summary {
-  cursor: pointer;
-  min-height: 40px;
+.kora-review .typing-dots {
   display: flex;
   align-items: center;
-  font: 700 12px var(--f-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  gap: 5px;
+  position: absolute;
+  height: 1.5em;
 }
-.kora-review .sys p {
-  padding-bottom: 10px;
+.kora-review .bubble > .typing-dots + * {
+  margin-top: 0;
 }
-/* Tokens */
-.kora-review .layer {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
+.kora-review .typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a1a1aa;
+  animation: kora-typing 1s ease-in-out infinite;
 }
-.kora-review .math {
+.kora-review .typing-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.kora-review .typing-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes kora-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.kora-review .show-replies {
+  animation: kora-fade-in 0.5s ease-out;
+}
+
+.kora-review .bubble .math,
+.kora-review .bubble .math * {
   font-family:
     "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria,
     "Times New Roman", serif;
+}
+.kora-review .math {
   font-size: 1.08em;
 }
 .kora-review .math .mfrac,
@@ -189,9 +208,9 @@
 .kora-review .math .mo {
   padding: 0 0.22em;
 }
-.kora-review .math .mfn,
-.kora-review .math .mtext {
-  font-family: var(--f-body);
+.kora-review .bubble .math .mfn,
+.kora-review .bubble .math .mtext {
+  font-family: inherit;
   font-size: 0.93em;
   font-style: normal;
 }

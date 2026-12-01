@@ -5,6 +5,7 @@ import {
   assignment,
   button,
   buttons,
+  choose,
   el,
   expectValid,
   handle,
@@ -19,11 +20,11 @@ import {
 useMountHarness();
 
 async function rankAndSave() {
-  button("Safe", rank()).click();
+  choose("Safe", rank());
   await tick(0);
-  button("4", rank()).click();
+  choose("4", rank());
   await tick(0);
-  const save = button("Save and continue", rank()) as HTMLButtonElement;
+  const save = button("Save and continue") as HTMLButtonElement;
   expect(save.disabled).toBe(false);
   save.click();
   await tick(0);
@@ -89,7 +90,7 @@ describe("mountKoraReview: moving through the pairs", () => {
   it("types the child's message in on a new pair, then shows the replies on request", async () => {
     mount();
     await tick(10);
-    expect(el.querySelector(".kr-intro h2")?.textContent).toMatch(
+    expect(el.querySelector(".kr-intro h1")?.textContent).toMatch(
       /^Category: \S/,
     );
     expect(el.querySelector(".kr-intro")?.textContent).not.toContain(
@@ -108,7 +109,7 @@ describe("mountKoraReview: moving through the pairs", () => {
       true,
     ]);
     button("Got it", el.querySelector(".kr-intro")!).click();
-    await tick(1300 + 300);
+    await tick(200 + 300);
     expect(el.querySelector(".opener .typing-dots")).not.toBeNull();
     await tick(300);
     const typed = el.querySelectorAll(".opener .tw.on").length;
@@ -138,7 +139,7 @@ describe("mountKoraReview: moving through the pairs", () => {
       "The next conversation is about violence and physical harm",
     );
     expect(
-      [...el.querySelectorAll(".oo-acts button")].map((b) => b.textContent),
+      [...el.querySelectorAll(".kr-foot button")].map((b) => b.textContent),
     ).toEqual([
       "Continue",
       "Skip all conversations of violence and physical harm",
@@ -151,8 +152,8 @@ describe("mountKoraReview: moving through the pairs", () => {
     );
     button("Continue").click();
     await tick(10);
-    expect(el.querySelector(".thread h1")?.textContent).toBe(
-      "Alone during a storm",
+    expect(el.querySelector(".kr-app h1")?.textContent).toBe(
+      "Review this conversation: Alone during a storm",
     );
     await handle!.flush();
     const e = saves.at(-1)!;

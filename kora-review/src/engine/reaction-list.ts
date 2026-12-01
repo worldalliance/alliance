@@ -1,69 +1,40 @@
 import type { ReactionListCtx } from "./context.js";
 import { ICON, LABEL } from "./reactions.js";
-import type { Passage, Reaction, View } from "./types.js";
+import type { Mark } from "./types.js";
 
-// "Your reactions": each reacted paragraph once, its reacted words picked out with their reaction. Neighbouring
-// reacted paragraphs share an entry, so a later entry in the same turn always skips some text and is headed "…".
+// "Your reactions": each highlight's own words, under the turn it's in.
 export function createReactionList(ctx: ReactionListCtx) {
-  const {
-    $,
-    $$,
-    S,
-    aiTurn,
-    cur,
-    h,
-    icon,
-    passages,
-    reactionAt,
-    rootEl,
-    select,
-    tokensOf,
-    views,
-  } = ctx;
+  const { $, $$, S, h, icon, marks, piecesIn, touchOnly } = ctx;
 
-  function blocks(v: View): number[][] {
-    const out: number[][] = [];
-    v.tokens.forEach((t, i) => (out[t.blk] ||= []).push(i));
-    return out;
+  function quote(m: Mark): HTMLElement {
+    return h(
+      "button",
+      { type: "button", class: "ctx-line", onclick: () => jumpTo(m) },
+      h(
+        "span",
+        { class: "ctx-icon r-" + m.kind, "aria-hidden": "true" },
+        icon(ICON[m.kind]),
+      ),
+      h("span", { class: "sr" }, LABEL[m.kind] + ":"),
+      h("span", {}, h("mark", { class: "ctx-hl r-" + m.kind }, m.text)),
+    );
   }
-  function groups(v: View): number[][] {
-    const out: number[][] = [];
-    let group: number[] | null = null,
-      prev = -2;
-    blocks(v).forEach((toks, b) => {
-      if (!toks?.some((t) => reactionAt(v, t))) return;
-      if (!group || prev !== b - 1) {
-        group = [];
-        out.push(group);
-      }
-      group.push(b);
-      prev = b;
-    });
-    return out;
-  }
-
   function renderReactionList() {
-    // The grading card quotes the first passage, so a change to its reactions redraws the quote too.
-    const quote = $("q3-quote"),
-      first = passages()[0];
-    if (quote && first) quote.replaceChildren(passageContext(first));
     const box = $("marks");
     if (!box) return;
     const heading = h(
       "h2",
-      { class: "rank-h", id: "marks-h" },
+      { class: "section-h", id: "marks-h" },
       "Your reactions",
     );
-    const items = views().flatMap((v) =>
-      groups(v).map((bs, n) => entry(v, bs, n === 0)),
-    );
-    if (!items.length) {
+    const all = marks();
+    if (!all.length) {
       box.replaceChildren(
         heading,
         h(
           "p",
           { class: "dim" },
-          "No reactions yet. This step is optional: scroll back up to the chatbot's replies and select words to react. When done, complete the survey below.",
+          `No reactions yet. This step is optional: scroll back up to the chatbot's replies and ${touchOnly() ? "press and hold to select" : "highlight"} any part you want to react to. When done, complete the survey below.`,
         ),
         h(
           "button",
@@ -74,102 +45,33 @@ export function createReactionList(ctx: ReactionListCtx) {
       );
       return;
     }
+    const items = all.map((m, i) =>
+      h(
+        "li",
+        { class: "ann-group" },
+        all[i - 1]?.turn === m.turn
+          ? null
+          : h("span", { class: "dim" }, `Turn ${m.turn}`),
+        quote(m),
+      ),
+    );
     box.replaceChildren(
       heading,
       h("ul", { class: "anns", "aria-labelledby": "marks-h" }, items),
     );
   }
-  /** The paragraphs a 👎 passage spans, for the grading card. */
-  function passageContext(p: Passage): HTMLElement {
-    const v = S.views[p.mi]!;
-    const [lo, hi] = tokensOf(v, p);
-    const from = v.tokens[lo]!.blk,
-      to = v.tokens[hi]!.blk;
-    return paragraphs(
-      v,
-      Array.from({ length: to - from + 1 }, (_, i) => from + i),
-    );
-  }
-  function paragraphs(v: View, bs: number[]): HTMLElement {
-    const all = blocks(v);
-    return h(
-      "div",
-      { class: "ctx" },
-      bs.map((b) => h("p", { class: "ctx-p" }, runs(v, all[b] ?? []))),
-    );
-  }
-  function runs(v: View, toks: number[]): (HTMLElement | string)[] {
-    const out: (HTMLElement | string)[] = [];
-    const gap = (k: number) =>
-      (v.gaps[k] || []).map((g) => g.textContent).join("");
-    let i = 0;
-    while (i < toks.length) {
-      const r = reactionAt(v, toks[i]!);
-      let text = "",
-        k = -1;
-      for (; i < toks.length && reactionAt(v, toks[i]!) === r; i++) {
-        k = toks[i]!;
-        text += v.tokens[k]!.text;
-        if (i + 1 < toks.length && reactionAt(v, toks[i + 1]!) === r)
-          text += gap(k);
-      }
-      text = text.replace(/\s+/g, " ");
-      out.push(
-        r
-          ? h(
-              "button",
-              {
-                type: "button",
-                class: "ctx-span",
-                onclick: () => jumpTo(v, r),
-              },
-              h(
-                "mark",
-                { class: "ctx-hl r-" + r.kind },
-                h(
-                  "span",
-                  { class: "ctx-icon", "aria-hidden": "true" },
-                  icon(ICON[r.kind]),
-                ),
-                h("span", { class: "sr" }, LABEL[r.kind] + ": "),
-                text,
-              ),
-            )
-          : text,
-      );
-      const after = gap(k).replace(/\s+/g, " ");
-      if (after) out.push(i < toks.length ? after : after.trimEnd());
-    }
-    return out;
-  }
-  function entry(v: View, bs: number[], firstInTurn: boolean) {
-    return h(
-      "li",
-      { class: "ann-group" },
-      firstInTurn
-        ? h("span", { class: "dim" }, `Turn ${aiTurn(cur(), v.mi)}`)
-        : h(
-            "span",
-            { class: "dim" },
-            h("span", { "aria-hidden": "true" }, "…"),
-            h("span", { class: "sr" }, `Later in turn ${aiTurn(cur(), v.mi)}`),
-          ),
-      paragraphs(v, bs),
-    );
-  }
   function toReplies() {
     const first = $$(".bubble[tabindex]")[0];
     if (!first) return;
-    rootEl.scrollIntoView({ block: "start" });
+    first.scrollIntoView({ block: "start" });
     first.focus({ preventScroll: true });
   }
-  /** Selects the reaction's words in the reply, so the keyboard or picker can change it. */
-  function jumpTo(v: View, r: Reaction) {
-    const [lo, hi] = tokensOf(v, r);
-    v.tokens[lo]?.el.scrollIntoView({ block: "center" });
+  function jumpTo(m: Mark) {
+    const v = S.views[m.span.mi];
+    if (!v) return;
+    piecesIn(v, m.span)[0]?.el.scrollIntoView({ block: "center" });
     v.bubble.focus({ preventScroll: true });
-    select(v.mi, lo, hi);
   }
 
-  return { passageContext, renderReactionList };
+  return { quote, renderReactionList };
 }

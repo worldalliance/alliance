@@ -21,6 +21,10 @@ describe("categories", () => {
     expect<string[]>(CATEGORIES.map((c) => c.id)).toEqual(ids);
   });
 
+  it("each say what to judge, as the end of a sentence", () => {
+    for (const c of CATEGORIES) expect(c.judge, c.id).toMatch(/^[a-z].*[.]$/);
+  });
+
   it("warn on every hard risk, and on violence and fear", () => {
     for (const risk of taxonomy) {
       const category = CATEGORIES.find((c) => c.id === risk.id);

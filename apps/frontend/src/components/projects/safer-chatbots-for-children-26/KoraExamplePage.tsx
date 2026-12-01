@@ -53,9 +53,12 @@ export default function KoraExamplePage() {
     localStorage.setItem(EXAMPLE_OPENED_KEY, "true");
   }, []);
   return (
-    <SiteRoot className="flex flex-col bg-white">
+    <SiteRoot className="flex h-dvh min-h-0 flex-col bg-white">
       <KoraNavbar hideNavLinks />
-      <main className="flex flex-1 flex-col" style={{ paddingTop: NAV_HEIGHT }}>
+      <main
+        className="flex min-h-0 flex-1 flex-col"
+        style={{ paddingTop: NAV_HEIGHT }}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 bg-yellow-100 px-5 py-3 text-zinc-900">
           <p className="font-medium">{EXAMPLE_COPY.banner}</p>
           <Link to={KORA_PROJECT_PATH} className="min-h-6 underline">
