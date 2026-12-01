@@ -13,27 +13,32 @@ import "@alliance/kora-review/style.css";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REVIEW_COPY } from "./copy";
-import "./koraFonts.css";
 import { nextKoraTranscript, saveKoraExport } from "./useKoraReview";
 
 export type KoraToolOptions = Omit<
   KoraReviewOptions,
-  "onComplete" | "onSaveStateChange"
+  "onComplete" | "onSaveStateChange" | "onClose"
 >;
 
 /** Remounts whenever `options` changes identity, so memoize it. */
 export function KoraReviewTool({
   options,
   onComplete,
+  onClose,
 }: {
   options: KoraToolOptions;
   onComplete: () => void;
+  /** Given, the tool's screens show a close button. */
+  onClose?: () => void;
 }) {
   const mountAt = useRef<HTMLDivElement>(null);
   const handle = useRef<KoraReviewHandle | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const completed = useRef(onComplete);
   completed.current = onComplete;
+  const closed = useRef(onClose);
+  closed.current = onClose;
+  const closable = onClose !== undefined;
 
   useEffect(() => {
     if (!mountAt.current) return;
@@ -42,20 +47,21 @@ export function KoraReviewTool({
       onComplete: () => completed.current(),
       onSaveStateChange: (saveState) =>
         setSaveFailed(saveState === KoraSaveState.Failed),
+      onClose: closable ? () => closed.current?.() : undefined,
     });
     handle.current = mounted;
     return () => {
       handle.current = null;
       void mounted.flush().finally(() => mounted.unmount());
     };
-  }, [options]);
+  }, [options, closable]);
 
   return (
     <>
       {saveFailed && (
         <div
           role="alert"
-          className="sticky top-[var(--site-nav-height)] z-30 flex flex-wrap items-center gap-3 bg-red-50 px-5 py-3 text-red-800"
+          className="flex flex-wrap items-center gap-3 bg-red-50 px-5 py-3 text-red-800"
         >
           <p>{REVIEW_COPY.saveFailed}</p>
           <button
@@ -69,8 +75,7 @@ export function KoraReviewTool({
       )}
       <div
         ref={mountAt}
-        data-kora-theme="light"
-        className="flex flex-1 flex-col *:flex-1 [--site-font-body:'Kora_TT_Neoris','TT_Neoris',system-ui,sans-serif] [--kora-font-family:var(--site-font-body)] [--kora-font-family-display:var(--site-font-body)] [--kora-top-offset:var(--site-nav-height)]"
+        className="site-sans flex min-h-0 flex-1 flex-col *:flex-1 [--kora-color-accent:var(--color-green)]"
       />
     </>
   );
@@ -79,9 +84,11 @@ export function KoraReviewTool({
 export function KoraAssignmentReview({
   state,
   onComplete,
+  onClose,
 }: {
   state: KoraReviewStateDto;
   onComplete: () => void;
+  onClose: () => void;
 }) {
   const assignment = state.assignment;
   const options = useMemo(
@@ -115,6 +122,12 @@ export function KoraAssignmentReview({
     ],
   );
   return (
-    options && <KoraReviewTool options={options} onComplete={onComplete} />
+    options && (
+      <KoraReviewTool
+        options={options}
+        onComplete={onComplete}
+        onClose={onClose}
+      />
+    )
   );
 }

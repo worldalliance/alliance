@@ -3,16 +3,15 @@ import type { KoraCategory, KoraExport } from "../types.gen.js";
 import type { createFlow } from "./flow.js";
 import type { createMarkdownParser } from "./markdown-parser.js";
 import type { createMarkdownRenderer } from "./markdown-renderer.js";
+import type { createMarks } from "./marks.js";
 import type { createMath } from "./math.js";
 import type { createModel } from "./model.js";
 import type { createPresentation } from "./presentation.js";
-import type { createRanking } from "./ranking.js";
 import type { createReactionList } from "./reaction-list.js";
 import type { createReactions } from "./reactions.js";
 import type { createReview } from "./review.js";
 import type { createRuntime } from "./runtime.js";
 import type { createScreens } from "./screens.js";
-import type { createSelection } from "./selection.js";
 import type { createStories } from "./stories.js";
 import type { createSurveys } from "./surveys.js";
 import type { Transcript } from "./types.js";
@@ -28,6 +27,7 @@ export type EngineOptions = {
   onChange: () => void;
   onComplete: () => void;
   onHidden: () => void;
+  onClose?: () => void;
 };
 
 /**
@@ -36,7 +36,7 @@ export type EngineOptions = {
  * against this, so each signature must match its module.
  */
 export type Late = {
-  clearSelection(): void;
+  closePicker(): void;
   needsWarning(t: Transcript): boolean;
   playOpener(): void;
   renderExit(): void;
@@ -68,8 +68,7 @@ export type FlowCtx = StoriesCtx & Api<typeof createStories>;
 export type ScreensCtx = FlowCtx & Api<typeof createFlow>;
 export type SurveysCtx = ScreensCtx & Api<typeof createScreens>;
 export type ReviewCtx = SurveysCtx & Api<typeof createSurveys>;
-export type ReactionsCtx = ReviewCtx & Api<typeof createReview>;
-export type SelectionCtx = ReactionsCtx & Api<typeof createReactions>;
-export type ReactionListCtx = SelectionCtx & Api<typeof createSelection>;
+export type MarksCtx = ReviewCtx & Api<typeof createReview>;
+export type ReactionsCtx = MarksCtx & Api<typeof createMarks>;
+export type ReactionListCtx = ReactionsCtx & Api<typeof createReactions>;
 export type RankingCtx = ReactionListCtx & Api<typeof createReactionList>;
-export type KeyboardCtx = RankingCtx & Api<typeof createRanking>;

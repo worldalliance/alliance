@@ -318,7 +318,7 @@ export const exportSchema: Record<string, unknown> = {
     reaction: {
       title: "KoraReaction",
       description:
-        "A reaction on a run of words the reviewer selected in one AI turn. Offsets count Unicode code points in the import's text, half-open.",
+        "A reaction on the text the reviewer highlighted in one AI turn. Offsets count Unicode code points in the import's text, half-open.",
       type: "object",
       additionalProperties: false,
       required: ["turnIndex", "charStart", "charEnd", "text", "kind"],
@@ -333,7 +333,8 @@ export const exportSchema: Record<string, unknown> = {
         text: {
           type: "string",
           maxLength: 50000,
-          description: "The words verbatim, Markdown markers included.",
+          description:
+            "The highlighted text verbatim, Markdown markers included.",
         },
         kind: {
           type: "string",

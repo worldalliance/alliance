@@ -1,4 +1,3 @@
-import { KoraReviewPhase } from "@alliance/common/kora";
 import type {
   KoraAssignedTranscript,
   KoraSaveResult,
@@ -12,6 +11,7 @@ import {
   koraReviewSave,
   koraReviewState,
 } from "@alliance/shared/client";
+import { invalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { retryUnlessRefused } from "@alliance/shared/lib/retryQuery";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -73,24 +73,31 @@ export function useKoraHome() {
   });
 }
 
-/** A Kora review action's own assignment; the server completes the action when it finishes or finds nothing to review. */
-export function useKoraActionReview(actionId: number, enabled: boolean) {
+/**
+ * A Kora review action's own assignment. The server completes the action when
+ * it finishes or finds nothing to review, so leaving refetches the action.
+ */
+export function useKoraActionReview(actionId: number) {
   const queryClient = useQueryClient();
+  useEffect(
+    () => () => {
+      queryClient.removeQueries({
+        queryKey: queryKeys.koraActionReview(actionId),
+      });
+      invalidateActions(queryClient);
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.action(actionId),
+      });
+    },
+    [queryClient, actionId],
+  );
   return useQuery({
     queryKey: queryKeys.koraActionReview(actionId),
-    queryFn: async () => {
-      const { data } = await koraActionReviewState({
+    queryFn: () =>
+      koraActionReviewState({
         path: { id: actionId },
         throwOnError: true,
-      });
-      if (data.phase !== KoraReviewPhase.Reviewing) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.action(actionId),
-        });
-      }
-      return data;
-    },
-    enabled,
+      }).then((res) => res.data),
     retry: retryUnlessRefused(1),
     staleTime: Infinity,
   });

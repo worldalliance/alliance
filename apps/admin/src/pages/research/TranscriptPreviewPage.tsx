@@ -10,38 +10,15 @@ import { PlaceId, placeById, tabHref } from "../../places";
 import Button, { ButtonVariant } from "../../ui/Button";
 import { cn } from "../../ui/cn";
 import { ErrorState, LOAD_FAILED_FALLBACK } from "../../ui/templates/States";
-import { zIndex } from "../../ui/zIndex";
 
 const ASSIGNMENTS_HREF = tabHref(placeById(PlaceId.KoraParticipants), {
   tab: "assignments",
 });
 
-/** Keeps `--kora-top-offset` on the tool at the bar's height, so the tool's own sticky header sits under it. */
-function useTopOffset(params: {
-  bar: React.RefObject<HTMLElement | null>;
-  tool: React.RefObject<HTMLElement | null>;
-}) {
-  const { bar, tool } = params;
-  useEffect(() => {
-    const element = bar.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() =>
-      tool.current?.style.setProperty(
-        "--kora-top-offset",
-        `${element.offsetHeight}px`,
-      ),
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [bar, tool]);
-}
-
 export default function TranscriptPreviewPage() {
   const { batchId = "" } = useParams();
   const preview = useRandomKoraTranscript(batchId);
   const mountAt = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-  useTopOffset({ bar: barRef, tool: mountAt });
 
   useEffect(() => {
     if (!preview.data || !mountAt.current) return;
@@ -69,15 +46,9 @@ export default function TranscriptPreviewPage() {
   }, [preview.data, batchId]);
 
   return (
-    <div className="min-h-svh bg-surface" data-kora-theme="light">
+    <div className="flex h-svh flex-col bg-surface">
       <title>Transcript preview - Admin</title>
-      <div
-        ref={barRef}
-        className={cn(
-          zIndex.nav,
-          "sticky top-0 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-info bg-info-soft px-page py-2.5",
-        )}
-      >
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-info bg-info-soft px-page py-2.5">
         <p className="flex min-w-0 flex-1 items-center gap-2 font-medium">
           <Eye aria-hidden="true" className="size-4 shrink-0 text-info" />
           Preview: this is what reviewers see. Nothing you do here is saved.
@@ -117,7 +88,7 @@ export default function TranscriptPreviewPage() {
       )}
       <div
         ref={mountAt}
-        className={cn("isolate", preview.isError && "hidden")}
+        className={cn("isolate min-h-0 flex-1", preview.isError && "hidden")}
       />
     </div>
   );

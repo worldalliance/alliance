@@ -2,13 +2,15 @@ import { KORA_PROJECT_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
 import { cn } from "@alliance/shared/styles/util";
 import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
-import { Navigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 import { useAuth } from "../../../lib/AuthContext";
+import { useKoraWebViewClose } from "../../../lib/koraWebView";
 import { socialPreviewMeta } from "../../../lib/socialPreviewMeta";
 import { NAV_HEIGHT } from "../../../site/Navbar";
 import { SiteRoot } from "../../../site/PageShell";
 import { SITE_COL } from "../../../site/ui";
+import TaskFlowHeader from "../../taskflow/TaskFlowHeader";
 import { REVIEW_COPY } from "./copy";
 import { KoraNavbar } from "./KoraNavbar";
 import { KoraAssignmentReview } from "./KoraReviewTool";
@@ -71,18 +73,36 @@ export default function KoraReviewPage() {
   const signedIn =
     member.isAuthenticated || Boolean(participantQuery.data?.participant);
   const review = useKoraReview(signedIn);
-  const shell = (children: React.ReactNode, busy = false) => (
-    <SiteRoot className="flex flex-col bg-white">
-      <KoraNavbar hideNavLinks />
+  const navigate = useNavigate();
+  const closeWebView = useKoraWebViewClose(signedIn);
+  const close = closeWebView ?? (() => void navigate(KORA_PROJECT_PATH));
+  const frame = (children: React.ReactNode, busy = false) => (
+    <SiteRoot className="flex h-dvh min-h-0 flex-col bg-white">
+      {!closeWebView && <KoraNavbar hideNavLinks />}
       <main
         aria-busy={busy || undefined}
-        className="flex flex-1 flex-col"
-        style={{ paddingTop: NAV_HEIGHT }}
+        className="flex min-h-0 flex-1 flex-col"
+        style={{ paddingTop: closeWebView ? 0 : NAV_HEIGHT }}
       >
         {children}
       </main>
     </SiteRoot>
   );
+  const shell = (children: React.ReactNode, busy = false) =>
+    frame(
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {closeWebView && (
+          <TaskFlowHeader
+            onClose={closeWebView}
+            disabled={false}
+            progressSaved={false}
+            onWithdraw={null}
+          />
+        )}
+        {children}
+      </div>,
+      busy,
+    );
 
   if (member.loading || participantQuery.isPending) {
     return shell(null, true);
@@ -102,9 +122,10 @@ export default function KoraReviewPage() {
     case KoraReviewPhase.NotActive:
       return <Navigate to={KORA_PROJECT_PATH} replace />;
     case KoraReviewPhase.Reviewing:
-      return shell(
+      return frame(
         <KoraAssignmentReview
           state={state}
+          onClose={close}
           onComplete={() => void review.refresh()}
         />,
       );

@@ -2,9 +2,9 @@
 // context the areas before it built; calls into later areas go through `late()`.
 import type { EngineOptions, Late } from "./engine/context.js";
 import { createFlow } from "./engine/flow.js";
-import { createKeyboard } from "./engine/keyboard.js";
 import { createMarkdownParser } from "./engine/markdown-parser.js";
 import { createMarkdownRenderer } from "./engine/markdown-renderer.js";
+import { createMarks } from "./engine/marks.js";
 import { createMath } from "./engine/math.js";
 import { createModel } from "./engine/model.js";
 import { createPresentation } from "./engine/presentation.js";
@@ -14,7 +14,6 @@ import { createReactions } from "./engine/reactions.js";
 import { createReview } from "./engine/review.js";
 import { createRuntime } from "./engine/runtime.js";
 import { createScreens } from "./engine/screens.js";
-import { createSelection } from "./engine/selection.js";
 import { createStories } from "./engine/stories.js";
 import { createSurveys } from "./engine/surveys.js";
 import type { KoraExport } from "./types.gen.js";
@@ -43,11 +42,10 @@ export function createEngine(host: HTMLElement, o: EngineOptions): Engine {
   const c9 = { ...c8, ...createScreens(c8) };
   const c10 = { ...c9, ...createSurveys(c9) };
   const c11 = { ...c10, ...createReview(c10) };
-  const c12 = { ...c11, ...createReactions(c11) };
-  const c13 = { ...c12, ...createSelection(c12) };
+  const c12 = { ...c11, ...createMarks(c11) };
+  const c13 = { ...c12, ...createReactions(c12) };
   const c14 = { ...c13, ...createReactionList(c13) };
-  const c15 = { ...c14, ...createRanking(c14) };
-  const ctx = { ...c15, ...createKeyboard(c15) };
+  const ctx = { ...c14, ...createRanking(c14) };
   built = ctx;
   ctx.start();
   return {

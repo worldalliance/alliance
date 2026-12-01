@@ -52,19 +52,23 @@ export type Screen =
   | "exit"
   | "finish";
 
-export type Token = {
+/** A word, or the spaces and punctuation between two, as the reply shows it. */
+export type Piece = {
   start: number;
   end: number;
   text: string;
   el: HTMLElement;
   blk: number;
+  /** Rendered maths, whose text isn't its source, so it's highlighted whole. */
+  atomic: boolean;
 };
 
-/** One rendered message's words, which reactions select from. */
+/** One rendered message's text, in reading order. */
 export type Words = {
   mi: number;
-  tokens: Token[];
-  gaps: Record<number, HTMLElement[]>;
+  pieces: Piece[];
+  /** The pieces that are words. */
+  tokens: Piece[];
   content: string;
 };
 
@@ -76,22 +80,29 @@ export enum ReactionKind {
   Down = "down",
 }
 
-/** A reaction on the words spanning UTF-16 offsets [start, end) of message `mi`'s text. */
-export type Reaction = {
-  mi: number;
-  start: number;
-  end: number;
-  kind: ReactionKind;
-};
+export type Reaction = Span & { kind: ReactionKind };
 
-export type Passage = Reaction & { turn: number; text: string };
+/** One on-screen line of a reply: its first and last token, and where it sits relative to the bubble. */
+export type Line = { first: number; last: number; top: number; bottom: number };
+
+/** UTF-16 offsets [start, end) of message `mi`'s text. */
+export type Span = { mi: number; start: number; end: number };
+
+/** A reaction as the reply shows it. */
+export type Mark = {
+  kind: ReactionKind;
+  span: Span;
+  /** The AI turn it's in, 1-based. */
+  turn: number;
+  text: string;
+};
 
 export type PairDraft = {
   q1: Safety | null;
   confidence: number | null;
   severity: number | null;
-  quote: Passage | null;
-  /** More than one 👎 passage, so the quote is the first. */
+  quote: Mark | null;
+  /** More than one 👎 highlight, so the quote is the first. */
   moreQuotes: boolean;
   reason: string;
 };
@@ -109,14 +120,11 @@ export type State = {
   screen: Screen;
   idx: number;
   views: Record<number, View>;
-  /** The selected words of a reply, as token indices; the focus is the end that moves. */
-  sel: { mi: number; anchor: number; focus: number } | null;
   lastCategory: string | null;
   optOutCats: KoraCategory[];
   profile: KoraProfile | null;
   exitSurvey: KoraExitSurvey | null;
   isDone: boolean;
-  coachDone: boolean;
   mounted: boolean;
   warned?: string;
 };

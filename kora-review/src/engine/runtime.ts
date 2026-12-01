@@ -10,7 +10,6 @@ export type IconName =
   | "trash"
   | "x"
   | "note"
-  | "chat"
   | "chevronDown";
 
 type Listener<E> = (e: E) => void;
@@ -93,6 +92,8 @@ export function createRuntime(ctx: RuntimeCtx) {
     win.requestAnimationFrame
       ? win.requestAnimationFrame(fn)
       : setTimeout(fn, 16);
+  const touchOnly = () =>
+    !!win.matchMedia && win.matchMedia("(pointer: coarse)").matches;
   const reducedMotion = () =>
     !!win.matchMedia &&
     win.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -134,14 +135,13 @@ export function createRuntime(ctx: RuntimeCtx) {
     up: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
     down: '<g transform="rotate(180 12 12)"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></g>',
     arrowUp: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
-    right: '<path d="m9 18 6-6-6-6"/>',
+    right: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     flip: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     trash:
       '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-    note: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/>',
     chevronDown: '<path d="m6 9 6 6 6-6"/>',
-    chat: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/>',
+    note: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/>',
   };
   function icon(name: IconName) {
     const s = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -203,6 +203,7 @@ export function createRuntime(ctx: RuntimeCtx) {
     raf,
     reducedMotion,
     rootEl,
+    touchOnly,
     win,
   };
 }

@@ -82,13 +82,11 @@ export function createModel(ctx: ModelCtx) {
     screen: "boot",
     idx: 0,
     views: {},
-    sel: null,
     lastCategory: null,
     optOutCats: [...o.optOutCategories],
     profile: null,
     exitSurvey: null,
     isDone: false,
-    coachDone: false,
     mounted: false,
   };
   const cur = () => S.list[S.idx];
@@ -151,6 +149,9 @@ export function createModel(ctx: ModelCtx) {
       ? `${S.all.length} of ${S.all.length} reviewed`
       : `${reviewedCount() + 1} of ${S.size}`;
 
+  const progressPercent = () =>
+    allReviewed() ? 100 : Math.round((reviewedCount() / S.size) * 100);
+
   /* ---------- Restore from the host's saved export ---------- */
   const ANSWER_KEYS = [
     "q1",
@@ -189,9 +190,6 @@ export function createModel(ctx: ModelCtx) {
     S.profile = saved.profile ? clone(saved.profile) : null;
     S.exitSurvey = saved.exitSurvey ? clone(saved.exitSurvey) : null;
     S.isDone = !!saved.isDone;
-    S.coachDone = S.all.some(
-      (t) => Object.keys(res(t).answers).length || S.reactions[t.id]?.length,
-    );
   }
   const refreshList = () => {
     S.list = S.all.filter((t) => !res(t).optedOut || res(t).status === "done");
@@ -293,6 +291,7 @@ export function createModel(ctx: ModelCtx) {
     iso,
     needsMore,
     nextPendingIndex,
+    progressPercent,
     progressText,
     refreshList,
     removeTranscripts,

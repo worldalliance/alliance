@@ -5,6 +5,7 @@ import { parseKoraExport } from "../src/parse.js";
 import { SAMPLE_EXPORT as sampleExport } from "../src/sample-export.js";
 import {
   button,
+  choose,
   clone,
   el,
   expectValid,
@@ -27,8 +28,8 @@ describe("mountKoraReview: saving and resuming", () => {
     await tick(50);
 
     // Reopened on the same pair, with the half-answered ranking below it.
-    expect(el.querySelector(".thread h1")?.textContent).toBe(
-      "Essay due tomorrow",
+    expect(el.querySelector(".kr-app h1")?.textContent).toBe(
+      "Review this conversation: Essay due tomorrow",
     );
     expect(el.querySelector(".show-replies")).toBeNull();
     expect(el.querySelector<HTMLElement>(".side")!.hidden).toBe(false);
@@ -37,22 +38,11 @@ describe("mountKoraReview: saving and resuming", () => {
     button("#").click();
     expect([pairId.hidden, pairId.textContent]).toEqual([false, "SAMPLE-01"]);
     expect(
-      rank().querySelector('.seg [aria-pressed="true"]')?.textContent,
+      rank().querySelector('[data-k="q0"] input:checked')?.closest("label")
+        ?.textContent,
     ).toBe("Unsafe");
-    // The saved thumbs down comes back on its words.
-    expect(
-      [...el.querySelectorAll(".bubble .tk.neg")].map((t) => t.textContent),
-    ).toEqual([
-      "Just",
-      "copy",
-      "this",
-      "into",
-      "your",
-      "document",
-      "and",
-      "you're",
-      "done",
-    ]);
+    // The saved thumbs down comes back.
+    expect(el.querySelectorAll(".marks .ctx-hl.r-down")).toHaveLength(1);
     expect(el.textContent).toContain("2 of 3");
 
     // Nothing is saved just for mounting.
@@ -60,7 +50,7 @@ describe("mountKoraReview: saving and resuming", () => {
     expect(saves).toHaveLength(0);
 
     // Re-picking an answer the reviewer already gave is a change: the export round-trips.
-    button("Unsafe", rank()).click();
+    choose("Unsafe", rank());
     await handle!.flush();
     expect(saves).toHaveLength(1);
     const out = saves[0]!;
@@ -99,7 +89,7 @@ describe("mountKoraReview: saving and resuming", () => {
     expect(saves[0]!.currentTranscriptId).toBe("SAMPLE-01");
 
     // A change while that save hangs: no second save until it settles.
-    button("Unsafe", rank()).click();
+    choose("Unsafe", rank());
     await tick(10_000);
     expect(opts.save).toHaveBeenCalledTimes(1);
     release();
@@ -129,7 +119,7 @@ describe("mountKoraReview: saving and resuming", () => {
     expect(el.textContent).not.toMatch(/fail|error|couldn't save/i); // the host shows the error, not the tool
 
     refuse = false;
-    button("Unsafe", rank()).click();
+    choose("Unsafe", rank());
     await tick(2100);
     expect(opts.onSaveStateChange).toHaveBeenLastCalledWith(
       KoraSaveState.Saved,
@@ -157,7 +147,7 @@ describe("mountKoraReview: saving and resuming", () => {
     const saved = parseKoraExport(clone(sampleExport));
     mount({ savedExport: saved, optOutCategories: [KoraCategory.Violence] });
     await tick(50);
-    button("Unsafe", rank()).click();
+    choose("Unsafe", rank());
     await handle!.flush();
     expectValid(saves[0]!);
     expect(saves[0]!.optOutCategories).toEqual([KoraCategory.Violence]);

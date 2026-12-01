@@ -1,38 +1,75 @@
-import { KORA_REVIEW_PATH, koraActionReviewPath } from "@alliance/common/kora";
+import { KORA_REVIEW_PATH } from "@alliance/common/kora";
 import type { ActionDto } from "@alliance/shared/client";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
+import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
-import { Link } from "react-router";
+import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
+import { ArrowRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { href, useNavigate } from "react-router";
+import { ImmersiveTone } from "../lib/NavbarOptionsContext";
+import KoraActionReview from "./KoraActionReview";
+import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
+import FlowPanel, { useFlowPanel } from "./taskflow/FlowPanel";
 
-const LINK =
-  "inline-flex min-h-11 items-center self-start rounded-lg bg-black px-5 font-medium text-white";
-
-/** The task panel of a Kora review action: reviews happen on the review page, not in a form. */
+/** The task panel of a Kora review action: the review opens in the same panel as a task form. */
 export default function KoraActionTask({ action }: { action: ActionDto }) {
-  if (action.viewer?.relation === "completed") {
-    return (
-      <section className="flex flex-col gap-3" aria-labelledby="kora-task">
-        <h2 id="kora-task" className="text-xl font-semibold">
-          {KORA_ACTION_COPY.completeHeading}
-        </h2>
-        <p>{KORA_ACTION_COPY.continueNote}</p>
-        <Link to={KORA_REVIEW_PATH} className={LINK}>
-          {KORA_ACTION_COPY.reviewMore}
-        </Link>
-      </section>
-    );
-  }
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const closing = useRef(false);
+  // The server completes the action once the last conversation is saved, with
+  // the exit survey still open.
+  useMarkTaskCompleting({ actionId: action.id, completing: open });
+  const { anchorRef, panel, panelRef, leave } = useFlowPanel({
+    shown: open,
+    tone: ImmersiveTone.Plain,
+  });
+  const close = async (then?: () => void) => {
+    if (closing.current) return;
+    closing.current = true;
+    await leave(() => {
+      closing.current = false;
+      setOpen(false);
+      then?.();
+    });
+  };
+  const completed = action.viewer?.relation === "completed";
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="kora-task">
-      <h2 id="kora-task" className="text-xl font-semibold">
-        {KORA_ACTION_COPY.heading}
-      </h2>
-      <p>{KORA_ACTION_COPY.intro(action.timeEstimate)}</p>
-      {canCompleteAction(action) && (
-        <Link to={koraActionReviewPath(action.id)} className={LINK}>
-          {KORA_ACTION_COPY.start}
-        </Link>
-      )}
-    </section>
+    <div ref={anchorRef}>
+      {completed ? (
+        <>
+          <p className="mb-4">{KORA_ACTION_COPY.continueNote}</p>
+          <FlowButton
+            kind={FlowButtonKind.Secondary}
+            className="w-full"
+            onClick={() => void navigate(KORA_REVIEW_PATH)}
+            iconRight={ArrowRight}
+          >
+            {KORA_ACTION_COPY.reviewMore}
+          </FlowButton>
+        </>
+      ) : canCompleteAction(action) ? (
+        <FlowButton
+          kind={FlowButtonKind.Primary}
+          className="w-full"
+          onClick={() => setOpen(true)}
+          iconRight={ArrowRight}
+        >
+          {taskFlow.begin}
+        </FlowButton>
+      ) : null}
+      <FlowPanel
+        shown={open}
+        panel={panel}
+        panelRef={panelRef}
+        onEscape={() => void close()}
+      >
+        <KoraActionReview
+          actionId={action.id}
+          onClose={() => void close()}
+          onViewTasks={() => void close(() => void navigate(href("/tasks")))}
+        />
+      </FlowPanel>
+    </div>
   );
 }

@@ -9,7 +9,6 @@ export function createScreens(ctx: ScreensCtx) {
     S,
     announce,
     app,
-    brandMark,
     catLabel,
     category,
     changed,
@@ -21,6 +20,7 @@ export function createScreens(ctx: ScreensCtx) {
     icon,
     iso,
     openTranscript,
+    page,
     progressText,
     refreshList,
     res,
@@ -52,21 +52,12 @@ export function createScreens(ctx: ScreensCtx) {
       c = category(t.category);
     const topic = topicOf(c.id);
     app.replaceChildren(
-      h(
-        "main",
-        { class: "optout wrap" },
-        h("div", { class: "brand" }, brandMark(), "TRANSCRIPT REVIEW"),
-        h(
-          "h1",
-          { class: "qtitle", tabindex: "-1", "data-focus": "" },
-          w.title.replace("{topic}", topic),
-        ),
-        c.description ? h("p", { class: "lede" }, c.description) : null,
-        h("p", { class: "lede" }, w.body),
-        h("p", { class: "fine" }, `${progressText()}.`),
-        h(
-          "div",
-          { class: "oo-acts" },
+      page({
+        stage: progressText(),
+        title: w.title.replace("{topic}", topic),
+        instructions: c.description,
+        body: h("p", { class: "lede" }, w.body),
+        actions: [
           h(
             "button",
             {
@@ -86,8 +77,8 @@ export function createScreens(ctx: ScreensCtx) {
             },
             w.skipAllLabel.replace("{topic}", topic),
           ),
-        ),
-      ),
+        ],
+      }),
     );
   }
   function continueWarning(id: string) {
@@ -114,40 +105,27 @@ export function createScreens(ctx: ScreensCtx) {
   /* ---------- Waiting for the next pair ---------- */
   function renderLoading({ failed }: { failed: boolean }) {
     app.replaceChildren(
-      h(
-        "main",
-        { class: "finish wrap", "aria-busy": failed ? "false" : "true" },
-        h("div", { class: "brand" }, brandMark(), "TRANSCRIPT REVIEW"),
-        h(
-          "h1",
-          { class: "qtitle", tabindex: "-1", "data-focus": "" },
-          failed
-            ? "Couldn't load the next conversation"
-            : "Loading the next conversation…",
-        ),
-        failed
+      page({
+        stage: progressText(),
+        title: failed
+          ? "Couldn't load the next conversation"
+          : "Loading the next conversation…",
+        bodyProps: { "aria-busy": failed ? "false" : "true" },
+        instructions: failed
+          ? "Your answers so far are saved. Check your connection, then try again."
+          : null,
+        actions: failed
           ? h(
-              "p",
-              { class: "lede" },
-              "Your answers so far are saved. Check your connection, then try again.",
+              "button",
+              {
+                class: "big primary",
+                type: "button",
+                onclick: () => void fetchNext(),
+              },
+              "Try again",
             )
           : null,
-        failed
-          ? h(
-              "div",
-              { class: "oo-acts" },
-              h(
-                "button",
-                {
-                  class: "big primary",
-                  type: "button",
-                  onclick: () => void fetchNext(),
-                },
-                "Try again",
-              ),
-            )
-          : null,
-      ),
+      }),
     );
     if (failed) announce("Couldn't load the next conversation.");
   }

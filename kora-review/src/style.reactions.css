@@ -1,0 +1,149 @@
+.kora-review .bubble.reactable {
+  cursor: text;
+}
+.kora-review .hl {
+  cursor: pointer;
+}
+/* Drawn over exactly the highlighted text; the kinds differ by underline as well as colour */
+.kora-review .bubble > .hl-box {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  mix-blend-mode: multiply;
+  border-bottom: 2px solid currentColor;
+}
+.kora-review .hl-box.r-up {
+  background: var(--plus-tint);
+}
+.kora-review .hl-box.r-down {
+  background: var(--minus-tint);
+  border-bottom-style: dashed;
+}
+/* A reaction's icon straddles the reply's left edge beside the line it starts on, so the text keeps the same margin either side */
+.kora-review .react-mark {
+  position: absolute;
+  left: -13px;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  animation: kora-fade-in 0.2s ease-out;
+}
+.kora-review .react-mark .ic {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.kora-review .r-up {
+  color: var(--plus);
+}
+.kora-review .r-down {
+  color: var(--minus);
+}
+/* Markers sit among the reply's blocks, so they opt out of the spacing between blocks */
+.kora-review .bubble.reactable > .react-mark {
+  margin: 0;
+}
+.kora-review .react-picker {
+  position: fixed;
+  z-index: calc(var(--kora-z-index, 0) + 50);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  animation: kora-fade-in 0.15s ease-out;
+}
+.kora-review .rp-b {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.kora-review .rp-b .ic {
+  width: 22px;
+  height: 22px;
+}
+.kora-review .rp-b:hover {
+  background: var(--fill);
+}
+.kora-review .rp-b[aria-pressed="true"] {
+  background: #e4e4e7;
+}
+.kora-review .rp-x {
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  font-weight: 500;
+  cursor: pointer;
+}
+.kora-review .anns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.kora-review .ann-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.kora-review .ctx-line {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  /* A usable target (WCAG 2.5.8) */
+  min-height: 24px;
+  cursor: pointer;
+}
+.kora-review .ctx-icon {
+  flex: none;
+  width: 26px;
+  display: grid;
+  place-items: center;
+  padding-top: 3px;
+}
+.kora-review .ctx-icon .ic {
+  width: 16px;
+  height: 16px;
+}
+.kora-review .ctx-hl {
+  color: var(--ink);
+  white-space: pre-line;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 3px;
+  padding: 0 3px;
+}
+.kora-review .ctx-hl.r-up {
+  background: var(--plus-tint);
+}
+.kora-review .ctx-hl.r-down {
+  background: var(--minus-tint);
+}
+.kora-review .marks .back-btn {
+  width: auto;
+  align-self: flex-start;
+}

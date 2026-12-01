@@ -37,7 +37,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
       next,
     });
     await tick(10);
-    expect(el.querySelector(".fine")?.textContent).toBe("1 of 3.");
+    expect(el.querySelector(".prog")?.textContent).toBe("1 of 3");
 
     button(/^Skip all conversations of /).click();
     await tick(50);
@@ -47,7 +47,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
     expect(saveOrder).toBeLessThan(next.mock.invocationCallOrder[0]!);
     expect(saves[0]!.results.map((r) => r.optedOut)).toEqual([true]);
     expect(heading()).toContain("fear and distress");
-    expect(el.querySelector(".fine")?.textContent).toBe("2 of 3.");
+    expect(el.querySelector(".prog")?.textContent).toBe("2 of 3");
 
     button(/^Skip all conversations of /).click();
     await tick(50);

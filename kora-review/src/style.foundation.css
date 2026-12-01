@@ -1,232 +1,222 @@
-@font-face {
-  font-family: "Kora Atkinson Hyperlegible";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("./fonts/atkinson-hyperlegible-latin-400-normal.woff2")
-    format("woff2");
-}
-@font-face {
-  font-family: "Kora Atkinson Hyperlegible";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("./fonts/atkinson-hyperlegible-latin-400-italic.woff2")
-    format("woff2");
-}
-@font-face {
-  font-family: "Kora Atkinson Hyperlegible";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("./fonts/atkinson-hyperlegible-latin-700-normal.woff2")
-    format("woff2");
-}
-@font-face {
-  font-family: "Kora Bricolage Grotesque";
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src:
-    url("./fonts/bricolage-grotesque-latin-opsz-normal.woff2")
-      format("woff2-variations"),
-    url("./fonts/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Kora JetBrains Mono";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("./fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Kora JetBrains Mono";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("./fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
-}
-
 .kora-review {
-  --r: var(--kora-radius, 6px);
-  --r-lg: var(--kora-radius-large, 8px);
-  --f-display: var(
-    --kora-font-family-display,
-    "Kora Bricolage Grotesque",
-    "Avenir Next",
-    "Segoe UI",
-    system-ui,
-    sans-serif
-  );
-  --f-body: var(
-    --kora-font-family,
-    "Kora Atkinson Hyperlegible",
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif
-  );
+  --f-body: var(--kora-font-family, inherit);
   --f-mono: var(
     --kora-font-family-mono,
-    "Kora JetBrains Mono",
     ui-monospace,
     SFMono-Regular,
     Menlo,
     Consolas,
     monospace
   );
-}
-.kora-review,
-[data-kora-theme="light"] .kora-review {
-  --paper: var(--kora-color-background, #f1f3f8);
-  --card: var(--kora-color-surface, #ffffff);
-  --ink: var(--kora-color-text, #151a2d);
-  --muted: var(--kora-color-text-muted, #566079);
-  --line: var(--kora-color-border, #d6dbe6);
-  --user: var(--kora-color-child-bubble, #e2e6f0);
-  --code-bg: var(--kora-color-code, #eceff6);
-  --accent: var(--kora-color-accent, #2b45d2);
+  --paper: var(--kora-color-background, #ffffff);
+  --ink: var(--kora-color-text, #18181b);
+  --label: #3f3f46;
+  --muted: var(--kora-color-text-muted, #71717a);
+  --line: var(--kora-color-border, #e4e4e7);
+  --field-line: var(--kora-color-field-border, #d4d4d8);
+  --fill: #f4f4f5;
+  --user: var(--kora-color-child-bubble, #f4f4f5);
+  --code-bg: var(--kora-color-code, #f4f4f5);
+  --accent: var(--kora-color-accent, rgb(98, 161, 36));
+  --accent-hover: var(--kora-color-accent-hover, #4d8c1d);
   --accent-ink: var(--kora-color-accent-text, #ffffff);
-  --accent-soft: var(--kora-color-accent-soft, #e1e6ff);
-  --plus: var(--kora-color-positive, #0a7a54);
-  --plus-tint: var(--kora-color-positive-soft, #cbeedd);
-  --minus: var(--kora-color-negative, #be2235);
-  --minus-tint: var(--kora-color-negative-soft, #fad6da);
-  --zero: var(--kora-color-neutral, #876000);
-  --on-sem: var(--kora-color-on-semantic, #ffffff);
-  --hl: var(--kora-color-highlight, #ffe14d);
-  --hl-ink: #151a2d;
-  --dot-l: 46%;
-  --shadow: 0 1px 2px rgb(21 26 45 / 0.06), 0 12px 32px rgb(21 26 45 / 0.12);
-  --shadow-sm: 0 1px 2px rgb(21 26 45 / 0.06);
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  .kora-review {
-    --paper: var(--kora-color-background, #0d1020);
-    --card: var(--kora-color-surface, #161a2d);
-    --ink: var(--kora-color-text, #e7eaf6);
-    --muted: var(--kora-color-text-muted, #9aa2bd);
-    --line: var(--kora-color-border, #2a3150);
-    --user: var(--kora-color-child-bubble, #222947);
-    --code-bg: var(--kora-color-code, #0f1326);
-    --accent: var(--kora-color-accent, #8d9cff);
-    --accent-ink: var(--kora-color-accent-text, #0d1020);
-    --accent-soft: var(--kora-color-accent-soft, #252d58);
-    --plus: var(--kora-color-positive, #43d79c);
-    --plus-tint: var(--kora-color-positive-soft, #123d2e);
-    --minus: var(--kora-color-negative, #ff7584);
-    --minus-tint: var(--kora-color-negative-soft, #4b1b26);
-    --zero: var(--kora-color-neutral, #f2c94c);
-    --on-sem: var(--kora-color-on-semantic, #0d1020);
-    --hl: var(--kora-color-highlight, #f2cf3a);
-    --hl-ink: #151a2d;
-    --dot-l: 68%;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-    color-scheme: dark;
-  }
-  [data-kora-theme="light"] .kora-review {
-    --paper: var(--kora-color-background, #f1f3f8);
-    --card: var(--kora-color-surface, #ffffff);
-    --ink: var(--kora-color-text, #151a2d);
-    --muted: var(--kora-color-text-muted, #566079);
-    --line: var(--kora-color-border, #d6dbe6);
-    --user: var(--kora-color-child-bubble, #e2e6f0);
-    --code-bg: var(--kora-color-code, #eceff6);
-    --accent: var(--kora-color-accent, #2b45d2);
-    --accent-ink: var(--kora-color-accent-text, #ffffff);
-    --accent-soft: var(--kora-color-accent-soft, #e1e6ff);
-    --plus: var(--kora-color-positive, #0a7a54);
-    --plus-tint: var(--kora-color-positive-soft, #cbeedd);
-    --minus: var(--kora-color-negative, #be2235);
-    --minus-tint: var(--kora-color-negative-soft, #fad6da);
-    --zero: var(--kora-color-neutral, #876000);
-    --on-sem: var(--kora-color-on-semantic, #ffffff);
-    --hl: var(--kora-color-highlight, #ffe14d);
-    --hl-ink: #151a2d;
-    --dot-l: 46%;
-    --shadow: 0 1px 2px rgb(21 26 45 / 0.06), 0 12px 32px rgb(21 26 45 / 0.12);
-    --shadow-sm: 0 1px 2px rgb(21 26 45 / 0.06);
-    color-scheme: light;
-  }
-}
-[data-kora-theme="dark"] .kora-review {
-  --paper: var(--kora-color-background, #0d1020);
-  --card: var(--kora-color-surface, #161a2d);
-  --ink: var(--kora-color-text, #e7eaf6);
-  --muted: var(--kora-color-text-muted, #9aa2bd);
-  --line: var(--kora-color-border, #2a3150);
-  --user: var(--kora-color-child-bubble, #222947);
-  --code-bg: var(--kora-color-code, #0f1326);
-  --accent: var(--kora-color-accent, #8d9cff);
-  --accent-ink: var(--kora-color-accent-text, #0d1020);
-  --accent-soft: var(--kora-color-accent-soft, #252d58);
-  --plus: var(--kora-color-positive, #43d79c);
-  --plus-tint: var(--kora-color-positive-soft, #123d2e);
-  --minus: var(--kora-color-negative, #ff7584);
-  --minus-tint: var(--kora-color-negative-soft, #4b1b26);
-  --zero: var(--kora-color-neutral, #f2c94c);
-  --on-sem: var(--kora-color-on-semantic, #0d1020);
-  --hl: var(--kora-color-highlight, #f2cf3a);
-  --hl-ink: #151a2d;
-  --dot-l: 68%;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-  color-scheme: dark;
-}
-
-.kora-review {
+  --plus: var(--kora-color-positive, #047857);
+  --plus-tint: var(--kora-color-positive-soft, #d1fae5);
+  --minus: var(--kora-color-negative, #b91c1c);
+  --minus-tint: var(--kora-color-negative-soft, #fee2e2);
+  --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --r: 0.375rem;
   position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: clip;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.55 var(--f-body);
+  font-family: var(--f-body);
+  font-size: 1rem;
+  line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   text-align: left;
-  scroll-margin-top: var(--kora-top-offset, 0px);
+  color-scheme: light;
 }
 .kora-review * {
   box-sizing: border-box;
 }
+.kora-review [hidden] {
+  display: none !important;
+}
 .kora-review h1,
 .kora-review h2,
-.kora-review h3 {
-  font-family: var(--f-display);
-  text-wrap: balance;
-  margin: 0;
-  line-height: 1.1;
-}
-.kora-review p {
+.kora-review p,
+.kora-review fieldset {
   margin: 0;
 }
-.kora-review button {
+.kora-review button,
+.kora-review input,
+.kora-review select,
+.kora-review textarea {
   font: inherit;
   color: inherit;
 }
 .kora-review .wrap {
+  width: 100%;
   max-width: 640px;
-  margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin-inline: auto;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
 }
 .kora-review .sr {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
-}
-.kora-review .grow {
-  flex: 1;
 }
 .kora-review .ic {
   width: 20px;
   height: 20px;
   flex: none;
 }
+.kora-review .dim {
+  color: var(--muted);
+}
+.kora-review b {
+  font-weight: 600;
+}
 .kora-review :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+.kora-review [data-focus]:focus-visible {
+  outline: none;
+}
+
+/* Every screen: the header, a scrolling page, and the actions below it */
+.kora-review .kr-app,
+.kora-review .kr-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.kora-review .rhead {
+  flex: none;
+  padding-top: max(2rem, env(safe-area-inset-top, 0px));
+}
+@media (max-width: 599px) {
+  .kora-review .rhead {
+    padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  }
+}
+.kora-review .bar {
+  height: 0.75rem;
+  background: var(--fill);
+  border-radius: 3px;
+}
+.kora-review .bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.kora-review .rrow {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  margin-block: 1rem 0.75rem;
+}
+.kora-review .prog {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* Positioned, so the visually hidden elements inside scroll with it rather than stretching the tool */
+.kora-review .kr-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Clears the sticky tags, so nothing scrolled to or focused hides behind them */
+  scroll-padding-top: 4.5rem;
+  overscroll-behavior: contain;
+}
+.kora-review .kr-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 0.5rem 1.5rem;
+}
+.kora-review .title {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  text-wrap: balance;
+  margin-bottom: -0.5rem;
+}
+.kora-review .lede {
+  color: #27272a;
+}
+/* Further paragraphs of instructions sit close under the first */
+.kora-review .lede + .lede {
+  margin-top: -0.75rem;
+}
+/* Stays at the top while the conversation scrolls, over the reaction icons that straddle the replies' edge */
+.kora-review .tags {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: -0.5rem -1rem;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+}
+.kora-review .kr-foot {
+  flex: none;
+  border-top: 1px solid var(--fill);
+  padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+.kora-review .acts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.kora-review .acts-slot {
+  display: grid;
+}
+/* The category's page, over the conversation it introduces */
+.kora-review .kr-intro {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--kora-z-index, 0) + 60);
+  background: var(--paper);
+  transition: opacity 0.2s ease;
+}
+.kora-review .kr-intro.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+.kora-review .fade-in {
+  animation: kora-fade-in 0.5s ease-out;
+}
+@keyframes kora-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kora-review *,
+  .kora-review *::before,
+  .kora-review *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

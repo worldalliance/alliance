@@ -1,28 +1,142 @@
-import { KORA_REVIEW_PATH, koraActionReviewPath } from "@alliance/common/kora";
+import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
+import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import {
+  TaskFlowCompletionProvider,
+  useHeldWhileTaskCompletes,
+} from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
-import { render, screen } from "@testing-library/react";
-import { expect, test } from "bun:test";
-import { MemoryRouter } from "react-router";
+import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, test } from "bun:test";
+import { useState } from "react";
+import { MemoryRouter, useLocation } from "react-router";
+import sampleTranscript from "../../../../kora-review/samples/transcript.json";
+import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
 import KoraActionTask from "./KoraActionTask";
 
-const renderTask = (action: ReturnType<typeof makeAction>) =>
+let phase: KoraReviewPhase;
+
+const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
+
+serveApi(
+  routes({
+    [`GET /actions/${action.id}/kora-review`]: () =>
+      Response.json({
+        phase,
+        reviewerId: "rv1",
+        collectProfile: false,
+        optOutCategories: [],
+        reviewed: phase === KoraReviewPhase.Finished,
+        extraReviews: 0,
+        assignment:
+          phase === KoraReviewPhase.Reviewing
+            ? {
+                id: "as1",
+                extra: false,
+                size: 10,
+                transcripts: [
+                  {
+                    transcript: sampleTranscript,
+                    contentHash: `sha256:${"0".repeat(64)}`,
+                  },
+                ],
+                savedExport: null,
+              }
+            : undefined,
+      }),
+    "PUT /kora/review/assignments/as1/export": () =>
+      Response.json({ completed: false, removed: [] }),
+  }),
+);
+
+beforeEach(() => {
+  phase = KoraReviewPhase.Reviewing;
+});
+
+function Where() {
+  return <p data-testid="where">{useLocation().pathname}</p>;
+}
+
+/** Drops a task once it's complete, as the tasks page does. */
+function Tasks({ action: shown }: { action: ReturnType<typeof makeAction> }) {
+  const [live, setLive] = useState(true);
+  const listed = useHeldWhileTaskCompletes(live);
+  return (
+    <>
+      <button type="button" onClick={() => setLive(false)}>
+        Refetch
+      </button>
+      {listed && <KoraActionTask action={shown} />}
+    </>
+  );
+}
+
+const renderTask = (shown: ReturnType<typeof makeAction>) =>
   render(
-    <MemoryRouter>
-      <KoraActionTask action={action} />
+    <MemoryRouter initialEntries={["/start"]}>
+      <QueryClientProvider client={new QueryClient()}>
+        <NavbarOptionsProvider>
+          <TaskFlowCompletionProvider>
+            <Tasks action={shown} />
+          </TaskFlowCompletionProvider>
+          <Where />
+        </NavbarOptionsProvider>
+      </QueryClientProvider>
     </MemoryRouter>,
   );
+const begin = () =>
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.begin }));
 
-test("sends a member who hasn't finished to the action's review page", () => {
-  const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
+test("opens the review over the page, with a close button that brings it back", async () => {
   renderTask(action);
+  begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  expect(document.querySelector(".prog")?.textContent).toBe("1 of 10");
+  fireEvent.click(
+    screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
+  );
+  await waitFor(() => expect(document.querySelector(".kr-app")).toBeNull());
+  screen.getByRole("button", { name: taskFlow.begin });
+});
 
-  screen.getByText(KORA_ACTION_COPY.intro(15));
-  expect(
-    screen
-      .getByRole("link", { name: KORA_ACTION_COPY.start })
-      .getAttribute("href"),
-  ).toBe(koraActionReviewPath(action.id));
+test("stays open when the action completes behind it, and leaves with it on closing", async () => {
+  renderTask(action);
+  begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  fireEvent.click(screen.getByText("Refetch"));
+  expect(document.querySelector(".kr-app")).not.toBeNull();
+  fireEvent.click(
+    screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
+  );
+  await waitFor(() => expect(document.querySelector(".kr-app")).toBeNull());
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: taskFlow.begin })).toBeNull(),
+  );
+});
+
+test("says the task is complete, and offers more reviews", async () => {
+  phase = KoraReviewPhase.Finished;
+  renderTask(action);
+  begin();
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  screen.getByText(KORA_ACTION_COPY.continueNote);
+  fireEvent.click(
+    screen.getByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH);
+});
+
+test("says when there is nothing to review, and leads back to the tasks", async () => {
+  phase = KoraReviewPhase.NoneLeft;
+  renderTask(action);
+  begin();
+  await screen.findByText(KORA_ACTION_COPY.noneLeft);
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+  );
 });
 
 test("offers to keep reviewing once the action is complete", () => {
@@ -32,24 +146,19 @@ test("offers to keep reviewing once the action is complete", () => {
       viewer: makeViewer({ relation: "completed" }),
     }),
   );
-
-  screen.getByRole("heading", { name: KORA_ACTION_COPY.completeHeading });
   screen.getByText(KORA_ACTION_COPY.continueNote);
-  expect(
-    screen
-      .getByRole("link", { name: KORA_ACTION_COPY.reviewMore })
-      .getAttribute("href"),
-  ).toBe(KORA_REVIEW_PATH);
+  fireEvent.click(
+    screen.getByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH);
 });
 
-test("offers no start link when the member can't complete the action", () => {
+test("offers no start when the member can't complete the action", () => {
   renderTask(
     makeAction({
       taskKind: "kora_review",
       viewer: makeViewer({ canComplete: false }),
     }),
   );
-  expect(
-    screen.queryByRole("link", { name: KORA_ACTION_COPY.start }),
-  ).toBeNull();
+  expect(screen.queryByRole("button", { name: taskFlow.begin })).toBeNull();
 });

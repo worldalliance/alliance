@@ -13,6 +13,15 @@ export const KORA_REVIEW_PATH = `${KORA_PROJECT_PATH}/review`;
 export const koraActionReviewPath = (actionId: number) =>
   `/actions/${actionId}/review`;
 
+/** What a review page tells the mobile app, when the app's WebView shows it. */
+export enum KoraWebViewMessage {
+  /** The page shows its own close button, so the app hides its own. */
+  Ready = "kora_ready",
+  /** The page that did is gone, such as by a redirect, so the app shows its own again. */
+  Gone = "kora_gone",
+  Close = "kora_close",
+}
+
 export enum KoraProjectStatus {
   Pending = "pending",
   Active = "active",

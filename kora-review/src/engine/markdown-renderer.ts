@@ -31,7 +31,7 @@ export function createMarkdownRenderer(ctx: MarkdownRendererCtx) {
     mi: number,
     tokenize: boolean,
   ): Words {
-    const view: Words = { mi, tokens: [], gaps: {}, content: src };
+    const view: Words = { mi, tokens: [], pieces: [], content: src };
     let blk = 0;
     const emit = (parent: HTMLElement, text: string, start: number) => {
       if (!tokenize) {
@@ -39,30 +39,18 @@ export function createMarkdownRenderer(ctx: MarkdownRendererCtx) {
         return;
       }
       for (const sg of segments(text)) {
-        if (sg.word) {
-          const el = h(
-            "span",
-            { class: "tk", "data-m": mi, "data-t": view.tokens.length },
-            sg.text,
-          );
-          view.tokens.push({
-            start: start + sg.index,
-            end: start + sg.index + sg.text.length,
-            text: sg.text,
-            el,
-            blk,
-          });
-          parent.append(el);
-        } else {
-          const k = view.tokens.length - 1;
-          const el = h(
-            "span",
-            { class: "gap", "data-m": mi, "data-after": k },
-            sg.text,
-          );
-          (view.gaps[k] ||= []).push(el);
-          parent.append(el);
-        }
+        const el = h("span", { class: sg.word ? "tk" : "gap" }, sg.text);
+        const piece = {
+          start: start + sg.index,
+          end: start + sg.index + sg.text.length,
+          text: sg.text,
+          el,
+          blk,
+          atomic: false,
+        };
+        view.pieces.push(piece);
+        if (sg.word) view.tokens.push(piece);
+        parent.append(el);
       }
     };
     const inl = (parent: HTMLElement, nodes: Inline[]) => {
@@ -94,9 +82,10 @@ export function createMarkdownRenderer(ctx: MarkdownRendererCtx) {
           );
           if (tokenize) {
             el.classList.add("tk");
-            el.dataset.m = String(mi);
-            el.dataset.t = String(view.tokens.length);
-            view.tokens.push({ start: n.start, end: n.end, text, el, blk });
+            const { start, end } = n;
+            const piece = { start, end, text, el, blk, atomic: true };
+            view.pieces.push(piece);
+            view.tokens.push(piece);
           }
           parent.append(el);
         } else {

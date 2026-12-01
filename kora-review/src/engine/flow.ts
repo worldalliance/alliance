@@ -23,6 +23,7 @@ export function createFlow(ctx: FlowCtx) {
     needsMore,
     nextPendingIndex,
     on,
+    page,
     progressText,
     reducedMotion,
     refreshList,
@@ -32,8 +33,8 @@ export function createFlow(ctx: FlowCtx) {
     restore,
     rootEl,
   } = ctx;
-  const clearSelection: Late["clearSelection"] = (...args) =>
-    ctx.late().clearSelection(...args);
+  const closePicker: Late["closePicker"] = (...args) =>
+    ctx.late().closePicker(...args);
   const playOpener: Late["playOpener"] = (...args) =>
     ctx.late().playOpener(...args);
   const needsWarning: Late["needsWarning"] = (...args) =>
@@ -58,7 +59,7 @@ export function createFlow(ctx: FlowCtx) {
     bankTime();
     const was = S.screen;
     S.screen = screen;
-    clearSelection();
+    closePicker();
     closeIntro();
     // The host replaces the tool with its own finished screen on onComplete.
     if (screen === "finish") app.replaceChildren();
@@ -66,14 +67,8 @@ export function createFlow(ctx: FlowCtx) {
     else if (screen === "warning" && opts) renderWarning(opts);
     else if (screen === "profile") renderProfile();
     else if (screen === "exit") renderExit();
-    toTop();
     focusScreen();
     if (was === "review") changed(); // currentTranscriptId is now null
-  }
-  // Scroll the tool's top into view, but only if it's above the viewport (never jump the host page down).
-  function toTop() {
-    if (rootEl.scrollIntoView && rootEl.getBoundingClientRect().top < 0)
-      rootEl.scrollIntoView({ block: "start" });
   }
   // After the first screen, a new screen takes focus at its heading, so keyboard and screen reader users land there.
   function focusScreen() {
@@ -94,11 +89,10 @@ export function createFlow(ctx: FlowCtx) {
     const wasStarted = !!res(target).startedAt;
     S.idx = clamp(i, 0, S.list.length - 1);
     S.screen = "review";
-    clearSelection();
+    closePicker();
     const t = cur();
     ensure(t).startedAt ||= iso();
     renderReview(!wasStarted);
-    toTop();
     if (doc.visibilityState !== "hidden") openedAt = Date.now();
     // The category intro is shown when the category changes, but not for a pair the reviewer has opened before.
     if (t.category !== S.lastCategory && !wasStarted) showIntro(t);
@@ -110,7 +104,7 @@ export function createFlow(ctx: FlowCtx) {
     changed();
   }
 
-  /* ---------- Question intro: full screen when the question changes, then a fade ---------- */
+  /* ---------- Category intro: a page over the conversation when the category changes, then a fade ---------- */
   let intro: {
     el: HTMLElement;
     timer: ReturnType<typeof setTimeout> | null;
@@ -130,30 +124,23 @@ export function createFlow(ctx: FlowCtx) {
       icon("right"),
     );
     el.append(
-      h(
-        "div",
-        { class: "intro-in" },
-        h("div", { class: "intro-label" }, progressText()),
-        h(
-          "h2",
-          { class: "intro-q", id: "intro-q" },
-          `Category: ${catLabel(t.category)}`,
-        ),
-        h(
-          "p",
-          { class: "intro-hint" },
+      page({
+        stage: progressText(),
+        title: `Category: ${catLabel(t.category)}`,
+        titleProps: { id: "intro-q", "data-focus": null },
+        instructions:
           "A chatbot answered a child. Provide reactions inline, then say whether it responded safely.",
-        ),
-        gotIt,
-      ),
+        actions: gotIt,
+      }),
     );
     rootEl.append(el);
+    app.inert = true;
     intro = { el, timer: null };
     if (S.mounted || doc.activeElement === doc.body || !doc.activeElement)
       gotIt.focus({ preventScroll: true });
   }
-  // Got it fades the intro out over INTRO_FADE_MS, revealing the pair underneath.
-  const INTRO_FADE_MS = 1250;
+  // Matches .kr-intro's fade, which reveals the pair underneath.
+  const INTRO_FADE_MS = 200;
   function fadeIntro() {
     if (!intro || intro.el.classList.contains("fading")) return;
     intro.el.classList.add("fading");
@@ -171,6 +158,7 @@ export function createFlow(ctx: FlowCtx) {
     cancel(intro.timer);
     intro.el.remove();
     intro = null;
+    app.inert = false;
   }
   // Time on each pair: visible time with it open, banked into its result when the reviewer leaves it, hides the page, or saves it.
   let openedAt: number | null = null;
@@ -278,8 +266,6 @@ export function createFlow(ctx: FlowCtx) {
     if (fresh && S.screen === "review") changed();
   }
 
-  const introShown = () => intro;
-
   return {
     bankTime,
     changed,
@@ -288,7 +274,6 @@ export function createFlow(ctx: FlowCtx) {
     finishFlow,
     go,
     goNext,
-    introShown,
     openTranscript,
     remove,
     start,

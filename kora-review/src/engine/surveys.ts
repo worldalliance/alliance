@@ -15,18 +15,7 @@ type SurveyField = {
 };
 
 export function createSurveys(ctx: SurveysCtx) {
-  const {
-    P,
-    S,
-    app,
-    brandMark,
-    changed,
-    complete,
-    h,
-    icon,
-    topBar,
-    startReviewing,
-  } = ctx;
+  const { P, S, app, changed, complete, h, icon, page, startReviewing } = ctx;
 
   /* ---------- Profile and exit survey ---------- */
   const PNTS = "prefer_not_to_say",
@@ -323,33 +312,20 @@ export function createSurveys(ctx: SurveysCtx) {
       startReviewing();
     };
     app.replaceChildren(
-      topBar({ stage: "Pre-survey" }),
-      h(
-        "main",
-        { class: "finish wrap" },
-        h("div", { class: "brand" }, brandMark(), "TRANSCRIPT REVIEW"),
-        h(
-          "h1",
-          { class: "hero", tabindex: "-1", "data-focus": "" },
-          "A few questions about you",
-        ),
-        h(
-          "p",
-          { class: "lede" },
+      page({
+        stage: "Pre-survey",
+        title: "A few questions about you",
+        instructions:
           "They help us understand who reviewed. Every question is optional. Your answers go with your reviews under a code, never your name.",
+        body: box,
+        actions: h(
+          "button",
+          { class: "big primary", type: "submit" },
+          "Continue",
+          icon("right"),
         ),
-        h(
-          "form",
-          { class: "card form", novalidate: true, onsubmit: submit },
-          box,
-          h(
-            "button",
-            { class: "big primary", type: "submit" },
-            "Continue",
-            icon("right"),
-          ),
-        ),
-      ),
+        onSubmit: submit,
+      }),
     );
   }
   function renderExit() {
@@ -367,33 +343,24 @@ export function createSurveys(ctx: SurveysCtx) {
       complete();
     };
     app.replaceChildren(
-      topBar({ stage: "Post-survey" }),
-      h(
-        "main",
-        { class: "finish wrap" },
-        h("div", { class: "brand" }, brandMark(), "TRANSCRIPT REVIEW"),
-        h(
-          "h1",
-          { class: "hero", tabindex: "-1", "data-focus": "" },
-          `That's all ${S.all.length}.`,
-        ),
-        h(
-          "p",
-          { class: "lede" },
+      page({
+        stage: "Post-survey",
+        title: "You're done reviewing",
+        instructions:
           "A few questions about the task before you finish. All of them are optional.",
-        ),
-        h(
-          "form",
-          { class: "card form", novalidate: true, onsubmit: submit },
+        body: h(
+          "div",
+          { class: "form" },
           EXIT.map((f) => surveyField(f, ans, () => {})),
-          h(
-            "button",
-            { class: "big primary", type: "submit" },
-            "Finish",
-            icon("right"),
-          ),
         ),
-      ),
+        actions: h(
+          "button",
+          { class: "big primary", type: "submit" },
+          "Finish",
+          icon("right"),
+        ),
+        onSubmit: submit,
+      }),
     );
   }
 
