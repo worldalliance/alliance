@@ -4,4 +4,5 @@
 - **The server upgrades a version 5 review when it reads one**, keeping the ratings, reactions and profile. Only the old exit survey's answers, which the new questions have no place for, and the removed * reaction are left out. Leaving the review out instead would have let the next autosave overwrite it, losing work already done. (agent decision)
 - **KORA's export reads through the same upgrade**, since it fails as a whole on one stored version 5 review. (agent decision)
 - **Reading, not a migration.** A migration would run while servers that write version 5 are still live. `BACKCOMPAT(kora-export-v5)` marks the upgrade for removal. (agent decision)
-- **Other versions still fail loudly.** (agent decision)
+- **Version 4 is upgraded too, without its profile.** Its results have version 5's shape, and the profile's old age bands can't be mapped (#1061). This changes #1061's decision that a saved version 4 review no longer loads. (agent decision)
+- **Versions before 4 still fail loudly.** They rated pairs of chatbots, which the review can't show. Leaving such a review out and starting it again would let the next autosave overwrite it. A member's action can't hold a review older than version 5, since actions got their own reviews in #1064, after #1061. (agent decision)

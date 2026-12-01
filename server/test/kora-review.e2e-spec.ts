@@ -87,7 +87,7 @@ describe("Kora reviews (e2e)", () => {
     });
   });
 
-  it("reopens a review saved under export schema version 5 with its answers", async () => {
+  it("reopens a review saved under an earlier export schema version with its answers", async () => {
     await upload(3);
     const browser = await participant();
     const first = await state(browser);
@@ -96,16 +96,18 @@ describe("Kora reviews (e2e)", () => {
     await save(browser, id, done).expect(200);
     const saved = (await state(browser)).assignment?.savedExport;
 
-    await h.ctx.dataSource
-      .getRepository(KoraAssignment)
-      .update({ id }, { export: { ...saved, schemaVersion: 5 } });
-    const again = await state(browser);
-    expect(again.assignment?.savedExport).toEqual(saved);
-    await save(
-      browser,
-      id,
-      exportOf(again, { done: ids(first.assignment) }),
-    ).expect(200);
+    for (const schemaVersion of [4, 5]) {
+      await h.ctx.dataSource
+        .getRepository(KoraAssignment)
+        .update({ id }, { export: { ...saved, schemaVersion } });
+      const again = await state(browser);
+      expect(again.assignment?.savedExport).toEqual(saved);
+      await save(
+        browser,
+        id,
+        exportOf(again, { done: ids(first.assignment) }),
+      ).expect(200);
+    }
   });
 
   it("refuses an export for other content or another reviewer, and another's assignment", async () => {

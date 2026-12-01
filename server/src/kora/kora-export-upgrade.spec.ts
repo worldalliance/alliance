@@ -23,23 +23,34 @@ describe("currentExport", () => {
       ...rest,
     ],
   };
+  const fromVersion5 = {
+    ...SAMPLE_EXPORT,
+    exitSurvey: null,
+    results: [
+      { ...first!, reactions: [{ ...reaction, kind: "down" }] },
+      ...rest,
+    ],
+  };
 
   it("brings a version 5 export up to the current schema, keeping its reviews and profile", () => {
     expect(valid(version5)).toBe(false);
     const current = currentExport(version5);
     expect(valid(current) ? null : valid.errors).toBeNull();
-    expect(current).toEqual({
-      ...SAMPLE_EXPORT,
-      exitSurvey: null,
-      results: [
-        { ...first!, reactions: [{ ...reaction, kind: "down" }] },
-        ...rest,
-      ],
+    expect(current).toEqual(fromVersion5);
+  });
+
+  it("brings a version 4 export up to the current schema, without its profile", () => {
+    const current = currentExport({
+      ...version5,
+      schemaVersion: 4,
+      profile: { is_parent: "yes", age_band: "25_34", ai_use: "daily" },
     });
+    expect(valid(current) ? null : valid.errors).toBeNull();
+    expect(current).toEqual({ ...fromVersion5, profile: null });
   });
 
   it("leaves any other export as it is", () => {
-    for (const other of [SAMPLE_EXPORT, { schemaVersion: 4 }, null])
+    for (const other of [SAMPLE_EXPORT, { schemaVersion: 3 }, null])
       expect(currentExport(other)).toBe(other);
   });
 });
