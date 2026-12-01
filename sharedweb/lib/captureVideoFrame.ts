@@ -20,7 +20,16 @@ export async function captureVideoFrame(manifestUrl: string): Promise<Blob> {
 
   const video = document.createElement("video");
   video.muted = true;
-  const hls = new Hls({ maxBufferLength: FRAME_AT_SECONDS });
+  const loadedAt = Date.now();
+  const hls = new Hls({
+    maxBufferLength: FRAME_AT_SECONDS,
+    // Caches still serve a replaced video's old files under the same names.
+    xhrSetup: (xhr, url) => {
+      const fresh = new URL(url, window.location.href);
+      fresh.searchParams.set("loadedAt", String(loadedAt));
+      xhr.open("GET", fresh, true);
+    },
+  });
   const failed = new Promise<never>((_resolve, reject) => {
     hls.on(Hls.Events.ERROR, (_event, data) => {
       if (data.fatal) reject(new Error(`Couldn't load video: ${data.details}`));
