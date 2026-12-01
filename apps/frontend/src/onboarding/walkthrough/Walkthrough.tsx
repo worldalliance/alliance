@@ -41,7 +41,7 @@ function sameBox(a: Box | null, b: Box) {
 
 const TASK_SELECTOR = `[data-walkthrough="${FIRST_TASK_ANCHOR}"]`;
 
-function Spotlight({ box, onDismiss }: { box: Box; onDismiss: () => void }) {
+function Spotlight({ box }: { box: Box }) {
   const shade = "pointer-events-auto fixed bg-black/60";
   // Clamped to the viewport: an anchor taller than the screen would otherwise
   // make shades thousands of pixels long, which the compositor mishandles.
@@ -55,22 +55,18 @@ function Spotlight({ box, onDismiss }: { box: Box; onDismiss: () => void }) {
       <div
         className={shade}
         style={{ top: 0, left: 0, right: 0, height: top }}
-        onClick={onDismiss}
       />
       <div
         className={shade}
         style={{ top: bottom, left: 0, right: 0, bottom: 0 }}
-        onClick={onDismiss}
       />
       <div
         className={shade}
         style={{ top, left: 0, width: left, height: bottom - top }}
-        onClick={onDismiss}
       />
       <div
         className={shade}
         style={{ top, left: right, right: 0, height: bottom - top }}
-        onClick={onDismiss}
       />
       <div
         className="pointer-events-none fixed rounded-lg ring-2 ring-white/80"
@@ -190,18 +186,19 @@ function OpenWalkthrough({
   const [dialogue, setDialogue] = useState<HTMLDivElement | null>(null);
   const [dialogueBox, setDialogueBox] = useState<Box | null>(null);
 
-  // Captured: the task's own handlers may stop propagation.
+  // A click before the box shows, such as a second one on the button that led
+  // here, isn't a choice to leave it.
+  const showing = seen && !intro;
+
+  // Captured: the page's own handlers may stop propagation.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
     const onClick = (event: MouseEvent) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest(TASK_SELECTOR)
-      ) {
-        close();
-      }
+      const onTask =
+        event.target instanceof Element && event.target.closest(TASK_SELECTOR);
+      if (showing || onTask) close();
     };
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("click", onClick, true);
@@ -209,7 +206,7 @@ function OpenWalkthrough({
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("click", onClick, true);
     };
-  }, [close]);
+  }, [close, showing]);
 
   useLayoutEffect(() => {
     if (!dialogue) return;
@@ -304,7 +301,7 @@ function OpenWalkthrough({
       <div
         className={cn("transition-opacity duration-300", intro && "opacity-0")}
       >
-        {seen && measured && <Spotlight box={measured} onDismiss={close} />}
+        {seen && measured && <Spotlight box={measured} />}
 
         <div
           ref={setDialogue}
