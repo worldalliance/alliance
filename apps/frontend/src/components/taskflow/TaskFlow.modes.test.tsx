@@ -331,7 +331,11 @@ it("opens a submitted response read-only, with the member's answers", async () =
 });
 
 it("shows a submitted task's answers card under its View task button", async () => {
+  const completedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
   renderFlow({
+    auth: authValue({
+      user: { ...testAuthUser, customCityString: "Near the bay" },
+    }),
     page: (
       <ActionTaskPanelForm
         taskFormId={9}
@@ -341,6 +345,7 @@ it("shows a submitted task's answers card under its View task button", async () 
         formResponse={makeFormResponse({
           formId: 9,
           formSnapshotId: 3,
+          createdAt: completedAt,
           schemaSnapshot: {
             ...taskSchema,
             outputViews: [
@@ -360,9 +365,13 @@ it("shows a submitted task's answers card under its View task button", async () 
 
   const view = await screen.findByRole("button", { name: taskFlow.view });
   const name = await screen.findByText(testAuthUser.name);
+  const finished = screen.getByText("2 hours ago");
   expect(
     view.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
+  expect(finished.className).toContain("text-[11pt]");
+  expect(finished.className).toContain("text-zinc-500");
+  expect(screen.queryByText("Near the bay")).toBeNull();
 });
 
 it("resolves a random-backed variable in the answers card it shows", async () => {

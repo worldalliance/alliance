@@ -34,7 +34,7 @@ import { flowMotion, REDUCED_MOTION, transition } from "./taskflow/flowMotion";
 
 export enum NavbarPage {
   Tasks = "Tasks",
-  CurrentActions = "Actions",
+  CurrentActions = "Projects",
   Activity = "Activity",
   Information = "Information",
   Groups = "Groups",

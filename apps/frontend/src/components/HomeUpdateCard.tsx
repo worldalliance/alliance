@@ -25,7 +25,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
     <Link
       to={href("/actions/:id", { id: update.actionId.toString() })}
       onClick={() => onOpen(update.id)}
-      className="@container group flex h-full flex-col overflow-hidden rounded-md border border-zinc-200 bg-white transition-shadow duration-200 hover:border-zinc-300 hover:shadow-md motion-reduce:transition-none"
+      className="@container group flex h-full flex-col overflow-hidden rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300"
     >
       <div
         className={cn(
@@ -52,7 +52,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
                 alt={cover.alt}
                 loading="lazy"
                 onError={() => markFailed(cover.src)}
-                className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                className="absolute inset-0 size-full object-cover"
               />
               {hiddenCount > 0 && position === tiles.length - 1 && (
                 <span
@@ -70,7 +70,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
             {formatTime(new Date(update.date), { addSuffix: true })}
           </span>
           {isNew && (
-            <span className="rounded bg-green-50 px-2 py-0.5 text-sm font-semibold text-green-800">
+            <span className="rounded bg-green px-2 py-0.5 text-sm font-semibold text-white">
               New
             </span>
           )}
@@ -85,7 +85,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
           {update.title}
         </p>
         {excerpt && <p className="line-clamp-3 text-zinc-600">{excerpt}</p>}
-        <div className="mt-auto flex items-center gap-2 border-t border-zinc-100 pt-3">
+        <div className="mt-auto flex items-center gap-2 pt-3">
           {participated && (
             <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-zinc-500">
               {pictures.length > 0 && (
@@ -104,7 +104,6 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
             </p>
           )}
           <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-semibold text-zinc-900">
-            Read
             <ArrowRight size={16} aria-hidden />
           </span>
         </div>

@@ -3,7 +3,6 @@ import { MilestoneKind, type Milestone } from "@alliance/shared/lib/milestones";
 import type { ImageSourcePropType } from "react-native";
 
 export const GATE_TITLE = "The Alliance";
-export const GATE_SUBLINE = "Let’s build a cooperative future.";
 
 export const COMMUNITY_HEADLINE =
   "We’re assembling a community that works together to combat global problems by committing 15 minutes every week.";
@@ -39,9 +38,6 @@ export const AGREEMENT_NOTE =
   "This agreement is core to the Alliance. Once you sign it, you become a member.";
 
 export const DETAILS_LINK = "View more details";
-
-export const WELCOME_HEADLINE = "Welcome to The Alliance";
-export const WELCOME_SUBLINE = "Let’s build a cooperative future.";
 
 export type Priority = {
   id: string;
@@ -108,7 +104,5 @@ export const MEMBER_FACES: ImageSourcePropType[] = [
   require("../../assets/images/onboarding/avatar-nihar.webp"),
   require("../../assets/images/onboarding/avatar-kanishk.webp"),
 ];
-
-export const WELCOME_IMAGE = require("../../assets/images/onboarding/welcome-image2.png");
 
 export const MEMBERS_PHOTO = require("../../assets/images/onboarding/members-photo.webp");

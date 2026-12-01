@@ -6,10 +6,15 @@ import { createElement } from "react";
 // that set it would leak it into every file after it and no others.
 Object.assign(globalThis, { __DEV__: true });
 
-// Component tests render through react-dom, so the react-native stand-ins
-// below render their children and drop the rest.
-const Passthrough = ({ children }: { children?: React.ReactNode }) =>
-  children ?? null;
+// Component tests render through react-dom. These stand-ins keep className
+// and drop the rest.
+const Host = ({
+  children,
+  className,
+}: {
+  children?: React.ReactNode;
+  className?: string;
+}) => createElement("div", { className }, children ?? null);
 
 // Bun can't parse react-native's Flow sources or reach the native modules. The
 // rule's concern is a mock leaking from one file into later ones; a preload's
@@ -22,9 +27,37 @@ mock.module("react-native", () => ({
     select: <T>(options: { ios?: T; default?: T }) =>
       options.ios ?? options.default,
   },
-  View: Passthrough,
-  Text: Passthrough,
-  TouchableOpacity: Passthrough,
+  View: Host,
+  Text: Host,
+  Pressable: ({
+    children,
+    className,
+    accessibilityRole,
+    onLayout,
+  }: {
+    children?: React.ReactNode;
+    className?: string;
+    accessibilityRole?: string;
+    onLayout?: (event: { nativeEvent: { layout: { width: number } } }) => void;
+  }) =>
+    createElement(
+      "div",
+      {
+        className,
+        role: accessibilityRole,
+        ref: (node: HTMLDivElement | null) => {
+          if (!node || !onLayout || node.dataset.layoutBound) return;
+          node.dataset.layoutBound = "true";
+          node.addEventListener("layout", (event) => {
+            const width = Number((event as CustomEvent<number>).detail);
+            onLayout({ nativeEvent: { layout: { width } } });
+          });
+        },
+      },
+      children ?? null,
+    ),
+  TouchableOpacity: Host,
+  StyleSheet: { absoluteFill: {}, create: (styles: unknown) => styles },
   ActivityIndicator: () => null,
   Image: ({
     source,
@@ -43,6 +76,7 @@ mock.module("react-native", () => ({
 mock.module("expo-router", () => ({
   useIsFocused: () => true,
   useUnstableGlobalHref: () => "/",
+  router: { push: () => {} },
 }));
 mock.module("expo-updates", () => ({
   useUpdates: () => ({ isUpdatePending: false }),
@@ -59,5 +93,10 @@ mock.module("expo-secure-store", () => ({
 }));
 // lucide-react-native pulls in react-native-svg, which bun can't load. Add an
 // icon here when a component test renders it.
-mock.module("lucide-react-native", () => ({ User: () => null }));
+mock.module("lucide-react-native", () => ({
+  ArrowRight: () => null,
+  ClipboardList: () => null,
+  Layers: () => null,
+  User: () => null,
+}));
 /* eslint-enable no-restricted-properties */

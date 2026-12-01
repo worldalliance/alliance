@@ -125,6 +125,12 @@ const renderProfile = (profileId = GRACE.id) => {
   return { client };
 };
 
+it("strokes the profile header like an activity card", async () => {
+  renderProfile();
+  const name = await screen.findByRole("heading", { name: "Grace" });
+  expect(name.closest(".border-zinc-200")).toBeTruthy();
+});
+
 it("tells the user when the server refuses a friend request", async () => {
   renderProfile();
   fireEvent.click(await screen.findByText("Send friend request"));

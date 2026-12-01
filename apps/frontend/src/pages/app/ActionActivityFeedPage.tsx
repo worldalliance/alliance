@@ -70,7 +70,7 @@ const ActionActivityFeedPage = () => {
     const list = mode === FeedMode.Friends ? friendsActivities : activities;
     return (
       <div className="flex flex-col">
-        <div className="flex flex-col divide-y divide-zinc-200 *:p-4">
+        <div className="flex flex-col gap-y-2 *:p-4">
           {list.map((activity) => (
             <UserActivityCard
               activity={activity}

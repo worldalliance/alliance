@@ -11,9 +11,11 @@ import { colors } from "../lib/style/colors";
 import ProfileImage from "./ProfileImage";
 import Text, { FontWeight } from "./system/Text";
 
-function facepileSize(cardWidth: number): number {
-  if (cardWidth >= 340) return 3;
-  return cardWidth >= 300 ? 2 : 0;
+// The web card hides the pile at 20rem. The web root font is 15px, so that is 300px.
+const FACEPILE_MIN_WIDTH = 300;
+
+function showFacepile(cardWidth: number): boolean {
+  return cardWidth > FACEPILE_MIN_WIDTH;
 }
 
 const HomeUpdateCard = memo(function HomeUpdateCard({
@@ -28,10 +30,9 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
   const { tiles, hiddenCount, excerpt, participated, markFailed } =
     useUpdateCardContent(update);
   const [cardWidth, setCardWidth] = useState(0);
-  const pictures = (update.participantPictures ?? []).slice(
-    0,
-    facepileSize(cardWidth),
-  );
+  const pictures = showFacepile(cardWidth)
+    ? (update.participantPictures ?? [])
+    : [];
 
   return (
     <Pressable
@@ -41,7 +42,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
       }}
       onLayout={(event) => setCardWidth(event.nativeEvent.layout.width)}
       accessibilityRole="link"
-      className="flex-1 overflow-hidden rounded-md border border-zinc-200 bg-white"
+      className="flex-1 overflow-hidden rounded-md border border-zinc-200 bg-white active:border-zinc-300 active:bg-zinc-50"
     >
       <View
         className={cn(
@@ -52,7 +53,11 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
       >
         {tiles.length === 0 ? (
           <View className="flex-1 items-center justify-center">
-            <ClipboardList size={40} color={colors.text.light} />
+            <ClipboardList
+              size={40}
+              color={colors.text.light}
+              accessible={false}
+            />
           </View>
         ) : tiles.length >= 3 ? (
           <>
@@ -84,7 +89,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
           ))
         )}
         <View className="absolute left-2.5 right-2.5 top-2.5 flex-row items-start justify-between gap-2">
-          <View className="rounded bg-white/90 px-2 py-0.5">
+          <View className="rounded bg-white/90 px-2 py-0.5 shadow-xs">
             <Text
               className="text-sm text-zinc-700"
               weight={FontWeight.Semibold}
@@ -93,11 +98,8 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
             </Text>
           </View>
           {isNew && (
-            <View className="rounded bg-green-50 px-2 py-0.5">
-              <Text
-                className="text-sm text-green-800"
-                weight={FontWeight.Semibold}
-              >
+            <View className="rounded bg-green px-2 py-0.5">
+              <Text className="text-sm text-white" weight={FontWeight.Semibold}>
                 New
               </Text>
             </View>
@@ -106,7 +108,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
       </View>
       <View className="flex-1 gap-2 p-4">
         <View className="flex-row items-center gap-1.5">
-          <Layers size={16} color={colors.text.tertiary} />
+          <Layers size={16} color={colors.text.tertiary} accessible={false} />
           <Text
             className="flex-1 text-sm text-zinc-500"
             weight={FontWeight.Medium}
@@ -127,7 +129,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
             {excerpt}
           </Text>
         )}
-        <View className="mt-auto flex-row items-center gap-2 border-t border-zinc-100 pt-3">
+        <View className="mt-auto flex-row items-center gap-2 pt-3">
           {participated && (
             <View className="flex-1 flex-row items-center gap-1.5">
               {pictures.length > 0 && (
@@ -139,8 +141,10 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
                   {pictures.map((picture, position) => (
                     <View
                       key={picture}
-                      className="rounded border-2 border-white"
-                      style={{ marginLeft: position > 0 ? -10 : 0 }}
+                      className={cn(
+                        "rounded border-2 border-white",
+                        position > 0 && "-ml-2",
+                      )}
                     >
                       <ProfileImage pfp={picture} size="small" />
                     </View>
@@ -152,14 +156,12 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
               </Text>
             </View>
           )}
-          <View className="ml-auto flex-row items-center gap-1">
-            <Text
-              className="text-sm text-zinc-900"
-              weight={FontWeight.Semibold}
-            >
-              Read
-            </Text>
-            <ArrowRight size={16} color={colors.text.primary} />
+          <View className="ml-auto">
+            <ArrowRight
+              size={16}
+              color={colors.text.primary}
+              accessible={false}
+            />
           </View>
         </View>
       </View>

@@ -21,6 +21,14 @@ export function parseValue(input: RawValueDto): ParsedValue {
 
 Any functionality added to the frontend should also be added to the mobile version (and vice versa). The UI/UX may be different; it should fit each platform separately.
 
-## Admin design guide
+## Design documents
 
-Redesigning a place in `apps/admin`, writing a new admin page, or changing `apps/admin/src/ui`, its templates, the shell or the admin's tokens → read `apps/admin/DESIGN.md` first. A fix to a page not yet redesigned (listed in `apps/admin/eslint/legacy-files.txt`) follows that page's existing code.
+Which file owns what, and which wins a clash, is **Which document** in `agents/skills/ux-guidelines/SKILL.md`. The lines below say when to open each file. They use that section's words.
+
+Interaction and accessibility for UI in `apps/`, `sharedweb/`, `shared/` or `agents/desktop`, including judging a UI, is that skill. The root `AGENTS.md` points to it. Capitalisation for every surface is **Capitalisation** in the root `AGENTS.md`.
+
+Redesigning a place in `apps/admin`, writing a new admin page, or changing `apps/admin/src/ui`, its templates, the shell or the admin's tokens → read `apps/admin/DESIGN.md`. That guide is how an admin page is built, and how the admin looks. A fix to a page not yet redesigned (listed in `apps/admin/eslint/legacy-files.txt`) follows that page's existing code.
+
+Designing or restyling a screen in `apps/frontend` → read `apps/frontend/STYLE.md`. That guide is the member app's and the public site's type, colour and buttons. Where the guide and a screen disagree, follow the guide and change the screen.
+
+`apps/mobile` has no style guide. Follow the UX skill. For look it does not settle, match the screen beside yours. Feature parity with the frontend is **Web-mobile feature parity** above.

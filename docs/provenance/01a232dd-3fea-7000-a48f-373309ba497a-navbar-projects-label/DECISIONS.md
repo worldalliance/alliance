@@ -1,0 +1,3 @@
+- The visible label is "Projects", the same capitalisation as the other items in that navigation (Tasks, Activity, Groups). The request wrote the word in lowercase.
+- The web side navigation and the mobile drawer both show the new label. They are the same item and both already go to `/actions`. Page titles, the member profile tab, the terminology page, and the admin navigation stay "Actions", because the request named the navbar.
+- `NavbarPage.CurrentActions` keeps its name. The string members see is the only change, and the destination stays `href("/actions")`.

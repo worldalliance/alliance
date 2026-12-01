@@ -77,6 +77,5 @@ export const onboardingColors = {
   navy: "#081e40",
   /** The panel green, darker than the accent so white type holds on it. */
   panelGreen: "#24491d",
-  photoWash: "#2d5a22",
   accentGreen: "#62a124",
 } as const;

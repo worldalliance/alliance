@@ -1,0 +1,2 @@
+- The note shares the Tasks header row and is pushed to the right end of that row. It still shows only when there is at least one current-week task, and the minutes phrase still shows only when the required estimate is greater than zero. The count keeps `text-green font-medium` and the minutes phrase keeps `text-zinc-600`, including the small gap between them. (agent decision)
+- Mobile has no matching note. This moves the existing web copy; it does not add a summary on mobile. (agent decision)

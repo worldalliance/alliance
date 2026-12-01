@@ -1,4 +1,3 @@
-import { withCount } from "@alliance/common/plural";
 import { FollowUpFormDto } from "@alliance/shared/client";
 import {
   ActionWithAwayStatus,
@@ -25,7 +24,6 @@ export default function TaskNavigatorList({
   completedActions,
   currentWeekTodoActions,
   nextWeekTodoActions,
-  remainingTasksEstimatedTimeCurrentWeek,
   activeCompletableFollowUpForms,
   items,
   selectedItem,
@@ -35,7 +33,6 @@ export default function TaskNavigatorList({
   completedActions: ActionWithAwayStatus[];
   currentWeekTodoActions: ActionWithAwayStatus[];
   nextWeekTodoActions: ActionWithAwayStatus[];
-  remainingTasksEstimatedTimeCurrentWeek: number;
   activeCompletableFollowUpForms: ActiveFollowUpFormEntry[];
   items: TaskNavigatorItem[];
   selectedItem: TaskNavigatorItem | undefined;
@@ -106,25 +103,9 @@ export default function TaskNavigatorList({
       className="overflow-hidden"
       data-walkthrough={WalkthroughAnchor.TaskList}
     >
-      <div className="flex flex-col gap-y-2">
-        {currentWeekTodoActions.length > 0 && (
-          <p className="text-zinc-600 mb-1">
-            <span className="text-green font-medium mr-0.5">
-              {currentWeekTodoActions.length} left
-            </span>
-            {remainingTasksEstimatedTimeCurrentWeek > 0 &&
-              ` (${withCount(
-                remainingTasksEstimatedTimeCurrentWeek,
-                "minute",
-              )} required)`}
-          </p>
-        )}
-
-        <div className="flex flex-col gap-y-1">
-          {[
-            ...completedActions,
-            ...followUpParentActionsNotInCompletedList,
-          ].map((action) => (
+      <div className="flex flex-col gap-y-1">
+        {[...completedActions, ...followUpParentActionsNotInCompletedList].map(
+          (action) => (
             <TaskNavigatorCompletedRow
               key={action.id}
               action={action}
@@ -139,20 +120,18 @@ export default function TaskNavigatorList({
                 )
               }
             />
-          ))}
+          ),
+        )}
 
-          {currentWeekTodoActions.map((action) => todoActionRow(action, true))}
-          {nextWeekTodoActions.length > 0 && (
-            <>
-              <div className="pt-2">
-                <p className="text-zinc-500 font-medium">Upcoming</p>
-              </div>
-              {nextWeekTodoActions.map((action) =>
-                todoActionRow(action, false),
-              )}
-            </>
-          )}
-        </div>
+        {currentWeekTodoActions.map((action) => todoActionRow(action, true))}
+        {nextWeekTodoActions.length > 0 && (
+          <>
+            <div className="pt-2">
+              <p className="text-zinc-500 font-medium">Upcoming</p>
+            </div>
+            {nextWeekTodoActions.map((action) => todoActionRow(action, false))}
+          </>
+        )}
       </div>
     </div>
   );

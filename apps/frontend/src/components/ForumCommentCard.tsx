@@ -54,7 +54,7 @@ const ForumCommentCard = ({
     comment.editableContent.attachments.length > 0;
 
   return (
-    <div className="flex flex-col bg-white">
+    <div className="flex flex-col overflow-hidden rounded-md border border-zinc-200 bg-white">
       <div
         // Child controls do not open post; keep card hover off there.
         className="block p-4 -m-4 text-[11pt] transition-colors duration-100 flex-1 gap-y-2 bg-white hover:bg-grey-1 [&:has(a:hover)]:bg-white [&:has(button:hover)]:bg-white cursor-pointer"

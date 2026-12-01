@@ -1,6 +1,5 @@
 import { type UserDto } from "@alliance/shared/client";
-import { formatUserLocationDisplayValue } from "@alliance/shared/formrenderer";
-import { useCurrentUserLocation } from "@alliance/shared/forms/useCurrentUserLocation";
+import { formatTime } from "@alliance/shared/lib/utils";
 import { cn } from "@alliance/shared/styles/util";
 import {
   useOutputItems,
@@ -16,6 +15,7 @@ export default function TaskAnswersCard({
   output,
   user,
   plain = false,
+  completedAt,
   className,
   ...props
 }: ViewProps & {
@@ -23,14 +23,10 @@ export default function TaskAnswersCard({
   user: Omit<UserDto, "email"> | undefined;
   /** The completion screen's look: a larger photo and answers as bare text. */
   plain?: boolean;
+  completedAt?: string;
 }) {
   const source = { ...output, ownView: true };
   const outputItems = useOutputItems(source);
-  const { userLocationDisplayValue } = useCurrentUserLocation({
-    enabled: !!user && outputItems.length > 0,
-    user,
-  });
-  const location = formatUserLocationDisplayValue(userLocationDisplayValue);
   if (outputItems.length === 0) return null;
 
   return (
@@ -51,8 +47,10 @@ export default function TaskAnswersCard({
             >
               {user.name}
             </Text>
-            {location ? (
-              <Text className="text-base text-zinc-500">{location}</Text>
+            {completedAt ? (
+              <Text className="text-xs text-zinc-500">
+                {formatTime(new Date(completedAt), { addSuffix: true })}
+              </Text>
             ) : null}
           </View>
         </View>

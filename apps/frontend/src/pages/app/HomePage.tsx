@@ -1,4 +1,5 @@
 import { MEMBER_ACTION_DEADLINE_PASSED } from "@alliance/common/actionActivity";
+import { withCount } from "@alliance/common/plural";
 import {
   actionsQuery,
   dismissActionErrorMessage,
@@ -164,15 +165,26 @@ const HomePage = () => {
           )}
 
         <div className="flex flex-col gap-4 flex-1">
-          <p className="text-base font-semibold text-black">Tasks</p>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="text-base font-semibold text-zinc-500">Tasks</p>
+            {currentWeekTodoActions.length > 0 && (
+              <p className="ml-auto text-zinc-600">
+                <span className="text-green font-medium mr-0.5">
+                  {currentWeekTodoActions.length} left
+                </span>
+                {remainingTasksEstimatedTimeCurrentWeek > 0 &&
+                  ` (${withCount(
+                    remainingTasksEstimatedTimeCurrentWeek,
+                    "minute",
+                  )} required)`}
+              </p>
+            )}
+          </div>
           <TaskNavigatorList
             actions={actions}
             completedActions={completedActions}
             currentWeekTodoActions={currentWeekTodoActions}
             nextWeekTodoActions={nextWeekTodoActions}
-            remainingTasksEstimatedTimeCurrentWeek={
-              remainingTasksEstimatedTimeCurrentWeek
-            }
             activeCompletableFollowUpForms={activeCompletableFollowUpForms}
             items={taskNavigatorItems}
             selectedItem={selectedTaskNavigatorItem}
@@ -233,6 +245,7 @@ const HomePage = () => {
                 key={selectedTaskNavigatorItem.followUpForm.id}
                 followUpForm={selectedTaskNavigatorItem.followUpForm}
                 actionId={selectedTaskNavigatorItem.actionId}
+                border
               />
             </div>
           ) : (
@@ -252,12 +265,13 @@ const HomePage = () => {
                               key={followUpForm.id}
                               followUpForm={followUpForm}
                               actionId={actionId}
+                              border
                             />
                           ),
                         )}
                       </div>
                     ) : (
-                      <div className="flex flex-col items-center gap-y-4 rounded border border-grey-2 w-full py-8 lg:py-12 px-8">
+                      <div className="flex flex-col items-center gap-y-4 rounded border border-zinc-200 w-full py-8 lg:py-12 px-8">
                         <CheckIcon size={32} />
                         <p className="text-center text-zinc-500 text-lg lg:text-xl">
                           {noTasksToDoRightNow}

@@ -8,6 +8,7 @@ import {
   useSendFriendRequestMutation,
   type useUserFriendStatusQuery,
 } from "@alliance/shared/lib/user";
+import { CardStyle } from "@alliance/shared/styles/card";
 import { sharp_allowed_mime_types } from "@alliance/sharedweb/lib/config";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { AvatarProfile } from "@alliance/sharedweb/ui/Avatar";
@@ -143,7 +144,10 @@ const UserProfileCard: React.FC<
   };
 
   return (
-    <Card className="px-4 md:px-8 pb-6 relative gap-y-2">
+    <Card
+      style={CardStyle.WhiteBorder}
+      className="px-4 md:px-8 pb-6 relative gap-y-2"
+    >
       {/* {isProfileImageUploadPending && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70 backdrop-blur-[1px] rounded-[inherit]">
           <Spinner />

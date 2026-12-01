@@ -47,7 +47,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     errorText = error.name;
   }
   return (
-    <Card>
+    <Card style={CardStyle.WhiteBorder}>
       <p className="text-red-500 text-center">
         Error loading task: {errorText}
       </p>
@@ -269,7 +269,8 @@ const ActionPageTaskPanel = () => {
     <div className={cn("relative", TASK_FLOW_ORIGIN)}>
       <StackedCard
         top={taskPanelHeader}
-        topCardStyle={CardStyle.White}
+        topCardStyle={CardStyle.WhiteBorder}
+        topCardClassName={taskPanelHeader ? "border-b-0" : undefined}
         bottom={
           <>
             {isNonmemberPublicReferralAction &&
@@ -327,11 +328,10 @@ const ActionPageTaskPanel = () => {
             )}
           </>
         }
-        bottomCardStyle={CardStyle.White}
+        bottomCardStyle={CardStyle.WhiteBorder}
         bottomCardClassName={cn(
           bodyPaddingClasses,
-          taskPanelHeader &&
-            "border-solid border-x-0 border-b-0 border-t border-zinc-100",
+          taskPanelHeader && "border-t border-t-zinc-100",
         )}
       />
     </div>

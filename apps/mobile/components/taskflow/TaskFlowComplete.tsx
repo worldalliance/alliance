@@ -23,7 +23,7 @@ const FADE_HEIGHT = 48;
 const KEEPS_OPEN = { onStartShouldSetResponder: () => true };
 
 // SVG rather than a native gradient module: adding one invalidates every
-// installed dev client's fingerprint. Same reason as onboarding's Scrim.
+// installed dev client's fingerprint.
 function BottomFade() {
   return (
     <Svg

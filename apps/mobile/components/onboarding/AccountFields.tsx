@@ -12,11 +12,8 @@ import { Pressable, TextInput, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { FailureTone, type ProviderFailure } from "../../lib/oauthResult";
 import { ACCOUNT_HEADING, AccountMode } from "../../lib/onboarding/flow";
-import {
-  motion,
-  onboardingColors,
-  useOnboardingScale,
-} from "../../lib/onboarding/scale";
+import { motion, useOnboardingScale } from "../../lib/onboarding/scale";
+import { colors } from "../../lib/style/colors";
 import ProfileImage from "../ProfileImage";
 import Button, { ButtonColor, ButtonSize } from "../system/Button";
 import OAuthProviderIcon from "../system/OAuthProviderIcon";
@@ -36,12 +33,12 @@ const PROVIDERS = Object.values(OAuthProvider).sort(
 );
 
 const FAILURE_INK: Record<FailureTone, string> = {
-  [FailureTone.Notice]: "text-white/80",
-  [FailureTone.Error]: "text-red-300",
+  [FailureTone.Notice]: "text-zinc-600",
+  [FailureTone.Error]: "text-red-600",
 };
 
 const FIELD =
-  "min-h-12 rounded-lg border border-white/40 bg-white/12 px-3.5 text-base text-white";
+  "min-h-12 rounded-lg border border-zinc-300 bg-white px-3.5 text-base text-black";
 
 export type AccountFieldsProps = {
   mode: AccountMode;
@@ -106,7 +103,7 @@ export function AccountFields({
     >
       <Text
         weight={FontWeight.Semibold}
-        className="text-white"
+        className="text-black"
         style={{ fontSize: scale.h1, lineHeight: scale.h1 * 1.2 }}
       >
         {heading}
@@ -115,10 +112,10 @@ export function AccountFields({
       {inviter && (
         <View className="flex-row items-center gap-x-2">
           <ProfileImage pfp={inviter.profilePicture} size="small" />
-          <Text className="text-white/80" style={{ fontSize: scale.caption }}>
+          <Text className="text-zinc-600" style={{ fontSize: scale.caption }}>
             <Text
               weight={FontWeight.Medium}
-              className="text-white"
+              className="text-black"
               style={{ fontSize: scale.caption }}
             >
               {inviter.displayName}
@@ -132,7 +129,7 @@ export function AccountFields({
           {campaignInvite.picture && (
             <ProfileImage pfp={campaignInvite.picture} size="small" />
           )}
-          <Text className="text-white/80" style={{ fontSize: scale.caption }}>
+          <Text className="text-zinc-600" style={{ fontSize: scale.caption }}>
             {campaignInvite.description}
           </Text>
         </View>
@@ -147,7 +144,7 @@ export function AccountFields({
                   key={provider}
                   color={ButtonColor.White}
                   size={ButtonSize.Custom}
-                  className="min-h-12 gap-2.5 rounded-lg border-transparent py-3.5"
+                  className="min-h-12 gap-2.5 rounded-lg border-zinc-300 py-3.5"
                   onPress={() => onContinueWithProvider(provider)}
                   disabled={busy}
                   loading={pendingProvider === provider}
@@ -175,14 +172,14 @@ export function AccountFields({
               )}
 
               <View className="flex-row items-center gap-3 py-1">
-                <View className="h-px flex-1 bg-white/40" />
+                <View className="h-px flex-1 bg-zinc-200" />
                 <Text
-                  className="text-white/80"
+                  className="text-zinc-500"
                   style={{ fontSize: scale.caption }}
                 >
                   or continue with email
                 </Text>
-                <View className="h-px flex-1 bg-white/40" />
+                <View className="h-px flex-1 bg-zinc-200" />
               </View>
             </>
           )}
@@ -190,7 +187,7 @@ export function AccountFields({
           <TextInput
             className={FIELD}
             placeholder="Email"
-            placeholderTextColor="rgba(255,255,255,0.65)"
+            placeholderTextColor="#71717a"
             value={email}
             onChangeText={onEmailChange}
             textContentType="username"
@@ -203,11 +200,11 @@ export function AccountFields({
             onBlur={onFieldBlur}
           />
 
-          <View className="flex-row items-center rounded-lg border border-white/40 bg-white/12 px-3.5">
+          <View className="flex-row items-center rounded-lg border border-zinc-300 bg-white px-3.5">
             <TextInput
-              className="min-h-12 flex-1 text-base text-white"
+              className="min-h-12 flex-1 text-base text-black"
               placeholder="Password"
-              placeholderTextColor="rgba(255,255,255,0.65)"
+              placeholderTextColor="#71717a"
               value={password}
               onChangeText={onPasswordChange}
               secureTextEntry={!showPassword}
@@ -227,7 +224,7 @@ export function AccountFields({
 
           {error && (
             <Text
-              className="text-red-300"
+              className="text-red-600"
               weight={FontWeight.Medium}
               style={{ fontSize: scale.caption }}
               accessibilityRole="alert"
@@ -236,15 +233,15 @@ export function AccountFields({
             </Text>
           )}
           {notice && (
-            <Text className="text-white/80" style={{ fontSize: scale.caption }}>
+            <Text className="text-zinc-600" style={{ fontSize: scale.caption }}>
               {notice}
             </Text>
           )}
 
           <Button
-            color={ButtonColor.White}
+            color={ButtonColor.Black}
             size={ButtonSize.Custom}
-            className="min-h-12 gap-2 rounded-lg border-transparent py-3.5"
+            className="min-h-12 gap-2 rounded-lg py-3.5"
             onPress={onSubmit}
             disabled={!ready || busy}
             loading={submitting}
@@ -252,14 +249,12 @@ export function AccountFields({
           >
             <Text
               weight={FontWeight.Medium}
-              style={{
-                color: onboardingColors.panelGreen,
-                fontSize: scale.button,
-              }}
+              className="text-white"
+              style={{ fontSize: scale.button }}
             >
               {loggingIn ? "Log in" : "Continue"}
             </Text>
-            <ArrowRight size={16} color={onboardingColors.panelGreen} />
+            <ArrowRight size={16} color={colors.white} />
           </Button>
         </>
       )}
@@ -267,10 +262,7 @@ export function AccountFields({
       {loggingIn && (
         <View className="flex-row items-center gap-4">
           <Pressable onPress={onForgotPassword} disabled={busy}>
-            <Text
-              className="text-white/80 underline"
-              style={{ fontSize: scale.caption }}
-            >
+            <Text className="text-zinc-500" style={{ fontSize: scale.caption }}>
               {forgotPasswordCopy.prompt}
             </Text>
           </Pressable>

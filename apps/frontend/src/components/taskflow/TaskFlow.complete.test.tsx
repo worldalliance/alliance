@@ -11,6 +11,7 @@ import { seedActions } from "@alliance/shared/lib/testing/seedActions";
 import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { testAuthUser } from "../../stories/testData";
+import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import { flowMotion, SUCCESS_HOLD_MS } from "./flowMotion";
 import {
@@ -231,11 +232,16 @@ it("shows the member's answers on completion as plain text, without labels", asy
       },
     ],
   });
-  renderFlow();
+  renderFlow({
+    auth: authValue({
+      user: { ...testAuthUser, customCityString: "Near the bay" },
+    }),
+  });
   await submitFlow();
   expect(screen.getByText(testAuthUser.name)).toBeTruthy();
   expect(screen.getByText("Helpful")).toBeTruthy();
   expect(screen.queryByText("First impression")).toBeNull();
+  expect(screen.queryByText("Near the bay")).toBeNull();
 });
 
 it("shows the form's completion subtitle in place of the default", async () => {

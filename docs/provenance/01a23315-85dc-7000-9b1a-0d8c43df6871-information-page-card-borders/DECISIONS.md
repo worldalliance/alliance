@@ -1,0 +1,2 @@
+- The grey is `border-zinc-200`, the stroke on white cards such as `HomeUpdateCard`, `UserActivityCard`, and `CardStyle.WhiteBorder`. `InfoResourceCard` is the row both the contact and resource sections render, so the border goes there. The row also uses `rounded-md`, the corner those cards use, so the stroke follows the same shape.
+- The mobile information screen's resource rows already use `border border-zinc-200`. They stay as they are.

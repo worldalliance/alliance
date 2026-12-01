@@ -26,7 +26,7 @@ const StackedCard = ({
       {top && (
         <Card
           style={topCardStyle}
-          className={cn("rounded-b-none", topCardClassName)}
+          className={cn("border-zinc-200 rounded-b-none", topCardClassName)}
         >
           {top}
         </Card>
@@ -35,6 +35,7 @@ const StackedCard = ({
         <Card
           style={bottomCardStyle}
           className={cn(
+            "border-zinc-200",
             top && "border-t-0 rounded-t-none",
             bottomCardClassName,
           )}

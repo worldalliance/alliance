@@ -1,0 +1,1 @@
+- unrecorded (Cursor session; CLAUDE_CODE_SESSION_ID and CODEX_THREAD_ID were unset, and this chat had no transcript file yet)

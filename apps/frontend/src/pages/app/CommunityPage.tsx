@@ -10,6 +10,7 @@ import { useCommunityMemberContactInfo } from "@alliance/shared/lib/useCommunity
 import { useCommunityMemberInfo } from "@alliance/shared/lib/useCommunityMemberInfo";
 import { useIncomingCommunityInvites } from "@alliance/shared/lib/useIncomingCommunityInvites";
 import { useMyCommunities } from "@alliance/shared/lib/useMyCommunities";
+import { CardStyle } from "@alliance/shared/styles/card";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import BottomSpacer from "@alliance/sharedweb/ui/BottomSpacer";
@@ -283,6 +284,7 @@ const CommunityPage = () => {
           <div className="mx-2 space-y-2 mt-8">
             {tab !== "groups" && (
               <Card
+                style={CardStyle.WhiteBorder}
                 className="relative z-0 px-4 md:px-8 pb-6 gap-y-2"
                 data-walkthrough={WalkthroughAnchor.Group}
               >

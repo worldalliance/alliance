@@ -42,7 +42,7 @@ const UserActivityCard = ({ activity, handleLike }: UserActivityCardProps) => {
   });
 
   return (
-    <div className="flex flex-col bg-white">
+    <div className="flex flex-col overflow-hidden rounded-md border border-zinc-200 bg-white">
       <div
         className={cn(
           "block p-4 -m-4 text-[11pt] transition-colors duration-100 flex-1 gap-y-2 bg-white",

@@ -1,0 +1,3 @@
+- **Reuse `CardStyle.WhiteBorder`.** Activity cards stroke with `border-zinc-200`. The profile header (`UserProfileCard`) and the group header (`CommunityPage`) are `Card`s on the default `CardStyle.White`, whose classes include `border-none`. `CardStyle.WhiteBorder` is the existing white card with `border-zinc-200`, the same stroke the homepage task card and activity cards already use. The chat panel on the group page is a different card and stays as it is. (agent decision)
+
+- **Web only.** Mobile profile and group screens do not use these header cards, and mobile activity rows have no stroke, so they stay on their own treatment. (agent decision)

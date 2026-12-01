@@ -176,9 +176,16 @@ describe("HomePage current-week summary", () => {
 
     renderHomePage();
 
-    expect(screen.getByText(/left/).closest("p")?.textContent).toBe(
-      "2 left (10 minutes required)",
+    const summary = screen.getByText(/left/).closest("p");
+    expect(summary?.textContent).toBe("2 left (10 minutes required)");
+    expect(summary?.className).toContain("ml-auto");
+    expect(summary?.className).toContain("text-zinc-600");
+    expect(screen.getByText("2 left").className).toContain("text-green");
+    expect(screen.getByText("Tasks").className).toContain("text-zinc-500");
+    expect(summary?.parentElement).toBe(
+      screen.getByText("Tasks").parentElement,
     );
+    expect(summary?.closest("[data-walkthrough='task-list']")).toBeNull();
   });
 });
 

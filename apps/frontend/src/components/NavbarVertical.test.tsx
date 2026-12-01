@@ -56,6 +56,14 @@ function renderNav({
   );
 }
 
+it("labels the actions destination Projects and keeps its path", () => {
+  renderNav({ immersive: false });
+  expect(
+    screen.getByRole("link", { name: "Projects" }).getAttribute("href"),
+  ).toBe("/actions");
+  expect(screen.queryByRole("link", { name: "Actions" })).toBeNull();
+});
+
 it("keeps the task count in the collapsed rail's title and accessible name", () => {
   renderNav({ immersive: true });
   const tasks = screen.getByTitle("Tasks (3)");

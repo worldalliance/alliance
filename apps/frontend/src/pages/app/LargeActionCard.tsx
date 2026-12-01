@@ -102,6 +102,7 @@ const LargeActionCard: React.FC<LargeActionCardProps> = ({
   return (
     <>
       <Card
+        style={CardStyle.WhiteBorder}
         className={cn(
           "p-4 sm:p-6 transition-all duration-300 w-full relative rounded-md",
           TASK_FLOW_ORIGIN,

@@ -64,11 +64,12 @@ import {
 } from "../../lib/onboarding/scale";
 import { useBlockResumeRestart } from "../../lib/resumeRestarts";
 import { passwordLoginFailure } from "../../lib/session";
+import { colors } from "../../lib/style/colors";
 import { getDeviceTimeZone } from "../../lib/timeZone";
 
 const TONE_BACKGROUND: Record<PanelTone, string> = {
   [PanelTone.Navy]: onboardingColors.navy,
-  [PanelTone.Photo]: onboardingColors.photoWash,
+  [PanelTone.Photo]: colors.background,
 };
 
 /** The colour the footer's white primary button letters in. */
@@ -405,8 +406,7 @@ const OnboardingScreen = () => {
   const isGate = step === OnboardingStep.Account;
 
   return (
-    // The gate runs its own keyboard handling, so the photo behind the form
-    // keeps its height while only the form moves.
+    // The gate moves the form itself. Padding here as well would shift it twice.
     <KeyboardAvoidingView
       behavior="padding"
       enabled={!isGate}

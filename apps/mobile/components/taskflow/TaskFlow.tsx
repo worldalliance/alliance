@@ -313,6 +313,7 @@ export default function TaskFlow({
             submitterId: user?.id,
           }}
           user={user}
+          completedAt={completedFormResponse.createdAt}
         />
       ) : null}
       {withdrawalModal(withdrawOpen && !shown)}

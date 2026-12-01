@@ -27,7 +27,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   {
-    name: "Actions",
+    name: "Projects",
     href: "/actions",
     icon: Layers,
     matchPaths: ["/actions", "/action"],

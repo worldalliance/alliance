@@ -115,6 +115,35 @@ Add the expo build onto your device:
 (cd apps/mobile && bun run start)
 ```
 
+## Testing
+
+From the repo root, with the Bun version in Setup. CI runs these on a pull request.
+
+**Unit tests.** `bun run test` runs every package from inside that package, which is what CI does. Name packages to run only those:
+
+```bash
+bun run test apps/frontend apps/mobile
+```
+
+A bare `bun test` at the repo root skips each package's test setup, and the React tests fail.
+
+**Typecheck.** From inside a package, `bun typecheck`. `apps/frontend` and `apps/admin` generate route types first:
+
+```bash
+(cd apps/frontend && bunx react-router typegen && bun typecheck)
+(cd apps/admin && bunx react-router typegen && bun typecheck)
+(cd apps/mobile && bun typecheck)
+(cd server && bun typecheck)
+```
+
+**Format.** `bun run format:check`
+
+**Mobile bundle.** CI exports the production app for iOS and Android:
+
+```bash
+(cd apps/mobile && APP_VARIANT=production bunx expo export --platform ios --platform android --output-dir .scratch/mobile-export)
+```
+
 ## Miscellaneous commands
 
 ### Openapi client gen:
