@@ -411,6 +411,7 @@ export const queryKeys = {
   waitlistTagsAdmin: () => ["waitlistAdminFindTagsAdmin"] as const,
   videoAdmin: (videoId: number) =>
     ["videosGetVideoDetailsAdmin", videoId] as const,
+  videoPoster: (videoId: number) => ["videoPoster", videoId] as const,
   videosAdmin: () => ["videosListVideosAdmin"] as const,
   visibilityProfilesAdmin: (
     conditionsKey: string,

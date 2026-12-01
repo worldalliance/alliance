@@ -67,9 +67,14 @@ export function useReplaceVideoAdmin(params: {
       }),
     onSuccess: () => {
       onSuccess();
-      return queryClient.invalidateQueries({
-        queryKey: queryKeys.videoAdmin(videoId),
-      });
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.videoAdmin(videoId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.videoPoster(videoId),
+        }),
+      ]);
     },
     onError,
   });

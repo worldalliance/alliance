@@ -1,6 +1,7 @@
 import { thrownStatus } from "@alliance/shared/lib/hey-api";
 import VideoPlayer from "@alliance/sharedweb/forms/VideoPlayer";
 import { useParams } from "react-router";
+import { VideoPosterStatus } from "../../components/VideoPosterStatus";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
 import { formatDateTime } from "../../lib/formatDate";
 import { countOf } from "../../lib/formatNumber";
@@ -96,6 +97,7 @@ export default function VideoPage() {
           >
             <Panel title="Player">
               <VideoPlayer src="" videoId={video.id} />
+              <VideoPosterStatus videoId={video.id} />
             </Panel>
             <Panel
               title="HLS files"

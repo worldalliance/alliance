@@ -8,6 +8,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import sharp from "sharp";
 import type { Repository } from "typeorm";
 import { Video } from "../src/videos/entities/video.entity";
 import { VideosModule } from "../src/videos/videos.module";
@@ -235,6 +236,7 @@ describe("Videos (e2e)", () => {
             { Key: `${video.key}/playlist.m3u8`, Size: 200 },
             { Key: `${video.key}/segment_000.ts`, Size: 50000 },
             { Key: `${video.key}/segment_001.ts`, Size: 48000 },
+            { Key: `${video.key}/poster.jpg`, Size: 40000 },
           ],
         };
       }
@@ -341,6 +343,48 @@ describe("Videos (e2e)", () => {
     ).toMatchObject({
       dateUpdated: video.dateUpdated,
       deletedAt: expect.any(Date),
+    });
+  });
+
+  it("stores an admin's poster as a jpeg beside the video's files", async () => {
+    const video = await videoRepo.save(
+      videoRepo.create({
+        key: "videos/test-poster",
+        originalFilename: "poster.mp4",
+        mime: "video/mp4",
+        size: 3000,
+      }),
+    );
+    mockSend.mockImplementation(async () => ({}));
+    const frame = await sharp({
+      create: { width: 1920, height: 1080, channels: 3, background: "#080" },
+    })
+      .png()
+      .toBuffer();
+    const post = (id: number) =>
+      request(ctx.app.getHttpServer())
+        .post(`/videos/${id}/poster`)
+        .attach("file", frame, "frame.png");
+    const admin = `Bearer ${ctx.adminAccessToken}`;
+
+    await post(video.id).expect(401);
+    await post(99999).set("Authorization", admin).expect(404);
+    await request(ctx.app.getHttpServer())
+      .post(`/videos/${video.id}/poster`)
+      .set("Authorization", admin)
+      .attach("file", Buffer.from("not an image"), "frame.png")
+      .expect(400);
+    expect(mockSend).not.toHaveBeenCalled();
+
+    await post(video.id).set("Authorization", admin).expect(201);
+    const [command] = mockSend.mock.calls[0];
+    expect(command.input).toMatchObject({
+      Key: "videos/test-poster/poster.jpg",
+      ContentType: "image/jpeg",
+    });
+    expect(await sharp(command.input.Body).metadata()).toMatchObject({
+      format: "jpeg",
+      width: 1280,
     });
   });
 });

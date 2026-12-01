@@ -1,12 +1,75 @@
 import type { ActionUpdateDto } from "@alliance/shared/client";
-import { useUpdateCardContent } from "@alliance/shared/lib/actionUpdateCard";
+import {
+  coverImageUrl,
+  CoverKind,
+  PLAY_MARKER_VIEW_BOX,
+  useUpdateCardContent,
+  type UpdateCover,
+} from "@alliance/shared/lib/actionUpdateCard";
 import { formatTime } from "@alliance/shared/lib/utils";
 import { cn } from "@alliance/shared/styles/util";
-import { resolveImageSrc } from "@alliance/sharedweb/lib/imageSrc";
+import { getApiUrl } from "@alliance/sharedweb/lib/config";
 import { AvatarProfile } from "@alliance/sharedweb/ui/Avatar";
-import { ArrowRight, ClipboardList, Layers } from "lucide-react";
+import { ArrowRight, ClipboardList, Layers, Play } from "lucide-react";
 import { memo } from "react";
 import { href, Link } from "react-router";
+
+function Tile({
+  cover,
+  large,
+  hiddenCount,
+  onError,
+  className,
+}: {
+  cover: UpdateCover;
+  large: boolean;
+  hiddenCount: number;
+  onError: (src: string) => void;
+  className?: string;
+}) {
+  const src = coverImageUrl({ cover, apiUrl: getApiUrl() });
+  return (
+    <div className={cn("relative min-h-0 overflow-hidden", className)}>
+      {src === null ? (
+        <div
+          role="img"
+          aria-label={cover.alt}
+          className="absolute inset-0 bg-zinc-800"
+        />
+      ) : (
+        <img
+          src={src}
+          alt={cover.alt}
+          loading="lazy"
+          onError={() => onError(cover.src)}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
+      {hiddenCount > 0 ? (
+        <span
+          aria-hidden
+          className="absolute inset-0 flex items-center justify-center bg-black/50 text-lg font-bold text-white"
+        >
+          +{hiddenCount}
+        </span>
+      ) : (
+        cover.kind === CoverKind.Video && (
+          <span
+            aria-hidden
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <Play
+              size={large ? 64 : 40}
+              viewBox={PLAY_MARKER_VIEW_BOX}
+              fill="currentColor"
+              className="text-zinc-300 opacity-50"
+            />
+          </span>
+        )
+      )}
+    </div>
+  );
+}
 
 const HomeUpdateCard = memo(function HomeUpdateCard({
   update,
@@ -40,29 +103,16 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
           </div>
         ) : (
           tiles.map((cover, position) => (
-            <div
+            <Tile
               key={cover.src}
+              cover={cover}
+              large={position === 0 && tiles.length !== 2}
+              hiddenCount={position === tiles.length - 1 ? hiddenCount : 0}
+              onError={markFailed}
               className={cn(
-                "relative min-h-0 overflow-hidden",
                 tiles.length >= 3 && position === 0 && "row-span-2",
               )}
-            >
-              <img
-                src={resolveImageSrc(cover.src)}
-                alt={cover.alt}
-                loading="lazy"
-                onError={() => markFailed(cover.src)}
-                className="absolute inset-0 size-full object-cover"
-              />
-              {hiddenCount > 0 && position === tiles.length - 1 && (
-                <span
-                  aria-hidden
-                  className="absolute inset-0 flex items-center justify-center bg-black/50 text-lg font-bold text-white"
-                >
-                  +{hiddenCount}
-                </span>
-              )}
-            </div>
+            />
           ))
         )}
         <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">

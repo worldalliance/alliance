@@ -1,6 +1,7 @@
 import { S3Client } from "@aws-sdk/client-s3";
 import {
   applyDecorators,
+  BadRequestException,
   Controller,
   Delete,
   Get,
@@ -9,11 +10,12 @@ import {
   Param,
   Post,
   Res,
+  UploadedFile,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { FilesInterceptor } from "@nestjs/platform-express";
+import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiOkResponse } from "@nestjs/swagger";
 import type { Response } from "express";
 import { AdminGuard } from "src/auth/guards/admin.guard";
@@ -49,6 +51,8 @@ function VideoFilesUpload() {
     }),
   );
 }
+
+const POSTER_MAX_BYTES = 10 * 1024 * 1024;
 
 @Controller("videos")
 export class VideosController {
@@ -98,6 +102,29 @@ export class VideosController {
     const video = await this.videosService.replaceVideoContent(id, files);
     if (!video) throw new NotFoundException();
     return new ReplaceVideoResponseDto(video);
+  }
+
+  @Post(":id/poster")
+  @UseGuards(AdminGuard)
+  @UseInterceptors(
+    FileInterceptor("file", { limits: { fileSize: POSTER_MAX_BYTES } }),
+  )
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["file"],
+      properties: { file: { type: "string", format: "binary" } },
+    },
+  })
+  @ApiOkResponse()
+  async setVideoPosterAdmin(
+    @Param("id") id: number,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ): Promise<void> {
+    if (!file) throw new BadRequestException("No poster file was sent");
+    const stored = await this.videosService.setVideoPoster(id, file.buffer);
+    if (!stored) throw new NotFoundException();
   }
 
   @Get(":id/:filename")

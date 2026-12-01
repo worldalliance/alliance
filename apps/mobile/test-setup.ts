@@ -106,6 +106,8 @@ mock.module("lucide-react-native", () => ({
   FileText: () => null,
   Globe: () => null,
   Layers: () => null,
+  Play: ({ viewBox }: { viewBox?: string }) =>
+    createElement("svg", { viewBox }),
   QrCode: () => null,
   Search: () => null,
   Settings: () => null,

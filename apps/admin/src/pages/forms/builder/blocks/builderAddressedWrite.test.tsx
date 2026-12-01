@@ -83,6 +83,7 @@ describe("FormBuilder hands a display block the addressed write", () => {
   serveApi(
     routes({
       "GET /tasks/listForms": () => Response.json([]),
+      "GET /videos/:id/poster.jpg": () => new Response(),
       "POST /videos/upload": async ({ request }) => {
         sent = (await request.formData())
           .getAll("files")

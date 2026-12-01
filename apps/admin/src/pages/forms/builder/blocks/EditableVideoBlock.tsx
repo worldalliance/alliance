@@ -4,6 +4,7 @@ import type { VideoBlock } from "@alliance/common/forms/display-blocks";
 import { videosUploadVideoAdmin } from "@alliance/shared/client";
 import { useState } from "react";
 import { Link, href } from "react-router";
+import { VideoPosterStatus } from "../../../../components/VideoPosterStatus";
 import { uploadSessionExpiredMessage } from "../../../../lib/sessionExpired";
 import { FileInput } from "../../../../ui/FileInput";
 import { linkClass } from "../../../../ui/styles";
@@ -97,6 +98,9 @@ export function EditableVideoBlock({
             <p role="status" className="text-caption text-fg-muted">
               Uploading…
             </p>
+          )}
+          {activeBlock.videoId !== undefined && (
+            <VideoPosterStatus videoId={activeBlock.videoId} />
           )}
           {activeBlock.videoId && (
             <Link

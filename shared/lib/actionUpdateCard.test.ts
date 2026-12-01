@@ -1,11 +1,19 @@
 import type { DisplayOnlySchema } from "@alliance/common/forms/display-only-schema";
 import { expect, it } from "bun:test";
 import {
+  CoverKind,
   participatedLabel,
   updateCovers,
   updateExcerpt,
   updateMosaic,
+  type UpdateCover,
 } from "./actionUpdateCard";
+
+const image = (src: string, alt = ""): UpdateCover => ({
+  kind: CoverKind.Image,
+  src,
+  alt,
+});
 
 const schema: DisplayOnlySchema = {
   blocks: [
@@ -28,23 +36,20 @@ it("lists the card image, then the update's other images, else its project's ima
   expect(
     updateCovers({ cardImage: "card.jpg", schema, actionImage: "project.jpg" }),
   ).toEqual([
-    { src: "card.jpg", alt: "" },
-    { src: "uploads/a.jpg", alt: "Volunteers" },
-    { src: "b.jpg", alt: "" },
+    image("card.jpg"),
+    image("uploads/a.jpg", "Volunteers"),
+    image("b.jpg"),
   ]);
   expect(
     updateCovers({ cardImage: null, schema, actionImage: "project.jpg" }),
-  ).toEqual([
-    { src: "uploads/a.jpg", alt: "Volunteers" },
-    { src: "b.jpg", alt: "" },
-  ]);
+  ).toEqual([image("uploads/a.jpg", "Volunteers"), image("b.jpg")]);
   expect(
     updateCovers({
       cardImage: null,
       schema: { blocks: [] },
       actionImage: "project.jpg",
     }),
-  ).toEqual([{ src: "project.jpg", alt: "" }]);
+  ).toEqual([image("project.jpg")]);
   expect(
     updateCovers({ cardImage: null, schema: null, actionImage: null }),
   ).toEqual([]);
@@ -59,10 +64,10 @@ it("lists an image the update repeats once", () => {
   };
   expect(
     updateCovers({ cardImage: "a.jpg", schema: repeated, actionImage: null }),
-  ).toEqual([{ src: "a.jpg", alt: "" }]);
+  ).toEqual([image("a.jpg")]);
   expect(
     updateCovers({ cardImage: null, schema: repeated, actionImage: null }),
-  ).toEqual([{ src: "a.jpg", alt: "" }]);
+  ).toEqual([image("a.jpg")]);
 });
 
 it("doesn't repeat a body image chosen as the card image", () => {
@@ -84,8 +89,57 @@ it("doesn't repeat a body image chosen as the card image", () => {
   ).toEqual(["http://localhost:3005/images/1700000000000.webp", "c.jpg"]);
 });
 
+it("puts videos, nested ones included, before the body's images and after the card image", () => {
+  const withVideos: DisplayOnlySchema = {
+    blocks: [
+      { type: "display", kind: "images", images: [{ src: "a.jpg" }] },
+      {
+        type: "display",
+        kind: "video",
+        src: "videos/1",
+        videoId: 37,
+        caption: "Planting day",
+      },
+      { type: "display", kind: "video", src: "" },
+      {
+        type: "display",
+        kind: "accordion",
+        sections: [
+          {
+            title: "More",
+            blocks: [
+              {
+                type: "display",
+                kind: "video",
+                src: "https://videos.test/legacy",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  expect(
+    updateCovers({
+      cardImage: "card.jpg",
+      schema: withVideos,
+      actionImage: "project.jpg",
+    }),
+  ).toEqual([
+    image("card.jpg"),
+    {
+      kind: CoverKind.Video,
+      src: "videos/1",
+      alt: "Video: Planting day",
+      videoId: 37,
+    },
+    { kind: CoverKind.Video, src: "https://videos.test/legacy", alt: "Video" },
+    image("a.jpg"),
+  ]);
+});
+
 it("shows three tiles and counts the rest", () => {
-  const covers = ["a", "b", "c", "d", "e"].map((src) => ({ src, alt: "" }));
+  const covers = ["a", "b", "c", "d", "e"].map((src) => image(src));
   expect(updateMosaic(covers)).toEqual({
     tiles: covers.slice(0, 3),
     hiddenCount: 2,

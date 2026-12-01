@@ -9,7 +9,7 @@ import Button, { ButtonVariant } from "../../../ui/Button";
 import { cn } from "../../../ui/cn";
 import { FileInput } from "../../../ui/FileInput";
 
-/** The update card's first photo: an upload, one of the update's own images, or none. */
+/** The update card's first tile: an upload, one of the update's own images, or none. */
 export function CardImageField({
   savedSrc,
   schema,
@@ -79,8 +79,8 @@ export function CardImageField({
           />
         ) : (
           <p className="px-6 text-center text-fg-muted">
-            No card image. The card shows this update&apos;s images, or the
-            action&apos;s cover image if it has none.
+            No card image. The card shows this update&apos;s videos and images,
+            or the action&apos;s cover image if it has none.
           </p>
         )}
       </div>
