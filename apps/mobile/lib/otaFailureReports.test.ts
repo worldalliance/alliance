@@ -1,5 +1,5 @@
 import { afterEach, expect, it, mock, setSystemTime } from "bun:test";
-import { minutesToMilliseconds } from "date-fns";
+import { addMinutes } from "date-fns";
 import {
   type OtaFetchFailure,
   OtaFetchStep,
@@ -10,8 +10,9 @@ afterEach(() => {
   setSystemTime();
 });
 
-const at = (minutes: number) =>
-  setSystemTime(new Date(minutesToMilliseconds(minutes)));
+// Not the epoch: Bun 1.3.6's setSystemTime treats `new Date(0)` as a reset to the real clock.
+const START = new Date("2026-01-01T00:00:00Z");
+const at = (minutes: number) => setSystemTime(addMinutes(START, minutes));
 
 it("reports each step's failure at most once an hour, on its own clock", () => {
   const report = mock((_failure: OtaFetchFailure) => {});
