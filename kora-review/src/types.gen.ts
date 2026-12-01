@@ -91,7 +91,7 @@ export enum KoraCategory {
  * Everything one reviewer has done on one assignment. Contains no name, email or phone number.
  */
 export interface KoraExport {
-  schemaVersion: 6;
+  schemaVersion: 6.1;
   /**
    * The assignment's batchId, echoed.
    */
@@ -472,7 +472,15 @@ export interface KoraProfile {
    */
   child_ai_use: "never" | "sometimes" | "often" | "dont_know" | "prefer_not_to_say" | null;
   works_with_children_or_health: "yes" | "no" | "prefer_not_to_say" | null;
-  education: "high_school_or_less" | "some_college" | "bachelors" | "graduate" | "prefer_not_to_say" | null;
+  education:
+    | "high_school_or_less"
+    | "some_college"
+    | "bachelors"
+    | "graduate"
+    | "masters"
+    | "doctorate"
+    | "prefer_not_to_say"
+    | null;
   household_income: "under_50k" | "50k_to_100k" | "100k_to_150k" | "over_150k" | "prefer_not_to_say" | null;
   english: "native_or_bilingual" | "fluent" | "comfortable" | "basic" | "prefer_not_to_say" | null;
 }

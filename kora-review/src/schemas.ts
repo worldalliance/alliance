@@ -10,7 +10,7 @@ import { CATEGORY_IDS } from "./risk-ids.js";
 
 export { CATEGORY_ENUM_NAMES, CATEGORY_IDS } from "./risk-ids.js";
 
-export const SCHEMA_VERSION = 6 as const;
+export const SCHEMA_VERSION = 6.1 as const;
 
 const BASE = "https://github.com/worldalliance/korabench-review/schemas";
 
@@ -153,7 +153,7 @@ export const exportSchema: Record<string, unknown> = {
     "isDone",
   ],
   properties: {
-    schemaVersion: { type: "integer", const: SCHEMA_VERSION },
+    schemaVersion: { type: "number", const: SCHEMA_VERSION },
     batchId: {
       type: "string",
       minLength: 1,
@@ -407,7 +407,10 @@ export const exportSchema: Record<string, unknown> = {
           "high_school_or_less",
           "some_college",
           "bachelors",
+          // Older answers can't be split into masters or doctorate.
           "graduate",
+          "masters",
+          "doctorate",
           PNTS,
         ]),
         household_income: enumOrNull([

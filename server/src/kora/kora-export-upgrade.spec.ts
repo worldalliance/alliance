@@ -49,6 +49,12 @@ describe("currentExport", () => {
     expect(current).toEqual({ ...fromVersion5, profile: null });
   });
 
+  it("brings a version 6 export up to the current schema unchanged otherwise", () => {
+    const current = currentExport({ ...SAMPLE_EXPORT, schemaVersion: 6 });
+    expect(valid(current) ? null : valid.errors).toBeNull();
+    expect(current).toEqual(SAMPLE_EXPORT);
+  });
+
   it("leaves any other export as it is", () => {
     for (const other of [SAMPLE_EXPORT, { schemaVersion: 3 }, null])
       expect(currentExport(other)).toBe(other);
