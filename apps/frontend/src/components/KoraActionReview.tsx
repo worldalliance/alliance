@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { z } from "zod";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
+import KoraShareQuestion from "./KoraShareQuestion";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
 import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
 import { useKoraActionReview } from "./projects/safer-chatbots-for-children-26/useKoraReview";
@@ -67,6 +68,7 @@ export default function KoraActionReview({
           {taskFlow.complete}
         </h1>
         <p className="mt-3 text-base text-zinc-900">{note}</p>
+        <KoraShareQuestion actionId={actionId} />
       </>,
       <>
         <FlowButton

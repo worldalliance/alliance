@@ -105,3 +105,10 @@ export function koraOAuthErrorMessage(
       throw new Error(`unknown oauth error: ${error satisfies never}`);
   }
 }
+
+export enum KoraShareChoice {
+  None = "none",
+  Ages = "ages",
+  Topics = "topics",
+  Bench = "bench",
+}

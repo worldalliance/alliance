@@ -1,6 +1,9 @@
 import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import {
+  KORA_ACTION_COPY,
+  KORA_SHARE_COPY,
+} from "@alliance/shared/lib/koraAction";
 import {
   TaskFlowCompletionProvider,
   useHeldWhileTaskCompletes,
@@ -17,9 +20,19 @@ import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
 import KoraActionTask from "./KoraActionTask";
 
 let phase: KoraReviewPhase;
+let share: object | undefined;
+let shareChoices: unknown[];
 let started: boolean;
 
 const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
+
+const SHARE_PREVIEWS = {
+  ages: "Gabi D. reviewed 2 simulated chatbot conversations with children aged 7 and 15.",
+  topics:
+    "Gabi D. reviewed 2 simulated chatbot conversations about boundaries and peer pressure.",
+  bench:
+    "Gabi D. reviewed 2 simulated chatbot conversations to help test whether KORA Bench, which rates how safely AI chatbots talk to children, grades them the way people do.",
+};
 
 serveApi(
   routes({
@@ -49,6 +62,18 @@ serveApi(
       }),
     [`GET /actions/${action.id}/kora-review/progress`]: () =>
       Response.json({ started }),
+    [`GET /actions/${action.id}/kora-review/share`]: () =>
+      Response.json({ share }),
+    [`PUT /actions/${action.id}/kora-review/share`]: async ({ request }) => {
+      const body = await request.json();
+      shareChoices.push(body);
+      return Response.json({
+        ...share,
+        choice: body.choice,
+        sharedStatement: SHARE_PREVIEWS.ages,
+        sharedAt: new Date().toISOString(),
+      });
+    },
     "PUT /kora/review/assignments/as1/export": () =>
       Response.json({ completed: false, removed: [] }),
   }),
@@ -56,6 +81,8 @@ serveApi(
 
 beforeEach(() => {
   phase = KoraReviewPhase.Reviewing;
+  share = undefined;
+  shareChoices = [];
   started = false;
 });
 
@@ -146,6 +173,38 @@ test("says the task is complete, and offers more reviews", async () => {
     screen.getByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
   );
   expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH);
+});
+
+test("asks whether to share, defaulting to Don't share, and saves the choice", async () => {
+  phase = KoraReviewPhase.Finished;
+  share = {
+    choice: "none",
+    sharedStatement: null,
+    sharedAt: null,
+    previews: SHARE_PREVIEWS,
+  };
+  renderTask(action);
+  await begin();
+  await screen.findByRole("group", { name: KORA_SHARE_COPY.question });
+  expect(
+    screen.getByRole<HTMLInputElement>("radio", { name: KORA_SHARE_COPY.none })
+      .checked,
+  ).toBe(true);
+  screen.getByText(`“${SHARE_PREVIEWS.topics}”`);
+  fireEvent.click(
+    screen.getByRole("radio", { name: new RegExp(`^${KORA_SHARE_COPY.ages}`) }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: KORA_SHARE_COPY.save }));
+  await screen.findByText(KORA_SHARE_COPY.saved);
+  expect(shareChoices).toEqual([{ choice: "ages" }]);
+});
+
+test("doesn't ask to share when there's no finished review", async () => {
+  phase = KoraReviewPhase.NoneLeft;
+  renderTask(action);
+  await begin();
+  await screen.findByText(KORA_ACTION_COPY.noneLeft);
+  expect(screen.queryByRole("group")).toBeNull();
 });
 
 test("says when there is nothing to review, and leads back to the tasks", async () => {

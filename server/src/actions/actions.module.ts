@@ -102,6 +102,8 @@ import { GlobalFeedService } from "./global-feed.service";
 import { HomeFeedService } from "./home-feed.service";
 import { KoraActionReviewController } from "./kora-action-review.controller";
 import { KoraActionListener } from "./kora-action.listener";
+import { KoraShareService } from "./kora-share.service";
+import { KoraSharesController } from "./kora-shares.controller";
 import { MemberActionsService } from "./member-actions.service";
 import { ProjectActionsController } from "./project-actions.controller";
 import { ProjectActionsService } from "./project-actions.service";
@@ -166,6 +168,7 @@ import { WelcomeQueueService } from "./welcome-queue.service";
   ],
   controllers: [
     KoraActionReviewController,
+    KoraSharesController,
     ActionsController,
     GeneralUpdatesController,
     ActionUpdatesController,
@@ -180,6 +183,7 @@ import { WelcomeQueueService } from "./welcome-queue.service";
   providers: [
     ActionsService,
     KoraActionListener,
+    KoraShareService,
     ActionResponseCountsService,
     ProjectsService,
     ProjectActionsService,

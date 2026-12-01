@@ -2421,6 +2421,46 @@ export type KoraActionReviewProgressDto = {
     started: boolean;
 };
 
+export type KoraShareChoice = 'none' | 'ages' | 'topics' | 'bench';
+
+export type KoraSharePreviewsDto = {
+    ages: string;
+    topics: string;
+    bench: string;
+};
+
+export type KoraShareDto = {
+    choice: KoraShareChoice;
+    sharedStatement: string | null;
+    sharedAt: string | null;
+    /**
+     * The statement each choice would share, built from this review
+     */
+    previews: KoraSharePreviewsDto;
+};
+
+export type MaybeKoraShareDto = {
+    /**
+     * Absent when the member has no finished review to share
+     */
+    share?: KoraShareDto;
+};
+
+export type ChooseKoraShareDto = {
+    choice: KoraShareChoice;
+};
+
+export type KoraSharedItemDto = {
+    actionId: number;
+    actionName: string;
+    statement: string;
+    sharedAt: string;
+};
+
+export type KoraSharedListDto = {
+    items: Array<KoraSharedItemDto>;
+};
+
 export type ActionReviewerResponseDto = {
     /**
      * Display name of the reviewer
@@ -11460,6 +11500,76 @@ export type KoraActionReviewProgressResponses = {
 };
 
 export type KoraActionReviewProgressResponse = KoraActionReviewProgressResponses[keyof KoraActionReviewProgressResponses];
+
+export type KoraActionReviewShareData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/kora-review/share';
+};
+
+export type KoraActionReviewShareErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraActionReviewShareError = KoraActionReviewShareErrors[keyof KoraActionReviewShareErrors];
+
+export type KoraActionReviewShareResponses = {
+    200: MaybeKoraShareDto;
+};
+
+export type KoraActionReviewShareResponse = KoraActionReviewShareResponses[keyof KoraActionReviewShareResponses];
+
+export type KoraActionReviewChooseShareData = {
+    body: ChooseKoraShareDto;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/kora-review/share';
+};
+
+export type KoraActionReviewChooseShareErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraActionReviewChooseShareError = KoraActionReviewChooseShareErrors[keyof KoraActionReviewChooseShareErrors];
+
+export type KoraActionReviewChooseShareResponses = {
+    200: KoraShareDto;
+};
+
+export type KoraActionReviewChooseShareResponse = KoraActionReviewChooseShareResponses[keyof KoraActionReviewChooseShareResponses];
+
+export type KoraSharesMineData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/kora-shares';
+};
+
+export type KoraSharesMineErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraSharesMineError = KoraSharesMineErrors[keyof KoraSharesMineErrors];
+
+export type KoraSharesMineResponses = {
+    200: KoraSharedListDto;
+};
+
+export type KoraSharesMineResponse = KoraSharesMineResponses[keyof KoraSharesMineResponses];
 
 export type ActionsFindAllLoggedInData = {
     body?: never;

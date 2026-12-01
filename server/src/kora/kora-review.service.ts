@@ -504,7 +504,7 @@ function loadedTranscript(row: KoraAssignmentTranscript): KoraTranscript {
   return row.transcript;
 }
 
-async function lockReviewer(
+export async function lockReviewer(
   manager: EntityManager,
   reviewerId: string,
 ): Promise<void> {

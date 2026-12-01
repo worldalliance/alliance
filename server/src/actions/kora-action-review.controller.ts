@@ -1,11 +1,13 @@
 import { ActionTaskKind } from "@alliance/common/actionTask";
 import { KoraReviewPhase } from "@alliance/common/kora";
 import {
+  Body,
   Controller,
   Get,
   NotFoundException,
   Param,
   ParseIntPipe,
+  Put,
   Request,
   UseGuards,
 } from "@nestjs/common";
@@ -22,6 +24,12 @@ import {
   ActivityAlreadyExistsException,
 } from "./action-activity.service";
 import { ActionsService } from "./actions.service";
+import {
+  ChooseKoraShareDto,
+  KoraShareDto,
+  MaybeKoraShareDto,
+} from "./dto/kora-share.dto";
+import { KoraShareService } from "./kora-share.service";
 
 /** Whether a visit in this phase completes the action: `Finished` again too, in case the completion event's attempt failed. */
 const COMPLETES_ACTION: Record<KoraReviewPhase, boolean> = {
@@ -37,6 +45,7 @@ export class KoraActionReviewController {
     private readonly actionsService: ActionsService,
     private readonly activityService: ActionActivityService,
     private readonly reviewService: KoraReviewService,
+    private readonly shareService: KoraShareService,
   ) {}
 
   /** Starts or resumes the member's review for a Kora review action; once it is finished or nothing is left to review, completes the action. */
@@ -78,6 +87,40 @@ export class KoraActionReviewController {
       await this.reviewService.startedForAction({
         userId: req.user.sub,
         actionId: id,
+      }),
+    );
+  }
+
+  @Get(":id/kora-review/share")
+  @UseGuards(AuthGuard)
+  @ApiOkResponse({ type: MaybeKoraShareDto })
+  async share(
+    @Param("id", ParseIntPipe) id: number,
+    @Request() req: JwtRequest,
+  ): Promise<MaybeKoraShareDto> {
+    const userId = req.user.sub;
+    await this.actionsService.findOneOrFail({ id, userId });
+    return new MaybeKoraShareDto(
+      await this.shareService.forAction({ userId, actionId: id }),
+    );
+  }
+
+  /** Shares the chosen statement on the member's completion card, or takes it down with `none`. */
+  @Put(":id/kora-review/share")
+  @UseGuards(AuthGuard)
+  @ApiOkResponse({ type: KoraShareDto })
+  async chooseShare(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() body: ChooseKoraShareDto,
+    @Request() req: JwtRequest,
+  ): Promise<KoraShareDto> {
+    const userId = req.user.sub;
+    await this.actionsService.findOneOrFail({ id, userId });
+    return new KoraShareDto(
+      await this.shareService.choose({
+        userId,
+        actionId: id,
+        choice: body.choice,
       }),
     );
   }

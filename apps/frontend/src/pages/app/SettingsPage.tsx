@@ -22,6 +22,9 @@ import PhoneConfirm from "../../components/phone/PhoneConfirm";
 import AccountSettings, {
   ACCOUNT_SECTION_ID,
 } from "../../components/settings/AccountSettings";
+import KoraSharedList, {
+  PRIVACY_SECTION_ID,
+} from "../../components/settings/KoraSharedList";
 import NotificationSettings from "../../components/settings/NotificationSettings";
 import { useAuth } from "../../lib/AuthContext";
 
@@ -284,7 +287,11 @@ const SettingsPage: React.FC = () => {
           </Card>
         )}
 
-        <Card style={CardStyle.White} className="p-6">
+        <Card
+          id={PRIVACY_SECTION_ID}
+          style={CardStyle.White}
+          className="p-6 scroll-mt-[calc(var(--navbar-top-bar-height)+1rem)]"
+        >
           <h2 className="!font-semibold text-2xl mb-4 ">Privacy</h2>
           <div className="flex flex-col divide-y divide-zinc-200 mb-4">
             <div className="flex flex-row gap-x-4 items-center justify-between py-3">
@@ -351,6 +358,7 @@ const SettingsPage: React.FC = () => {
               You will still be able to control visibility for specific tasks.
             </p>
           </div>
+          <KoraSharedList />
         </Card>
 
         <Card

@@ -51,6 +51,7 @@ serveApi(
       }
       return Response.json({ user: { ...served, timeZone: savedZone } });
     },
+    "GET /kora-shares": () => Response.json({ items: [] }),
     "GET /user/mylocation": () => {
       locationLoads += 1;
       if (locationFails) {

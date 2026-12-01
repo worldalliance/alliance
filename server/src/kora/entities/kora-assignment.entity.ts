@@ -1,3 +1,4 @@
+import { KoraShareChoice } from "@alliance/common/kora";
 import { Action } from "src/actions/entities/action.entity";
 import {
   CreateDateColumnTz,
@@ -78,6 +79,22 @@ export class KoraAssignment {
 
   @Column({ type: "timestamptz", nullable: true })
   completedAt: Date | null;
+
+  /** Identity-linked, so never part of KORA's pseudonymised export. */
+  @Column({
+    type: "enum",
+    enum: KoraShareChoice,
+    enumName: "KoraShareChoice",
+    default: KoraShareChoice.None,
+  })
+  shareChoice: KoraShareChoice;
+
+  /** The statement as it was shared, frozen, and posted as the body of the member's completion card. Null when not shared. */
+  @Column({ type: "text", nullable: true })
+  sharedStatement: string | null;
+
+  @Column({ type: "timestamptz", nullable: true })
+  sharedAt: Date | null;
 
   @CreateDateColumnTz()
   createdAt: Date;
