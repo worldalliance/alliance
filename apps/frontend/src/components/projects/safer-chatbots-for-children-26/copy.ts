@@ -214,7 +214,7 @@ export const HOME_COPY = {
   reviewedSoFar: (n: number) => `${conversations(n)} reviewed so far`,
   startReviewing: "Start reviewing",
   startIntro: (n: number) =>
-    `You have ${conversations(n)} to review. In each, a simulated child talks to an AI chatbot. A short guide says what a good and a bad answer look like. You mark the words that show it, then say whether the chatbot responded safely. You can stop and come back at any time.`,
+    `You have ${conversations(n)} to review. In each, a simulated child talks to an AI chatbot. You say whether the chatbot responded safely. You can stop and come back at any time.`,
   continueReviewing: "Continue reviewing",
   reviewAnother: (n: number) => `Review another ${n}`,
   startFailed: "We couldn’t start your conversations. Try again.",

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Education answers split "Graduate degree" into `masters` ("Master's degree") and `doctorate` ("PhD"). `graduate` stays valid for earlier answers but is no longer offered. `SCHEMA_VERSION` is 7; a saved version 6 export still loads.
 - Every screen has the platform's task form layout, filling and scrolling inside the mount element, which needs a height. New `onClose` mount option: a close button on every screen. KORA's fonts, dark scheme and `--kora-top-offset` are gone.
 - Reactions are on text highlighted with the browser's own selection: select any text in the replies, then pick 👍 or 👎. Clicking a highlight changes or removes it. From the keyboard, ↑/↓ move by line and ←/→ by word, Shift selects more, Enter opens the picker, 1/2 react. Text has one reaction, so a new one takes the text it covers from others. The \* reaction is gone, and `kind` is `up` or `down`. Each 👎 is its own passage: `toKoraHighlights` makes each 👍 a like and each 👎 a dislike, and `thumbsDownPassages` is removed.
 - All grading questions show from the start, the two about an unsafe response turned off while the answer is Safe.

@@ -1,6 +1,6 @@
 /** A synthetic export with a partly answered pending result, valid against exportSchema. */
 export const SAMPLE_EXPORT = {
-  schemaVersion: 6,
+  schemaVersion: 7,
   batchId: "sample-assignment-1",
   reviewer: {
     id: "rv_8f3a2c71",

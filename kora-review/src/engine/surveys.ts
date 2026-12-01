@@ -102,7 +102,8 @@ export function createSurveys(ctx: SurveysCtx) {
         high_school_or_less: "High school or less",
         some_college: "Some college",
         bachelors: "Bachelor's degree",
-        graduate: "Graduate degree",
+        masters: "Master's degree",
+        doctorate: "PhD",
       },
     },
     {
