@@ -7,6 +7,7 @@ import { DataSource, IsNull, Not } from "typeorm";
 import { KoraAssignment } from "./entities/kora-assignment.entity";
 import { KoraReviewer } from "./entities/kora-reviewer.entity";
 import { KoraTranscript } from "./entities/kora-transcript.entity";
+import { currentExport } from "./kora-export-upgrade";
 import type { KoraSpecInput } from "./kora-spec-export";
 import { koraAjv, storedTranscript } from "./kora-upload";
 
@@ -48,7 +49,8 @@ export class KoraResultsService {
       this.transcripts.find({ select: { id: true, content: true } }),
     ]);
     const assignments = rows.map((row) => {
-      if (!validExport(row.export))
+      const exported = currentExport(row.export);
+      if (!validExport(exported))
         throw new Error(
           `Assignment ${row.id}'s stored export doesn't match exportSchema`,
         );
@@ -57,7 +59,7 @@ export class KoraResultsService {
         reviewerId: row.reviewerId,
         createdAt: row.createdAt,
         completedAt: row.completedAt,
-        exported: row.export,
+        exported,
       };
     });
     return {

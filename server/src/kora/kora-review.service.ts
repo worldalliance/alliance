@@ -38,6 +38,7 @@ import {
   resultTranscriptIds,
   withoutResultsFor,
 } from "./kora-export-check";
+import { currentExport } from "./kora-export-upgrade";
 import { type KoraHome, koraHome } from "./kora-home";
 import { koraOffer, koraProgress } from "./kora-home-queries";
 import {
@@ -50,7 +51,7 @@ import {
 } from "./kora-pool";
 import { KoraProjectService } from "./kora-project.service";
 import { redactExport } from "./kora-redact";
-import { ajvProblems, koraAjv, storedTranscript } from "./kora-upload";
+import { koraAjv, storedTranscript } from "./kora-upload";
 
 export type KoraIdentity = { userId: number } | { participantId: string };
 
@@ -252,7 +253,10 @@ export class KoraReviewService {
           ? completionOf({ assignment, reviewer, statuses: statuses.values() })
           : null;
       const now = new Date();
-      const changed = changedResults(assignment.export, exported);
+      const changed = changedResults(
+        currentExport(assignment.export),
+        exported,
+      );
       await manager.update(
         KoraAssignment,
         { id: assignment.id },
@@ -454,24 +458,12 @@ export class KoraReviewService {
       extra: assignment.extra,
       size,
       transcripts: held.map(loadedTranscript),
-      savedExport: this.readableExport(assignment),
+      savedExport: asRecord(currentExport(assignment.export)),
     };
     return {
       ...(await this.summary(manager, reviewer, KoraReviewPhase.Reviewing)),
       assignment: loaded,
     };
-  }
-
-  /** A review saved under an earlier export schema can't be reopened, so its reviewer starts again. */
-  private readableExport(
-    assignment: KoraAssignment,
-  ): Record<string, unknown> | null {
-    const saved = asRecord(assignment.export);
-    if (saved === null || validExport(saved)) return saved;
-    this.logger.warn(
-      `Left out the saved review of Kora assignment ${assignment.id}: ${ajvProblems(validExport.errors).join("; ")}`,
-    );
-    return null;
   }
 
   /** `action` carries active time over from the action's earlier, closed assignment. */

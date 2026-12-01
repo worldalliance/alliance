@@ -1,0 +1,31 @@
+import { SCHEMA_VERSION } from "@alliance/kora-review/schemas";
+
+const fields = (value: unknown): Record<string, unknown> | null =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value))
+    : null;
+
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/**
+ * A stored export in the current schema's shape. Version 5 had other exit
+ * survey questions, whose answers don't carry over, and a third reaction,
+ * which KORA never received. Any other export is returned as it is.
+ *
+ * BACKCOMPAT(kora-export-v5): remove once no kora_assignment.export has schemaVersion 5.
+ */
+export function currentExport(stored: unknown): unknown {
+  const exported = fields(stored);
+  if (exported?.schemaVersion !== 5) return stored;
+  return {
+    ...exported,
+    schemaVersion: SCHEMA_VERSION,
+    exitSurvey: null,
+    results: list(exported.results).map((result) => ({
+      ...fields(result),
+      reactions: list(fields(result)?.reactions).filter(
+        (r) => fields(r)?.kind !== "notable",
+      ),
+    })),
+  };
+}
