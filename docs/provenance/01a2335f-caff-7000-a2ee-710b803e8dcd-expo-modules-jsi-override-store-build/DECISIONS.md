@@ -1,0 +1,1 @@
+- The override is the change b2ca64abf made on `main`, which `01a2335c-1522-7000-809c-f117d8c6aded-revert-expo-modules-jsi-override` reverted. The reasons it's needed (Xcode 26.3 rejects 57.1.0's `RuntimeScheduler` annotations) are in `01a23302-6758-7000-a72c-87d5259867b3-ios-simulator-jsi-build`. It changes the iOS fingerprint, which this PR changes already.
