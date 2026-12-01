@@ -97,6 +97,37 @@ it("closes on a click on the dimmed area", async () => {
   expect(screen.getByTestId("search").textContent).toBe("");
 });
 
+it("closes on a click on the box itself", async () => {
+  renderAt("/tasks?walkthrough=1");
+  const tour = screen.getByRole("status");
+  await waitFor(() => expect(tour.className).not.toContain("invisible"));
+
+  fireEvent.click(tour);
+
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByTestId("search").textContent).toBe("");
+});
+
+it("stays through a click elsewhere before it shows", () => {
+  renderAt("/tasks?walkthrough=1&intro=1", { task: false });
+
+  fireEvent.click(document.body);
+
+  expect(screen.getByRole("status")).toBeTruthy();
+});
+
+it("stays through a click on the white fade from signup", async () => {
+  renderAt("/tasks?walkthrough=1&intro=1");
+  const tour = screen.getByRole("status");
+  await waitFor(() => expect(tour.className).not.toContain("invisible"));
+
+  const fade = document.querySelector("[data-tour-intro]");
+  if (!fade) throw new Error("no fade");
+  fireEvent.click(fade);
+
+  expect(screen.getByRole("status")).toBeTruthy();
+});
+
 function LeaveAndReturn() {
   const navigate = useNavigate();
   const [task, setTask] = useState(true);
