@@ -1,27 +1,36 @@
+import { publicDisplayName } from "@alliance/common/displayName";
 import type { ImageField } from "@alliance/common/forms/form-schema";
+import type { UserDto } from "@alliance/shared/client";
 import { markdownAccessibleName } from "@alliance/shared/forms/markdownAccessibleName";
-import { PERSON_SILHOUETTE } from "@alliance/shared/forms/personSilhouette";
-import { cancelImageUpload } from "@alliance/shared/lib/copy";
+import { shownProfilePicture } from "@alliance/shared/forms/shownProfilePicture";
+import { cancelImageUpload, profilePhoto } from "@alliance/shared/lib/copy";
 import { cn } from "@alliance/shared/styles/util";
 import { X } from "lucide-react-native";
-import { Image, Pressable, TouchableOpacity, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
-import { colors } from "../../lib/style/colors";
-import Text from "../system/Text";
-import { renderValidationMessage, type FieldInputProps } from "./fieldParts";
-import { OptionalLabelPrefix } from "./OptionalLabelPrefix";
+import { Image, TouchableOpacity, View } from "react-native";
+import ProfileImage, { profileImageBox } from "../ProfileImage";
+import Button, { ButtonColor } from "../system/Button";
+import Text, { FontWeight } from "../system/Text";
+import {
+  RenderLabel,
+  renderValidationMessage,
+  type FieldInputProps,
+} from "./fieldParts";
 import { useImagePick, type FileFieldUploadProps } from "./useImagePick";
 
+/** Shows the photo as other members see it, beside the member's name. */
 export function ImageUploadField({
   field,
   value,
   disabled,
   errorMessage,
   isOutputView,
+  hideLabel,
   required,
   fileUpload,
   fileUploadSlot,
-}: FieldInputProps<ImageField> & FileFieldUploadProps) {
+  user,
+}: FieldInputProps<ImageField> &
+  FileFieldUploadProps & { user?: Omit<UserDto, "email"> }) {
   const hasError = Boolean(errorMessage);
   const { pick, preview, uploading, error, cancel } = useImagePick({
     field,
@@ -30,60 +39,82 @@ export function ImageUploadField({
     fileUpload,
     fileUploadSlot,
   });
-  const locked = disabled || uploading || isOutputView;
+  const locked = disabled || isOutputView;
+  const current = shownProfilePicture({
+    field,
+    profilePicture: user?.profilePicture,
+    locked: !!locked,
+    required,
+  });
+  const action = (preview ?? current) ? profilePhoto.change : profilePhoto.add;
 
   return (
     <View>
-      {!required && !isOutputView && <OptionalLabelPrefix />}
-      <Pressable
-        onPress={pick}
-        disabled={locked}
-        accessibilityRole="button"
-        accessibilityLabel={
-          field.label === null ? undefined : markdownAccessibleName(field.label)
-        }
-        accessibilityState={{ disabled: !!locked, busy: uploading }}
-        className="items-center gap-y-3 pt-4"
-      >
-        <View
-          className={cn(
-            "size-36 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed bg-white",
-            hasError ? "border-red-500" : "border-zinc-300",
-          )}
-        >
-          {preview ? (
-            <Image
-              source={{ uri: preview }}
-              className="size-full"
-              resizeMode="cover"
-            />
-          ) : (
-            <Svg viewBox={PERSON_SILHOUETTE.viewBox} width="75%" height="75%">
-              <Circle {...PERSON_SILHOUETTE.head} fill={colors.borderLight} />
-              <Path d={PERSON_SILHOUETTE.body} fill={colors.borderLight} />
-            </Svg>
-          )}
-        </View>
-        {field.label !== null && (
-          <Text className={hasError ? "text-red-600" : "text-zinc-500"}>
-            {uploading ? "Uploading..." : field.label}
-          </Text>
+      <RenderLabel
+        field={field}
+        isOutputView={isOutputView}
+        hideLabel={hideLabel}
+        required={required}
+      />
+      <View
+        className={cn(
+          "flex-row items-center gap-x-3 rounded-lg border bg-white p-3",
+          hasError ? "border-red-500" : "border-zinc-200",
         )}
-      </Pressable>
-      {uploading && (
-        <View className="items-center">
-          <TouchableOpacity
-            onPress={cancel}
-            accessibilityLabel={cancelImageUpload}
-            hitSlop={8}
-            className="p-2"
-          >
-            <X size={20} color="#71717a" />
-          </TouchableOpacity>
-        </View>
-      )}
+      >
+        {/* An upload has no thumbnail until it becomes the profile picture. */}
+        {preview ? (
+          <Image
+            source={{ uri: preview }}
+            className="shrink-0"
+            style={profileImageBox("larger")}
+            resizeMode="cover"
+          />
+        ) : (
+          <ProfileImage pfp={current} size="larger" />
+        )}
+        <Text
+          numberOfLines={1}
+          weight={FontWeight.Medium}
+          className="min-w-0 flex-1 text-zinc-900"
+        >
+          {user && !isOutputView ? publicDisplayName(user) : null}
+        </Text>
+        {uploading && (
+          <View className="flex-row items-center">
+            <Text accessibilityLiveRegion="polite" className="text-zinc-600">
+              Uploading...
+            </Text>
+            <TouchableOpacity
+              onPress={cancel}
+              accessibilityRole="button"
+              accessibilityLabel={cancelImageUpload}
+              hitSlop={8}
+              className="p-2"
+            >
+              <X size={20} color="#71717a" />
+            </TouchableOpacity>
+          </View>
+        )}
+        {!locked && !uploading && (
+          <Button
+            onPress={pick}
+            color={ButtonColor.White}
+            title={action}
+            className="min-h-12"
+            accessibilityRole="button"
+            accessibilityLabel={
+              field.label === null
+                ? action
+                : `${markdownAccessibleName(field.label)}, ${action}`
+            }
+          />
+        )}
+      </View>
       {error ? (
-        <Text className="text-xs text-red-500 mt-2 text-center">{error}</Text>
+        <Text accessibilityRole="alert" className="mt-1 text-red-500">
+          {error}
+        </Text>
       ) : null}
       {renderValidationMessage(errorMessage)}
     </View>

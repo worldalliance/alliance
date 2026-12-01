@@ -38,6 +38,13 @@ interface ProfileImageProps {
   className?: string;
 }
 
+/** The box a profile image of `size` takes, for anything shown in its place. */
+export const profileImageBox = (size: ProfileImageSize) => ({
+  width: sizeMap[size],
+  height: sizeMap[size],
+  borderRadius: radiusMap[size],
+});
+
 export default function ProfileImage({
   pfp,
   size = "large",

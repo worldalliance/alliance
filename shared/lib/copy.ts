@@ -316,6 +316,11 @@ export const membershipFaq: {
 export const waitingForImageUpload =
   "Waiting for your photo to finish uploading.";
 
+export const profilePhoto = {
+  add: "Add photo",
+  change: "Change photo",
+} as const;
+
 export const cancelImageUpload = "Stop uploading this photo";
 
 export const cancelAllImageUploads = "Stop uploading";

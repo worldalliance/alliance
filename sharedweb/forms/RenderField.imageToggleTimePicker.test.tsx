@@ -1,6 +1,9 @@
+import { ANONYMOUS_DISPLAY_NAME } from "@alliance/common/displayName";
 import type { AnyField, FormValue } from "@alliance/common/forms/form-schema";
 import type { FileUploadSlots } from "@alliance/shared/forms/fileUploadSlots";
 import { resolveFormValue } from "@alliance/shared/forms/formValueUpdater";
+import { cancelImageUpload } from "@alliance/shared/lib/copy";
+import { makeUser } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { staticFieldContext } from "@alliance/shared/useFormRenderer";
 import {
@@ -11,7 +14,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { MemoryRouter } from "react-router";
 import { SiteAppProvider } from "../ui/SiteAppProvider";
 import { RenderField } from "./RenderField";
@@ -24,12 +27,16 @@ function Field({
   fileUpload,
   onValue,
   isOutputView,
+  user,
+  disabled,
 }: {
   field: AnyField;
   initial?: FormValue;
   fileUpload?: FileUploadSlots;
   onValue?: (value: FormValue | undefined) => void;
   isOutputView?: boolean;
+  user?: ComponentProps<typeof RenderField>["user"];
+  disabled?: boolean;
 }) {
   const [value, setValue] = useState<FormValue | undefined>(initial);
   onValue?.(value);
@@ -45,6 +52,8 @@ function Field({
           }
           fileUpload={fileUpload}
           isOutputView={isOutputView}
+          user={user}
+          disabled={disabled}
         />
       </SiteAppProvider>
     </MemoryRouter>
@@ -103,7 +112,7 @@ describe("image upload field", () => {
     label: "Upload photo",
   };
 
-  it("uploads the image picked through its labelled square", async () => {
+  it("uploads the image picked through its button", async () => {
     const fileUpload = uploads();
     const { container } = render(
       <Field field={image} fileUpload={fileUpload} />,
@@ -112,7 +121,7 @@ describe("image upload field", () => {
     expect(screen.getByText("Optional")).toBeTruthy();
     const input = screen.getByLabelText("Upload photo");
     expect(input.getAttribute("accept")).toBe("image/*");
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector('img[src*="/images/"]')).toBeNull();
 
     fireEvent.change(input, {
       target: { files: [new File(["x"], "me.png", { type: "image/png" })] },
@@ -126,14 +135,76 @@ describe("image upload field", () => {
     );
   });
 
-  it("shows the uploaded image in place of the silhouette", () => {
+  it("shows the picked photo, and offers to change it", () => {
     const { container } = render(
       <Field field={image} initial="1700000000000-photo.webp" />,
     );
 
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(
-      /\/images\/1700000000000-photo\.webp$/,
+      /1700000000000-photo\.webp$/,
     );
+    expect(screen.getByLabelText("Change photo")).toBeTruthy();
+  });
+
+  it("shows the member's name as others see it", () => {
+    const { rerender } = render(<Field field={image} user={makeUser()} />);
+    expect(screen.getByText(makeUser().name)).toBeTruthy();
+    expect(screen.getByLabelText("Add photo")).toBeTruthy();
+
+    rerender(<Field field={image} user={{ ...makeUser(), anonymous: true }} />);
+    expect(screen.queryByText(makeUser().name)).toBeNull();
+    expect(screen.getByText(ANONYMOUS_DISPLAY_NAME)).toBeTruthy();
+  });
+
+  it("starts from the photo the member already has, which the field would replace", () => {
+    render(
+      <Field
+        field={{ ...image, autoExtractUserData: true }}
+        user={{ ...makeUser(), profilePicture: "1600000000000-old.webp" }}
+      />,
+    );
+
+    expect(screen.getByLabelText("Change photo")).toBeTruthy();
+  });
+
+  it.each([
+    ["is required", { required: true, autoExtractUserData: true }],
+    ["doesn't set the profile picture", {}],
+  ])("starts empty when the field %s", (_, extra) => {
+    render(
+      <Field
+        field={{ ...image, ...extra }}
+        user={{ ...makeUser(), profilePicture: "1600000000000-old.webp" }}
+      />,
+    );
+
+    expect(screen.getByLabelText(/Add photo/)).toBeTruthy();
+    expect(document.body.innerHTML).not.toContain("1600000000000-old");
+  });
+
+  it("offers to stop an upload in place of the picker", () => {
+    const fileUpload = {
+      ...uploads(),
+      uploadingSlotIds: new Set(["photo"]),
+    };
+    render(<Field field={image} fileUpload={fileUpload} />);
+
+    expect(screen.queryByLabelText(/photo/i, { selector: "input" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: cancelImageUpload }));
+    expect(fileUpload.cancelUpload).toHaveBeenCalled();
+  });
+
+  it("offers no picker, and no other photo, once locked", () => {
+    const { container } = render(
+      <Field
+        field={image}
+        disabled
+        user={{ ...makeUser(), profilePicture: "1600000000000-old.webp" }}
+      />,
+    );
+
+    expect(container.querySelector("input")).toBeNull();
+    expect(container.innerHTML).not.toContain("1600000000000-old");
   });
 });
 
