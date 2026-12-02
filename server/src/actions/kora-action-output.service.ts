@@ -1,14 +1,10 @@
 import { ActionActivityType } from "@alliance/common/actionActivity";
-import { publicDisplayName } from "@alliance/common/displayName";
 import { KoraReviewStatus } from "@alliance/common/kora";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { KoraAssignmentTranscript } from "src/kora/entities/kora-assignment-transcript.entity";
 import type { ParsedFormResponse } from "src/tasks/entities/formresponse.entity";
 import { DataSource, IsNull, Not } from "typeorm";
-import {
-  ActionActivity,
-  loadedActionActivityUser,
-} from "./entities/action-activity.entity";
+import { ActionActivity } from "./entities/action-activity.entity";
 import { koraOutputResponse, koraOutputSentence } from "./kora-action-output";
 
 export type KoraActionOutput = {
@@ -24,8 +20,7 @@ export class KoraActionOutputService {
 
   /**
    * Outputs of the Kora review completions among `activities`, by activity id,
-   * leaving out those their member keeps private unless `ownView`. Each
-   * activity's user must be loaded.
+   * leaving out those their member keeps private unless `ownView`.
    */
   async outputs(params: {
     activities: ActionActivity[];
@@ -65,7 +60,6 @@ export class KoraActionOutputService {
     const outputs = new Map<number, ParsedFormResponse>();
     for (const activity of shown) {
       const sentence = koraOutputSentence({
-        name: publicDisplayName(loadedActionActivityUser(activity)),
         ratedCategories:
           categories.get(pairKey(activity.actionId, activity.userId)) ?? [],
       });
@@ -120,7 +114,6 @@ export class KoraActionOutputService {
           type: ActionActivityType.USER_COMPLETED,
           koraOutputPublic: Not(IsNull()),
         },
-        relations: { user: true },
       });
     if (!completion) {
       throw new NotFoundException("You haven't completed this Kora review");

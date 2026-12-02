@@ -195,6 +195,9 @@ export const REVIEW_COPY = {
     "There are no more transcripts right now. We’ll let you know if we need more reviews.",
   saveFailed: "Your last change couldn’t be saved.",
   retrySave: "Try again",
+  savingBeforeClose: "Saving your answers…",
+  notSavedBeforeClose: "Your latest answers aren’t saved",
+  closeAnyway: "Close anyway",
   loadFailed: "We couldn’t load your reviews. Reload to try again.",
 };
 

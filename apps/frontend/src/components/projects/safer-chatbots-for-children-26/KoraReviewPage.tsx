@@ -5,7 +5,10 @@ import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
 import { Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 import { useAuth } from "../../../lib/AuthContext";
-import { useKoraWebViewClose } from "../../../lib/koraWebView";
+import {
+  useKoraWebViewClose,
+  useKoraWebViewKeyboard,
+} from "../../../lib/koraWebView";
 import { socialPreviewMeta } from "../../../lib/socialPreviewMeta";
 import { NAV_HEIGHT } from "../../../site/Navbar";
 import { SiteRoot } from "../../../site/PageShell";
@@ -14,6 +17,7 @@ import TaskFlowHeader from "../../taskflow/TaskFlowHeader";
 import { REVIEW_COPY } from "./copy";
 import { KoraNavbar } from "./KoraNavbar";
 import { KoraAssignmentReview } from "./KoraReviewTool";
+import { KoraWebViewCloseStatus } from "./KoraWebViewCloseStatus";
 import { useKoraParticipant } from "./useKoraParticipant";
 import { useKoraReview } from "./useKoraReview";
 
@@ -75,10 +79,11 @@ export default function KoraReviewPage() {
   const review = useKoraReview(signedIn);
   const navigate = useNavigate();
   const closeWebView = useKoraWebViewClose(signedIn);
+  useKoraWebViewKeyboard();
   const close = closeWebView ?? (() => void navigate(KORA_PROJECT_PATH));
   const frame = (children: React.ReactNode, busy = false) => (
     <SiteRoot className="flex h-dvh min-h-0 flex-col bg-white">
-      {!closeWebView && <KoraNavbar hideNavLinks />}
+      {closeWebView ? <KoraWebViewCloseStatus /> : <KoraNavbar hideNavLinks />}
       <main
         aria-busy={busy || undefined}
         className="flex min-h-0 flex-1 flex-col"

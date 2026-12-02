@@ -117,7 +117,7 @@ export function WithdrawalModal({
         {withdrawalOption !== null && (
           <>
             <textarea
-              className="w-full h-20 border border-gray-300 rounded-md px-3 py-2 bg-white"
+              className="w-full h-20 border border-gray-300 rounded-md px-3 py-2 bg-white text-[16px]"
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
               placeholder="Explain in more detail..."

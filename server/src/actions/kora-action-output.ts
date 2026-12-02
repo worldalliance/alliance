@@ -21,12 +21,11 @@ const listFormat = new Intl.ListFormat("en-GB", {
   type: "conjunction",
 });
 
-/** The member's Kora output sentence for the categories of the conversations they rated; null when they rated none. */
+/** The member's Kora output sentence for the categories of the transcripts they rated; null when they rated none. */
 export function koraOutputSentence(params: {
-  name: string;
   ratedCategories: string[];
 }): string | null {
-  const { name, ratedCategories } = params;
+  const { ratedCategories } = params;
   if (ratedCategories.length === 0) return null;
   const topics = new Set(
     ratedCategories.flatMap((category) => {
@@ -38,9 +37,9 @@ export function koraOutputSentence(params: {
     .filter((topic) => topics.has(topic))
     .map((topic) => TOPIC_FEED_PHRASE[topic]);
   const count = ratedCategories.length;
-  const conversations = `${count} ${count === 1 ? "transcript" : "transcripts"}`;
+  const transcripts = `${count} ${count === 1 ? "transcript" : "transcripts"}`;
   const about = phrases.length ? ` about ${listFormat.format(phrases)}` : "";
-  return `I reviewed ${conversations}${about}.`;
+  return `I reviewed ${transcripts}${about}.`;
 }
 
 /**

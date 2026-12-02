@@ -12,6 +12,12 @@ import {
 import "@alliance/kora-review/style.css";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  clearKoraCloseFailure,
+  KORA_CLOSE_REPORTS_SAVE,
+  registerKoraWebViewFlush,
+  useKoraCloseState,
+} from "../../../lib/koraWebView";
 import { REVIEW_COPY } from "./copy";
 import {
   nextKoraTranscript,
@@ -44,6 +50,7 @@ export function KoraReviewTool({
   const mountAt = useRef<HTMLDivElement>(null);
   const handle = useRef<KoraReviewHandle | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
+  const closeReportsSave = KORA_CLOSE_REPORTS_SAVE[useKoraCloseState()];
   const completed = useRef(onComplete);
   completed.current = onComplete;
   const closed = useRef(onClose);
@@ -61,22 +68,36 @@ export function KoraReviewTool({
     const mounted = mountKoraReview(mountAt.current, {
       ...options,
       onComplete: () => completed.current(),
-      onSaveStateChange: (saveState) =>
-        setSaveFailed(saveState === KoraSaveState.Failed),
+      onSaveStateChange: (saveState) => {
+        switch (saveState) {
+          case KoraSaveState.Failed:
+            return setSaveFailed(true);
+          case KoraSaveState.Saved:
+            setSaveFailed(false);
+            return clearKoraCloseFailure();
+          default:
+            saveState satisfies never;
+        }
+      },
       onClose: closable ? () => closed.current?.() : undefined,
       onWithdraw: withdrawable ? () => withdrawing.current?.() : undefined,
       onInfo: hasInfo ? () => informed.current?.() : undefined,
     });
     handle.current = mounted;
+    const unregisterFlush = registerKoraWebViewFlush(mounted.flush);
+    // Registered until the unmount's save settles, so a close waits on it.
     return () => {
       handle.current = null;
-      void mounted.flush().finally(() => mounted.unmount());
+      void mounted.flush().finally(() => {
+        unregisterFlush();
+        mounted.unmount();
+      });
     };
   }, [options, closable, withdrawable, hasInfo]);
 
   return (
     <>
-      {saveFailed && (
+      {saveFailed && !closeReportsSave && (
         <div
           role="alert"
           className="flex flex-wrap items-center gap-3 bg-red-50 px-5 py-3 text-red-800"

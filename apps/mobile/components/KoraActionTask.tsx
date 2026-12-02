@@ -11,10 +11,10 @@ import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdra
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useState } from "react";
-import { Modal, View } from "react-native";
+import { View } from "react-native";
 import WithdrawalModal from "./forms/WithdrawalModal";
 import KoraActionOutput from "./KoraActionOutput";
-import { KoraReviewScreen } from "./KoraReviewScreen";
+import { KoraReviewModal } from "./KoraReviewScreen";
 import Text from "./system/Text";
 import { CardWithdrawContext } from "./taskflow/CardWithdrawContext";
 import FlowButton from "./taskflow/FlowButton";
@@ -98,12 +98,11 @@ export default function KoraActionTask({
           void withdrawal.withdraw(choice);
         }}
       />
-      <Modal visible={open} animationType="slide" onRequestClose={close}>
-        <KoraReviewScreen
-          actionId={completed ? null : action.id}
-          onClose={close}
-        />
-      </Modal>
+      <KoraReviewModal
+        open={open}
+        actionId={completed ? null : action.id}
+        onClose={close}
+      />
     </View>
   );
 }
