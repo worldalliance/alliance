@@ -1,0 +1,1 @@
+- Tests that dismiss the category intro look the button up inside `.kr-intro`. The review screen's hidden reveal button is also labelled "Continue" and sits earlier in the document, and `button()` returns the first match. (agent decision)

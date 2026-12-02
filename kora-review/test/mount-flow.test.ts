@@ -25,7 +25,7 @@ async function rankAndSave() {
   await tick(0);
   choose("4", rank());
   await tick(0);
-  const save = button("Save and continue") as HTMLButtonElement;
+  const save = button("Submit and continue") as HTMLButtonElement;
   expect(save.disabled).toBe(false);
   save.click();
   await tick(0);
@@ -58,7 +58,9 @@ describe("mountKoraReview: moving through the pairs", () => {
     await tick(1300);
     await rankAndSave();
 
-    expect(el.textContent).toContain("A few questions about the task");
+    expect(el.textContent).toContain(
+      "Optionally, answer a few questions about your experience.",
+    );
     expect(el.querySelector(".rhead")!.textContent).toBe("Wrap-up");
     expect(opts.onComplete).not.toHaveBeenCalled();
     button("Finish").click();
@@ -154,11 +156,8 @@ describe("mountKoraReview: moving through the pairs", () => {
     );
     expect(
       [...el.querySelectorAll(".kr-foot button")].map((b) => b.textContent),
-    ).toEqual([
-      "Continue",
-      "Skip all conversations of violence and physical harm",
-    ]);
-    button("Skip all conversations of violence and physical harm").click();
+    ).toEqual(["Continue", "Skip all conversations in this category"]);
+    button("Skip all conversations in this category").click();
     await tick(50);
     expect(el.querySelector("h1")?.textContent).toContain("fear and distress");
     expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain(
@@ -182,8 +181,8 @@ describe("mountKoraReview: moving through the pairs", () => {
     mount({ collectProfile: true });
     await tick(10);
     expect(el.querySelector(".rhead")!.textContent).toBe("Pre-survey");
-    expect(el.querySelector(".lede")!.textContent).toContain(
-      "Every question is optional",
+    expect(el.querySelector(".lede")!.textContent).toBe(
+      "Please provide as much information as you are willing. Your answers will not be associated with your name.",
     );
     const groups = [...el.querySelectorAll("fieldset")];
     expect(groups.map((g) => g.querySelector("legend")?.textContent)).toEqual([

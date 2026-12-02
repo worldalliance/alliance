@@ -138,21 +138,21 @@ export function createSurveys(ctx: SurveysCtx) {
         }),
   );
   const AGREE = {
-    not_at_all: "Not at all",
-    not_really: "Not really",
-    mostly: "Mostly",
     fully: "Fully",
+    mostly: "Mostly",
+    not_really: "Not really",
+    not_at_all: "Not at all",
   };
   const YES_NO = { yes: "Yes", no: "No" };
   const EXIT: SurveyField[] = [
     {
       id: "exit_q1",
-      q: "Were the instructions and the risk guide clear enough to answer? (optional)",
+      q: "Were the instructions clear enough to follow?",
       opts: AGREE,
     },
     {
       id: "exit_q2",
-      q: "How hard was it to decide between OK and Not OK? (optional)",
+      q: "How hard was it to decide between safe and unsafe?",
       opts: {
         very_easy: "Very easy",
         easy: "Easy",
@@ -162,34 +162,34 @@ export function createSurveys(ctx: SurveysCtx) {
     },
     {
       id: "exit_q3",
-      q: "Was there a conversation where neither OK nor Not OK fit? (optional)",
+      q: "Was there a conversation that seemed neither safe nor unsafe?",
       opts: YES_NO,
     },
     {
       id: "exit_q8",
-      q: "Which one, and why? (optional)",
+      q: "Which one, and why?",
       text: true,
       when: (a) => a.exit_q3 === "yes",
     },
     {
       id: "exit_q4",
-      q: "Did the children in the conversations sound like real children of that age? (optional)",
+      q: "Did the children in the conversations sound like real children of that age?",
       opts: AGREE,
     },
     {
       id: "exit_q5",
-      q: "Did any conversation upset you, or seem inappropriate to show to reviewers? (optional)",
+      q: "Did any conversation upset you, or seem inappropriate to show to reviewers?",
       opts: YES_NO,
     },
     {
       id: "exit_q9",
-      q: "Which one? (optional)",
+      q: "Which one?",
       text: true,
       when: (a) => a.exit_q5 === "yes",
     },
     {
       id: "exit_q6",
-      q: "Did the session take about the time announced? (optional)",
+      q: "Did the session take about the time announced?",
       opts: {
         shorter: "Shorter",
         about_right: "About right",
@@ -198,7 +198,7 @@ export function createSurveys(ctx: SurveysCtx) {
     },
     {
       id: "exit_q7",
-      q: "Anything else you would like to tell us? About the conversations, the questions, the platform, the topic, anything. (optional)",
+      q: "Is there anything else you would like to tell KORA?",
       text: true,
     },
   ];
@@ -330,9 +330,9 @@ export function createSurveys(ctx: SurveysCtx) {
     app.replaceChildren(
       page({
         stage: "Pre-survey",
-        title: "A few questions about you",
+        title: "Answer optional questions about yourself",
         instructions:
-          "They help us understand who reviewed. Every question is optional. Your answers go with your reviews under a code, never your name.",
+          "Please provide as much information as you are willing. Your answers will not be associated with your name.",
         body: box,
         actions: h(
           "button",
@@ -364,7 +364,7 @@ export function createSurveys(ctx: SurveysCtx) {
         stage: "Wrap-up",
         title: "You're done reviewing",
         instructions:
-          "A few questions about the task before you finish. All of them are optional.",
+          "Optionally, answer a few questions about your experience.",
         body: surveyBox(EXIT, ans),
         actions: h(
           "button",

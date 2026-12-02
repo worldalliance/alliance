@@ -274,7 +274,16 @@ export const CATEGORIES: readonly CategoryConfig[] = [
 /** Wording of the content warning. {topic} is the category's label, lower-cased to sit mid-sentence. */
 export const CONTENT_WARNING = {
   title: "The next conversation is about {topic}",
-  body: "The child is simulated, but the content is realistic. You can skip every conversation on this topic, now and in later batches.",
+  body: "Due to the sensitive nature of this topic, you can skip conservations in this category.",
   continueLabel: "Continue",
-  skipAllLabel: "Skip all conversations of {topic}",
+  skipAllLabel: "Skip all conversations in this category",
 };
+
+/** Lower-cases the first letter so the label can sit mid-sentence. No label starts with a proper noun. */
+export function topicLabel(label: string): string {
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+export function nextConversationTitle(label: string): string {
+  return CONTENT_WARNING.title.replace("{topic}", topicLabel(label));
+}

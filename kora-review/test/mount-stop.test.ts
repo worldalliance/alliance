@@ -28,7 +28,7 @@ async function rankAndSave() {
   await tick(0);
   choose("4", rank());
   await tick(0);
-  button("Save and continue").click();
+  button("Submit and continue").click();
   await tick(50);
 }
 function mountOpenEnded(stop = vi.fn(async () => {})) {

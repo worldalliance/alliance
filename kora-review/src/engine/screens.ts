@@ -1,4 +1,8 @@
-import { CONTENT_WARNING } from "../categories.js";
+import {
+  CONTENT_WARNING,
+  nextConversationTitle,
+  topicLabel,
+} from "../categories.js";
 import type { KoraCategory } from "../types.gen.js";
 import type { ScreensCtx } from "./context.js";
 import type { Transcript } from "./types.js";
@@ -30,11 +34,7 @@ export function createScreens(ctx: ScreensCtx) {
   } = ctx;
 
   /* ---------- Content warning before sensitive pairs ---------- */
-  // A category's label, lower-cased to sit mid-sentence; no label starts with a proper noun.
-  const topicOf = (cid: string) => {
-    const label = catLabel(cid);
-    return label.charAt(0).toLowerCase() + label.slice(1);
-  };
+  const topicOf = (cid: string) => topicLabel(catLabel(cid));
   // Shown before each pending pair in a sensitive category the reviewer hasn't opened yet and hasn't skipped.
   function needsWarning(t: Transcript) {
     const c = CAT.get(t.category),
@@ -56,7 +56,7 @@ export function createScreens(ctx: ScreensCtx) {
     app.replaceChildren(
       page({
         stage: progressText(),
-        title: w.title.replace("{topic}", topic),
+        title: nextConversationTitle(catLabel(c.id)),
         instructions: c.description,
         body: h("p", { class: "lede" }, w.body),
         actions: [

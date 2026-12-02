@@ -37,7 +37,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
       "0 reviewed. About 15 minutes remaining",
     );
 
-    button(/^Skip all conversations of /).click();
+    button("Skip all conversations in this category").click();
     await tick(50);
     expect(next).toHaveBeenCalledTimes(1);
     const saveOrder = (opts.save as ReturnType<typeof vi.fn>).mock
@@ -49,7 +49,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
       "1 reviewed. About 10 minutes remaining",
     );
 
-    button(/^Skip all conversations of /).click();
+    button("Skip all conversations in this category").click();
     await tick(50);
     expect(next).toHaveBeenCalledTimes(2);
     expect(el.querySelector("main")).toBeNull();
@@ -74,7 +74,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
       next,
     });
     await tick(10);
-    button(/^Skip all conversations of /).click();
+    button("Skip all conversations in this category").click();
     await tick(50);
     expect(heading()).toBe("Couldn't load the next conversation");
 

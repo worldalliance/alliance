@@ -1,0 +1,3 @@
+- The topic is the category label with only its first letter lower-cased, the same fill the content warning already uses for "{topic}". No label starts with a proper noun, and the sentence capitalises only its first word. (agent decision, reconstructed from existing code)
+- The category intro and the content warning share `CONTENT_WARNING.title`, filled by `nextConversationTitle`, so the sentence stays in one place. (agent decision)
+- The intro still follows a content warning when a sensitive category is new, so those two pages can show the same heading. The warning keeps its own body and skip action. (agent decision)
