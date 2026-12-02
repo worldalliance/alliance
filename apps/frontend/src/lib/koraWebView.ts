@@ -186,9 +186,12 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   useEffect(() => {
     if (!inApp || !shown) return;
     post(KoraWebViewMessage.Ready);
+    // Android's back leaves fullscreen video before it leaves the review.
     const onRequest = () => {
       post(KoraWebViewMessage.CloseHandled);
-      void closeKoraWebView();
+      void (document.fullscreenElement
+        ? document.exitFullscreen()
+        : closeKoraWebView());
     };
     window.addEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
     // A reload, a redirect or a failed load replaces the page without unmounting it.

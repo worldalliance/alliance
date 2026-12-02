@@ -21,6 +21,8 @@ afterEach(() => {
   jest.useRealTimers();
   Reflect.deleteProperty(window, "innerHeight");
   if (innerHeight) Object.defineProperty(window, "innerHeight", innerHeight);
+  Reflect.deleteProperty(document, "fullscreenElement");
+  Reflect.deleteProperty(document, "exitFullscreen");
 });
 
 const page = () => document.body.appendChild(document.createElement("div"));
@@ -218,6 +220,24 @@ test("tells the mobile app when the page unloads", () => {
   renderHook(() => useKoraWebViewClose(true));
   window.dispatchEvent(new Event("pagehide"));
   expect(sent).toEqual([KoraWebViewMessage.Ready, KoraWebViewMessage.Gone]);
+});
+
+test("the app's close request leaves fullscreen video instead of closing, and says it took the request", async () => {
+  const sent = inApp();
+  let exits = 0;
+  Object.defineProperty(document, "fullscreenElement", {
+    value: document.body,
+    configurable: true,
+  });
+  document.exitFullscreen = async () => void exits++;
+  renderHook(() => useKoraWebViewClose(true));
+  window.dispatchEvent(new Event(KORA_CLOSE_REQUEST_EVENT));
+  await settle();
+  expect(exits).toBe(1);
+  expect(sent).toEqual([
+    KoraWebViewMessage.Ready,
+    KoraWebViewMessage.CloseHandled,
+  ]);
 });
 
 test("ignores the app's close request while the page isn't showing its close button", async () => {
