@@ -1,10 +1,12 @@
 import {
   koraResultsAnswers,
+  koraResultsEverything,
   koraResultsExports,
   koraResultsKoraExport,
 } from "@alliance/shared/client";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { stringify } from "yaml";
 
 export function useKoraAnswersAdmin() {
   return useQuery({
@@ -42,6 +44,20 @@ export function useDownloadKoraSpecExport(params: {
     mutationFn: (kind: "rolling" | "final") =>
       koraResultsKoraExport({ query: { kind }, throwOnError: true }).then(
         (r) => JSON.stringify(r.data, null, 2) + "\n",
+      ),
+    onSuccess: params.onReady,
+    onError: params.onError,
+  });
+}
+
+export function useDownloadKoraEverything(params: {
+  onReady: (yaml: string) => void;
+  onError: (err: Error) => void;
+}) {
+  return useMutation({
+    mutationFn: () =>
+      koraResultsEverything({ throwOnError: true }).then((r) =>
+        stringify(r.data),
       ),
     onSuccess: params.onReady,
     onError: params.onError,

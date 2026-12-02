@@ -4479,12 +4479,12 @@ export type KoraBatchEventDto = {
     assignmentCount: number | null;
     assignmentId: string | null;
     reviewerId: string | null;
-    adminName: string | null;
     createdAt: string;
     /**
      * The event names an assignment that no longer exists
      */
     assignmentDeleted: boolean;
+    adminName: string | null;
 };
 
 export type SetKoraBatchClosesAtDto = {
@@ -4605,6 +4605,47 @@ export type KoraSpecExportDto = {
     reviewers: Array<{
         [key: string]: unknown;
     }>;
+};
+
+export type KoraEverythingCountsDto = {
+    reviews: number;
+    batches: number;
+    batch_events: number;
+};
+
+export type KoraEverythingHeaderDto = {
+    generated_at: string;
+    counts: KoraEverythingCountsDto;
+};
+
+export type KoraBatchEventRecordDto = {
+    id: string;
+    kind: KoraBatchEventKind;
+    batchId: string | null;
+    batchUploadedAt: string | null;
+    transcriptCount: number | null;
+    ratingCount: number | null;
+    assignmentCount: number | null;
+    assignmentId: string | null;
+    reviewerId: string | null;
+    createdAt: string;
+    /**
+     * The event names an assignment that no longer exists
+     */
+    assignmentDeleted: boolean;
+};
+
+export type KoraEverythingDto = {
+    export: KoraEverythingHeaderDto;
+    kora: KoraSpecExportDto;
+    /**
+     * Each stored export with koraBatches, as GET exports has
+     */
+    reviews: Array<{
+        [key: string]: unknown;
+    }>;
+    batches: Array<KoraBatchDto>;
+    batch_events: Array<KoraBatchEventRecordDto>;
 };
 
 export type KoraAnswerCountDto = {
@@ -15469,6 +15510,28 @@ export type KoraResultsKoraExportResponses = {
 };
 
 export type KoraResultsKoraExportResponse = KoraResultsKoraExportResponses[keyof KoraResultsKoraExportResponses];
+
+export type KoraResultsEverythingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/kora/admin/results/everything';
+};
+
+export type KoraResultsEverythingErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraResultsEverythingError = KoraResultsEverythingErrors[keyof KoraResultsEverythingErrors];
+
+export type KoraResultsEverythingResponses = {
+    200: KoraEverythingDto;
+};
+
+export type KoraResultsEverythingResponse = KoraResultsEverythingResponses[keyof KoraResultsEverythingResponses];
 
 export type KoraResultsAnswersData = {
     body?: never;

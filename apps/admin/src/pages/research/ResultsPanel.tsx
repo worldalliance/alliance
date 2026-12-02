@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
 import { countOf, formatCount } from "../../lib/formatNumber";
 import {
+  useDownloadKoraEverything,
   useDownloadKoraExports,
   useDownloadKoraSpecExport,
   useKoraAnswersAdmin,
@@ -91,6 +92,14 @@ export function ResultsPanel() {
       ),
     onError: fail,
   });
+  const everything = useDownloadKoraEverything({
+    onReady: (yaml) =>
+      downloadBlob(
+        new Blob([yaml], { type: "application/yaml" }),
+        `kora-everything-${today()}.yaml`,
+      ),
+    onError: fail,
+  });
 
   return (
     <Panel title="Results for KORA">
@@ -117,13 +126,25 @@ export function ResultsPanel() {
             >
               Download KORA export (.json)
             </Button>
+            <Button
+              variant={ButtonVariant.Default}
+              busy={everything.isPending}
+              onClick={() => {
+                setProblem(null);
+                everything.mutate();
+              }}
+            >
+              Download everything (.yaml)
+            </Button>
             <InlineError message={problem} />
           </div>
           {/* kora-spec-export.ts leaves these null until the tool collects them. */}
           <p className="max-w-prose text-fg-muted">
             The KORA export holds ratings, highlights, sessions, skips and
             reviewers in KORA's format. Demographics, consent and end-of-session
-            feedback are empty until the tool collects them.
+            feedback are empty until the tool collects them. The YAML file holds
+            the KORA export, every stored review, and the batches with their
+            history in one file.
           </p>
         </div>
         <ContentState

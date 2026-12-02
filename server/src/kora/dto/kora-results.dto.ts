@@ -1,5 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import type { QuestionCounts } from "../kora-answers";
+import type { KoraEverything } from "../kora-everything";
+import { KoraBatchDto, KoraBatchEventRecordDto } from "./kora-batch.dto";
 
 export class KoraExportsDto {
   @ApiProperty({
@@ -123,5 +125,54 @@ export class KoraSpecExportDto {
     this.sessions = input.sessions;
     this.skips = input.skips;
     this.reviewers = input.reviewers;
+  }
+}
+
+export class KoraEverythingCountsDto {
+  @ApiProperty()
+  reviews: number;
+
+  @ApiProperty()
+  batches: number;
+
+  @ApiProperty()
+  batch_events: number;
+}
+
+export class KoraEverythingHeaderDto {
+  @ApiProperty()
+  generated_at: string;
+
+  @ApiProperty({ type: () => KoraEverythingCountsDto })
+  counts: KoraEverythingCountsDto;
+}
+
+export class KoraEverythingDto {
+  @ApiProperty({ type: () => KoraEverythingHeaderDto })
+  export: KoraEverythingHeaderDto;
+
+  @ApiProperty({ type: () => KoraSpecExportDto })
+  kora: KoraSpecExportDto;
+
+  @ApiProperty({
+    ...ROWS,
+    description: "Each stored export with koraBatches, as GET exports has",
+  })
+  reviews: Record<string, unknown>[];
+
+  @ApiProperty({ type: () => KoraBatchDto, isArray: true })
+  batches: KoraBatchDto[];
+
+  @ApiProperty({ type: () => KoraBatchEventRecordDto, isArray: true })
+  batch_events: KoraBatchEventRecordDto[];
+
+  constructor(input: KoraEverything) {
+    this.export = input.export;
+    this.kora = new KoraSpecExportDto(input.kora);
+    this.reviews = input.reviews;
+    this.batches = input.batches.map((b) => new KoraBatchDto(b));
+    this.batch_events = input.batch_events.map(
+      (e) => new KoraBatchEventRecordDto(e),
+    );
   }
 }

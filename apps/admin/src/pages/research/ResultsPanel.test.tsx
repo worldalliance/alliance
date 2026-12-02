@@ -46,6 +46,9 @@ test("shows answer counts, never individual answers", async () => {
   expect(
     screen.getByRole("button", { name: "Download KORA export (.json)" }),
   ).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Download everything (.yaml)" }),
+  ).toBeTruthy();
 });
 
 test("writes one export per line", () => {
