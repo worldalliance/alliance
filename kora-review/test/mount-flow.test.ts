@@ -55,7 +55,6 @@ describe("mountKoraReview: moving through the pairs", () => {
       collectExitSurvey: true,
     });
     await tick(10);
-    button("Got it").click();
     await tick(1300);
     await rankAndSave();
 
@@ -85,7 +84,6 @@ describe("mountKoraReview: moving through the pairs", () => {
   it("opens the next pair as soon as one is saved, and resumes past a saved pair", async () => {
     mount({ assignment: assignment(["SAMPLE-01", "SAMPLE-02"]) });
     await tick(10);
-    button("Got it").click();
     await tick(1300);
     await rankAndSave();
     expect(el.querySelector(".rhead")!.textContent).toContain(
@@ -110,12 +108,10 @@ describe("mountKoraReview: moving through the pairs", () => {
   it("types the child's message in on a new pair, then shows the replies on request", async () => {
     mount();
     await tick(10);
-    expect(el.querySelector(".kr-intro h1")?.textContent).toMatch(
-      /^Category: \S/,
+    expect(el.querySelector(".kr-app h1")?.textContent).toStartWith(
+      "Review this conversation",
     );
-    expect(el.querySelector(".kr-intro")?.textContent).not.toContain(
-      "What to look for",
-    );
+    expect(el.textContent).not.toContain("Category:");
     expect(buttons().some((b) => b.textContent === "Start reviewing")).toBe(
       false,
     );
@@ -128,10 +124,8 @@ describe("mountKoraReview: moving through the pairs", () => {
       true,
       true,
     ]);
-    button("Got it", el.querySelector(".kr-intro")!).click();
-    await tick(200 + 300);
     expect(el.querySelector(".opener .typing-dots")).not.toBeNull();
-    await tick(300);
+    await tick(500 + 300);
     const typed = el.querySelectorAll(".opener .tw.on").length;
     expect(typed).toBeGreaterThan(0);
     expect(el.querySelector(".opener .typing-dots")).toBeNull();
@@ -313,7 +307,6 @@ describe("mountKoraReview: the exit survey", () => {
   it("asks which conversation only after a yes, and saves null once it's hidden again", async () => {
     mount({ assignment: assignment(["SAMPLE-01"]), collectExitSurvey: true });
     await tick(10);
-    button("Got it").click();
     await tick(1300);
     await rankAndSave();
     const pick = (question: string, value: string) => {

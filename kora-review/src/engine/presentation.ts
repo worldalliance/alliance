@@ -147,24 +147,5 @@ export function createPresentation(ctx: PresentationCtx) {
         )
       : h("div", { class: "kr-page" }, parts);
   }
-  function pairIdToggle(pairId: string) {
-    const id = h("span", { class: "pair-id-text", hidden: true }, pairId);
-    const toggle = h(
-      "button",
-      {
-        type: "button",
-        class: "pair-id-hash",
-        "aria-label": "Conversation ID",
-        "aria-expanded": "false",
-        onclick: () => {
-          id.hidden = !id.hidden;
-          toggle.setAttribute("aria-expanded", String(!id.hidden));
-        },
-      },
-      "#",
-    );
-    return h("span", { class: "pair-id" }, toggle, id);
-  }
-
-  return { catChip, page, pairIdToggle };
+  return { catChip, page };
 }

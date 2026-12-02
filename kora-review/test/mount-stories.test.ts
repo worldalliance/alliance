@@ -1,14 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "bun:test";
-import {
-  button,
-  el,
-  hash,
-  mount,
-  pairs,
-  tick,
-  useMountHarness,
-} from "./mount-harness";
+import { el, hash, mount, pairs, tick, useMountHarness } from "./mount-harness";
 
 useMountHarness();
 
@@ -18,7 +10,6 @@ describe("mountKoraReview: the child's story and the scenario", () => {
   it("opens both stories straight from the child's tag, and returns to it on closing", async () => {
     mount();
     await tick(10);
-    button("Got it", el.querySelector(".kr-intro")!).click();
     await tick(300);
     expect(chip().textContent).toBe("11 years old");
     expect(chip().getAttribute("aria-haspopup")).toBe("dialog");
@@ -52,7 +43,6 @@ describe("mountKoraReview: the child's story and the scenario", () => {
       },
     });
     await tick(10);
-    button("Got it", el.querySelector(".kr-intro")!).click();
     await tick(300);
     expect(chip().textContent).toBe("Boy, 11 years old");
     expect(el.querySelector(".opener .who")?.textContent).toBe(

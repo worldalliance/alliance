@@ -195,18 +195,6 @@
 .kora-review .acts-slot {
   display: grid;
 }
-/* The category's page, over the conversation it introduces */
-.kora-review .kr-intro {
-  position: absolute;
-  inset: 0;
-  z-index: calc(var(--kora-z-index, 0) + 60);
-  background: var(--paper);
-  transition: opacity 0.2s ease;
-}
-.kora-review .kr-intro.fading {
-  opacity: 0;
-  pointer-events: none;
-}
 .kora-review .fade-in {
   animation: kora-fade-in 0.5s ease-out;
 }

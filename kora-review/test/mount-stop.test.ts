@@ -21,7 +21,6 @@ const heading = () => el.querySelector(".kr-page h1")?.textContent ?? "";
 const hasStop = () => buttons().some((b) => b.textContent === "Stop here");
 
 async function openPair() {
-  button("Got it").click();
   await tick(1300);
 }
 async function rankAndSave() {

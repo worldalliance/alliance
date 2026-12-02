@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- No "Category: …" page before a conversation in a new category: the conversation opens straight away, after its content warning if it has one. The review screen no longer shows the "#" button that revealed the conversation's id.
 - New `onWithdraw` mount option: a "Withdraw from action" button on every screen, beside the progress, for the host to confirm and record the withdrawal.
 - New optional `onInfo` mount option: an info button (labelled "About this project") beside the close button on every screen, which calls it.
 - Assignments are sized by estimated time instead of a count. `assignment.size` is replaced by `assignment.budgetSeconds`, the estimated seconds of review it holds, or null for one that goes on until the reviewer stops, and each assigned transcript carries `estimatedSeconds`. The tool asks `next` for another pair until it returns null. The progress line reads "2 reviewed. About 5 minutes remaining", or "2 reviewed" without a budget, which shows no progress bar.

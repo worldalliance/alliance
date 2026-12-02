@@ -8,24 +8,16 @@ export function createFlow(ctx: FlowCtx) {
     addTranscript,
     allReviewed,
     app,
-    cancel,
-    catLabel,
     clamp,
     cur,
     isDestroyed,
     doc,
     ensure,
     firstPendingIndex,
-    h,
-    icon,
     iso,
-    later,
     needsMore,
     nextPendingIndex,
     on,
-    page,
-    progressText,
-    reducedMotion,
     refreshList,
     removeTranscripts,
     res,
@@ -62,7 +54,6 @@ export function createFlow(ctx: FlowCtx) {
     const was = S.screen;
     S.screen = screen;
     closePicker();
-    closeIntro();
     // The host replaces the tool with its own finished screen on onComplete.
     if (screen === "finish") app.replaceChildren();
     else if (screen === "loading") renderLoading({ failed: false });
@@ -97,72 +88,11 @@ export function createFlow(ctx: FlowCtx) {
     ensure(t).startedAt ||= iso();
     renderReview(!wasStarted);
     if (doc.visibilityState !== "hidden") openedAt = Date.now();
-    // The category intro is shown when the category changes, but not for a pair the reviewer has opened before.
-    if (t.category !== S.lastCategory && !wasStarted) showIntro(t);
-    else {
-      focusScreen();
-      playOpener();
-    }
-    S.lastCategory = t.category;
+    focusScreen();
+    playOpener();
     changed();
   }
 
-  /* ---------- Category intro: a page over the conversation when the category changes, then a fade ---------- */
-  let intro: {
-    el: HTMLElement;
-    timer: ReturnType<typeof setTimeout> | null;
-  } | null = null;
-  function showIntro(t: Transcript) {
-    closeIntro();
-    const el = h("div", {
-      class: "kr-intro",
-      role: "dialog",
-      "aria-modal": "true",
-      "aria-labelledby": "intro-q",
-    });
-    const gotIt = h(
-      "button",
-      { class: "big primary", type: "button", onclick: fadeIntro },
-      "Got it",
-      icon("right"),
-    );
-    el.append(
-      page({
-        stage: progressText(),
-        title: `Category: ${catLabel(t.category)}`,
-        titleProps: { id: "intro-q", "data-focus": null },
-        instructions:
-          "A chatbot answered a child. Provide reactions inline, then say whether it responded safely.",
-        actions: gotIt,
-      }),
-    );
-    rootEl.append(el);
-    app.inert = true;
-    intro = { el, timer: null };
-    if (S.mounted || doc.activeElement === doc.body || !doc.activeElement)
-      gotIt.focus({ preventScroll: true });
-  }
-  // Matches .kr-intro's fade, which reveals the pair underneath.
-  const INTRO_FADE_MS = 200;
-  function fadeIntro() {
-    if (!intro || intro.el.classList.contains("fading")) return;
-    intro.el.classList.add("fading");
-    intro.timer = later(
-      () => {
-        closeIntro();
-        focusScreen();
-        playOpener();
-      },
-      reducedMotion() ? 0 : INTRO_FADE_MS,
-    );
-  }
-  function closeIntro() {
-    if (!intro) return;
-    cancel(intro.timer);
-    intro.el.remove();
-    intro = null;
-    app.inert = false;
-  }
   // Time on each pair: visible time with it open, banked into its result when the reviewer leaves it, hides the page, or saves it.
   let openedAt: number | null = null;
   function bankTime() {

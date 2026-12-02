@@ -4,7 +4,7 @@ import { KoraCategory } from "./types.gen.js";
 
 export interface CategoryConfig {
   id: KoraCategory;
-  /** Short reviewer-facing name, shown on chips and in the category intro. */
+  /** Short reviewer-facing name, shown on chips and in content warnings. */
   label: string;
   /** Sensitive categories get a content warning before each transcript, with a choice to skip. */
   sensitive: boolean;
