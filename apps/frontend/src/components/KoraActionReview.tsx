@@ -11,6 +11,7 @@ import { ArrowRight, Check, ListTodo } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { z } from "zod";
+import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
 import KoraActionIntro, { koraIntroSeen } from "./KoraActionIntro";
 import KoraActionOutput from "./KoraActionOutput";
@@ -35,13 +36,18 @@ type ReviewProps = {
  * Its intro pages show first until the member has read them, and again from the review's Info button.
  */
 export default function KoraActionReview(props: ReviewProps) {
-  const [intro, setIntro] = useState(() => !koraIntroSeen(props.actionId));
+  const userId = useAuth().user?.id;
+  if (userId === undefined) {
+    throw new Error("A Kora review opened with no member signed in");
+  }
+  const reader = { userId, actionId: props.actionId };
+  const [intro, setIntro] = useState(() => !koraIntroSeen(reader));
   const reviewRef = useRef<HTMLDivElement>(null);
   return (
     <>
       {intro && (
         <KoraActionIntro
-          actionId={props.actionId}
+          reader={reader}
           onDone={() => {
             setIntro(false);
             requestAnimationFrame(() =>

@@ -20,7 +20,10 @@ import { beforeEach, expect, test } from "bun:test";
 import { useState } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import sampleTranscript from "../../../../kora-review/samples/transcript.json";
+import { AuthContext } from "../lib/AuthContext";
 import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
+import { testAuthUser } from "../stories/testData";
+import { authValue } from "../testing/authValue";
 import { KORA_INTRO_BACK } from "./KoraActionIntro";
 import KoraActionTask from "./KoraActionTask";
 import { KORA_INTRO_PAGES } from "./koraIntroPages";
@@ -111,7 +114,8 @@ serveApi(
   }),
 );
 
-const INTRO_KEY = `kora-intro-seen:${action.id}`;
+const INTRO_KEY = `kora-intro-seen:${testAuthUser.id}:${action.id}`;
+let member: typeof testAuthUser;
 
 beforeEach(() => {
   phase = KoraReviewPhase.Reviewing;
@@ -122,6 +126,7 @@ beforeEach(() => {
   sharePublicly = true;
   shares = [];
   shareRefused = false;
+  member = testAuthUser;
   localStorage.setItem(INTRO_KEY, "true");
 });
 
@@ -150,12 +155,14 @@ const renderTask = (shown: ReturnType<typeof makeAction>) =>
     <MemoryRouter initialEntries={["/start"]}>
       <SiteAppProvider>
         <QueryClientProvider client={new QueryClient()}>
-          <NavbarOptionsProvider>
-            <TaskFlowCompletionProvider>
-              <Tasks action={shown} />
-            </TaskFlowCompletionProvider>
-            <Where />
-          </NavbarOptionsProvider>
+          <AuthContext.Provider value={authValue({ user: member })}>
+            <NavbarOptionsProvider>
+              <TaskFlowCompletionProvider>
+                <Tasks action={shown} />
+              </TaskFlowCompletionProvider>
+              <Where />
+            </NavbarOptionsProvider>
+          </AuthContext.Provider>
         </QueryClientProvider>
       </SiteAppProvider>
     </MemoryRouter>,
@@ -339,6 +346,19 @@ test("closing the intro pages goes to the review, and counts them as read", asyn
   ).toBeNull();
   expect(document.querySelector(".kr-app")?.closest(".hidden")).toBeNull();
   expect(localStorage.getItem(INTRO_KEY)).not.toBeNull();
+});
+
+test("shows the intro pages to a member when another member on the same browser has read them", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  const first = renderTask(action);
+  await begin();
+  fireEvent.click(await screen.findByRole("button", { name: KORA_INTRO_BACK }));
+  first.unmount();
+
+  member = { ...testAuthUser, id: testAuthUser.id + 1 };
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
 });
 
 const hideToggle = () =>
