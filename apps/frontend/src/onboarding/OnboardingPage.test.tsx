@@ -158,9 +158,9 @@ test("a provider signup keeps its screen once the agreement is signed", async ()
 });
 
 test("a member with an account keeps their place across a reload", async () => {
-  visit(`/onboarding?step=${OnboardingStep.Minutes}`, testAuthUser);
+  visit(`/onboarding?step=${OnboardingStep.Scale}`, testAuthUser);
 
-  await waitFor(() => expect(step()).toBe(OnboardingStep.Minutes));
+  await waitFor(() => expect(step()).toBe(OnboardingStep.Scale));
 });
 
 test("forgets the tab's invitation once signup has used it", async () => {
@@ -408,12 +408,35 @@ test("resumes a signed-out visitor's draft without waiting for the session", () 
     JSON.stringify({
       email: "member@example.com",
       password: "a long password",
-      step: OnboardingStep.Minutes,
+      step: OnboardingStep.Scale,
       referralCode: null,
       savedAt: Date.now(),
     }),
   );
   visit("/onboarding", undefined, { authLoading: true });
 
-  expect(step()).toBe(OnboardingStep.Minutes);
+  expect(step()).toBe(OnboardingStep.Scale);
+});
+
+test("resumes a draft saved on the removed minutes step at the agreement", () => {
+  localStorage.setItem(
+    "alliance:onboarding-draft",
+    JSON.stringify({
+      email: "member@example.com",
+      password: "a long password",
+      step: "minutes",
+      referralCode: null,
+      savedAt: Date.now(),
+    }),
+  );
+  visit("/onboarding", undefined, { authLoading: true });
+
+  expect(step()).toBe(OnboardingStep.Agreement);
+});
+
+test("sends a member on a link to the removed minutes step to the agreement", async () => {
+  stub.contract = agreement;
+  visit("/onboarding?step=minutes", member(false));
+
+  expect(await screen.findByLabelText("Sign your full name")).toBeTruthy();
 });

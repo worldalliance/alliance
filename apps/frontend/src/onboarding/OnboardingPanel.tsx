@@ -20,12 +20,7 @@ import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
 import { PHONE_SKIP_LABEL, PhoneStep } from "./PhoneStep";
 // import { MobileAppFooter, MobileAppStep } from "./MobileAppStep";
-import {
-  CommitmentStep,
-  CommunityStep,
-  MinutesStep,
-  ScaleStep,
-} from "./StorySteps";
+import { CommitmentStep, CommunityStep, ScaleStep } from "./StorySteps";
 
 const PANEL_STYLE: StyleWithVars = {
   "--ob-leave": `${PANEL_FADE_MS}ms`,
@@ -122,10 +117,6 @@ export function OnboardingPanel({
         return storyStep(<CommitmentStep />, { fill: true });
       case OnboardingStep.Scale:
         return storyStep(<ScaleStep />);
-      case OnboardingStep.Minutes:
-        // The grid sizes itself off the height it is handed, which it only has
-        // once the body stops growing to fit its contents.
-        return storyStep(<MinutesStep />, { fill: true });
       case OnboardingStep.Agreement:
         return (
           <StepLayout

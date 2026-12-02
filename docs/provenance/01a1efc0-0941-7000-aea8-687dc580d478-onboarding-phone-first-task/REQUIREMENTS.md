@@ -19,6 +19,8 @@ These carry forward the phone step tabled in `docs/provenance/01a1d17d-ac6e-7000
 - The phone step's copy stays as it is for now. Whether the texting provider's registration requires further opt-in lines (such as message frequency, rates, STOP and HELP) is checked in a follow-up (ALL-2370), which then adds any required lines to all three phone fields together: the onboarding phone step, Settings, and the task-form phone question. (agent-proposed, user-approved)
 - Purpose: make sure members are notified about task assignments, since most churn is members who join and never do a task in their first 3 weeks. (user-originated)
 
+- The story step "Project tasks take about fifteen minutes of your week." is removed from signup onboarding. (user-originated)
+
 ## Walkthrough
 
 These supersede the walkthrough requirements (sections 5 to 8) in `docs/provenance/01a0b09b-c77a-7000-ab39-1f948ba56954-onboarding-tweaks/REQUIREMENTS.md`.

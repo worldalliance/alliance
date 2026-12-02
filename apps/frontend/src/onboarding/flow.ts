@@ -5,7 +5,6 @@ export enum OnboardingStep {
   Community = "community",
   Commitment = "commitment",
   Scale = "scale",
-  Minutes = "minutes",
   Agreement = "agreement",
   Phone = "phone",
   MobileApp = "mobile-app",
@@ -21,14 +20,13 @@ export const STEP_ORDER: OnboardingStep[] = [
   OnboardingStep.Community,
   OnboardingStep.Commitment,
   OnboardingStep.Scale,
-  OnboardingStep.Minutes,
   OnboardingStep.Agreement,
   OnboardingStep.Phone,
   // App-download screen is out of the flow.
   // OnboardingStep.MobileApp,
 ];
 
-export const PROGRESS_SEGMENTS = 6;
+export const PROGRESS_SEGMENTS = 5;
 
 /** The phone and app screens tie: one step, two screens. */
 export const FILLED_SEGMENTS: Record<OnboardingStep, number> = {
@@ -36,10 +34,9 @@ export const FILLED_SEGMENTS: Record<OnboardingStep, number> = {
   [OnboardingStep.Community]: 1,
   [OnboardingStep.Commitment]: 2,
   [OnboardingStep.Scale]: 3,
-  [OnboardingStep.Minutes]: 4,
-  [OnboardingStep.Agreement]: 5,
-  [OnboardingStep.Phone]: 6,
-  [OnboardingStep.MobileApp]: 6,
+  [OnboardingStep.Agreement]: 4,
+  [OnboardingStep.Phone]: 5,
+  [OnboardingStep.MobileApp]: 5,
 };
 
 export const STEP_TONE: Record<OnboardingStep, PanelTone> = {
@@ -47,7 +44,6 @@ export const STEP_TONE: Record<OnboardingStep, PanelTone> = {
   [OnboardingStep.Community]: PanelTone.Navy,
   [OnboardingStep.Commitment]: PanelTone.Navy,
   [OnboardingStep.Scale]: PanelTone.Navy,
-  [OnboardingStep.Minutes]: PanelTone.Navy,
   [OnboardingStep.Agreement]: PanelTone.Navy,
   [OnboardingStep.Phone]: PanelTone.Navy,
   [OnboardingStep.MobileApp]: PanelTone.Green,
@@ -58,7 +54,6 @@ export const STEP_EYEBROW: Record<OnboardingStep, string | null> = {
   [OnboardingStep.Community]: "What is the Alliance?",
   [OnboardingStep.Commitment]: "What is the Alliance?",
   [OnboardingStep.Scale]: "What is the Alliance?",
-  [OnboardingStep.Minutes]: "What is the Alliance?",
   [OnboardingStep.Agreement]: "Membership Agreement",
   [OnboardingStep.Phone]: "Notifications",
   [OnboardingStep.MobileApp]: "The Alliance",
@@ -104,6 +99,14 @@ export function takeOwedTour(userId: number | undefined): boolean {
   if (owed) localStorage.removeItem(TOUR_OWED_KEY);
   return owed;
 }
+
+/**
+ * BACKCOMPAT(onboarding-minutes): a link or signup draft on the removed
+ * "minutes" step goes on to the agreement, the step after it. Remove once
+ * DRAFT_TTL_MS has passed since production first ran the build without it.
+ */
+export const withoutRemovedStep = <T>(step: T): T | OnboardingStep =>
+  step === "minutes" ? OnboardingStep.Agreement : step;
 
 export function isOnboardingStep(
   value: string | null,
