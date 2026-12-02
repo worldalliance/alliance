@@ -15,6 +15,7 @@
       "@alliance/common/*": ["../common/src/*"],
       "@alliance/kora-review/schemas": ["../kora-review/src/schemas.ts"],
       "@alliance/kora-review/convert": ["../kora-review/src/convert.ts"],
+      "@alliance/kora-review/categories": ["../kora-review/src/categories.ts"],
       // `module: commonjs` resolves without package.json "exports", which is
       // the only place this subpath is declared.
       "@nestjs/locks/testing": [

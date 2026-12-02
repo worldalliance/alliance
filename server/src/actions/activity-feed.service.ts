@@ -18,6 +18,7 @@ import {
   ActionActivity,
   loadedActionActivityLikes,
 } from "./entities/action-activity.entity";
+import { KoraActionOutputService } from "./kora-action-output.service";
 
 @Injectable()
 export class ActivityFeedService {
@@ -32,6 +33,7 @@ export class ActivityFeedService {
     private readonly facepileService: FacepileService,
     private readonly actionVisibility: ActionVisibilityService,
     private readonly activityOutput: ActivityOutputService,
+    private readonly koraOutput: KoraActionOutputService,
   ) {}
 
   private async getLikedActivityIds(
@@ -129,6 +131,11 @@ export class ActivityFeedService {
       activityIds,
     );
 
+    const koraOutputs = await this.koraOutput.outputs({
+      activities: activities.filter((activity) => !outputs?.has(activity.id)),
+      ownView: false,
+    });
+
     const commentsByActivity = includeComments
       ? await this.forumCommentQueryService.findCommentsForActivities(
           activityIds,
@@ -141,6 +148,7 @@ export class ActivityFeedService {
         comments,
         formResponseOutput:
           outputs?.get(activity.id) ??
+          koraOutputs.get(activity.id) ??
           this.activityOutput.buildOutputFormResponse(activity),
         likedByMe: likedIds.has(activity.id),
         requestingUserId,
@@ -197,7 +205,7 @@ export class ActivityFeedService {
     userIds?: number[];
     actionId?: number;
     communityId?: number;
-    requireFormResponse?: boolean;
+    requireOutput?: boolean;
   }) {
     const qb = this.actionActivityRepository
       .createQueryBuilder("activity")
@@ -213,6 +221,7 @@ export class ActivityFeedService {
         "activity.userId",
         "activity.createdAt",
         "activity.likesCount",
+        "activity.koraOutputPublic",
         "user.id",
         "user.name",
         "user.profilePicture",
@@ -267,8 +276,10 @@ export class ActivityFeedService {
       });
     }
 
-    if (options.requireFormResponse) {
-      qb.andWhere("taskFormResponse.id IS NOT NULL");
+    if (options.requireOutput) {
+      qb.andWhere(
+        "(taskFormResponse.id IS NOT NULL OR activity.koraOutputPublic = true)",
+      );
     }
 
     return qb.getMany();
@@ -280,7 +291,7 @@ export class ActivityFeedService {
     userIds?: number[];
     actionId?: number;
     communityId?: number;
-    requireFormResponse?: boolean;
+    requireOutput?: boolean;
     requestingUserId?: number;
     user?: User | null;
     session?: CohortResolutionSession;
@@ -304,7 +315,7 @@ export class ActivityFeedService {
         userIds: options.userIds,
         actionId: options.actionId,
         communityId: options.communityId,
-        requireFormResponse: options.requireFormResponse,
+        requireOutput: options.requireOutput,
       });
       if (batch.length === 0) {
         break;
@@ -457,8 +468,14 @@ export class ActivityFeedService {
       id: activity.actionId,
       userId: requestingUserId,
     });
+    const koraOutputs = await this.koraOutput.outputs({
+      activities: [activity],
+      ownView: false,
+    });
     return new ActionActivityDto(activity, {
-      formResponseOutput: this.activityOutput.buildOutputFormResponse(activity),
+      formResponseOutput:
+        koraOutputs.get(activity.id) ??
+        this.activityOutput.buildOutputFormResponse(activity),
       likedByMe: requestingUserId
         ? loadedActionActivityLikes(activity).some(
             (like) => like.id === requestingUserId,
