@@ -36,11 +36,6 @@ import LoadFailed from "../../components/LoadFailed";
 import SidebarProgressBars from "../../components/SidebarProgressBars";
 import TwoColumnLayout from "../../components/TwoColumnLayout";
 import { useAuth } from "../../lib/AuthContext";
-import {
-  HOME_COLUMN,
-  HOME_COLUMN_PADDING,
-  HOME_SIDEBAR_QUERY,
-} from "../../lib/homeLayout";
 import { useSidebarProgressBarEntries } from "../../lib/useSidebarProgressBarEntries";
 import { useTaskActionsData } from "../../lib/useTaskActionsData";
 import { useSidFromParams } from "../../lib/utils";
@@ -109,7 +104,7 @@ const HomePage = () => {
     activeCompletableFollowUpForms,
   } = useHomePageActions(actions);
 
-  const isLargeScreen = useMediaQuery(HOME_SIDEBAR_QUERY);
+  const isLargeScreen = useMediaQuery("(min-width: 1150px)");
 
   const sidebarProgressBarEntries = useSidebarProgressBarEntries(actions);
 
@@ -167,8 +162,8 @@ const HomePage = () => {
     );
 
     return (
-      <div className={HOME_COLUMN_PADDING}>
-        <div className={cn(HOME_COLUMN, "relative flex flex-col pb-4 sm:pb-8")}>
+      <div className="px-4">
+        <div className="relative mx-auto flex max-w-3xl flex-col pb-4 sm:pb-8">
           {isLargeScreen &&
             ((generalUpdates?.length ?? 0) > 0 || generalUpdatesFailure) && (
               <div className={cn(SECTION, "flex flex-col gap-4 pt-8")}>
