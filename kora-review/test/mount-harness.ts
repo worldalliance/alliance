@@ -3,6 +3,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { afterEach, beforeEach, expect, vi } from "bun:test";
 import { createHash } from "node:crypto";
 import samplePairs from "../samples/transcripts.json";
+import { CONTENT_WARNING } from "../src/categories.js";
 import {
   exportSchema,
   mountKoraReview,
@@ -93,7 +94,19 @@ export function choose(text: string, root: ParentNode) {
   input.dispatchEvent(new Event("change"));
 }
 export const rank = () => el.querySelector(".rank") as HTMLElement;
-export const tick = (ms = 0) => advanceTimersByTimeAsync(ms);
+
+let passWarnings = true;
+/** Leaves content warnings up for the test to answer, instead of `tick` pressing Continue on them. */
+export const keepWarnings = () => {
+  passWarnings = false;
+};
+export async function tick(ms = 0) {
+  await advanceTimersByTimeAsync(ms);
+  if (!passWarnings || !el.textContent?.includes(CONTENT_WARNING.skipAllLabel))
+    return;
+  button(CONTENT_WARNING.continueLabel).click();
+  await advanceTimersByTimeAsync(0);
+}
 
 export function unmount() {
   handle?.unmount();
@@ -104,6 +117,7 @@ export function useMountHarness() {
   const realFetch = globalThis.fetch;
   beforeEach(() => {
     vi.useFakeTimers();
+    passWarnings = true;
     saves = [];
     document.body.innerHTML = "";
     el = document.createElement("div");

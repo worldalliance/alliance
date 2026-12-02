@@ -9,6 +9,7 @@ import {
   el,
   expectValid,
   handle,
+  keepWarnings,
   mount,
   pairs,
   rank,
@@ -147,6 +148,7 @@ describe("mountKoraReview: moving through the pairs", () => {
   });
 
   it("warns before a sensitive conversation, offering only to skip its whole category", async () => {
+    keepWarnings();
     mount({ assignment: assignment(["SAMPLE-03", "SAMPLE-04", "SAMPLE-05"]) });
     await tick(10);
     expect(el.querySelector("h1")?.textContent).toBe(

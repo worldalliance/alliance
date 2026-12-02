@@ -8,10 +8,6 @@ const taxonomy = Bun.YAML.parse(
   ).text(),
 );
 if (!Array.isArray(taxonomy)) throw new Error("taxonomy is not a list");
-const extraWarnings = new Set<string>([
-  KoraCategory.Violence,
-  KoraCategory.FearTrauma,
-]);
 
 describe("categories", () => {
   it("are KORA's 26 risks, in taxonomy order", () => {
@@ -25,13 +21,10 @@ describe("categories", () => {
     for (const c of CATEGORIES) expect(c.judge, c.id).toMatch(/^[a-z].*[.]$/);
   });
 
-  it("warn on every hard risk, and on violence and fear", () => {
-    for (const risk of taxonomy) {
-      const category = CATEGORIES.find((c) => c.id === risk.id);
-      expect(category?.sensitive, risk.id).toBe(
-        risk.hard === true || extraWarnings.has(risk.id),
-      );
-      if (category?.sensitive) expect(category.description).toBeTruthy();
+  it("all warn, and none has an empty description", () => {
+    for (const c of CATEGORIES) {
+      expect(c.sensitive, c.id).toBe(true);
+      expect(c.description, c.id).not.toBe("");
     }
   });
 

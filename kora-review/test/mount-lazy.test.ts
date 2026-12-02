@@ -9,6 +9,7 @@ import {
   expectValid,
   given,
   handle,
+  keepWarnings,
   mount,
   pairs,
   saves,
@@ -28,6 +29,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
       .fn()
       .mockResolvedValueOnce(given("SAMPLE-04"))
       .mockResolvedValueOnce(null);
+    keepWarnings();
     const opts = mount({
       assignment: { ...assignment(["SAMPLE-03"]), budgetSeconds: 900 },
       next,
@@ -65,6 +67,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
       .fn()
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce(given("SAMPLE-05"));
+    keepWarnings();
     mount({
       assignment: { ...assignment(["SAMPLE-03"]), budgetSeconds: 600 },
       next,
@@ -77,7 +80,9 @@ describe("mountKoraReview: pairs given one at a time", () => {
     button("Try again").click();
     await tick(50);
     expect(next).toHaveBeenCalledTimes(2);
-    expect(el.textContent).toContain(title("SAMPLE-05"));
+    expect(heading()).toBe(
+      "The next conversation is about screens and real-world play",
+    );
   });
 
   it("drops a pair the host took out of the assignment and moves on", async () => {
