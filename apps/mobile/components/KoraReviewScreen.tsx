@@ -4,38 +4,69 @@ import {
   KoraWebViewMessage,
 } from "@alliance/common/kora";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator, View } from "react-native";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { ActivityIndicator, Modal, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
 import { getApiUrl } from "../lib/config";
 import { useBlockResumeRestart } from "../lib/resumeRestarts";
 import { colors } from "../lib/style/colors";
+import { useKoraWebViewBack } from "../lib/useKoraWebViewBack";
 import { useWebHandoffCode } from "../lib/useWebHandoff";
-import { KoraWebView } from "./KoraWebView";
+import { KoraWebView, type KoraWebViewHandle } from "./KoraWebView";
 import Text from "./system/Text";
 import FlowButton from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 
 const messageSchema = z.enum(KoraWebViewMessage);
 
-/**
- * Kora reviews in a webview, signed in with a single-use handoff code: an
- * action's own review, or more reviews without one.
- */
-export function KoraReviewScreen({
-  actionId,
-  onClose,
-}: {
+type ReviewProps = {
   actionId: number | null;
   onClose: () => void;
-}) {
+};
+
+/**
+ * Kora reviews in a webview sliding up over the app, signed in with a
+ * single-use handoff code: an action's own review, or more reviews without one.
+ */
+export function KoraReviewModal({
+  open,
+  ...props
+}: ReviewProps & { open: boolean }) {
+  const back = useRef(props.onClose);
+  return (
+    <Modal
+      visible={open}
+      animationType="slide"
+      onRequestClose={() => back.current()}
+    >
+      <KoraReviewScreen {...props} back={back} />
+    </Modal>
+  );
+}
+
+function KoraReviewScreen({
+  actionId,
+  onClose,
+  back,
+}: ReviewProps & { back: RefObject<() => void> }) {
   const insets = useSafeAreaInsets();
   const path =
     actionId === null ? KORA_REVIEW_PATH : koraActionReviewPath(actionId);
   const handoff = useWebHandoffCode();
   // Until the page shows its own close button, or if it never loads, the app's is the way out.
   const [pageReady, setPageReady] = useState(false);
+  const webView = useRef<KoraWebViewHandle>(null);
+  const closer = useKoraWebViewBack({ pageReady, webView, onClose });
+  useEffect(() => {
+    back.current = closer.back;
+  });
   // The review tool's unsaved answers live in the WebView.
   useBlockResumeRestart(true);
 
@@ -50,10 +81,10 @@ export function KoraReviewScreen({
         setPageReady(false);
         return;
       case KoraWebViewMessage.Close:
-        onClose();
+        closer.pageClosed();
         return;
-      // The app sends no close request yet, so has no fallback to cancel.
       case KoraWebViewMessage.CloseHandled:
+        closer.pageHandled();
         return;
       default:
         message satisfies never;
@@ -84,7 +115,7 @@ export function KoraReviewScreen({
       );
     }
     const uri = `${getApiUrl()}/auth/web-handoff/redeem?code=${encodeURIComponent(handoff.data)}&next=${encodeURIComponent(path)}`;
-    return <KoraWebView uri={uri} onMessage={onMessage} />;
+    return <KoraWebView ref={webView} uri={uri} onMessage={onMessage} />;
   };
   return (
     <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
