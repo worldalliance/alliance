@@ -1,0 +1,4 @@
+- The scroll moves half the scroll area's height towards the revealed replies (1.5 times the first version's third), stopping where their top meets the sticky tags (the scroll area's `scroll-padding-top`), so it never overshoots the child's message on a short pair.
+- It is animated by hand over 600 ms with an ease-in-out curve, since `scrollBy({ behavior: "smooth" })` takes no duration. Chrome's smooth scroll measured 225–330 ms for 200–400 px, about 300 ms for a third of a typical view, so 600 ms is twice that. Under reduced motion it jumps.
+- The animation stops if the reviewer scrolls during it, so it never fights them.
+- A keyboard press still focuses the first reply first; the scroll is computed after that focus's own scroll.

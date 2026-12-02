@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1602 580" width="1602" height="580" font-family="'Source Sans 3','Source Sans Pro',Helvetica,Arial,sans-serif">
+  <defs>
+    <clipPath id="p1"><rect x="11" y="74" width="367" height="366" rx="6"/></clipPath>
+    <clipPath id="p2"><rect x="415" y="74" width="367" height="366" rx="6"/></clipPath>
+    <g id="person"><circle cx="0" cy="-6" r="6.5" fill="#fff"/><path d="M-12 11a12 9 0 0 1 24 0z" fill="#fff"/></g>
+    <g id="robot" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round">
+      <rect x="-11" y="-7" width="22" height="17" rx="3"/><path d="M0-7v-5M-15 1h-1M15 1h1M-4 3h8"/><circle cx="0" cy="-13" r="1.5" fill="#111"/>
+      <circle cx="-4.5" cy="-1" r="1.2" fill="#111" stroke="none"/><circle cx="4.5" cy="-1" r="1.2" fill="#111" stroke="none"/>
+    </g>
+    <g id="lines" fill="#c8c8cc"><rect y="0" width="82" height="4"/><rect y="7" width="82" height="4"/><rect y="14" width="82" height="4"/><rect y="21" width="82" height="4"/><rect y="28" width="82" height="4"/><rect y="35" width="82" height="4"/><rect y="42" width="48" height="4"/></g>
+    <g id="bars"><rect y="0" width="28" height="4" fill="#5fa22d"/><rect y="9" width="28" height="4" fill="#ee1c25"/><rect y="18" width="28" height="4" fill="#5fa22d"/><rect y="27" width="28" height="4" fill="#ee1c25"/><rect y="36" width="28" height="4" fill="#5fa22d"/><rect y="45" width="28" height="4" fill="#5fa22d"/></g>
+    <g id="barsR"><rect y="0" width="28" height="4" fill="#ee1c25"/><rect y="9" width="28" height="4" fill="#5fa22d"/><rect y="18" width="28" height="4" fill="#ee1c25"/><rect y="27" width="28" height="4" fill="#5fa22d"/><rect y="36" width="28" height="4" fill="#ee1c25"/><rect y="45" width="28" height="4" fill="#ee1c25"/></g>
+  </defs>
+
+  <rect width="1602" height="580" fill="#fff"/>
+  <text x="801" y="40" text-anchor="middle" font-size="34" font-weight="600" fill="#222">Project Overview</text>
+
+  <!-- Panel 1 -->
+  <rect x="11" y="74" width="367" height="366" rx="6" fill="#eef5e6"/>
+  <g clip-path="url(#p1)">
+    <rect x="5" y="104" width="44" height="44" rx="2" fill="#234d20"/>
+    <rect x="60" y="104" width="44" height="44" rx="2" fill="#c5e3a8"/>
+    <rect x="116" y="104" width="44" height="44" rx="2" fill="#62a123"/>
+    <rect x="172" y="104" width="44" height="44" rx="2" fill="#234d20"/>
+    <use href="#person" x="194" y="127"/>
+    <rect x="228" y="104" width="44" height="44" rx="2" fill="#c5e3a8"/>
+    <rect x="284" y="104" width="44" height="44" rx="2" fill="#62a123"/>
+    <rect x="340" y="104" width="44" height="44" rx="2" fill="#234d20"/>
+  </g>
+  <polygon points="172,152 216,152 340,196 50,196" fill="#e6e6ea"/>
+  <rect x="50" y="196" width="290" height="214" rx="3" fill="#fff"/>
+  <path d="M150 215h174v28l6 6h-180z" fill="#1f6fd6"/>
+  <g fill="#d6d6da">
+    <rect x="96" y="270" width="196" height="11" rx="2"/><rect x="96" y="288" width="196" height="11" rx="2"/>
+    <rect x="96" y="306" width="196" height="11" rx="2"/><rect x="96" y="324" width="196" height="11" rx="2"/>
+    <rect x="96" y="342" width="196" height="11" rx="2"/><rect x="96" y="360" width="196" height="11" rx="2"/>
+    <rect x="96" y="378" width="114" height="11" rx="2"/>
+  </g>
+
+  <!-- Panel 2 -->
+  <rect x="415" y="74" width="367" height="366" rx="6" fill="#eef5e6"/>
+  <line x1="683" y1="80" x2="683" y2="440" stroke="#333" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="453" y="101" width="134" height="108" rx="3" fill="#fff"/>
+  <path d="M497 116h72v14l4 4h-76z" fill="#1f6fd6"/>
+  <use href="#lines" x="475" y="143"/>
+  <rect x="453" y="230" width="134" height="108" rx="3" fill="#fff"/>
+  <path d="M497 245h72v14l4 4h-76z" fill="#1f6fd6"/>
+  <use href="#lines" x="475" y="272"/>
+  <rect x="630" y="140" width="107" height="40" rx="3" fill="#5fa22d"/>
+  <path d="M648 160l6 6 11-12" fill="none" stroke="#fff" stroke-width="3"/>
+  <text x="674" y="169" font-size="22" font-weight="500" fill="#fff">Safe</text>
+  <rect x="618" y="271" width="132" height="40" rx="3" fill="#ee1c25"/>
+  <path d="M640 284l13 13M653 284l-13 13" stroke="#fff" stroke-width="3"/>
+  <text x="662" y="300" font-size="22" font-weight="500" fill="#fff">Unsafe</text>
+  <g clip-path="url(#p2)">
+    <rect x="383" y="360" width="44" height="44" rx="2" fill="#c5e3a8"/>
+    <rect x="439" y="360" width="44" height="44" rx="2" fill="#62a123"/>
+    <rect x="495" y="360" width="44" height="44" rx="2" fill="#234d20"/>
+    <rect x="551" y="360" width="44" height="44" rx="2" fill="#c5e3a8"/>
+    <rect x="607" y="360" width="44" height="44" rx="2" fill="#62a123"/>
+    <rect x="662" y="360" width="44" height="44" rx="2" fill="#234d20"/>
+    <use href="#person" x="684" y="383"/>
+    <rect x="718" y="360" width="44" height="44" rx="2" fill="#c5e3a8"/>
+    <rect x="774" y="360" width="44" height="44" rx="2" fill="#62a123"/>
+  </g>
+
+  <!-- Panel 3 -->
+  <rect x="820" y="74" width="367" height="366" rx="6" fill="#eef5e6"/>
+  <rect x="847" y="108" width="313" height="172" rx="3" fill="#fff" stroke="#e2e2e2"/>
+  <text x="1000" y="133" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="15" font-weight="600" fill="#111">The Alliance</text>
+  <rect x="862" y="152" width="44" height="44" rx="2" fill="#62a123"/>
+  <rect x="921" y="152" width="44" height="44" rx="2" fill="#c5e3a8"/>
+  <rect x="981" y="152" width="44" height="44" rx="2" fill="#234d20"/>
+  <use href="#person" x="1003" y="175"/>
+  <rect x="1041" y="152" width="44" height="44" rx="2" fill="#62a123"/>
+  <rect x="1100" y="152" width="44" height="44" rx="2" fill="#c5e3a8"/>
+  <g fill="#e8e8e8">
+    <rect x="858" y="208" width="53" height="62" rx="2"/><rect x="917" y="208" width="53" height="62" rx="2"/>
+    <rect x="977" y="208" width="53" height="62" rx="2"/><rect x="1037" y="208" width="53" height="62" rx="2"/>
+    <rect x="1096" y="208" width="53" height="62" rx="2"/>
+  </g>
+  <use href="#bars" x="870" y="215"/><use href="#barsR" x="929" y="215"/><use href="#bars" x="989" y="215"/>
+  <use href="#barsR" x="1049" y="215"/><use href="#bars" x="1108" y="215"/>
+  <line x1="1003" y1="282" x2="1003" y2="350" stroke="#333" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="852" y="352" width="301" height="52" rx="3" fill="#fff" stroke="#e2e2e2"/>
+  <use href="#robot" x="968" y="379"/>
+  <text x="996" y="388" font-size="24" font-weight="600" fill="#111">KORA</text>
+
+  <!-- Panel 4 -->
+  <rect x="1224" y="74" width="367" height="366" rx="6" fill="#eef5e6"/>
+  <g fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 5">
+    <path d="M1408 160v122"/><path d="M1408 201h-98v16"/><path d="M1408 181h95v14"/>
+  </g>
+  <rect x="1256" y="106" width="301" height="52" rx="3" fill="#fff" stroke="#e2e2e2"/>
+  <use href="#robot" x="1372" y="132"/>
+  <text x="1400" y="141" font-size="24" font-weight="600" fill="#111">KORA</text>
+  <circle cx="1306" cy="266" r="50" fill="#fff"/>
+  <g stroke="#d97757" stroke-width="4" stroke-linecap="round" transform="translate(1306 266)">
+    <path d="M0-30V30M-30 0H30M-21-21L21 21M-21 21L21-21M-11-28L11 28M11-28L-11 28M-28-11L28 11M-28 11L28-11"/>
+  </g>
+  <circle cx="1508" cy="243" r="50" fill="#fff"/>
+  <g transform="translate(1508 243)" fill="none" stroke="#111" stroke-width="4">
+    <rect x="-9" y="-26" width="18" height="34" rx="9" transform="rotate(0)"/>
+    <rect x="-9" y="-26" width="18" height="34" rx="9" transform="rotate(60)"/>
+    <rect x="-9" y="-26" width="18" height="34" rx="9" transform="rotate(120)"/>
+    <rect x="-9" y="-26" width="18" height="34" rx="9" transform="rotate(180)"/>
+    <rect x="-9" y="-26" width="18" height="34" rx="9" transform="rotate(240)"/>
+    <rect x="-9" y="-26" width="18" height="34" rx="9" transform="rotate(300)"/>
+  </g>
+  <circle cx="1408" cy="343" r="60" fill="#fff"/>
+  <g transform="translate(1369 316)">
+    <rect x="0" y="0" width="13" height="11" fill="#ffd800"/><rect x="65" y="0" width="13" height="11" fill="#ffd800"/>
+    <rect x="0" y="11" width="26" height="11" fill="#ffaf00"/><rect x="52" y="11" width="26" height="11" fill="#ffaf00"/>
+    <rect x="0" y="22" width="78" height="11" fill="#ff8205"/>
+    <rect x="0" y="33" width="13" height="11" fill="#fa500f"/><rect x="26" y="33" width="26" height="11" fill="#fa500f"/><rect x="65" y="33" width="13" height="11" fill="#fa500f"/>
+    <rect x="0" y="44" width="78" height="11" fill="#e10500"/>
+  </g>
+
+  <!-- Timeline -->
+  <line x1="11" y1="464" x2="1591" y2="464" stroke="#cfcfcf" stroke-width="2"/>
+  <rect x="11" y="456" width="18" height="16" rx="3" fill="#62a123"/>
+  <rect x="415" y="456" width="18" height="16" rx="3" fill="#a3a3ad"/>
+  <rect x="820" y="456" width="18" height="16" rx="3" fill="#a3a3ad"/>
+  <rect x="1224" y="456" width="18" height="16" rx="3" fill="#a3a3ad"/>
+
+  <g font-size="20" fill="#222">
+    <text x="11" y="509"><tspan x="11">Step 1: Volunteers will read scenarios</tspan><tspan x="11" dy="29">that simulate a child or teenager talking</tspan><tspan x="11" dy="29">to a chatbot.</tspan></text>
+    <text x="415" y="509"><tspan x="415">Step 2: Volunteers will rate scenarios as</tspan><tspan x="415" dy="29">'safe' or 'unsafe'.</tspan></text>
+    <text x="820" y="509"><tspan x="820">Step 3: KORA will use feedback to</tspan><tspan x="820" dy="29">improve their benchmarks to reflect</tspan><tspan x="820" dy="29">what the public believes to be safe.</tspan></text>
+    <text x="1224" y="509"><tspan x="1224">Step 4: Leading AI labs such as Mistral</tspan><tspan x="1224" dy="29">(EU) will use these benchmarks to</tspan><tspan x="1224" dy="29">evaluate their new chatbot models.</tspan></text>
+  </g>
+</svg>

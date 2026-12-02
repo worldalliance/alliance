@@ -2368,6 +2368,7 @@ export type KoraTranscriptPreviewDto = {
         [key: string]: unknown;
     };
     contentHash: string;
+    estimatedSeconds: number;
 };
 
 export type KoraReviewAssignmentDto = {
@@ -2380,9 +2381,9 @@ export type KoraReviewAssignmentDto = {
      */
     extra: boolean;
     /**
-     * How many transcripts the assignment asks for
+     * Estimated seconds of review the assignment holds; null gives transcripts until the reviewer stops
      */
-    size: number;
+    budgetSeconds: number | null;
     /**
      * Those given so far; the next comes from the next endpoint
      */
@@ -4440,7 +4441,6 @@ export type KoraAdminConversationsDto = {
 
 export type KoraBatchDto = {
     id: string;
-    transcriptsPerAssignment: number;
     reviewsPerTranscript: number;
     retiredAt: string | null;
     closesAt: string | null;
@@ -4505,7 +4505,10 @@ export type KoraUserBatchDto = {
      * Pairs ranked or skipped
      */
     progress: number;
-    total: number;
+    /**
+     * Estimated minutes left; null once it isn't open, and for one without a budget, which goes on until the reviewer stops
+     */
+    remainingMinutes: number | null;
 };
 
 export type KoraHomeDto = {
@@ -15010,7 +15013,6 @@ export type KoraBatchesListResponse = KoraBatchesListResponses[keyof KoraBatches
 export type KoraBatchesUploadData = {
     body: {
         transcripts: Blob | File;
-        transcriptsPerAssignment: number;
         reviewsPerTranscript: number;
         closesAt: string;
     };
@@ -15312,6 +15314,32 @@ export type KoraReviewNextResponses = {
 };
 
 export type KoraReviewNextResponse = KoraReviewNextResponses[keyof KoraReviewNextResponses];
+
+export type KoraReviewStopData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/kora/review/assignments/{id}/stop';
+};
+
+export type KoraReviewStopErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraReviewStopError = KoraReviewStopErrors[keyof KoraReviewStopErrors];
+
+export type KoraReviewStopResponses = {
+    204: {
+        [key: string]: never;
+    };
+};
+
+export type KoraReviewStopResponse = KoraReviewStopResponses[keyof KoraReviewStopResponses];
 
 export type KoraReviewReportActiveTimeData = {
     body: ReportKoraActiveTimeDto;

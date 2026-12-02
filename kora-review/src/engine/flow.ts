@@ -47,6 +47,8 @@ export function createFlow(ctx: FlowCtx) {
     ctx.late().renderProfile(...args);
   const renderReview: Late["renderReview"] = (...args) =>
     ctx.late().renderReview(...args);
+  const renderStop: Late["renderStop"] = (...args) =>
+    ctx.late().renderStop(...args);
   const renderWarning: Late["renderWarning"] = (...args) =>
     ctx.late().renderWarning(...args);
 
@@ -67,6 +69,7 @@ export function createFlow(ctx: FlowCtx) {
     else if (screen === "warning" && opts) renderWarning(opts);
     else if (screen === "profile") renderProfile();
     else if (screen === "exit") renderExit();
+    else if (screen === "stop") renderStop({ failed: false });
     focusScreen();
     if (was === "review") changed(); // currentTranscriptId is now null
   }
@@ -234,6 +237,33 @@ export function createFlow(ctx: FlowCtx) {
     if (i !== -1) S.idx = i;
     else if (S.screen === "review" || S.screen === "warning") finishFlow();
   }
+  const hasDraft = (t: Transcript) =>
+    !reviewed(res(t)) &&
+    (Object.keys(res(t).answers).length > 0 ||
+      (S.reactions[t.id] ?? []).length > 0);
+  // The host releases the pair in progress, so the reviewer confirms before losing a draft of it.
+  function stopHere() {
+    if (S.screen === "review" && cur() && hasDraft(cur())) go("stop");
+    else void confirmStop();
+  }
+  let stopping = false;
+  async function confirmStop() {
+    if (stopping || !o.stop) return;
+    stopping = true;
+    try {
+      await o.stop();
+      if (isDestroyed()) return;
+    } catch {
+      if (!isDestroyed()) renderStop({ failed: true });
+      return;
+    } finally {
+      stopping = false;
+    }
+    removeTranscripts(S.all.filter((t) => !reviewed(res(t))).map((t) => t.id));
+    S.exhausted = true;
+    finishFlow();
+  }
+
   function complete() {
     const first = !S.isDone;
     S.isDone = true;
@@ -270,6 +300,7 @@ export function createFlow(ctx: FlowCtx) {
     bankTime,
     changed,
     complete,
+    confirmStop,
     fetchNext,
     finishFlow,
     go,
@@ -278,5 +309,6 @@ export function createFlow(ctx: FlowCtx) {
     remove,
     start,
     startReviewing,
+    stopHere,
   };
 }

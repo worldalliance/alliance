@@ -20,7 +20,6 @@ let closings: { id: string; body: unknown }[];
 const batch = (id: string, transcriptCount: number): KoraBatchDto => ({
   id,
   transcriptCount,
-  transcriptsPerAssignment: 10,
   reviewsPerTranscript: 3,
   retiredAt: null,
   closesAt: null,
@@ -73,9 +72,6 @@ const fillAndUpload = () => {
   fireEvent.change(screen.getByLabelText("Transcripts file from KORA"), {
     target: { files: [new File(['{"pair_id":"P1"}'], "pairs.jsonl")] },
   });
-  fireEvent.change(screen.getByLabelText("Transcripts per assignment"), {
-    target: { value: "8" },
-  });
   fireEvent.change(screen.getByLabelText(/^Closes on/), {
     target: { value: "2099-11-30" },
   });
@@ -99,7 +95,7 @@ test("uploads the transcripts file with the settings, then offers a preview", as
 
   await screen.findByText(/Read 12 transcripts\./);
   const [sent] = uploads;
-  expect(sent.get("transcriptsPerAssignment")).toBe("8");
+  expect(sent.has("transcriptsPerAssignment")).toBe(false);
   expect(sent.get("reviewsPerTranscript")).toBe("5");
   expect(sent.get("transcripts")).toBeInstanceOf(File);
   expect(sent.has("exportSchema")).toBe(false);

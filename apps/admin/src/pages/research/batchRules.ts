@@ -14,7 +14,6 @@ export const closingDateError = (value: string): string | null => {
 };
 
 export type BatchSettings = {
-  transcriptsPerAssignment: string;
   reviewsPerTranscript: string;
   closesOn: string;
 };
@@ -33,23 +32,19 @@ export const validateBatchSettings = (
   values: BatchSettings,
 ): Result<
   {
-    transcriptsPerAssignment: number;
     reviewsPerTranscript: number;
     closesOn: string;
   },
   BatchSettingsErrors
 > => {
   const errors: BatchSettingsErrors = {};
-  const perAssignment = wholeNumberError(values.transcriptsPerAssignment, 100);
   const perTranscript = wholeNumberError(values.reviewsPerTranscript, 50);
   const closes = closingDateError(values.closesOn);
-  if (perAssignment) errors.transcriptsPerAssignment = perAssignment;
   if (perTranscript) errors.reviewsPerTranscript = perTranscript;
   if (closes) errors.closesOn = closes;
   return Object.keys(errors).length > 0
     ? R.failure(errors)
     : R.success({
-        transcriptsPerAssignment: Number(values.transcriptsPerAssignment),
         reviewsPerTranscript: Number(values.reviewsPerTranscript),
         closesOn: values.closesOn,
       });

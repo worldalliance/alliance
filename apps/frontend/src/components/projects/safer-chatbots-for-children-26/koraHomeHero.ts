@@ -15,6 +15,8 @@ export type Hero = {
   heading: string;
   action: { kind: HeroAction; label: string } | null;
   note: string | null;
+  /** The open assignment the participant can stop, one without a budget that has reviews. */
+  stoppable: string | null;
 };
 
 const CLOSES_SOON_DAYS = 2;
@@ -52,20 +54,17 @@ export function heroOf(home: KoraHomeDto, now: Date): Hero {
     home.userBatches.find((b) => statusOf(b) === status);
   const open = find(KoraUserBatchStatus.Open);
   if (open) {
-    const left = open.total - open.progress;
+    const started = open.progress > 0;
     return {
-      heading:
-        (open.progress === 0
-          ? HOME_COPY.review(open.total)
-          : HOME_COPY.reviewMore(left)) + deadline(open.closesAt, now),
+      heading: HOME_COPY.review + deadline(open.closesAt, now),
       action: {
         kind: HeroAction.Continue,
-        label:
-          open.progress === 0
-            ? HOME_COPY.startReviewing
-            : HOME_COPY.continueReviewing,
+        label: started ? HOME_COPY.continueReviewing : HOME_COPY.startReviewing,
       },
-      note: open.progress === 0 ? HOME_COPY.startIntro(open.total) : null,
+      note: started
+        ? HOME_COPY.progress(open.progress, open.remainingMinutes)
+        : HOME_COPY.startIntro,
+      stoppable: started && open.remainingMinutes === null ? open.id : null,
     };
   }
   const ready = find(KoraUserBatchStatus.Ready);
@@ -74,25 +73,25 @@ export function heroOf(home: KoraHomeDto, now: Date): Hero {
   );
   if (ready && latest && statusOf(latest) === KoraUserBatchStatus.Done) {
     return {
-      heading: HOME_COPY.reviewedAll(latest.total),
-      action: {
-        kind: HeroAction.Start,
-        label: HOME_COPY.reviewAnother(ready.total),
-      },
+      heading: HOME_COPY.reviewedThanks(latest.progress),
+      action: { kind: HeroAction.Start, label: HOME_COPY.reviewAnother },
       note: null,
+      stoppable: null,
     };
   }
   if (ready) {
     return {
-      heading: HOME_COPY.review(ready.total) + deadline(ready.closesAt, now),
+      heading: HOME_COPY.review + deadline(ready.closesAt, now),
       action: { kind: HeroAction.Start, label: HOME_COPY.startReviewing },
-      note: HOME_COPY.startIntro(ready.total),
+      note: HOME_COPY.startIntro,
+      stoppable: null,
     };
   }
   return {
     heading: HOME_COPY.caughtUp,
     action: null,
     note: HOME_COPY.caughtUpNote,
+    stoppable: null,
   };
 }
 

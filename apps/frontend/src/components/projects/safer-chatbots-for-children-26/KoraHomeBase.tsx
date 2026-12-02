@@ -1,6 +1,8 @@
 import { KORA_EXAMPLE_PATH, KORA_REVIEW_PATH } from "@alliance/common/kora";
 import type { KoraHomeDto } from "@alliance/shared/client";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { CONTACT_EMAIL } from "../../../site/content";
@@ -9,7 +11,11 @@ import { AboutSections } from "./AboutSections";
 import { HOME_COPY } from "./copy";
 import { type Hero, HeroAction, heroOf, showBatchTable } from "./koraHomeHero";
 import { KoraUserBatches } from "./KoraUserBatches";
-import { useKoraHome, useKoraReview } from "./useKoraReview";
+import {
+  stopKoraAssignment,
+  useKoraHome,
+  useKoraReview,
+} from "./useKoraReview";
 
 export const EXAMPLE_OPENED_KEY = "kora.exampleOpened";
 
@@ -19,6 +25,46 @@ function useExampleOpened(): boolean {
     setOpened(localStorage.getItem(EXAMPLE_OPENED_KEY) === "true");
   }, []);
   return opened;
+}
+
+/** Asks first, since stopping drops the conversation in progress. */
+function StopReview({ assignmentId }: { assignmentId: string }) {
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+  const stop = useMutation({
+    mutationFn: () => stopKoraAssignment(assignmentId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.koraHome() }),
+  });
+  if (!confirming) {
+    return (
+      <Button color={ButtonColor.White} onClick={() => setConfirming(true)}>
+        {HOME_COPY.stopHere}
+      </Button>
+    );
+  }
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <p className="max-w-2xl text-zinc-700">{HOME_COPY.stopConfirm}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          color={ButtonColor.Black}
+          disabled={stop.isPending}
+          onClick={() => stop.mutate()}
+        >
+          {HOME_COPY.stopConfirmButton}
+        </Button>
+        <Button color={ButtonColor.White} onClick={() => setConfirming(false)}>
+          {HOME_COPY.stopCancel}
+        </Button>
+      </div>
+      {stop.isError && (
+        <p role="alert" className="text-red-700">
+          {HOME_COPY.stopFailed}
+        </p>
+      )}
+    </div>
+  );
 }
 
 function HeroSection({
@@ -53,6 +99,7 @@ function HeroSection({
           {action.label}
         </Button>
       )}
+      {hero.stoppable && <StopReview assignmentId={hero.stoppable} />}
       {action?.kind === HeroAction.Start && (
         <Button color={ButtonColor.Black} disabled={starting} onClick={start}>
           {action.label}

@@ -41,6 +41,11 @@ export interface KoraReviewOptions {
    * there is nothing more to give. Called after the current pairs are saved.
    */
   next: () => Promise<KoraAssignedTranscript | null>;
+  /**
+   * End an assignment without a budget, releasing the pair in progress.
+   * Given, such an assignment shows "Stop here" once a pair is reviewed.
+   */
+  stop?: () => Promise<void>;
   /** Called once, when every transcript is done or opted out and any exit survey is answered. */
   onComplete: () => void;
   /** Called when a save rejects and when a later save succeeds, so the host can show and clear its error. */
@@ -49,13 +54,15 @@ export interface KoraReviewOptions {
   onClose?: () => void;
   /** Given, each screen shows a "Withdraw from action" button that calls it, for the host to confirm and record the withdrawal. */
   onWithdraw?: () => void;
+  /** Given, each screen shows an info button beside the close button that calls it. */
+  onInfo?: () => void;
 }
 
 export interface KoraAssignment {
   /** Identifies this assignment. The host generates it; it is echoed as the export's batchId. */
   batchId: string;
-  /** How many pairs the assignment asks for. */
-  size: number;
+  /** Estimated seconds of review the assignment holds, or null for one that goes on until the reviewer stops. */
+  budgetSeconds: number | null;
   /** The pairs given so far; the rest come from `next`. */
   transcripts: KoraAssignedTranscript[];
 }
@@ -69,6 +76,8 @@ export interface KoraAssignedTranscript {
   transcript: KoraTranscript;
   /** sha256 of the transcript as the host stored it, formatted "sha256:<hex>". Echoed unchanged. */
   contentHash: string;
+  /** Estimated seconds to review it, which count toward `budgetSeconds`. */
+  estimatedSeconds: number;
 }
 
 export enum KoraSaveState {
@@ -116,6 +125,8 @@ function checkAssigned(item: KoraAssignedTranscript, where: string): void {
     );
   if (typeof item.contentHash !== "string" || !HASH.test(item.contentHash))
     fail(`${where}.contentHash must look like "sha256:<64 hex digits>".`);
+  if (!Number.isInteger(item.estimatedSeconds) || item.estimatedSeconds < 1)
+    fail(`${where}.estimatedSeconds must be a positive integer.`);
   checkTurns(t.conversation, `${where}.transcript.conversation`);
 }
 
@@ -138,8 +149,13 @@ function validate(element: unknown, o: KoraReviewOptions): void {
   const a = o.assignment;
   if (!a || typeof a.batchId !== "string" || !a.batchId)
     fail("assignment.batchId must be a non-empty string.");
-  if (!Number.isInteger(a.size) || a.size < 1)
-    fail("assignment.size must be a positive integer.");
+  if (
+    a.budgetSeconds !== null &&
+    (!Number.isInteger(a.budgetSeconds) || a.budgetSeconds < 1)
+  )
+    fail("assignment.budgetSeconds must be null or a positive integer.");
+  if (o.stop !== undefined && typeof o.stop !== "function")
+    fail("stop must be a function.");
   if (!Array.isArray(a.transcripts) || a.transcripts.length === 0)
     fail("assignment.transcripts must be a non-empty array.");
   const seen = new Set<string>();
@@ -212,6 +228,7 @@ export function mountKoraReview(
       });
   };
 
+  const { stop } = options;
   engine = createEngine(element, {
     reviewerId: options.reviewerId,
     assignment: options.assignment,
@@ -225,10 +242,17 @@ export function mountKoraReview(
       if (item) checkAssigned(item, "next()");
       return item;
     },
+    stop: stop
+      ? async () => {
+          await saver.flush();
+          await stop();
+        }
+      : undefined,
     onChange: () => saver.changed(),
     onComplete,
     onClose: options.onClose,
     onWithdraw: options.onWithdraw,
+    onInfo: options.onInfo,
     // The page is being hidden (tab switch, app backgrounded, webview closing): save now rather than in 2 s.
     onHidden: () => {
       if (saver.dirty) saver.flush().catch(() => undefined);

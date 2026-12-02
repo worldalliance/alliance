@@ -1,0 +1,1 @@
+- Chrome's `scrollBy({ behavior: "smooth" })` on an 800 px tall scroll area, measured with Playwright until scrolling settled: 200 px in 225 ms, 267 px in 277 ms, 300 px in 297 ms, 400 px in 329 ms.

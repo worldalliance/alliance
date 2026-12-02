@@ -83,7 +83,7 @@ describe("Kora home base (e2e)", () => {
           id: null,
           status: KoraUserBatchStatus.Ready,
           closesAt: closesAt.toISOString(),
-          total: 3,
+          remainingMinutes: null,
         }),
       ],
     });
@@ -121,7 +121,7 @@ describe("Kora home base (e2e)", () => {
           status: KoraUserBatchStatus.Open,
           closesAt: closesAt.toISOString(),
           progress: 2,
-          total: 3,
+          remainingMinutes: null,
         }),
       ],
     });
@@ -130,7 +130,7 @@ describe("Kora home base (e2e)", () => {
   it("offers another user-batch once one is done, newest first", async () => {
     await upload(6);
     const browser = await participant();
-    await finish(browser, await state(browser));
+    await finish(browser, await state(browser), { stopAfter: 3 });
 
     const after = await home(browser);
     expect(after.totalRanked).toBe(3);
@@ -142,7 +142,7 @@ describe("Kora home base (e2e)", () => {
   });
 
   it("closes a user-batch at its closing date and releases its unranked pairs", async () => {
-    await upload(2, { perAssignment: 2, reviews: 1 });
+    await upload(2, { reviews: 1 });
     const one = await participant();
     const held = await state(one);
     await save(

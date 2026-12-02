@@ -15,7 +15,6 @@ export async function koraOffer(
   return {
     releasedAt: newest.createdAt,
     closesAt: earliestClose(available),
-    size: Math.min(newest.transcriptsPerAssignment, available.length),
   };
 }
 
@@ -24,14 +23,13 @@ export function koraProgress(
   reviewerId: string,
 ): Promise<KoraAssignmentProgress[]> {
   return manager.query(
-    `SELECT a."id", a."createdAt", a."closesAt", a."completedAt",
+    `SELECT a."id", a."actionId", a."createdAt", a."closesAt", a."completedAt",
        MAX(b."createdAt") AS "releasedAt",
-       CASE WHEN a."completedAt" IS NULL THEN MAX(sb."transcriptsPerAssignment")
-         ELSE COUNT(at."transcriptId") FILTER (WHERE at."status" <> $4) END::int AS "total",
+       COUNT(at."transcriptId") FILTER (WHERE at."status" <> $4)::int AS "held",
        COUNT(at."transcriptId") FILTER (WHERE at."status" NOT IN ($2, $4))::int AS "progress",
+       COALESCE(SUM(t."estimatedSeconds") FILTER (WHERE at."status" NOT IN ($2, $4)), 0)::int AS "reviewedSeconds",
        COUNT(at."transcriptId") FILTER (WHERE at."status" = $3)::int AS "ranked"
      FROM "kora_assignment" a
-     JOIN "kora_batch" sb ON sb."id" = a."schemaBatchId"
      LEFT JOIN "kora_assignment_transcript" at ON at."assignmentId" = a."id"
      LEFT JOIN "kora_transcript" t ON t."id" = at."transcriptId"
      LEFT JOIN "kora_batch" b ON b."id" = t."batchId"

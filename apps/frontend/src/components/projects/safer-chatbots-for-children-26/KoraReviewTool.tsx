@@ -13,11 +13,15 @@ import "@alliance/kora-review/style.css";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REVIEW_COPY } from "./copy";
-import { nextKoraTranscript, saveKoraExport } from "./useKoraReview";
+import {
+  nextKoraTranscript,
+  saveKoraExport,
+  stopKoraAssignment,
+} from "./useKoraReview";
 
 export type KoraToolOptions = Omit<
   KoraReviewOptions,
-  "onComplete" | "onSaveStateChange" | "onClose" | "onWithdraw"
+  "onComplete" | "onSaveStateChange" | "onClose" | "onWithdraw" | "onInfo"
 >;
 
 /** Remounts whenever `options` changes identity, so memoize it. */
@@ -26,6 +30,7 @@ export function KoraReviewTool({
   onComplete,
   onClose,
   onWithdraw,
+  onInfo,
 }: {
   options: KoraToolOptions;
   onComplete: () => void;
@@ -33,6 +38,8 @@ export function KoraReviewTool({
   onClose?: () => void;
   /** Given, the tool's screens show a withdraw button. */
   onWithdraw?: () => void;
+  /** Given, the tool's screens show an Info button. */
+  onInfo?: () => void;
 }) {
   const mountAt = useRef<HTMLDivElement>(null);
   const handle = useRef<KoraReviewHandle | null>(null);
@@ -45,6 +52,9 @@ export function KoraReviewTool({
   const withdrawing = useRef(onWithdraw);
   withdrawing.current = onWithdraw;
   const withdrawable = onWithdraw !== undefined;
+  const informed = useRef(onInfo);
+  informed.current = onInfo;
+  const hasInfo = onInfo !== undefined;
 
   useEffect(() => {
     if (!mountAt.current) return;
@@ -55,13 +65,14 @@ export function KoraReviewTool({
         setSaveFailed(saveState === KoraSaveState.Failed),
       onClose: closable ? () => closed.current?.() : undefined,
       onWithdraw: withdrawable ? () => withdrawing.current?.() : undefined,
+      onInfo: hasInfo ? () => informed.current?.() : undefined,
     });
     handle.current = mounted;
     return () => {
       handle.current = null;
       void mounted.flush().finally(() => mounted.unmount());
     };
-  }, [options, closable, withdrawable]);
+  }, [options, closable, withdrawable, hasInfo]);
 
   return (
     <>
@@ -93,11 +104,13 @@ export function KoraAssignmentReview({
   onComplete,
   onClose,
   onWithdraw,
+  onInfo,
 }: {
   state: KoraReviewStateDto;
   onComplete: () => void;
   onClose: () => void;
   onWithdraw?: () => void;
+  onInfo?: () => void;
 }) {
   const assignment = state.assignment;
   const options = useMemo(
@@ -107,10 +120,11 @@ export function KoraAssignmentReview({
             reviewerId: state.reviewerId,
             assignment: {
               batchId: assignment.id,
-              size: assignment.size,
+              budgetSeconds: assignment.budgetSeconds,
               transcripts: assignment.transcripts.map((t) => ({
                 transcript: parseKoraTranscript(t.transcript),
                 contentHash: t.contentHash,
+                estimatedSeconds: t.estimatedSeconds,
               })),
             },
             savedExport: assignment.savedExport
@@ -121,6 +135,10 @@ export function KoraAssignmentReview({
             optOutCategories: parseKoraCategories(state.optOutCategories),
             save: (exported) => saveKoraExport(assignment.id, { ...exported }),
             next: () => nextKoraTranscript(assignment.id),
+            stop:
+              assignment.budgetSeconds === null
+                ? () => stopKoraAssignment(assignment.id)
+                : undefined,
           }
         : null,
     [
@@ -137,6 +155,7 @@ export function KoraAssignmentReview({
         onComplete={onComplete}
         onClose={onClose}
         onWithdraw={onWithdraw}
+        onInfo={onInfo}
       />
     )
   );

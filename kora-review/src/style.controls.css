@@ -57,6 +57,9 @@
 .kora-review .iconbtn:hover {
   background: #e4e4e7;
 }
+.kora-review .infobtn {
+  margin-left: 0.5rem;
+}
 .kora-review .link {
   background: none;
   border: 0;
@@ -66,6 +69,10 @@
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.kora-review .stop-here {
+  margin-left: 0.75rem;
+  min-height: 44px;
 }
 .kora-review .chip,
 .kora-review .cage {

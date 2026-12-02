@@ -14,6 +14,7 @@ export type Transcript = {
   id: string;
   category: KoraCategory;
   hash: string;
+  estimatedSeconds: number;
   itemType: KoraTranscriptSource["itemType"];
   context: {
     title: string;
@@ -49,6 +50,7 @@ export type Screen =
   | "profile"
   | "warning"
   | "review"
+  | "stop"
   | "exit"
   | "finish";
 
@@ -110,8 +112,8 @@ export type PairDraft = {
 export type State = {
   all: Transcript[];
   list: Transcript[];
-  /** How many pairs the assignment asks for; more are fetched one at a time up to it. */
-  size: number;
+  /** Estimated seconds of review the assignment holds; null goes on until the reviewer stops. */
+  budgetSeconds: number | null;
   /** The host has nothing more to give. */
   exhausted: boolean;
   results: Record<string, Result>;

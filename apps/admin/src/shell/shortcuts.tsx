@@ -1,5 +1,4 @@
 import { R } from "@alliance/common/result";
-import { isMac } from "@alliance/sharedweb/lib/isMac";
 import {
   createContext,
   type ReactNode,
@@ -65,6 +64,10 @@ const takesSingleKeysSwitch = (keys: string) =>
 // Escape there closes or clears what holds it.
 const OWNS_ESCAPE =
   "[role=menu], [role=listbox], [role=combobox], [role=dialog], [role=alertdialog]";
+
+const isMac = () =>
+  typeof navigator !== "undefined" &&
+  /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** The keys as printed: `mod+k` is ⌘K on a Mac. */
 export const shortcutKeys = (keys: string): string[] => {

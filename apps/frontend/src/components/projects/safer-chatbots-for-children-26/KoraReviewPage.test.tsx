@@ -34,8 +34,14 @@ const reviewing = (extra = false): KoraReviewStateDto => ({
   assignment: {
     id: "as1",
     extra,
-    size: 1,
-    transcripts: [{ transcript: sampleTranscript, contentHash: HASH }],
+    budgetSeconds: null,
+    transcripts: [
+      {
+        transcript: sampleTranscript,
+        contentHash: HASH,
+        estimatedSeconds: 120,
+      },
+    ],
     savedExport: null,
   },
 });

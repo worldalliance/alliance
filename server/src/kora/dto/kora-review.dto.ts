@@ -10,7 +10,7 @@ import { KoraTranscriptPreviewDto } from "./kora-batch.dto";
 export type KoraLoadedAssignment = {
   id: string;
   extra: boolean;
-  size: number;
+  budgetSeconds: number | null;
   transcripts: KoraTranscript[];
   savedExport: Record<string, unknown> | null;
 };
@@ -32,8 +32,13 @@ export class KoraReviewAssignmentDto {
   @ApiProperty({ description: "Requested after finishing an earlier one" })
   extra: boolean;
 
-  @ApiProperty({ description: "How many transcripts the assignment asks for" })
-  size: number;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      "Estimated seconds of review the assignment holds; null gives transcripts until the reviewer stops",
+  })
+  budgetSeconds: number | null;
 
   @ApiProperty({
     type: () => KoraTranscriptPreviewDto,
@@ -48,7 +53,7 @@ export class KoraReviewAssignmentDto {
   constructor(input: KoraLoadedAssignment) {
     this.id = input.id;
     this.extra = input.extra;
-    this.size = input.size;
+    this.budgetSeconds = input.budgetSeconds;
     this.transcripts = input.transcripts.map(
       (t) => new KoraTranscriptPreviewDto(t),
     );
@@ -174,8 +179,13 @@ export class KoraUserBatchDto {
   @ApiProperty({ description: "Pairs ranked or skipped" })
   progress: number;
 
-  @ApiProperty()
-  total: number;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      "Estimated minutes left; null once it isn't open, and for one without a budget, which goes on until the reviewer stops",
+  })
+  remainingMinutes: number | null;
 
   constructor(input: KoraUserBatch) {
     this.id = input.id;
@@ -183,7 +193,7 @@ export class KoraUserBatchDto {
     this.releasedAt = input.releasedAt;
     this.closesAt = input.closesAt;
     this.progress = input.progress;
-    this.total = input.total;
+    this.remainingMinutes = input.remainingMinutes;
   }
 }
 

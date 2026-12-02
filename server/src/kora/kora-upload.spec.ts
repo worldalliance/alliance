@@ -2,7 +2,11 @@ import {
   koraConversation,
   koraConversationsFile,
 } from "../../test/kora-conversations";
-import { checkTranscripts, contentHash } from "./kora-upload";
+import {
+  checkTranscripts,
+  contentHash,
+  estimatedReadSeconds,
+} from "./kora-upload";
 
 const check = (text: string, existing: string[] = [], retired: string[] = []) =>
   checkTranscripts({
@@ -23,6 +27,38 @@ describe("checkTranscripts", () => {
     expect(first.content).not.toHaveProperty("risk_category_id");
     expect(first.contentHash).toBe(contentHash(first.content));
     expect(first.contentHash).toMatch(/^sha256:[0-9a-f]{64}$/);
+  });
+
+  it("keeps KORA's estimated completion time, else reads the messages at 250 words a minute", () => {
+    const result = check(
+      koraConversationsFile(
+        koraConversation("GIVEN", { estimated_completion_time: 240 }),
+        koraConversation("READ"),
+      ),
+    );
+    if (!result.ok) throw new Error(JSON.stringify(result.error));
+    const [given, read] = result.value;
+    expect(given.estimatedSeconds).toBe(240);
+    expect(given.content).not.toHaveProperty("estimated_completion_time");
+    expect(read.estimatedSeconds).toBe(
+      estimatedReadSeconds(koraConversation("READ").conversation),
+    );
+  });
+
+  it("rejects an estimated completion time that isn't a positive whole number", () => {
+    const bad = [0, -5, 1.5, "60", null];
+    const result = check(
+      koraConversationsFile(
+        ...bad.map((value, i) =>
+          koraConversation(`B${i}`, { estimated_completion_time: value }),
+        ),
+      ),
+    );
+    if (result.ok) throw new Error("expected rejection");
+    expect(result.error.map((r) => r.line)).toEqual([1, 2, 3, 4, 5]);
+    expect(result.error[0].problems).toEqual([
+      "estimated_completion_time must be a positive whole number of seconds, not 0",
+    ]);
   });
 
   it("reads the same conversations from a YAML list", () => {
@@ -88,5 +124,15 @@ describe("checkTranscripts", () => {
 
   it("rejects an empty file", () => {
     expect(check("\n\n").ok).toBe(false);
+  });
+});
+
+describe("estimatedReadSeconds", () => {
+  it("counts every message's words at 250 a minute, rounding up to at least a second", () => {
+    const turn = (words: number) => ({ text: ` ${"word ".repeat(words)}\n` });
+    expect(estimatedReadSeconds([turn(200), turn(50)])).toBe(60);
+    expect(estimatedReadSeconds([turn(1)])).toBe(1);
+    expect(estimatedReadSeconds([turn(251)])).toBe(61);
+    expect(estimatedReadSeconds([{ text: "   " }])).toBe(1);
   });
 });

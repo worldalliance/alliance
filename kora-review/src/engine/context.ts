@@ -24,11 +24,13 @@ export type EngineOptions = {
   collectExitSurvey: boolean;
   optOutCategories: KoraCategory[];
   next: () => Promise<KoraAssignedTranscript | null>;
+  stop?: () => Promise<void>;
   onChange: () => void;
   onComplete: () => void;
   onHidden: () => void;
   onClose?: () => void;
   onWithdraw?: () => void;
+  onInfo?: () => void;
 };
 
 /**
@@ -47,7 +49,9 @@ export type Late = {
   renderReactionList(): void;
   renderReactions(): void;
   renderReview(slow?: boolean): void;
+  renderStop(state: { failed: boolean }): void;
   renderWarning(next: { then: string }): void;
+  stopHere(): void;
 };
 
 type Api<F extends (ctx: never) => unknown> = ReturnType<F>;

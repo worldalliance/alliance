@@ -18,6 +18,7 @@ let home: KoraHomeDto;
 let homeFails: boolean;
 let moreFails: boolean;
 let moreRequests: number;
+let stopped: string[];
 
 const future = new Date(Date.now() + 20 * 86_400_000).toISOString();
 const row = (overrides: Partial<KoraUserBatchDto>): KoraUserBatchDto => ({
@@ -26,7 +27,7 @@ const row = (overrides: Partial<KoraUserBatchDto>): KoraUserBatchDto => ({
   releasedAt: "2026-11-17T10:00:00.000Z",
   closesAt: future,
   progress: 0,
-  total: 10,
+  remainingMinutes: null,
   ...overrides,
 });
 const offer = row({ id: null, status: KoraUserBatchStatus.Ready });
@@ -35,6 +36,11 @@ serveApi(
   routes({
     "GET /kora/review/home": () =>
       homeFails ? new Response(null, { status: 500 }) : Response.json(home),
+    "POST /kora/review/assignments/a2/stop": () => {
+      stopped.push("a2");
+      home = { ...home, userBatches: [] };
+      return new Response(null, { status: 204 });
+    },
     "POST /kora/review/more": () => {
       moreRequests++;
       return moreFails
@@ -56,6 +62,7 @@ beforeEach(() => {
   homeFails = false;
   moreFails = false;
   moreRequests = 0;
+  stopped = [];
   localStorage.clear();
 });
 
@@ -75,7 +82,7 @@ test("offers a newcomer their first conversations and the example, without a tab
   renderHome();
   await screen.findByRole("heading", {
     level: 1,
-    name: /^Review 10 conversations by /,
+    name: /^Review conversations by /,
   });
   expect(
     screen
@@ -84,7 +91,7 @@ test("offers a newcomer their first conversations and the example, without a tab
   ).toBe(KORA_EXAMPLE_PATH);
   expect(screen.queryByText(/reviewed so far/)).toBeNull();
   expect(screen.queryByRole("table")).toBeNull();
-  const intro = screen.getByText(HOME_COPY.startIntro(10));
+  const intro = screen.getByText(HOME_COPY.startIntro);
   const startButton = screen.getByRole("button", { name: "Start reviewing" });
   expect(
     intro.compareDocumentPosition(startButton) &
@@ -119,7 +126,7 @@ test("lists a returning participant's user-batches, with a smaller link to the e
   renderHome();
   await screen.findByRole("heading", {
     level: 1,
-    name: /^Review 7 more conversations by /,
+    name: /^Review conversations by /,
   });
   expect(screen.getByText("13 conversations reviewed so far")).toBeTruthy();
   expect(
@@ -132,11 +139,43 @@ test("lists a returning participant's user-batches, with a smaller link to the e
   ).toBe(KORA_EXAMPLE_PATH);
 
   const [, open, done] = within(screen.getByRole("table")).getAllByRole("row");
-  expect(within(open).getByText("3 of 10")).toBeTruthy();
+  expect(within(open).getByText("3 reviewed")).toBeTruthy();
+  expect(within(done).getByText("10 reviewed")).toBeTruthy();
   expect(
     within(open).getByRole("link", { name: "Continue" }).getAttribute("href"),
   ).toBe(KORA_REVIEW_PATH);
   expect(within(done).getByText("Done")).toBeTruthy();
+});
+
+test("stops an open user-batch without a budget only once confirmed", async () => {
+  home = { totalRanked: 3, userBatches: [row({ id: "a2", progress: 3 })] };
+  renderHome();
+  fireEvent.click(
+    await screen.findByRole("button", { name: HOME_COPY.stopHere }),
+  );
+  expect(screen.getByText(HOME_COPY.stopConfirm)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: HOME_COPY.stopCancel }));
+  expect(stopped).toEqual([]);
+
+  fireEvent.click(screen.getByRole("button", { name: HOME_COPY.stopHere }));
+  fireEvent.click(
+    screen.getByRole("button", { name: HOME_COPY.stopConfirmButton }),
+  );
+  await screen.findByRole("heading", {
+    level: 1,
+    name: "You’re all caught up",
+  });
+  expect(stopped).toEqual(["a2"]);
+});
+
+test("offers no stop for an action's user-batch, which shows the minutes left", async () => {
+  home = {
+    totalRanked: 2,
+    userBatches: [row({ progress: 2, remainingMinutes: 5 })],
+  };
+  renderHome();
+  await screen.findByText("2 reviewed. About 5 minutes remaining");
+  expect(screen.queryByRole("button", { name: HOME_COPY.stopHere })).toBeNull();
 });
 
 test("says all caught up when nothing is open", async () => {

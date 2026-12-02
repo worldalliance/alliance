@@ -10,6 +10,7 @@ import {
   koraReviewNext,
   koraReviewSave,
   koraReviewState,
+  koraReviewStop,
 } from "@alliance/shared/client";
 import { invalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
@@ -61,7 +62,13 @@ export const nextKoraTranscript = (
       next && {
         transcript: parseKoraTranscript(next.transcript),
         contentHash: next.contentHash,
+        estimatedSeconds: next.estimatedSeconds,
       },
+  );
+
+export const stopKoraAssignment = (assignmentId: string): Promise<void> =>
+  koraReviewStop({ path: { id: assignmentId }, throwOnError: true }).then(
+    () => undefined,
   );
 
 export function useKoraHome() {

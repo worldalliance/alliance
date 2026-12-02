@@ -26,7 +26,6 @@ const batch = (
 ): KoraBatchDto => ({
   id,
   transcriptCount: 4,
-  transcriptsPerAssignment: 2,
   reviewsPerTranscript: 3,
   retiredAt,
   closesAt,

@@ -23,16 +23,25 @@ export const expectValid = (e: KoraExport) =>
 export const pairs = samplePairs as KoraTranscript[];
 export const hash = (t: KoraTranscript) =>
   "sha256:" + createHash("sha256").update(JSON.stringify(t)).digest("hex");
+/** Each sample pair is estimated at five minutes. */
+export const ESTIMATED_SECONDS = 300;
+export const given = (id: string) => {
+  const transcript = pairs.find((p) => p.transcriptId === id)!;
+  return {
+    transcript,
+    contentHash: hash(transcript),
+    estimatedSeconds: ESTIMATED_SECONDS,
+  };
+};
+/** By default the budget holds exactly the pairs given. */
 export const assignment = (
   ids: string[],
   batchId = "sample-assignment-1",
+  budgetSeconds: number | null = ids.length * ESTIMATED_SECONDS,
 ): KoraAssignment => ({
   batchId,
-  size: ids.length,
-  transcripts: ids.map((id) => {
-    const t = pairs.find((p) => p.transcriptId === id)!;
-    return { transcript: t, contentHash: hash(t) };
-  }),
+  budgetSeconds,
+  transcripts: ids.map(given),
 });
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 

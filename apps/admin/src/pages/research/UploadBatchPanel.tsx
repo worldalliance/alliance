@@ -23,7 +23,6 @@ import { CLOSES_ON_HELP } from "./ChangeClosingDateDialog";
 import { PreviewLink } from "./PreviewLink";
 
 const DEFAULTS: BatchSettings = {
-  transcriptsPerAssignment: "10",
   reviewsPerTranscript: "5",
   closesOn: "",
 };
@@ -88,7 +87,6 @@ export function UploadBatchPanel({
     setUploaded(null);
     upload.mutate({
       transcripts,
-      transcriptsPerAssignment: validated.value.transcriptsPerAssignment,
       reviewsPerTranscript: validated.value.reviewsPerTranscript,
       closesAt: closingInstant(validated.value.closesOn),
     });
@@ -120,27 +118,6 @@ export function UploadBatchPanel({
           )}
         </Field>
         <div className="flex flex-wrap items-start gap-4">
-          <Field
-            label="Transcripts per assignment"
-            help="1 to 100"
-            error={errors.transcriptsPerAssignment}
-            className="w-52"
-          >
-            {(control) => (
-              <Input
-                {...control}
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={100}
-                value={values.transcriptsPerAssignment}
-                onChange={(e) =>
-                  set("transcriptsPerAssignment")(e.target.value)
-                }
-                className="tabular-nums"
-              />
-            )}
-          </Field>
           <Field
             label="Reviews per transcript"
             help="1 to 50"

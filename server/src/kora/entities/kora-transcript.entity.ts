@@ -40,4 +40,8 @@ export class KoraTranscript {
   /** "sha256:<hex>" of JSON.stringify(content); exports echo it to prove which content was reviewed. */
   @Column({ type: "varchar" })
   contentHash: string;
+
+  /** Seconds to review it: KORA's estimated_completion_time, else its messages read at 250 words per minute. */
+  @Column({ type: "int" })
+  estimatedSeconds: number;
 }

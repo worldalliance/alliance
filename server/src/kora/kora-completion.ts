@@ -3,6 +3,7 @@ import { KoraBatchEventKind, KoraReviewStatus } from "@alliance/common/kora";
 import type { EventEmitter2 } from "@nestjs/event-emitter";
 import { isFeatureEnabled } from "src/config/features";
 import type { EntityManager } from "typeorm";
+import { KoraAssignmentTranscript } from "./entities/kora-assignment-transcript.entity";
 import { KoraAssignment } from "./entities/kora-assignment.entity";
 import { KoraBatchEvent } from "./entities/kora-batch-event.entity";
 import type { KoraReviewer } from "./entities/kora-reviewer.entity";
@@ -80,4 +81,17 @@ export async function finishAssignment(
   });
   await logCompletion(manager, completion);
   return held.length > 0 ? completion : null;
+}
+
+/** Finishes the assignment now, releasing its pending transcript back to the pool. */
+export async function stopAssignment(
+  manager: EntityManager,
+  params: { assignment: KoraAssignment; reviewer: KoraReviewer },
+): Promise<KoraCompletion | null> {
+  await manager.update(
+    KoraAssignmentTranscript,
+    { assignmentId: params.assignment.id, status: KoraReviewStatus.Pending },
+    { status: KoraReviewStatus.Released },
+  );
+  return finishAssignment(manager, params);
 }

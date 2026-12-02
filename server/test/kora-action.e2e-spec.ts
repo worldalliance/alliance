@@ -11,7 +11,6 @@ import { Action, VisibilityMode } from "src/actions/entities/action.entity";
 import { KoraAssignment } from "src/kora/entities/kora-assignment.entity";
 import { KoraBatch } from "src/kora/entities/kora-batch.entity";
 import { KoraReviewer } from "src/kora/entities/kora-reviewer.entity";
-import { KORA_ACTION_ACTIVE_SECONDS } from "src/kora/kora-active-time";
 import { KoraBatchActionsService } from "src/kora/kora-batch-actions.service";
 import { KoraBatchService } from "src/kora/kora-batch.service";
 import { KoraModule } from "src/kora/kora.module";
@@ -76,13 +75,19 @@ describe("Kora review actions (e2e)", () => {
     await closeTestApp(ctx.app);
   });
 
-  const uploadTwo = async (idPrefix = "A") => {
+  const upload = async (params: {
+    prefix: string;
+    count: number;
+    seconds: number;
+  }) => {
     const uploaded = await ctx.app.get(KoraBatchService).upload({
       transcriptsText: koraConversationsFile(
-        koraConversation(`${idPrefix}1`),
-        koraConversation(`${idPrefix}2`),
+        ...Array.from({ length: params.count }, (_, i) =>
+          koraConversation(`${params.prefix}${i + 1}`, {
+            estimated_completion_time: params.seconds,
+          }),
+        ),
       ),
-      transcriptsPerAssignment: 2,
       reviewsPerTranscript: 1,
       closesAt: koraClosesAt(),
       actor: koraAdminActor(ctx),
@@ -90,12 +95,15 @@ describe("Kora review actions (e2e)", () => {
     if (!uploaded.ok) throw new Error(JSON.stringify(uploaded.error));
     return uploaded.value.batch;
   };
+  /** Two conversations of 7½ estimated minutes, which an action's 15 minutes holds exactly. */
+  const uploadTwo = (prefix = "A") =>
+    upload({ prefix, count: 2, seconds: 450 });
   const member = () =>
     request
       .agent(ctx.app.getHttpServer())
       .set("Authorization", `Bearer ${ctx.accessToken}`)
       .set("Origin", ORIGIN);
-  /** Rates the first `count` conversations the assignment gives, asking for each next one as the tool does. */
+  /** Rates up to `count` conversations the assignment gives, asking for each next one as the tool does, so asking past the last finishes it. */
   const rate = async (
     agent: ReturnType<typeof member>,
     count: number,
@@ -150,7 +158,7 @@ describe("Kora review actions (e2e)", () => {
       "Second Kora review",
       ActionTaskKind.KoraReview,
     );
-    await rate(member(), 2, reviewPath(kora.id));
+    await rate(member(), 3, reviewPath(kora.id));
 
     expect(await eventuallyCompleted(kora.id)).toBe(true);
     await settle();
@@ -194,7 +202,7 @@ describe("Kora review actions (e2e)", () => {
     expect(await started(kora.id)).toEqual({ started: false });
     await assignments.update({ id }, { closesAt });
 
-    await rate(member(), 2, reviewPath(kora.id));
+    await rate(member(), 3, reviewPath(kora.id));
     expect(await started(kora.id)).toEqual({ started: false });
     await request(ctx.app.getHttpServer())
       .get(`${reviewPath(kora.id)}/progress`)
@@ -214,35 +222,62 @@ describe("Kora review actions (e2e)", () => {
     expect(again.assignment.id).toBe(first.assignment.id);
   });
 
-  it("completes the action once 15 active minutes have passed and the current conversation is finished", async () => {
-    await uploadTwo();
+  it("gives the action's assignment conversations until 15 estimated minutes are full", async () => {
+    await upload({ prefix: "A", count: 3, seconds: 450 });
     const kora = await liveAction(
       "Review chatbot transcripts",
       ActionTaskKind.KoraReview,
     );
     const agent = member();
     const state = (await agent.get(reviewPath(kora.id)).expect(200)).body;
-    const id: string = state.assignment.id;
-    await ctx.dataSource
-      .getRepository(KoraAssignment)
-      .update({ id }, { activeSeconds: KORA_ACTION_ACTIVE_SECONDS });
+    expect(state.assignment.budgetSeconds).toBe(900);
 
-    const saved = await agent
-      .put(`/kora/review/assignments/${id}/export`)
-      .send({
-        export: koraExport({
-          reviewerId: state.reviewerId,
-          assignmentId: id,
-          transcripts: state.assignment.transcripts,
-          done: [state.assignment.transcripts[0].transcript.transcriptId],
-        }),
-      })
-      .expect(200);
-    expect(saved.body.completed).toBe(true);
-    const { next } = (
-      await agent.post(`/kora/review/assignments/${id}/next`).expect(200)
-    ).body;
-    expect(next).toBeNull();
+    const id = await rate(agent, 3, reviewPath(kora.id));
+
+    const held = await ctx.dataSource
+      .getRepository(KoraAssignment)
+      .findOneOrFail({ where: { id } });
+    expect(held.completedAt).not.toBeNull();
+    expect(await eventuallyCompleted(kora.id)).toBe(true);
+    await agent.post(`/kora/review/assignments/${id}/stop`).expect(400);
+  });
+
+  it("skips a conversation too long for the time left for one that fits", async () => {
+    await ctx.app.get(KoraBatchService).upload({
+      transcriptsText: koraConversationsFile(
+        koraConversation("FIRST", { estimated_completion_time: 600 }),
+        koraConversation("LONG", { estimated_completion_time: 400 }),
+        koraConversation("SHORT", { estimated_completion_time: 300 }),
+      ),
+      reviewsPerTranscript: 1,
+      closesAt: koraClosesAt(),
+      actor: koraAdminActor(ctx),
+    });
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    const id = await rate(member(), 3, reviewPath(kora.id));
+
+    const given: string[] = (
+      await ctx.dataSource.query(
+        `SELECT "transcriptId" FROM "kora_assignment_transcript" WHERE "assignmentId" = $1`,
+        [id],
+      )
+    ).map((r: { transcriptId: string }) => r.transcriptId);
+    // Whichever comes first, a second fits and a third doesn't, and FIRST and LONG together exceed 900.
+    expect(given).toHaveLength(2);
+    expect(given).not.toEqual(expect.arrayContaining(["FIRST", "LONG"]));
+    expect(await eventuallyCompleted(kora.id)).toBe(true);
+  });
+
+  it("gives an action a first conversation longer than its 15 minutes, and no more", async () => {
+    await upload({ prefix: "L", count: 2, seconds: 1200 });
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    const id = await rate(member(), 2, reviewPath(kora.id));
+
+    const count = await ctx.dataSource.query(
+      `SELECT COUNT(*)::int AS n FROM "kora_assignment_transcript" WHERE "assignmentId" = $1`,
+      [id],
+    );
+    expect(count[0].n).toBe(1);
     expect(await eventuallyCompleted(kora.id)).toBe(true);
   });
 
@@ -438,7 +473,7 @@ describe("Kora review actions (e2e)", () => {
       "Review chatbot transcripts",
       ActionTaskKind.KoraReview,
     );
-    await rate(member(), 2, reviewPath(kora.id));
+    await rate(member(), 3, reviewPath(kora.id));
     expect(await eventuallyCompleted(kora.id)).toBe(true);
     await ctx.dataSource
       .getRepository(ActionActivity)

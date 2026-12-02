@@ -27,7 +27,6 @@ describe("Kora transcript batches (e2e)", () => {
     let req = server()
       .post("/kora/admin/batches")
       .set("Authorization", `Bearer ${params.token ?? ctx.adminAccessToken}`)
-      .field("transcriptsPerAssignment", "10")
       .field("reviewsPerTranscript", "3");
     const closesAt =
       params.closesAt === undefined
@@ -72,7 +71,6 @@ describe("Kora transcript batches (e2e)", () => {
 
     expect(res.body).toMatchObject({
       transcriptCount: 2,
-      transcriptsPerAssignment: 10,
       reviewsPerTranscript: 3,
     });
     const listed = await asAdmin("get", "/kora/admin/batches").expect(200);
