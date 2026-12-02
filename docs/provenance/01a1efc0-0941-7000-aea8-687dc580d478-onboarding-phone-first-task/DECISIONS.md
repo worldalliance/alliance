@@ -21,6 +21,7 @@
 - **The step saves the number without a one-time code**, through `POST /user/update`, the path Settings uses, which saves a number without a code as unconfirmed by design (`docs/provenance/01a20720-cbea-7000-9f08-218bcf42ff69-confirm-phone-in-form`) and refuses a number another live account holds with 409. `docs/provenance/01a1dd13-a21d-72ee-9b98-3eb3d46bb30f-verify-member-phone/REQUIREMENTS.md` has new numbers verified by code before they are saved; `main` has since added confirming by code on the web, in Settings and task forms (#1089), but not in this step. REQUIREMENTS.md keeps the code step out of this change. (agent decision implementing REQUIREMENTS.md)
 - **The field keeps a "Phone number" name for screen readers only**, so it still has one. (agent decision implementing REQUIREMENTS.md)
 - **The progress bar drops to five segments with the minutes step gone.** A signup draft saved on that step resumes at the agreement for the seven days a draft lasts. (agent decision implementing REQUIREMENTS.md)
+- **The app drops its copy of the minutes step too**, though its story screens are switched off, so they match the web if turned back on; its bar drops to four segments. Nothing in the app stores a step, so no fallback is needed. The hours grid graphic and `shared/lib/hoursGrid.ts`, which only that step used, are gone. (agent decision implementing REQUIREMENTS.md)
 
 ## Login redirect
 

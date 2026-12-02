@@ -12,12 +12,6 @@ export const COMMITMENT_HEADLINE =
 
 export const COMMITMENT_NOTE = "Tap to explore";
 
-export const MINUTES_HEADLINE =
-  "Every action takes about fifteen minutes of your week.";
-
-export const MINUTES_NOTE =
-  "You can complete the action at any time during the week.";
-
 export const SCALE_HEADLINE =
   "The larger we are, the more impact we can have. Every new member is vital to us at this experimental stage.";
 
@@ -26,11 +20,6 @@ export const SCALE_NOTE =
 
 export const PRIORITIES_NOTE =
   "We focus on combatting urgent global crises that result from a lack of human coordination.";
-
-export const HOURS_START_LABEL = "Action arrives";
-export const HOURS_END_LABEL = "Deadline";
-export const HOURS_LEGEND_TOTAL = "Hours in the week";
-export const HOURS_LEGEND_SPENT = "Time spent completing actions";
 
 export const AGREEMENT_HEADLINE = "Help us build a network of reliability.";
 
