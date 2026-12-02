@@ -19,6 +19,7 @@ import {
   insertForm,
   renameFormSlug,
 } from "src/actions/form-slug";
+import { assertFormSchemaFitsKoraAction } from "src/actions/kora-intro-form";
 import { ContractService } from "src/contract/contract.service";
 import { softDeleteCascade } from "src/datasources/soft-delete";
 import { In, type Repository } from "typeorm";
@@ -231,6 +232,10 @@ export class TasksService {
         formRepository: this.formRepository,
         schema: updateFormDto.schema,
         formId,
+      });
+      await assertFormSchemaFitsKoraAction(this.formRepository.manager, {
+        formId,
+        schema,
       });
       this.stripContractFromSchema(schema);
       const snapshot = await this.formSnapshotService.findOrCreate(schema);

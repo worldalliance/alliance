@@ -1,26 +1,29 @@
 import { KORA_REVIEW_PATH } from "@alliance/common/kora";
 import type { ActionDto } from "@alliance/shared/client";
-import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
-import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
-import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
-import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
+import { koraActionBeginLabel } from "@alliance/shared/lib/useKoraActionStarted";
+import {
+  KoraTaskStep,
+  useKoraActionTask,
+} from "@alliance/shared/lib/useKoraActionTask";
 import { ArrowRight } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { href, useNavigate } from "react-router";
 import { ImmersiveTone } from "../lib/NavbarOptionsContext";
+import KoraActionIntro from "./KoraActionIntro";
 import KoraActionReview from "./KoraActionReview";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import FlowPanel, { useFlowPanel } from "./taskflow/FlowPanel";
+import TaskFlowHeader from "./taskflow/TaskFlowHeader";
+import { TaskFlowPage, TaskFlowTitle } from "./taskflow/TaskFlowScreen";
 
-/** The task panel of a Kora review action: the review opens in the same panel as a task form. */
+/** The task panel of a Kora review action: its task form's pages, if it has one, then the review, in the same panel as a task form. */
 export default function KoraActionTask({ action }: { action: ActionDto }) {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const task = useKoraActionTask(action);
+  const { step, setStep, taskFormId, preview, completed, started } = task;
+  const open = step !== null;
   const closing = useRef(false);
-  // The server completes the action once the last conversation is saved, with
-  // the exit survey still open.
-  useMarkTaskCompleting({ actionId: action.id, completing: open });
   const { anchorRef, panel, panelRef, leave } = useFlowPanel({
     shown: open,
     tone: ImmersiveTone.Plain,
@@ -30,13 +33,54 @@ export default function KoraActionTask({ action }: { action: ActionDto }) {
     closing.current = true;
     await leave(() => {
       closing.current = false;
-      setOpen(false);
+      setStep(null);
       then?.();
     });
   };
-  const completed = action.viewer?.relation === "completed";
-  const canBegin = !completed && canCompleteAction(action);
-  const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
+
+  const renderStep = () => {
+    switch (step) {
+      case null:
+        return null;
+      case KoraTaskStep.Intro:
+        return taskFormId === null ? null : (
+          <KoraActionIntro
+            action={action}
+            taskFormId={taskFormId}
+            onDone={() => setStep(KoraTaskStep.Review)}
+            onClose={() => void close()}
+          />
+        );
+      case KoraTaskStep.Review:
+        return preview ? (
+          <>
+            <div className="pt-4">
+              <TaskFlowHeader
+                onClose={() => void close()}
+                disabled={false}
+                progressSaved={false}
+                onWithdraw={null}
+              />
+            </div>
+            <TaskFlowPage>
+              <TaskFlowTitle>{KORA_ACTION_COPY.previewTitle}</TaskFlowTitle>
+              <p className="text-base text-zinc-900">
+                {KORA_ACTION_COPY.previewNote}
+              </p>
+            </TaskFlowPage>
+          </>
+        ) : (
+          <KoraActionReview
+            actionId={action.id}
+            onClose={() => void close()}
+            onViewTasks={() => void close(() => void navigate(href("/tasks")))}
+          />
+        );
+      default:
+        throw new Error(`unknown Kora task step: ${step satisfies never}`);
+    }
+  };
+
   return (
     <div ref={anchorRef}>
       {completed ? (
@@ -51,16 +95,27 @@ export default function KoraActionTask({ action }: { action: ActionDto }) {
             {KORA_ACTION_COPY.reviewMore}
           </FlowButton>
         </>
-      ) : canBegin ? (
-        <FlowButton
-          kind={FlowButtonKind.Primary}
-          className="w-full"
-          loading={label === null}
-          onClick={() => setOpen(true)}
-          iconRight={ArrowRight}
-        >
-          {label ?? taskFlow.begin}
-        </FlowButton>
+      ) : task.begins ? (
+        <div className="flex flex-col gap-y-3">
+          <FlowButton
+            kind={FlowButtonKind.Primary}
+            className="w-full"
+            loading={task.startLoading}
+            onClick={() => setStep(task.firstStep)}
+            iconRight={ArrowRight}
+          >
+            {koraActionBeginLabel(started)}
+          </FlowButton>
+          {task.offersIntro ? (
+            <FlowButton
+              kind={FlowButtonKind.Secondary}
+              className="w-full"
+              onClick={() => setStep(KoraTaskStep.Intro)}
+            >
+              {KORA_ACTION_COPY.viewIntro}
+            </FlowButton>
+          ) : null}
+        </div>
       ) : null}
       <FlowPanel
         shown={open}
@@ -68,11 +123,7 @@ export default function KoraActionTask({ action }: { action: ActionDto }) {
         panelRef={panelRef}
         onEscape={() => void close()}
       >
-        <KoraActionReview
-          actionId={action.id}
-          onClose={() => void close()}
-          onViewTasks={() => void close(() => void navigate(href("/tasks")))}
-        />
+        {renderStep()}
       </FlowPanel>
     </div>
   );
