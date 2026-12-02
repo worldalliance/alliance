@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New optional `onInfo` mount option: an info button (labelled "About this project") beside the close button on every screen, which calls it.
 - Assignments are sized by estimated time instead of a count. `assignment.size` is replaced by `assignment.budgetSeconds`, the estimated seconds of review it holds, or null for one that goes on until the reviewer stops, and each assigned transcript carries `estimatedSeconds`. The tool asks `next` for another pair until it returns null. The progress line reads "2 reviewed. About 5 minutes remaining", or "2 reviewed" without a budget, which shows no progress bar.
 - New optional `stop` mount option: an assignment without a budget shows "Stop here" once a pair is reviewed, which calls `stop` and drops the pair in progress, after asking when that pair has answers or reactions.
 - The button that reveals the chatbot's replies says "Continue to grading the chatbot's replies".

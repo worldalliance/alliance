@@ -21,7 +21,7 @@ import {
 
 export type KoraToolOptions = Omit<
   KoraReviewOptions,
-  "onComplete" | "onSaveStateChange" | "onClose"
+  "onComplete" | "onSaveStateChange" | "onClose" | "onInfo"
 >;
 
 /** Remounts whenever `options` changes identity, so memoize it. */
@@ -29,11 +29,14 @@ export function KoraReviewTool({
   options,
   onComplete,
   onClose,
+  onInfo,
 }: {
   options: KoraToolOptions;
   onComplete: () => void;
   /** Given, the tool's screens show a close button. */
   onClose?: () => void;
+  /** Given, the tool's screens show an Info button. */
+  onInfo?: () => void;
 }) {
   const mountAt = useRef<HTMLDivElement>(null);
   const handle = useRef<KoraReviewHandle | null>(null);
@@ -43,6 +46,9 @@ export function KoraReviewTool({
   const closed = useRef(onClose);
   closed.current = onClose;
   const closable = onClose !== undefined;
+  const informed = useRef(onInfo);
+  informed.current = onInfo;
+  const hasInfo = onInfo !== undefined;
 
   useEffect(() => {
     if (!mountAt.current) return;
@@ -52,13 +58,14 @@ export function KoraReviewTool({
       onSaveStateChange: (saveState) =>
         setSaveFailed(saveState === KoraSaveState.Failed),
       onClose: closable ? () => closed.current?.() : undefined,
+      onInfo: hasInfo ? () => informed.current?.() : undefined,
     });
     handle.current = mounted;
     return () => {
       handle.current = null;
       void mounted.flush().finally(() => mounted.unmount());
     };
-  }, [options, closable]);
+  }, [options, closable, hasInfo]);
 
   return (
     <>
@@ -89,10 +96,12 @@ export function KoraAssignmentReview({
   state,
   onComplete,
   onClose,
+  onInfo,
 }: {
   state: KoraReviewStateDto;
   onComplete: () => void;
   onClose: () => void;
+  onInfo?: () => void;
 }) {
   const assignment = state.assignment;
   const options = useMemo(
@@ -136,6 +145,7 @@ export function KoraAssignmentReview({
         options={options}
         onComplete={onComplete}
         onClose={onClose}
+        onInfo={onInfo}
       />
     )
   );

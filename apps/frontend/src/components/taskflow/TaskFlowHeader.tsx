@@ -36,11 +36,13 @@ export function TaskFlowWithdrawMenu({
 
 export default function TaskFlowHeader({
   onClose,
+  closeLabel = taskFlow.closeTask,
   disabled,
   progressSaved,
   onWithdraw,
 }: {
   onClose: () => void;
+  closeLabel?: string;
   disabled: boolean;
   progressSaved: boolean;
   onWithdraw: FlowWithdrawHandler | null;
@@ -54,7 +56,7 @@ export default function TaskFlowHeader({
           kind={FlowButtonKind.Icon}
           onClick={onClose}
           disabled={disabled}
-          aria-label={taskFlow.closeTask}
+          aria-label={closeLabel}
         >
           <X size={20} aria-hidden />
         </FlowButton>

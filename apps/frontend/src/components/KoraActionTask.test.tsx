@@ -7,6 +7,7 @@ import {
 } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test } from "bun:test";
@@ -14,7 +15,9 @@ import { useState } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import sampleTranscript from "../../../../kora-review/samples/transcript.json";
 import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
+import { KORA_INTRO_BACK } from "./KoraActionIntro";
 import KoraActionTask from "./KoraActionTask";
+import { KORA_INTRO_PAGES } from "./koraIntroPages";
 
 let phase: KoraReviewPhase;
 let started: boolean;
@@ -55,9 +58,12 @@ serveApi(
   }),
 );
 
+const INTRO_KEY = `kora-intro-seen:${action.id}`;
+
 beforeEach(() => {
   phase = KoraReviewPhase.Reviewing;
   started = false;
+  localStorage.setItem(INTRO_KEY, "true");
 });
 
 function Where() {
@@ -81,14 +87,16 @@ function Tasks({ action: shown }: { action: ReturnType<typeof makeAction> }) {
 const renderTask = (shown: ReturnType<typeof makeAction>) =>
   render(
     <MemoryRouter initialEntries={["/start"]}>
-      <QueryClientProvider client={new QueryClient()}>
-        <NavbarOptionsProvider>
-          <TaskFlowCompletionProvider>
-            <Tasks action={shown} />
-          </TaskFlowCompletionProvider>
-          <Where />
-        </NavbarOptionsProvider>
-      </QueryClientProvider>
+      <SiteAppProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <NavbarOptionsProvider>
+            <TaskFlowCompletionProvider>
+              <Tasks action={shown} />
+            </TaskFlowCompletionProvider>
+            <Where />
+          </NavbarOptionsProvider>
+        </QueryClientProvider>
+      </SiteAppProvider>
     </MemoryRouter>,
   );
 const beginButton = () =>
@@ -184,4 +192,45 @@ test("offers no start when the member can't complete the action", () => {
     }),
   );
   expect(screen.queryByRole("button", { name: taskFlow.begin })).toBeNull();
+});
+
+test("shows the intro pages first, until read, and again from the info button with the review kept", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
+  const review = () => document.querySelector(".kr-app")?.closest(".hidden");
+  await waitFor(() => expect(review()).not.toBeNull());
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  screen.getByRole("heading", { name: KORA_INTRO_PAGES[1]!.title });
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.back }));
+  screen.getByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.continue }));
+  expect(review()).toBeNull();
+  expect(localStorage.getItem(INTRO_KEY)).not.toBeNull();
+  const kept = document.querySelector(".kr-app");
+
+  fireEvent.click(
+    screen.getAllByRole("button", { name: "About this project" })[0]!,
+  );
+  screen.getByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
+  expect(review()).not.toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.continue }));
+  expect(document.querySelector(".kr-app")).toBe(kept);
+});
+
+test("closing the intro pages goes to the review, and counts them as read", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  fireEvent.click(screen.getByRole("button", { name: KORA_INTRO_BACK }));
+  expect(
+    screen.queryByRole("heading", { name: KORA_INTRO_PAGES[0]!.title }),
+  ).toBeNull();
+  expect(document.querySelector(".kr-app")?.closest(".hidden")).toBeNull();
+  expect(localStorage.getItem(INTRO_KEY)).not.toBeNull();
 });

@@ -1,18 +1,18 @@
 import ReactPlayer from "react-player";
 
-const VIDEO_ID = "fR7Upo0DlYs";
-const VIDEO_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
-const THUMBNAIL_URL = `https://i.ytimg.com/vi/${VIDEO_ID}/maxresdefault.jpg`;
-
-export default function AllianceIntroYouTubeEmbed() {
-  const title = "Alliance introduction video";
-
+export function YouTubeEmbed({
+  videoId,
+  title,
+}: {
+  videoId: string;
+  title: string;
+}) {
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
       <div className="absolute inset-0">
         <ReactPlayer
-          src={VIDEO_URL}
-          light={THUMBNAIL_URL}
+          src={`https://www.youtube.com/watch?v=${videoId}`}
+          light={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
           playing
           controls
           width="100%"
@@ -22,5 +22,11 @@ export default function AllianceIntroYouTubeEmbed() {
         />
       </div>
     </div>
+  );
+}
+
+export default function AllianceIntroYouTubeEmbed() {
+  return (
+    <YouTubeEmbed videoId="fR7Upo0DlYs" title="Alliance introduction video" />
   );
 }

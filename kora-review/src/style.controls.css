@@ -57,6 +57,9 @@
 .kora-review .iconbtn:hover {
   background: #e4e4e7;
 }
+.kora-review .infobtn {
+  margin-left: 0.5rem;
+}
 .kora-review .link {
   background: none;
   border: 0;

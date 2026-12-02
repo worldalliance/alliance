@@ -53,6 +53,20 @@ export function createPresentation(ctx: PresentationCtx) {
                 icon("x"),
               )
             : null,
+          o.onInfo
+            ? h(
+                "button",
+                {
+                  type: "button",
+                  class: "iconbtn infobtn",
+                  "aria-label": "About this project",
+                  title: "About this project",
+                  "data-kora-info": "",
+                  onclick: o.onInfo,
+                },
+                icon("info"),
+              )
+            : null,
           h("span", { class: "prog" }, stage),
           canStop() && STOPPABLE.has(S.screen)
             ? h(
