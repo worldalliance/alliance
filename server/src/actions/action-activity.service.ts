@@ -4,6 +4,7 @@ import {
   withdrawalHasRequiredReason,
   withdrawalOptionFromFlags,
 } from "@alliance/common/actionActivity";
+import { ActionTaskKind } from "@alliance/common/actionTask";
 import { AnalyticsEvent } from "@alliance/common/analytics";
 import {
   BadRequestException,
@@ -17,7 +18,7 @@ import { EventType } from "src/eventlog/event-log.entity";
 import { EventLogService } from "src/eventlog/eventlog.service";
 import { PosthogService } from "src/posthog/posthog.service";
 import { FormResponse } from "src/tasks/entities/formresponse.entity";
-import { User } from "src/user/entities/user.entity";
+import { PublicFormResponseDefault, User } from "src/user/entities/user.entity";
 import { In, type Repository } from "typeorm";
 import { UserService } from "../user/user.service";
 import {
@@ -156,6 +157,11 @@ export class ActionActivityService {
       declineReason: declineReason ?? null,
       outOfTime: isOutOfTime,
       isMoral,
+      koraOutputPublic:
+        type === ActionActivityType.USER_COMPLETED &&
+        action.taskKind === ActionTaskKind.KoraReview
+          ? user.formDataPreference === PublicFormResponseDefault.Public
+          : null,
       source: adminCreated
         ? ActivitySource.ADMIN_OVERRIDE
         : ActivitySource.USER,

@@ -18,6 +18,7 @@ import {
   HomeFeedItemType,
 } from "./dto/action-feed.dto";
 import { ActionActivity } from "./entities/action-activity.entity";
+import { KoraActionOutputService } from "./kora-action-output.service";
 
 /**
  * Below this many active friends + group members, the feed is topped up with other
@@ -37,6 +38,7 @@ export class HomeFeedService {
     private readonly actionVisibility: ActionVisibilityService,
     private readonly activityOutput: ActivityOutputService,
     private readonly activityFeed: ActivityFeedService,
+    private readonly koraOutput: KoraActionOutputService,
   ) {}
 
   async homeFeed(
@@ -113,7 +115,7 @@ export class HomeFeedService {
         limit: batchSize,
         before: cursor,
         userIds: allUserIds,
-        requireFormResponse: true,
+        requireOutput: true,
       });
 
       const visibleIds = await this.actionVisibility.visibleActionIdsForUser({
@@ -122,11 +124,17 @@ export class HomeFeedService {
         session: visibilitySession,
       });
 
+      const koraOutputs = await this.koraOutput.outputs({
+        activities: batch.filter((a) => visibleIds.has(a.actionId)),
+        ownView: false,
+      });
       for (const a of batch) {
         if (!visibleIds.has(a.actionId)) {
           continue;
         }
-        const output = this.activityOutput.buildOutputFormResponse(a);
+        const output =
+          koraOutputs.get(a.id) ??
+          this.activityOutput.buildOutputFormResponse(a);
         if (output) {
           contentful.push(a);
           outputs.set(a.id, output);

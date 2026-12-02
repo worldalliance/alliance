@@ -12,6 +12,7 @@ import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Modal, View } from "react-native";
 import WithdrawalModal from "./forms/WithdrawalModal";
+import KoraActionOutput from "./KoraActionOutput";
 import { KoraReviewScreen } from "./KoraReviewScreen";
 import Text from "./system/Text";
 import { CardWithdrawContext } from "./taskflow/CardWithdrawContext";
@@ -61,6 +62,7 @@ export default function KoraActionTask({
     <View>
       {completed ? (
         <View className="gap-y-4">
+          <KoraActionOutput actionId={action.id} />
           <Text>{KORA_ACTION_COPY.continueNote}</Text>
           <FlowButton
             kind={FlowButtonKind.Secondary}
