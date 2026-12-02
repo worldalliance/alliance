@@ -1,4 +1,5 @@
 import { KoraReviewPhase, KoraWebViewMessage } from "@alliance/common/kora";
+import { CONTENT_WARNING } from "@alliance/kora-review/categories";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import {
@@ -75,8 +76,10 @@ const openReview = async () => {
     postMessage: (message) => void sent.push(message),
   };
   const { container, rerender } = render(<InApp />);
-  await waitFor(() =>
-    expect(container.querySelector(".kr-app")).not.toBeNull(),
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: CONTENT_WARNING.continueLabel,
+    }),
   );
   const answer = (value: string) =>
     fireEvent.click(

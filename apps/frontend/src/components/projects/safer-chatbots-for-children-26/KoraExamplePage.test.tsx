@@ -1,7 +1,8 @@
 import { KORA_EXAMPLE_PATH, KORA_PROJECT_PATH } from "@alliance/common/kora";
+import { CONTENT_WARNING } from "@alliance/kora-review/categories";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test } from "bun:test";
 import { MemoryRouter } from "react-router";
 import { AuthContext } from "../../../lib/AuthContext";
@@ -40,6 +41,11 @@ test("mounts the example conversation under a banner, and remembers it was opene
   expect(
     screen.getByRole("link", { name: EXAMPLE_COPY.back }).getAttribute("href"),
   ).toBe(KORA_PROJECT_PATH);
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: CONTENT_WARNING.continueLabel,
+    }),
+  );
   await waitFor(() =>
     expect(container.textContent).toContain("Review this conversation"),
   );

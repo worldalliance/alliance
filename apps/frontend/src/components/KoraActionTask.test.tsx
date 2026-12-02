@@ -304,7 +304,10 @@ const finishIntro = () => {
     fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
     screen.getByRole("heading", { name: page.title });
   }
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.continue }));
+  const introContinue = screen
+    .getAllByRole("button", { name: taskFlow.continue })
+    .find((b) => !b.closest(".hidden"));
+  fireEvent.click(introContinue!);
 };
 
 test("shows the intro pages first, until read, and again from the info button with the review kept", async () => {
