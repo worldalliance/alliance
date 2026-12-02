@@ -1,6 +1,7 @@
 import {
   ActionActivityType,
   MEMBER_ACTION_DEADLINE_PASSED,
+  withdrawalHasRequiredReason,
   withdrawalOptionFromFlags,
 } from "@alliance/common/actionActivity";
 import { AnalyticsEvent } from "@alliance/common/analytics";
@@ -17,9 +18,14 @@ import { EventLogService } from "src/eventlog/eventlog.service";
 import { PosthogService } from "src/posthog/posthog.service";
 import { FormResponse } from "src/tasks/entities/formresponse.entity";
 import { User } from "src/user/entities/user.entity";
-import { type Repository } from "typeorm";
+import { In, type Repository } from "typeorm";
 import { UserService } from "../user/user.service";
-import { isTerminalActivity } from "./action-activity-status";
+import {
+  findLatestTerminalActivity,
+  isTerminalActivity,
+  TERMINAL_ACTIVITY_TYPES,
+  type TerminalActivityType,
+} from "./action-activity-status";
 import { ActionParticipantsService } from "./action-participants.service";
 import { ActionsService } from "./actions.service";
 import {
@@ -39,6 +45,16 @@ import { CompletionBlock } from "./user-action-status";
 export class ActivityAlreadyExistsException extends BadRequestException {
   constructor() {
     super("Activity already exists");
+  }
+}
+
+export function assertWithdrawalHasReason(withdrawal: {
+  reason: string;
+  outOfTime: boolean;
+  isMoral: boolean;
+}): void {
+  if (!withdrawalHasRequiredReason(withdrawal)) {
+    throw new BadRequestException("A withdrawal reason is required");
   }
 }
 
@@ -274,6 +290,18 @@ export class ActionActivityService {
     if (block !== null) {
       throw new ForbiddenException(COMPLETION_BLOCK_MESSAGE[block]);
     }
+  }
+
+  /** The type of the member's latest completion or withdrawal on the action, or null when they have neither. */
+  async latestTerminalType(params: {
+    actionId: number;
+    userId: number;
+  }): Promise<TerminalActivityType | null> {
+    const activities = await this.actionActivityRepository.find({
+      select: { id: true, type: true, createdAt: true },
+      where: { ...params, type: In(TERMINAL_ACTIVITY_TYPES) },
+    });
+    return findLatestTerminalActivity(activities)?.type ?? null;
   }
 
   async adminCreateActivity(

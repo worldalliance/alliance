@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New `onWithdraw` mount option: a "Withdraw from action" button on every screen, beside the progress, for the host to confirm and record the withdrawal.
 - The button that reveals the chatbot's replies says "Continue to grading the chatbot's replies".
 - Education answers split "Graduate degree" into `masters` ("Master's degree") and `doctorate` ("PhD"). `graduate` stays valid for earlier answers but is no longer offered. `SCHEMA_VERSION` is 7; a saved version 6 export still loads.
 - Every screen has the platform's task form layout, filling and scrolling inside the mount element, which needs a height. New `onClose` mount option: a close button on every screen. KORA's fonts, dark scheme and `--kora-top-offset` are gone.

@@ -1,5 +1,10 @@
+import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
 import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
-import { taskFlow } from "@alliance/shared/lib/copy";
+import {
+  taskFlow,
+  withdrawalOptions,
+  withdrawFromAction,
+} from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import {
   TaskFlowCompletionProvider,
@@ -18,6 +23,9 @@ import KoraActionTask from "./KoraActionTask";
 
 let phase: KoraReviewPhase;
 let started: boolean;
+let withdrawals: unknown[];
+let withdrawRefused: boolean;
+let withdrawn: number;
 
 const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
 
@@ -51,12 +59,22 @@ serveApi(
       Response.json({ started }),
     "PUT /kora/review/assignments/as1/export": () =>
       Response.json({ completed: false, removed: [] }),
+    [`POST /actions/${action.id}/kora-review/withdraw`]: async ({
+      request,
+    }) => {
+      if (withdrawRefused) return new Response(null, { status: 500 });
+      withdrawals.push(await request.json());
+      return Response.json({}, { status: 201 });
+    },
   }),
 );
 
 beforeEach(() => {
   phase = KoraReviewPhase.Reviewing;
   started = false;
+  withdrawals = [];
+  withdrawRefused = false;
+  withdrawn = 0;
 });
 
 function Where() {
@@ -72,7 +90,9 @@ function Tasks({ action: shown }: { action: ReturnType<typeof makeAction> }) {
       <button type="button" onClick={() => setLive(false)}>
         Refetch
       </button>
-      {listed && <KoraActionTask action={shown} />}
+      {listed && (
+        <KoraActionTask action={shown} onWithdrawn={() => (withdrawn += 1)} />
+      )}
     </>
   );
 }
@@ -136,6 +156,45 @@ test("stays open when the action completes behind it, and leaves with it on clos
   );
 });
 
+const withdrawOutOfTime = async () => {
+  await screen.findByRole("heading", { name: withdrawalOptions });
+  fireEvent.click(screen.getByRole("button", { name: /more than 15 minutes/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Withdraw" }));
+};
+const OUT_OF_TIME = { outOfTime: true, isMoral: false, reason: "" };
+
+test("withdraws before the review is opened", async () => {
+  renderTask(action);
+  await beginButton();
+  fireEvent.click(screen.getByRole("button", { name: withdrawFromAction }));
+  await withdrawOutOfTime();
+  await waitFor(() => expect(withdrawn).toBe(1));
+  expect(withdrawals).toEqual([OUT_OF_TIME]);
+});
+
+test("withdraws from inside the review, closing it", async () => {
+  renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  fireEvent.click(
+    screen.getAllByRole("button", { name: withdrawFromAction })[0]!,
+  );
+  await withdrawOutOfTime();
+  await waitFor(() => expect(withdrawn).toBe(1));
+  expect(withdrawals).toEqual([OUT_OF_TIME]);
+  await waitFor(() => expect(document.querySelector(".kr-app")).toBeNull());
+});
+
+test("says so when a withdrawal fails, and stays", async () => {
+  withdrawRefused = true;
+  renderTask(action);
+  await beginButton();
+  fireEvent.click(screen.getByRole("button", { name: withdrawFromAction }));
+  await withdrawOutOfTime();
+  expect((await screen.findByRole("alert")).textContent).toBe(GENERIC_FAILURE);
+  expect(withdrawn).toBe(0);
+});
+
 test("says the task is complete, and offers more reviews", async () => {
   phase = KoraReviewPhase.Finished;
   renderTask(action);
@@ -181,4 +240,5 @@ test("offers no start when the member can't complete the action", () => {
     }),
   );
   expect(screen.queryByRole("button", { name: taskFlow.begin })).toBeNull();
+  expect(screen.queryByRole("button", { name: withdrawFromAction })).toBeNull();
 });

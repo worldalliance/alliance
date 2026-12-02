@@ -135,6 +135,9 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.kora-review .rrow .withdraw {
+  margin-left: 0.5rem;
+}
 /* Positioned, so the visually hidden elements inside scroll with it rather than stretching the tool */
 .kora-review .kr-scroll {
   position: relative;

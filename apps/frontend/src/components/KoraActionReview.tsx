@@ -2,11 +2,13 @@ import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
+import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { cn } from "@alliance/shared/styles/util";
+import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Check, ListTodo } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { z } from "zod";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
@@ -22,15 +24,20 @@ export default function KoraActionReview({
   actionId,
   onClose,
   onViewTasks,
+  onWithdrawn,
 }: {
   actionId: number;
   onClose: () => void;
   /** Null where closing returns to the action instead. */
   onViewTasks: (() => void) | null;
+  /** Leaves the review once the member has withdrawn from the action. */
+  onWithdrawn: () => void;
 }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const query = useKoraActionReview(actionId);
+  const withdrawal = useKoraActionWithdraw({ actionId, onWithdrawn });
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   useKoraActiveTime(query.data?.assignment?.id ?? null);
 
   const page = (children: ReactNode, footer?: ReactNode) => (
@@ -84,15 +91,29 @@ export default function KoraActionReview({
   switch (phase) {
     case KoraReviewPhase.Reviewing:
       return (
-        <KoraAssignmentReview
-          state={state}
-          onClose={onClose}
-          onComplete={() =>
-            void queryClient.invalidateQueries({
-              queryKey: queryKeys.koraActionReview(actionId),
-            })
-          }
-        />
+        <>
+          {withdrawal.error && (
+            <p role="alert" className="bg-red-50 px-5 py-3 text-red-800">
+              {withdrawal.error}
+            </p>
+          )}
+          <KoraAssignmentReview
+            state={state}
+            onClose={onClose}
+            onWithdraw={() => setWithdrawOpen(true)}
+            onComplete={() =>
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.koraActionReview(actionId),
+              })
+            }
+          />
+          <WithdrawalModal
+            open={withdrawOpen}
+            onClose={() => setWithdrawOpen(false)}
+            disabled={withdrawal.pending}
+            onWithdraw={(choice) => void withdrawal.withdraw(choice)}
+          />
+        </>
       );
     case KoraReviewPhase.Finished:
       return done(

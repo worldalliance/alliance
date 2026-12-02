@@ -1,7 +1,6 @@
 import {
   ActionActivityType,
   FORM_ALREADY_SUBMITTED,
-  withdrawalHasRequiredReason,
 } from "@alliance/common/actionActivity";
 import { isFollowUpFormActive } from "@alliance/common/followUpForm";
 import type { FormSchema } from "@alliance/common/forms/form-schema";
@@ -18,7 +17,10 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { ActionActivityService } from "src/actions/action-activity.service";
+import {
+  ActionActivityService,
+  assertWithdrawalHasReason,
+} from "src/actions/action-activity.service";
 import { ActionFormVariantService } from "src/actions/action-form-variant.service";
 import { Action, parseAction } from "src/actions/entities/action.entity";
 import {
@@ -354,9 +356,7 @@ export class FormSubmissionService {
     withdrawal: { reason: string; outOfTime: boolean; isMoral: boolean },
     partialFormData: SubmitFormDto,
   ) {
-    if (!withdrawalHasRequiredReason(withdrawal)) {
-      throw new BadRequestException("A withdrawal reason is required");
-    }
+    assertWithdrawalHasReason(withdrawal);
     const form = await this.tasksService.getForm(formId);
     const user = await this.userService.findOneOrFail(userId);
     await assertAssignedForm(this.actionFormVariantService, {

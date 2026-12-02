@@ -17,7 +17,7 @@ import { nextKoraTranscript, saveKoraExport } from "./useKoraReview";
 
 export type KoraToolOptions = Omit<
   KoraReviewOptions,
-  "onComplete" | "onSaveStateChange" | "onClose"
+  "onComplete" | "onSaveStateChange" | "onClose" | "onWithdraw"
 >;
 
 /** Remounts whenever `options` changes identity, so memoize it. */
@@ -25,11 +25,14 @@ export function KoraReviewTool({
   options,
   onComplete,
   onClose,
+  onWithdraw,
 }: {
   options: KoraToolOptions;
   onComplete: () => void;
   /** Given, the tool's screens show a close button. */
   onClose?: () => void;
+  /** Given, the tool's screens show a withdraw button. */
+  onWithdraw?: () => void;
 }) {
   const mountAt = useRef<HTMLDivElement>(null);
   const handle = useRef<KoraReviewHandle | null>(null);
@@ -39,6 +42,9 @@ export function KoraReviewTool({
   const closed = useRef(onClose);
   closed.current = onClose;
   const closable = onClose !== undefined;
+  const withdrawing = useRef(onWithdraw);
+  withdrawing.current = onWithdraw;
+  const withdrawable = onWithdraw !== undefined;
 
   useEffect(() => {
     if (!mountAt.current) return;
@@ -48,13 +54,14 @@ export function KoraReviewTool({
       onSaveStateChange: (saveState) =>
         setSaveFailed(saveState === KoraSaveState.Failed),
       onClose: closable ? () => closed.current?.() : undefined,
+      onWithdraw: withdrawable ? () => withdrawing.current?.() : undefined,
     });
     handle.current = mounted;
     return () => {
       handle.current = null;
       void mounted.flush().finally(() => mounted.unmount());
     };
-  }, [options, closable]);
+  }, [options, closable, withdrawable]);
 
   return (
     <>
@@ -85,10 +92,12 @@ export function KoraAssignmentReview({
   state,
   onComplete,
   onClose,
+  onWithdraw,
 }: {
   state: KoraReviewStateDto;
   onComplete: () => void;
   onClose: () => void;
+  onWithdraw?: () => void;
 }) {
   const assignment = state.assignment;
   const options = useMemo(
@@ -127,6 +136,7 @@ export function KoraAssignmentReview({
         options={options}
         onComplete={onComplete}
         onClose={onClose}
+        onWithdraw={onWithdraw}
       />
     )
   );

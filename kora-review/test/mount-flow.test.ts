@@ -14,6 +14,7 @@ import {
   rank,
   saves,
   tick,
+  unmount,
   useMountHarness,
 } from "./mount-harness";
 
@@ -31,6 +32,23 @@ async function rankAndSave() {
 }
 
 describe("mountKoraReview: moving through the pairs", () => {
+  it("shows a withdraw button only when the host takes withdrawals", async () => {
+    const withdrawButton = () =>
+      el.querySelector<HTMLButtonElement>(
+        '[aria-label="Withdraw from action"]',
+      );
+    const onWithdraw = vi.fn();
+    mount({ assignment: assignment(["SAMPLE-01"]), onWithdraw });
+    await tick(10);
+    withdrawButton()!.click();
+    expect(onWithdraw).toHaveBeenCalledTimes(1);
+
+    unmount();
+    mount({ assignment: assignment(["SAMPLE-01"]) });
+    await tick(10);
+    expect(withdrawButton()).toBeNull();
+  });
+
   it("fires onComplete exactly once, after the exit survey and a save", async () => {
     const opts = mount({
       assignment: assignment(["SAMPLE-01"]),
