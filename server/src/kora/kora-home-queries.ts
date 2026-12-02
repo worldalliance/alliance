@@ -1,4 +1,7 @@
-import { KoraReviewStatus } from "@alliance/common/kora";
+import {
+  KORA_STATUSES_IN_ASSIGNMENT,
+  KoraReviewStatus,
+} from "@alliance/common/kora";
 import type { EntityManager } from "typeorm";
 import type { KoraAssignmentProgress, KoraOffer } from "./kora-home";
 import { candidates, earliestClose, newestOpenBatch } from "./kora-pool";
@@ -25,21 +28,15 @@ export function koraProgress(
   return manager.query(
     `SELECT a."id", a."actionId", a."createdAt", a."closesAt", a."completedAt",
        MAX(b."createdAt") AS "releasedAt",
-       COUNT(at."transcriptId") FILTER (WHERE at."status" <> $4)::int AS "held",
-       COUNT(at."transcriptId") FILTER (WHERE at."status" NOT IN ($2, $4))::int AS "progress",
-       COALESCE(SUM(t."estimatedSeconds") FILTER (WHERE at."status" NOT IN ($2, $4)), 0)::int AS "reviewedSeconds",
-       COUNT(at."transcriptId") FILTER (WHERE at."status" = $3)::int AS "ranked"
+       COUNT(at."transcriptId") FILTER (WHERE at."status" = ANY($2))::int AS "held",
+       COUNT(at."transcriptId") FILTER (WHERE at."status" = $3)::int AS "progress",
+       COALESCE(SUM(t."estimatedSeconds") FILTER (WHERE at."status" = $3), 0)::int AS "reviewedSeconds"
      FROM "kora_assignment" a
      LEFT JOIN "kora_assignment_transcript" at ON at."assignmentId" = a."id"
      LEFT JOIN "kora_transcript" t ON t."id" = at."transcriptId"
      LEFT JOIN "kora_batch" b ON b."id" = t."batchId"
      WHERE a."reviewerId" = $1 AND a."deletedAt" IS NULL
      GROUP BY a."id"`,
-    [
-      reviewerId,
-      KoraReviewStatus.Pending,
-      KoraReviewStatus.Done,
-      KoraReviewStatus.Released,
-    ],
+    [reviewerId, KORA_STATUSES_IN_ASSIGNMENT, KoraReviewStatus.Done],
   );
 }

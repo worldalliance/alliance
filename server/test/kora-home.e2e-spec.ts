@@ -120,7 +120,7 @@ describe("Kora home base (e2e)", () => {
           id: started.assignment?.id,
           status: KoraUserBatchStatus.Open,
           closesAt: closesAt.toISOString(),
-          progress: 2,
+          progress: 1,
           remainingMinutes: null,
         }),
       ],

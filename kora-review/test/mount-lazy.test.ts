@@ -46,7 +46,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
     expect(saves[0]!.results.map((r) => r.optedOut)).toEqual([true]);
     expect(heading()).toContain("fear and distress");
     expect(el.querySelector(".prog")?.textContent).toBe(
-      "1 reviewed. About 10 minutes remaining",
+      "0 reviewed. About 15 minutes remaining",
     );
 
     button("Skip all conversations in this category").click();

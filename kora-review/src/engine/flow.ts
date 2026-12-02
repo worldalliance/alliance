@@ -21,7 +21,7 @@ export function createFlow(ctx: FlowCtx) {
     refreshList,
     removeTranscripts,
     res,
-    reviewed,
+    finished,
     restore,
     rootEl,
   } = ctx;
@@ -168,7 +168,7 @@ export function createFlow(ctx: FlowCtx) {
     else if (S.screen === "review" || S.screen === "warning") finishFlow();
   }
   const hasDraft = (t: Transcript) =>
-    !reviewed(res(t)) &&
+    !finished(res(t)) &&
     (Object.keys(res(t).answers).length > 0 ||
       (S.reactions[t.id] ?? []).length > 0);
   // The host releases the pair in progress, so the reviewer confirms before losing a draft of it.
@@ -189,7 +189,7 @@ export function createFlow(ctx: FlowCtx) {
     } finally {
       stopping = false;
     }
-    removeTranscripts(S.all.filter((t) => !reviewed(res(t))).map((t) => t.id));
+    removeTranscripts(S.all.filter((t) => !finished(res(t))).map((t) => t.id));
     S.exhausted = true;
     finishFlow();
   }
@@ -218,7 +218,7 @@ export function createFlow(ctx: FlowCtx) {
         saved && saved.currentTranscriptId
           ? S.list.findIndex((t) => t.id === saved.currentTranscriptId)
           : -1;
-      if (i >= 0 && !reviewed(res(S.list[i]))) openTranscript(i);
+      if (i >= 0 && !finished(res(S.list[i]))) openTranscript(i);
       else startReviewing();
     }
     S.mounted = true;
