@@ -59,8 +59,8 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
   });
 
   it("retires a batch: unrated pairs leave, new assignments skip it, and reactivating brings it back", async () => {
-    const older = await upload(2, { prefix: "A", perAssignment: 2 });
-    const newer = await upload(2, { prefix: "B", perAssignment: 4 });
+    const older = await upload(2, { prefix: "A" });
+    const newer = await upload(2, { prefix: "B" });
     const reviewer = await participant();
     const first = await state(reviewer);
     const id = first.assignment?.id ?? "";
@@ -102,7 +102,7 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
 
     const fresh = await state(await participant());
     expect(batchesOf(ids(fresh.assignment))).toEqual(new Set(["A"]));
-    expect(fresh.assignment?.size).toBe(2);
+    expect(fresh.assignment?.budgetSeconds).toBeNull();
 
     const reactivated = await admin(
       "post",
@@ -157,8 +157,8 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
   });
 
   it("accepts a save from a tool loaded before the retire, dropping the removed pair and saying so", async () => {
-    await upload(2, { prefix: "A", perAssignment: 2 });
-    const newer = await upload(2, { prefix: "B", perAssignment: 4 });
+    await upload(2, { prefix: "A" });
+    const newer = await upload(2, { prefix: "B" });
     const reviewer = await participant();
     const loaded = await state(reviewer);
     const id = loaded.assignment?.id ?? "";
@@ -202,7 +202,7 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
   });
 
   it("marks each exported line with its batches and whether they're retired", async () => {
-    const older = await upload(2, { prefix: "A", perAssignment: 2 });
+    const older = await upload(2, { prefix: "A" });
     const reviewer = await participant();
     await finish(reviewer, await state(reviewer));
     await admin("post", `/batches/${older}/retire`).expect(200);
@@ -214,7 +214,7 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
   });
 
   it("logs a completed assignment, and shows its export", async () => {
-    await upload(2, { perAssignment: 2 });
+    await upload(2);
     const reviewer = await participant();
     const s = await state(reviewer);
     await finish(reviewer, s);
@@ -242,11 +242,11 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
   });
 
   it("deletes a batch with what hangs off it, after saying how much that is", async () => {
-    const older = await upload(2, { prefix: "A", perAssignment: 2 });
+    const older = await upload(2, { prefix: "A" });
     const reviewer = await participant();
     const first = await state(reviewer);
     await finish(reviewer, first);
-    const newer = await upload(2, { prefix: "B", perAssignment: 2 });
+    const newer = await upload(2, { prefix: "B" });
     const other = await participant();
     const s = await state(other);
     await finish(other, s);
@@ -255,9 +255,10 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
       "get",
       `/batches/${newer}/deletion-impact`,
     ).expect(200);
+    // The other reviewer's assignment, made while B was newest, also rated A's two.
     expect(impact.body).toEqual({
       transcriptCount: 2,
-      ratingCount: 2,
+      ratingCount: 4,
       assignmentCount: 1,
     });
 
@@ -275,7 +276,7 @@ describe("Kora batch retire, reactivate and delete (e2e)", () => {
       kind: KoraBatchEventKind.Delete,
       batchId: newer,
       transcriptCount: 2,
-      ratingCount: 2,
+      ratingCount: 4,
       assignmentCount: 1,
       adminName: "Test Admin",
     });

@@ -58,7 +58,6 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
       transcriptsText: koraConversationsFile(
         ...[1, 2, 3, 4].map((n) => koraConversation(`M${batchNumber}-${n}`)),
       ),
-      transcriptsPerAssignment: 2,
       reviewsPerTranscript: 3,
       closesAt: koraClosesAt(),
       actor: koraAdminActor(h.ctx),

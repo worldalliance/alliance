@@ -27,16 +27,19 @@ export function meta() {
 
 // The tool requires a hash's shape and only echoes it back; nothing is saved to check it against.
 const EXAMPLE_HASH = `sha256:${"0".repeat(64)}`;
+// Matches HOME_COPY.exampleTime, "About 2 minutes".
+const EXAMPLE_SECONDS = 120;
 
 const OPTIONS: KoraToolOptions = {
   reviewerId: "example",
   assignment: {
     batchId: "example",
-    size: 1,
+    budgetSeconds: EXAMPLE_SECONDS,
     transcripts: [
       {
         transcript: EXAMPLE_PAIR,
         contentHash: EXAMPLE_HASH,
+        estimatedSeconds: EXAMPLE_SECONDS,
       },
     ],
   },

@@ -27,6 +27,7 @@ describe("Kora reviews (e2e)", () => {
     more,
     save,
     next,
+    stop,
     ids,
     exportOf,
     finish,
@@ -61,7 +62,7 @@ describe("Kora reviews (e2e)", () => {
     expect(first).toMatchObject({
       phase: KoraReviewPhase.Reviewing,
       collectProfile: true,
-      assignment: { extra: false, size: 3, savedExport: null },
+      assignment: { extra: false, budgetSeconds: null, savedExport: null },
     });
     expect(first.assignment?.transcripts).toHaveLength(1);
     expect(first.assignment?.transcripts[0].contentHash).toMatch(/^sha256:/);
@@ -135,7 +136,9 @@ describe("Kora reviews (e2e)", () => {
   it("finishes, then offers extra reviews from transcripts it hasn't seen, and counts them", async () => {
     await upload(6);
     const browser = await participant();
-    const first = await finish(browser, await state(browser));
+    const first = await finish(browser, await state(browser), {
+      stopAfter: 3,
+    });
     expect(first.body).toEqual({ completed: true, removed: [] });
     expect(first.given).toHaveLength(3);
     expect((await state(browser)).phase).toBe(KoraReviewPhase.Finished);
@@ -148,6 +151,31 @@ describe("Kora reviews (e2e)", () => {
       phase: KoraReviewPhase.Finished,
       extraReviews: 3,
     });
+  });
+
+  it("stops on request, releasing the pair in progress to the next reviewer", async () => {
+    await upload(2, { reviews: 1 });
+    const browser = await participant();
+    const s = await state(browser);
+    const id = s.assignment?.id ?? "";
+    await save(browser, id, exportOf(s, { done: ids(s.assignment) })).expect(
+      200,
+    );
+    const inProgress = await next(browser, id);
+    expect(inProgress).not.toBeNull();
+
+    await stop(await participant(), id).expect(404);
+    await stop(browser, id).expect(204);
+    await stop(browser, id).expect(204);
+
+    expect(await next(browser, id)).toBeNull();
+    expect(await state(browser)).toMatchObject({
+      phase: KoraReviewPhase.Finished,
+    });
+    const other = await state(await participant());
+    expect(ids(other.assignment)).toEqual([
+      inProgress?.transcript.transcriptId,
+    ]);
   });
 
   it("stops asking for the profile once an export answers it", async () => {
@@ -176,7 +204,7 @@ describe("Kora reviews (e2e)", () => {
   });
 
   it("releases a pair left unchanged for a day, swapping it on the reviewer's return", async () => {
-    await upload(2, { reviews: 1, perAssignment: 1 });
+    await upload(2, { reviews: 1 });
     const one = await participant();
     const held = await state(one);
     const heldId = ids(held.assignment)[0];

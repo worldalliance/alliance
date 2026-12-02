@@ -12,6 +12,8 @@ export function createScreens(ctx: ScreensCtx) {
     catLabel,
     category,
     changed,
+    confirmStop,
+    cur,
     ensure,
     fetchNext,
     finishFlow,
@@ -130,5 +132,44 @@ export function createScreens(ctx: ScreensCtx) {
     if (failed) announce("Couldn't load the next conversation.");
   }
 
-  return { needsWarning, renderLoading, renderWarning };
+  function renderStop({ failed }: { failed: boolean }) {
+    app.replaceChildren(
+      page({
+        stage: progressText(),
+        title: failed ? "Couldn't stop" : "Stop reviewing?",
+        instructions: failed
+          ? "Check your connection, then try again."
+          : "Your answers on this conversation won't be kept. Your finished reviews are saved.",
+        actions: [
+          h(
+            "button",
+            {
+              class: "big primary",
+              type: "button",
+              onclick: () => keepReviewing(),
+            },
+            "Keep reviewing",
+          ),
+          h(
+            "button",
+            {
+              class: "big ghost",
+              type: "button",
+              onclick: () => void confirmStop(),
+            },
+            failed ? "Try again" : "Stop and lose this conversation",
+          ),
+        ],
+      }),
+    );
+    if (failed) announce("Couldn't stop.");
+  }
+  function keepReviewing() {
+    const t = cur();
+    const i = t && !res(t).optedOut ? S.list.indexOf(t) : firstPendingIndex();
+    if (i === -1) finishFlow();
+    else openTranscript(i);
+  }
+
+  return { needsWarning, renderLoading, renderStop, renderWarning };
 }

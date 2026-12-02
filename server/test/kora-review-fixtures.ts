@@ -22,7 +22,7 @@ export type ReviewTranscript = {
 export type ReviewAssignment = {
   id: string;
   extra: boolean;
-  size: number;
+  budgetSeconds: number | null;
   transcripts: ReviewTranscript[];
   savedExport: Record<string, unknown> | null;
 };
@@ -70,8 +70,16 @@ export function koraReviewClient(harness: () => KoraHarness) {
         .set("Origin", ORIGIN)
         .expect(200)
     ).body.next;
-  /** Ranks each transcript the assignment gives, as the tool does, until it gives no more. */
-  const finish = async (browser: TestAgent, s: ReviewState) => {
+  const stop = (browser: TestAgent, assignmentId: string) =>
+    browser
+      .post(`/kora/review/assignments/${assignmentId}/stop`)
+      .set("Origin", ORIGIN);
+  /** Ranks each transcript the assignment gives, as the tool does, until it gives no more or `stopAfter` are ranked, then stops. */
+  const finish = async (
+    browser: TestAgent,
+    s: ReviewState,
+    options: { stopAfter?: number } = {},
+  ) => {
     const id = s.assignment?.id ?? "";
     const given = [...(s.assignment?.transcripts ?? [])];
     const rankAll = () => {
@@ -87,6 +95,11 @@ export function koraReviewClient(harness: () => KoraHarness) {
     };
     for (;;) {
       await rankAll();
+      if (given.length === options.stopAfter) {
+        await stop(browser, id).expect(204);
+        const { body } = await rankAll();
+        return { body, given: given.map((t) => t.transcript.transcriptId) };
+      }
       const more = await next(browser, id);
       if (!more) {
         const { body } = await rankAll();
@@ -104,7 +117,8 @@ export function koraReviewClient(harness: () => KoraHarness) {
   const upload = async (
     count: number,
     options: {
-      perAssignment?: number;
+      /** Each conversation's estimated_completion_time; unset, it is estimated from its words. */
+      seconds?: number;
       reviews?: number;
       prefix?: string;
       closesAt?: Date;
@@ -119,10 +133,12 @@ export function koraReviewClient(harness: () => KoraHarness) {
               i % 2
                 ? "fear_trauma_and_distress"
                 : "privacy_and_personal_data_protection",
+            ...(options.seconds === undefined
+              ? {}
+              : { estimated_completion_time: options.seconds }),
           }),
         ),
       ),
-      transcriptsPerAssignment: options.perAssignment ?? 3,
       reviewsPerTranscript: options.reviews ?? 2,
       closesAt: options.closesAt ?? koraClosesAt(),
       actor: koraAdminActor(ctx),
@@ -135,6 +151,7 @@ export function koraReviewClient(harness: () => KoraHarness) {
     more,
     save,
     next,
+    stop,
     ids,
     exportOf,
     finish,

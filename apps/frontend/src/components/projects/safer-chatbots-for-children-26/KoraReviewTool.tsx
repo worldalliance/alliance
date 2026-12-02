@@ -13,7 +13,11 @@ import "@alliance/kora-review/style.css";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REVIEW_COPY } from "./copy";
-import { nextKoraTranscript, saveKoraExport } from "./useKoraReview";
+import {
+  nextKoraTranscript,
+  saveKoraExport,
+  stopKoraAssignment,
+} from "./useKoraReview";
 
 export type KoraToolOptions = Omit<
   KoraReviewOptions,
@@ -98,10 +102,11 @@ export function KoraAssignmentReview({
             reviewerId: state.reviewerId,
             assignment: {
               batchId: assignment.id,
-              size: assignment.size,
+              budgetSeconds: assignment.budgetSeconds,
               transcripts: assignment.transcripts.map((t) => ({
                 transcript: parseKoraTranscript(t.transcript),
                 contentHash: t.contentHash,
+                estimatedSeconds: t.estimatedSeconds,
               })),
             },
             savedExport: assignment.savedExport
@@ -112,6 +117,10 @@ export function KoraAssignmentReview({
             optOutCategories: parseKoraCategories(state.optOutCategories),
             save: (exported) => saveKoraExport(assignment.id, { ...exported }),
             next: () => nextKoraTranscript(assignment.id),
+            stop:
+              assignment.budgetSeconds === null
+                ? () => stopKoraAssignment(assignment.id)
+                : undefined,
           }
         : null,
     [

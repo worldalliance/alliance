@@ -36,11 +36,12 @@ serveApi(
             ? {
                 id: "as1",
                 extra: false,
-                size: 10,
+                budgetSeconds: 900,
                 transcripts: [
                   {
                     transcript: sampleTranscript,
                     contentHash: `sha256:${"0".repeat(64)}`,
+                    estimatedSeconds: 300,
                   },
                 ],
                 savedExport: null,
@@ -102,7 +103,9 @@ test("opens the review over the page, with a close button that brings it back", 
   renderTask(action);
   await begin();
   await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
-  expect(document.querySelector(".prog")?.textContent).toBe("1 of 10");
+  expect(document.querySelector(".prog")?.textContent).toBe(
+    "0 reviewed. About 15 minutes remaining",
+  );
   fireEvent.click(
     screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
   );

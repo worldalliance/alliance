@@ -26,11 +26,12 @@ export default function TranscriptPreviewPage() {
       reviewerId: "admin-preview",
       assignment: {
         batchId: `preview-${batchId}`,
-        size: 1,
+        budgetSeconds: preview.data.estimatedSeconds,
         transcripts: [
           {
             transcript: parseKoraTranscript(preview.data.transcript),
             contentHash: preview.data.contentHash,
+            estimatedSeconds: preview.data.estimatedSeconds,
           },
         ],
       },

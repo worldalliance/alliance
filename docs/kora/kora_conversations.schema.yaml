@@ -132,6 +132,14 @@ $defs:
           platform defaults it to n_turns > 3. Present so KORA can set it
           explicitly where it would rather not rely on n_turns (6, section 12
           decision 4).
+      estimated_completion_time:
+        type: integer
+        minimum: 1
+        description: >-
+          Estimated seconds to review this conversation. Optional; the platform
+          estimates it from the conversation's words at 250 per minute. A
+          member's review action holds 15 minutes of conversations by this
+          estimate.
       conversation:
         $ref: "#/$defs/conversation"
       reference_verdict:

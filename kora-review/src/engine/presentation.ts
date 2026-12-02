@@ -1,8 +1,11 @@
-import type { PresentationCtx } from "./context.js";
+import type { Late, PresentationCtx } from "./context.js";
 import type { Kid, Props } from "./runtime.js";
+import type { Screen } from "./types.js";
 
 export function createPresentation(ctx: PresentationCtx) {
-  const { catLabel, h, hueOf, icon, o, progressPercent } = ctx;
+  const { S, canStop, catLabel, h, hueOf, icon, o, progressPercent } = ctx;
+  const stopHere: Late["stopHere"] = () => ctx.late().stopHere();
+  const STOPPABLE = new Set<Screen>(["review", "warning", "loading"]);
 
   function catChip(c: string) {
     return h(
@@ -20,18 +23,20 @@ export function createPresentation(ctx: PresentationCtx) {
       h(
         "div",
         { class: "wrap" },
-        h(
-          "div",
-          {
-            class: "bar",
-            role: "progressbar",
-            "aria-label": "Task progress",
-            "aria-valuenow": percent,
-            "aria-valuemin": 0,
-            "aria-valuemax": 100,
-          },
-          h("div", { class: "bar-fill", style: `width:${percent}%` }),
-        ),
+        percent === null
+          ? null
+          : h(
+              "div",
+              {
+                class: "bar",
+                role: "progressbar",
+                "aria-label": "Task progress",
+                "aria-valuenow": percent,
+                "aria-valuemin": 0,
+                "aria-valuemax": 100,
+              },
+              h("div", { class: "bar-fill", style: `width:${percent}%` }),
+            ),
         h(
           "div",
           { class: "rrow" },
@@ -49,6 +54,13 @@ export function createPresentation(ctx: PresentationCtx) {
               )
             : null,
           h("span", { class: "prog" }, stage),
+          canStop() && STOPPABLE.has(S.screen)
+            ? h(
+                "button",
+                { type: "button", class: "link stop-here", onclick: stopHere },
+                "Stop here",
+              )
+            : null,
         ),
       ),
     );

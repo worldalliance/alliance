@@ -1,14 +1,19 @@
 import { KoraUserBatchStatus } from "@alliance/common/kora";
+import { budgetSeconds } from "./kora-pool";
 
 export type KoraAssignmentProgress = {
   id: string;
+  actionId: number | null;
   createdAt: Date;
   releasedAt: Date | null;
   closesAt: Date | null;
   completedAt: Date | null;
-  total: number;
+  /** Not released. */
+  held: number;
   /** Done or opted out. */
   progress: number;
+  /** Estimated seconds of the transcripts counted in `progress`. */
+  reviewedSeconds: number;
   /** Done only. */
   ranked: number;
 };
@@ -16,7 +21,6 @@ export type KoraAssignmentProgress = {
 export type KoraOffer = {
   releasedAt: Date;
   closesAt: Date | null;
-  size: number;
 };
 
 export type KoraUserBatch = {
@@ -26,7 +30,8 @@ export type KoraUserBatch = {
   releasedAt: Date;
   closesAt: Date | null;
   progress: number;
-  total: number;
+  /** Null once it isn't open, and for one without a budget, which goes on until the reviewer stops. */
+  remainingMinutes: number | null;
 };
 
 export type KoraHome = {
@@ -46,6 +51,12 @@ function statusOf(
   return KoraUserBatchStatus.Open;
 }
 
+function remainingMinutes(assignment: KoraAssignmentProgress): number | null {
+  const budget = budgetSeconds(assignment);
+  if (budget === null) return null;
+  return Math.max(0, Math.ceil((budget - assignment.reviewedSeconds) / 60));
+}
+
 /** The offer shows only while no assignment is open. */
 export function koraHome(params: {
   now: Date;
@@ -53,18 +64,20 @@ export function koraHome(params: {
   offer: KoraOffer | null;
 }): KoraHome {
   const rows = params.assignments
-    .filter((a) => a.total > 0)
+    .filter((a) => a.held > 0)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .map(
-      (a): KoraUserBatch => ({
+    .map((a): KoraUserBatch => {
+      const status = statusOf(a, params.now);
+      return {
         id: a.id,
-        status: statusOf(a, params.now),
+        status,
         releasedAt: a.releasedAt ?? a.createdAt,
         closesAt: a.closesAt,
         progress: a.progress,
-        total: a.total,
-      }),
-    );
+        remainingMinutes:
+          status === KoraUserBatchStatus.Open ? remainingMinutes(a) : null,
+      };
+    });
   const open = rows.some((r) => r.status === KoraUserBatchStatus.Open);
   const offer: KoraUserBatch[] =
     params.offer && !open
@@ -75,7 +88,7 @@ export function koraHome(params: {
             releasedAt: params.offer.releasedAt,
             closesAt: params.offer.closesAt,
             progress: 0,
-            total: params.offer.size,
+            remainingMinutes: null,
           },
         ]
       : [];

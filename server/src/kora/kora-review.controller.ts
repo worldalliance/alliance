@@ -31,6 +31,7 @@ import {
 import {
   KoraReviewService,
   KoraSaveError,
+  KoraStopError,
   type KoraIdentity,
 } from "./kora-review.service";
 import { KoraSessionService } from "./kora-session.service";
@@ -135,6 +136,33 @@ export class KoraReviewController {
     });
     if (!next.ok) throw new NotFoundException("Assignment not found");
     return new KoraNextTranscriptDto(next.value);
+  }
+
+  /** Ends an assignment without a budget, releasing its pending transcript. */
+  @Post("assignments/:id/stop")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(AllowedOriginGuard)
+  @ApiNoContentResponse()
+  async stop(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Req() req: JwtRequest,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const stopped = await this.reviewService.stop({
+      identity: await this.identity(req, res),
+      assignmentId: id,
+    });
+    if (stopped.ok) return;
+    switch (stopped.error) {
+      case KoraStopError.NotFound:
+        throw new NotFoundException("Assignment not found");
+      case KoraStopError.Budgeted:
+        throw new BadRequestException(
+          "An action's review ends once its conversations are reviewed.",
+        );
+      default:
+        throw new Error(`unknown refusal: ${stopped.error satisfies never}`);
+    }
   }
 
   @Post("assignments/:id/active-time")

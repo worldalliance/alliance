@@ -16,7 +16,39 @@ export type CheckedTranscript = {
   category: string;
   content: Record<string, unknown>;
   contentHash: string;
+  estimatedSeconds: number;
 };
+
+const WORDS_PER_MINUTE = 250;
+
+/** Reading time of the conversation's messages at WORDS_PER_MINUTE, in whole seconds. */
+export function estimatedReadSeconds(conversation: { text: string }[]): number {
+  const words = conversation.flatMap((turn) =>
+    turn.text.trim().split(/\s+/).filter(Boolean),
+  ).length;
+  return Math.max(1, Math.ceil((words / WORDS_PER_MINUTE) * 60));
+}
+
+/** KORA's estimated_completion_time when given, else the reading time. */
+function estimatedSeconds(params: {
+  record: unknown;
+  content: KoraTranscript;
+}): Result<number, string> {
+  const given =
+    params.record &&
+    typeof params.record === "object" &&
+    "estimated_completion_time" in params.record
+      ? params.record.estimated_completion_time
+      : undefined;
+  if (given === undefined) {
+    return R.success(estimatedReadSeconds(params.content.conversation));
+  }
+  return typeof given === "number" && Number.isInteger(given) && given > 0
+    ? R.success(given)
+    : R.failure(
+        `estimated_completion_time must be a positive whole number of seconds, not ${JSON.stringify(given)}`,
+      );
+}
 
 export function koraAjv(): Ajv2020 {
   const ajv = new Ajv2020({ strict: true, allErrors: true });
@@ -68,9 +100,11 @@ export function checkTranscripts(params: {
       continue;
     }
     const content = fromKoraConversation(record.record);
-    const problems = validTranscript(content)
-      ? []
-      : ajvProblems(validTranscript.errors);
+    const estimate = validTranscript(content)
+      ? estimatedSeconds({ record: record.record, content })
+      : null;
+    const problems = estimate ? [] : ajvProblems(validTranscript.errors);
+    if (estimate && !estimate.ok) problems.push(estimate.error);
     const id = content.transcriptId;
     if (typeof id !== "string") {
       rejected.push({ line: record.line, problems });
@@ -89,7 +123,7 @@ export function checkTranscripts(params: {
       );
     }
     seen.set(id, earlier ?? record.line);
-    if (problems.length > 0) {
+    if (problems.length > 0 || !estimate?.ok) {
       rejected.push({ line: record.line, problems });
       continue;
     }
@@ -98,6 +132,7 @@ export function checkTranscripts(params: {
       category: String(content.category),
       content,
       contentHash: contentHash(content),
+      estimatedSeconds: estimate.value,
     });
   }
   if (rejected.length > 0) return R.failure(rejected);

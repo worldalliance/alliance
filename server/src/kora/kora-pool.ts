@@ -8,6 +8,16 @@ import { type Candidate, pickNext } from "./kora-assignment-pick";
 
 export const KORA_RELEASE_AFTER_HOURS = 24;
 
+/** An assignment started from a Kora review action holds this much estimated review time. */
+export const KORA_ACTION_BUDGET_SECONDS = 15 * 60;
+
+/** Null for an assignment not started from an action, which gives transcripts until the reviewer stops. */
+export function budgetSeconds(assignment: {
+  actionId: number | null;
+}): number | null {
+  return assignment.actionId === null ? null : KORA_ACTION_BUDGET_SECONDS;
+}
+
 const RELEASE_WINDOW = `make_interval(hours => ${KORA_RELEASE_AFTER_HOURS})`;
 
 /** Batch `b` is open: its transcripts can be given to reviewers. */
@@ -49,7 +59,7 @@ export async function candidates(
   reviewerId: string,
 ): Promise<BatchCandidate[]> {
   const rows: BatchCandidate[] = await manager.query(
-    `SELECT t."id", t."category", b."closesAt",
+    `SELECT t."id", t."category", t."estimatedSeconds", b."closesAt",
          b."reviewsPerTranscript" - ${COUNTED_REVIEWS} AS "deficit"
        FROM "kora_transcript" t
        JOIN "kora_batch" b ON b."id" = t."batchId"
@@ -110,22 +120,29 @@ export function heldRows(
 
 /**
  * The transcript the reviewer should review next: the pending one the
- * assignment holds, else a newly picked one while it has fewer than `size`,
- * else null. Run under the reviewer's lock.
+ * assignment holds, else a newly picked one that fits its budget, else null.
+ * Run under the reviewer's lock.
  */
 export async function bindNext(
   manager: EntityManager,
-  params: { assignment: KoraAssignment; size: number },
+  assignment: KoraAssignment,
 ): Promise<KoraTranscript | null> {
-  const { assignment, size } = params;
   await releaseExpired(manager, assignment.id);
-  const held = await heldRows(manager, assignment.id);
+  const held = (await heldRows(manager, assignment.id)).map((r) => ({
+    status: r.status,
+    transcript: loadedTranscript(r),
+  }));
   const pending = held.find((r) => r.status === KoraReviewStatus.Pending);
-  if (pending?.transcript) return pending.transcript;
-  if (held.length >= size) return null;
+  if (pending) return pending.transcript;
+  const budget = budgetSeconds(assignment);
   const picked = pickNext({
     candidates: await candidates(manager, assignment.reviewerId),
-    bound: held.flatMap((r) => (r.transcript ? [r.transcript.category] : [])),
+    bound: held.map((r) => r.transcript.category),
+    remainingSeconds:
+      budget === null
+        ? null
+        : budget -
+          held.reduce((sum, r) => sum + r.transcript.estimatedSeconds, 0),
     random: Math.random,
   });
   if (!picked) return null;
@@ -143,4 +160,13 @@ export async function bindNext(
     status: KoraReviewStatus.Pending,
   });
   return manager.findOneByOrFail(KoraTranscript, { id: picked.id });
+}
+
+export function loadedTranscript(
+  row: KoraAssignmentTranscript,
+): KoraTranscript {
+  if (!row.transcript) {
+    throw new Error(`transcript ${row.transcriptId} wasn't loaded`);
+  }
+  return row.transcript;
 }

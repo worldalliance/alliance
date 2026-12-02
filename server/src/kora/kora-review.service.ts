@@ -15,15 +15,13 @@ import type {
 } from "./dto/kora-review.dto";
 import { KoraAssignmentTranscript } from "./entities/kora-assignment-transcript.entity";
 import { KoraAssignment } from "./entities/kora-assignment.entity";
-import { KoraBatch } from "./entities/kora-batch.entity";
 import { KoraReviewer } from "./entities/kora-reviewer.entity";
 import { KoraTranscript } from "./entities/kora-transcript.entity";
-import { actionTimeUp, recordActiveTime } from "./kora-active-time";
+import { recordActiveTime } from "./kora-active-time";
 import {
-  completionOf,
   emitActionReviewed,
   finishAssignment,
-  logCompletion,
+  stopAssignment,
 } from "./kora-completion";
 import {
   changedResults,
@@ -37,9 +35,11 @@ import { koraOffer, koraProgress } from "./kora-home-queries";
 import { openAssignment } from "./kora-open-assignment";
 import {
   bindNext,
+  budgetSeconds,
   candidates,
   earliestClose,
   heldRows,
+  loadedTranscript,
   newestOpenBatch,
   releaseExpired,
 } from "./kora-pool";
@@ -55,6 +55,12 @@ export enum KoraSaveError {
 }
 
 export type KoraSaved = { completed: boolean; removed: string[] };
+
+export enum KoraStopError {
+  NotFound = "not_found",
+  /** An action's assignment ends when its budget is reviewed, not on request. */
+  Budgeted = "budgeted",
+}
 
 export type KoraSaveRefusal =
   | { error: KoraSaveError.NotFound }
@@ -209,7 +215,7 @@ export class KoraReviewService {
     exported: Record<string, unknown>;
   }): Promise<Result<KoraSaved, KoraSaveRefusal>> {
     const reviewer = await this.reviewerFor(params.identity);
-    const outcome = await this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction(async (manager) => {
       await lockReviewer(manager, reviewer.id);
       const assignment = await manager.findOneBy(KoraAssignment, {
         id: params.assignmentId,
@@ -250,15 +256,6 @@ export class KoraReviewService {
         });
       }
       const { statuses, profileAnswered, optOutCategories } = checked.value;
-      const size = await this.sizeOf(manager, assignment);
-      const completed =
-        assignment.completedAt !== null ||
-        ((held.length >= size || actionTimeUp(assignment)) &&
-          [...statuses.values()].every((s) => s !== KoraReviewStatus.Pending));
-      const completion =
-        completed && assignment.completedAt === null
-          ? completionOf({ assignment, reviewer, statuses: statuses.values() })
-          : null;
       const now = new Date();
       const changed = changedResults(
         currentExport(assignment.export),
@@ -270,7 +267,6 @@ export class KoraReviewService {
         {
           export: redactExport(exported),
           lastActivityAt: now,
-          completedAt: completed ? (assignment.completedAt ?? now) : null,
         },
       );
       for (const [transcriptId, status] of statuses) {
@@ -282,7 +278,6 @@ export class KoraReviewService {
             : { status },
         );
       }
-      if (completion) await logCompletion(manager, completion);
       if (optOutCategories.length > 0) {
         await manager.query(
           `UPDATE "kora_reviewer" SET "optOutCategories" = ARRAY(
@@ -298,13 +293,11 @@ export class KoraReviewService {
           { profileAnsweredAt: now },
         );
       }
-      return R.success({ saved: { completed, removed }, completion });
+      return R.success({
+        completed: assignment.completedAt !== null,
+        removed,
+      });
     });
-    if (!outcome.ok) return outcome;
-    if (outcome.value.completion) {
-      emitActionReviewed(this.events, outcome.value.completion);
-    }
-    return R.success(outcome.value.saved);
   }
 
   /**
@@ -324,12 +317,7 @@ export class KoraReviewService {
       });
       if (!assignment) return null;
       if (assignment.completedAt) return { transcript: null, completion: null };
-      const transcript = actionTimeUp(assignment)
-        ? null
-        : await bindNext(manager, {
-            assignment,
-            size: await this.sizeOf(manager, assignment),
-          });
+      const transcript = await bindNext(manager, assignment);
       const completion = transcript
         ? null
         : await finishAssignment(manager, { assignment, reviewer });
@@ -340,14 +328,30 @@ export class KoraReviewService {
     return R.success(outcome.transcript);
   }
 
-  private async sizeOf(
-    manager: EntityManager,
-    assignment: KoraAssignment,
-  ): Promise<number> {
-    const batch = await manager.findOneByOrFail(KoraBatch, {
-      id: assignment.schemaBatchId,
+  /**
+   * Ends an assignment without a budget at the reviewer's request, releasing
+   * its pending transcript.
+   */
+  async stop(params: {
+    identity: KoraIdentity;
+    assignmentId: string;
+  }): Promise<Result<void, KoraStopError>> {
+    const reviewer = await this.reviewerFor(params.identity);
+    return this.dataSource.transaction(async (manager) => {
+      await lockReviewer(manager, reviewer.id);
+      const assignment = await manager.findOneBy(KoraAssignment, {
+        id: params.assignmentId,
+        reviewerId: reviewer.id,
+      });
+      if (!assignment) return R.failure(KoraStopError.NotFound);
+      if (budgetSeconds(assignment) !== null) {
+        return R.failure(KoraStopError.Budgeted);
+      }
+      if (!assignment.completedAt) {
+        await stopAssignment(manager, { assignment, reviewer });
+      }
+      return R.success(undefined);
     });
-    return batch.transcriptsPerAssignment;
   }
 
   private async reviewerFor(identity: KoraIdentity): Promise<KoraReviewer> {
@@ -449,8 +453,7 @@ export class KoraReviewService {
     reviewer: KoraReviewer,
     assignment: KoraAssignment,
   ): Promise<KoraReviewState> {
-    const size = await this.sizeOf(manager, assignment);
-    await bindNext(manager, { assignment, size });
+    await bindNext(manager, assignment);
     const held = await heldRows(manager, assignment.id);
     if (held.length === 0) {
       await finishAssignment(manager, { assignment, reviewer });
@@ -459,7 +462,7 @@ export class KoraReviewService {
     const loaded: KoraLoadedAssignment = {
       id: assignment.id,
       extra: assignment.extra,
-      size,
+      budgetSeconds: budgetSeconds(assignment),
       transcripts: held.map(loadedTranscript),
       savedExport: asRecord(currentExport(assignment.export)),
     };
@@ -496,12 +499,6 @@ export class KoraReviewService {
     });
     return this.reviewing(manager, reviewer, assignment);
   }
-}
-function loadedTranscript(row: KoraAssignmentTranscript): KoraTranscript {
-  if (!row.transcript) {
-    throw new Error(`transcript ${row.transcriptId} wasn't loaded`);
-  }
-  return row.transcript;
 }
 
 async function lockReviewer(
