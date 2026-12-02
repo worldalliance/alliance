@@ -18,4 +18,17 @@ describe("the add picker", () => {
       await screen.findByRole("option", { name: "Time picker" }),
     ).toBeTruthy();
   });
+
+  it("finds the profile photo field by searching \"image\", its kind", async () => {
+    renderFormBuilder({
+      pages: [{ id: "p1", fields: [] }],
+      outputViews: [],
+      aggregateViews: [],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add element" }));
+    fireEvent.change(searchElements(), { target: { value: "image" } });
+    expect(
+      await screen.findByRole("option", { name: "Profile photo upload" }),
+    ).toBeTruthy();
+  });
 });
