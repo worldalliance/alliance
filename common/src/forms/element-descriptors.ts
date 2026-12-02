@@ -29,7 +29,7 @@ export const FIELD_KIND_NAMES = {
   contract: "Contract Field",
   list: "List Field",
   custom: "Custom Component Field",
-  image: "Image Upload Field",
+  image: "Profile photo upload field",
   toggle: "Toggle Field",
   timePicker: "Time Picker Field",
   conversation: "Conversation Field",
