@@ -34,8 +34,7 @@ let sharePublicly: boolean;
 let shares: unknown[];
 let shareRefused: boolean;
 
-const SENTENCE =
-  "Sam reviewed 2 simulated chatbot conversations about online safety.";
+const SENTENCE = "I reviewed 2 transcripts about online safety.";
 const koraOutput = () => ({
   output: {
     id: 0,

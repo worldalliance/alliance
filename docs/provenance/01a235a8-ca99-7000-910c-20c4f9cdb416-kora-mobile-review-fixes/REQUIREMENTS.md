@@ -14,3 +14,5 @@ task: Fix the Kora review issues on mobile that emulator testing on iOS and Andr
 - The fullscreen button on videos inside the review works on mobile. (agent-proposed, user-approved)
 - The intro being remembered per device rather than per member is out of scope for this task. (user-originated)
 - Focusing the explanation field of the web withdrawal dialog (`sharedweb/forms/WithdrawalMenu.tsx`) doesn't zoom the page on iOS: its text is at least 16px. On iOS the review stayed zoomed in after the member cancelled the dialog. (agent-proposed, user-approved)
+- This PR also fixes whatever blocks its CI, including `main`'s change to the Kora output sentence (`2dc59d7a1`), which left the server typecheck, its unit tests and its end-to-end test failing. (user-originated)
+- The Kora output sentence is `I reviewed <n> transcripts about <topics>.`, with "transcript" singular when `<n>` is 1, as `main`'s `2dc59d7a1` set it. This supersedes the sentence requirement in `01a23507-c0db-7000-9756-67804ab2170e-kora-action-output`. (2dc59d7a1-proposed, user-approved)

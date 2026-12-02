@@ -39,15 +39,11 @@ const sentenceOf = (output: OutputBody["output"]) =>
 
 describe("Kora review action output (e2e)", () => {
   let ctx: TestContext;
-  let name: string;
   const { liveAction, upload, member, rate, eventuallyCompleted } =
     koraActionFixtures(() => ctx);
 
   beforeAll(async () => {
     ctx = await createTestApp([KoraModule]);
-    ({ name } = await ctx.dataSource
-      .getRepository(User)
-      .findOneByOrFail({ id: ctx.testUserId }));
   }, 50000);
 
   beforeEach(async () => {
@@ -107,7 +103,8 @@ describe("Kora review action output (e2e)", () => {
 
   it("shows the member their sentence and shares it on their activity card", async () => {
     const kora = await completeTwoRated();
-    const expected = `${name} reviewed 2 simulated chatbot conversations about personal boundaries and online safety.`;
+    const expected =
+      "I reviewed 2 transcripts about personal boundaries and online safety.";
 
     const own = await output(kora.id);
     expect(own.sharePublicly).toBe(true);
