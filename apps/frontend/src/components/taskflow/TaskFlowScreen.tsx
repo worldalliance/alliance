@@ -35,7 +35,12 @@ export function TaskFlowPage({
     <div className="flex min-h-0 flex-1 flex-col">
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        // A scrollbar appearing, as when a list opens below a field, mustn't
+        // shift the column. From the 640px column plus two 17px scrollbars,
+        // both edges keep it centred and level with the header and footer.
+        // Narrower, one edge keeps its left side level with theirs, up to half
+        // a scrollbar off from a 640px window.
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] min-[674px]:[scrollbar-gutter:stable_both-edges]"
       >
         <div className={cn(FLOW_COLUMN, "pb-6")}>{children}</div>
       </div>
