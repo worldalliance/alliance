@@ -48,6 +48,25 @@ describe("the download app display block", () => {
       expect(link.getAttribute("target")).toBe("_blank");
     }
   });
+
+  it("offers a QR code for each store, captioned with a link to it", () => {
+    render(
+      <RenderDisplayBlock block={{ type: "display", kind: "downloadApp" }} />,
+    );
+    for (const [store, href] of [
+      ["App Store", APP_STORE_URL],
+      ["Google Play", GOOGLE_PLAY_URL],
+    ]) {
+      expect(
+        screen.getByRole("img", { name: `QR code for ${store}` }),
+      ).toBeTruthy();
+      expect(
+        screen
+          .getByRole("link", { name: `${store} ${linkHints.opensInNewTab}` })
+          .getAttribute("href"),
+      ).toBe(href);
+    }
+  });
 });
 
 describe("the header display block", () => {
