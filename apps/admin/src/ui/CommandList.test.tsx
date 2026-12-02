@@ -87,4 +87,13 @@ describe("optionMatches", () => {
     expect(optionMatches({ label: "Café" }, "CAFE")).toBe(true);
     expect(optionMatches({ label: "Date", detail: null }, "x")).toBe(false);
   });
+
+  it("matches a keyword it doesn't show", () => {
+    expect(
+      optionMatches(
+        { label: "Time picker", keywords: ["timePicker"] },
+        "timepicker",
+      ),
+    ).toBe(true);
+  });
 });

@@ -13,6 +13,8 @@ export type CommandItem = {
   id: string;
   label: string;
   detail?: string;
+  /** Also found by typing these, which aren't shown. */
+  keywords?: readonly string[];
   icon?: LucideIcon;
 };
 
@@ -22,7 +24,7 @@ type ListGroup = { value: string; items: readonly CommandItem[] };
 
 /**
  * A search box over a grouped list of things to do, for a popover: typing
- * filters by label and detail, the arrow keys move, Enter or a click runs
+ * filters by label, detail and keywords, the arrow keys move, Enter or a click runs
  * `onPick` with the item's id. The list keeps its height while filtering.
  */
 export function CommandList({
