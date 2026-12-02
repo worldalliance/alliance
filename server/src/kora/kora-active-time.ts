@@ -2,9 +2,6 @@ import { differenceInSeconds } from "date-fns";
 import type { EntityManager } from "typeorm";
 import { KoraAssignment } from "./entities/kora-assignment.entity";
 
-/** A Kora review action's task is done at this much active time, once the current conversation is finished. */
-export const KORA_ACTION_ACTIVE_SECONDS = 15 * 60;
-
 /** The most one report may add; clients report about every 30 seconds. */
 export const KORA_ACTIVE_REPORT_MAX_SECONDS = 60;
 
@@ -25,16 +22,6 @@ export function creditedSeconds(params: {
       elapsed,
       KORA_ACTIVE_REPORT_MAX_SECONDS,
     ),
-  );
-}
-
-export function actionTimeUp(assignment: {
-  actionId: number | null;
-  activeSeconds: number;
-}): boolean {
-  return (
-    assignment.actionId !== null &&
-    assignment.activeSeconds >= KORA_ACTION_ACTIVE_SECONDS
   );
 }
 

@@ -9,9 +9,13 @@ export class KoraBatch {
   @ApiProperty()
   id: string;
 
-  @Column({ type: "int" })
-  @ApiProperty()
-  transcriptsPerAssignment: number;
+  /**
+   * BACKCOMPAT(kora-transcripts-per-assignment): assignments are sized by
+   * estimated time and nothing reads or writes this; drop the column once
+   * production runs this code.
+   */
+  @Column({ type: "int", nullable: true })
+  transcriptsPerAssignment: number | null;
 
   @Column({ type: "int" })
   @ApiProperty()

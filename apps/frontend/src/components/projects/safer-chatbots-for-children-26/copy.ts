@@ -203,20 +203,24 @@ const conversations = (n: number) =>
 
 // Placeholder copy for the Active home base; the project lead will supply the final wording.
 export const HOME_COPY = {
-  review: (n: number) => `Review ${conversations(n)}`,
-  reviewMore: (n: number) =>
-    `Review ${n} more ${n === 1 ? "conversation" : "conversations"}`,
+  review: "Review conversations",
   by: (date: string) => ` by ${date}`,
   closesSoon: (relative: string) => ` · closes ${relative}`,
-  reviewedAll: (n: number) => `You reviewed all ${n}. Thank you`,
+  reviewedThanks: (n: number) => `You reviewed ${conversations(n)}. Thank you`,
   caughtUp: "You’re all caught up",
   caughtUpNote: "We’ll let you know when more conversations are ready.",
   reviewedSoFar: (n: number) => `${conversations(n)} reviewed so far`,
   startReviewing: "Start reviewing",
-  startIntro: (n: number) =>
-    `You have ${conversations(n)} to review. In each, a simulated child talks to an AI chatbot. You say whether the chatbot responded safely. You can stop and come back at any time.`,
+  startIntro:
+    "In each conversation, a simulated child talks to an AI chatbot. You say whether the chatbot responded safely. Review as many as you like, and stop whenever you want.",
   continueReviewing: "Continue reviewing",
-  reviewAnother: (n: number) => `Review another ${n}`,
+  reviewAnother: "Review more",
+  stopHere: "Stop here",
+  stopConfirm:
+    "Stop reviewing? Your finished reviews are saved. A conversation you started but didn’t finish won’t be kept.",
+  stopConfirmButton: "Stop reviewing",
+  stopCancel: "Keep going",
+  stopFailed: "We couldn’t stop your review. Try again.",
   startFailed: "We couldn’t start your conversations. Try again.",
   loadFailed: "We couldn’t load your conversations. Reload to try again.",
   exampleHeading: "New here? Try an example conversation",
@@ -232,7 +236,10 @@ export const HOME_COPY = {
   reviewed: "Reviewed",
   status: "Status",
   noClosingDate: "No closing date",
-  progress: (done: number, total: number) => `${done} of ${total}`,
+  progress: (done: number, remainingMinutes: number | null) =>
+    remainingMinutes
+      ? `${done} reviewed. About ${remainingMinutes} ${remainingMinutes === 1 ? "minute" : "minutes"} remaining`
+      : `${done} reviewed`,
   start: "Start",
   continue: "Continue",
   questions: "Questions?",

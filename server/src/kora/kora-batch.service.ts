@@ -50,7 +50,6 @@ export class KoraBatchService {
 
   async upload(params: {
     transcriptsText: string;
-    transcriptsPerAssignment: number;
     reviewsPerTranscript: number;
     closesAt: Date;
     actor: KoraActor;
@@ -71,7 +70,6 @@ export class KoraBatchService {
     }
     const batch = await this.dataSource.transaction(async (manager) => {
       const saved = await manager.save(KoraBatch, {
-        transcriptsPerAssignment: params.transcriptsPerAssignment,
         reviewsPerTranscript: params.reviewsPerTranscript,
         closesAt: params.closesAt,
       });

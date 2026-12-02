@@ -12,7 +12,6 @@ import type { KoraBatchSummary } from "../kora-batch.service";
 
 export class KoraBatchDto extends PickType(KoraBatch, [
   "id",
-  "transcriptsPerAssignment",
   "reviewsPerTranscript",
   "retiredAt",
   "closesAt",
@@ -24,7 +23,6 @@ export class KoraBatchDto extends PickType(KoraBatch, [
   constructor(input: KoraBatchSummary) {
     super();
     this.id = input.batch.id;
-    this.transcriptsPerAssignment = input.batch.transcriptsPerAssignment;
     this.reviewsPerTranscript = input.batch.reviewsPerTranscript;
     this.retiredAt = input.batch.retiredAt;
     this.closesAt = input.batch.closesAt;
@@ -34,13 +32,6 @@ export class KoraBatchDto extends PickType(KoraBatch, [
 }
 
 export class UploadKoraBatchDto {
-  @ApiProperty({ minimum: 1, maximum: 100 })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  transcriptsPerAssignment: number;
-
   @ApiProperty({ minimum: 1, maximum: 50 })
   @Type(() => Number)
   @IsInt()
@@ -82,9 +73,13 @@ export class KoraTranscriptPreviewDto {
   @ApiProperty()
   contentHash: string;
 
+  @ApiProperty()
+  estimatedSeconds: number;
+
   constructor(input: KoraTranscript) {
     this.transcript = transcriptContent(input);
     this.contentHash = input.contentHash;
+    this.estimatedSeconds = input.estimatedSeconds;
   }
 }
 

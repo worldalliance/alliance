@@ -55,10 +55,12 @@ export function createModel(ctx: ModelCtx) {
   const toTranscript = ({
     transcript: x,
     contentHash,
+    estimatedSeconds,
   }: KoraAssignedTranscript): Transcript => ({
     id: x.transcriptId,
     category: x.category,
     hash: contentHash,
+    estimatedSeconds,
     itemType: x.itemType,
     context: {
       title: x.scenarioTitle || "",
@@ -75,7 +77,7 @@ export function createModel(ctx: ModelCtx) {
   const S: State = {
     all: ALL,
     list: [...ALL],
-    size: o.assignment.size,
+    budgetSeconds: o.assignment.budgetSeconds,
     exhausted: false,
     results: {},
     reactions: {},
@@ -140,17 +142,36 @@ export function createModel(ctx: ModelCtx) {
   }
   const reviewed = (r: Result) => r.status === "done" || r.optedOut;
   const reviewedCount = () => S.all.filter((t) => reviewed(res(t))).length;
-  const needsMore = () => !S.exhausted && S.all.length < S.size;
+  // The host decides when the assignment is full, by answering next() with null.
+  const needsMore = () => !S.exhausted;
   const allReviewed = () =>
     !needsMore() && S.all.every((t) => reviewed(res(t)));
-  // Only unreviewed pairs open, so the current pair is always reviewed + 1.
-  const progressText = () =>
-    allReviewed()
-      ? `${S.all.length} of ${S.all.length} reviewed`
-      : `${reviewedCount() + 1} of ${S.size}`;
-
-  const progressPercent = () =>
-    allReviewed() ? 100 : Math.round((reviewedCount() / S.size) * 100);
+  const reviewedSeconds = () =>
+    S.all
+      .filter((t) => reviewed(res(t)))
+      .reduce((sum, t) => sum + t.estimatedSeconds, 0);
+  const remainingMinutes = () =>
+    S.budgetSeconds === null
+      ? null
+      : Math.max(0, Math.ceil((S.budgetSeconds - reviewedSeconds()) / 60));
+  const progressText = () => {
+    const done = `${reviewedCount()} reviewed`;
+    const left = allReviewed() ? 0 : remainingMinutes();
+    return left
+      ? `${done}. About ${left} ${left === 1 ? "minute" : "minutes"} remaining`
+      : done;
+  };
+  /** Null for an assignment without a budget, which has no end to measure against. */
+  const progressPercent = () => {
+    if (allReviewed()) return 100;
+    if (S.budgetSeconds === null) return null;
+    return Math.min(
+      100,
+      Math.round((reviewedSeconds() / S.budgetSeconds) * 100),
+    );
+  };
+  const canStop = () =>
+    S.budgetSeconds === null && !!o.stop && !S.isDone && reviewedCount() > 0;
 
   /* ---------- Restore from the host's saved export ---------- */
   const ANSWER_KEYS = [
@@ -291,6 +312,7 @@ export function createModel(ctx: ModelCtx) {
     iso,
     needsMore,
     nextPendingIndex,
+    canStop,
     progressPercent,
     progressText,
     refreshList,

@@ -7,8 +7,8 @@ import {
   clone,
   el,
   expectValid,
+  given,
   handle,
-  hash,
   mount,
   pairs,
   saves,
@@ -18,10 +18,6 @@ import {
 
 useMountHarness();
 
-const given = (id: string) => {
-  const transcript = pairs.find((p) => p.transcriptId === id)!;
-  return { transcript, contentHash: hash(transcript) };
-};
 const heading = () => el.querySelector("h1")?.textContent ?? "";
 const title = (id: string) =>
   pairs.find((p) => p.transcriptId === id)!.scenarioTitle;
@@ -33,11 +29,13 @@ describe("mountKoraReview: pairs given one at a time", () => {
       .mockResolvedValueOnce(given("SAMPLE-04"))
       .mockResolvedValueOnce(null);
     const opts = mount({
-      assignment: { ...assignment(["SAMPLE-03"]), size: 3 },
+      assignment: { ...assignment(["SAMPLE-03"]), budgetSeconds: 900 },
       next,
     });
     await tick(10);
-    expect(el.querySelector(".prog")?.textContent).toBe("1 of 3");
+    expect(el.querySelector(".prog")?.textContent).toBe(
+      "0 reviewed. About 15 minutes remaining",
+    );
 
     button(/^Skip all conversations of /).click();
     await tick(50);
@@ -47,7 +45,9 @@ describe("mountKoraReview: pairs given one at a time", () => {
     expect(saveOrder).toBeLessThan(next.mock.invocationCallOrder[0]!);
     expect(saves[0]!.results.map((r) => r.optedOut)).toEqual([true]);
     expect(heading()).toContain("fear and distress");
-    expect(el.querySelector(".prog")?.textContent).toBe("2 of 3");
+    expect(el.querySelector(".prog")?.textContent).toBe(
+      "1 reviewed. About 10 minutes remaining",
+    );
 
     button(/^Skip all conversations of /).click();
     await tick(50);
@@ -69,7 +69,10 @@ describe("mountKoraReview: pairs given one at a time", () => {
       .fn()
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce(given("SAMPLE-05"));
-    mount({ assignment: { ...assignment(["SAMPLE-03"]), size: 2 }, next });
+    mount({
+      assignment: { ...assignment(["SAMPLE-03"]), budgetSeconds: 600 },
+      next,
+    });
     await tick(10);
     button(/^Skip all conversations of /).click();
     await tick(50);
@@ -98,7 +101,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(el.textContent).toContain(title("SAMPLE-02"));
     expect(el.textContent).not.toContain(title("SAMPLE-01"));
-    expect(el.textContent).toContain("1 of 2");
+    expect(el.textContent).toContain("0 reviewed. About 10 minutes remaining");
 
     await handle!.flush().catch(() => undefined);
     button("Got it").click();

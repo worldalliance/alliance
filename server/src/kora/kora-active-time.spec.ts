@@ -1,8 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
-  actionTimeUp,
   creditedSeconds,
-  KORA_ACTION_ACTIVE_SECONDS,
   KORA_ACTIVE_REPORT_MAX_SECONDS,
 } from "./kora-active-time";
 
@@ -32,14 +30,5 @@ describe("creditedSeconds", () => {
     expect(
       creditedSeconds({ reported: 30, now, lastReportedAt: ago(-10) }),
     ).toBe(0);
-  });
-});
-
-describe("actionTimeUp", () => {
-  it("is up only for an action's assignment at the limit", () => {
-    const full = { activeSeconds: KORA_ACTION_ACTIVE_SECONDS };
-    expect(actionTimeUp({ ...full, actionId: 1 })).toBe(true);
-    expect(actionTimeUp({ ...full, actionId: null })).toBe(false);
-    expect(actionTimeUp({ actionId: 1, activeSeconds: 899 })).toBe(false);
   });
 });

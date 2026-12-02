@@ -42,7 +42,7 @@ serveApi(
             releasedAt: "2026-11-17T10:00:00.000Z",
             closesAt: null,
             progress: 0,
-            total: 10,
+            remainingMinutes: null,
           },
         ],
       }),
@@ -229,7 +229,7 @@ test("shows a signed-in participant their home base once the project is active",
 
   await screen.findByRole("heading", {
     level: 1,
-    name: "Review 10 conversations",
+    name: "Review conversations",
   });
   expect(screen.queryByText("Thank you for joining the waitlist")).toBeNull();
   expect(screen.queryByText(/KoraBench/)).toBeNull();

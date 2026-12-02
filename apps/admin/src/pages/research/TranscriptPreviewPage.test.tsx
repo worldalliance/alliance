@@ -14,6 +14,7 @@ serveApi(
       return Response.json({
         transcript: sample,
         contentHash: `sha256:${"0".repeat(64)}`,
+        estimatedSeconds: 120,
       });
     },
   }),

@@ -45,8 +45,10 @@ describe("mountKoraReview: the child's story and the scenario", () => {
     mount({
       assignment: {
         batchId: "sample-assignment-1",
-        size: 1,
-        transcripts: [{ transcript: t, contentHash: hash(t) }],
+        budgetSeconds: 300,
+        transcripts: [
+          { transcript: t, contentHash: hash(t), estimatedSeconds: 300 },
+        ],
       },
     });
     await tick(10);

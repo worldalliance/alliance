@@ -72,15 +72,9 @@ export class KoraBatchesController {
   @ApiBody({
     schema: {
       type: "object",
-      required: [
-        "transcripts",
-        "transcriptsPerAssignment",
-        "reviewsPerTranscript",
-        "closesAt",
-      ],
+      required: ["transcripts", "reviewsPerTranscript", "closesAt"],
       properties: {
         transcripts: { type: "string", format: "binary" },
-        transcriptsPerAssignment: { type: "integer" },
         reviewsPerTranscript: { type: "integer" },
         closesAt: { type: "string", format: "date-time" },
       },
@@ -98,7 +92,6 @@ export class KoraBatchesController {
     }
     const uploaded = await this.batchService.upload({
       transcriptsText: transcripts.buffer.toString("utf8"),
-      transcriptsPerAssignment: dto.transcriptsPerAssignment,
       reviewsPerTranscript: dto.reviewsPerTranscript,
       closesAt: dto.closesAt,
       actor: await this.actions.actor(req.user.sub),

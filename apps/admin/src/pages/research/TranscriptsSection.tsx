@@ -83,7 +83,6 @@ function BatchesTable({
           <TableRow>
             <TableHead>Uploaded</TableHead>
             <TableHead className={NUM}>Transcripts</TableHead>
-            <TableHead className={NUM}>Per assignment</TableHead>
             <TableHead className={NUM}>Reviews each</TableHead>
             <TableHead>Closes</TableHead>
             <TableHead>Status</TableHead>
@@ -101,9 +100,6 @@ function BatchesTable({
                 </TableCell>
                 <TableCell className={NUM}>
                   {formatCount(batch.transcriptCount)}
-                </TableCell>
-                <TableCell className={NUM}>
-                  {formatCount(batch.transcriptsPerAssignment)}
                 </TableCell>
                 <TableCell className={NUM}>
                   {formatCount(batch.reviewsPerTranscript)}
