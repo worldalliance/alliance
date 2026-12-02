@@ -69,6 +69,7 @@ type Overrides = {
   variablesError?: string;
   positionLoaded?: boolean;
   submit?: () => Promise<SubmitOutcome>;
+  onIntroEnd?: () => void;
 };
 
 function flowParams(overrides: Overrides = {}) {
@@ -116,6 +117,7 @@ function flowParams(overrides: Overrides = {}) {
       form,
       position,
       onExit: () => exits.push(true),
+      onIntroEnd: overrides.onIntroEnd,
     },
     saved,
     cleared,

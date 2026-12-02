@@ -372,6 +372,7 @@ export const taskFlow = {
   progressSaved: "Progress auto-saved",
   inviteFriend: "Invite a friend",
   joinAlliance: "Join the Alliance",
+  formLoadFailed: "Unable to load form - please reload",
 } as const;
 
 export const linkHints = {
