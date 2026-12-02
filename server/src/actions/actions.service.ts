@@ -18,11 +18,15 @@ import {
 } from "src/suite-partitions/partition-guards";
 import { Form } from "src/tasks/entities/form.entity";
 import { User } from "src/user/entities/user.entity";
-import type { Repository as TypedRepository } from "src/utils/Repository";
+import type {
+  Relations,
+  Repository as TypedRepository,
+} from "src/utils/Repository";
 import {
   DeepPartial,
   type EntityManager,
   ILike,
+  In,
   type Repository,
 } from "typeorm";
 import { UserService } from "../user/user.service";
@@ -45,6 +49,7 @@ import {
   SetPriorityDto,
   UpdateActionDto,
 } from "./dto/action.dto";
+import { ActionStatus } from "./entities/action-event.entity";
 import { ActionReviewer } from "./entities/action-reviewer.entity";
 import { ActionSuite } from "./entities/action-suite.entity";
 import {
@@ -53,13 +58,8 @@ import {
   parseAction,
   type ParsedAction,
 } from "./entities/action.entity";
-import {
-  findActionsSorted,
-  type SortedActionRelations,
-} from "./find-actions-sorted";
 import { FormSlugSequence, slugFormForAction } from "./form-slug";
 import { GeneralUpdatesService } from "./general-updates.service";
-import { assertKoraActionFormsDisplayOnly } from "./kora-intro-form";
 import {
   assertNotAPrerequisite,
   assertPrerequisitesValid,
@@ -158,7 +158,6 @@ export class ActionsService {
       notFound: ACTION_PARENT_GONE,
       write: async (em) => {
         const inserted = await em.save(Action, action);
-        await assertKoraActionFormsDisplayOnly(em, inserted);
         await assertPrerequisitesValid({ em, actionIds: [inserted.id] });
         await followGrid(em, { actionIds: [inserted.id], entering: true });
         // A partitioned suite's grid may have set the optional flag.
@@ -202,11 +201,68 @@ export class ActionsService {
     return actions.map(parseAction);
   }
 
-  findAllSorted(
-    relations?: SortedActionRelations,
+  async findAllSorted(
+    relations:
+      | Omit<Relations<Action>, "usersCompleted" | "status">
+      | undefined = undefined,
     limit?: number,
   ): Promise<ParsedAction[]> {
-    return findActionsSorted(this.actionRepository, { relations, limit });
+    // Sort by:
+    // 1. Soonest upcoming event (sooner first)
+    // 2. Latest past member action event (later first)
+    // 3. Priority (higher priority first)
+
+    const qb = this.actionRepository
+      .createQueryBuilder("a")
+      .select("a.id", "id")
+      .leftJoin("a.events", "e")
+      .addSelect(
+        `
+    MIN(CASE WHEN e.date > NOW() THEN e.date END)
+  `,
+        "soonest_future_event_date",
+      )
+      .addSelect(
+        `
+    MAX(CASE
+      WHEN e.newStatus = :memberAction THEN e.date
+    END)
+  `,
+        "latest_memberaction_event_date",
+      )
+      .setParameter("memberAction", ActionStatus.MemberAction)
+      .groupBy("a.id")
+      .orderBy(
+        "CASE WHEN MIN(CASE WHEN e.date > NOW() THEN e.date END) IS NULL THEN 1 ELSE 0 END",
+        "ASC",
+      ) // actions with future events first
+      .addOrderBy("soonest_future_event_date", "ASC") // earliest future event first
+      .addOrderBy(
+        "CASE WHEN MAX(CASE WHEN e.newStatus = :memberAction THEN e.date END) IS NULL THEN 1 ELSE 0 END",
+        "ASC",
+      ) // actions with past member-action events next
+      .addOrderBy("latest_memberaction_event_date", "DESC") // latest member-action event first
+      .addOrderBy("a.priority", "ASC"); // higher priority first
+
+    if (limit) {
+      qb.limit(limit);
+    }
+    const actionIds = (await qb.getRawMany<{ id: number }>()).map(
+      (row) => row.id,
+    );
+
+    if (actionIds.length === 0) {
+      return [];
+    }
+
+    const actionsWithRelations = await this.actionRepository.find({
+      where: { id: In(actionIds) },
+      relations,
+      relationLoadStrategy: "query",
+    });
+
+    const actionMap = new Map(actionsWithRelations.map((a) => [a.id, a]));
+    return actionIds.map((id) => parseAction(actionMap.get(id)!));
   }
 
   async findIdBySlug(slug: string): Promise<number> {
@@ -372,8 +428,7 @@ export class ActionsService {
             rows: this.reviewerRows(reviewers),
           });
         }
-        const saved = await em.save(Action, action);
-        await assertKoraActionFormsDisplayOnly(em, saved);
+        await em.save(Action, action);
         await followGrid(em, {
           actionIds: [id],
           entering: suiteId != null && suiteId !== oldSuiteId,

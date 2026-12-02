@@ -13,13 +13,11 @@ import { FormResponse } from "src/tasks/entities/formresponse.entity";
 import { User } from "src/user/entities/user.entity";
 import type { Repository as TypedRepository } from "src/utils/Repository";
 import { In, QueryFailedError, Repository } from "typeorm";
-import { variantStats, type VariantStats } from "./action-form-variant-stats";
 import { ActionEvent } from "./entities/action-event.entity";
 import { ActionFormAssignment } from "./entities/action-form-assignment.entity";
 import { ActionFormVariant } from "./entities/action-form-variant.entity";
 import { Action } from "./entities/action.entity";
 import { FormSlugSequence, insertForm } from "./form-slug";
-import { assertKoraActionFormsDisplayOnly } from "./kora-intro-form";
 import { lockActionRow } from "./lock-action-row";
 import { liveAssignments, variantForNewAssignment } from "./new-assignment";
 
@@ -32,6 +30,15 @@ export interface CreateVariantInput {
 export interface UpdateVariantInput {
   name?: string;
   splitValue?: number;
+}
+
+export interface VariantStats {
+  variantId: number | null;
+  name: string;
+  formId: number | null;
+  splitValue: number | null;
+  assigned: number;
+  submitted: number;
 }
 
 @Injectable()
@@ -127,10 +134,6 @@ export class ActionFormVariantService {
 
     return this.variantRepo.manager.transaction(async (em) => {
       await lockActionRow(em, actionId);
-      await assertKoraActionFormsDisplayOnly(em, {
-        taskKind: action.taskKind,
-        taskFormId: sourceFormId,
-      });
       const variantTxRepo = em.getRepository(ActionFormVariant);
       await this.assertSplitTotalValid(
         actionId,
@@ -427,7 +430,57 @@ export class ActionFormVariantService {
 
     const variants = await this.listForAction(actionId);
 
-    return variantStats(this.assignmentRepo, { action, variants });
+    const assignmentCounts = (await this.assignmentRepo
+      .createQueryBuilder("a")
+      .select("a.variantId", "variantId")
+      .addSelect("COUNT(*)::int", "count")
+      .where("a.actionId = :actionId", { actionId })
+      .groupBy("a.variantId")
+      .getRawMany()) as { variantId: number | null; count: number }[];
+    const assignedByVariant = new Map<number | null, number>();
+    for (const row of assignmentCounts) {
+      assignedByVariant.set(row.variantId ?? null, row.count);
+    }
+
+    const submittedRaw = (await this.assignmentRepo
+      .createQueryBuilder("a")
+      .leftJoin(ActionFormVariant, "v", "v.id = a.variantId")
+      .innerJoin(
+        FormResponse,
+        "r",
+        'r."userId" = a."userId" AND r."formId" = COALESCE(v."formId", :defaultFormId)',
+        { defaultFormId: action.taskFormId ?? -1 },
+      )
+      .select("a.variantId", "variantId")
+      .addSelect("COUNT(*)::int", "count")
+      .where("a.actionId = :actionId", { actionId })
+      .groupBy("a.variantId")
+      .getRawMany()) as { variantId: number | null; count: number }[];
+    const submittedByVariant = new Map<number | null, number>();
+    for (const row of submittedRaw) {
+      submittedByVariant.set(row.variantId ?? null, row.count);
+    }
+
+    const stats: VariantStats[] = [];
+    stats.push({
+      variantId: null,
+      name: "Default",
+      formId: action.taskFormId,
+      splitValue: null,
+      assigned: assignedByVariant.get(null) ?? 0,
+      submitted: submittedByVariant.get(null) ?? 0,
+    });
+    for (const v of variants) {
+      stats.push({
+        variantId: v.id,
+        name: v.name,
+        formId: v.formId,
+        splitValue: v.splitValue,
+        assigned: assignedByVariant.get(v.id) ?? 0,
+        submitted: submittedByVariant.get(v.id) ?? 0,
+      });
+    }
+    return stats;
   }
 
   async validateFormIdForUser(params: {

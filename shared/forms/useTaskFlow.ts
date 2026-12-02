@@ -44,8 +44,6 @@ export enum TaskFlowMode {
   /** A staff preview. */
   Preview = "preview",
   ReadOnly = "readOnly",
-  /** Information pages ahead of a task that isn't a form, such as a Kora review: the last screen's Next goes on to it. */
-  Intro = "intro",
 }
 
 /** What a flow may do in each mode, for useTaskFlow and both platforms' form state. */
@@ -93,15 +91,6 @@ export const TASK_FLOW_MODE_RULES: Record<
     resumeLabel: taskFlow.view,
     lastLabel: taskFlow.done,
   },
-  [TaskFlowMode.Intro]: {
-    records: false,
-    readOnly: true,
-    withdraws: false,
-    outline: false,
-    beginLabel: taskFlow.begin,
-    resumeLabel: taskFlow.continue,
-    lastLabel: taskFlow.next,
-  },
 };
 
 export function taskFlowMode(params: {
@@ -116,7 +105,7 @@ export function taskFlowMode(params: {
   return completable ? TaskFlowMode.Live : TaskFlowMode.ReadOnly;
 }
 
-export const UNSAVED_FLOW_POSITION: FlowPosition = {
+const UNSAVED_POSITION: FlowPosition = {
   screenIndex: null,
   loaded: true,
   save: () => {},
@@ -157,12 +146,10 @@ export function useTaskFlow(params: {
   position: FlowPosition;
   /** Closes the flow with the platform's exit animation, on Back from the first screen and when a read-only flow's last screen is done. */
   onExit: () => void;
-  /** Required in `TaskFlowMode.Intro`, where Next on the last screen calls it. */
-  onIntroEnd?: () => void;
 }) {
-  const { actionId, mode, form, onExit, onIntroEnd } = params;
+  const { actionId, mode, form, onExit } = params;
   const rules = TASK_FLOW_MODE_RULES[mode];
-  const position = rules.records ? params.position : UNSAVED_FLOW_POSITION;
+  const position = rules.records ? params.position : UNSAVED_POSITION;
   const [stage, setStage] = useState(FlowStage.Closed);
   const [screenIndex, setScreenIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -267,10 +254,6 @@ export function useTaskFlow(params: {
         return;
       case TaskFlowMode.Preview:
         complete();
-        return;
-      case TaskFlowMode.Intro:
-        if (!onIntroEnd) throw new Error("An intro flow needs onIntroEnd");
-        onIntroEnd();
         return;
       case TaskFlowMode.Live:
         break;
