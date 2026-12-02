@@ -8,7 +8,7 @@ import { KoraAssignment } from "./entities/kora-assignment.entity";
 import { KoraBatchEvent } from "./entities/kora-batch-event.entity";
 import type { KoraReviewer } from "./entities/kora-reviewer.entity";
 import { KORA_ACTION_REVIEWED, type KoraActionReviewed } from "./kora-events";
-import { heldRows } from "./kora-pool";
+import { heldRows, inAssignment } from "./kora-pool";
 
 export type KoraCompletion = {
   assignmentId: string;
@@ -68,7 +68,7 @@ export async function finishAssignment(
   manager: EntityManager,
   params: { assignment: KoraAssignment; reviewer: KoraReviewer },
 ): Promise<KoraCompletion | null> {
-  const held = await heldRows(manager, params.assignment.id);
+  const held = inAssignment(await heldRows(manager, params.assignment.id));
   if (held.some((r) => r.status === KoraReviewStatus.Pending)) return null;
   await manager.update(
     KoraAssignment,

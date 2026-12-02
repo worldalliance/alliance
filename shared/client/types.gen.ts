@@ -4511,7 +4511,7 @@ export type KoraUserBatchDto = {
     releasedAt: string;
     closesAt: string | null;
     /**
-     * Pairs ranked or skipped
+     * Pairs ranked in this user-batch, not counting skipped ones
      */
     progress: number;
     /**

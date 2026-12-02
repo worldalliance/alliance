@@ -8,14 +8,12 @@ export type KoraAssignmentProgress = {
   releasedAt: Date | null;
   closesAt: Date | null;
   completedAt: Date | null;
-  /** Not released. */
+  /** Pending or done. */
   held: number;
-  /** Done or opted out. */
+  /** Done only. */
   progress: number;
   /** Estimated seconds of the transcripts counted in `progress`. */
   reviewedSeconds: number;
-  /** Done only. */
-  ranked: number;
 };
 
 export type KoraOffer = {
@@ -93,7 +91,7 @@ export function koraHome(params: {
         ]
       : [];
   return {
-    totalRanked: params.assignments.reduce((sum, a) => sum + a.ranked, 0),
+    totalRanked: params.assignments.reduce((sum, a) => sum + a.progress, 0),
     userBatches: [...offer, ...rows],
   };
 }

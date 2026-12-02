@@ -139,12 +139,14 @@ export function createModel(ctx: ModelCtx) {
     const v = from[k];
     if (v != null) to[k] = v;
   }
-  const reviewed = (r: Result) => r.status === "done" || r.optedOut;
+  // Skipped pairs are finished but out of the assignment, so they count toward neither its reviews nor its budget.
+  const finished = (r: Result) => r.status === "done" || r.optedOut;
+  const reviewed = (r: Result) => r.status === "done" && !r.optedOut;
   const reviewedCount = () => S.all.filter((t) => reviewed(res(t))).length;
   // The host decides when the assignment is full, by answering next() with null.
   const needsMore = () => !S.exhausted;
   const allReviewed = () =>
-    !needsMore() && S.all.every((t) => reviewed(res(t)));
+    !needsMore() && S.all.every((t) => finished(res(t)));
   const reviewedSeconds = () =>
     S.all
       .filter((t) => reviewed(res(t)))
@@ -284,11 +286,11 @@ export function createModel(ctx: ModelCtx) {
       n = ts.length;
     for (let k = 1; k <= n; k++) {
       const i = (S.idx + k) % n;
-      if (!reviewed(res(ts[i]))) return i;
+      if (!finished(res(ts[i]))) return i;
     }
     return -1;
   }
-  const firstPendingIndex = () => S.list.findIndex((t) => !reviewed(res(t)));
+  const firstPendingIndex = () => S.list.findIndex((t) => !finished(res(t)));
 
   return {
     transcript,
@@ -318,6 +320,6 @@ export function createModel(ctx: ModelCtx) {
     removeTranscripts,
     res,
     restore,
-    reviewed,
+    finished,
   };
 }

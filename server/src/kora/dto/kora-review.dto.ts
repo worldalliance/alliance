@@ -176,7 +176,9 @@ export class KoraUserBatchDto {
   @ApiProperty({ type: Date, nullable: true })
   closesAt: Date | null;
 
-  @ApiProperty({ description: "Pairs ranked or skipped" })
+  @ApiProperty({
+    description: "Pairs ranked in this user-batch, not counting skipped ones",
+  })
   progress: number;
 
   @ApiProperty({

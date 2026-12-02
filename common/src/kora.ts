@@ -60,6 +60,22 @@ export enum KoraReviewStatus {
   Released = "released",
 }
 
+/**
+ * Whether a transcript with this status counts toward its assignment's budget,
+ * size and progress. An opted-out one stays in the saved export, which keeps
+ * the skip, but is out of the assignment like a released one.
+ */
+export const KORA_IN_ASSIGNMENT: Record<KoraReviewStatus, boolean> = {
+  [KoraReviewStatus.Pending]: true,
+  [KoraReviewStatus.Done]: true,
+  [KoraReviewStatus.OptedOut]: false,
+  [KoraReviewStatus.Released]: false,
+};
+
+export const KORA_STATUSES_IN_ASSIGNMENT = Object.values(
+  KoraReviewStatus,
+).filter((s) => KORA_IN_ASSIGNMENT[s]);
+
 /** A row on the participant's home base: an offered user-batch, or one of their assignments. */
 export enum KoraUserBatchStatus {
   Ready = "ready",

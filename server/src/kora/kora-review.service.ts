@@ -39,6 +39,7 @@ import {
   candidates,
   earliestClose,
   heldRows,
+  inAssignment,
   loadedTranscript,
   newestOpenBatch,
   releaseExpired,
@@ -132,7 +133,7 @@ export class KoraReviewService {
         actionId: params.actionId,
       });
       if (assignment?.completedAt) {
-        const held = await heldRows(manager, assignment.id);
+        const held = inAssignment(await heldRows(manager, assignment.id));
         return this.summary(
           manager,
           reviewer,
@@ -455,7 +456,7 @@ export class KoraReviewService {
   ): Promise<KoraReviewState> {
     await bindNext(manager, assignment);
     const held = await heldRows(manager, assignment.id);
-    if (held.length === 0) {
+    if (inAssignment(held).length === 0) {
       await finishAssignment(manager, { assignment, reviewer });
       return this.summary(manager, reviewer, KoraReviewPhase.NoneLeft);
     }

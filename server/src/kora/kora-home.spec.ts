@@ -16,7 +16,6 @@ const assignment = (
   held: 10,
   progress: 0,
   reviewedSeconds: 0,
-  ranked: 0,
   ...overrides,
 });
 const offer = { releasedAt: day(-3), closesAt: day(5) };
@@ -39,16 +38,16 @@ describe("koraHome", () => {
     ]);
   });
 
-  it("counts skipped pairs toward progress but not toward pairs ranked", () => {
+  it("totals the pairs ranked across assignments", () => {
     const home = koraHome({
       now,
       offer: null,
       assignments: [
-        assignment({ id: "x", progress: 4, ranked: 3 }),
-        assignment({ id: "y", completedAt: day(-1), progress: 10, ranked: 9 }),
+        assignment({ id: "x", progress: 4 }),
+        assignment({ id: "y", completedAt: day(-1), progress: 9 }),
       ],
     });
-    expect(home.totalRanked).toBe(12);
+    expect(home.totalRanked).toBe(13);
     expect(home.userBatches[0]).toMatchObject({
       progress: 4,
       remainingMinutes: null,

@@ -161,7 +161,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     await tick(50);
     expect(el.querySelector("h1")?.textContent).toContain("fear and distress");
     expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain(
-      "Skipping all conversations of violence and physical harm. 1 reviewed. About 10 minutes remaining.",
+      "Skipping all conversations of violence and physical harm. 0 reviewed. About 15 minutes remaining.",
     );
     button("Continue").click();
     await tick(10);

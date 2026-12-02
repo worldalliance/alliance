@@ -177,6 +177,49 @@ describe("Kora review actions (e2e)", () => {
     expect(await eventuallyCompleted(kora.id)).toBe(true);
   });
 
+  it("takes a skipped conversation out of the budget and the reviewed counts", async () => {
+    const fear = "fear_trauma_and_distress";
+    await upload({ prefix: "F", count: 1, seconds: 600, riskIds: [fear] });
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    const agent = member();
+    const state = (await agent.get(reviewPath(kora.id)).expect(200)).body;
+    await upload({ prefix: "S", count: 4, seconds: 300 });
+    const id: string = state.assignment.id;
+    const transcripts = [...state.assignment.transcripts];
+    const skipped = transcripts[0].transcript.transcriptId;
+    const send = () =>
+      agent
+        .put(`/kora/review/assignments/${id}/export`)
+        .send({
+          export: {
+            ...koraExport({
+              reviewerId: state.reviewerId,
+              assignmentId: id,
+              transcripts,
+              done: transcripts.slice(1).map((t) => t.transcript.transcriptId),
+              optedOut: [skipped],
+            }),
+            optOutCategories: [fear],
+          },
+        })
+        .expect(200);
+    await send();
+    for (;;) {
+      const { next } = (
+        await agent.post(`/kora/review/assignments/${id}/next`).expect(200)
+      ).body;
+      if (!next) break;
+      transcripts.push(next);
+      await send();
+    }
+
+    expect(transcripts.map((t) => t.transcript.transcriptId)).toHaveLength(4);
+    const home = (await agent.get("/kora/review/home").expect(200)).body;
+    expect(home.totalRanked).toBe(3);
+    expect(home.userBatches.at(-1).progress).toBe(3);
+    expect(await eventuallyCompleted(kora.id)).toBe(true);
+  });
+
   it("gives an action a first conversation longer than its 15 minutes, and no more", async () => {
     await upload({ prefix: "L", count: 2, seconds: 1200 });
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);

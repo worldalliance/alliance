@@ -1,4 +1,4 @@
-import { KoraReviewStatus } from "@alliance/common/kora";
+import { KORA_IN_ASSIGNMENT, KoraReviewStatus } from "@alliance/common/kora";
 import type { EntityManager } from "typeorm";
 import { KoraAssignmentTranscript } from "./entities/kora-assignment-transcript.entity";
 import type { KoraAssignment } from "./entities/kora-assignment.entity";
@@ -102,7 +102,11 @@ export async function releaseExpired(
   return rows.map((r) => r.transcriptId);
 }
 
-/** The assignment's transcripts still in it, in the order they were given. */
+export const inAssignment = <T extends { status: KoraReviewStatus }>(
+  rows: T[],
+): T[] => rows.filter((r) => KORA_IN_ASSIGNMENT[r.status]);
+
+/** The assignment's transcripts the tool loads, opted-out ones included, in the order they were given. */
 export function heldRows(
   manager: EntityManager,
   assignmentId: string,
@@ -128,10 +132,9 @@ export async function bindNext(
   assignment: KoraAssignment,
 ): Promise<KoraTranscript | null> {
   await releaseExpired(manager, assignment.id);
-  const held = (await heldRows(manager, assignment.id)).map((r) => ({
-    status: r.status,
-    transcript: loadedTranscript(r),
-  }));
+  const held = inAssignment(await heldRows(manager, assignment.id)).map(
+    (r) => ({ status: r.status, transcript: loadedTranscript(r) }),
+  );
   const pending = held.find((r) => r.status === KoraReviewStatus.Pending);
   if (pending) return pending.transcript;
   const budget = budgetSeconds(assignment);
