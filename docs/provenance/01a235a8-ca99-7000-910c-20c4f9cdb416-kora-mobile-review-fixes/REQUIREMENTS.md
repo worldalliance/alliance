@@ -1,0 +1,10 @@
+---
+user: Alex Dorey
+task: Fix the Kora review issues on mobile that emulator testing on iOS and Android found, items 1 to 5 of the test findings
+---
+
+# Requirements
+
+- Leaving the review with Android's back button or the review's close button keeps every answer the member gave, including ones from the last couple of seconds. (agent-proposed, user-approved)
+- When the review's close in the mobile app, by the page's close button or Android back, can't confirm the save, because the save fails or doesn't finish within `KORA_CLOSE_SAVE_TIMEOUT_MS` (5 seconds), the review doesn't close. It stays open and editable and says "Your latest answers aren’t saved", with "Try again", which retries the save and closes if it succeeds, and "Close anyway", which closes without them. The app's own fallback for a page that never answers its close request doesn't close the review over that message. (agent-proposed, user-approved)
+- The intro being remembered per device rather than per member is out of scope for this task. (user-originated)

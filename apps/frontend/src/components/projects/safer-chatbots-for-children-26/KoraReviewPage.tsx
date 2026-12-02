@@ -14,6 +14,7 @@ import TaskFlowHeader from "../../taskflow/TaskFlowHeader";
 import { REVIEW_COPY } from "./copy";
 import { KoraNavbar } from "./KoraNavbar";
 import { KoraAssignmentReview } from "./KoraReviewTool";
+import { KoraWebViewCloseStatus } from "./KoraWebViewCloseStatus";
 import { useKoraParticipant } from "./useKoraParticipant";
 import { useKoraReview } from "./useKoraReview";
 
@@ -78,7 +79,7 @@ export default function KoraReviewPage() {
   const close = closeWebView ?? (() => void navigate(KORA_PROJECT_PATH));
   const frame = (children: React.ReactNode, busy = false) => (
     <SiteRoot className="flex h-dvh min-h-0 flex-col bg-white">
-      {!closeWebView && <KoraNavbar hideNavLinks />}
+      {closeWebView ? <KoraWebViewCloseStatus /> : <KoraNavbar hideNavLinks />}
       <main
         aria-busy={busy || undefined}
         className="flex min-h-0 flex-1 flex-col"

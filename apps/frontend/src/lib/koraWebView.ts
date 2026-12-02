@@ -1,4 +1,7 @@
-import { KoraWebViewMessage } from "@alliance/common/kora";
+import {
+  KORA_CLOSE_SAVE_TIMEOUT_MS,
+  KoraWebViewMessage,
+} from "@alliance/common/kora";
 import { useEffect, useSyncExternalStore } from "react";
 
 declare global {
@@ -18,9 +21,159 @@ const post = (message: KoraWebViewMessage) => {
 
 const noSubscription = () => () => {};
 
+const flushes = new Set<() => Promise<void>>();
+
+/** Runs `flush` before the page tells the app to close, since the app discards the page without unmounting it. Returns the unregister. */
+export function registerKoraWebViewFlush(
+  flush: () => Promise<void>,
+): () => void {
+  flushes.add(flush);
+  return () => void flushes.delete(flush);
+}
+
+export enum KoraCloseState {
+  Idle = "idle",
+  Saving = "saving",
+  /** Saving for longer than a member waits without being told. */
+  SavingSlow = "saving_slow",
+  /** The save failed or timed out, so the page stays open and asks the member. */
+  Failed = "failed",
+  Closed = "closed",
+}
+
+const SLOW_SAVE_MS = 1000;
+
+const CAN_START_CLOSE: Record<KoraCloseState, boolean> = {
+  [KoraCloseState.Idle]: true,
+  [KoraCloseState.Saving]: false,
+  [KoraCloseState.SavingSlow]: false,
+  [KoraCloseState.Failed]: true,
+  [KoraCloseState.Closed]: false,
+};
+
+/** Whether a close is under way or waiting on the member, so its status, not the review tool, reports the save. */
+export const KORA_CLOSE_REPORTS_SAVE: Record<KoraCloseState, boolean> = {
+  [KoraCloseState.Idle]: false,
+  [KoraCloseState.Saving]: true,
+  [KoraCloseState.SavingSlow]: true,
+  [KoraCloseState.Failed]: true,
+  [KoraCloseState.Closed]: true,
+};
+
+/** Marks the element that stays out of the frozen page, so the member hears and sees the close's status. */
+export const KORA_CLOSE_STATUS_ATTR = "data-kora-close-status";
+
+let closeState = KoraCloseState.Idle;
+const closeStateListeners = new Set<() => void>();
+
+const setCloseState = (next: KoraCloseState) => {
+  closeState = next;
+  closeStateListeners.forEach((listener) => listener());
+};
+
+export const useKoraCloseState = () =>
+  useSyncExternalStore(
+    (listener) => {
+      closeStateListeners.add(listener);
+      return () => void closeStateListeners.delete(listener);
+    },
+    () => closeState,
+    () => KoraCloseState.Idle,
+  );
+
+let frozen: HTMLElement[] = [];
+
+const unfreeze = () => {
+  for (const element of frozen) {
+    element.inert = false;
+    element.style.opacity = "";
+  }
+  frozen = [];
+};
+
+// An answer changed while the save runs would be lost when the app closes.
+// The status and its ancestors stay out, since an inert ancestor hides it.
+const freeze = () => {
+  unfreeze();
+  const status = document.querySelector(`[${KORA_CLOSE_STATUS_ATTR}]`);
+  const outside = (parent: Element): HTMLElement[] =>
+    [...parent.children].flatMap((element) => {
+      if (!(element instanceof HTMLElement) || element === status) return [];
+      return status && element.contains(status) ? outside(element) : [element];
+    });
+  frozen = outside(document.body);
+  for (const element of frozen) {
+    element.inert = true;
+    element.style.opacity = "0.6";
+  }
+};
+
+export const closeKoraWebViewNow = () => {
+  freeze();
+  setCloseState(KoraCloseState.Closed);
+  post(KoraWebViewMessage.Close);
+};
+
+// Bumped when a page's close goes away, so its pending attempt doesn't act on the next page.
+let closeAttempt = 0;
+
+// Where focus goes back to when a late save clears the failure under its buttons.
+let focusBeforeClose: Element | null = null;
+
+export const closeKoraWebView = async () => {
+  if (!CAN_START_CLOSE[closeState]) return;
+  if (closeState === KoraCloseState.Idle) {
+    focusBeforeClose = document.activeElement;
+  }
+  const attempt = ++closeAttempt;
+  freeze();
+  setCloseState(KoraCloseState.Saving);
+  const slow = setTimeout(() => {
+    if (attempt === closeAttempt) setCloseState(KoraCloseState.SavingSlow);
+  }, SLOW_SAVE_MS);
+  const saving = Promise.all([...flushes].map((flush) => flush())).then(
+    () => true,
+    () => false,
+  );
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const saved = await Promise.race([
+    saving,
+    new Promise<boolean>((resolve) => {
+      timeout = setTimeout(() => resolve(false), KORA_CLOSE_SAVE_TIMEOUT_MS);
+    }),
+  ]);
+  clearTimeout(timeout);
+  clearTimeout(slow);
+  if (attempt !== closeAttempt) return;
+  if (saved) return closeKoraWebViewNow();
+  unfreeze();
+  setCloseState(KoraCloseState.Failed);
+  if ((await saving) && attempt === closeAttempt) clearKoraCloseFailure();
+};
+
+/** A save landed after a close gave up on it: the failure message goes, and closing is the member's call again. */
+export const clearKoraCloseFailure = () => {
+  if (closeState !== KoraCloseState.Failed) return;
+  const statusHadFocus = document
+    .querySelector(`[${KORA_CLOSE_STATUS_ATTR}]`)
+    ?.contains(document.activeElement);
+  setCloseState(KoraCloseState.Idle);
+  if (statusHadFocus && focusBeforeClose instanceof HTMLElement) {
+    focusBeforeClose.focus();
+  }
+};
+
+const resetClose = () => {
+  closeAttempt++;
+  unfreeze();
+  setCloseState(KoraCloseState.Idle);
+};
+
 /**
- * Null outside the mobile app's WebView; inside it, closes the WebView.
- * `shown` is whether the page shows its own close button.
+ * Null outside the mobile app's WebView; inside it, closes the WebView once
+ * pending answers are saved, and keeps it open if they can't be, for
+ * `KoraWebViewCloseStatus` to ask the member. `shown` is whether the page shows its own close
+ * button.
  */
 export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   const inApp = useSyncExternalStore(
@@ -31,7 +184,10 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   useEffect(() => {
     if (!inApp || !shown) return;
     post(KoraWebViewMessage.Ready);
-    return () => post(KoraWebViewMessage.Gone);
+    return () => {
+      resetClose();
+      post(KoraWebViewMessage.Gone);
+    };
   }, [inApp, shown]);
-  return inApp ? () => post(KoraWebViewMessage.Close) : null;
+  return inApp ? () => void closeKoraWebView() : null;
 }

@@ -22,6 +22,9 @@ export enum KoraWebViewMessage {
   Close = "kora_close",
 }
 
+/** How long a review page waits for its save before it stops waiting and asks the member whether to close without it. */
+export const KORA_CLOSE_SAVE_TIMEOUT_MS = 5000;
+
 export enum KoraProjectStatus {
   Pending = "pending",
   Active = "active",
