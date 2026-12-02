@@ -129,7 +129,6 @@ export function OnboardingPanel({
                 nextLabel={joined ? "Continue" : "Join"}
                 nextDisabled={
                   !(joined || agreementSigned) ||
-                  submitting ||
                   joinPhase !== JoinPhase.Idle
                 }
                 loading={submitting}

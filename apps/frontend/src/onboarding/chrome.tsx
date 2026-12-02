@@ -135,9 +135,18 @@ export function FooterNav({
       )}
       <Button
         color={ButtonColor.WhiteBorderless}
-        className={cn(NAV_BUTTON, NAV_PRIMARY)}
-        onClick={onNext}
-        disabled={nextDisabled || loading}
+        className={cn(
+          NAV_BUTTON,
+          NAV_PRIMARY,
+          "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-white",
+        )}
+        // Pending stays focusable, so a keyboard or screen reader user who
+        // pressed it keeps their place when it changes after a failed save.
+        onClick={() => {
+          if (!loading) onNext();
+        }}
+        disabled={nextDisabled}
+        aria-disabled={loading || undefined}
       >
         {loading ? (
           <Spinner size="small" color="fill-[var(--ob-tone-ink)]" />
