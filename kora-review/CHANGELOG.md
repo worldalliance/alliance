@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A category's content warning shows once per session: after "Continue", its later conversations open straight away until the tool is mounted again.
 - Every category has a content warning before its conversations, not only the hard risks and violence and fear. The 17 newly warned categories have no description, so their warning shows only the title, the general line and the buttons.
 - No "Category: …" page before a conversation in a new category: the conversation opens straight away, after its content warning if it has one. The review screen no longer shows the "#" button that revealed the conversation's id.
 - New `onWithdraw` mount option: a "Withdraw from action" button on every screen, beside the progress, for the host to confirm and record the withdrawal.
