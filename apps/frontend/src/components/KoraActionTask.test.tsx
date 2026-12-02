@@ -254,6 +254,15 @@ test("offers no start when the member can't complete the action", () => {
   expect(screen.queryByRole("button", { name: withdrawFromAction })).toBeNull();
 });
 
+/** From the first intro page, steps through every later one by title, then continues to the review. */
+const finishIntro = () => {
+  for (const page of KORA_INTRO_PAGES.slice(1)) {
+    fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+    screen.getByRole("heading", { name: page.title });
+  }
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.continue }));
+};
+
 test("shows the intro pages first, until read, and again from the info button with the review kept", async () => {
   localStorage.removeItem(INTRO_KEY);
   renderTask(action);
@@ -265,8 +274,7 @@ test("shows the intro pages first, until read, and again from the info button wi
   screen.getByRole("heading", { name: KORA_INTRO_PAGES[1]!.title });
   fireEvent.click(screen.getByRole("button", { name: taskFlow.back }));
   screen.getByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.continue }));
+  finishIntro();
   expect(review()).toBeNull();
   expect(localStorage.getItem(INTRO_KEY)).not.toBeNull();
   const kept = document.querySelector(".kr-app");
@@ -276,8 +284,7 @@ test("shows the intro pages first, until read, and again from the info button wi
   );
   screen.getByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
   expect(review()).not.toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.continue }));
+  finishIntro();
   expect(document.querySelector(".kr-app")).toBe(kept);
 });
 

@@ -1,6 +1,7 @@
 export enum KoraIntroMedia {
   Video = "video",
   Overview = "overview",
+  None = "none",
 }
 
 export type KoraIntroPage = {
@@ -38,5 +39,12 @@ KORA’s standards for safe behavior are usually developed by clinicians, teache
 Members previously [reviewed transcripts](/actions/139) to help [apgard](https://www.apgardai.com/), a smaller youth AI safety organization, improve their review process. Our current multi-week project with KORA builds on this experience.
 
 With many more members, the Alliance could potentially provide an efficient and authoritative channel for public oversight of AI development, making it more difficult for decision-makers to overlook public views.`,
+  },
+  {
+    title: "How the review works",
+    before: "",
+    media: KoraIntroMedia.None,
+    after:
+      "The following screens will assign you one or more transcripts to review from KORA. Please check your answers before submitting; each submission is final and cannot be changed by going back.",
   },
 ];

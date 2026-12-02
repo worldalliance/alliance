@@ -56,6 +56,8 @@ function Media({ media }: { media: KoraIntroMedia }) {
       );
     case KoraIntroMedia.Overview:
       return <ProjectOverview />;
+    case KoraIntroMedia.None:
+      return null;
     default:
       throw new Error(`unknown media: ${media satisfies never}`);
   }
