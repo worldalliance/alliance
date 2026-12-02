@@ -33,9 +33,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
       next,
     });
     await tick(10);
-    expect(el.querySelector(".prog")?.textContent).toBe(
-      "0 reviewed. About 15 minutes remaining",
-    );
+    expect(el.querySelector(".prog")?.textContent).toBe("0 reviewed");
 
     button("Skip all conversations in this category").click();
     await tick(50);
@@ -45,9 +43,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
     expect(saveOrder).toBeLessThan(next.mock.invocationCallOrder[0]!);
     expect(saves[0]!.results.map((r) => r.optedOut)).toEqual([true]);
     expect(heading()).toContain("fear and distress");
-    expect(el.querySelector(".prog")?.textContent).toBe(
-      "0 reviewed. About 15 minutes remaining",
-    );
+    expect(el.querySelector(".prog")?.textContent).toBe("0 reviewed");
 
     button("Skip all conversations in this category").click();
     await tick(50);
@@ -101,7 +97,7 @@ describe("mountKoraReview: pairs given one at a time", () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(el.textContent).toContain(title("SAMPLE-02"));
     expect(el.textContent).not.toContain(title("SAMPLE-01"));
-    expect(el.textContent).toContain("0 reviewed. About 10 minutes remaining");
+    expect(el.textContent).toContain("0 reviewed");
 
     await handle!.flush().catch(() => undefined);
     await tick(1300);

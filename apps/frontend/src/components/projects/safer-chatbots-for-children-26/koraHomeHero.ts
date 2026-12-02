@@ -61,9 +61,7 @@ export function heroOf(home: KoraHomeDto, now: Date): Hero {
         kind: HeroAction.Continue,
         label: started ? HOME_COPY.continueReviewing : HOME_COPY.startReviewing,
       },
-      note: started
-        ? HOME_COPY.progress(open.progress, open.remainingMinutes)
-        : HOME_COPY.startIntro,
+      note: started ? HOME_COPY.progress(open.progress) : HOME_COPY.startIntro,
       stoppable: started && open.remainingMinutes === null ? open.id : null,
     };
   }

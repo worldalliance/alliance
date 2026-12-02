@@ -125,23 +125,20 @@ describe("mountKoraReview: an assignment without a budget", () => {
 });
 
 describe("mountKoraReview: an assignment with a budget", () => {
-  it("shows the minutes left and a bar, and no Stop here", async () => {
+  it("shows the count and a bar, no minutes left, and no Stop here", async () => {
     mount({
       assignment: assignment(["SAMPLE-01", "SAMPLE-02"]),
       stop: vi.fn(async () => {}),
     });
     await tick(10);
     await openPair();
-    expect(el.querySelector(".prog")?.textContent).toBe(
-      "0 reviewed. About 10 minutes remaining",
-    );
+    expect(el.querySelector(".prog")?.textContent).toBe("0 reviewed");
     expect(el.querySelector(".bar")).not.toBeNull();
 
     await rankAndSave();
     await openPair();
-    expect(el.querySelector(".prog")?.textContent).toBe(
-      "1 reviewed. About 5 minutes remaining",
-    );
+    expect(el.querySelector(".prog")?.textContent).toBe("1 reviewed");
+    expect(el.querySelector(".bar")?.getAttribute("aria-valuenow")).toBe("50");
     expect(hasStop()).toBe(false);
   });
 });

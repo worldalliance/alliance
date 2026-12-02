@@ -88,9 +88,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     await tick(10);
     await tick(1300);
     await rankAndSave();
-    expect(el.querySelector(".rhead")!.textContent).toContain(
-      "1 reviewed. About 5 minutes remaining",
-    );
+    expect(el.querySelector(".rhead")!.textContent).toContain("1 reviewed");
     await handle!.flush();
     const saved = saves.at(-1)!;
     expect(saved.currentTranscriptId).toBe("SAMPLE-02");
@@ -160,8 +158,8 @@ describe("mountKoraReview: moving through the pairs", () => {
     button("Skip all conversations in this category").click();
     await tick(50);
     expect(el.querySelector("h1")?.textContent).toContain("fear and distress");
-    expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain(
-      "Skipping all conversations of violence and physical harm. 0 reviewed. About 15 minutes remaining.",
+    expect(el.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      "Skipping all conversations of violence and physical harm. 0 reviewed.",
     );
     button("Continue").click();
     await tick(10);

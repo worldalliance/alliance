@@ -119,7 +119,7 @@ test("lists a returning participant's user-batches, with a smaller link to the e
   home = {
     totalRanked: 13,
     userBatches: [
-      row({ id: "a2", progress: 3 }),
+      row({ id: "a2", progress: 3, remainingMinutes: 5 }),
       row({ status: KoraUserBatchStatus.Done, progress: 10 }),
     ],
   };
@@ -168,13 +168,13 @@ test("stops an open user-batch without a budget only once confirmed", async () =
   expect(stopped).toEqual(["a2"]);
 });
 
-test("offers no stop for an action's user-batch, which shows the minutes left", async () => {
+test("offers no stop for an action's user-batch, and shows no minutes left", async () => {
   home = {
     totalRanked: 2,
     userBatches: [row({ progress: 2, remainingMinutes: 5 })],
   };
   renderHome();
-  await screen.findByText("2 reviewed. About 5 minutes remaining");
+  await screen.findByText("2 reviewed");
   expect(screen.queryByRole("button", { name: HOME_COPY.stopHere })).toBeNull();
 });
 

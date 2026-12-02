@@ -41,7 +41,7 @@ describe("mountKoraReview: saving and resuming", () => {
     ).toBe("Unsafe");
     // The saved thumbs down comes back.
     expect(el.querySelectorAll(".marks .ctx-hl.r-down")).toHaveLength(1);
-    expect(el.textContent).toContain("1 reviewed. About 10 minutes remaining");
+    expect(el.textContent).toContain("1 reviewed");
 
     // Nothing is saved just for mounting.
     await tick(5000);
