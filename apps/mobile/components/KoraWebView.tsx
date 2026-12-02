@@ -35,6 +35,7 @@ export function KoraWebView({
       source={{ uri }}
       style={{ flex: 1 }}
       bounces={false}
+      allowsFullscreenVideo
       onShouldStartLoadWithRequest={(request) => {
         if (request.isTopFrame === false || keepsUrl(request.url)) return true;
         Linking.openURL(request.url).catch((error: unknown) => {
