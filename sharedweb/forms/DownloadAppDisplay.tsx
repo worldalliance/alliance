@@ -5,8 +5,8 @@ import googlePlayBadge from "./store-badges/google-play.png";
 
 // Apple's and Google's guidelines require their own unmodified badge artwork,
 // App Store first, with Google Play's badge at least as tall as Apple's 40px.
-// Google's PNG is a 168-unit badge in a 250-unit-tall image, so at 62px its
-// badge is ~42px, and the negative margin cancels the ~10px of transparent
+// Google's PNG is a 168-unit badge in a 250-unit-tall image, so at 60px its
+// badge is 40px, and the negative margin cancels the ~10px of transparent
 // padding above and below it.
 export default function DownloadAppDisplay() {
   return (
@@ -23,7 +23,7 @@ export default function DownloadAppDisplay() {
         <img
           src={googlePlayBadge}
           alt="Get it on Google Play"
-          className="-my-[10px] h-[62px] w-auto"
+          className="-my-[10px] h-[60px] w-auto"
         />
         <span className="sr-only"> {linkHints.opensInNewTab}</span>
       </a>
