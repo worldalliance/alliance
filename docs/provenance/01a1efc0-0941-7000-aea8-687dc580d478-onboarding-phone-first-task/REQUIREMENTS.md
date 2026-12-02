@@ -22,6 +22,8 @@ These carry forward the phone step tabled in `docs/provenance/01a1d17d-ac6e-7000
 - The story step "Project tasks take about fifteen minutes of your week." is removed from signup onboarding. (user-originated)
 - On the membership agreement step, the space above the agreement's points inside its card equals the space on either side of the name field. (user-originated)
 
+- The onboarding phone step saves the number without a verification code for now, superseding for this step the code-before-save entry in `docs/provenance/01a1dd13-a21d-72ee-9b98-3eb3d46bb30f-verify-member-phone/REQUIREMENTS.md`; verification is wanted later. (user-originated)
+
 ## Walkthrough
 
 These supersede the walkthrough requirements (sections 5 to 8) in `docs/provenance/01a0b09b-c77a-7000-ab39-1f948ba56954-onboarding-tweaks/REQUIREMENTS.md`.
