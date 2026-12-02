@@ -6,6 +6,7 @@ import { useAuth } from "../../lib/AuthContext";
 import {
   closeKoraWebViewNow,
   useKoraWebViewClose,
+  useKoraWebViewKeyboard,
 } from "../../lib/koraWebView";
 
 /** A Kora review action's review on a page of its own, which the mobile app shows in a WebView. */
@@ -14,6 +15,7 @@ export default function KoraActionReviewPage() {
   const auth = useAuth();
   const navigate = useNavigate();
   const closeWebView = useKoraWebViewClose(auth.isAuthenticated);
+  useKoraWebViewKeyboard();
   const actionPath = href("/actions/:id", { id: String(actionId) });
 
   if (!auth.loading && !auth.isAuthenticated) {

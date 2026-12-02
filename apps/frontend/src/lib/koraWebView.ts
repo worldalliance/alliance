@@ -203,3 +203,30 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   }, [inApp, shown]);
   return inApp ? () => void closeKoraWebView() : null;
 }
+
+/**
+ * Inside the mobile app's WebView, keeps the focused field in view as the app
+ * shrinks the page for the keyboard. The browser scrolls the field into view
+ * as the keyboard opens, before the page shrinks, so the shrink can hide it.
+ */
+export function useKoraWebViewKeyboard(): void {
+  const inApp = useSyncExternalStore(
+    noSubscription,
+    () => window.ReactNativeWebView !== undefined,
+    () => false,
+  );
+  useEffect(() => {
+    if (!inApp) return;
+    let height = window.innerHeight;
+    const onResize = () => {
+      const shrank = window.innerHeight < height;
+      height = window.innerHeight;
+      const focused = document.activeElement;
+      if (shrank && focused?.matches("input, textarea, [contenteditable]")) {
+        focused.scrollIntoView({ block: "center" });
+      }
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [inApp]);
+}

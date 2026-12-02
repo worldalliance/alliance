@@ -10,12 +10,17 @@ import {
   registerKoraWebViewFlush,
   useKoraCloseState,
   useKoraWebViewClose,
+  useKoraWebViewKeyboard,
 } from "./koraWebView";
+
+const innerHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
 
 afterEach(() => {
   cleanup();
   delete window.ReactNativeWebView;
   jest.useRealTimers();
+  Reflect.deleteProperty(window, "innerHeight");
+  if (innerHeight) Object.defineProperty(window, "innerHeight", innerHeight);
 });
 
 const page = () => document.body.appendChild(document.createElement("div"));
@@ -221,4 +226,30 @@ test("ignores the app's close request while the page isn't showing its close but
   window.dispatchEvent(new Event(KORA_CLOSE_REQUEST_EVENT));
   await settle();
   expect(sent).toEqual([]);
+});
+
+test("keeps the focused field in view when the app shrinks the page for the keyboard", () => {
+  inApp();
+  const resize = (height: number) => {
+    Object.defineProperty(window, "innerHeight", {
+      value: height,
+      configurable: true,
+    });
+    window.dispatchEvent(new Event("resize"));
+  };
+  resize(800);
+  renderHook(() => useKoraWebViewKeyboard());
+  const field = document.createElement("textarea");
+  document.body.append(field);
+  const scrolled: unknown[] = [];
+  field.scrollIntoView = (arg) => void scrolled.push(arg);
+  field.focus();
+  resize(500);
+  expect(scrolled).toEqual([{ block: "center" }]);
+  resize(800);
+  expect(scrolled).toHaveLength(1);
+  field.blur();
+  resize(500);
+  expect(scrolled).toHaveLength(1);
+  field.remove();
 });

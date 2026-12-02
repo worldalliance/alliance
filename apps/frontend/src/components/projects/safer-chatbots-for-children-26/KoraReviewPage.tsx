@@ -5,7 +5,10 @@ import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
 import { Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 import { useAuth } from "../../../lib/AuthContext";
-import { useKoraWebViewClose } from "../../../lib/koraWebView";
+import {
+  useKoraWebViewClose,
+  useKoraWebViewKeyboard,
+} from "../../../lib/koraWebView";
 import { socialPreviewMeta } from "../../../lib/socialPreviewMeta";
 import { NAV_HEIGHT } from "../../../site/Navbar";
 import { SiteRoot } from "../../../site/PageShell";
@@ -76,6 +79,7 @@ export default function KoraReviewPage() {
   const review = useKoraReview(signedIn);
   const navigate = useNavigate();
   const closeWebView = useKoraWebViewClose(signedIn);
+  useKoraWebViewKeyboard();
   const close = closeWebView ?? (() => void navigate(KORA_PROJECT_PATH));
   const frame = (children: React.ReactNode, busy = false) => (
     <SiteRoot className="flex h-dvh min-h-0 flex-col bg-white">
