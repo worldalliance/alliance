@@ -65,24 +65,27 @@ function Media({ media }: { media: KoraIntroMedia }) {
 
 export const KORA_INTRO_BACK = "Back to review";
 
-const seenKey = (actionId: number) => `kora-intro-seen:${actionId}`;
+type IntroReader = { userId: number; actionId: number };
 
-export const koraIntroSeen = (actionId: number) =>
-  localStorage.getItem(seenKey(actionId)) !== null;
+const seenKey = ({ userId, actionId }: IntroReader) =>
+  `kora-intro-seen:${userId}:${actionId}`;
 
-/** The Kora intro pages. Finishing or closing them calls `onDone` and marks them seen for the action. */
+export const koraIntroSeen = (reader: IntroReader) =>
+  localStorage.getItem(seenKey(reader)) !== null;
+
+/** The Kora intro pages. Finishing or closing them calls `onDone` and marks them seen for the member and action. */
 export default function KoraActionIntro({
-  actionId,
+  reader,
   onDone,
 }: {
-  actionId: number;
+  reader: IntroReader;
   onDone: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const page = KORA_INTRO_PAGES[index];
   const last = index === KORA_INTRO_PAGES.length - 1;
   const done = () => {
-    localStorage.setItem(seenKey(actionId), "true");
+    localStorage.setItem(seenKey(reader), "true");
     onDone();
   };
   return (
