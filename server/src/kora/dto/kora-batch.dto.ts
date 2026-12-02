@@ -111,7 +111,8 @@ export class KoraDeletionImpactDto {
   }
 }
 
-export class KoraBatchEventDto extends PickType(KoraBatchEvent, [
+/** A batch event without the admin who acted, for files that leave the platform. */
+export class KoraBatchEventRecordDto extends PickType(KoraBatchEvent, [
   "id",
   "kind",
   "batchId",
@@ -121,7 +122,6 @@ export class KoraBatchEventDto extends PickType(KoraBatchEvent, [
   "assignmentCount",
   "assignmentId",
   "reviewerId",
-  "adminName",
   "createdAt",
 ]) {
   @ApiProperty({
@@ -142,7 +142,16 @@ export class KoraBatchEventDto extends PickType(KoraBatchEvent, [
     this.assignmentCount = event.assignmentCount;
     this.assignmentId = event.assignmentId;
     this.reviewerId = event.reviewerId;
-    this.adminName = event.adminName;
     this.createdAt = event.createdAt;
+  }
+}
+
+export class KoraBatchEventDto extends KoraBatchEventRecordDto {
+  @ApiProperty({ type: String, nullable: true })
+  adminName: string | null;
+
+  constructor(input: KoraLoggedEvent) {
+    super(input);
+    this.adminName = input.event.adminName;
   }
 }

@@ -13,11 +13,15 @@ import { AdminGuard } from "src/auth/guards/admin.guard";
 import {
   KoraAnswerCountsDto,
   KoraAssignmentExportDto,
+  KoraEverythingDto,
   KoraExportsDto,
   KoraSpecExportDto,
 } from "./dto/kora-results.dto";
 import { countAnswers } from "./kora-answers";
-import { KoraResultsService } from "./kora-results.service";
+import { KoraBatchActionsService } from "./kora-batch-actions.service";
+import { KoraBatchService } from "./kora-batch.service";
+import { buildKoraEverything } from "./kora-everything";
+import { KoraResultsService, type StoredExport } from "./kora-results.service";
 import { buildKoraSpecExport } from "./kora-spec-export";
 
 enum KoraExportKind {
@@ -30,21 +34,27 @@ const asRecord = (value: unknown): Record<string, unknown> | null =>
     ? Object.fromEntries(Object.entries(value))
     : null;
 
+const reviewRecords = (stored: StoredExport[]) =>
+  stored.flatMap(({ exported, batches }) => {
+    const record = asRecord(exported);
+    return record ? [{ ...record, koraBatches: batches }] : [];
+  });
+
 @Controller("kora/admin/results")
 @UseGuards(AdminGuard)
 export class KoraResultsController {
-  constructor(private readonly resultsService: KoraResultsService) {}
+  constructor(
+    private readonly resultsService: KoraResultsService,
+    private readonly batchService: KoraBatchService,
+    private readonly batchActions: KoraBatchActionsService,
+  ) {}
 
   /** For the admin to download and send to KORA. */
   @Get("exports")
   @ApiOkResponse({ type: KoraExportsDto })
   async exports(): Promise<KoraExportsDto> {
-    const stored = await this.resultsService.exports();
     return new KoraExportsDto({
-      exports: stored.flatMap(({ exported, batches }) => {
-        const record = asRecord(exported);
-        return record ? [{ ...record, koraBatches: batches }] : [];
-      }),
+      exports: reviewRecords(await this.resultsService.exports()),
     });
   }
 
@@ -64,6 +74,33 @@ export class KoraResultsController {
         ...(await this.resultsService.specExportInput()),
         generatedAt: new Date(),
         kind: kind ?? KoraExportKind.Rolling,
+      }),
+    );
+  }
+
+  /** KORA's rolling export, every stored review, and batches with their history, for one YAML file. */
+  @Get("everything")
+  @ApiOkResponse({ type: KoraEverythingDto })
+  async everything(): Promise<KoraEverythingDto> {
+    const [specInput, stored, batches, events] = await Promise.all([
+      this.resultsService.specExportInput(),
+      this.resultsService.exports(),
+      this.batchService.list(),
+      this.batchActions.list(),
+    ]);
+    const generatedAt = new Date();
+    return new KoraEverythingDto(
+      buildKoraEverything({
+        generatedAt,
+        kora: buildKoraSpecExport({
+          ...specInput,
+          generatedAt,
+          kind: KoraExportKind.Rolling,
+        }),
+        reviews: reviewRecords(stored),
+        batches,
+        events,
+        reviewerIds: new Set(specInput.reviewers.map((r) => r.id)),
       }),
     );
   }

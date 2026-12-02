@@ -242,6 +242,21 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
     expect(koraExport.export.kind).toBe("final");
     expect(koraExport.ratings.length).toBeGreaterThan(0);
 
+    const everything = (
+      await admin("get", "/kora/admin/results/everything").expect(200)
+    ).body;
+    expect(valid(everything.kora) ? null : valid.errors).toBeNull();
+    expect(everything.kora.export.kind).toBe("rolling");
+    expect(everything.reviews).toEqual(exports);
+    expect(everything.batches.length).toBeGreaterThan(0);
+    expect(everything.batch_events.length).toBeGreaterThan(0);
+    expect(everything.export.counts).toEqual({
+      reviews: 2,
+      batches: everything.batches.length,
+      batch_events: everything.batch_events.length,
+    });
+    expect(JSON.stringify(everything)).not.toContain("adminName");
+
     const answers = (
       await admin("get", "/kora/admin/results/answers").expect(200)
     ).body;
@@ -293,9 +308,10 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
   });
 
   it("keeps results from non-admins", async () => {
-    await request(h.ctx.app.getHttpServer())
-      .get("/kora/admin/results/exports")
-      .set("Authorization", `Bearer ${h.ctx.accessToken}`)
-      .expect(401);
+    for (const path of ["exports", "everything"])
+      await request(h.ctx.app.getHttpServer())
+        .get(`/kora/admin/results/${path}`)
+        .set("Authorization", `Bearer ${h.ctx.accessToken}`)
+        .expect(401);
   });
 });
