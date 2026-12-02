@@ -1,6 +1,7 @@
 import { type DisplayKind } from "@alliance/common/forms/display-blocks";
 import {
   isQuestionField,
+  type Page,
   type PageItem,
 } from "@alliance/common/forms/form-schema";
 
@@ -26,9 +27,18 @@ const SHOWN_IN_APP = {
   downloadApp: false,
 } as const satisfies Record<DisplayKind, boolean>;
 
+const isLeftOutOfApp = (element: PageItem) =>
+  !isQuestionField(element) && !SHOWN_IN_APP[element.kind];
+
+/**
+ * A page holding a block the app leaves out goes with it, text and all, unless
+ * a question on it shows, which `useFormVisibility` keeps it for.
+ */
+export const isPageLeftOutOfApp = ({ fields }: Page): boolean =>
+  fields.some(isLeftOutOfApp);
+
 /** Hides the display blocks the app leaves out, so they take no space, box or step. */
 export const visibleInApp =
   (isVisibleByConditions: (element: PageItem) => boolean) =>
   (element: PageItem): boolean =>
-    (isQuestionField(element) || SHOWN_IN_APP[element.kind]) &&
-    isVisibleByConditions(element);
+    !isLeftOutOfApp(element) && isVisibleByConditions(element);
