@@ -65,6 +65,7 @@ export function InsertPicker({
               element.type === "copy"
                 ? element.name
                 : pickerLabel(element.name),
+            keywords: [element.id],
             icon: iconOf(element),
           })),
       });
