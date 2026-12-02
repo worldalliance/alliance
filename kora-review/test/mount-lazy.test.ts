@@ -104,7 +104,6 @@ describe("mountKoraReview: pairs given one at a time", () => {
     expect(el.textContent).toContain("0 reviewed. About 10 minutes remaining");
 
     await handle!.flush().catch(() => undefined);
-    button("Got it").click();
     await tick(1300);
     el.querySelector<HTMLButtonElement>(".show-replies")?.click();
     await tick(10);

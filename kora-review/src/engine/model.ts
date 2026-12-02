@@ -84,7 +84,6 @@ export function createModel(ctx: ModelCtx) {
     screen: "boot",
     idx: 0,
     views: {},
-    lastCategory: null,
     optOutCats: [...o.optOutCategories],
     profile: null,
     exitSurvey: null,

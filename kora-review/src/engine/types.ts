@@ -122,7 +122,6 @@ export type State = {
   screen: Screen;
   idx: number;
   views: Record<number, View>;
-  lastCategory: string | null;
   optOutCats: KoraCategory[];
   profile: KoraProfile | null;
   exitSurvey: KoraExitSurvey | null;

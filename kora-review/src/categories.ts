@@ -30,7 +30,7 @@ export interface CategoryConfig {
   id: KoraCategory;
   /** The KORA category (`category_id`) the risk belongs to. */
   topic: KoraTopic;
-  /** Short reviewer-facing name, shown on chips and in the category intro. */
+  /** Short reviewer-facing name, shown on chips and in content warnings. */
   label: string;
   /** Sensitive categories get a content warning before each transcript, with a choice to skip. */
   sensitive: boolean;

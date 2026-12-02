@@ -41,7 +41,7 @@ test("mounts the example conversation under a banner, and remembers it was opene
     screen.getByRole("link", { name: EXAMPLE_COPY.back }).getAttribute("href"),
   ).toBe(KORA_PROJECT_PATH);
   await waitFor(() =>
-    expect(container.textContent).toContain("Category: Homework honesty"),
+    expect(container.textContent).toContain("Review this conversation"),
   );
   expect(localStorage.getItem(EXAMPLE_OPENED_KEY)).toBe("true");
 });

@@ -104,28 +104,6 @@
   background: hsl(var(--h, 228) 62% 46%);
   flex: none;
 }
-.kora-review .pair-id {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: auto;
-  font-size: 0.875rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.kora-review .pair-id-hash {
-  background: none;
-  border: 0;
-  border-radius: 4px;
-  min-width: 24px;
-  min-height: 24px;
-  cursor: pointer;
-}
-@media (max-width: 899px) {
-  .kora-review .pair-id {
-    display: none;
-  }
-}
 /* Hosts' resets often make svg a block, which would break the sentence around the icon */
 .kora-review .inline-ic .ic {
   display: inline-block;

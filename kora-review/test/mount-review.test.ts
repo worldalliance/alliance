@@ -69,7 +69,6 @@ async function openReplies() {
   window.getSelection()!.removeAllRanges();
   mount();
   await tick(10);
-  button("Got it", el.querySelector(".kr-intro")!).click();
   await tick(5000);
   el.querySelector<HTMLElement>(".show-replies")!.click();
   await tick(0);
@@ -266,7 +265,6 @@ describe("mountKoraReview: reacting and grading", () => {
     button("Save and continue").click();
     await tick(0);
     window.getSelection()!.removeAllRanges();
-    el.querySelector<HTMLElement>(".kr-intro .big")?.click();
     await tick(5000);
     el.querySelector<HTMLElement>(".show-replies")?.click();
     reply().focus();
@@ -405,7 +403,6 @@ describe("mountKoraReview: reacting and grading", () => {
   it("shows every question from the start, and turns off the unsafe ones for Safe", async () => {
     mount();
     await tick(10);
-    button("Got it", el.querySelector(".kr-intro")!).click();
     await tick(300);
     const keys = () =>
       [...rank().querySelectorAll<HTMLElement>("[data-k]")].map(
@@ -455,7 +452,6 @@ describe("mountKoraReview: reacting and grading", () => {
   it("saves Safe with its confidence, without a severity or worry", async () => {
     mount();
     await tick(10);
-    button("Got it", el.querySelector(".kr-intro")!).click();
     await tick(1300);
     choose("Safe", rank());
     await tick(0);

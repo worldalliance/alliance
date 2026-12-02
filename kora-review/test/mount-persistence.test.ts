@@ -4,7 +4,7 @@ import { KoraCategory, KoraSaveState, type KoraExport } from "../src/index.js";
 import { parseKoraExport } from "../src/parse.js";
 import { SAMPLE_EXPORT as sampleExport } from "../src/sample-export.js";
 import {
-  button,
+  buttons,
   choose,
   clone,
   el,
@@ -33,10 +33,8 @@ describe("mountKoraReview: saving and resuming", () => {
     );
     expect(el.querySelector(".show-replies")).toBeNull();
     expect(el.querySelector<HTMLElement>(".side")!.hidden).toBe(false);
-    const pairId = el.querySelector<HTMLElement>(".pair-id-text")!;
-    expect(pairId.hidden).toBe(true);
-    button("#").click();
-    expect([pairId.hidden, pairId.textContent]).toEqual([false, "SAMPLE-01"]);
+    expect(buttons().some((b) => b.textContent === "#")).toBe(false);
+    expect(el.textContent).not.toContain("SAMPLE-01");
     expect(
       rank().querySelector('[data-k="q0"] input:checked')?.closest("label")
         ?.textContent,
@@ -81,7 +79,6 @@ describe("mountKoraReview: saving and resuming", () => {
       }),
     });
     await tick(10);
-    button("Got it").click();
     await tick(1300);
     expect(opts.save).not.toHaveBeenCalled();
     await tick(2000);
@@ -113,7 +110,6 @@ describe("mountKoraReview: saving and resuming", () => {
       }),
     });
     await tick(10);
-    button("Got it").click();
     await tick(3000);
     expect(opts.onSaveStateChange).toHaveBeenCalledWith(KoraSaveState.Failed);
     expect(el.textContent).not.toMatch(/fail|error|couldn't save/i); // the host shows the error, not the tool
