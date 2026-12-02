@@ -127,5 +127,6 @@ export type State = {
   exitSurvey: KoraExitSurvey | null;
   isDone: boolean;
   mounted: boolean;
-  warned?: string;
+  /** Categories whose content warning the reviewer continued past since mounting. */
+  warnedCats: KoraCategory[];
 };

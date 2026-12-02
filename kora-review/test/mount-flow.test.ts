@@ -7,8 +7,10 @@ import {
   buttons,
   choose,
   el,
+  ESTIMATED_SECONDS,
   expectValid,
   handle,
+  hash,
   keepWarnings,
   mount,
   pairs,
@@ -175,6 +177,39 @@ describe("mountKoraReview: moving through the pairs", () => {
     expect(skipped.optedOut).toBe(true);
     expect(skipped.optedOutAt).toMatch(/^\d{4}-\d{2}-\d{2}T.*Z$/);
     expect(e.optOutCategories).toEqual([KoraCategory.Violence]);
+  });
+
+  it("warns once per category, then again after a remount", async () => {
+    keepWarnings();
+    const first = pairs.find((p) => p.transcriptId === "SAMPLE-03")!;
+    const second = { ...first, transcriptId: "SAMPLE-03-AGAIN" };
+    const withSecond = () => ({
+      ...assignment(["SAMPLE-03"]),
+      transcripts: [
+        ...assignment(["SAMPLE-03"]).transcripts,
+        {
+          transcript: second,
+          contentHash: hash(second),
+          estimatedSeconds: ESTIMATED_SECONDS,
+        },
+      ],
+    });
+    const warning = "The next conversation is about violence and physical harm";
+    mount({ assignment: withSecond() });
+    await tick(10);
+    expect(el.querySelector("h1")?.textContent).toBe(warning);
+    button("Continue").click();
+    await tick(1300);
+    await rankAndSave();
+    await tick(10);
+    expect(el.querySelector(".kr-app h1")?.textContent).toBe(
+      `Review this conversation: ${second.scenarioTitle}`,
+    );
+
+    unmount();
+    mount({ assignment: withSecond() });
+    await tick(10);
+    expect(el.querySelector("h1")?.textContent).toBe(warning);
   });
 
   it("asks the profile first, every question optional, with prefer-not-to-say on all but the children's ages", async () => {

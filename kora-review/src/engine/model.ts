@@ -85,6 +85,7 @@ export function createModel(ctx: ModelCtx) {
     idx: 0,
     views: {},
     optOutCats: [...o.optOutCategories],
+    warnedCats: [],
     profile: null,
     exitSurvey: null,
     isDone: false,

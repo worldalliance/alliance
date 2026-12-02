@@ -35,7 +35,7 @@ export function createScreens(ctx: ScreensCtx) {
 
   /* ---------- Content warning before sensitive pairs ---------- */
   const topicOf = (cid: string) => topicLabel(catLabel(cid));
-  // Shown before each pending pair in a sensitive category the reviewer hasn't opened yet and hasn't skipped.
+  // Shown before a pending pair the reviewer hasn't opened yet, in a sensitive category they haven't skipped or continued past this session.
   function needsWarning(t: Transcript) {
     const c = CAT.get(t.category),
       r = res(t);
@@ -45,7 +45,7 @@ export function createScreens(ctx: ScreensCtx) {
       r.status !== "done" &&
       !r.optedOut &&
       !r.startedAt &&
-      S.warned !== t.id
+      !S.warnedCats.includes(t.category)
     );
   }
   function renderWarning({ then }: { then: string }) {
@@ -85,7 +85,7 @@ export function createScreens(ctx: ScreensCtx) {
   }
   function continueWarning(id: string) {
     const t = transcript(id);
-    S.warned = id;
+    S.warnedCats.push(t.category);
     openTranscript(S.list.indexOf(t));
   }
   function afterSkip(msg: string) {
