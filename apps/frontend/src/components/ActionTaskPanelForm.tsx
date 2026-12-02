@@ -18,7 +18,6 @@ import {
 } from "@alliance/shared/lib/actionTaskPanel";
 import { captureException } from "@alliance/shared/lib/analytics";
 import { noop } from "@alliance/shared/lib/constants";
-import { taskFlow } from "@alliance/shared/lib/copy";
 import { useLinkedGuestDraft } from "@alliance/shared/lib/useLinkedGuestDraft";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { useTaskFormSubmission } from "@alliance/shared/lib/useTaskFormSubmission";
@@ -227,7 +226,7 @@ const ActionTaskPanelForm = ({
           )}
         >
           <p>Error loading form</p>
-          <p>{formError?.message ?? taskFlow.formLoadFailed}</p>
+          <p>{formError?.message ?? "Unable to load form - please reload"}</p>
         </div>
       );
     }

@@ -8,7 +8,7 @@ import {
   Max,
   Min,
 } from "class-validator";
-import type { VariantStats } from "../action-form-variant-stats";
+import { VariantStats } from "../action-form-variant.service";
 import { ActionFormVariant } from "../entities/action-form-variant.entity";
 
 export class ActionFormVariantDto extends PickType(ActionFormVariant, [

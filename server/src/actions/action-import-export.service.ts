@@ -26,7 +26,6 @@ import {
 } from "./entities/action.entity";
 import { FormSlugSequence, insertForm } from "./form-slug";
 import { GeneralUpdatesService } from "./general-updates.service";
-import { assertKoraActionFormsDisplayOnly } from "./kora-intro-form";
 
 @Injectable()
 export class ActionImportExportService {
@@ -210,10 +209,6 @@ export class ActionImportExportService {
             })),
           );
         }
-        await assertKoraActionFormsDisplayOnly(
-          em,
-          await actionRepo.findOneByOrFail({ id: actionId }),
-        );
         await followGrid(em, { actionIds: [actionId], entering: true });
         await assertNoPartitionLaunch(em, [actionId]);
 

@@ -4,13 +4,13 @@ import { taskFlow } from "./copy";
 import { queryKeys } from "./queryKeys";
 
 /**
- * Whether the member has started a Kora review action's review, or null until
- * that's known. A failed check reads as not started.
+ * The label of a Kora review task's button, or null until it's known whether
+ * the member has started the review. A failed check reads as not started.
  */
-export function useKoraActionStarted(params: {
+export function useKoraActionLabel(params: {
   actionId: number;
   enabled: boolean;
-}): boolean | null {
+}): string | null {
   const { data, isPending } = useQuery({
     queryKey: queryKeys.koraActionProgress(params.actionId),
     queryFn: () =>
@@ -22,8 +22,5 @@ export function useKoraActionStarted(params: {
     retry: false,
   });
   if (isPending) return null;
-  return data ?? false;
+  return data ? taskFlow.continue : taskFlow.begin;
 }
-
-export const koraActionBeginLabel = (started: boolean | null) =>
-  started ? taskFlow.continue : taskFlow.begin;

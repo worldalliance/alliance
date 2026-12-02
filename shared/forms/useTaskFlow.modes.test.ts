@@ -92,34 +92,4 @@ describe("useTaskFlow modes", () => {
     await act(() => hook.result.current.next());
     expect(exits).toHaveLength(1);
   });
-
-  it("walks an intro without validating or saving, then hands on from its last screen", async () => {
-    const ends: true[] = [];
-    const { hook, saved, submits, exits } = setup({
-      mode: TaskFlowMode.Intro,
-      screenValid: false,
-      onIntroEnd: () => ends.push(true),
-    });
-    act(() => hook.result.current.begin());
-    expect(hook.result.current.nextReady).toBe(true);
-    await act(() => hook.result.current.next());
-    await act(() => hook.result.current.next());
-    expect(hook.result.current.nextLabel).toBe(taskFlow.next);
-    expect(ends).toHaveLength(0);
-    await act(() => hook.result.current.next());
-    expect(ends).toHaveLength(1);
-    expect(exits).toHaveLength(0);
-    expect(submits).toHaveLength(0);
-    expect(saved).toEqual([]);
-  });
-
-  it("leaves an intro on Back from its first screen", () => {
-    const { hook, exits } = setup({
-      mode: TaskFlowMode.Intro,
-      onIntroEnd: () => {},
-    });
-    act(() => hook.result.current.begin());
-    act(() => hook.result.current.back());
-    expect(exits).toHaveLength(1);
-  });
 });

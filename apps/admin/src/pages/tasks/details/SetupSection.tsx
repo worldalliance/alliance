@@ -56,7 +56,7 @@ export function SetupSection({ editor, lookups }: DetailsSectionProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Task type"
-          help="Kora review has members review chatbot transcripts. A task form on a Kora review task shows as information pages before the review, so it can't have input fields."
+          help="Kora review sends members to review chatbot transcripts; the task completes when they finish their first assignment."
         >
           {(control) => (
             <Select
