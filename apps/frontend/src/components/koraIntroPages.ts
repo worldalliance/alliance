@@ -44,7 +44,8 @@ With many more members, the Alliance could potentially provide an efficient and 
     title: "How the review works",
     before: "",
     media: KoraIntroMedia.None,
-    after:
-      "The following screens will assign you one or more transcripts to review from KORA. Please check your answers before submitting; each submission is final and cannot be changed by going back.",
+    after: `You're about to begin reviewing transcripts. You will be assigned one or more transcripts that need review. Once you submit your review of a transcript, we will mark that transcript as completed, and use it to determine which transcripts to assign to other members.
+    
+As a result, unlike most Alliance tasks, you will not be able to go back after each page. Each review you provide of a transcript is final. Please check your answers before submitting.`,
   },
 ];

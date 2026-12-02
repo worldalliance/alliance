@@ -40,7 +40,7 @@ export function createReactionList(ctx: ReactionListCtx) {
           "button",
           { type: "button", class: "big ghost back-btn", onclick: toReplies },
           icon("arrowUp"),
-          "Back to the replies",
+          "Back to the transcript",
         ),
       );
       return;
