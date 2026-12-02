@@ -357,6 +357,8 @@ const failToSign = async (expected: string) => {
   });
   const join = screen.getByRole("button", { name: "Join" });
   fireEvent.click(join);
+  expect(join.getAttribute("aria-disabled")).toBe("true");
+  expect(join.hasAttribute("disabled")).toBe(false);
 
   expect(await screen.findByText(expected)).toBeTruthy();
   await waitFor(() => expect(join.hasAttribute("disabled")).toBe(false));
