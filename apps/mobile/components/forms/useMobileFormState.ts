@@ -44,6 +44,7 @@ import { getDeviceTimeZone } from "../../lib/timeZone";
 import { DEVICE_TYPE } from "./deviceType";
 import { useFormDraftState } from "./useFormDraftState";
 import { useFormSubmission } from "./useFormSubmission";
+import { visibleInApp } from "./visibleInApp";
 
 export type MobileFormStateParams = {
   form: FormSchema;
@@ -221,7 +222,7 @@ export function useMobileFormState({
     variableValues,
     variablesError,
     resolvedOptions,
-    isElementCurrentlyVisible,
+    isElementCurrentlyVisible: isElementVisibleByConditions,
     fieldContext,
     visiblePageIndices,
     nextVisiblePageIndex,
@@ -260,6 +261,10 @@ export function useMobileFormState({
       },
     },
   });
+  const isElementCurrentlyVisible = useMemo(
+    () => visibleInApp(isElementVisibleByConditions),
+    [isElementVisibleByConditions],
+  );
 
   const { validateScreen, validatePage, validateAllPages } = useFormValidation({
     schema,
