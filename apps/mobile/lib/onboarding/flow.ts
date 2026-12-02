@@ -3,7 +3,6 @@ export enum OnboardingStep {
   Community = "community",
   Commitment = "commitment",
   Scale = "scale",
-  Minutes = "minutes",
   Agreement = "agreement",
 }
 
@@ -19,11 +18,10 @@ export const STEP_ORDER: OnboardingStep[] = [
   // OnboardingStep.Community,
   // OnboardingStep.Commitment,
   // OnboardingStep.Scale,
-  // OnboardingStep.Minutes,
   // OnboardingStep.Agreement,
 ];
 
-export const PROGRESS_SEGMENTS = 5;
+export const PROGRESS_SEGMENTS = 4;
 
 /** The agreement and the welcome tie: one step, two screens. */
 export const FILLED_SEGMENTS: Record<OnboardingStep, number> = {
@@ -31,8 +29,7 @@ export const FILLED_SEGMENTS: Record<OnboardingStep, number> = {
   [OnboardingStep.Community]: 1,
   [OnboardingStep.Commitment]: 2,
   [OnboardingStep.Scale]: 3,
-  [OnboardingStep.Minutes]: 4,
-  [OnboardingStep.Agreement]: 5,
+  [OnboardingStep.Agreement]: 4,
 };
 
 export const STEP_TONE: Record<OnboardingStep, PanelTone> = {
@@ -40,7 +37,6 @@ export const STEP_TONE: Record<OnboardingStep, PanelTone> = {
   [OnboardingStep.Community]: PanelTone.Navy,
   [OnboardingStep.Commitment]: PanelTone.Navy,
   [OnboardingStep.Scale]: PanelTone.Navy,
-  [OnboardingStep.Minutes]: PanelTone.Navy,
   [OnboardingStep.Agreement]: PanelTone.Navy,
 };
 
@@ -49,7 +45,6 @@ export const STEP_EYEBROW: Record<OnboardingStep, string | null> = {
   [OnboardingStep.Community]: "What is the Alliance?",
   [OnboardingStep.Commitment]: "What is the Alliance?",
   [OnboardingStep.Scale]: "What is the Alliance?",
-  [OnboardingStep.Minutes]: "What is the Alliance?",
   [OnboardingStep.Agreement]: "Membership Agreement",
 };
 
