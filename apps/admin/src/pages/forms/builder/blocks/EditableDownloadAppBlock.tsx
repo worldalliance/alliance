@@ -12,7 +12,8 @@ export function EditableDownloadAppBlock(
       {({ block }) => (
         <InspectorGroup>
           <p className="text-caption text-fg-muted">
-            Shows on the web only. The app hides it, and older app versions ask
+            Shows on the web only. The app leaves out this block, and its whole
+            page unless a question on the page shows. Older app versions ask
             members to update first.
           </p>
           <BlockPreview block={block} />

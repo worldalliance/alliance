@@ -44,7 +44,7 @@ import { getDeviceTimeZone } from "../../lib/timeZone";
 import { DEVICE_TYPE } from "./deviceType";
 import { useFormDraftState } from "./useFormDraftState";
 import { useFormSubmission } from "./useFormSubmission";
-import { visibleInApp } from "./visibleInApp";
+import { isPageLeftOutOfApp, visibleInApp } from "./visibleInApp";
 
 export type MobileFormStateParams = {
   form: FormSchema;
@@ -238,6 +238,7 @@ export function useMobileFormState({
     currentPageIndex,
     setCurrentPageIndex,
     effectiveDeviceType: DEVICE_TYPE,
+    isPageExcluded: isPageLeftOutOfApp,
     visibilityValidatorResults,
     fieldLookup,
     previousAnswerData,
