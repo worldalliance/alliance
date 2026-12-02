@@ -193,6 +193,8 @@ export const REVIEW_COPY = {
   extraReviews: (n: number) => `You’ve reviewed ${n} more.`,
   noneLeft:
     "There are no more transcripts right now. We’ll let you know if we need more reviews.",
+  memberNoneLeft:
+    "There’s nothing for you to review right now. New reviews come to you as tasks.",
   saveFailed: "Your last change couldn’t be saved.",
   retrySave: "Try again",
   savingBeforeClose: "Saving your answers…",

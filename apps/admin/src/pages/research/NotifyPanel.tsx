@@ -42,14 +42,14 @@ const NOTICE: Record<
       "Each gets one email or text saying the reviews are open, with a link to start reviewing. Sending starts at once and runs in the background. Messages can't be recalled once sent.",
   },
   [KoraNoticeKind.More]: {
-    heading: "Tell earlier reviewers there's more",
+    heading: "Tell earlier participants there's more",
     waiting: (p) => p.moreToNotify,
-    noun: "reviewer",
+    noun: "participant",
     pending: (people, has) =>
       `${people} finished an assignment, ${has} none unfinished and ${has}n't been told about the newest transcripts.`,
-    none: "Every reviewer who finished and has none unfinished has been told about the newest transcripts.",
+    none: "Every participant who finished and has none unfinished has been told about the newest transcripts.",
     confirm:
-      "Participants get one email or text, and members a push notification, saying more reviews are ready. Sending starts at once and runs in the background. Messages can't be recalled once sent.",
+      "Each gets one email or text saying more reviews are ready. Members aren't told, since their reviews come as tasks. Sending starts at once and runs in the background. Messages can't be recalled once sent.",
   },
 };
 

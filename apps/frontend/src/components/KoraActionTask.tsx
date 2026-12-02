@@ -1,4 +1,3 @@
-import { KORA_REVIEW_PATH } from "@alliance/common/kora";
 import type { ActionDto } from "@alliance/shared/client";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
@@ -66,15 +65,7 @@ export default function KoraActionTask({
       {completed ? (
         <>
           <KoraActionOutput actionId={action.id} className="mb-4" />
-          <p className="mb-4">{KORA_ACTION_COPY.continueNote}</p>
-          <FlowButton
-            kind={FlowButtonKind.Secondary}
-            className="w-full"
-            onClick={() => void navigate(KORA_REVIEW_PATH)}
-            iconRight={ArrowRight}
-          >
-            {KORA_ACTION_COPY.reviewMore}
-          </FlowButton>
+          <p>{KORA_ACTION_COPY.doneNote}</p>
         </>
       ) : canBegin ? (
         <div className="flex gap-x-3">

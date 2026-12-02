@@ -1,8 +1,9 @@
 import { KORA_PROJECT_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
+import { taskFlow } from "@alliance/shared/lib/copy";
 import { cn } from "@alliance/shared/styles/util";
 import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
-import { Navigate, useNavigate } from "react-router";
+import { href, Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 import { useAuth } from "../../../lib/AuthContext";
 import {
@@ -31,6 +32,31 @@ export function meta() {
   });
 }
 
+const THANKS = (
+  <h1 id="kora-thanks" className="site-display text-4xl font-medium">
+    {REVIEW_COPY.thanksHeading}
+  </h1>
+);
+
+/** Members review only through their tasks, so their end state leads there instead of to more reviews. */
+function MemberFinished({ onViewTasks }: { onViewTasks: () => void }) {
+  return (
+    <section className="flex flex-col gap-4" aria-labelledby="kora-thanks">
+      {THANKS}
+      <p role="status" className="text-lg">
+        {REVIEW_COPY.memberNoneLeft}
+      </p>
+      <Button
+        color={ButtonColor.Black}
+        className="self-start"
+        onClick={onViewTasks}
+      >
+        {taskFlow.viewTasks}
+      </Button>
+    </section>
+  );
+}
+
 function Finished({
   state,
   more,
@@ -43,9 +69,7 @@ function Finished({
   }
   return (
     <section className="flex flex-col gap-4" aria-labelledby="kora-thanks">
-      <h1 id="kora-thanks" className="site-display text-4xl font-medium">
-        {REVIEW_COPY.thanksHeading}
-      </h1>
+      {THANKS}
       <p className="text-lg">{REVIEW_COPY.thanksBody}</p>
       {state.extraReviews > 0 && (
         <p>{REVIEW_COPY.extraReviews(state.extraReviews)}</p>
@@ -138,7 +162,15 @@ export default function KoraReviewPage() {
     case KoraReviewPhase.NoneLeft:
       return shell(
         <div className={cn(SITE_COL, "max-w-2xl py-12")}>
-          <Finished state={state} more={review.more} />
+          {member.isAuthenticated ? (
+            <MemberFinished
+              onViewTasks={
+                closeWebView ?? (() => void navigate(href("/tasks")))
+              }
+            />
+          ) : (
+            <Finished state={state} more={review.more} />
+          )}
         </div>,
       );
     default:

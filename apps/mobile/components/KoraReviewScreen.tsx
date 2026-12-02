@@ -1,5 +1,4 @@
 import {
-  KORA_REVIEW_PATH,
   koraActionReviewPath,
   KoraWebViewMessage,
 } from "@alliance/common/kora";
@@ -29,13 +28,13 @@ import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 const messageSchema = z.enum(KoraWebViewMessage);
 
 type ReviewProps = {
-  actionId: number | null;
+  actionId: number;
   onClose: () => void;
 };
 
 /**
- * Kora reviews in a webview sliding up over the app, signed in with a
- * single-use handoff code: an action's own review, or more reviews without one.
+ * An action's Kora review in a webview sliding up over the app, signed in with
+ * a single-use handoff code.
  */
 export function KoraReviewModal({
   open,
@@ -59,8 +58,7 @@ function KoraReviewScreen({
   back,
 }: ReviewProps & { back: RefObject<() => void> }) {
   const insets = useSafeAreaInsets();
-  const path =
-    actionId === null ? KORA_REVIEW_PATH : koraActionReviewPath(actionId);
+  const path = koraActionReviewPath(actionId);
   const handoff = useWebHandoffCode();
   // Until the page shows its own close button, or if it never loads, the app's is the way out.
   const [pageReady, setPageReady] = useState(false);

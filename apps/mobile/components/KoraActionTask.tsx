@@ -63,13 +63,7 @@ export default function KoraActionTask({
       {completed ? (
         <View className="gap-y-4">
           <KoraActionOutput actionId={action.id} />
-          <Text>{KORA_ACTION_COPY.continueNote}</Text>
-          <FlowButton
-            kind={FlowButtonKind.Secondary}
-            title={KORA_ACTION_COPY.reviewMore}
-            iconRight={ArrowRight}
-            onPress={() => setOpen(true)}
-          />
+          <Text>{KORA_ACTION_COPY.doneNote}</Text>
         </View>
       ) : canBegin ? (
         <View className="flex-row items-center gap-x-3">
@@ -98,11 +92,7 @@ export default function KoraActionTask({
           void withdrawal.withdraw(choice);
         }}
       />
-      <KoraReviewModal
-        open={open}
-        actionId={completed ? null : action.id}
-        onClose={close}
-      />
+      <KoraReviewModal open={open} actionId={action.id} onClose={close} />
     </View>
   );
 }

@@ -50,6 +50,9 @@ import { koraAjv, storedTranscript } from "./kora-upload";
 
 export type KoraIdentity = { userId: number } | { participantId: string };
 
+/** Members review only through their Kora review actions, which `forAction` starts. */
+const isMember = (identity: KoraIdentity) => "userId" in identity;
+
 export enum KoraSaveError {
   NotFound = "not_found",
   Invalid = "invalid",
@@ -91,6 +94,9 @@ export class KoraReviewService {
       await lockReviewer(manager, reviewer.id);
       const unfinished = await this.unfinished(manager, reviewer.id);
       if (unfinished) return this.reviewing(manager, reviewer, unfinished);
+      if (isMember(identity)) {
+        return this.summary(manager, reviewer, KoraReviewPhase.NoneLeft);
+      }
       if (await this.hasCompleted(manager, reviewer.id)) {
         return this.summary(manager, reviewer, KoraReviewPhase.Finished);
       }
@@ -101,7 +107,7 @@ export class KoraReviewService {
     });
   }
 
-  /** Starts another assignment once none is open. */
+  /** Starts another assignment once none is open, for a participant only. */
   async more(identity: KoraIdentity): Promise<KoraReviewState> {
     const reviewer = await this.reviewerFor(identity);
     const status = (await this.projectService.project()).status;
@@ -109,7 +115,7 @@ export class KoraReviewService {
       await lockReviewer(manager, reviewer.id);
       const unfinished = await this.unfinished(manager, reviewer.id);
       if (unfinished) return this.reviewing(manager, reviewer, unfinished);
-      if (status !== KoraProjectStatus.Active) {
+      if (isMember(identity) || status !== KoraProjectStatus.Active) {
         return this.summary(manager, reviewer, KoraReviewPhase.NoneLeft);
       }
       return this.assign(manager, { reviewer });
@@ -204,7 +210,7 @@ export class KoraReviewService {
     const status = (await this.projectService.project()).status;
     const assignments = await koraProgress(manager, reviewer.id);
     const offer =
-      status === KoraProjectStatus.Active
+      status === KoraProjectStatus.Active && !isMember(identity)
         ? await koraOffer(manager, reviewer.id)
         : null;
     return koraHome({ now: new Date(), assignments, offer });

@@ -300,14 +300,24 @@ describe("Kora reviews (e2e)", () => {
     });
   });
 
-  it("keeps a member's reviewer apart from any participant's", async () => {
+  it("starts no review for a member outside their actions, and keeps their reviewer apart", async () => {
     await upload(6);
     const member = request
       .agent(h.ctx.app.getHttpServer())
       .set("Authorization", `Bearer ${h.ctx.accessToken}`);
     const asMember = await state(member);
+    expect(asMember.phase).toBe(KoraReviewPhase.NoneLeft);
+    expect((await more(member)).phase).toBe(KoraReviewPhase.NoneLeft);
+    expect(
+      await h.ctx.dataSource
+        .getRepository(KoraAssignment)
+        .countBy({ reviewerId: asMember.reviewerId }),
+    ).toBe(0);
+    const home = (await member.get("/kora/review/home").expect(200)).body;
+    expect(home.userBatches).toEqual([]);
+
     const asParticipant = await state(await participant());
-    expect(asMember.phase).toBe(KoraReviewPhase.Reviewing);
+    expect(asParticipant.phase).toBe(KoraReviewPhase.Reviewing);
     expect(asMember.reviewerId).not.toBe(asParticipant.reviewerId);
   });
 
