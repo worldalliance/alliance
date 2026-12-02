@@ -4500,7 +4500,7 @@ export type KoraUserBatchDto = {
      */
     progress: number;
     /**
-     * Estimated minutes left; null for one without a budget, which goes on until the reviewer stops
+     * Estimated minutes left; null once it isn't open, and for one without a budget, which goes on until the reviewer stops
      */
     remainingMinutes: number | null;
 };

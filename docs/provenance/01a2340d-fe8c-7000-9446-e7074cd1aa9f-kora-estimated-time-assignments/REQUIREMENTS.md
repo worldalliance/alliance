@@ -32,4 +32,5 @@ task: Spec a change to how Kora transcripts are imported and assigned. Imports t
 
 - An action assignment shows its finished count and its estimated remaining time, as in "2 reviewed. About 5 minutes remaining". (user-originated)
 - An action assignment's remaining time is 15 minutes minus the estimates of its finished transcripts, rounded up to whole minutes, and never below 0. (agent-proposed, user-approved)
+- Only an open assignment shows a remaining time. A done or closed one shows only its finished count, as in "7 reviewed". (agent-proposed, user-approved)
 - An open-ended assignment shows only its finished count, as in "7 reviewed". (agent-proposed, user-approved)

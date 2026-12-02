@@ -67,6 +67,20 @@ describe("koraHome", () => {
     expect(remaining(20 * 60)).toBe(0);
   });
 
+  it("gives minutes left only while an action's assignment is open", () => {
+    const remaining = (overrides: Partial<KoraAssignmentProgress>) =>
+      koraHome({
+        now,
+        offer: null,
+        assignments: [
+          assignment({ actionId: 7, reviewedSeconds: 600, ...overrides }),
+        ],
+      }).userBatches[0].remainingMinutes;
+    expect(remaining({})).toBe(5);
+    expect(remaining({ completedAt: day(-1) })).toBeNull();
+    expect(remaining({ closesAt: day(-1) })).toBeNull();
+  });
+
   it("shows an offer first, only while no assignment is open", () => {
     const finished = assignment({ completedAt: day(-1) });
     expect(

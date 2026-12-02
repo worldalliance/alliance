@@ -30,7 +30,7 @@ export type KoraUserBatch = {
   releasedAt: Date;
   closesAt: Date | null;
   progress: number;
-  /** Null for an assignment without a budget, which goes on until the reviewer stops. */
+  /** Null once it isn't open, and for one without a budget, which goes on until the reviewer stops. */
   remainingMinutes: number | null;
 };
 
@@ -66,16 +66,18 @@ export function koraHome(params: {
   const rows = params.assignments
     .filter((a) => a.held > 0)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .map(
-      (a): KoraUserBatch => ({
+    .map((a): KoraUserBatch => {
+      const status = statusOf(a, params.now);
+      return {
         id: a.id,
-        status: statusOf(a, params.now),
+        status,
         releasedAt: a.releasedAt ?? a.createdAt,
         closesAt: a.closesAt,
         progress: a.progress,
-        remainingMinutes: remainingMinutes(a),
-      }),
-    );
+        remainingMinutes:
+          status === KoraUserBatchStatus.Open ? remainingMinutes(a) : null,
+      };
+    });
   const open = rows.some((r) => r.status === KoraUserBatchStatus.Open);
   const offer: KoraUserBatch[] =
     params.offer && !open
