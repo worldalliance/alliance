@@ -1,4 +1,5 @@
 import {
+  KORA_CLOSE_REQUEST_EVENT,
   KORA_CLOSE_SAVE_TIMEOUT_MS,
   KoraWebViewMessage,
 } from "@alliance/common/kora";
@@ -172,8 +173,9 @@ const resetClose = () => {
 /**
  * Null outside the mobile app's WebView; inside it, closes the WebView once
  * pending answers are saved, and keeps it open if they can't be, for
- * `KoraWebViewCloseStatus` to ask the member. `shown` is whether the page shows its own close
- * button.
+ * `KoraWebViewCloseStatus` to ask the member. `shown` is whether the page
+ * shows its own close button, and so whether the app's back button asks the
+ * page to close.
  */
 export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   const inApp = useSyncExternalStore(
@@ -184,7 +186,13 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   useEffect(() => {
     if (!inApp || !shown) return;
     post(KoraWebViewMessage.Ready);
+    const onRequest = () => {
+      post(KoraWebViewMessage.CloseHandled);
+      void closeKoraWebView();
+    };
+    window.addEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
     return () => {
+      window.removeEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
       resetClose();
       post(KoraWebViewMessage.Gone);
     };

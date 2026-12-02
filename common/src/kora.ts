@@ -20,7 +20,12 @@ export enum KoraWebViewMessage {
   /** The page that did is gone, such as by a redirect, so the app shows its own again. */
   Gone = "kora_gone",
   Close = "kora_close",
+  /** The page took the app's close request and handles it itself, so the app stops waiting to close on its own. The page posts `Close` only if it closes, which a failed save prevents. */
+  CloseHandled = "kora_close_handled",
 }
+
+/** The event the mobile app dispatches on a review page's window, as by Android's back button, asking the page to save and close. */
+export const KORA_CLOSE_REQUEST_EVENT = "kora:close-request";
 
 /** How long a review page waits for its save before it stops waiting and asks the member whether to close without it. */
 export const KORA_CLOSE_SAVE_TIMEOUT_MS = 5000;

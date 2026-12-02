@@ -1,4 +1,5 @@
 import {
+  KORA_CLOSE_REQUEST_EVENT,
   KORA_CLOSE_SAVE_TIMEOUT_MS,
   KoraWebViewMessage,
 } from "@alliance/common/kora";
@@ -182,4 +183,35 @@ test("stays open when a save fails, and closes once a retry saves", async () => 
   await settle();
   expect(sent).toEqual([KoraWebViewMessage.Ready, KoraWebViewMessage.Close]);
   unregister();
+});
+
+test("the app's close request is acknowledged, saves, then closes", async () => {
+  const sent = inApp();
+  let save = () => {};
+  const unregister = registerKoraWebViewFlush(
+    () => new Promise<void>((resolve) => (save = resolve)),
+  );
+  renderHook(() => useKoraWebViewClose(true));
+  act(() => void window.dispatchEvent(new Event(KORA_CLOSE_REQUEST_EVENT)));
+  await settle();
+  expect(sent).toEqual([
+    KoraWebViewMessage.Ready,
+    KoraWebViewMessage.CloseHandled,
+  ]);
+  save();
+  await settle();
+  expect(sent).toEqual([
+    KoraWebViewMessage.Ready,
+    KoraWebViewMessage.CloseHandled,
+    KoraWebViewMessage.Close,
+  ]);
+  unregister();
+});
+
+test("ignores the app's close request while the page isn't showing its close button", async () => {
+  const sent = inApp();
+  renderHook(() => useKoraWebViewClose(false));
+  window.dispatchEvent(new Event(KORA_CLOSE_REQUEST_EVENT));
+  await settle();
+  expect(sent).toEqual([]);
 });

@@ -52,6 +52,9 @@ export function KoraReviewScreen({
       case KoraWebViewMessage.Close:
         onClose();
         return;
+      // The app sends no close request yet, so has no fallback to cancel.
+      case KoraWebViewMessage.CloseHandled:
+        return;
       default:
         message satisfies never;
     }
