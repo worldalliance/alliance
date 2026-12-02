@@ -5,6 +5,7 @@ task: Fix the Kora review issues on mobile that emulator testing on iOS and Andr
 
 # Requirements
 
+- No link inside the Kora review on mobile can leave the member on a screen without a way out: tapping a link must not replace the review with another page that has no close button. (agent-proposed, user-approved)
 - When the review page goes away inside the app's WebView, such as by a reload or a redirect, the app shows its own close button again. (agent-proposed, user-approved)
 - Leaving the review with Android's back button or the review's close button keeps every answer the member gave, including ones from the last couple of seconds. (agent-proposed, user-approved)
 - When the review's close in the mobile app, by the page's close button or Android back, can't confirm the save, because the save fails or doesn't finish within `KORA_CLOSE_SAVE_TIMEOUT_MS` (5 seconds), the review doesn't close. It stays open and editable and says "Your latest answers aren’t saved", with "Try again", which retries the save and closes if it succeeds, and "Close anyway", which closes without them. The app's own fallback for a page that never answers its close request doesn't close the review over that message. (agent-proposed, user-approved)

@@ -15,6 +15,7 @@ import { ActivityIndicator, Modal, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
 import { getApiUrl } from "../lib/config";
+import { koraWebViewKeeps } from "../lib/koraWebViewNavigation";
 import { useBlockResumeRestart } from "../lib/resumeRestarts";
 import { colors } from "../lib/style/colors";
 import { useKoraWebViewBack } from "../lib/useKoraWebViewBack";
@@ -114,8 +115,15 @@ function KoraReviewScreen({
         </>,
       );
     }
-    const uri = `${getApiUrl()}/auth/web-handoff/redeem?code=${encodeURIComponent(handoff.data)}&next=${encodeURIComponent(path)}`;
-    return <KoraWebView ref={webView} uri={uri} onMessage={onMessage} />;
+    const redeemUrl = `${getApiUrl()}/auth/web-handoff/redeem`;
+    return (
+      <KoraWebView
+        ref={webView}
+        uri={`${redeemUrl}?code=${encodeURIComponent(handoff.data)}&next=${encodeURIComponent(path)}`}
+        onMessage={onMessage}
+        keepsUrl={(url) => koraWebViewKeeps({ url, redeemUrl, path })}
+      />
+    );
   };
   return (
     <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>

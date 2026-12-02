@@ -3,7 +3,8 @@ import type { KoraWebViewProps } from "./KoraWebView";
 
 /**
  * The development web build's stand-in: `react-native-webview` has no web
- * version. The frame is cross-origin, so it gives no handle.
+ * version. The frame is cross-origin, so it neither steers the page's links nor
+ * gives a handle.
  */
 export function KoraWebView({ uri, onMessage }: KoraWebViewProps) {
   const frame = useRef<HTMLIFrameElement>(null);
