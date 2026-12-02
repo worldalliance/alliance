@@ -132,11 +132,11 @@ const renderMore = () =>
     queryWrapper(),
   );
 
-test("tells earlier reviewers there's more, from its own count", async () => {
+test("tells earlier participants there's more, from its own count", async () => {
   toNotify = 0;
   renderMore();
   await screen.findByText(
-    "Every reviewer who finished and has none unfinished has been told about the newest transcripts.",
+    "Every participant who finished and has none unfinished has been told about the newest transcripts.",
   );
 });
 
@@ -144,7 +144,7 @@ test("says who is waiting to hear there's more, by the server's rule", async () 
   moreToNotify = 2;
   renderMore();
   await screen.findByText(
-    "2 reviewers finished an assignment, have none unfinished and haven't been told about the newest transcripts.",
+    "2 participants finished an assignment, have none unfinished and haven't been told about the newest transcripts.",
   );
 });
 

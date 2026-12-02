@@ -86,7 +86,7 @@ export function koraActionFixtures(context: () => TestContext) {
   const rate = async (
     agent: ReturnType<typeof member>,
     count: number,
-    statePath = "/kora/review",
+    statePath: string,
   ) => {
     const state = (await agent.get(statePath).expect(200)).body;
     const id: string = state.assignment.id;

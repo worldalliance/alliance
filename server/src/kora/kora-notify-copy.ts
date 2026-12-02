@@ -9,5 +9,3 @@ export const KORA_MORE_SUBJECT =
 
 export const koraMoreText = (url: string) =>
   `Alliance: more Safer Chatbots for Children reviews are ready. Review more: ${url}`;
-
-export const KORA_MORE_PUSH = "More chatbot transcripts are ready to review.";

@@ -1,4 +1,4 @@
-import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
+import { KoraReviewPhase } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
@@ -7,9 +7,8 @@ import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, ListTodo } from "lucide-react";
+import { Check, ListTodo } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
@@ -75,7 +74,6 @@ function Review({
   introOpen,
 }: ReviewProps & { onInfo: () => void; introOpen: boolean }) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const query = useKoraActionReview(actionId);
   const withdrawal = useKoraActionWithdraw({ actionId, onWithdrawn });
   const [withdrawOpen, setWithdrawOpen] = useState(false);
@@ -109,7 +107,7 @@ function Review({
       </p>,
     );
   }
-  const done = (note: ReactNode, more?: ReactNode) =>
+  const done = (note: ReactNode) =>
     page(
       <>
         <h1 className="pt-4 text-4xl font-semibold text-green">
@@ -118,16 +116,13 @@ function Review({
         <p className="mt-3 text-base text-zinc-900">{note}</p>
         <KoraActionOutput actionId={actionId} className="mt-6" />
       </>,
-      <>
-        <FlowButton
-          kind={more ? FlowButtonKind.Secondary : FlowButtonKind.Primary}
-          onClick={onViewTasks ?? onClose}
-          iconLeft={onViewTasks ? ListTodo : Check}
-        >
-          {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
-        </FlowButton>
-        {more}
-      </>,
+      <FlowButton
+        kind={FlowButtonKind.Primary}
+        onClick={onViewTasks ?? onClose}
+        iconLeft={onViewTasks ? ListTodo : Check}
+      >
+        {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
+      </FlowButton>,
     );
   const state = query.data;
   const phase = z.enum(KoraReviewPhase).parse(state.phase);
@@ -160,16 +155,7 @@ function Review({
         </>
       );
     case KoraReviewPhase.Finished:
-      return done(
-        KORA_ACTION_COPY.continueNote,
-        <FlowButton
-          kind={FlowButtonKind.Primary}
-          onClick={() => void navigate(KORA_REVIEW_PATH)}
-          iconRight={ArrowRight}
-        >
-          {KORA_ACTION_COPY.reviewMore}
-        </FlowButton>,
-      );
+      return done(KORA_ACTION_COPY.doneNote);
     case KoraReviewPhase.NoneLeft:
     case KoraReviewPhase.NotActive:
       return done(KORA_ACTION_COPY.noneLeft);

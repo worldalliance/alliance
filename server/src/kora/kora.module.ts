@@ -4,7 +4,6 @@ import { OAuthClientsModule } from "src/auth/oauth/oauth-clients.module";
 import { MailModule } from "src/mail/mail.module";
 import { MmsModule } from "src/mms/mms.module";
 import { OtpModule } from "src/otp/otp.module";
-import { PushModule } from "src/push/push.module";
 import { User } from "src/user/entities/user.entity";
 import { KoraAbandonedSignup } from "./entities/kora-abandoned-signup.entity";
 import { KoraAssignmentTranscript } from "./entities/kora-assignment-transcript.entity";
@@ -55,7 +54,6 @@ import { KoraController } from "./kora.controller";
     OtpModule,
     MailModule,
     MmsModule,
-    PushModule,
     OAuthClientsModule,
   ],
   providers: [

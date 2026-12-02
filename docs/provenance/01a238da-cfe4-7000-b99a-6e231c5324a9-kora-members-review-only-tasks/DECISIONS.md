@@ -20,3 +20,12 @@
 ## Tests to update
 
 - `apps/frontend/src/components/KoraActionTask.test.tsx` cases that click "Review more transcripts" become assertions that it is absent and the new note shows; `KoraReviewPage.test.tsx` gains a member end-state case; server e2e for `kora/review` gains member cases for `GET` and `POST more` returning `none_left`, and the notify tests a member who is no longer counted or pushed. (agent decision)
+
+## Implementation
+
+- `state()` checks for a member before checking for a completed assignment, so `GET kora/review` gives a member `NoneLeft` and never `Finished`, and the page's member end state does not depend on the phase. (agent decision)
+- The member end state on the standalone review page leaves out the participant's "You've reviewed N more." line; the requirement lists only the heading, line and button. The line's copy uses a typographic apostrophe ("There’s"), like the rest of `REVIEW_COPY`. (agent decision)
+- With members unable to open the standalone review from mobile, `KoraReviewModal` takes only an action id, and the mobile web view no longer keeps the project's review page (`KORA_REVIEW_PATH`) inside itself; both existed only for "Review more transcripts". A new mobile build that reaches members before production's web deploy would open an old finish screen's "Review more" in the phone's browser, which is acceptable for that window. (agent decision)
+- `KoraModule` no longer imports `PushModule`, since `pushMember` was its only use. (agent decision)
+- The admin "notify more" panel's copy said members get a push notification; it now says participants are told by email or text and members aren't, and counts "participants" rather than "reviewers". (agent decision)
+- The `kora-action` e2e case "completes no action for an assignment started outside one" is deleted, since a member can no longer start one; the `kora-review` e2e member case covers that they can't. The `kora-results` notify case seeds a member's finished assignment directly for the same reason. (agent decision)

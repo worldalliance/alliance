@@ -4,12 +4,12 @@ import addFormats from "ajv-formats";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { KoraAssignment } from "src/kora/entities/kora-assignment.entity";
 import { KoraBatch } from "src/kora/entities/kora-batch.entity";
 import { KoraReviewer } from "src/kora/entities/kora-reviewer.entity";
 import { KoraBatchService } from "src/kora/kora-batch.service";
 import { EmailType } from "src/mail/mail.entity";
 import { MailService } from "src/mail/mail.service";
-import { PushService } from "src/push/push.service";
 import request from "supertest";
 import type TestAgent from "supertest/lib/agent";
 import { parse } from "yaml";
@@ -43,7 +43,6 @@ type State = {
 describe("Kora results and the more-reviews notice (e2e)", () => {
   let h: KoraHarness;
   let emailed: string[];
-  let pushed: number[];
   let batchNumber = 0;
 
   const admin = (method: "get" | "post", path: string) =>
@@ -133,6 +132,25 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
     await h.signedUp(browser, { email });
     return { browser, email };
   };
+  /** A member's finished assignment, which only a review action gives them. */
+  const finishedMemberReview = async () => {
+    const reviewer = await h.ctx.dataSource
+      .getRepository(KoraReviewer)
+      .save({ userId: h.ctx.testUserId });
+    const batch = await h.ctx.dataSource
+      .getRepository(KoraBatch)
+      .findOneOrFail({ where: {}, order: { createdAt: "DESC" } });
+    await h.ctx.dataSource.getRepository(KoraAssignment).save({
+      reviewerId: reviewer.id,
+      extra: false,
+      actionId: null,
+      schemaBatchId: batch.id,
+      export: null,
+      lastActivityAt: new Date(),
+      closesAt: koraClosesAt(),
+      completedAt: new Date(),
+    });
+  };
   const notifyMore = async () => {
     const res = await admin("post", "/kora/admin/notify-more").expect(200);
     for (let i = 0; i < 50 && (await moreToNotify()) > 0; i++) {
@@ -151,7 +169,6 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
     await h.ctx.dataSource.getRepository(KoraBatch).deleteAll();
     await setKoraProjectStatus(h.ctx, KoraProjectStatus.Active);
     emailed = [];
-    pushed = [];
     const mail = jest.spyOn(h.ctx.app.get(MailService), "sendUnrecordedMail");
     const signInCodes = mail.getMockImplementation();
     mail.mockImplementation(async (params) => {
@@ -162,37 +179,27 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
       emailed.push(params.recipient);
       return R.success({ messageId: "m" });
     });
-    jest
-      .spyOn(h.ctx.app.get(PushService), "getPushForAllUserDevices")
-      .mockImplementation(async (userId) => {
-        pushed.push(userId);
-        return [];
-      });
   });
 
   afterAll(async () => {
     await closeTestApp(h.ctx.app);
   });
 
-  it("tells reviewers who finished, once per new batch, and not those still reviewing", async () => {
+  it("tells participants who finished, once per new batch, and not those still reviewing or members", async () => {
     await upload();
     const done = await participant();
     await review(done.browser, { finish: true });
     const busy = await participant();
     await review(busy.browser, { finish: false });
-    const member = request
-      .agent(h.ctx.app.getHttpServer())
-      .set("Authorization", `Bearer ${h.ctx.accessToken}`);
-    await review(member, { finish: true });
+    await finishedMemberReview();
 
-    expect(await moreToNotify()).toBe(2);
-    expect(await notifyMore()).toBe(2);
+    expect(await moreToNotify()).toBe(1);
+    expect(await notifyMore()).toBe(1);
     expect(emailed).toEqual([done.email]);
-    expect(pushed).toEqual([h.ctx.testUserId]);
 
     expect(await moreToNotify()).toBe(0);
     await upload();
-    expect(await moreToNotify()).toBe(2);
+    expect(await moreToNotify()).toBe(1);
   });
 
   it("refuses until the project is active", async () => {

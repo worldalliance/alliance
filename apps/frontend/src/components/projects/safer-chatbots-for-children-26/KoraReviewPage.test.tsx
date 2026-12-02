@@ -7,6 +7,8 @@ import type {
   KoraParticipantDto,
   KoraReviewStateDto,
 } from "@alliance/shared/client";
+import { taskFlow } from "@alliance/shared/lib/copy";
+import { makeUser } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -83,15 +85,16 @@ function Where() {
   return <p data-testid="where">{location.pathname + location.search}</p>;
 }
 
-const renderPage = () =>
+const renderPage = (auth = authValue({})) =>
   render(
     <MemoryRouter initialEntries={[KORA_REVIEW_PATH]}>
       <QueryClientProvider client={new QueryClient()}>
-        <AuthContext.Provider value={authValue({})}>
+        <AuthContext.Provider value={auth}>
           <InviteSessionProvider>
             <Routes>
               <Route path={KORA_REVIEW_PATH} element={<KoraReviewPage />} />
               <Route path={KORA_PROJECT_PATH} element={<Where />} />
+              <Route path="/tasks" element={<Where />} />
             </Routes>
           </InviteSessionProvider>
         </AuthContext.Provider>
@@ -125,6 +128,25 @@ test("thanks a reviewer who finished, and starts extra reviews on request", asyn
     expect(container.querySelector(".kr-app")).not.toBeNull(),
   );
   expect(moreRequests).toBe(1);
+});
+
+test("leads a member with nothing open back to their tasks, never offering more", async () => {
+  for (const [phase, reviewed] of [
+    [KoraReviewPhase.Finished, true],
+    [KoraReviewPhase.NoneLeft, false],
+  ] as const) {
+    review = summary(phase, reviewed, 4);
+    const { unmount } = renderPage(authValue({ user: makeUser() }));
+    await screen.findByRole("heading", { name: REVIEW_COPY.thanksHeading });
+    screen.getByText(REVIEW_COPY.memberNoneLeft);
+    expect(
+      screen.queryByRole("button", { name: REVIEW_COPY.reviewMore }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+    expect(screen.getByTestId("where").textContent).toBe("/tasks");
+    unmount();
+  }
+  expect(moreRequests).toBe(0);
 });
 
 test("says there's nothing left, without thanking someone who hasn't reviewed", async () => {

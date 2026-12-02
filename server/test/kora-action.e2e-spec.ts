@@ -74,18 +74,6 @@ describe("Kora review actions (e2e)", () => {
     expect(await completed(later.id)).toBe(false);
   });
 
-  it("completes no action for an assignment started outside one", async () => {
-    await uploadTwo();
-    const kora = await liveAction(
-      "Review chatbot transcripts",
-      ActionTaskKind.KoraReview,
-    );
-    await rate(member(), 2);
-
-    await settle();
-    expect(await completed(kora.id)).toBe(false);
-  });
-
   it("tells a card whether the member's review has started, without starting it", async () => {
     await uploadTwo();
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);

@@ -5,14 +5,12 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { EmailType } from "src/mail/mail.entity";
 import { MailService } from "src/mail/mail.service";
 import { MmsService } from "src/mms/mms.service";
-import { PushService } from "src/push/push.service";
 import { siteBaseUrl } from "src/search/approutes";
 import type { Repository } from "src/utils/Repository";
 import { DataSource, IsNull } from "typeorm";
 import { KoraParticipant } from "./entities/kora-participant.entity";
 import {
   KORA_LAUNCH_SUBJECT,
-  KORA_MORE_PUSH,
   KORA_MORE_SUBJECT,
   koraLaunchText,
   koraMoreText,
@@ -22,7 +20,7 @@ import { KoraProjectService } from "./kora-project.service";
 export enum KoraNotice {
   /** The waitlist's "reviews are open". */
   Launch = "launch",
-  /** "More reviews are ready", to reviewers who finished an assignment. */
+  /** "More reviews are ready", to participants who finished an assignment. */
   More = "more",
 }
 
@@ -39,9 +37,9 @@ type Claimed = {
   deliver: (url: string) => Promise<boolean>;
 };
 
-// A reviewer who finished an assignment, has none open, and hasn't been told
-// since the newest batch arrived.
-const MORE_ELIGIBLE = `r."deletedAt" IS NULL
+// A participant who finished an assignment, has none open, and hasn't been told
+// since the newest batch arrived. Members review only through their actions.
+const MORE_ELIGIBLE = `r."deletedAt" IS NULL AND r."userId" IS NULL
   AND EXISTS (SELECT 1 FROM "kora_assignment" a WHERE a."reviewerId" = r."id"
     AND a."completedAt" IS NOT NULL AND a."deletedAt" IS NULL)
   AND NOT EXISTS (SELECT 1 FROM "kora_assignment" a WHERE a."reviewerId" = r."id"
@@ -60,7 +58,6 @@ export class KoraNotifyService {
     private readonly projectService: KoraProjectService,
     private readonly mailService: MailService,
     private readonly mmsService: MmsService,
-    private readonly pushService: PushService,
   ) {}
 
   async toNotify(notice: KoraNotice): Promise<number> {
@@ -151,8 +148,7 @@ export class KoraNotifyService {
         const [rows]: [
           {
             id: string;
-            participantId: string | null;
-            userId: number | null;
+            participantId: string;
             previous: Date | null;
           }[],
           number,
@@ -164,7 +160,7 @@ export class KoraNotifyService {
              ORDER BY r."createdAt" LIMIT 1 FOR UPDATE SKIP LOCKED
            ) picked
            WHERE r."id" = picked."id"
-           RETURNING r."id", r."participantId", r."userId", picked."previous"`,
+           RETURNING r."id", r."participantId", picked."previous"`,
           [skip],
         );
         const row = rows[0];
@@ -179,10 +175,9 @@ export class KoraNotifyService {
               )
               .then(() => undefined),
           deliver: async (url) => {
-            if (row.userId !== null) return this.pushMember(row.userId, row.id);
-            const participant = row.participantId
-              ? await this.participants.findOneBy({ id: row.participantId })
-              : null;
+            const participant = await this.participants.findOneBy({
+              id: row.participantId,
+            });
             return participant ? this.contact(participant, notice, url) : false;
           },
         };
@@ -216,21 +211,6 @@ export class KoraNotifyService {
     }
     this.logger.error(`Kora participant ${to.id} has no contact`);
     return false;
-  }
-
-  /** A member with no devices can't be reached by push, so counts as told. */
-  private async pushMember(
-    userId: number,
-    reviewerId: string,
-  ): Promise<boolean> {
-    const messages = await this.pushService.getPushForAllUserDevices(userId, {
-      userId,
-      body: KORA_MORE_PUSH,
-      idempotencyKey: `kora-more-${reviewerId}-${Date.now()}`,
-      screen: "/kora-review",
-    });
-    if (messages.length > 0) await this.pushService.sendMessages(messages);
-    return true;
   }
 }
 

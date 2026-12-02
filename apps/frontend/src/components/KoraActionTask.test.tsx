@@ -1,5 +1,5 @@
 import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
-import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
+import { KoraReviewPhase } from "@alliance/common/kora";
 import {
   outputFieldPublicToggle,
   taskFlow,
@@ -252,16 +252,17 @@ test("says so when a withdrawal fails, and stays", async () => {
   expect(withdrawn).toBe(0);
 });
 
-test("says the task is complete, and offers more reviews", async () => {
+test("says the task is complete, and leads back to the tasks", async () => {
   phase = KoraReviewPhase.Finished;
   renderTask(action);
   await begin();
   await screen.findByRole("heading", { name: taskFlow.complete });
-  screen.getByText(KORA_ACTION_COPY.continueNote);
-  fireEvent.click(
-    screen.getByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  screen.getByText(KORA_ACTION_COPY.doneNote);
+  expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
   );
-  expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH);
 });
 
 test("says when there is nothing to review, and leads back to the tasks", async () => {
@@ -275,18 +276,15 @@ test("says when there is nothing to review, and leads back to the tasks", async 
   );
 });
 
-test("offers to keep reviewing once the action is complete", () => {
+test("says the review is done once the action is complete, offering no more", () => {
   renderTask(
     makeAction({
       taskKind: "kora_review",
       viewer: makeViewer({ relation: "completed" }),
     }),
   );
-  screen.getByText(KORA_ACTION_COPY.continueNote);
-  fireEvent.click(
-    screen.getByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
-  );
-  expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH);
+  screen.getByText(KORA_ACTION_COPY.doneNote);
+  expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
 });
 
 test("offers no start when the member can't complete the action", () => {
