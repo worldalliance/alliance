@@ -11,7 +11,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ActivityIndicator, Modal, View } from "react-native";
+import { ActivityIndicator, Modal, Platform, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
 import { getApiUrl } from "../lib/config";
@@ -130,15 +131,22 @@ function KoraReviewScreen({
       className="flex-1 bg-white"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
-      {pageReady ? null : (
-        <TaskFlowHeader
-          onClose={onClose}
-          disabled={false}
-          progressSaved={false}
-          onWithdraw={null}
-        />
-      )}
-      {content()}
+      {/* iOS's WebView scrolls the focused field above the keyboard itself. */}
+      <KeyboardAvoidingView
+        behavior="padding"
+        enabled={Platform.OS === "android"}
+        className="flex-1"
+      >
+        {pageReady ? null : (
+          <TaskFlowHeader
+            onClose={onClose}
+            disabled={false}
+            progressSaved={false}
+            onWithdraw={null}
+          />
+        )}
+        {content()}
+      </KeyboardAvoidingView>
     </View>
   );
 }
