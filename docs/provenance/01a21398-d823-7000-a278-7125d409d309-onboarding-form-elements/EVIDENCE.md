@@ -36,3 +36,7 @@ Checked 2026-12-01 by reading each page.
 - No source found compares photo field layouts by how many people add a photo.
 
 Read 2026-12-01: the dashed-box field had no drop handling (`sharedweb/forms/ImageUploadField.tsx`, `useImagePick.ts`). Measured 2026-12-01 from Tailwind's hex values against white: its zinc-200 icon is 1.27:1 and its zinc-300 border 1.48:1.
+
+## City field shift
+
+Measured 2026-12-01 in Chromium with scrollbars shown (playwright, `--hide-scrollbars` removed), 1280×800, on the preview of this branch: typing in the city field opened its suggestions, the task flow's scroll area gained a 15px scrollbar (client width 1209 → 1194), and the page heading moved from x 370.5 to 363.

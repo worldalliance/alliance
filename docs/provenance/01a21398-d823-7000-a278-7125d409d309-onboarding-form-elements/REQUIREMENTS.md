@@ -12,3 +12,4 @@ task: Changes to the onboarding task's form elements — rename the image upload
 - The whole download step, the task page holding the download app element, does not show on mobile. (user-originated)
 - The checkbox under a task response that is shared by default makes clear, in as little text as possible, where the response goes when it is left unchecked: Activity. (user-originated)
 - That checkbox reads "Don't post my response to Activity". (agent-proposed, user-approved)
+- In a task form, typing in the city field does not shift the form sideways. (user-originated)

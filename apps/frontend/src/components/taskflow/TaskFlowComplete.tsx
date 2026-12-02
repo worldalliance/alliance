@@ -20,7 +20,7 @@ import {
   transition,
 } from "./flowMotion";
 import TaskAnswersCard from "./TaskAnswersCard";
-import { FLOW_COLUMN } from "./TaskFlowScreen";
+import { FLOW_COLUMN, FLOW_SCROLL } from "./TaskFlowScreen";
 
 const KEEPS_OPEN = { "data-keeps-open": true };
 // `button` so the screen's own buttons don't also close it as a background tap.
@@ -175,7 +175,7 @@ export default function TaskFlowComplete({
       }}
     >
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
           <div className={cn(FLOW_COLUMN, "pt-12 pb-12")}>
             <ModalTitle
               className={cn(
