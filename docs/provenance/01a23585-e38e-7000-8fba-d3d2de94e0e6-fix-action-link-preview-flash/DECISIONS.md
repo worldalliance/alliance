@@ -1,0 +1,4 @@
+# Decisions
+
+- Cause, found by reading the code against the recording: `AppMarkdownWrapper` and `FormMarkdownWrapper` passed react-markdown a `components` object built inline, so every render gave `a` a new component type and React remounted each `ActionLink`, discarding its `open` state. Fetching the hovered action loads it into the shared action store, which re-renders the page holding the markdown (its own `useAction` subscribes to that store), so the preview closed as soon as it opened, then reopened under the still pointer. (agent decision)
+- Fix: memoize the `components` object on the props it reads, in both wrappers, rather than hoisting it to module scope, since the form wrapper's classes and the app wrapper's lightbox handler and action-link toggle come from props and state. This also keeps `ExternalLinkPreview` hover cards open across re-renders. (agent decision)
