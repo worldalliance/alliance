@@ -38,9 +38,9 @@ export function koraOutputSentence(params: {
     .filter((topic) => topics.has(topic))
     .map((topic) => TOPIC_FEED_PHRASE[topic]);
   const count = ratedCategories.length;
-  const conversations = `${count} simulated chatbot ${count === 1 ? "conversation" : "conversations"}`;
+  const conversations = `${count} ${count === 1 ? "transcript" : "transcripts"}`;
   const about = phrases.length ? ` about ${listFormat.format(phrases)}` : "";
-  return `${name} reviewed ${conversations}${about}.`;
+  return `I reviewed ${conversations}${about}.`;
 }
 
 /**
