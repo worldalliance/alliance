@@ -14,7 +14,7 @@ const drawerItems = [
   "Information",
 ];
 
-it("keeps Information last and at the foot of the drawer", () => {
+it("stacks Information last, directly below the other pages", () => {
   render(
     <AppDrawerProvider isPermanent>
       <Sidebar />
@@ -29,6 +29,9 @@ it("keeps Information last and at the foot of the drawer", () => {
     ).toBeTruthy();
   }
 
-  const information = screen.getByText("Information");
-  expect(information.parentElement?.parentElement?.className).toBe("mt-auto");
+  const [settings, information] = ["Settings", "Information"].map(
+    (name) => screen.getByText(name).parentElement?.parentElement,
+  );
+  expect(information?.previousElementSibling).toBe(settings);
+  expect(information?.className).toBe(settings?.className);
 });

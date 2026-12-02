@@ -1,0 +1,2 @@
+- Supersedes the decision in `01a23335-7821-7000-accd-0677b3795665-mobile-nav-information-bottom` to push the row to the foot of the drawer with `margin-top: auto`. That task's requirement, Information as the bottom item, still holds.
+- The drawer keeps that task's safe-area bottom padding, so the last row clears the home indicator when the list is taller than the screen.

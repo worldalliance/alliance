@@ -86,13 +86,12 @@ export default function Sidebar() {
   return (
     <ScrollView
       contentContainerStyle={{
-        flexGrow: 1,
         paddingTop: 48,
         paddingBottom: insets.bottom + 16,
       }}
-      style={{ flex: 1, backgroundColor: colors.grey[0] }}
+      style={{ backgroundColor: colors.grey[0] }}
     >
-      <View style={{ flexGrow: 1 }}>
+      <View>
         {/* Close button */}
         <View className="flex-row justify-end px-4">
           <TouchableOpacity onPress={closeDrawer} className="p-2">
@@ -121,7 +120,7 @@ export default function Sidebar() {
           </TouchableOpacity>
         </View>
 
-        <View className="px-4" style={{ flexGrow: 1 }}>
+        <View className="px-4">
           {navItems.map((item) => {
             const active = isPathActive(pathname, item.matchPaths);
             const Icon = item.icon;
@@ -146,15 +145,12 @@ export default function Sidebar() {
               </TouchableOpacity>
             );
 
-            const atFoot = item.href === "/information";
             return item.href === "/membership" ? (
               <Anchor key={item.name} name={WalkthroughAnchor.MembershipLink}>
                 {row}
               </Anchor>
             ) : (
-              <View key={item.name} className={atFoot ? "mt-auto" : undefined}>
-                {row}
-              </View>
+              <View key={item.name}>{row}</View>
             );
           })}
         </View>
