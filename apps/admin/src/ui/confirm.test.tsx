@@ -1,3 +1,6 @@
+import { NodeEnv } from "@alliance/common/node-env";
+import { setWebRuntimeConfig } from "@alliance/sharedweb/lib/runtimeConfig";
+import { deployedWebRuntimeConfig } from "@alliance/sharedweb/lib/testing/runtimeConfig";
 import {
   act,
   cleanup,
@@ -169,6 +172,34 @@ describe("useToast().confirm", () => {
     expect(
       screen.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled,
     ).toBe(true);
+  });
+
+  it("asks for the phrase in production", async () => {
+    setWebRuntimeConfig(deployedWebRuntimeConfig(NodeEnv.Production));
+    await ask({ title: "Send?", requiredText: PHRASE, confirmLabel: "Send" });
+    expect(screen.getByPlaceholderText(PHRASE)).toBeTruthy();
+    expect(results).toEqual([]);
+  });
+
+  it("confirms without a dialog on staging when a phrase is required", async () => {
+    setWebRuntimeConfig(deployedWebRuntimeConfig(NodeEnv.Staging));
+    results.length = 0;
+    render(
+      <ToastProvider>
+        <Asker options={{ title: "Send?", requiredText: PHRASE }} />
+      </ToastProvider>,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    });
+    expect(results).toEqual([true]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("still asks on staging when no phrase is required", async () => {
+    setWebRuntimeConfig(deployedWebRuntimeConfig(NodeEnv.Staging));
+    await ask({ title: "Remove the leader?" });
+    expect(results).toEqual([]);
   });
 
   it("focuses the phrase field on open and returns focus to the opener on cancel", async () => {

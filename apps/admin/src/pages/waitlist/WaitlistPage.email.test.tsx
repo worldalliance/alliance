@@ -1,3 +1,6 @@
+import { NodeEnv } from "@alliance/common/node-env";
+import { setWebRuntimeConfig } from "@alliance/sharedweb/lib/runtimeConfig";
+import { deployedWebRuntimeConfig } from "@alliance/sharedweb/lib/testing/runtimeConfig";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { notifyRealPeopleText } from "../../lib/notifyRealMembers";
@@ -138,6 +141,25 @@ it("previews the email for the selection and sends it after confirming", async (
   ).toBeTruthy();
   expect(screen.queryByLabelText("Subject")).toBeNull();
   expect(screen.queryByText(/selected$/)).toBeNull();
+});
+
+it("sends without a confirmation on staging", async () => {
+  setWebRuntimeConfig(deployedWebRuntimeConfig(NodeEnv.Staging));
+  api.previewServed = emailPreview({ selected: 2 });
+  await composePreviewed("Hi", "Welcome");
+  await sendEnabled();
+
+  fireEvent.click(screen.getByRole("button", { name: "Send email" }));
+
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await waitFor(() =>
+    expect(api.posts).toMatchObject([
+      {
+        path: "/waitlist/admin/emails",
+        body: { subject: "Hi", entryIds: [1, 2], mobilize: false },
+      },
+    ]),
+  );
 });
 
 it("sends to the entries selected when the confirmation opened", async () => {

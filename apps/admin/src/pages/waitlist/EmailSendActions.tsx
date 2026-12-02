@@ -1,5 +1,6 @@
 import { WaitlistEmailPlaceholder } from "@alliance/common/waitlistEmail";
 import type { WaitlistEmailPreviewDto } from "@alliance/shared/client/types.gen";
+import { isStaging } from "@alliance/sharedweb/lib/config";
 import { FlaskConical, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
@@ -28,8 +29,9 @@ const NO_UNDO = "Sending starts at once and can't be stopped or undone.";
 
 /**
  * Send a test to yourself, or send to the selection, each after a
- * confirmation that says who gets what. Sending waits for a preview of the
- * current draft and selection, and nothing blocking.
+ * confirmation that says who gets what, which staging skips for the
+ * selection. Sending waits for a preview of the current draft and selection,
+ * and nothing blocking.
  */
 export function EmailSendActions({
   draft,
@@ -78,6 +80,18 @@ export function EmailSendActions({
     onSettled: () => setSending(null),
   });
 
+  const submit = (confirmed: ConfirmingSend) =>
+    send.mutate({
+      email: {
+        ...draft,
+        entryIds: confirmed.entryIds,
+        includeClaimed,
+        mobilize: confirmed.mobilize,
+        requestId: confirmed.requestId,
+      },
+      recipients: confirmed.recipients,
+    });
+
   const confirmSend = (mobilize: boolean) => {
     if (!preview) return;
     const attempt = JSON.stringify({
@@ -89,7 +103,7 @@ export function EmailSendActions({
     const requestId = requestIds.current.get(attempt) ?? crypto.randomUUID();
     requestIds.current.set(attempt, requestId);
     setRefusal(null);
-    setSending({
+    const confirming: ConfirmingSend = {
       mobilize,
       recipients: preview.recipientIds.length,
       requestId,
@@ -101,7 +115,9 @@ export function EmailSendActions({
         subject: draft.subject.trim(),
         mobilize,
       })}\n\n${NO_UNDO}`,
-    });
+    };
+    if (isStaging()) submit(confirming);
+    else setSending(confirming);
   };
 
   const sample = preview?.sample;
@@ -173,19 +189,7 @@ export function EmailSendActions({
             : `Send to ${countOf(sending?.recipients ?? 0, "recipient")}`
         }
         busy={send.isPending}
-        onConfirm={() =>
-          sending &&
-          send.mutate({
-            email: {
-              ...draft,
-              entryIds: sending.entryIds,
-              includeClaimed,
-              mobilize: sending.mobilize,
-              requestId: sending.requestId,
-            },
-            recipients: sending.recipients,
-          })
-        }
+        onConfirm={() => sending && submit(sending)}
         onCancel={() => setSending(null)}
       />
     </footer>

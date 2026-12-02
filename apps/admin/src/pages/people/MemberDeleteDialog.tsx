@@ -3,6 +3,7 @@ import {
   type DeleteUserAdminDto,
   imagesUploadImage,
 } from "@alliance/shared/client";
+import { isStaging } from "@alliance/sharedweb/lib/config";
 import { useState } from "react";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
 import Button, { ButtonVariant } from "../../ui/Button";
@@ -36,8 +37,9 @@ const readAsDataUrl = (file: File) =>
   });
 
 /**
- * Deletes a member's account after a reason and their email typed back. The
- * server refuses a mismatched email and the admin's own account.
+ * Deletes a member's account after a reason and, except on staging, their
+ * email typed back. The server refuses a mismatched email and the admin's own
+ * account.
  */
 export function MemberDeleteDialog({
   member,
@@ -51,7 +53,10 @@ export function MemberDeleteDialog({
   onDeleted: () => void;
 }) {
   const [reason, setReason] = useState("");
-  const [confirmationEmail, setConfirmationEmail] = useState("");
+  const typesEmail = !isStaging();
+  const [confirmationEmail, setConfirmationEmail] = useState(
+    typesEmail ? "" : member.email,
+  );
   const [screenshot, setScreenshot] = useState<Screenshot>({ state: "none" });
   const [submitted, setSubmitted] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -189,21 +194,23 @@ export function MemberDeleteDialog({
               </div>
             )}
           </Field>
-          <Field
-            label="Type the member's email address to confirm"
-            error={emailError}
-          >
-            {(control) => (
-              <Input
-                {...control}
-                autoComplete="off"
-                placeholder={member.email}
-                value={confirmationEmail}
-                disabled={deleting}
-                onChange={(event) => setConfirmationEmail(event.target.value)}
-              />
-            )}
-          </Field>
+          {typesEmail && (
+            <Field
+              label="Type the member's email address to confirm"
+              error={emailError}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  autoComplete="off"
+                  placeholder={member.email}
+                  value={confirmationEmail}
+                  disabled={deleting}
+                  onChange={(event) => setConfirmationEmail(event.target.value)}
+                />
+              )}
+            </Field>
+          )}
         </ModalBody>
         <ModalFooter error={refusal}>
           <ModalActions>

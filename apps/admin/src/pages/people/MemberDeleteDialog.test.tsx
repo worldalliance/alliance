@@ -1,5 +1,8 @@
+import { NodeEnv } from "@alliance/common/node-env";
 import type { DeleteUserAdminDto } from "@alliance/shared/client/types.gen";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { setWebRuntimeConfig } from "@alliance/sharedweb/lib/runtimeConfig";
+import { deployedWebRuntimeConfig } from "@alliance/sharedweb/lib/testing/runtimeConfig";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { sessionExpiredMessage } from "../../lib/sessionExpired";
 import { MemberDeleteDialog } from "./MemberDeleteDialog";
@@ -138,4 +141,32 @@ it("names what is missing instead of deleting", () => {
   ).toBeTruthy();
   expect(screen.getByText("Type sam@example.com to confirm")).toBeTruthy();
   expect(bodies).toEqual([]);
+});
+
+it("asks only for the reason on staging", async () => {
+  setWebRuntimeConfig(deployedWebRuntimeConfig(NodeEnv.Staging));
+  const bodies: DeleteUserAdminDto[] = [];
+  render(
+    <MemberDeleteDialog
+      deleteAccount={async (body) => bodies.push(body)}
+      member={{ name: "Sam", email: "sam@example.com" }}
+      onCancel={() => {}}
+      onDeleted={() => {}}
+    />,
+  );
+  expect(screen.queryByPlaceholderText("sam@example.com")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Reason"), {
+    target: { value: "Testing" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+
+  await waitFor(() =>
+    expect(bodies).toEqual([
+      {
+        reason: "Testing",
+        confirmationEmail: "sam@example.com",
+        screenshotKey: null,
+      },
+    ]),
+  );
 });

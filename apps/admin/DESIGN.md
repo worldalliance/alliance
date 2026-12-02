@@ -466,6 +466,8 @@ The UX skill says when a destructive action needs words, confirmation or undo, a
 
 ### Operations that reach members
 
+Staging asks for no typed phrase: `confirm` with `requiredText` resolves `true` there without opening. A dialog you render yourself with a typed field skips it on `isStaging()`, as `MemberDeleteDialog` does. Production always asks.
+
 `CUJ-TASK.md` section 4 is the full list with today's guard for each; `CUJ-SUITE.md` covers launch. Read both before touching a task, suite, project, update or reminder screen. The typed phrases are constants in `lib/notifyRealMembers.ts` (`notifyRealPeopleText` where those reached may not be members, as with Kora's waitlist participants); import them, don't retype them, and don't reformat the number inside.
 
 | Operation                                                                    | Phrase or guard to keep                                                                                                                                                 |
