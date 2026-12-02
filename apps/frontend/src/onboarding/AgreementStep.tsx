@@ -172,7 +172,14 @@ export function AgreementStep({
             CARD_SURFACE,
           )}
         >
-          <div className={cn("text-[length:var(--ob-ui)]", CARD_INLINE_PAD)}>
+          {/* The first line's leading and ascender sit ~0.35em above its ink, so
+              the list rises by that much to match the field's inset by eye. */}
+          <div
+            className={cn(
+              "-mt-[0.35em] text-[length:var(--ob-ui)]",
+              CARD_INLINE_PAD,
+            )}
+          >
             <ol className="flex list-none flex-col gap-[clamp(0.4rem,1.15vh,0.85rem)] pl-0">
               {contract.description.map((item) => (
                 <li key={item.point} className="flex min-w-0 flex-col">
