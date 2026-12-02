@@ -355,17 +355,14 @@ describe("Kora review actions (e2e)", () => {
   });
 
   it("keeps a withdrawn member's ratings without completing the action when a review left open finishes", async () => {
-    await uploadTwo();
+    await upload({ prefix: "A", count: 1, seconds: 900 });
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
     const agent = member();
     const state = (await agent.get(reviewPath(kora.id)).expect(200)).body;
     const id: string = state.assignment.id;
-    await ctx.dataSource
-      .getRepository(KoraAssignment)
-      .update({ id }, { activeSeconds: KORA_ACTION_ACTIVE_SECONDS });
     await withdraw(kora.id).expect(201);
 
-    const saved = await agent
+    await agent
       .put(`/kora/review/assignments/${id}/export`)
       .send({
         export: koraExport({
@@ -376,8 +373,15 @@ describe("Kora review actions (e2e)", () => {
         }),
       })
       .expect(200);
+    const { next } = (
+      await agent.post(`/kora/review/assignments/${id}/next`).expect(200)
+    ).body;
 
-    expect(saved.body.completed).toBe(true);
+    expect(next).toBeNull();
+    const finished = await ctx.dataSource
+      .getRepository(KoraAssignment)
+      .findOneOrFail({ where: { id } });
+    expect(finished.completedAt).not.toBeNull();
     await settle();
     expect(await completed(kora.id)).toBe(false);
     expect(await withdrawn(kora.id)).toBe(true);
@@ -390,7 +394,7 @@ describe("Kora review actions (e2e)", () => {
       .post(`${reviewPath(kora.id)}/withdraw`)
       .send({ reason: " ", outOfTime: false, isMoral: true })
       .expect(400);
-    await rate(member(), 2, reviewPath(kora.id));
+    await rate(member(), 3, reviewPath(kora.id));
     expect(await eventuallyCompleted(kora.id)).toBe(true);
     await withdraw(kora.id).expect(400);
     expect(await withdrawn(kora.id)).toBe(false);
