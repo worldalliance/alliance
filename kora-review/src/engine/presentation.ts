@@ -75,6 +75,19 @@ export function createPresentation(ctx: PresentationCtx) {
                 "Stop here",
               )
             : null,
+          o.onWithdraw
+            ? h(
+                "button",
+                {
+                  type: "button",
+                  class: "iconbtn withdraw",
+                  "aria-label": "Withdraw from action",
+                  title: "Withdraw from action",
+                  onclick: o.onWithdraw,
+                },
+                icon("ellipsis"),
+              )
+            : null,
         ),
       ),
     );

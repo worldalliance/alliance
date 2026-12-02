@@ -53,6 +53,13 @@ export class OptOutActionDto {
   partialFormData?: SubmitFormDto;
 }
 
+/** A withdrawal from an action whose task is not a form. */
+export class WithdrawActionDto extends PickType(OptOutActionDto, [
+  "reason",
+  "outOfTime",
+  "isMoral",
+]) {}
+
 export class FormResponseOutputDto extends PickType(FormResponse, [
   "id",
   "answers",

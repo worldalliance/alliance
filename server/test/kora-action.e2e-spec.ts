@@ -332,6 +332,77 @@ describe("Kora review actions (e2e)", () => {
     await member().get(reviewPath(form.id)).expect(404);
   });
 
+  const withdrawn = (actionId: number) =>
+    ctx.dataSource.getRepository(ActionActivity).existsBy({
+      actionId,
+      userId: ctx.testUserId,
+      type: ActionActivityType.USER_WONT_COMPLETE,
+    });
+  const withdraw = (actionId: number, reason = "") =>
+    member()
+      .post(`${reviewPath(actionId)}/withdraw`)
+      .send({ reason, outOfTime: reason === "", isMoral: false });
+
+  it("withdraws a member who hasn't started, and won't open the review after", async () => {
+    await uploadTwo();
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+
+    await withdraw(kora.id).expect(201);
+
+    expect(await withdrawn(kora.id)).toBe(true);
+    await member().get(reviewPath(kora.id)).expect(403);
+    await withdraw(kora.id).expect(400);
+  });
+
+  it("keeps a withdrawn member's ratings without completing the action when a review left open finishes", async () => {
+    await upload({ prefix: "A", count: 1, seconds: 900 });
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    const agent = member();
+    const state = (await agent.get(reviewPath(kora.id)).expect(200)).body;
+    const id: string = state.assignment.id;
+    await withdraw(kora.id).expect(201);
+
+    await agent
+      .put(`/kora/review/assignments/${id}/export`)
+      .send({
+        export: koraExport({
+          reviewerId: state.reviewerId,
+          assignmentId: id,
+          transcripts: state.assignment.transcripts,
+          done: [state.assignment.transcripts[0].transcript.transcriptId],
+        }),
+      })
+      .expect(200);
+    const { next } = (
+      await agent.post(`/kora/review/assignments/${id}/next`).expect(200)
+    ).body;
+
+    expect(next).toBeNull();
+    const finished = await ctx.dataSource
+      .getRepository(KoraAssignment)
+      .findOneOrFail({ where: { id } });
+    expect(finished.completedAt).not.toBeNull();
+    await settle();
+    expect(await completed(kora.id)).toBe(false);
+    expect(await withdrawn(kora.id)).toBe(true);
+  });
+
+  it("refuses a withdrawal from a completed action, one without a required reason, and one from a form action", async () => {
+    await uploadTwo();
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    await member()
+      .post(`${reviewPath(kora.id)}/withdraw`)
+      .send({ reason: " ", outOfTime: false, isMoral: true })
+      .expect(400);
+    await rate(member(), 3, reviewPath(kora.id));
+    expect(await eventuallyCompleted(kora.id)).toBe(true);
+    await withdraw(kora.id).expect(400);
+    expect(await withdrawn(kora.id)).toBe(false);
+
+    const form = await liveAction("Some form action", ActionTaskKind.Form);
+    await withdraw(form.id).expect(404);
+  });
+
   it("completes the action when, after a retire, nothing is left to give", async () => {
     const batch = await uploadTwo();
     const kora = await liveAction(

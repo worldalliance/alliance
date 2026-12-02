@@ -2415,6 +2415,77 @@ export type KoraReviewStateDto = {
     assignment?: KoraReviewAssignmentDto;
 };
 
+export type WithdrawActionDto = {
+    reason: string;
+    outOfTime: boolean;
+    isMoral: boolean;
+};
+
+export type EditableContentDto = {
+    /**
+     * Markdown or plain text body
+     */
+    body: string;
+    /**
+     * Image keys attached to the content
+     */
+    attachments: Array<string>;
+};
+
+export type CommentDto = {
+    id: number;
+    parentObjectType: CommentParentObject;
+    parentObjectId: number;
+    createdAt: string;
+    updatedAt: string;
+    parentId: number | null;
+    pinned: boolean;
+    tagId: number | null;
+    deleted: boolean;
+    author: ProfileDto;
+    children?: Array<CommentDto>;
+    likes: Array<ProfileDto>;
+    likesCount: number;
+    likedByMe?: boolean;
+    editableContent: EditableContentDto;
+};
+
+export type FormResponseOutputDto = {
+    id: number;
+    formId: number;
+    answers: {
+        [key: string]: unknown;
+    };
+    publicAnswers: {
+        [key: string]: unknown;
+    };
+    deviceType: string | null;
+    schemaSnapshot: {
+        [key: string]: unknown;
+    };
+    visibilityValidatorResults: {
+        [key: string]: unknown;
+    };
+};
+
+export type ActionActivityDto = {
+    id: number;
+    /**
+     * Type of action activity
+     */
+    type: ActionActivityType;
+    actionId: number;
+    createdAt: string;
+    likesCount: number;
+    user: ProfileDto;
+    actionName: string;
+    likes?: Array<ProfileDto>;
+    likedByMe?: boolean;
+    comments: Array<CommentDto>;
+    formResponseOutput?: FormResponseOutputDto;
+    editableContent: EditableContentDto;
+};
+
 export type KoraActionReviewProgressDto = {
     /**
      * Whether opening the review resumes one already started
@@ -3290,71 +3361,6 @@ export type CreateActionEventDto = {
      * time of the event (for display)
      */
     date: string;
-};
-
-export type EditableContentDto = {
-    /**
-     * Markdown or plain text body
-     */
-    body: string;
-    /**
-     * Image keys attached to the content
-     */
-    attachments: Array<string>;
-};
-
-export type CommentDto = {
-    id: number;
-    parentObjectType: CommentParentObject;
-    parentObjectId: number;
-    createdAt: string;
-    updatedAt: string;
-    parentId: number | null;
-    pinned: boolean;
-    tagId: number | null;
-    deleted: boolean;
-    author: ProfileDto;
-    children?: Array<CommentDto>;
-    likes: Array<ProfileDto>;
-    likesCount: number;
-    likedByMe?: boolean;
-    editableContent: EditableContentDto;
-};
-
-export type FormResponseOutputDto = {
-    id: number;
-    formId: number;
-    answers: {
-        [key: string]: unknown;
-    };
-    publicAnswers: {
-        [key: string]: unknown;
-    };
-    deviceType: string | null;
-    schemaSnapshot: {
-        [key: string]: unknown;
-    };
-    visibilityValidatorResults: {
-        [key: string]: unknown;
-    };
-};
-
-export type ActionActivityDto = {
-    id: number;
-    /**
-     * Type of action activity
-     */
-    type: ActionActivityType;
-    actionId: number;
-    createdAt: string;
-    likesCount: number;
-    user: ProfileDto;
-    actionName: string;
-    likes?: Array<ProfileDto>;
-    likedByMe?: boolean;
-    comments: Array<CommentDto>;
-    formResponseOutput?: FormResponseOutputDto;
-    editableContent: EditableContentDto;
 };
 
 export type CreateActionActivityDto = {
@@ -11439,6 +11445,30 @@ export type KoraActionReviewStateResponses = {
 };
 
 export type KoraActionReviewStateResponse = KoraActionReviewStateResponses[keyof KoraActionReviewStateResponses];
+
+export type KoraActionReviewWithdrawData = {
+    body: WithdrawActionDto;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/kora-review/withdraw';
+};
+
+export type KoraActionReviewWithdrawErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraActionReviewWithdrawError = KoraActionReviewWithdrawErrors[keyof KoraActionReviewWithdrawErrors];
+
+export type KoraActionReviewWithdrawResponses = {
+    200: ActionActivityDto;
+};
+
+export type KoraActionReviewWithdrawResponse = KoraActionReviewWithdrawResponses[keyof KoraActionReviewWithdrawResponses];
 
 export type KoraActionReviewProgressData = {
     body?: never;

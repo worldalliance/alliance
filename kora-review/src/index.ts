@@ -52,6 +52,8 @@ export interface KoraReviewOptions {
   onSaveStateChange: (state: KoraSaveState) => void;
   /** Leave the review. Given, each screen shows a close button that calls it. */
   onClose?: () => void;
+  /** Given, each screen shows a "Withdraw from action" button that calls it, for the host to confirm and record the withdrawal. */
+  onWithdraw?: () => void;
   /** Given, each screen shows an info button beside the close button that calls it. */
   onInfo?: () => void;
 }
@@ -249,6 +251,7 @@ export function mountKoraReview(
     onChange: () => saver.changed(),
     onComplete,
     onClose: options.onClose,
+    onWithdraw: options.onWithdraw,
     onInfo: options.onInfo,
     // The page is being hidden (tab switch, app backgrounded, webview closing): save now rather than in 2 s.
     onHidden: () => {

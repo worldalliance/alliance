@@ -1,11 +1,16 @@
+import { ActionActivityType } from "@alliance/common/actionActivity";
 import { ActionTaskKind } from "@alliance/common/actionTask";
 import { KoraReviewPhase } from "@alliance/common/kora";
 import {
+  BadRequestException,
+  Body,
   Controller,
+  ForbiddenException,
   Get,
   NotFoundException,
   Param,
   ParseIntPipe,
+  Post,
   Request,
   UseGuards,
 } from "@nestjs/common";
@@ -20,8 +25,20 @@ import { AuthGuard } from "../auth/guards/auth.guard";
 import {
   ActionActivityService,
   ActivityAlreadyExistsException,
+  assertWithdrawalHasReason,
 } from "./action-activity.service";
 import { ActionsService } from "./actions.service";
+import {
+  ActionActivityDto,
+  WithdrawActionDto,
+} from "./dto/action-activity.dto";
+import type { ParsedAction } from "./entities/action.entity";
+
+function assertKoraReview(action: ParsedAction): void {
+  if (action.taskKind !== ActionTaskKind.KoraReview) {
+    throw new NotFoundException("This action has no Kora review");
+  }
+}
 
 /** Whether a visit in this phase completes the action: `Finished` again too, in case the completion event's attempt failed. */
 const COMPLETES_ACTION: Record<KoraReviewPhase, boolean> = {
@@ -49,8 +66,13 @@ export class KoraActionReviewController {
   ): Promise<KoraReviewStateDto> {
     const userId = req.user.sub;
     const action = await this.actionsService.findOneOrFail({ id, userId });
-    if (action.taskKind !== ActionTaskKind.KoraReview) {
-      throw new NotFoundException("This action has no Kora review");
+    assertKoraReview(action);
+    const latest = await this.activityService.latestTerminalType({
+      actionId: id,
+      userId,
+    });
+    if (latest === ActionActivityType.USER_WONT_COMPLETE) {
+      throw new ForbiddenException("You withdrew from this action");
     }
     await this.activityService.ensureCompletionAllowed({
       action,
@@ -64,6 +86,38 @@ export class KoraActionReviewController {
       });
     }
     return new KoraReviewStateDto(state);
+  }
+
+  /** Withdraws the member from a Kora review action. Ratings they saved stay, and a pair they hold is released after the usual 24 hours. */
+  @Post(":id/kora-review/withdraw")
+  @UseGuards(AuthGuard)
+  @ApiOkResponse({ type: ActionActivityDto })
+  async withdraw(
+    @Param("id", ParseIntPipe) id: number,
+    @Request() req: JwtRequest,
+    @Body() body: WithdrawActionDto,
+  ): Promise<ActionActivityDto> {
+    const userId = req.user.sub;
+    assertWithdrawalHasReason(body);
+    const action = await this.actionsService.findOneOrFail({ id, userId });
+    assertKoraReview(action);
+    const latest = await this.activityService.latestTerminalType({
+      actionId: id,
+      userId,
+    });
+    if (latest === ActionActivityType.USER_COMPLETED) {
+      throw new BadRequestException("You have already completed this action");
+    }
+    return new ActionActivityDto(
+      await this.activityService.createActionActivity({
+        actionId: id,
+        userId,
+        type: ActionActivityType.USER_WONT_COMPLETE,
+        declineReason: body.reason,
+        isOutOfTime: body.outOfTime,
+        isMoral: body.isMoral,
+      }),
+    );
   }
 
   /** Reads only, so a task card can ask without starting a review. */

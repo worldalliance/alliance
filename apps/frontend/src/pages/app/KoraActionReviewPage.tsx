@@ -27,6 +27,7 @@ export default function KoraActionReviewPage() {
           onViewTasks={
             closeWebView ? null : () => void navigate(href("/tasks"))
           }
+          onWithdrawn={closeWebView ?? (() => void navigate(actionPath))}
         />
       )}
     </main>

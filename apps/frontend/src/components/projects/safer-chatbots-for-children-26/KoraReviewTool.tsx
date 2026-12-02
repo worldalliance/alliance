@@ -21,7 +21,7 @@ import {
 
 export type KoraToolOptions = Omit<
   KoraReviewOptions,
-  "onComplete" | "onSaveStateChange" | "onClose" | "onInfo"
+  "onComplete" | "onSaveStateChange" | "onClose" | "onWithdraw" | "onInfo"
 >;
 
 /** Remounts whenever `options` changes identity, so memoize it. */
@@ -29,12 +29,15 @@ export function KoraReviewTool({
   options,
   onComplete,
   onClose,
+  onWithdraw,
   onInfo,
 }: {
   options: KoraToolOptions;
   onComplete: () => void;
   /** Given, the tool's screens show a close button. */
   onClose?: () => void;
+  /** Given, the tool's screens show a withdraw button. */
+  onWithdraw?: () => void;
   /** Given, the tool's screens show an Info button. */
   onInfo?: () => void;
 }) {
@@ -46,6 +49,9 @@ export function KoraReviewTool({
   const closed = useRef(onClose);
   closed.current = onClose;
   const closable = onClose !== undefined;
+  const withdrawing = useRef(onWithdraw);
+  withdrawing.current = onWithdraw;
+  const withdrawable = onWithdraw !== undefined;
   const informed = useRef(onInfo);
   informed.current = onInfo;
   const hasInfo = onInfo !== undefined;
@@ -58,6 +64,7 @@ export function KoraReviewTool({
       onSaveStateChange: (saveState) =>
         setSaveFailed(saveState === KoraSaveState.Failed),
       onClose: closable ? () => closed.current?.() : undefined,
+      onWithdraw: withdrawable ? () => withdrawing.current?.() : undefined,
       onInfo: hasInfo ? () => informed.current?.() : undefined,
     });
     handle.current = mounted;
@@ -65,7 +72,7 @@ export function KoraReviewTool({
       handle.current = null;
       void mounted.flush().finally(() => mounted.unmount());
     };
-  }, [options, closable, hasInfo]);
+  }, [options, closable, withdrawable, hasInfo]);
 
   return (
     <>
@@ -96,11 +103,13 @@ export function KoraAssignmentReview({
   state,
   onComplete,
   onClose,
+  onWithdraw,
   onInfo,
 }: {
   state: KoraReviewStateDto;
   onComplete: () => void;
   onClose: () => void;
+  onWithdraw?: () => void;
   onInfo?: () => void;
 }) {
   const assignment = state.assignment;
@@ -145,6 +154,7 @@ export function KoraAssignmentReview({
         options={options}
         onComplete={onComplete}
         onClose={onClose}
+        onWithdraw={onWithdraw}
         onInfo={onInfo}
       />
     )
