@@ -1,5 +1,6 @@
 import type { ActionDto } from "@alliance/shared/client";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
+import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
@@ -22,12 +23,9 @@ import { TaskFlowWithdrawButton } from "./taskflow/TaskFlowHeader";
 /** The task panel of a Kora review action: the review slides up over the app as a task form does. */
 export default function KoraActionTask({
   action,
-  onReturn,
   onWithdrawn,
 }: {
   action: ActionDto;
-  /** Refetches the action, which the reviews may have completed or the member withdrawn from. */
-  onReturn: () => void;
   /** Refetches the action once the member has withdrawn from it here, before opening the review. */
   onWithdrawn: () => void;
 }) {
@@ -36,12 +34,14 @@ export default function KoraActionTask({
   // the exit survey still open.
   useMarkTaskCompleting({ actionId: action.id, completing: open });
   const queryClient = useQueryClient();
+  const invalidateActions = useInvalidateActions();
   const close = () => {
     setOpen(false);
     void queryClient.invalidateQueries({
       queryKey: queryKeys.koraActionProgress(action.id),
     });
-    onReturn();
+    // The reviews may have completed the action or the member withdrawn from it.
+    invalidateActions();
   };
   const completed = action.viewer?.relation === "completed";
   const canBegin = !completed && canCompleteAction(action);

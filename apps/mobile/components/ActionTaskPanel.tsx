@@ -42,13 +42,7 @@ const ActionTaskPanel = ({
 
   switch (action.taskKind) {
     case "kora_review":
-      return (
-        <KoraActionTask
-          action={action}
-          onReturn={onAlreadySubmitted}
-          onWithdrawn={onOptOutAction}
-        />
-      );
+      return <KoraActionTask action={action} onWithdrawn={onOptOutAction} />;
     case "form":
       break;
     default:
