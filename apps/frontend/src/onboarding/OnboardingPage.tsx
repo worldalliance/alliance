@@ -47,6 +47,7 @@ import {
   stepAfter,
   stepBefore,
   takeOwedTour,
+  withoutRemovedStep,
 } from "./flow";
 import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
@@ -102,7 +103,7 @@ const OnboardingPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const oauthNotice = useOAuthNotice();
 
-  const stepParam = searchParams.get("step");
+  const stepParam = withoutRemovedStep(searchParams.get("step"));
   // The provider lands here before auth loads. Until the OAuth effect below
   // redirects, Account and any draft that points back at it would flash the
   // invite-only heading. The notice outlives that redirect; the landing ends
