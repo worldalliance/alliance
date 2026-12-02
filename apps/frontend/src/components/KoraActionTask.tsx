@@ -11,6 +11,7 @@ import { useContext, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { href, useNavigate } from "react-router";
 import { ImmersiveTone } from "../lib/NavbarOptionsContext";
+import KoraActionOutput from "./KoraActionOutput";
 import KoraActionReview from "./KoraActionReview";
 import { CardMenuSlotContext } from "./taskflow/CardMenuSlot";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
@@ -64,6 +65,7 @@ export default function KoraActionTask({
     <div ref={anchorRef}>
       {completed ? (
         <>
+          <KoraActionOutput actionId={action.id} className="mb-4" />
           <p className="mb-4">{KORA_ACTION_COPY.continueNote}</p>
           <FlowButton
             kind={FlowButtonKind.Secondary}

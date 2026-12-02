@@ -32,7 +32,12 @@ import {
   ActionActivityDto,
   WithdrawActionDto,
 } from "./dto/action-activity.dto";
+import {
+  KoraActionOutputDto,
+  ShareKoraActionOutputDto,
+} from "./dto/kora-action-output.dto";
 import type { ParsedAction } from "./entities/action.entity";
+import { KoraActionOutputService } from "./kora-action-output.service";
 
 function assertKoraReview(action: ParsedAction): void {
   if (action.taskKind !== ActionTaskKind.KoraReview) {
@@ -54,6 +59,7 @@ export class KoraActionReviewController {
     private readonly actionsService: ActionsService,
     private readonly activityService: ActionActivityService,
     private readonly reviewService: KoraReviewService,
+    private readonly outputService: KoraActionOutputService,
   ) {}
 
   /** Starts or resumes the member's review for a Kora review action; once it is finished or nothing is left to review, completes the action. */
@@ -132,6 +138,40 @@ export class KoraActionReviewController {
       await this.reviewService.startedForAction({
         userId: req.user.sub,
         actionId: id,
+      }),
+    );
+  }
+
+  /** The member's output for a Kora review action they completed, and whether others see it. */
+  @Get(":id/kora-review/output")
+  @UseGuards(AuthGuard)
+  @ApiOkResponse({ type: KoraActionOutputDto })
+  async output(
+    @Param("id", ParseIntPipe) id: number,
+    @Request() req: JwtRequest,
+  ): Promise<KoraActionOutputDto> {
+    return new KoraActionOutputDto(
+      await this.outputService.forMember({
+        actionId: id,
+        userId: req.user.sub,
+      }),
+    );
+  }
+
+  /** Shares the member's Kora review output with other members, or stops sharing it. */
+  @Post(":id/kora-review/share")
+  @UseGuards(AuthGuard)
+  @ApiOkResponse({ type: KoraActionOutputDto })
+  async share(
+    @Param("id", ParseIntPipe) id: number,
+    @Request() req: JwtRequest,
+    @Body() body: ShareKoraActionOutputDto,
+  ): Promise<KoraActionOutputDto> {
+    return new KoraActionOutputDto(
+      await this.outputService.setSharePublicly({
+        actionId: id,
+        userId: req.user.sub,
+        sharePublicly: body.sharePublicly,
       }),
     );
   }

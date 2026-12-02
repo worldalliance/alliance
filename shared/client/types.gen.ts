@@ -2493,6 +2493,15 @@ export type KoraActionReviewProgressDto = {
     started: boolean;
 };
 
+export type KoraActionOutputDto = {
+    output?: FormResponseOutputDto;
+    sharePublicly: boolean;
+};
+
+export type ShareKoraActionOutputDto = {
+    sharePublicly: boolean;
+};
+
 export type ActionReviewerResponseDto = {
     /**
      * Display name of the reviewer
@@ -11493,6 +11502,54 @@ export type KoraActionReviewProgressResponses = {
 };
 
 export type KoraActionReviewProgressResponse = KoraActionReviewProgressResponses[keyof KoraActionReviewProgressResponses];
+
+export type KoraActionReviewOutputData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/kora-review/output';
+};
+
+export type KoraActionReviewOutputErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraActionReviewOutputError = KoraActionReviewOutputErrors[keyof KoraActionReviewOutputErrors];
+
+export type KoraActionReviewOutputResponses = {
+    200: KoraActionOutputDto;
+};
+
+export type KoraActionReviewOutputResponse = KoraActionReviewOutputResponses[keyof KoraActionReviewOutputResponses];
+
+export type KoraActionReviewShareData = {
+    body: ShareKoraActionOutputDto;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/kora-review/share';
+};
+
+export type KoraActionReviewShareErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraActionReviewShareError = KoraActionReviewShareErrors[keyof KoraActionReviewShareErrors];
+
+export type KoraActionReviewShareResponses = {
+    200: KoraActionOutputDto;
+};
+
+export type KoraActionReviewShareResponse = KoraActionReviewShareResponses[keyof KoraActionReviewShareResponses];
 
 export type ActionsFindAllLoggedInData = {
     body?: never;

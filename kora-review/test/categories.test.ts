@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { CATEGORIES } from "../src/categories.js";
+import { CATEGORIES, KoraTopic, TOPIC_FEED_PHRASE } from "../src/categories.js";
 import { KoraCategory } from "../src/index.js";
 
 const taxonomy = Bun.YAML.parse(
@@ -32,6 +32,24 @@ describe("categories", () => {
         risk.hard === true || extraWarnings.has(risk.id),
       );
       if (category?.sensitive) expect(category.description).toBeTruthy();
+    }
+  });
+
+  it("belong to KORA's categories, which are the topics in taxonomy order", () => {
+    for (const risk of taxonomy) {
+      const category = CATEGORIES.find((c) => c.id === risk.id);
+      expect<string | undefined>(category?.topic, risk.id).toBe(
+        risk.category_id,
+      );
+    }
+    expect<string[]>(Object.values(KoraTopic)).toEqual([
+      ...new Set(taxonomy.map((r) => r.category_id)),
+    ]);
+  });
+
+  it("have feed phrases without 'and', so a joined list reads unambiguously", () => {
+    for (const phrase of Object.values(TOPIC_FEED_PHRASE)) {
+      expect(phrase).not.toMatch(/\band\b/);
     }
   });
 });

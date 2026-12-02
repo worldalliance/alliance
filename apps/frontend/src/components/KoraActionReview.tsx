@@ -13,6 +13,7 @@ import { useNavigate } from "react-router";
 import { z } from "zod";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
 import KoraActionIntro, { koraIntroSeen } from "./KoraActionIntro";
+import KoraActionOutput from "./KoraActionOutput";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
 import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
 import { useKoraActionReview } from "./projects/safer-chatbots-for-children-26/useKoraReview";
@@ -109,6 +110,7 @@ function Review({
           {taskFlow.complete}
         </h1>
         <p className="mt-3 text-base text-zinc-900">{note}</p>
+        <KoraActionOutput actionId={actionId} className="mt-6" />
       </>,
       <>
         <FlowButton

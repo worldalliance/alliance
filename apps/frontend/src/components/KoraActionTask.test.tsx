@@ -1,6 +1,7 @@
 import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
 import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import {
+  outputFieldPublicToggle,
   taskFlow,
   withdrawalOptions,
   withdrawFromAction,
@@ -29,6 +30,35 @@ let started: boolean;
 let withdrawals: unknown[];
 let withdrawRefused: boolean;
 let withdrawn: number;
+let sharePublicly: boolean;
+let shares: unknown[];
+let shareRefused: boolean;
+
+const SENTENCE =
+  "Sam reviewed 2 simulated chatbot conversations about online safety.";
+const koraOutput = () => ({
+  output: {
+    id: 0,
+    formId: 0,
+    answers: {},
+    deviceType: null,
+    publicAnswers: { "kora-review-output": true },
+    visibilityValidatorResults: {},
+    schemaSnapshot: {
+      pages: [],
+      outputViews: [
+        {
+          type: "default",
+          id: "kora-review-output",
+          blocks: [
+            { type: "display", kind: "text", id: "sentence", text: SENTENCE },
+          ],
+        },
+      ],
+    },
+  },
+  sharePublicly,
+});
 
 const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
 
@@ -63,6 +93,15 @@ serveApi(
       Response.json({ started }),
     "PUT /kora/review/assignments/as1/export": () =>
       Response.json({ completed: false, removed: [] }),
+    [`GET /actions/${action.id}/kora-review/output`]: () =>
+      Response.json(koraOutput()),
+    [`POST /actions/${action.id}/kora-review/share`]: async ({ request }) => {
+      if (shareRefused) return new Response(null, { status: 500 });
+      const body: { sharePublicly: boolean } = await request.json();
+      shares.push(body);
+      sharePublicly = body.sharePublicly;
+      return Response.json(koraOutput(), { status: 201 });
+    },
     [`POST /actions/${action.id}/kora-review/withdraw`]: async ({
       request,
     }) => {
@@ -81,6 +120,9 @@ beforeEach(() => {
   withdrawals = [];
   withdrawRefused = false;
   withdrawn = 0;
+  sharePublicly = true;
+  shares = [];
+  shareRefused = false;
   localStorage.setItem(INTRO_KEY, "true");
 });
 
@@ -293,4 +335,49 @@ test("closing the intro pages goes to the review, and counts them as read", asyn
   ).toBeNull();
   expect(document.querySelector(".kr-app")?.closest(".hidden")).toBeNull();
   expect(localStorage.getItem(INTRO_KEY)).not.toBeNull();
+});
+
+const hideToggle = () =>
+  screen.findByRole("checkbox", { name: outputFieldPublicToggle.hidePublicly });
+
+test("shows the member's output on the completion screen, and hides it from others when they tick the box", async () => {
+  phase = KoraReviewPhase.Finished;
+  renderTask(action);
+  await begin();
+  await screen.findByText(SENTENCE);
+  const toggle = await hideToggle();
+  expect((toggle as HTMLInputElement).checked).toBe(false);
+
+  fireEvent.click(toggle);
+  await waitFor(() => expect(shares).toEqual([{ sharePublicly: false }]));
+  await waitFor(() => expect((toggle as HTMLInputElement).checked).toBe(true));
+});
+
+test("shows a kept-private output on the completed action, and shares it again", async () => {
+  sharePublicly = false;
+  renderTask(
+    makeAction({
+      taskKind: "kora_review",
+      viewer: makeViewer({ relation: "completed" }),
+    }),
+  );
+  await screen.findByText(SENTENCE);
+  const toggle = await hideToggle();
+  expect((toggle as HTMLInputElement).checked).toBe(true);
+
+  fireEvent.click(toggle);
+  await waitFor(() => expect(shares).toEqual([{ sharePublicly: true }]));
+});
+
+test("says so when the share choice doesn't save", async () => {
+  shareRefused = true;
+  renderTask(
+    makeAction({
+      taskKind: "kora_review",
+      viewer: makeViewer({ relation: "completed" }),
+    }),
+  );
+  fireEvent.click(await hideToggle());
+  expect((await screen.findByRole("alert")).textContent).toBe(GENERIC_FAILURE);
+  expect(((await hideToggle()) as HTMLInputElement).checked).toBe(false);
 });

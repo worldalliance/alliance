@@ -115,6 +115,11 @@ export class ActionActivity {
   @JoinColumn()
   taskFormResponse?: Relation<FormResponse>;
 
+  /** Whether a Kora review completion's output is shared with other members; null on every other activity. */
+  @Column({ type: "boolean", nullable: true })
+  @IsOptional()
+  koraOutputPublic: boolean | null;
+
   @Column({ type: "varchar", nullable: true })
   @ApiProperty({ type: String, nullable: true })
   @IsOptional()

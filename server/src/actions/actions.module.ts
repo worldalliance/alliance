@@ -100,6 +100,7 @@ import { GeneralUpdatesController } from "./general-updates.controller";
 import { GeneralUpdatesService } from "./general-updates.service";
 import { GlobalFeedService } from "./global-feed.service";
 import { HomeFeedService } from "./home-feed.service";
+import { KoraActionOutputService } from "./kora-action-output.service";
 import { KoraActionReviewController } from "./kora-action-review.controller";
 import { KoraActionListener } from "./kora-action.listener";
 import { MemberActionsService } from "./member-actions.service";
@@ -180,6 +181,7 @@ import { WelcomeQueueService } from "./welcome-queue.service";
   providers: [
     ActionsService,
     KoraActionListener,
+    KoraActionOutputService,
     ActionResponseCountsService,
     ProjectsService,
     ProjectActionsService,
