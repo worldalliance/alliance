@@ -24,7 +24,7 @@ Read 2026-11-25 on `origin/main`: `findUnknownFormElementKind` in `shared/formre
 
 ## Google Play badge padding
 
-Measured 2026-11-25 by decoding the alpha channel of `sharedweb/forms/store-badges/google-play.png` (Google's `en_badge_web_generic.png`): a 646×250 image whose opaque pixels fill rows 41–208, so the badge is 168 rows tall with 41 transparent rows above and below. At 62px tall that is a ~41.7px badge with ~10.2px of padding on each side.
+Measured 2026-11-25 by decoding the alpha channel of `sharedweb/forms/store-badges/google-play.png` (Google's `en_badge_web_generic.png`): a 646×250 image whose opaque pixels fill rows 41–208, so the badge is 168 rows tall with 41 transparent rows above and below. At 60px tall that is a ~40.3px badge with ~9.8px of padding on each side.
 
 ## Photo upload fields
 
