@@ -54,7 +54,7 @@ const cells = (batch: KoraUserBatchDto) => ({
   closes: batch.closesAt
     ? formatShortDate(batch.closesAt)
     : HOME_COPY.noClosingDate,
-  ranked: HOME_COPY.progress(batch.progress, batch.remainingMinutes),
+  ranked: HOME_COPY.progress(batch.progress),
   status: STATUS_LABEL[statusOf(batch)],
 });
 

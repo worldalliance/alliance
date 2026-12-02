@@ -38,12 +38,9 @@ test("counts what's reviewed, offering to stop only a user-batch without a budge
   expect(
     heroOf(home(row({ progress: 2, remainingMinutes: 5 })), now),
   ).toMatchObject({
-    note: "2 reviewed. About 5 minutes remaining",
+    note: "2 reviewed",
     stoppable: null,
   });
-  expect(
-    heroOf(home(row({ progress: 4, remainingMinutes: 1 })), now).note,
-  ).toBe("4 reviewed. About 1 minute remaining");
 });
 
 test("says when a user-batch closes within two days", () => {

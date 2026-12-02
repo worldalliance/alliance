@@ -172,9 +172,7 @@ test("opens the review over the page, with a close button that brings it back", 
   renderTask(action);
   await begin();
   await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
-  expect(document.querySelector(".prog")?.textContent).toBe(
-    "0 reviewed. About 15 minutes remaining",
-  );
+  expect(document.querySelector(".prog")?.textContent).toBe("0 reviewed");
   fireEvent.click(
     screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
   );

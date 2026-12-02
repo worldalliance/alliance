@@ -151,17 +151,7 @@ export function createModel(ctx: ModelCtx) {
     S.all
       .filter((t) => reviewed(res(t)))
       .reduce((sum, t) => sum + t.estimatedSeconds, 0);
-  const remainingMinutes = () =>
-    S.budgetSeconds === null
-      ? null
-      : Math.max(0, Math.ceil((S.budgetSeconds - reviewedSeconds()) / 60));
-  const progressText = () => {
-    const done = `${reviewedCount()} reviewed`;
-    const left = allReviewed() ? 0 : remainingMinutes();
-    return left
-      ? `${done}. About ${left} ${left === 1 ? "minute" : "minutes"} remaining`
-      : done;
-  };
+  const progressText = () => `${reviewedCount()} reviewed`;
   /** Null for an assignment without a budget, which has no end to measure against. */
   const progressPercent = () => {
     if (allReviewed()) return 100;

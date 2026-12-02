@@ -239,10 +239,7 @@ export const HOME_COPY = {
   reviewed: "Reviewed",
   status: "Status",
   noClosingDate: "No closing date",
-  progress: (done: number, remainingMinutes: number | null) =>
-    remainingMinutes
-      ? `${done} reviewed. About ${remainingMinutes} ${remainingMinutes === 1 ? "minute" : "minutes"} remaining`
-      : `${done} reviewed`,
+  progress: (done: number) => `${done} reviewed`,
   start: "Start",
   continue: "Continue",
   questions: "Questions?",
