@@ -32,7 +32,7 @@ KORA’s standards for safe behavior are usually developed by clinicians, teache
   {
     title: "Learn about our multi-week project with KORA",
     before:
-      "This week, you will review a conversation between a child and a chatbot and evaluate whether you think the response is safe for the child. Over the coming weeks, you will complete up to three more similar tasks to conduct a thorough evaluation of KORA’s standards.",
+      "This week, you will review one or more conversations between a child and a chatbot and evaluate whether you think the response is safe for the child. Over the coming weeks, you will complete up to three more similar tasks to conduct a thorough evaluation of KORA’s standards. This initial review will inform the study design for the upcoming weeks’ tasks.",
     media: KoraIntroMedia.Overview,
     after: `Depending on members’ feedback, this review will either confirm that KORA's benchmark already matches what the public considers safe, or show where it should change. **KORA will use our results to improve their 2027 release of the KORA benchmark, and publish them in an academic journal.** Your reviews will not be used to train AI models.
 
