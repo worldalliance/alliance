@@ -31,7 +31,12 @@ const FIELD_IDLE = "border-zinc-300 focus:border-[var(--ob-navy)]";
 
 const CARD_SURFACE = "bg-white/95";
 
-const CARD_INLINE_PAD = "px-[clamp(1.15rem,2.8vh,2rem)]";
+/** Set on the card, so the space above the points and beside the name field is one value. */
+const CARD_PAD = "[--card-pad:clamp(1.15rem,2.8vh,2rem)]";
+
+const CARD_INLINE_PAD = "px-[var(--card-pad)]";
+
+const CARD_TOP_PAD = "pt-[var(--card-pad)]";
 
 /**
  * Desktop only, above every tablet. Fixed tracks around a fixed gap, sized and
@@ -156,12 +161,14 @@ export function AgreementStep({
         className={cn(
           "ob-rise mx-auto flex max-h-full min-h-0 w-full max-w-[40rem] flex-col overflow-hidden rounded-lg",
           AGREEMENT_COL,
+          CARD_PAD,
         )}
         style={riseStyle(3)}
       >
         <div
           className={cn(
-            "flex flex-col py-[clamp(0.6rem,2.2vh,2rem)]",
+            "flex flex-col pb-[clamp(0.6rem,2.2vh,2rem)]",
+            CARD_TOP_PAD,
             CARD_SURFACE,
           )}
         >

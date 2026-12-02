@@ -20,6 +20,7 @@ These carry forward the phone step tabled in `docs/provenance/01a1d17d-ac6e-7000
 - Purpose: make sure members are notified about task assignments, since most churn is members who join and never do a task in their first 3 weeks. (user-originated)
 
 - The story step "Project tasks take about fifteen minutes of your week." is removed from signup onboarding. (user-originated)
+- On the membership agreement step, the space above the agreement's points inside its card equals the space on either side of the name field. (user-originated)
 
 ## Walkthrough
 
