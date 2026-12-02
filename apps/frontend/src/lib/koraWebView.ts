@@ -191,8 +191,12 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
       void closeKoraWebView();
     };
     window.addEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
+    // A reload, a redirect or a failed load replaces the page without unmounting it.
+    const onPageHide = () => post(KoraWebViewMessage.Gone);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
       window.removeEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
+      window.removeEventListener("pagehide", onPageHide);
       resetClose();
       post(KoraWebViewMessage.Gone);
     };

@@ -208,6 +208,13 @@ test("the app's close request is acknowledged, saves, then closes", async () => 
   unregister();
 });
 
+test("tells the mobile app when the page unloads", () => {
+  const sent = inApp();
+  renderHook(() => useKoraWebViewClose(true));
+  window.dispatchEvent(new Event("pagehide"));
+  expect(sent).toEqual([KoraWebViewMessage.Ready, KoraWebViewMessage.Gone]);
+});
+
 test("ignores the app's close request while the page isn't showing its close button", async () => {
   const sent = inApp();
   renderHook(() => useKoraWebViewClose(false));
