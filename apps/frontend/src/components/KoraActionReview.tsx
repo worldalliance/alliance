@@ -6,10 +6,11 @@ import { cn } from "@alliance/shared/styles/util";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Check, ListTodo } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { z } from "zod";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
+import KoraActionIntro, { koraIntroSeen } from "./KoraActionIntro";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
 import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
 import { useKoraActionReview } from "./projects/safer-chatbots-for-children-26/useKoraReview";
@@ -17,21 +18,55 @@ import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 import { FLOW_COLUMN, TaskFlowPage } from "./taskflow/TaskFlowScreen";
 
-/** A Kora review action's task, filling the container it's in, such as the task panel or the mobile app's WebView. */
-export default function KoraActionReview({
-  actionId,
-  onClose,
-  onViewTasks,
-}: {
+type ReviewProps = {
   actionId: number;
   onClose: () => void;
   /** Null where closing returns to the action instead. */
   onViewTasks: (() => void) | null;
-}) {
+};
+
+/**
+ * A Kora review action's task, filling the container it's in, such as the task panel or the mobile app's WebView.
+ * Its intro pages show first until the member has read them, and again from the review's Info button.
+ */
+export default function KoraActionReview(props: ReviewProps) {
+  const [intro, setIntro] = useState(() => !koraIntroSeen(props.actionId));
+  const reviewRef = useRef<HTMLDivElement>(null);
+  return (
+    <>
+      {intro && (
+        <KoraActionIntro
+          actionId={props.actionId}
+          onDone={() => {
+            setIntro(false);
+            requestAnimationFrame(() =>
+              reviewRef.current
+                ?.querySelector<HTMLElement>("[data-kora-info]")
+                ?.focus(),
+            );
+          }}
+        />
+      )}
+      {/* Hidden rather than unmounted, so the review keeps unsaved answers while the intro is open. */}
+      <div ref={reviewRef} className={intro ? "hidden" : "contents"}>
+        <Review {...props} introOpen={intro} onInfo={() => setIntro(true)} />
+      </div>
+    </>
+  );
+}
+
+function Review({
+  actionId,
+  onClose,
+  onViewTasks,
+  onInfo,
+  introOpen,
+}: ReviewProps & { onInfo: () => void; introOpen: boolean }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const query = useKoraActionReview(actionId);
-  useKoraActiveTime(query.data?.assignment?.id ?? null);
+  // Time reading the intro isn't review time.
+  useKoraActiveTime(introOpen ? null : (query.data?.assignment?.id ?? null));
 
   const page = (children: ReactNode, footer?: ReactNode) => (
     <>
@@ -87,6 +122,7 @@ export default function KoraActionReview({
         <KoraAssignmentReview
           state={state}
           onClose={onClose}
+          onInfo={onInfo}
           onComplete={() =>
             void queryClient.invalidateQueries({
               queryKey: queryKeys.koraActionReview(actionId),

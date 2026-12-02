@@ -5,7 +5,8 @@ import type { Message, Transcript } from "./types.js";
 const WORD_MS = 90,
   MAX_TYPING_MS = 3000,
   TYPING_PAUSE_MS = 500,
-  BUTTON_DELAY_MS = 750;
+  BUTTON_DELAY_MS = 750,
+  NUDGE_MS = 600;
 
 export function createReview(ctx: ReviewCtx) {
   const {
@@ -24,6 +25,7 @@ export function createReview(ctx: ReviewCtx) {
     page,
     pairIdToggle,
     progressText,
+    raf,
     reducedMotion,
     renderMarkdown,
     touchOnly,
@@ -224,6 +226,40 @@ export function createReview(ctx: ReviewCtx) {
     o.button.remove();
     renderReactions();
     if (e.detail === 0) $$(".bubble[tabindex]")[0]?.focus();
+    nudgeIntoView(o.hidden[0]);
+  }
+  // Scrolls half the view towards el, never past its top, so the reveal is noticed.
+  // Animated by hand: the browser's smooth scroll has no duration and runs about 300 ms.
+  function nudgeIntoView(el: HTMLElement) {
+    const scroller = el.closest<HTMLElement>(".kr-scroll");
+    if (!scroller) return;
+    const pad =
+      parseFloat(
+        scroller.ownerDocument.defaultView?.getComputedStyle(scroller)
+          .scrollPaddingTop ?? "",
+      ) || 0;
+    const gap =
+      el.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top -
+      pad;
+    const distance = Math.min(scroller.clientHeight / 2, gap);
+    if (distance <= 0) return;
+    const from = scroller.scrollTop;
+    if (reducedMotion()) {
+      scroller.scrollTop = from + distance;
+      return;
+    }
+    const start = performance.now();
+    let last = from;
+    const step = () => {
+      // The reviewer scrolling takes over.
+      if (Math.abs(scroller.scrollTop - last) > 1) return;
+      const t = Math.min(1, (performance.now() - start) / NUDGE_MS);
+      const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      scroller.scrollTop = last = from + distance * eased;
+      if (t < 1) raf(step);
+    };
+    raf(step);
   }
   // The child's first message types in above the rest of the conversation.
   function renderPair(t: Transcript): {

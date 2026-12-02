@@ -2,9 +2,10 @@
 
 ## Unreleased
 
+- New optional `onInfo` mount option: an info button (labelled "About this project") beside the close button on every screen, which calls it.
 - Assignments are sized by estimated time instead of a count. `assignment.size` is replaced by `assignment.budgetSeconds`, the estimated seconds of review it holds, or null for one that goes on until the reviewer stops, and each assigned transcript carries `estimatedSeconds`. The tool asks `next` for another pair until it returns null. The progress line reads "2 reviewed. About 5 minutes remaining", or "2 reviewed" without a budget, which shows no progress bar.
 - New optional `stop` mount option: an assignment without a budget shows "Stop here" once a pair is reviewed, which calls `stop` and drops the pair in progress, after asking when that pair has answers or reactions.
-- The button that reveals the chatbot's replies says "Continue to grading the chatbot's replies".
+- The button that reveals the chatbot's replies says "Continue to grading the chatbot's replies", and pressing it scrolls a little towards them.
 - Education answers split "Graduate degree" into `masters` ("Master's degree") and `doctorate` ("PhD"). `graduate` stays valid for earlier answers but is no longer offered. `SCHEMA_VERSION` is 7; a saved version 6 export still loads.
 - Every screen has the platform's task form layout, filling and scrolling inside the mount element, which needs a height. New `onClose` mount option: a close button on every screen. KORA's fonts, dark scheme and `--kora-top-offset` are gone.
 - Reactions are on text highlighted with the browser's own selection: select any text in the replies, then pick 👍 or 👎. Clicking a highlight changes or removes it. From the keyboard, ↑/↓ move by line and ←/→ by word, Shift selects more, Enter opens the picker, 1/2 react. Text has one reaction, so a new one takes the text it covers from others. The \* reaction is gone, and `kind` is `up` or `down`. Each 👎 is its own passage: `toKoraHighlights` makes each 👍 a like and each 👎 a dislike, and `thumbsDownPassages` is removed.
