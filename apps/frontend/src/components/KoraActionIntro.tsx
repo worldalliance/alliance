@@ -3,7 +3,7 @@ import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useId, useState } from "react";
-import projectOverview from "../assets/kora-project-overview.svg";
+import projectOverview from "../assets/kora-project-overview.png";
 import { YouTubeEmbed } from "./AllianceIntroYouTubeEmbed";
 import { KORA_INTRO_PAGES, KoraIntroMedia } from "./koraIntroPages";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
@@ -27,8 +27,8 @@ function ProjectOverview() {
         <img
           src={projectOverview}
           alt=""
-          width={1602}
-          height={580}
+          width={2400}
+          height={1015}
           className="h-auto w-full"
         />
       </button>
