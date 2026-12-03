@@ -98,6 +98,8 @@ const ModalCloseContext = createContext<{
   dismissDisabled: boolean;
 }>({ showClose: false, dismissDisabled: false });
 
+const InsideModalContext = createContext(false);
+
 export type ModalHeaderProps = {
   children: ReactNode;
   /**
@@ -225,6 +227,7 @@ const Modal: React.FC<ModalProps> = ({
   dismissDisabled = false,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const insideModal = useContext(InsideModalContext);
   const { viewportPadding, wrapperAlignment, panelShape } = ALIGNMENT[align];
 
   useAccessibleNameWarning(panelRef, open);
@@ -255,6 +258,10 @@ const Modal: React.FC<ModalProps> = ({
     >
       <Dialog.Portal>
         <Dialog.Backdrop
+          data-modal-backdrop=""
+          // Base UI drops the backdrop of any dialog nested in another, but a
+          // non-modal host such as the task flow panel dims nothing itself.
+          forceRender={!insideModal}
           className={cn(zIndex.modal, "fixed inset-0 bg-black/40")}
         />
         <Dialog.Viewport
@@ -289,11 +296,13 @@ const Modal: React.FC<ModalProps> = ({
                 panelClassName,
               )}
             >
-              <ModalCloseContext.Provider
-                value={{ showClose, dismissDisabled }}
-              >
-                {children}
-              </ModalCloseContext.Provider>
+              <InsideModalContext.Provider value={true}>
+                <ModalCloseContext.Provider
+                  value={{ showClose, dismissDisabled }}
+                >
+                  {children}
+                </ModalCloseContext.Provider>
+              </InsideModalContext.Provider>
             </Dialog.Popup>
           </div>
         </Dialog.Viewport>

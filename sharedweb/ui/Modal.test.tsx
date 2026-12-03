@@ -1,3 +1,4 @@
+import { Dialog } from "@base-ui/react/dialog";
 import {
   act,
   cleanup,
@@ -41,6 +42,9 @@ async function waitForCondition(
   }
 }
 
+const backdropCount = () =>
+  document.querySelectorAll("[data-modal-backdrop]").length;
+
 function modalHeader(): HTMLElement {
   const header = screen
     .getByRole("dialog")
@@ -67,6 +71,34 @@ describe("Modal", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Choose a form" });
     await waitForCondition(() => document.activeElement === dialog);
+  });
+
+  it("dims the page when opened inside a non-modal dialog", () => {
+    render(
+      <Dialog.Root open modal={false}>
+        <Dialog.Portal>
+          <Dialog.Popup>
+            <Modal onClose={() => {}} ariaLabel="Withdraw">
+              <p>Options</p>
+            </Modal>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>,
+    );
+
+    expect(backdropCount()).toBe(1);
+  });
+
+  it("leaves the dimming to the outer modal when nested in another", () => {
+    render(
+      <Modal onClose={() => {}} ariaLabel="Outer">
+        <Modal onClose={() => {}} ariaLabel="Inner">
+          <p>Inner</p>
+        </Modal>
+      </Modal>,
+    );
+
+    expect(backdropCount()).toBe(1);
   });
 
   it("takes its accessible name from ModalTitle without threading an id", () => {
