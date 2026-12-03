@@ -18,6 +18,8 @@ import { formatDateTime } from "../../lib/formatDate";
 import { taskHref } from "../../lib/hrefs";
 import { LAUNCH_TIME_ZONE } from "../../lib/launchTimeZone";
 import Badge, { BadgeTone } from "../../ui/Badge";
+import { cn } from "../../ui/cn";
+import { InfoTip } from "../../ui/InfoTip";
 import { PersonCell, personName } from "../../ui/PersonCell";
 import { phaseLabel } from "../../ui/PhaseBadge";
 import RoleBadges from "../../ui/RoleBadges";
@@ -98,7 +100,12 @@ export function MemberProgressTable<T extends MemberProgressRow>({
       <TableHeader>
         <TableRow>
           <TableHead>Member</TableHead>
-          <TableHead className="text-right">Task history</TableHead>
+          <TableHead className="text-right">
+            Task history{" "}
+            <InfoTip label="About Task history">
+              <TaskHistoryKey />
+            </InfoTip>
+          </TableHead>
           <TableHead>Contact time (PT)</TableHead>
           <TableHead>Next task due</TableHead>
           <TableHead actions>Details</TableHead>
@@ -118,6 +125,30 @@ export function MemberProgressTable<T extends MemberProgressRow>({
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/** Spans only: `InfoTip` also renders it inside its button. */
+function TaskHistoryKey() {
+  return (
+    <>
+      Each bar is a task, colored by the member&apos;s record on it:
+      {Object.values(PILL_STATUS_DATA).map(
+        ({ pillStyle, pillSubtitleText }) =>
+          pillStyle && (
+            <span
+              key={pillSubtitleText}
+              className="mt-1 flex items-center gap-2"
+            >
+              <span
+                aria-hidden="true"
+                className={cn("h-3 w-4 rounded-sm", pillStyle)}
+              />
+              {pillSubtitleText}
+            </span>
+          ),
+      )}
+    </>
   );
 }
 
