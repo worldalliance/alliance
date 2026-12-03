@@ -159,7 +159,6 @@ export class KoraActionReviewController {
   }
 
   /** Shares the member's Kora review output with other members, or stops sharing it. */
-  // BACKCOMPAT(kora-share-toggle): no client offers the choice now; remove once no app build that shows the "Hide my response from others" checkbox is in use.
   @Post(":id/kora-review/share")
   @UseGuards(AuthGuard)
   @ApiOkResponse({ type: KoraActionOutputDto })

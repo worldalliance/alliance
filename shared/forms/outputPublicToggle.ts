@@ -8,7 +8,7 @@ export type PublicToggle = {
 };
 
 /** The checkbox that decides whether other members see an output: it shows it when private by default, and hides it otherwise. */
-function publicToggle(params: {
+export function publicToggle(params: {
   privateByDefault: boolean;
   sharePublicly: boolean;
 }): PublicToggle {
