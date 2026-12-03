@@ -275,7 +275,7 @@ test("says when there is nothing to review, and leads back to the tasks", async 
   );
 });
 
-test("shows the output once the action is complete, offering no more", async () => {
+test("shows the output once the action is complete, offering no more and no choice of who sees it", async () => {
   renderTask(
     makeAction({
       taskKind: "kora_review",
@@ -284,6 +284,7 @@ test("shows the output once the action is complete, offering no more", async () 
   );
   await screen.findByText(SENTENCE);
   expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
+  expect(screen.queryByRole("checkbox")).toBeNull();
 });
 
 test("offers no start when the member can't complete the action", () => {
@@ -362,24 +363,18 @@ test("shows the intro pages to a member when another member on the same browser 
   await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
 });
 
-test("shows the member's output on the completion screen, with no choice of who sees it", async () => {
+const hideToggle = () =>
+  screen.findByRole("checkbox", { name: outputFieldPublicToggle.hidePublicly });
+
+async function finishReview() {
   phase = KoraReviewPhase.Finished;
   renderTask(action);
   await begin();
   await screen.findByText(SENTENCE);
-  expect(screen.queryByRole("checkbox")).toBeNull();
-});
+}
 
-const hideToggle = () =>
-  screen.findByRole("checkbox", { name: outputFieldPublicToggle.hidePublicly });
-
-test("hides the output from others on the completed task when the member ticks the box", async () => {
-  renderTask(
-    makeAction({
-      taskKind: "kora_review",
-      viewer: makeViewer({ relation: "completed" }),
-    }),
-  );
+test("shows the output on the completion screen, and hides it from others when the member ticks the box", async () => {
+  await finishReview();
   const toggle = await hideToggle();
   expect((toggle as HTMLInputElement).checked).toBe(false);
 
@@ -388,15 +383,9 @@ test("hides the output from others on the completed task when the member ticks t
   await waitFor(() => expect((toggle as HTMLInputElement).checked).toBe(true));
 });
 
-test("shows a kept-private output on the completed task, and shares it again", async () => {
+test("shows a kept-private output on the completion screen, and shares it again", async () => {
   sharePublicly = false;
-  renderTask(
-    makeAction({
-      taskKind: "kora_review",
-      viewer: makeViewer({ relation: "completed" }),
-    }),
-  );
-  await screen.findByText(SENTENCE);
+  await finishReview();
   const toggle = await hideToggle();
   expect((toggle as HTMLInputElement).checked).toBe(true);
 
@@ -406,12 +395,7 @@ test("shows a kept-private output on the completed task, and shares it again", a
 
 test("says so when the share choice doesn't save", async () => {
   shareRefused = true;
-  renderTask(
-    makeAction({
-      taskKind: "kora_review",
-      viewer: makeViewer({ relation: "completed" }),
-    }),
-  );
+  await finishReview();
   fireEvent.click(await hideToggle());
   expect((await screen.findByRole("alert")).textContent).toBe(GENERIC_FAILURE);
   expect(((await hideToggle()) as HTMLInputElement).checked).toBe(false);

@@ -62,7 +62,7 @@ export default function KoraActionTask({
   return (
     <div ref={anchorRef}>
       {completed ? (
-        <KoraActionOutput actionId={action.id} shareToggle />
+        <KoraActionOutput actionId={action.id} />
       ) : canBegin ? (
         <div className="flex gap-x-3">
           <FlowButton

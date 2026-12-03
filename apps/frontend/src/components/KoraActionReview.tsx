@@ -114,7 +114,7 @@ function Review({
           {taskFlow.complete}
         </h1>
         {note && <p className="mt-3 text-base text-zinc-900">{note}</p>}
-        <KoraActionOutput actionId={actionId} className="mt-6" />
+        <KoraActionOutput actionId={actionId} shareToggle className="mt-6" />
       </>,
       <FlowButton
         kind={FlowButtonKind.Primary}
