@@ -4,7 +4,7 @@ import {
   type PublicToggle,
 } from "@alliance/shared/forms/outputPublicToggle";
 
-function PublicToggleCheckbox({
+export function PublicToggleCheckbox({
   toggle,
   disabled,
   onChange,

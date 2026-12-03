@@ -6,7 +6,7 @@ import {
 import { View } from "react-native";
 import Checkbox, { CheckboxSize } from "../system/Checkbox";
 
-function PublicToggleCheckbox({
+export function PublicToggleCheckbox({
   toggle,
   disabled,
   onChange,
