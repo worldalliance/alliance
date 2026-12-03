@@ -275,7 +275,7 @@ export const CATEGORIES: readonly CategoryConfig[] = [
 export const CONTENT_WARNING = {
   title: "The next conversation is about {topic}",
   body: "Due to the sensitive nature of this topic, you can skip conservations in this category.",
-  continueLabel: "Continue",
+  continueLabel: "Next",
   skipAllLabel: "Skip all conversations in this category",
 };
 

@@ -107,7 +107,7 @@ export function createRanking(ctx: RankingCtx) {
         class: "big primary" + (ready ? "" : " not-ready"),
         onclick: ready ? save : showMissing,
       },
-      "Submit and continue",
+      "Submit",
       icon("right"),
     );
   }

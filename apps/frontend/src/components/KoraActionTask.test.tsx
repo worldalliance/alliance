@@ -298,16 +298,17 @@ test("offers no start when the member can't complete the action", () => {
   expect(screen.queryByRole("button", { name: withdrawFromAction })).toBeNull();
 });
 
+// The review mounts hidden behind the intro, and its own buttons share these names.
+const introButton = (name: string) =>
+  screen.getAllByRole("button", { name }).find((b) => !b.closest(".hidden"))!;
+
 /** From the first intro page, steps through every later one by title, then continues to the review. */
 const finishIntro = () => {
   for (const page of KORA_INTRO_PAGES.slice(1)) {
-    fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+    fireEvent.click(introButton(taskFlow.next));
     screen.getByRole("heading", { name: page.title });
   }
-  const introContinue = screen
-    .getAllByRole("button", { name: taskFlow.continue })
-    .find((b) => !b.closest(".hidden"));
-  fireEvent.click(introContinue!);
+  fireEvent.click(introButton(taskFlow.continue));
 };
 
 test("shows the intro pages first, until read, and again from the info button with the review kept", async () => {
@@ -317,7 +318,7 @@ test("shows the intro pages first, until read, and again from the info button wi
   await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
   const review = () => document.querySelector(".kr-app")?.closest(".hidden");
   await waitFor(() => expect(review()).not.toBeNull());
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(introButton(taskFlow.next));
   screen.getByRole("heading", { name: KORA_INTRO_PAGES[1]!.title });
   fireEvent.click(screen.getByRole("button", { name: taskFlow.back }));
   screen.getByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
