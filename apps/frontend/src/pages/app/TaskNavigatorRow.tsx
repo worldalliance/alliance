@@ -1,3 +1,4 @@
+import { isActionShareable } from "@alliance/common/actionShare";
 import { type ActionDto, type FollowUpFormDto } from "@alliance/shared/client";
 import { useCompletedTaskForm } from "@alliance/shared/lib/actionTaskPanelCompleted";
 import {
@@ -217,15 +218,17 @@ export function TaskNavigatorCompletedRow({
           {isActionOptional(action) && "(Optional) "}
           {action.name}
         </Link>
-        <ShareButton
-          onClick={handleShare}
-          icon={Link2}
-          label={clipboardCopy.share}
-          copiedLabel={clipboardCopy.copiedToClipboard}
-          className="shrink-0 text-zinc-400 hover:text-zinc-600"
-          iconClassName="w-3 h-3"
-          labelClassName="text-xs"
-        />
+        {isActionShareable(action) && (
+          <ShareButton
+            onClick={handleShare}
+            icon={Link2}
+            label={clipboardCopy.share}
+            copiedLabel={clipboardCopy.copiedToClipboard}
+            className="shrink-0 text-zinc-400 hover:text-zinc-600"
+            iconClassName="w-3 h-3"
+            labelClassName="text-xs"
+          />
+        )}
       </div>
       <TaskNavigatorFollowUpRows
         forms={followUpForms}

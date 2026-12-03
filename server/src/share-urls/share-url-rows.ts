@@ -28,7 +28,7 @@ import {
   type ShareUrlOwner,
 } from "./share-url-owner";
 
-const NOT_FOUND_MESSAGE: Record<ShareUrlKind, string> = {
+export const NOT_FOUND_MESSAGE: Record<ShareUrlKind, string> = {
   [ShareUrlKind.Action]: "specified action not found",
   [ShareUrlKind.ExternalTarget]: "specified share target not found",
   [ShareUrlKind.Invite]: "invite share link could not be created",

@@ -1,3 +1,4 @@
+import { isActionShareable } from "@alliance/common/actionShare";
 import type {
   ActionReviewerIcon,
   ProfileDto,
@@ -157,15 +158,17 @@ const ActionContents = () => {
             )}
             <div className="flex flex-row justify-between items-start gap-x-4">
               <p className="text-title">{action.name}</p>
-              <ShareButton
-                onClick={handleShareAction}
-                icon={Link2Icon}
-                label={clipboardCopy.copyLink}
-                copiedLabel={clipboardCopy.copiedToClipboard}
-                className="mt-2 text-zinc-500 hover:text-zinc-700"
-                iconClassName="w-5 h-5 shrink-0"
-                iconOnly
-              />
+              {isActionShareable(action) && (
+                <ShareButton
+                  onClick={handleShareAction}
+                  icon={Link2Icon}
+                  label={clipboardCopy.copyLink}
+                  copiedLabel={clipboardCopy.copiedToClipboard}
+                  className="mt-2 text-zinc-500 hover:text-zinc-700"
+                  iconClassName="w-5 h-5 shrink-0"
+                  iconOnly
+                />
+              )}
             </div>
             {loggedInMode ? (
               <p className="text-base md:text-lg">{action.shortDescription}</p>

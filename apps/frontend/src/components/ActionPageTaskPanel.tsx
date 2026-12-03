@@ -1,3 +1,4 @@
+import { isActionShareable } from "@alliance/common/actionShare";
 import { FormResponseDto, UserActionRelation } from "@alliance/shared/client";
 import {
   ActionPageTaskPanelState,
@@ -218,7 +219,7 @@ const ActionPageTaskPanel = () => {
         <CheckIcon size={24} />
         <p>{taskHeaders.actionPage.completed}</p>
       </div>
-      {isAuthenticated && (
+      {isAuthenticated && isActionShareable(action) && (
         <ShareButton
           onClick={handleShareCopy}
           icon={Link2}

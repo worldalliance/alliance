@@ -1,3 +1,4 @@
+import { isActionShareable } from "@alliance/common/actionShare";
 import { appendQueryParam } from "@alliance/common/url";
 import {
   BadRequestException,
@@ -6,6 +7,7 @@ import {
 } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { InjectRepository } from "@nestjs/typeorm";
+import { Action } from "src/actions/entities/action.entity";
 import { softDeleteCascade, updateLive } from "src/datasources/soft-delete";
 import { InviteFeedEvents } from "src/invite-feed.events";
 import { User } from "src/user/entities/user.entity";
@@ -21,6 +23,7 @@ import {
   buildAndSaveShareUrl,
   getOrCreateShareUrl,
   lockExternalTarget,
+  NOT_FOUND_MESSAGE,
 } from "./share-url-rows";
 import type { ShareUrlWithSignupCount } from "./share-url-views";
 
@@ -180,6 +183,7 @@ export class ShareUrlsService {
     owner: ShareUrlOwner,
     label: string | null,
   ): Promise<ShareUrl> {
+    await this.assertActionShareable(actionId);
     return buildAndSaveShareUrl(this.shareUrlRepository.manager, {
       kind: ShareUrlKind.Action,
       actionId,
@@ -272,11 +276,26 @@ export class ShareUrlsService {
     actionId: number,
     owner: ShareUrlOwner,
   ): Promise<ShareUrl> {
+    await this.assertActionShareable(actionId);
     return getOrCreateShareUrl(this.shareUrlRepository.manager, {
       kind: ShareUrlKind.Action,
       actionId,
       owner,
     });
+  }
+
+  private async assertActionShareable(actionId: number): Promise<void> {
+    const action = await this.shareUrlRepository.manager.findOne(Action, {
+      where: { id: actionId },
+    });
+    if (!action) {
+      throw new NotFoundException(NOT_FOUND_MESSAGE[ShareUrlKind.Action]);
+    }
+    if (!isActionShareable(action)) {
+      throw new BadRequestException(
+        "This task isn't public, so it can't have share links",
+      );
+    }
   }
 
   async findActionShareByActionAndSid(

@@ -36,6 +36,8 @@ const campaign = (id: number, name: string): CampaignDto => ({
   updatedAt: "2026-01-02T00:00:00.000Z",
 });
 
+const publicTask = (id: number, name: string, archived = false) =>
+  adminActionListItem(id, name, { visibilityMode: "public", archived });
 let actionsStatus = 200;
 let targetsStatus = 200;
 let campaignsStatus = 200;
@@ -73,9 +75,9 @@ serveApi(
       await actionsGate;
       return actionsStatus === 200
         ? Response.json([
-            adminActionListItem(1, "Call your rep"),
-            adminActionListItem(3, "Share the video"),
-            adminActionListItem(2, "Old petition", { archived: true }),
+            publicTask(1, "Call your rep"),
+            publicTask(3, "Share the video"),
+            publicTask(2, "Old petition", true),
           ])
         : Response.json({}, { status: actionsStatus });
     },

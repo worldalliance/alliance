@@ -1,3 +1,4 @@
+import { isActionShareable } from "@alliance/common/actionShare";
 import {
   ActionItemCardPropsShared,
   showCompletedBar,
@@ -50,18 +51,20 @@ const ActionItemCard: React.FC<ActionItemCardProps> = ({
                   {action.name}
                 </Link>
                 <div className="flex flex-row items-center gap-x-2">
-                  <ShareButton
-                    onClick={handleShareAction}
-                    icon={Link2Icon}
-                    label={clipboardCopy.copyLink}
-                    copiedLabel={clipboardCopy.copiedToClipboard}
-                    className={cn(
-                      "relative text-zinc-500 hover:text-zinc-700",
-                      zIndex.raised,
-                    )}
-                    iconClassName="h-4 w-4 shrink-0"
-                    iconOnly
-                  />
+                  {isActionShareable(action) && (
+                    <ShareButton
+                      onClick={handleShareAction}
+                      icon={Link2Icon}
+                      label={clipboardCopy.copyLink}
+                      copiedLabel={clipboardCopy.copiedToClipboard}
+                      className={cn(
+                        "relative text-zinc-500 hover:text-zinc-700",
+                        zIndex.raised,
+                      )}
+                      iconClassName="h-4 w-4 shrink-0"
+                      iconOnly
+                    />
+                  )}
                   {hasViewerCompletedAction(action) && <CheckIcon size={20} />}
                 </div>
               </div>

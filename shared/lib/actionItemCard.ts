@@ -22,6 +22,8 @@ export interface ActionItemCardPropsShared {
     | "squareThumbnailImage"
     | "squareThumbnailImageAlt"
     | "optional"
+    | "visibilityMode"
+    | "publicOnly"
   >;
   friendCommitmentActivities?: ActionActivityDto[];
 }

@@ -1,5 +1,9 @@
+import { isActionShareable } from "@alliance/common/actionShare";
 import { SHARE_URL_LABEL_MAX_LENGTH } from "@alliance/common/shareUrlLabel";
-import type { ExternalShareTargetDto } from "@alliance/shared/client/types.gen";
+import type {
+  AdminActionListItemDto,
+  ExternalShareTargetDto,
+} from "@alliance/shared/client/types.gen";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
@@ -11,7 +15,8 @@ import { ListCreateForm } from "./ListCreateForm";
 import { TARGET_KIND_LABEL, type Target, TargetKind } from "./shareLinkTargets";
 
 type Named = { id: number; name: string };
-type Task = Named & { archived: boolean };
+type Task = Named &
+  Pick<AdminActionListItemDto, "archived" | "visibilityMode" | "publicOnly">;
 
 const PICK_LABEL: Record<TargetKind, string> = {
   [TargetKind.Task]: "Task",
@@ -50,7 +55,9 @@ export function NewDuplicateLinkForm({
   const { formRef, focusFirstInvalid } = useFocusFirstInvalid();
 
   const choices: Record<TargetKind, Named[]> = {
-    [TargetKind.Task]: (tasks.data ?? []).filter((task) => !task.archived),
+    [TargetKind.Task]: (tasks.data ?? []).filter(
+      (task) => !task.archived && isActionShareable(task),
+    ),
     [TargetKind.External]: shareTargets.data ?? [],
     [TargetKind.Invite]: [],
   };

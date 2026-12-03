@@ -1,3 +1,4 @@
+import { isActionShareable } from "@alliance/common/actionShare";
 import { ActionDto } from "@alliance/shared/client/types.gen";
 import {
   ActionPageTaskPanelState,
@@ -175,18 +176,20 @@ const ActionPageTaskPanel = ({
         <CheckIcon size={24} />
         <Text>{taskHeaders.actionPage.completed}</Text>
       </View>
-      <TouchableOpacity
-        onPress={handleShareCopy}
-        className="flex-row items-center gap-x-1"
-        activeOpacity={0.7}
-      >
-        <Link2 size={14} color={copied ? colors.green : "#71717a"} />
-        <Text
-          className={copied ? "text-green text-sm" : "text-zinc-500 text-sm"}
+      {isActionShareable(action) && (
+        <TouchableOpacity
+          onPress={handleShareCopy}
+          className="flex-row items-center gap-x-1"
+          activeOpacity={0.7}
         >
-          {copied ? clipboardCopy.copiedToClipboard : clipboardCopy.share}
-        </Text>
-      </TouchableOpacity>
+          <Link2 size={14} color={copied ? colors.green : "#71717a"} />
+          <Text
+            className={copied ? "text-green text-sm" : "text-zinc-500 text-sm"}
+          >
+            {copied ? clipboardCopy.copiedToClipboard : clipboardCopy.share}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 
