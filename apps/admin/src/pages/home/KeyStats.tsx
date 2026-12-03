@@ -22,6 +22,7 @@ import {
 } from "../../ui/templates/States";
 import {
   monthlyChurnRate as computeMonthlyChurnRate,
+  parseContractStatusHistory,
   type ParsedContractStatusPoint,
 } from "./contractStatusHistory";
 import { lastMonths } from "./homeRules";
@@ -80,12 +81,8 @@ export function KeyStats({
   const aggregate = useAggregateStatsAdmin();
   const [range] = useState(() => lastMonths(6));
   const historyQuery = useContractStatusHistoryAdmin(range);
-  const history = useMemo<ParsedContractStatusPoint[]>(
-    () =>
-      (historyQuery.data ?? []).map((point) => ({
-        ...point,
-        parsedDate: new Date(point.date),
-      })),
+  const history = useMemo(
+    () => parseContractStatusHistory(historyQuery.data ?? []),
     [historyQuery.data],
   );
   const [hourlyRate, setHourlyRate] = useState(15);
