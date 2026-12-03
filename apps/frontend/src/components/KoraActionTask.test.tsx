@@ -1,7 +1,6 @@
 import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
 import { KoraReviewPhase } from "@alliance/common/kora";
 import {
-  outputFieldPublicToggle,
   taskFlow,
   withdrawalOptions,
   withdrawFromAction,
@@ -33,9 +32,6 @@ let started: boolean;
 let withdrawals: unknown[];
 let withdrawRefused: boolean;
 let withdrawn: number;
-let sharePublicly: boolean;
-let shares: unknown[];
-let shareRefused: boolean;
 
 const SENTENCE = "I reviewed 2 transcripts about online safety.";
 const koraOutput = () => ({
@@ -59,7 +55,7 @@ const koraOutput = () => ({
       ],
     },
   },
-  sharePublicly,
+  sharePublicly: true,
 });
 
 const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
@@ -97,13 +93,6 @@ serveApi(
       Response.json({ completed: false, removed: [] }),
     [`GET /actions/${action.id}/kora-review/output`]: () =>
       Response.json(koraOutput()),
-    [`POST /actions/${action.id}/kora-review/share`]: async ({ request }) => {
-      if (shareRefused) return new Response(null, { status: 500 });
-      const body: { sharePublicly: boolean } = await request.json();
-      shares.push(body);
-      sharePublicly = body.sharePublicly;
-      return Response.json(koraOutput(), { status: 201 });
-    },
     [`POST /actions/${action.id}/kora-review/withdraw`]: async ({
       request,
     }) => {
@@ -123,9 +112,6 @@ beforeEach(() => {
   withdrawals = [];
   withdrawRefused = false;
   withdrawn = 0;
-  sharePublicly = true;
-  shares = [];
-  shareRefused = false;
   member = testAuthUser;
   localStorage.setItem(INTRO_KEY, "true");
 });
@@ -257,7 +243,6 @@ test("says the task is complete, and leads back to the tasks", async () => {
   renderTask(action);
   await begin();
   await screen.findByRole("heading", { name: taskFlow.complete });
-  screen.getByText(KORA_ACTION_COPY.doneNote);
   expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
   await waitFor(() =>
@@ -276,14 +261,14 @@ test("says when there is nothing to review, and leads back to the tasks", async 
   );
 });
 
-test("says the review is done once the action is complete, offering no more", () => {
+test("shows the output once the action is complete, offering no more", async () => {
   renderTask(
     makeAction({
       taskKind: "kora_review",
       viewer: makeViewer({ relation: "completed" }),
     }),
   );
-  screen.getByText(KORA_ACTION_COPY.doneNote);
+  await screen.findByText(SENTENCE);
   expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
 });
 
@@ -363,47 +348,10 @@ test("shows the intro pages to a member when another member on the same browser 
   await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
 });
 
-const hideToggle = () =>
-  screen.findByRole("checkbox", { name: outputFieldPublicToggle.hidePublicly });
-
-test("shows the member's output on the completion screen, and hides it from others when they tick the box", async () => {
+test("shows the member's output on the completion screen, with no choice of who sees it", async () => {
   phase = KoraReviewPhase.Finished;
   renderTask(action);
   await begin();
   await screen.findByText(SENTENCE);
-  const toggle = await hideToggle();
-  expect((toggle as HTMLInputElement).checked).toBe(false);
-
-  fireEvent.click(toggle);
-  await waitFor(() => expect(shares).toEqual([{ sharePublicly: false }]));
-  await waitFor(() => expect((toggle as HTMLInputElement).checked).toBe(true));
-});
-
-test("shows a kept-private output on the completed action, and shares it again", async () => {
-  sharePublicly = false;
-  renderTask(
-    makeAction({
-      taskKind: "kora_review",
-      viewer: makeViewer({ relation: "completed" }),
-    }),
-  );
-  await screen.findByText(SENTENCE);
-  const toggle = await hideToggle();
-  expect((toggle as HTMLInputElement).checked).toBe(true);
-
-  fireEvent.click(toggle);
-  await waitFor(() => expect(shares).toEqual([{ sharePublicly: true }]));
-});
-
-test("says so when the share choice doesn't save", async () => {
-  shareRefused = true;
-  renderTask(
-    makeAction({
-      taskKind: "kora_review",
-      viewer: makeViewer({ relation: "completed" }),
-    }),
-  );
-  fireEvent.click(await hideToggle());
-  expect((await screen.findByRole("alert")).textContent).toBe(GENERIC_FAILURE);
-  expect(((await hideToggle()) as HTMLInputElement).checked).toBe(false);
+  expect(screen.queryByRole("checkbox")).toBeNull();
 });

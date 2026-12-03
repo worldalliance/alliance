@@ -1,7 +1,6 @@
 import type { ActionDto } from "@alliance/shared/client";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
@@ -63,10 +62,7 @@ export default function KoraActionTask({
   return (
     <div ref={anchorRef}>
       {completed ? (
-        <>
-          <KoraActionOutput actionId={action.id} className="mb-4" />
-          <p>{KORA_ACTION_COPY.doneNote}</p>
-        </>
+        <KoraActionOutput actionId={action.id} />
       ) : canBegin ? (
         <div className="flex gap-x-3">
           <FlowButton

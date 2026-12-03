@@ -107,13 +107,13 @@ function Review({
       </p>,
     );
   }
-  const done = (note: ReactNode) =>
+  const done = (note?: ReactNode) =>
     page(
       <>
         <h1 className="pt-4 text-4xl font-semibold text-green">
           {taskFlow.complete}
         </h1>
-        <p className="mt-3 text-base text-zinc-900">{note}</p>
+        {note && <p className="mt-3 text-base text-zinc-900">{note}</p>}
         <KoraActionOutput actionId={actionId} className="mt-6" />
       </>,
       <FlowButton
@@ -155,7 +155,7 @@ function Review({
         </>
       );
     case KoraReviewPhase.Finished:
-      return done(KORA_ACTION_COPY.doneNote);
+      return done();
     case KoraReviewPhase.NoneLeft:
     case KoraReviewPhase.NotActive:
       return done(KORA_ACTION_COPY.noneLeft);
