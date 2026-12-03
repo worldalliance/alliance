@@ -38,7 +38,7 @@ const inProgress = (task: TaskStats) =>
 const percentOf = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—";
 
-/** The expected bar of a task still running: hatched, so it reads apart from a finished one without colour. */
+/** The uncompleted part of a task still running: hatched, so it reads apart from a finished one without colour. */
 function Stripes({ id }: { id: string }) {
   return (
     <pattern
@@ -84,11 +84,11 @@ function Bars({ tasks }: { tasks: TaskStats[] }) {
       tip={(width) => {
         if (!hovered || cursor.index === null) return null;
         const { rowY, length } = geometryOf(tasks, width);
-        const expected = hovered.usersJoined + hovered.usersWithdrawn;
+        const total = hovered.usersJoined + hovered.usersWithdrawn;
         return (
           <ChartTip
             title={hovered.actionName}
-            x={MARGIN.left + length(expected) / 2}
+            x={MARGIN.left + length(total) / 2}
             y={rowY(cursor.index)}
           >
             <TipRow label="Completed" swatch={COMPLETED}>
@@ -113,7 +113,7 @@ function Bars({ tasks }: { tasks: TaskStats[] }) {
             height={height}
             viewBox={`0 0 ${width} ${height}`}
             role="img"
-            aria-label="Completed, withdrawn and expected members for each task. Up and down arrow keys read each task."
+            aria-label="Completed, joined and withdrawn members for each task. Up and down arrow keys read each task."
             {...cursor.markProps}
           >
             <defs>
@@ -141,9 +141,8 @@ function Bars({ tasks }: { tasks: TaskStats[] }) {
             {tasks.map((task, index) => {
               const y = rowY(index);
               const withdrawn = task.usersWithdrawn;
-              const expected = task.usersJoined + withdrawn;
+              const trackLength = length(task.usersJoined + withdrawn);
               const completedLength = length(task.usersCompleted);
-              const withdrawnLength = length(withdrawn);
               return (
                 <g
                   key={task.actionId}
@@ -173,7 +172,7 @@ function Bars({ tasks }: { tasks: TaskStats[] }) {
                   <rect
                     x={MARGIN.left}
                     y={y}
-                    width={length(expected)}
+                    width={trackLength}
                     height={BAR}
                     rx={3}
                     fill={
@@ -190,30 +189,24 @@ function Bars({ tasks }: { tasks: TaskStats[] }) {
                   />
                   {withdrawn > 0 && (
                     <rect
-                      x={MARGIN.left + completedLength}
+                      x={MARGIN.left + length(task.usersJoined)}
                       y={y}
-                      width={withdrawnLength}
+                      width={length(withdrawn)}
                       height={BAR}
                       rx={3}
                       fill={WITHDRAWN}
                     />
                   )}
                   <text
-                    x={
-                      MARGIN.left +
-                      Math.max(
-                        length(expected),
-                        completedLength + withdrawnLength,
-                      ) +
-                      8
-                    }
+                    x={MARGIN.left + Math.max(trackLength, completedLength) + 8}
                     y={y + BAR / 2}
                     dominantBaseline="middle"
                     className={axisTextClass}
                   >
-                    {formatCount(task.usersCompleted)}/{formatCount(expected)}{" "}
-                    {expected > 0
-                      ? `(${percentOf(task.usersCompleted, expected)})`
+                    {formatCount(task.usersCompleted)}/
+                    {formatCount(task.usersJoined)}{" "}
+                    {task.usersJoined > 0
+                      ? `(${percentOf(task.usersCompleted, task.usersJoined)})`
                       : ""}
                   </text>
                 </g>
@@ -226,7 +219,7 @@ function Bars({ tasks }: { tasks: TaskStats[] }) {
   );
 }
 
-/** Each charted task's completions against the members expected to take it. */
+/** Each charted task's completions against the members who joined it. */
 export function TaskCompletionBarsPanel({
   stats,
   recalculate,
@@ -296,7 +289,9 @@ export function TaskCompletionBarsPanel({
           <ChartLegend>
             <LegendItem swatch={COMPLETED}>Completed</LegendItem>
             <LegendItem swatch={WITHDRAWN}>Withdrawn</LegendItem>
-            <LegendItem swatch={chartColor.track}>Expected total</LegendItem>
+            <LegendItem swatch={chartColor.track}>
+              Joined, not completed
+            </LegendItem>
             <LegendItem
               swatch={
                 <svg aria-hidden="true" className="size-3" viewBox="0 0 12 12">
