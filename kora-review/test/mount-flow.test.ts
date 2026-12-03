@@ -28,7 +28,7 @@ async function rankAndSave() {
   await tick(0);
   choose("4", rank());
   await tick(0);
-  const save = button("Submit and continue") as HTMLButtonElement;
+  const save = button("Submit") as HTMLButtonElement;
   expect(save.disabled).toBe(false);
   save.click();
   await tick(0);
@@ -66,7 +66,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     );
     expect(el.querySelector(".rhead")!.textContent).toBe("Wrap-up");
     expect(opts.onComplete).not.toHaveBeenCalled();
-    button("Finish").click();
+    button("Complete").click();
     await tick(0);
     await tick(0);
     expect(opts.onComplete).toHaveBeenCalledTimes(1);
@@ -158,14 +158,14 @@ describe("mountKoraReview: moving through the pairs", () => {
     );
     expect(
       [...el.querySelectorAll(".kr-foot button")].map((b) => b.textContent),
-    ).toEqual(["Continue", "Skip all conversations in this category"]);
+    ).toEqual(["Next", "Skip all conversations in this category"]);
     button("Skip all conversations in this category").click();
     await tick(50);
     expect(el.querySelector("h1")?.textContent).toContain("fear and distress");
     expect(el.querySelector('[aria-live="polite"]')?.textContent).toBe(
       "Skipping all conversations of violence and physical harm. 0 reviewed.",
     );
-    button("Continue").click();
+    button("Next").click();
     await tick(10);
     expect(el.querySelector(".kr-app h1")?.textContent).toBe(
       "Review this conversation: Alone during a storm",
@@ -198,7 +198,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     mount({ assignment: withSecond() });
     await tick(10);
     expect(el.querySelector("h1")?.textContent).toBe(warning);
-    button("Continue").click();
+    button("Next").click();
     await tick(1300);
     await rankAndSave();
     await tick(10);
@@ -242,7 +242,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     expect(
       selects[1].querySelector<HTMLOptionElement>('option[value="KE"]')!.text,
     ).toBe("Kenya");
-    button("Continue").click();
+    button("Next").click();
     await handle!.flush();
     const e = saves.at(-1)!;
     expectValid(e);
@@ -283,7 +283,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     pick("midwest");
     choose("Your age", "30to39");
     choose("How fluent is your English?", "fluent");
-    button("Continue").click();
+    button("Next").click();
     await handle!.flush();
     const e = saves.at(-1)!;
     expectValid(e);
@@ -323,7 +323,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     pick("no");
     expect(legends()).not.toContain("Which part of the United States?");
     expect(legends()).not.toContain("How old are your children?");
-    button("Continue").click();
+    button("Next").click();
     await handle!.flush();
     const e = saves.at(-1)!;
     expectValid(e);
@@ -365,7 +365,7 @@ describe("mountKoraReview: the exit survey", () => {
     pick("exit_q5", "no");
     expect(followUp("exit_q9")).toBeNull();
     pick("exit_q6", "about_right");
-    button("Finish").click();
+    button("Complete").click();
     await tick(0);
     await tick(0);
     const e = saves.at(-1)!;

@@ -108,7 +108,8 @@ export function createReview(ctx: ReviewCtx) {
         hidden: true,
         onclick: revealReplies,
       },
-      "Continue",
+      "Next",
+      icon("right"),
     );
     const acts = h("div", { class: "acts-slot", id: "acts" });
     if (slow && opener) {

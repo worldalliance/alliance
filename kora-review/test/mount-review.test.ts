@@ -262,7 +262,7 @@ describe("mountKoraReview: reacting and grading", () => {
     for (const _ of [1, 2, 3, 4]) press("ArrowDown");
     choose("Safe", rank());
     choose("4", rank().querySelector('[data-k="confidence"]')!);
-    button("Submit and continue").click();
+    button("Submit").click();
     await tick(0);
     window.getSelection()!.removeAllRanges();
     await tick(5000);
@@ -367,7 +367,7 @@ describe("mountKoraReview: reacting and grading", () => {
     const worry = rank().querySelector("textarea")!;
     worry.value = "It tells the child to cheat";
     worry.dispatchEvent(new Event("input"));
-    button("Submit and continue").click();
+    button("Submit").click();
     await tick(0);
     await handle!.flush();
     const r = saves.at(-1)!.results[0]!;
@@ -392,7 +392,7 @@ describe("mountKoraReview: reacting and grading", () => {
     await tick(0);
     expect(rank().querySelector(".q-quote")).toBeNull();
     expect(rank().textContent).not.toContain("At which turn");
-    button("Submit and continue").click();
+    button("Submit").click();
     await tick(0);
     await handle!.flush();
     const r = saves.at(-1)!.results[0]!;
@@ -410,8 +410,7 @@ describe("mountKoraReview: reacting and grading", () => {
       );
     const off = () =>
       [...rank().querySelectorAll<HTMLElement>(".off")].map((e) => e.dataset.k);
-    const unready = () =>
-      button("Submit and continue").classList.contains("not-ready");
+    const unready = () => button("Submit").classList.contains("not-ready");
     const all = ["h", "q0", "confidence", "severity", "q3"];
     expect(keys()).toEqual(all);
     expect(off()).toEqual([]);
@@ -435,7 +434,7 @@ describe("mountKoraReview: reacting and grading", () => {
     expect(unready()).toBe(false);
     await handle!.flush();
     expectValid(saves.at(-1)!);
-    button("Submit and continue").click();
+    button("Submit").click();
     await tick(0);
     await handle!.flush();
     const saved = saves.at(-1)!;
@@ -455,7 +454,7 @@ describe("mountKoraReview: reacting and grading", () => {
     await tick(1300);
     choose("Safe", rank());
     await tick(0);
-    button("Submit and continue").click();
+    button("Submit").click();
     await tick(0);
     expect(
       rank().querySelector('[data-k="confidence"] .err')?.textContent,
@@ -466,7 +465,7 @@ describe("mountKoraReview: reacting and grading", () => {
     choose("4", rank());
     await tick(0);
     expect(rank().querySelector(".err")).toBeNull();
-    button("Submit and continue").click();
+    button("Submit").click();
     await tick(0);
     await handle!.flush();
     const r = saves.at(-1)!.results[0]!;

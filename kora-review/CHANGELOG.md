@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Primary buttons that move forward say "Next" with an arrow: the pre-survey, the content warning (`CONTENT_WARNING.continueLabel`) and the button that reveals the chatbot's replies. The grading card's "Submit and continue" says "Submit" with an arrow, and the exit survey's "Finish" says "Complete" with an arrow.
 - With no reactions yet, the reactions section reads "No reactions yet. This step is optional: scroll back up to the chatbot's reply and highlight any part of the text you want to react to. When done, complete the survey below.", saying "replies" when there's more than one. Neither it nor the instructions above the conversation say "press and hold" on touch devices any more.
 - A category's content warning shows once per session: after "Continue", its later conversations open straight away until the tool is mounted again.
 - Every category has a content warning before its conversations, not only the hard risks and violence and fear. The 17 newly warned categories have no description, so their warning shows only the title, the general line and the buttons.
