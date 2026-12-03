@@ -2,8 +2,10 @@ import {
   KORA_STATUSES_IN_ASSIGNMENT,
   KoraReviewStatus,
 } from "@alliance/common/kora";
-import type { EntityManager } from "typeorm";
+import { type EntityManager, IsNull, Not } from "typeorm";
+import { KoraAssignment } from "./entities/kora-assignment.entity";
 import type { KoraAssignmentProgress, KoraOffer } from "./kora-home";
+import { openAssignment } from "./kora-open-assignment";
 import { candidates, earliestClose, newestOpenBatch } from "./kora-pool";
 
 /** Reads only: an offer reserves nothing until `more` starts it. */
@@ -19,6 +21,26 @@ export async function koraOffer(
     releasedAt: newest.createdAt,
     closesAt: earliestClose(available),
   };
+}
+
+/**
+ * Whether a member's `more` would give them something to review: an open
+ * assignment to resume or a new one, and only once they have finished one.
+ */
+export async function koraMemberCanReviewMore(
+  manager: EntityManager,
+  reviewerId: string,
+): Promise<boolean> {
+  const finished = await manager.existsBy(KoraAssignment, {
+    reviewerId,
+    completedAt: Not(IsNull()),
+  });
+  if (!finished) return false;
+  const open = await manager.existsBy(
+    KoraAssignment,
+    openAssignment({ reviewerId }),
+  );
+  return open || (await koraOffer(manager, reviewerId)) !== null;
 }
 
 export function koraProgress(

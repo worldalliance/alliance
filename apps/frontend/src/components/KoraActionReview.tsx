@@ -14,6 +14,9 @@ import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
 import KoraActionIntro, { koraIntroSeen } from "./KoraActionIntro";
 import KoraActionOutput from "./KoraActionOutput";
+import KoraReviewMoreButton, {
+  useWebKoraReviewMore,
+} from "./KoraReviewMoreButton";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
 import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
 import { useKoraActionReview } from "./projects/safer-chatbots-for-children-26/useKoraReview";
@@ -77,6 +80,13 @@ function Review({
   const query = useKoraActionReview(actionId);
   const withdrawal = useKoraActionWithdraw({ actionId, onWithdrawn });
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  // Asked once the review is over, so the answer counts the review just finished.
+  const more = useWebKoraReviewMore({
+    actionId,
+    enabled:
+      query.data !== undefined &&
+      query.data.phase !== KoraReviewPhase.Reviewing,
+  });
   // Time reading the intro isn't review time.
   useKoraActiveTime(introOpen ? null : (query.data?.assignment?.id ?? null));
 
@@ -116,13 +126,18 @@ function Review({
         {note && <p className="mt-3 text-base text-zinc-900">{note}</p>}
         <KoraActionOutput actionId={actionId} shareToggle className="mt-6" />
       </>,
-      <FlowButton
-        kind={FlowButtonKind.Primary}
-        onClick={onViewTasks ?? onClose}
-        iconLeft={onViewTasks ? ListTodo : Check}
-      >
-        {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
-      </FlowButton>,
+      <>
+        <FlowButton
+          kind={
+            more.available ? FlowButtonKind.Secondary : FlowButtonKind.Primary
+          }
+          onClick={onViewTasks ?? onClose}
+          iconLeft={onViewTasks ? ListTodo : Check}
+        >
+          {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
+        </FlowButton>
+        <KoraReviewMoreButton more={more} kind={FlowButtonKind.Primary} />
+      </>,
     );
   const state = query.data;
   const phase = z.enum(KoraReviewPhase).parse(state.phase);

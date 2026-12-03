@@ -38,7 +38,7 @@ const THANKS = (
   </h1>
 );
 
-/** Members review only through their tasks, so their end state leads there instead of to more reviews. */
+/** A member with nothing more to review is led back to their tasks, where new reviews come. */
 function MemberFinished({ onViewTasks }: { onViewTasks: () => void }) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="kora-thanks">
@@ -162,7 +162,7 @@ export default function KoraReviewPage() {
     case KoraReviewPhase.NoneLeft:
       return shell(
         <div className={cn(SITE_COL, "max-w-2xl py-12")}>
-          {member.isAuthenticated ? (
+          {member.isAuthenticated && phase === KoraReviewPhase.NoneLeft ? (
             <MemberFinished
               onViewTasks={
                 closeWebView ?? (() => void navigate(href("/tasks")))

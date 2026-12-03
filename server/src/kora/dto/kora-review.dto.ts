@@ -4,7 +4,7 @@ import { IsInt, IsObject, Max, Min } from "class-validator";
 import type { KoraTranscript } from "../entities/kora-transcript.entity";
 import { KORA_ACTIVE_REPORT_MAX_SECONDS } from "../kora-active-time";
 import type { KoraHome, KoraUserBatch } from "../kora-home";
-import type { KoraSaved } from "../kora-review.service";
+import type { KoraSaved } from "../kora-review-save";
 import { KoraTranscriptPreviewDto } from "./kora-batch.dto";
 
 export type KoraLoadedAssignment = {
@@ -141,8 +141,15 @@ export class KoraActionReviewProgressDto {
   })
   started: boolean;
 
-  constructor(started: boolean) {
-    this.started = started;
+  @ApiProperty({
+    description:
+      "Whether reviewing more, beyond this action, would give the member something to review",
+  })
+  moreAvailable: boolean;
+
+  constructor(input: { started: boolean; moreAvailable: boolean }) {
+    this.started = input.started;
+    this.moreAvailable = input.moreAvailable;
   }
 }
 

@@ -11,6 +11,9 @@ import { href, useNavigate } from "react-router";
 import { ImmersiveTone } from "../lib/NavbarOptionsContext";
 import KoraActionOutput from "./KoraActionOutput";
 import KoraActionReview from "./KoraActionReview";
+import KoraReviewMoreButton, {
+  useWebKoraReviewMore,
+} from "./KoraReviewMoreButton";
 import { CardMenuSlotContext } from "./taskflow/CardMenuSlot";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import FlowPanel, { useFlowPanel } from "./taskflow/FlowPanel";
@@ -48,6 +51,10 @@ export default function KoraActionTask({
   const completed = action.viewer?.relation === "completed";
   const canBegin = !completed && canCompleteAction(action);
   const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
+  const more = useWebKoraReviewMore({
+    actionId: action.id,
+    enabled: completed,
+  });
   const withdrawal = useKoraActionWithdraw({
     actionId: action.id,
     onWithdrawn,
@@ -62,7 +69,14 @@ export default function KoraActionTask({
   return (
     <div ref={anchorRef}>
       {completed ? (
-        <KoraActionOutput actionId={action.id} />
+        <>
+          <KoraActionOutput actionId={action.id} />
+          <KoraReviewMoreButton
+            more={more}
+            kind={FlowButtonKind.Secondary}
+            className="mt-4"
+          />
+        </>
       ) : canBegin ? (
         <div className="flex gap-x-3">
           <FlowButton

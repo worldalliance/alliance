@@ -28,9 +28,9 @@ import {
   ReportKoraActiveTimeDto,
   SaveKoraExportDto,
 } from "./dto/kora-review.dto";
+import { KoraSaveError } from "./kora-review-save";
 import {
   KoraReviewService,
-  KoraSaveError,
   KoraStopError,
   type KoraIdentity,
 } from "./kora-review.service";

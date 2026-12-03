@@ -1,7 +1,4 @@
-import {
-  koraActionReviewPath,
-  KoraWebViewMessage,
-} from "@alliance/common/kora";
+import { KoraWebViewMessage } from "@alliance/common/kora";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import {
   useEffect,
@@ -28,14 +25,12 @@ import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 const messageSchema = z.enum(KoraWebViewMessage);
 
 type ReviewProps = {
-  actionId: number;
+  /** An action's review, or the project's review for reviewing more. */
+  path: string;
   onClose: () => void;
 };
 
-/**
- * An action's Kora review in a webview sliding up over the app, signed in with
- * a single-use handoff code.
- */
+/** A Kora review in a webview sliding up over the app, signed in with a single-use handoff code. */
 export function KoraReviewModal({
   open,
   ...props
@@ -53,12 +48,11 @@ export function KoraReviewModal({
 }
 
 function KoraReviewScreen({
-  actionId,
+  path,
   onClose,
   back,
 }: ReviewProps & { back: RefObject<() => void> }) {
   const insets = useSafeAreaInsets();
-  const path = koraActionReviewPath(actionId);
   const handoff = useWebHandoffCode();
   // Until the page shows its own close button, or if it never loads, the app's is the way out.
   const [pageReady, setPageReady] = useState(false);

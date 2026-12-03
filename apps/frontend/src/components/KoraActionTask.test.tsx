@@ -1,5 +1,5 @@
 import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
-import { KoraReviewPhase } from "@alliance/common/kora";
+import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import {
   outputFieldPublicToggle,
   taskFlow,
@@ -30,6 +30,9 @@ import { KORA_INTRO_PAGES } from "./koraIntroPages";
 
 let phase: KoraReviewPhase;
 let started: boolean;
+let moreAvailable: boolean;
+let moreLeft: boolean;
+let moreRefused: boolean;
 let withdrawals: unknown[];
 let withdrawRefused: boolean;
 let withdrawn: number;
@@ -92,7 +95,19 @@ serveApi(
             : undefined,
       }),
     [`GET /actions/${action.id}/kora-review/progress`]: () =>
-      Response.json({ started }),
+      Response.json({ started, moreAvailable }),
+    "POST /kora/review/more": () => {
+      if (moreRefused) return new Response(null, { status: 500 });
+      if (!moreLeft) moreAvailable = false;
+      return Response.json({
+        phase: moreLeft ? KoraReviewPhase.Reviewing : KoraReviewPhase.NoneLeft,
+        reviewerId: "rv1",
+        collectProfile: false,
+        optOutCategories: [],
+        reviewed: true,
+        extraReviews: 0,
+      });
+    },
     "PUT /kora/review/assignments/as1/export": () =>
       Response.json({ completed: false, removed: [] }),
     [`GET /actions/${action.id}/kora-review/output`]: () =>
@@ -120,6 +135,9 @@ let member: typeof testAuthUser;
 beforeEach(() => {
   phase = KoraReviewPhase.Reviewing;
   started = false;
+  moreAvailable = false;
+  moreLeft = true;
+  moreRefused = false;
   withdrawals = [];
   withdrawRefused = false;
   withdrawn = 0;
@@ -276,15 +294,68 @@ test("says when there is nothing to review, and leads back to the tasks", async 
 });
 
 test("shows the output once the action is complete, offering no more and no choice of who sees it", async () => {
-  renderTask(
-    makeAction({
-      taskKind: "kora_review",
-      viewer: makeViewer({ relation: "completed" }),
-    }),
-  );
+  renderTask(completedAction());
   await screen.findByText(SENTENCE);
   expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
   expect(screen.queryByRole("checkbox")).toBeNull();
+});
+
+test("offers more reviews on the completion screen while there are some, opening the project's review", async () => {
+  phase = KoraReviewPhase.Finished;
+  moreAvailable = true;
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH),
+  );
+});
+
+const completedAction = () =>
+  makeAction({
+    taskKind: "kora_review",
+    viewer: makeViewer({ relation: "completed" }),
+  });
+
+test("offers more reviews on a completed task while there are some, opening the project's review", async () => {
+  moreAvailable = true;
+  renderTask(completedAction());
+  await screen.findByText(SENTENCE);
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH),
+  );
+});
+
+test("drops the offer of more reviews when none is left after all, staying on the task", async () => {
+  moreAvailable = true;
+  moreLeft = false;
+  renderTask(completedAction());
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+    ).toBeNull(),
+  );
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
+test("says so when more reviews don't start, and stays on the task", async () => {
+  moreAvailable = true;
+  moreRefused = true;
+  renderTask(completedAction());
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  expect((await screen.findByRole("alert")).textContent).toBe(GENERIC_FAILURE);
+  expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
 test("offers no start when the member can't complete the action", () => {
