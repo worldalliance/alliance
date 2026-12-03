@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With no reactions yet, the reactions section reads "No reactions yet. This step is optional: scroll back up to the chatbot's reply and highlight any part of the text you want to react to. When done, complete the survey below.", saying "replies" when there's more than one. Neither it nor the instructions above the conversation say "press and hold" on touch devices any more.
 - A category's content warning shows once per session: after "Continue", its later conversations open straight away until the tool is mounted again.
 - Every category has a content warning before its conversations, not only the hard risks and violence and fear. The 17 newly warned categories have no description, so their warning shows only the title, the general line and the buttons.
 - No "Category: …" page before a conversation in a new category: the conversation opens straight away, after its content warning if it has one. The review screen no longer shows the "#" button that revealed the conversation's id.

@@ -3,7 +3,6 @@ import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
@@ -61,10 +60,7 @@ export default function KoraActionTask({
   return (
     <View>
       {completed ? (
-        <View className="gap-y-4">
-          <KoraActionOutput actionId={action.id} />
-          <Text>{KORA_ACTION_COPY.doneNote}</Text>
-        </View>
+        <KoraActionOutput actionId={action.id} />
       ) : canBegin ? (
         <View className="flex-row items-center gap-x-3">
           <FlowButton
