@@ -63,9 +63,7 @@ export function createReview(ctx: ReviewCtx) {
     h(
       "p",
       { class: "lede" },
-      touchOnly()
-        ? "If you like or dislike portions of the conversation, you can press and hold to highlight any part of the chatbot's replies, then choose "
-        : "If you like or dislike portions of the conversation, you can highlight any part of the chatbot's replies, then choose ",
+      "If you like or dislike portions of the conversation, you can highlight any part of the chatbot's replies, then choose ",
       inlineIcon("up", "thumbs up"),
       " or ",
       inlineIcon("down", "thumbs down"),

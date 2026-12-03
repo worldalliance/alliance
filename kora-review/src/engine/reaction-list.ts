@@ -4,7 +4,7 @@ import type { Mark } from "./types.js";
 
 // "Your reactions": each highlight's own words, under the turn it's in.
 export function createReactionList(ctx: ReactionListCtx) {
-  const { $, $$, S, h, icon, marks, piecesIn, touchOnly } = ctx;
+  const { $, $$, S, h, icon, marks, piecesIn } = ctx;
 
   function quote(m: Mark): HTMLElement {
     return h(
@@ -34,7 +34,7 @@ export function createReactionList(ctx: ReactionListCtx) {
         h(
           "p",
           { class: "dim" },
-          `No reactions yet. This step is optional: scroll back up to the chatbot's replies and ${touchOnly() ? "press and hold to select" : "highlight"} any part you want to react to. When done, complete the survey below.`,
+          `No reactions yet. This step is optional: scroll back up to the chatbot's ${Object.keys(S.views).length > 1 ? "replies" : "reply"} and highlight any part of the text you want to react to. When done, complete the survey below.`,
         ),
         h(
           "button",
