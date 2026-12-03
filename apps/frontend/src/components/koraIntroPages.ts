@@ -46,6 +46,6 @@ With many more members, the Alliance could potentially provide an efficient and 
     media: KoraIntroMedia.None,
     after: `You're about to begin reviewing transcripts. You will be assigned one or more transcripts that need review. Once you submit your review of a transcript, we will mark that transcript as completed, and use it to determine which transcripts to assign to other members.
     
-As a result, unlike most Alliance tasks, you will not be able to go back after each page. Each review you provide of a transcript is final. Please check your answers before submitting.`,
+As a result, unlike in most Alliance tasks, you will not be able to go back after each page. Each review you provide of a transcript is final. Please check your answers before submitting.`,
   },
 ];
