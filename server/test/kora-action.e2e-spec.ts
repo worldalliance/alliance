@@ -123,7 +123,7 @@ describe("Kora review actions (e2e)", () => {
     expect(await eventuallyCompleted(kora.id)).toBe(true);
     expect(await moreAvailable()).toBe(true);
     expect((await agent.get("/kora/review").expect(200)).body.phase).toBe(
-      KoraReviewPhase.Finished,
+      KoraReviewPhase.NoneLeft,
     );
 
     const extra = await more();

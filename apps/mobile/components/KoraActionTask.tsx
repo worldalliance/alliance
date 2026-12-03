@@ -1,5 +1,8 @@
 import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
-import { KORA_REVIEW_PATH, koraActionReviewPath } from "@alliance/common/kora";
+import {
+  koraActionMorePath,
+  koraActionReviewPath,
+} from "@alliance/common/kora";
 import type { ActionDto } from "@alliance/shared/client";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
@@ -57,7 +60,7 @@ export default function KoraActionTask({
   const more = useKoraReviewMore({
     actionId: action.id,
     enabled: completed,
-    onStarted: () => setOpen(KORA_REVIEW_PATH),
+    onStarted: () => setOpen(koraActionMorePath(action.id)),
   });
   const withdrawal = useKoraActionWithdraw({
     actionId: action.id,
@@ -78,7 +81,7 @@ export default function KoraActionTask({
           <KoraActionOutput actionId={action.id} />
           {more.available ? (
             <FlowButton
-              kind={FlowButtonKind.Secondary}
+              kind={FlowButtonKind.Primary}
               title={KORA_ACTION_COPY.reviewMore}
               loading={more.pending}
               iconRight={ArrowRight}

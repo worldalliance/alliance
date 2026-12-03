@@ -81,14 +81,7 @@ export class KoraReviewService {
       const unfinished = await this.unfinished(manager, reviewer.id);
       if (unfinished) return this.reviewing(manager, reviewer, unfinished);
       if (isMember(identity)) {
-        const more =
-          status === KoraProjectStatus.Active &&
-          (await koraMemberCanReviewMore(manager, reviewer.id));
-        return this.summary(
-          manager,
-          reviewer,
-          more ? KoraReviewPhase.Finished : KoraReviewPhase.NoneLeft,
-        );
+        return this.summary(manager, reviewer, KoraReviewPhase.NoneLeft);
       }
       if (await this.hasCompleted(manager, reviewer.id)) {
         return this.summary(manager, reviewer, KoraReviewPhase.Finished);

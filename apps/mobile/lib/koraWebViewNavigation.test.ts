@@ -1,4 +1,4 @@
-import { KORA_REVIEW_PATH } from "@alliance/common/kora";
+import { koraActionMorePath } from "@alliance/common/kora";
 import { expect, test } from "bun:test";
 import { koraWebViewKeeps } from "./koraWebViewNavigation";
 
@@ -29,13 +29,23 @@ test("keeps the handoff and the review it opened", () => {
   expect(koraWebViewKeeps({ ...page, url: "about:blank" })).toBe(true);
 });
 
-test("keeps the project's review, which a finished action's review links to for more", () => {
+test("keeps the review it opened on the extra review, whose path has a query", () => {
+  const more = { ...page, path: koraActionMorePath(185) };
+  expect(
+    koraWebViewKeeps({ ...more, url: `https://example.org${more.path}` }),
+  ).toBe(true);
   expect(
     koraWebViewKeeps({
-      ...page,
-      url: `https://example.org${KORA_REVIEW_PATH}`,
+      ...more,
+      url: "https://example.org/actions/185/review",
     }),
   ).toBe(true);
+  expect(
+    koraWebViewKeeps({
+      ...more,
+      url: "https://example.org/actions/139/review?more",
+    }),
+  ).toBe(false);
 });
 
 test("sends every other page to the phone's browser", () => {
@@ -43,6 +53,7 @@ test("sends every other page to the phone's browser", () => {
     "https://kora.example/",
     "https://example.org/actions/139",
     "https://example.org/actions/185/review/extra",
+    "https://example.org/projects/safer-chatbots-for-children-26/review",
     "https://example.org/login",
     "mailto:hello@example.org",
     "not a url",

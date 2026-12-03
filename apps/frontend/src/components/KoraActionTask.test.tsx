@@ -1,5 +1,5 @@
 import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
-import { KORA_REVIEW_PATH, KoraReviewPhase } from "@alliance/common/kora";
+import { KoraReviewPhase } from "@alliance/common/kora";
 import {
   outputFieldPublicToggle,
   taskFlow,
@@ -33,6 +33,7 @@ let started: boolean;
 let moreAvailable: boolean;
 let moreLeft: boolean;
 let moreRefused: boolean;
+let extraPhase: KoraReviewPhase;
 let withdrawals: unknown[];
 let withdrawRefused: boolean;
 let withdrawn: number;
@@ -96,6 +97,31 @@ serveApi(
       }),
     [`GET /actions/${action.id}/kora-review/progress`]: () =>
       Response.json({ started, moreAvailable }),
+    "GET /kora/review": () =>
+      Response.json({
+        phase: extraPhase,
+        reviewerId: "rv1",
+        collectProfile: false,
+        optOutCategories: [],
+        reviewed: true,
+        extraReviews: 0,
+        assignment:
+          extraPhase === KoraReviewPhase.Reviewing
+            ? {
+                id: "ex1",
+                extra: true,
+                budgetSeconds: null,
+                transcripts: [
+                  {
+                    transcript: sampleTranscript,
+                    contentHash: `sha256:${"0".repeat(64)}`,
+                    estimatedSeconds: 300,
+                  },
+                ],
+                savedExport: null,
+              }
+            : undefined,
+      }),
     "POST /kora/review/more": () => {
       if (moreRefused) return new Response(null, { status: 500 });
       if (!moreLeft) moreAvailable = false;
@@ -138,6 +164,7 @@ beforeEach(() => {
   moreAvailable = false;
   moreLeft = true;
   moreRefused = false;
+  extraPhase = KoraReviewPhase.Reviewing;
   withdrawals = [];
   withdrawRefused = false;
   withdrawn = 0;
@@ -300,7 +327,10 @@ test("shows the output once the action is complete, offering no more and no choi
   expect(screen.queryByRole("checkbox")).toBeNull();
 });
 
-test("offers more reviews on the completion screen while there are some, opening the project's review", async () => {
+const extraReviewShown = () =>
+  waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+
+test("offers more reviews on the completion screen while there are some, reviewing them in the same panel", async () => {
   phase = KoraReviewPhase.Finished;
   moreAvailable = true;
   renderTask(action);
@@ -309,9 +339,20 @@ test("offers more reviews on the completion screen while there are some, opening
   fireEvent.click(
     await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
   );
-  await waitFor(() =>
-    expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH),
+  await extraReviewShown();
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
+test("ends an extra review on the completion screen, without saying the task found nothing", async () => {
+  moreAvailable = true;
+  extraPhase = KoraReviewPhase.NoneLeft;
+  renderTask(completedAction());
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
   );
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  expect(screen.queryByText(KORA_ACTION_COPY.noneLeft)).toBeNull();
+  screen.getByRole("button", { name: taskFlow.viewTasks });
 });
 
 const completedAction = () =>
@@ -320,16 +361,15 @@ const completedAction = () =>
     viewer: makeViewer({ relation: "completed" }),
   });
 
-test("offers more reviews on a completed task while there are some, opening the project's review", async () => {
+test("offers more reviews on a completed task while there are some, reviewing them in the task's panel", async () => {
   moreAvailable = true;
   renderTask(completedAction());
   await screen.findByText(SENTENCE);
   fireEvent.click(
     await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
   );
-  await waitFor(() =>
-    expect(screen.getByTestId("where").textContent).toBe(KORA_REVIEW_PATH),
-  );
+  await extraReviewShown();
+  expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
 test("drops the offer of more reviews when none is left after all, staying on the task", async () => {

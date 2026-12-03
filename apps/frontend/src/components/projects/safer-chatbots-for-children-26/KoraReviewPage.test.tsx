@@ -7,7 +7,6 @@ import type {
   KoraParticipantDto,
   KoraReviewStateDto,
 } from "@alliance/shared/client";
-import { taskFlow } from "@alliance/shared/lib/copy";
 import { makeUser } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -130,29 +129,19 @@ test("thanks a reviewer who finished, and starts extra reviews on request", asyn
   expect(moreRequests).toBe(1);
 });
 
-test("leads a member with nothing more to review back to their tasks", async () => {
-  review = summary(KoraReviewPhase.NoneLeft, true, 4);
-  renderPage(authValue({ user: makeUser() }));
-  await screen.findByRole("heading", { name: REVIEW_COPY.thanksHeading });
-  screen.getByText(REVIEW_COPY.memberNoneLeft);
-  expect(
-    screen.queryByRole("button", { name: REVIEW_COPY.reviewMore }),
-  ).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
-  expect(screen.getByTestId("where").textContent).toBe("/tasks");
+test("sends a member with no review open to their tasks", async () => {
+  for (const phase of [KoraReviewPhase.Finished, KoraReviewPhase.NoneLeft]) {
+    review = summary(phase, true, 4);
+    const { unmount } = renderPage(authValue({ user: makeUser() }));
+    await waitFor(() =>
+      expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+    );
+    expect(
+      screen.queryByRole("heading", { name: REVIEW_COPY.thanksHeading }),
+    ).toBeNull();
+    unmount();
+  }
   expect(moreRequests).toBe(0);
-});
-
-test("offers a member who finished extra reviews more while there are some", async () => {
-  review = summary(KoraReviewPhase.Finished, true, 4);
-  const { container } = renderPage(authValue({ user: makeUser() }));
-  await screen.findByRole("heading", { name: REVIEW_COPY.thanksHeading });
-  screen.getByText(REVIEW_COPY.extraReviews(4));
-  fireEvent.click(screen.getByRole("button", { name: REVIEW_COPY.reviewMore }));
-  await waitFor(() =>
-    expect(container.querySelector(".kr-app")).not.toBeNull(),
-  );
-  expect(moreRequests).toBe(1);
 });
 
 test("says there's nothing left, without thanking someone who hasn't reviewed", async () => {

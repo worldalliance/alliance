@@ -6,8 +6,8 @@ import { useKoraActionProgress } from "./useKoraActionLabel";
 
 /**
  * "Review more transcripts" after a member's Kora review action: whether to
- * offer it, and starting it. `onStarted` opens the project's review page,
- * which then resumes the started review.
+ * offer it, and starting it. `onStarted` opens the action's review on the
+ * extra review it started.
  */
 export type KoraReviewMore = ReturnType<typeof useKoraReviewMore>;
 

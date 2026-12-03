@@ -3,6 +3,7 @@ import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
+import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
 import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
@@ -14,12 +15,13 @@ import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
 import KoraActionIntro, { koraIntroSeen } from "./KoraActionIntro";
 import KoraActionOutput from "./KoraActionOutput";
-import KoraReviewMoreButton, {
-  useWebKoraReviewMore,
-} from "./KoraReviewMoreButton";
+import KoraReviewMoreButton from "./KoraReviewMoreButton";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
 import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
-import { useKoraActionReview } from "./projects/safer-chatbots-for-children-26/useKoraReview";
+import {
+  useKoraActionReview,
+  useKoraReview,
+} from "./projects/safer-chatbots-for-children-26/useKoraReview";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 import { FLOW_COLUMN, TaskFlowPage } from "./taskflow/TaskFlowScreen";
@@ -31,6 +33,8 @@ type ReviewProps = {
   onViewTasks: (() => void) | null;
   /** Leaves the review once the member has withdrawn from the action. */
   onWithdrawn: () => void;
+  /** Opens on the extra review `POST kora/review/more` started, instead of the action's own. */
+  extra?: boolean;
 };
 
 /**
@@ -75,17 +79,25 @@ function Review({
   onWithdrawn,
   onInfo,
   introOpen,
+  ...props
 }: ReviewProps & { onInfo: () => void; introOpen: boolean }) {
   const queryClient = useQueryClient();
-  const query = useKoraActionReview(actionId);
+  const [extra, setExtra] = useState(props.extra ?? false);
+  const actionReview = useKoraActionReview({ actionId, enabled: !extra });
+  const extraReview = useKoraReview(extra);
+  const query = extra ? extraReview.query : actionReview;
   const withdrawal = useKoraActionWithdraw({ actionId, onWithdrawn });
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   // Asked once the review is over, so the answer counts the review just finished.
-  const more = useWebKoraReviewMore({
+  const more = useKoraReviewMore({
     actionId,
     enabled:
       query.data !== undefined &&
       query.data.phase !== KoraReviewPhase.Reviewing,
+    onStarted: () => {
+      setExtra(true);
+      void extraReview.refresh();
+    },
   });
   // Time reading the intro isn't review time.
   useKoraActiveTime(introOpen ? null : (query.data?.assignment?.id ?? null));
@@ -154,11 +166,13 @@ function Review({
             state={state}
             onClose={onClose}
             onInfo={onInfo}
-            onWithdraw={() => setWithdrawOpen(true)}
+            onWithdraw={extra ? undefined : () => setWithdrawOpen(true)}
             onComplete={() =>
-              void queryClient.invalidateQueries({
-                queryKey: queryKeys.koraActionReview(actionId),
-              })
+              extra
+                ? void extraReview.refresh()
+                : void queryClient.invalidateQueries({
+                    queryKey: queryKeys.koraActionReview(actionId),
+                  })
             }
           />
           <WithdrawalModal
@@ -173,7 +187,8 @@ function Review({
       return done();
     case KoraReviewPhase.NoneLeft:
     case KoraReviewPhase.NotActive:
-      return done(KORA_ACTION_COPY.noneLeft);
+      // A member's extra review ends in NoneLeft, the task done before it.
+      return done(extra ? undefined : KORA_ACTION_COPY.noneLeft);
     default:
       throw new Error(`unknown phase: ${phase satisfies never}`);
   }

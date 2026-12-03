@@ -1,4 +1,11 @@
-import { href, Navigate, useNavigate, useParams } from "react-router";
+import { KORA_MORE_PARAM } from "@alliance/common/kora";
+import {
+  href,
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router";
 import { z } from "zod";
 import KoraActionReview from "../../components/KoraActionReview";
 import { KoraWebViewCloseStatus } from "../../components/projects/safer-chatbots-for-children-26/KoraWebViewCloseStatus";
@@ -12,6 +19,7 @@ import {
 /** A Kora review action's review on a page of its own, which the mobile app shows in a WebView. */
 export default function KoraActionReviewPage() {
   const actionId = z.coerce.number().int().parse(useParams().id);
+  const [search] = useSearchParams();
   const auth = useAuth();
   const navigate = useNavigate();
   const closeWebView = useKoraWebViewClose(auth.isAuthenticated);
@@ -30,6 +38,7 @@ export default function KoraActionReviewPage() {
       {!auth.loading && (
         <KoraActionReview
           actionId={actionId}
+          extra={search.has(KORA_MORE_PARAM)}
           onClose={closeWebView ?? (() => void navigate(actionPath))}
           onViewTasks={
             closeWebView ? null : () => void navigate(href("/tasks"))

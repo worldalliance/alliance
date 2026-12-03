@@ -25,7 +25,7 @@ import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 const messageSchema = z.enum(KoraWebViewMessage);
 
 type ReviewProps = {
-  /** An action's review, or the project's review for reviewing more. */
+  /** An action's review page, or that page opened on the member's extra review. */
   path: string;
   onClose: () => void;
 };

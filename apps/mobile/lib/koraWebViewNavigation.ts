@@ -1,10 +1,7 @@
-import { KORA_REVIEW_PATH } from "@alliance/common/kora";
-
 /**
- * Whether the Kora review's WebView loads `url` itself: the sign-in handoff,
- * the review page it opened on, and the project's review, which an action's
- * finished review links to for reviewing more. Any other page opens in the
- * phone's browser, so a link can't replace the review.
+ * Whether the Kora review's WebView loads `url` itself: the sign-in handoff and
+ * the review page it opened on, whatever its query. Any other page opens in the phone's browser, so
+ * a link can't replace the review.
  */
 export function koraWebViewKeeps({
   url,
@@ -21,6 +18,6 @@ export function koraWebViewKeeps({
   const { protocol, pathname } = new URL(url);
   return (
     (protocol === "https:" || protocol === "http:") &&
-    (pathname === path || pathname === KORA_REVIEW_PATH)
+    pathname === new URL(path, url).pathname
   );
 }
