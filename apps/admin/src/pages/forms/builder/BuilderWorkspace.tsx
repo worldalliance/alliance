@@ -1,3 +1,4 @@
+import { memberFormPreviewPath } from "@alliance/sharedweb/lib/zoneLinks";
 import {
   useCallback,
   useEffect,
@@ -350,7 +351,8 @@ function PreviewBody({ settled }: { settled: boolean }) {
     selectedPageIndex,
     previewUserId,
     setPreviewUserId,
-    props: { displayOnly, displayOnlyTitle },
+    reach: { task },
+    props: { displayOnly, displayOnlyTitle, formId },
   } = useBuilder();
   return displayOnly ? (
     <Settling settled={settled}>
@@ -367,6 +369,11 @@ function PreviewBody({ settled }: { settled: boolean }) {
       pageIndex={selectedPageIndex}
       previewUserId={previewUserId}
       setPreviewUserId={setPreviewUserId}
+      fullScreenPath={
+        task && formId !== undefined
+          ? memberFormPreviewPath({ actionId: task.id, formId })
+          : null
+      }
     />
   );
 }

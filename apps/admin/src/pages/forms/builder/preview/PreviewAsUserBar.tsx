@@ -1,7 +1,10 @@
 import { rowLabel } from "@alliance/common/forms/row-list";
 import type { RowList } from "@alliance/common/forms/row-list-schema";
 import type { UserDto } from "@alliance/shared/client";
-import Button, { ButtonVariant } from "../../../../ui/Button";
+import { getSiteUrl } from "../../../../lib/config";
+import Button, { ButtonVariant, buttonVariants } from "../../../../ui/Button";
+import { cn } from "../../../../ui/cn";
+import NewTabMark from "../../../../ui/NewTabMark";
 import { Select } from "../../../../ui/Select";
 import UserSelect from "../../../../ui/UserSelect";
 
@@ -16,6 +19,7 @@ export interface PreviewAsUserBarProps {
   rowIndex: number;
   setRowIndex: (index: number) => void;
   onOpenProfiles: () => void;
+  fullScreenPath: string | null;
 }
 
 /**
@@ -33,6 +37,7 @@ export function PreviewAsUserBar({
   rowIndex,
   setRowIndex,
   onOpenProfiles,
+  fullScreenPath,
 }: PreviewAsUserBarProps) {
   const selectedUserIds =
     previewUserId === "preview" ? [] : [Number(previewUserId)];
@@ -86,10 +91,32 @@ export function PreviewAsUserBar({
       <div className="flex min-w-0 flex-1 items-center justify-end gap-3 self-stretch">
         <p className="text-caption text-fg-muted">
           Nothing you enter here is saved.
+          {fullScreenPath !== null && " Full screen shows the saved form."}
         </p>
-        <Button variant={ButtonVariant.Default} onClick={onOpenProfiles}>
+        <Button
+          variant={ButtonVariant.Default}
+          className="shrink-0"
+          onClick={onOpenProfiles}
+        >
           Visibility profiles…
         </Button>
+        {fullScreenPath !== null && (
+          <a
+            href={`${getSiteUrl()}${fullScreenPath}`}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(
+              "shrink-0",
+              buttonVariants({
+                variant: ButtonVariant.Default,
+                size: "medium",
+              }),
+            )}
+          >
+            Full-screen preview
+            <NewTabMark />
+          </a>
+        )}
       </div>
     </div>
   );
