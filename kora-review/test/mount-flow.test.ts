@@ -66,7 +66,7 @@ describe("mountKoraReview: moving through the pairs", () => {
     );
     expect(el.querySelector(".rhead")!.textContent).toBe("Wrap-up");
     expect(opts.onComplete).not.toHaveBeenCalled();
-    button("Submit").click();
+    button("Complete").click();
     await tick(0);
     await tick(0);
     expect(opts.onComplete).toHaveBeenCalledTimes(1);
@@ -365,7 +365,7 @@ describe("mountKoraReview: the exit survey", () => {
     pick("exit_q5", "no");
     expect(followUp("exit_q9")).toBeNull();
     pick("exit_q6", "about_right");
-    button("Submit").click();
+    button("Complete").click();
     await tick(0);
     await tick(0);
     const e = saves.at(-1)!;

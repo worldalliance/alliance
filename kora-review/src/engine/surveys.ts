@@ -369,7 +369,7 @@ export function createSurveys(ctx: SurveysCtx) {
         actions: h(
           "button",
           { class: "big primary", type: "submit" },
-          "Submit",
+          "Complete",
           icon("right"),
         ),
         onSubmit: submit,
