@@ -44,4 +44,11 @@ export class KoraTranscript {
   /** Seconds to review it: KORA's estimated_completion_time, else its messages read at 250 words per minute. */
   @Column({ type: "int" })
   estimatedSeconds: number;
+
+  /**
+   * Words in all its messages, counted by wordCount in kora-upload.ts.
+   * BACKCOMPAT(kora-word-count): nullable only for rows a server without the column inserted. Once that server is gone from production, backfill and make it NOT NULL.
+   */
+  @Column({ type: "int", nullable: true })
+  wordCount: number | null;
 }

@@ -17,6 +17,7 @@ export type CheckedTranscript = {
   content: Record<string, unknown>;
   contentHash: string;
   estimatedSeconds: number;
+  wordCount: number;
 };
 
 const WORDS_PER_MINUTE = 250;
@@ -101,8 +102,9 @@ export function checkTranscripts(params: {
       continue;
     }
     const content = fromKoraConversation(record.record);
-    const estimate = validTranscript(content)
-      ? estimatedSeconds({ record: record.record, content })
+    const valid = validTranscript(content) ? content : null;
+    const estimate = valid
+      ? estimatedSeconds({ record: record.record, content: valid })
       : null;
     const problems = estimate ? [] : ajvProblems(validTranscript.errors);
     if (estimate && !estimate.ok) problems.push(estimate.error);
@@ -124,7 +126,7 @@ export function checkTranscripts(params: {
       );
     }
     seen.set(id, earlier ?? record.line);
-    if (problems.length > 0 || !estimate?.ok) {
+    if (problems.length > 0 || !estimate?.ok || !valid) {
       rejected.push({ line: record.line, problems });
       continue;
     }
@@ -134,6 +136,7 @@ export function checkTranscripts(params: {
       content,
       contentHash: contentHash(content),
       estimatedSeconds: estimate.value,
+      wordCount: wordCount(valid.conversation.map((turn) => turn.text)),
     });
   }
   if (rejected.length > 0) return R.failure(rejected);
