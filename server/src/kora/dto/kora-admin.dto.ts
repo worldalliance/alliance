@@ -132,6 +132,7 @@ export type KoraAdminConversation = Pick<KoraTranscript, "id" | "category"> & {
   minTimeMs: number | null;
   maxTimeMs: number | null;
   wordCount: number;
+  long: boolean;
 };
 
 export class KoraAdminConversationDto extends PickType(KoraTranscript, [
@@ -163,6 +164,12 @@ export class KoraAdminConversationDto extends PickType(KoraTranscript, [
   @ApiProperty({ description: "Words across every turn, child and AI" })
   wordCount: number;
 
+  @ApiProperty({
+    description:
+      "Over a member's action budget, so only participants and members' extra assignments get it",
+  })
+  long: boolean;
+
   constructor(input: KoraAdminConversation) {
     super();
     this.id = input.id;
@@ -174,6 +181,7 @@ export class KoraAdminConversationDto extends PickType(KoraTranscript, [
     this.minTimeMs = input.minTimeMs;
     this.maxTimeMs = input.maxTimeMs;
     this.wordCount = input.wordCount;
+    this.long = input.long;
   }
 }
 

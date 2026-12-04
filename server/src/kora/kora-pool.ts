@@ -5,11 +5,18 @@ import type { KoraAssignment } from "./entities/kora-assignment.entity";
 import { KoraBatch } from "./entities/kora-batch.entity";
 import { KoraTranscript } from "./entities/kora-transcript.entity";
 import { type Candidate, pickNext } from "./kora-assignment-pick";
+import { WORDS_PER_MINUTE } from "./kora-upload";
 
 export const KORA_RELEASE_AFTER_HOURS = 24;
 
 /** An assignment started from a Kora review action holds this much estimated review time. */
 export const KORA_ACTION_BUDGET_SECONDS = 15 * 60;
+
+/** A transcript with more words than this takes longer than an action's budget to read. */
+const KORA_LONG_WORDS = (KORA_ACTION_BUDGET_SECONDS / 60) * WORDS_PER_MINUTE;
+
+/** Transcript `t` is long; an uncounted one counts as long. */
+export const LONG_TRANSCRIPT = `COALESCE(t."wordCount" > ${KORA_LONG_WORDS}, true)`;
 
 /** Null for an assignment not started from an action, which gives transcripts until the reviewer stops. */
 export function budgetSeconds(assignment: {
@@ -52,11 +59,11 @@ export function newestOpenBatch(
 /**
  * Transcripts in open batches this reviewer hasn't had, released ones
  * included, outside the categories they opted out of, with how many reviews
- * each still needs.
+ * each still needs. Long ones only for a participant or an `extra` assignment.
  */
 export async function candidates(
   manager: EntityManager,
-  reviewerId: string,
+  params: { reviewerId: string; extra: boolean },
 ): Promise<BatchCandidate[]> {
   const rows: BatchCandidate[] = await manager.query(
     `SELECT t."id", t."category", t."estimatedSeconds", b."closesAt",
@@ -71,8 +78,11 @@ export async function candidates(
        ) AND NOT EXISTS (
          SELECT 1 FROM "kora_reviewer" r
          WHERE r."id" = $1 AND t."category" = ANY(r."optOutCategories")
-       )`,
-    [reviewerId],
+       ) AND (NOT ${LONG_TRANSCRIPT} OR $2 OR EXISTS (
+         SELECT 1 FROM "kora_reviewer" r
+         WHERE r."id" = $1 AND r."participantId" IS NOT NULL
+       ))`,
+    [params.reviewerId, params.extra],
   );
   return rows.filter((r) => r.deficit > 0);
 }
@@ -139,7 +149,7 @@ export async function bindNext(
   if (pending) return pending.transcript;
   const budget = budgetSeconds(assignment);
   const picked = pickNext({
-    candidates: await candidates(manager, assignment.reviewerId),
+    candidates: await candidates(manager, assignment),
     bound: held.map((r) => r.transcript.category),
     remainingSeconds:
       budget === null

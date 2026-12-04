@@ -20,7 +20,7 @@ import {
   participantContact,
 } from "./entities/kora-participant.entity";
 import { KoraTranscript } from "./entities/kora-transcript.entity";
-import { COUNTED_REVIEWS, OPEN_BATCH } from "./kora-pool";
+import { COUNTED_REVIEWS, LONG_TRANSCRIPT, OPEN_BATCH } from "./kora-pool";
 import { wordCount } from "./kora-upload";
 
 export enum KoraAdminError {
@@ -117,7 +117,8 @@ export class KoraAdminService {
     const rows: (Omit<KoraAdminConversation, "wordCount"> & {
       texts: string[];
     })[] = await this.dataSource.query(
-      `SELECT t."id", t."category", b."createdAt" AS "uploadedAt",
+      `SELECT t."id", t."category", ${LONG_TRANSCRIPT} AS "long",
+         b."createdAt" AS "uploadedAt",
          ARRAY(SELECT turn->>'text'
            FROM jsonb_array_elements(t."content"->'conversation') turn
          ) AS "texts",

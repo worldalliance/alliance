@@ -30,7 +30,7 @@ describe("checkTranscripts", () => {
     expect(first.contentHash).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
-  it("keeps KORA's estimated completion time, else reads the messages at 250 words a minute", () => {
+  it("keeps KORA's estimated completion time, else reads the messages at 250 words a minute, and counts the words either way", () => {
     const result = check(
       koraConversationsFile(
         koraConversation("GIVEN", { estimated_completion_time: 240 }),
@@ -40,6 +40,9 @@ describe("checkTranscripts", () => {
     if (!result.ok) throw new Error(JSON.stringify(result.error));
     const [given, read] = result.value;
     expect(given.estimatedSeconds).toBe(240);
+    expect(given.wordCount).toBe(
+      wordCount(koraConversation("GIVEN").conversation.map((t) => t.text)),
+    );
     expect(given.content).not.toHaveProperty("estimated_completion_time");
     expect(read.estimatedSeconds).toBe(
       estimatedReadSeconds(koraConversation("READ").conversation),

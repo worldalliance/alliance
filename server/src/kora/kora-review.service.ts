@@ -212,7 +212,10 @@ export class KoraReviewService {
     const assignments = await koraProgress(manager, reviewer.id);
     const offer =
       status === KoraProjectStatus.Active && !isMember(identity)
-        ? await koraOffer(manager, reviewer.id)
+        ? await koraOffer(manager, {
+            reviewerId: reviewer.id,
+            extra: await this.hasCompleted(manager, reviewer.id),
+          })
         : null;
     return koraHome({ now: new Date(), assignments, offer });
   }
@@ -384,13 +387,16 @@ export class KoraReviewService {
   ): Promise<KoraReviewState> {
     const { reviewer, action } = params;
     const newest = await newestOpenBatch(manager);
-    const available = newest ? await candidates(manager, reviewer.id) : [];
+    const extra = !action && (await this.hasCompleted(manager, reviewer.id));
+    const available = newest
+      ? await candidates(manager, { reviewerId: reviewer.id, extra })
+      : [];
     if (!newest || available.length === 0) {
       return this.summary(manager, reviewer, KoraReviewPhase.NoneLeft);
     }
     const assignment = await manager.save(KoraAssignment, {
       reviewerId: reviewer.id,
-      extra: !action && (await this.hasCompleted(manager, reviewer.id)),
+      extra,
       actionId: action?.id ?? null,
       activeSeconds: action?.activeSeconds ?? 0,
       schemaBatchId: newest.id,
