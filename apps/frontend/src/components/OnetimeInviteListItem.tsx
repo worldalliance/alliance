@@ -153,7 +153,7 @@ const OnetimeInviteListItem = ({
             {status.label}
           </span>
         </div>
-        <div className="mt-2 flex flex-row flex-wrap items-center sm:justify-end gap-2">
+        <div className="mt-2 flex flex-row flex-wrap items-center sm:justify-end gap-2 whitespace-nowrap">
           {isRequest && onApprove && onReject ? (
             <>
               <NewButton
