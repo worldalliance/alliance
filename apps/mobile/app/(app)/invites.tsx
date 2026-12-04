@@ -1,116 +1,72 @@
+import type { CommunityDto } from "@alliance/shared/client";
 import { isLedBy } from "@alliance/shared/lib/communityUtils";
-import {
-  deleteInviteConfirmation,
-  inviteBuckets,
-} from "@alliance/shared/lib/copy";
-import {
-  onetimeInviteSettings,
-  type InviteSettingsTarget,
-} from "@alliance/shared/lib/inviteSettings";
-import { bucketOnetimeInvitesByActionability } from "@alliance/shared/lib/inviteUtils";
+import { acceptedInviteCountLabel } from "@alliance/shared/lib/inviteUtils";
 import { useAmbassadorInviteDashboard } from "@alliance/shared/lib/useAmbassadorInviteDashboard";
+import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
 import { useMyCommunities } from "@alliance/shared/lib/useMyCommunities";
 import { useOnetimeInvitesOverview } from "@alliance/shared/lib/useOnetimeInvitesOverview";
-import { getLeaderCommunityIds } from "@alliance/shared/lib/userUtils";
-import React, { useCallback, useMemo, useState } from "react";
-import { Alert, RefreshControl, View } from "react-native";
+import { useReusableInvites } from "@alliance/shared/lib/useReusableInvites";
+import { useFocusEffect } from "expo-router";
+import { Plus, UserCheck } from "lucide-react-native";
+import { useCallback, useMemo, useState } from "react";
+import { RefreshControl, View } from "react-native";
 import AmbassadorInviteGoalCard from "../../components/AmbassadorInviteGoalCard";
-import InviteForm from "../../components/InviteForm";
-import { InviteSection } from "../../components/InviteSection";
-import InviteSettingsModal from "../../components/InviteSettingsModal";
-import InviteShareLink from "../../components/InviteShareLink";
+import CreateGroupModal from "../../components/groups/CreateGroupModal";
+import InviteLinkCard from "../../components/InviteLinkCard";
 import KeyboardAwareScrollView from "../../components/KeyboardAwareScrollView";
-import ReferralQrSection from "../../components/ReferralQrSection";
+import OlderInviteLinks from "../../components/OlderInviteLinks";
+import Button, {
+  ButtonColor,
+  ButtonSize,
+} from "../../components/system/Button";
+import Card from "../../components/system/Card";
 import { ScreenWithLoading } from "../../components/system/ScreenWithLoading";
-import { SegmentedTabs } from "../../components/system/SegmentedTabs";
 import { SimplePageTitle } from "../../components/system/SimplePageTitle";
-import Text from "../../components/system/Text";
+import Text, { FontWeight } from "../../components/system/Text";
 import { useAuth } from "../../lib/AuthContext";
-import { getSiteUrl } from "../../lib/config";
 import { colors } from "../../lib/style/colors";
 import { useTabBarScrollInsets } from "../../lib/tabBarInset";
-import { useOnetimeInviteAlerts } from "../../lib/useOnetimeInviteAlerts";
 import { useReferralLink } from "../../lib/useReferralLink";
-import { useSharedInviteFeedback } from "../../lib/useSharedInviteFeedback";
-
-enum InvitesTab {
-  ReferralQr = "referral_qr",
-  New = "new",
-  Reusable = "reusable",
-  Past = "past",
-}
-
-const INVITES_TAB_LABELS: Record<InvitesTab, string> = {
-  [InvitesTab.ReferralQr]: "QR code",
-  [InvitesTab.New]: "Individual",
-  [InvitesTab.Reusable]: "Multiple",
-  [InvitesTab.Past]: "Past",
-};
-
-const INVITES_TABS_ORDER: InvitesTab[] = [
-  InvitesTab.ReferralQr,
-  InvitesTab.New,
-  InvitesTab.Reusable,
-  InvitesTab.Past,
-];
-
-const INVITES_EMPTY_MESSAGE = "Your invites will appear here.";
 
 export default function InvitesScreen() {
   const tabBarScrollInsets = useTabBarScrollInsets();
   const { user } = useAuth();
-  const {
-    invites,
-    isLoading: loadingInvites,
-    isError,
-    refetch,
-    approveInvite,
-    rejectInvite,
-    updateInvite,
-    deleteInvite,
-  } = useOnetimeInvitesOverview({ enabled: Boolean(user) });
+  const referralLink = useReferralLink(user);
+  const inviteLink = useInviteLink();
+  const onetimeInvites = useOnetimeInvitesOverview({ enabled: Boolean(user) });
+  const reusableInvites = useReusableInvites();
   const { communities } = useMyCommunities({});
-  const [refreshing, setRefreshing] = useState(false);
-  const { sharedInviteId, handleShared } = useSharedInviteFeedback();
-  const [settingsInviteId, setSettingsInviteId] = useState<number | null>(null);
-  const [selectedTab, setSelectedTab] = useState<InvitesTab>(
-    InvitesTab.ReferralQr,
-  );
   const { refetch: refetchAmbassadorDashboard } = useAmbassadorInviteDashboard({
     enabled: Boolean(user?.ambassador),
   });
+  const [refreshing, setRefreshing] = useState(false);
+  const [creatingGroup, setCreatingGroup] = useState(false);
 
-  const referralLink = useReferralLink(user);
+  const {
+    refetch: refetchInviteLink,
+    pickCommunity,
+    fillNewGroup,
+  } = inviteLink;
+  const { refetch: refetchOnetimeInvites } = onetimeInvites;
+  useFocusEffect(
+    useCallback(() => {
+      void refetchInviteLink();
+    }, [refetchInviteLink]),
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    Promise.all([
-      refetch(),
+    void Promise.all([
+      refetchInviteLink(),
+      refetchOnetimeInvites(),
       user?.ambassador ? refetchAmbassadorDashboard() : Promise.resolve(),
     ]).finally(() => setRefreshing(false));
-  }, [refetch, refetchAmbassadorDashboard, user?.ambassador]);
-
-  const leaderCommunityIds = useMemo(
-    () => getLeaderCommunityIds(user ?? undefined),
-    [user],
-  );
-
-  const { actionable, unverifiableActionable, waitingForResponse, settled } =
-    useMemo(
-      () =>
-        bucketOnetimeInvitesByActionability({
-          invites,
-          leaderCommunityIds,
-          userId: user?.id,
-        }),
-      [invites, leaderCommunityIds, user?.id],
-    );
-
-  const {
-    handleApprove: handleApproveInvite,
-    handleReject: handleRejectInvite,
-    handleDelete: handleDeleteInvite,
-  } = useOnetimeInviteAlerts({ approveInvite, rejectInvite, deleteInvite });
+  }, [
+    refetchInviteLink,
+    refetchOnetimeInvites,
+    refetchAmbassadorDashboard,
+    user?.ambassador,
+  ]);
 
   const leaderCommunities = useMemo(
     () =>
@@ -120,126 +76,42 @@ export default function InvitesScreen() {
     [communities, user],
   );
 
-  const settingsInvite =
-    invites.find((invite) => invite.id === settingsInviteId) ?? null;
-  const settingsTarget: InviteSettingsTarget | null = settingsInvite && {
-    ...onetimeInviteSettings({
-      invite: settingsInvite,
-      baseUrl: getSiteUrl(),
-      updateInvite,
-    }),
-    onDelete: async () => {
-      setSettingsInviteId(null);
-      Alert.alert(deleteInviteConfirmation.message, undefined, [
-        { text: deleteInviteConfirmation.cancelLabel, style: "cancel" },
-        {
-          text: deleteInviteConfirmation.confirmLabel,
-          style: "destructive",
-          onPress: () => handleDeleteInvite(settingsInvite.id),
-        },
-      ]);
+  const acceptedCount = acceptedInviteCountLabel({
+    onetimeInvites: onetimeInvites.invites,
+    onetimeInvitesError: onetimeInvites.isError,
+    reusableLinks: reusableInvites.links,
+    reusableLinksPending: reusableInvites.isPending,
+    reusableLinksError: reusableInvites.isError,
+  });
+
+  const handleGroupCreated = useCallback(
+    (community: CommunityDto) => {
+      setCreatingGroup(false);
+      fillNewGroup(community.id);
     },
-  };
+    [fillNewGroup],
+  );
 
-  const handleInviteCreated = useCallback(() => {
-    if (user?.ambassador) {
-      void refetchAmbassadorDashboard();
-    }
-  }, [refetchAmbassadorDashboard, user?.ambassador]);
-
-  const isEmptyPast =
-    actionable.length === 0 &&
-    unverifiableActionable.length === 0 &&
-    waitingForResponse.length === 0 &&
-    settled.length === 0;
-
-  if (!user || loadingInvites) {
+  if (!user || onetimeInvites.isLoading) {
     return <ScreenWithLoading title="Invites" loading />;
   }
 
-  const tabContent: Record<InvitesTab, React.ReactNode> = {
-    [InvitesTab.ReferralQr]: <ReferralQrSection referralLink={referralLink} />,
-    [InvitesTab.New]: (
-      <>
-        {isError && (
-          <Text className="text-sm text-red-500">Failed to load invites</Text>
-        )}
-        <View className="pt-2">
-          <InviteSection
-            title={inviteBuckets.unverifiableActionable.title}
-            description={inviteBuckets.unverifiableActionable.description}
-            invites={unverifiableActionable}
-            user={user}
-            sharedInviteId={sharedInviteId}
-            actions={{
-              onDeleteWithConfirm: handleDeleteInvite,
-              onOpenSettings: setSettingsInviteId,
-              onShared: handleShared,
-            }}
-          />
-        </View>
-      </>
-    ),
-    [InvitesTab.Reusable]: <InviteShareLink />,
-    [InvitesTab.Past]: (
-      <>
-        {isError && (
-          <Text className="text-sm text-red-500">Failed to load invites</Text>
-        )}
-        {isEmptyPast && (
-          <Text className="text-center text-zinc-500 py-8">
-            {INVITES_EMPTY_MESSAGE}
-          </Text>
-        )}
-        <InviteSection
-          title={inviteBuckets.actionable.title}
-          invites={actionable}
-          user={user}
-          sharedInviteId={sharedInviteId}
-          actions={{
-            onApprove: handleApproveInvite,
-            onReject: handleRejectInvite,
-            onShared: handleShared,
-          }}
-        />
-        <InviteSection
-          title={inviteBuckets.unverifiableActionable.title}
-          description={inviteBuckets.unverifiableActionable.description}
-          invites={unverifiableActionable}
-          user={user}
-          sharedInviteId={sharedInviteId}
-          actions={{
-            onDeleteWithConfirm: handleDeleteInvite,
-            onOpenSettings: setSettingsInviteId,
-            onShared: handleShared,
-          }}
-        />
-        <InviteSection
-          title={inviteBuckets.waitingForResponse.title}
-          description={inviteBuckets.waitingForResponse.description}
-          invites={waitingForResponse}
-          user={user}
-          sharedInviteId={sharedInviteId}
-          actions={{
-            onDelete: handleDeleteInvite,
-            onShared: handleShared,
-          }}
-        />
-        <InviteSection
-          title={inviteBuckets.settled.title}
-          description={inviteBuckets.settled.description}
-          invites={settled}
-          user={user}
-          sharedInviteId={sharedInviteId}
-          actions={{ onShared: handleShared }}
-        />
-      </>
-    ),
-  };
-
   return (
     <View className="flex-1" style={{ backgroundColor: colors.grey[0] }}>
-      <SimplePageTitle title="Invites" />
+      <SimplePageTitle title="Invites">
+        <Button
+          onPress={() => setCreatingGroup(true)}
+          color={ButtonColor.Grey}
+          size={ButtonSize.Small}
+          hitSlop={{ top: 6, bottom: 6 }}
+          className="gap-1"
+        >
+          <Plus size={16} color={colors.text.primary} />
+          <Text className="text-sm text-black" weight={FontWeight.Medium}>
+            Create group
+          </Text>
+        </Button>
+      </SimplePageTitle>
       <KeyboardAwareScrollView
         {...tabBarScrollInsets}
         contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
@@ -248,24 +120,41 @@ export default function InvitesScreen() {
         }
       >
         <View className="px-4 gap-4">
+          <Card className="flex-row items-center gap-3 px-4 py-3">
+            <View className="h-10 w-10 items-center justify-center rounded bg-green/10">
+              <UserCheck size={24} color={colors.green} />
+            </View>
+            <View>
+              <Text className="text-lg text-black" weight={FontWeight.Semibold}>
+                {acceptedCount}
+              </Text>
+              <Text className="text-sm text-zinc-500">
+                {user.ambassador ? "Your accepted invites" : "Accepted invites"}
+              </Text>
+            </View>
+          </Card>
           {user.ambassador && <AmbassadorInviteGoalCard />}
-          <SegmentedTabs
-            tabs={INVITES_TABS_ORDER}
-            selectedTab={selectedTab}
-            onSelect={setSelectedTab}
-            labels={INVITES_TAB_LABELS}
+          <InviteLinkCard
+            link={referralLink}
+            inviteLink={inviteLink.inviteLink}
+            loadFailed={inviteLink.isError}
+            onRetry={() => void refetchInviteLink()}
+            onPick={pickCommunity}
+            picking={inviteLink.isPicking}
           />
-          {selectedTab === InvitesTab.New && (
-            <InviteForm onInviteCreated={handleInviteCreated} />
-          )}
-          {tabContent[selectedTab]}
+          <OlderInviteLinks
+            user={user}
+            onetimeInvites={onetimeInvites}
+            reusableInvites={reusableInvites}
+            leaderCommunities={leaderCommunities}
+          />
         </View>
       </KeyboardAwareScrollView>
 
-      <InviteSettingsModal
-        target={settingsTarget}
-        leaderCommunities={leaderCommunities}
-        onClose={() => setSettingsInviteId(null)}
+      <CreateGroupModal
+        visible={creatingGroup}
+        onClose={() => setCreatingGroup(false)}
+        onCreated={handleGroupCreated}
       />
     </View>
   );

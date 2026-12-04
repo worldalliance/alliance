@@ -22,7 +22,12 @@ function FormModal({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} transparent animationType={animationType}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={animationType}
+      onRequestClose={onClose}
+    >
       {/* Backdrop */}
       <Pressable
         onPress={onClose}
