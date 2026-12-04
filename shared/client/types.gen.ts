@@ -4450,6 +4450,10 @@ export type KoraAdminConversationDto = {
      * Words across every turn, child and AI
      */
     wordCount: number;
+    /**
+     * Over a member's action budget, so only participants and members' extra assignments get it
+     */
+    long: boolean;
 };
 
 export type KoraAdminConversationsDto = {

@@ -8,14 +8,14 @@ import type { KoraAssignmentProgress, KoraOffer } from "./kora-home";
 import { openAssignment } from "./kora-open-assignment";
 import { candidates, earliestClose, newestOpenBatch } from "./kora-pool";
 
-/** Reads only: an offer reserves nothing until `more` starts it. */
+/** Reads only: an offer reserves nothing until `more` starts it. `extra` is whether `more` would start an extra assignment. */
 export async function koraOffer(
   manager: EntityManager,
-  reviewerId: string,
+  params: { reviewerId: string; extra: boolean },
 ): Promise<KoraOffer | null> {
   const newest = await newestOpenBatch(manager);
   if (!newest) return null;
-  const available = await candidates(manager, reviewerId);
+  const available = await candidates(manager, params);
   if (available.length === 0) return null;
   return {
     releasedAt: newest.createdAt,
@@ -40,7 +40,9 @@ export async function koraMemberCanReviewMore(
     KoraAssignment,
     openAssignment({ reviewerId }),
   );
-  return open || (await koraOffer(manager, reviewerId)) !== null;
+  return (
+    open || (await koraOffer(manager, { reviewerId, extra: true })) !== null
+  );
 }
 
 export function koraProgress(

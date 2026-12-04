@@ -6,6 +6,7 @@ import { formatDateTime } from "../../lib/formatDate";
 import { formatCount } from "../../lib/formatNumber";
 import { SortDirection } from "../../lib/koraParticipants";
 import { useKoraConversationsAdmin } from "../../lib/useKoraBatchesAdmin";
+import Badge from "../../ui/Badge";
 import Button, { ButtonVariant } from "../../ui/Button";
 import {
   Table,
@@ -31,6 +32,7 @@ const COLUMNS = [
   undefined,
   NUM,
   NUM,
+  undefined,
   NUM,
   NUM,
   NUM,
@@ -112,14 +114,16 @@ export function ConversationsPanel() {
       <p className="border-b border-line px-card py-3 text-fg-muted">
         Every uploaded conversation, newest batch first. Reviews counts finished
         reviews against the batch's target. Words counts every turn, child and
-        AI. Times are how long finished reviews had the conversation open while
-        the page was visible.
+        AI. Long conversations don't fit in a member's task, so only external
+        reviewers and members reviewing more after their task get them. Times
+        are how long finished reviews had the conversation open while the page
+        was visible.
       </p>
       <ContentState
         things="the conversations"
         query={conversations}
         refreshBanner={false}
-        skeleton={<TableSkeleton columns={9} columnClassNames={COLUMNS} />}
+        skeleton={<TableSkeleton columns={10} columnClassNames={COLUMNS} />}
         empty={conversations.data?.length === 0}
         emptyTitle="No conversations yet"
       >
@@ -143,6 +147,7 @@ export function ConversationsPanel() {
                 >
                   Words
                 </TableHead>
+                <TableHead>Length</TableHead>
                 <TableHead
                   className={NUM}
                   sort={sortable(ConversationSort.Median)}
@@ -178,6 +183,7 @@ export function ConversationsPanel() {
                   <TableCell className={NUM}>
                     {formatCount(c.wordCount)}
                   </TableCell>
+                  <TableCell>{c.long && <Badge>Long</Badge>}</TableCell>
                   <TableCell className={NUM}>
                     {duration(c.medianTimeMs)}
                   </TableCell>

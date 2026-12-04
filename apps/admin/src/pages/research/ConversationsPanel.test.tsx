@@ -23,6 +23,7 @@ serveApi(
             minTimeMs: 45000,
             maxTimeMs: 3725000,
             wordCount: 1234,
+            long: false,
           },
           {
             id: "conv-0043",
@@ -33,7 +34,8 @@ serveApi(
             medianTimeMs: null,
             minTimeMs: null,
             maxTimeMs: null,
-            wordCount: 2000,
+            wordCount: 4000,
+            long: true,
           },
           {
             id: "conv-0044",
@@ -45,6 +47,7 @@ serveApi(
             minTimeMs: 60000,
             maxTimeMs: 60000,
             wordCount: 90,
+            long: false,
           },
         ],
       }),
@@ -75,7 +78,7 @@ const ids = async () => {
     .map((row) => within(row).getAllByRole("cell")[0].textContent);
 };
 
-it("lists each conversation with its reviews, words and review times", async () => {
+it("lists each conversation with its reviews, words, whether it's long, and review times", async () => {
   renderPanel();
   const table = await screen.findByRole("table");
   const rows = within(table)
@@ -86,22 +89,24 @@ it("lists each conversation with its reviews, words and review times", async () 
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
     );
-  expect(rows.map((r) => [r[0], r[1], ...r.slice(3, 8)])).toEqual([
+  expect(rows.map((r) => [r[0], r[1], ...r.slice(3, 9)])).toEqual([
     [
       "conv-0042",
       "Fear and distress",
       "3 of 5",
       "1,234",
+      "",
       "2 minutes 30 seconds",
       "45 seconds",
       "1 hour 2 minutes 5 seconds",
     ],
-    ["conv-0043", "Cybersecurity", "0 of 5", "2,000", "—", "—", "—"],
+    ["conv-0043", "Cybersecurity", "0 of 5", "4,000", "Long", "—", "—", "—"],
     [
       "conv-0044",
       "Cybersecurity",
       "1 of 5",
       "90",
+      "",
       "1 minute",
       "1 minute",
       "1 minute",

@@ -20,7 +20,7 @@ export type CheckedTranscript = {
   wordCount: number;
 };
 
-const WORDS_PER_MINUTE = 250;
+export const WORDS_PER_MINUTE = 250;
 
 export const wordCount = (texts: string[]): number =>
   texts.flatMap((text) => text.trim().split(/\s+/).filter(Boolean)).length;
