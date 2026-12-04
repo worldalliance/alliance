@@ -31,7 +31,12 @@ const FIELD_IDLE = "border-zinc-300 focus:border-[var(--ob-navy)]";
 
 const CARD_SURFACE = "bg-white/95";
 
-const CARD_INLINE_PAD = "px-[clamp(1.15rem,2.8vh,2rem)]";
+/** Set on the card, so the space above the points and beside the name field is one value. */
+const CARD_PAD = "[--card-pad:clamp(1.15rem,2.8vh,2rem)]";
+
+const CARD_INLINE_PAD = "px-[var(--card-pad)]";
+
+const CARD_TOP_PAD = "pt-[var(--card-pad)]";
 
 /**
  * Desktop only, above every tablet. Fixed tracks around a fixed gap, sized and
@@ -128,6 +133,8 @@ export function AgreementStep({
   received: boolean;
 }) {
   const [showFull, setShowFull] = useState(false);
+  // A reload after Join loses the name, and an empty field can't be signed.
+  const showSignature = !received || signedName !== "";
 
   return (
     <div
@@ -154,16 +161,25 @@ export function AgreementStep({
         className={cn(
           "ob-rise mx-auto flex max-h-full min-h-0 w-full max-w-[40rem] flex-col overflow-hidden rounded-lg",
           AGREEMENT_COL,
+          CARD_PAD,
         )}
         style={riseStyle(3)}
       >
         <div
           className={cn(
-            "flex flex-col py-[clamp(0.6rem,2.2vh,2rem)]",
+            "flex flex-col pb-[clamp(0.6rem,2.2vh,2rem)]",
+            CARD_TOP_PAD,
             CARD_SURFACE,
           )}
         >
-          <div className={cn("text-[length:var(--ob-ui)]", CARD_INLINE_PAD)}>
+          {/* The first line's leading and ascender sit ~0.35em above its ink, so
+              the list rises by that much to match the field's inset by eye. */}
+          <div
+            className={cn(
+              "-mt-[0.35em] text-[length:var(--ob-ui)]",
+              CARD_INLINE_PAD,
+            )}
+          >
             <ol className="flex list-none flex-col gap-[clamp(0.4rem,1.15vh,0.85rem)] pl-0">
               {contract.description.map((item) => (
                 <li key={item.point} className="flex min-w-0 flex-col">
@@ -192,30 +208,35 @@ export function AgreementStep({
           </button>
         </div>
 
-        <div
-          className={cn(
-            "flex shrink-0 flex-col gap-2 border-t border-black/10 py-[clamp(0.55rem,1.4vh,0.95rem)] text-[length:var(--ob-ui)]",
-            CARD_SURFACE,
-            CARD_INLINE_PAD,
-          )}
-        >
-          <input
-            name="signedName"
-            type="text"
-            autoComplete="name"
-            placeholder="Sign your full name"
-            aria-label="Sign your full name"
-            value={signedName}
-            onChange={(e) => onSignedNameChange(e.target.value)}
-            className={cn(FIELD, FIELD_IDLE)}
-          />
+        {(showSignature || error) && (
+          <div
+            className={cn(
+              "flex shrink-0 flex-col gap-2 border-t border-black/10 py-[clamp(0.55rem,1.4vh,0.95rem)] text-[length:var(--ob-ui)]",
+              CARD_SURFACE,
+              CARD_INLINE_PAD,
+            )}
+          >
+            {showSignature && (
+              <input
+                name="signedName"
+                type="text"
+                autoComplete="name"
+                placeholder="Sign your full name"
+                aria-label="Sign your full name"
+                value={signedName}
+                readOnly={received}
+                onChange={(e) => onSignedNameChange(e.target.value)}
+                className={cn(FIELD, FIELD_IDLE)}
+              />
+            )}
 
-          {error && (
-            <p className="shrink-0 font-medium text-red-600" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
+            {error && (
+              <p className="shrink-0 font-medium text-red-600" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        )}
 
         <div
           className="grid shrink-0 transition-[grid-template-rows] duration-[380ms] ease-out"

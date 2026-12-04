@@ -1,8 +1,9 @@
 import { AnalyticsEvent } from "@alliance/common/analytics";
 import { errorMessage } from "@alliance/common/errorMessage";
+import { isCanonicalE164 } from "@alliance/common/phone";
 import { R } from "@alliance/common/result";
 // eslint-disable-next-line api-client/named-hooks-only -- registration opens the session, and join reloads the member itself
-import { authRegister } from "@alliance/shared/client";
+import { authRegister, userUpdate } from "@alliance/shared/client";
 import { captureEvent } from "@alliance/shared/lib/analytics";
 import { membershipAgreement } from "@alliance/shared/lib/copy";
 import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
@@ -37,11 +38,16 @@ import { LandingBody } from "../site/sections/LandingBody";
 import "../site/site.css";
 import { AccountStep } from "./AccountStep";
 import {
+  CONTINUE_PARAM,
+  deferPhoneStep,
   isOnboardingStep,
   // MOBILE_WEB_QUERY,
   OnboardingStep,
+  oweTour,
   stepAfter,
   stepBefore,
+  takeOwedTour,
+  withoutRemovedStep,
 } from "./flow";
 import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
@@ -64,6 +70,19 @@ export function meta() {
   });
 }
 
+/**
+ * The target as a path on this site, or the fallback. Resolved the way the
+ * browser will, since `//host`, `/\host` and a tab after the slash all reach
+ * another site despite starting with "/".
+ */
+function inAppPath(target: string | null, fallback: string): string {
+  if (!target?.startsWith("/")) return fallback;
+  const url = R.fromThrowable(() => new URL(target, window.location.origin));
+  return url.ok && url.value.origin === window.location.origin
+    ? url.value.pathname + url.value.search + url.value.hash
+    : fallback;
+}
+
 /** The closing CTA sends people back up to the form rather than off the page. */
 const ACCOUNT_ANCHOR = "#create-account";
 
@@ -71,14 +90,20 @@ const OnboardingPage = () => {
   useSiteBackground();
   const navigate = useNavigate();
   const location = useLocation();
-  const { onLogin, isAuthenticated, user, loading: authLoading } = useAuth();
+  const {
+    onLogin,
+    logout,
+    isAuthenticated,
+    user,
+    loading: authLoading,
+  } = useAuth();
   const { fetch: fetchMe } = useMe();
   const { latestContract } = useContract();
   const contractSignature = useContractSignature();
   const [searchParams, setSearchParams] = useSearchParams();
   const oauthNotice = useOAuthNotice();
 
-  const stepParam = searchParams.get("step");
+  const stepParam = withoutRemovedStep(searchParams.get("step"));
   // The provider lands here before auth loads. Until the OAuth effect below
   // redirects, Account and any draft that points back at it would flash the
   // invite-only heading. The notice outlives that redirect; the landing ends
@@ -101,10 +126,12 @@ const OnboardingPage = () => {
   });
   const { data: memberCount } = useAllianceMemberCount();
 
-  const redirectAfterLogin = useMemo(() => {
-    const target = searchParams.get("redirect");
-    return target?.startsWith("/") ? target : href("/tasks");
-  }, [searchParams]);
+  const redirectAfterLogin = useMemo(
+    () => inAppPath(searchParams.get("redirect"), href("/tasks")),
+    [searchParams],
+  );
+
+  const continueParam = searchParams.get(CONTINUE_PARAM);
 
   const draft = useInitialDraft(referralCode);
   const [email, setEmail] = useState(draft?.email ?? "");
@@ -112,6 +139,13 @@ const OnboardingPage = () => {
   const [signedName, setSignedName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+  const [phoneRefused, setPhoneRefused] = useState(false);
+  const [joinedNow, setJoinedNow] = useState(false);
+  // Set by Join: the member it signed in, whom `user` may not show yet when
+  // they leave, and whether this was their first time.
+  const joinedIdRef = useRef<number | undefined>(undefined);
+  const firstJoinRef = useRef(false);
   const [joinPhase, setJoinPhase] = useState(JoinPhase.Idle);
   // A provider hands the member back on a later screen. Morphing the panel out
   // of the sign-up hero from there just plays the account screen underneath it.
@@ -121,6 +155,9 @@ const OnboardingPage = () => {
   // A provider signs the member in before the flow starts, so a session counts
   // as an account the same way registering at Join does.
   const registered = registeredRef.current || isAuthenticated;
+  // Signing reloads the member, but a failed reload leaves hasActiveContract
+  // false.
+  const joined = joinedNow || (user?.hasActiveContract ?? false);
 
   const goTo = useCallback(
     (next: OnboardingStep) => {
@@ -161,31 +198,34 @@ const OnboardingPage = () => {
     goTo(OnboardingStep.Account);
   }, [step, email, goTo, navigate, registered, authLoading]);
 
-  // Joining makes the contract active while this step still shows, until its
-  // own navigation commits, and Join picks its own destination.
+  // Back from the phone step shows a joined member their signed agreement, so
+  // only one who arrives at it from elsewhere is sent on.
+  const phoneShownRef = useRef(false);
   useEffect(() => {
-    if (authLoading || submitting || joinPhase !== JoinPhase.Idle) return;
+    if (step === OnboardingStep.Phone) phoneShownRef.current = true;
+    if (authLoading || submitting || joinedNow || phoneShownRef.current) return;
     if (step === OnboardingStep.Agreement && user?.hasActiveContract) {
       navigate(redirectAfterLogin, { replace: true });
     }
   }, [
     authLoading,
     submitting,
-    joinPhase,
+    joinedNow,
     step,
     user,
     navigate,
     redirectAfterLogin,
   ]);
 
-  // Land back on the screen the draft left off at, once per load.
+  // Land back on the screen the draft left off at, once per load. A draft
+  // predates the account, so it never moves a member the platform sent here.
   const resumedRef = useRef(false);
   useEffect(() => {
     if (resumedRef.current) return;
     resumedRef.current = true;
-    if (oauthLanding) return;
+    if (oauthLanding || registered || continueParam !== null) return;
     if (draft && draft.step !== step) goTo(draft.step);
-  }, [draft, step, goTo, oauthLanding]);
+  }, [draft, step, goTo, oauthLanding, registered, continueParam]);
 
   const oauthError =
     oauthNotice?.kind === "error" ? oauthNoticeMessage(oauthNotice) : null;
@@ -250,26 +290,35 @@ const OnboardingPage = () => {
     if (previous) goTo(previous);
   }, [step, goTo]);
 
-  const enterPlatform = useCallback(
-    async (target: string) => {
-      if (leavingRef.current) return;
-      leavingRef.current = true;
-      setJoinPhase(JoinPhase.Leaving);
-      const fadeMs = prefersReducedMotion() ? 0 : PANEL_FADE_MS;
-      const fade = new Promise<void>((resolve) => {
-        window.setTimeout(resolve, fadeMs);
-      });
-      const sessionP = R.fromPromise(onLogin());
-      const [, session] = await Promise.all([fade, sessionP]);
-      navigate(session.ok ? target : href("/login"));
-    },
-    [onLogin, navigate],
-  );
+  const enterPlatform = useCallback(async () => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setJoinPhase(JoinPhase.Leaving);
+    const fadeMs = prefersReducedMotion() ? 0 : PANEL_FADE_MS;
+    const fade = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, fadeMs);
+    });
+    const sessionP = R.fromPromise(onLogin());
+    const [, session] = await Promise.all([fade, sessionP]);
+    if (!session.ok) {
+      navigate(href("/login"));
+      return;
+    }
+    navigate(
+      takeOwedTour(user?.id ?? joinedIdRef.current) || firstJoinRef.current
+        ? walkthroughStartHref()
+        : inAppPath(continueParam, redirectAfterLogin),
+    );
+  }, [onLogin, navigate, continueParam, redirectAfterLogin, user]);
 
   // Registration waits until Join, so an account only ever exists alongside a
   // signed agreement.
   const join = useCallback(async () => {
     if (submitting) return;
+    if (joined) {
+      goTo(OnboardingStep.Phone);
+      return;
+    }
     if (!latestContract) {
       setError("The membership agreement is unavailable. Please try again.");
       return;
@@ -277,6 +326,7 @@ const OnboardingPage = () => {
     setError(null);
     setSubmitting(true);
     const rejoining = user?.lastContractEvent !== undefined;
+    let joinedId = user?.id;
 
     if (!registered) {
       const registration = await authRegister({
@@ -305,6 +355,7 @@ const OnboardingPage = () => {
 
       const me = await R.fromPromise(fetchMe());
       const user = me.ok ? me.value.user : undefined;
+      joinedId = user?.id;
       if (user) {
         posthog.identify(user.id.toString(), {
           email: user.email,
@@ -335,25 +386,45 @@ const OnboardingPage = () => {
     //   goTo(OnboardingStep.MobileApp);
     //   return;
     // }
-    await enterPlatform(
-      rejoining ? redirectAfterLogin : walkthroughStartHref(),
-    );
+    joinedIdRef.current = joinedId;
+    firstJoinRef.current = !rejoining;
+    if (!rejoining && joinedId !== undefined) oweTour(joinedId);
+    setJoinedNow(true);
     setSubmitting(false);
+    goTo(OnboardingStep.Phone);
   }, [
     submitting,
     user,
-    redirectAfterLogin,
+    joined,
     registered,
     signedName,
     email,
     password,
     referralCode,
     latestContract,
-    enterPlatform,
+    goTo,
     clearInvite,
     fetchMe,
     contractSignature,
   ]);
+
+  const shownPhoneNumber = phoneNumber ?? user?.phoneNumber ?? "";
+  const phoneComplete = isCanonicalE164(shownPhoneNumber);
+
+  const savePhone = useCallback(async () => {
+    if (submitting || !phoneComplete) return;
+    setSubmitting(true);
+    const saved = await R.fromPromise(
+      userUpdate({ body: { phoneNumber: shownPhoneNumber } }),
+    );
+    if (!saved.ok || !saved.value.response.ok) {
+      setPhoneRefused(true);
+      setSubmitting(false);
+      return;
+    }
+    await enterPlatform();
+    setSubmitting(false);
+  }, [submitting, phoneComplete, shownPhoneNumber, enterPlatform]);
 
   // Every provider sign-in returns here, so until auth says where the member
   // belongs, any step shown is the wrong one for someone.
@@ -413,6 +484,7 @@ const OnboardingPage = () => {
           goNext={goNext}
           join={join}
           agreementSigned={agreementSigned}
+          joined={joined}
           submitting={submitting}
           latestContract={latestContract}
           inviter={inviter}
@@ -421,6 +493,21 @@ const OnboardingPage = () => {
           signedName={signedName}
           onSignedNameChange={setSignedName}
           error={error}
+          phone={{
+            number: shownPhoneNumber,
+            complete: phoneComplete,
+            onNumberChange: (number) => {
+              setPhoneNumber(number);
+              setPhoneRefused(false);
+            },
+            save: () => void savePhone(),
+            refused: phoneRefused,
+            skip: () => {
+              if (user) deferPhoneStep(user.id);
+              void enterPlatform();
+            },
+            logOut: continueParam !== null ? () => void logout() : undefined,
+          }}
         />
       </div>
 

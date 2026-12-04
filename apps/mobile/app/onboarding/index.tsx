@@ -32,7 +32,6 @@ import {
   CommitmentStep,
   COMMUNITY_REVEAL,
   CommunityStep,
-  MinutesStep,
   ScaleStep,
 } from "../../components/onboarding/StorySteps";
 import { WelcomeGate } from "../../components/onboarding/WelcomeGate";
@@ -360,8 +359,6 @@ const OnboardingScreen = () => {
         return storyStep(<CommitmentStep />);
       case OnboardingStep.Scale:
         return storyStep(<ScaleStep />);
-      case OnboardingStep.Minutes:
-        return storyStep(<MinutesStep />);
       case OnboardingStep.Agreement:
         return (
           <StepLayout

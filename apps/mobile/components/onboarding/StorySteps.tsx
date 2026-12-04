@@ -4,8 +4,6 @@ import {
   COMMITMENT_HEADLINE,
   COMMITMENT_NOTE,
   COMMUNITY_HEADLINE,
-  MINUTES_HEADLINE,
-  MINUTES_NOTE,
   priorities,
   PRIORITIES_NOTE,
   REACHED_MILESTONES,
@@ -16,7 +14,6 @@ import { motion, useOnboardingScale } from "../../lib/onboarding/scale";
 import { Rise, StepHeadline, StepNote } from "./chrome";
 import { CommitmentDeck } from "./graphics/CommitmentDeck";
 import { GrowthMilestones } from "./graphics/GrowthMilestones";
-import { HoursGrid } from "./graphics/HoursGrid";
 import { PriorityCard } from "./graphics/PriorityCard";
 
 export const COMMUNITY_REVEAL = {
@@ -69,22 +66,6 @@ export function CommitmentStep() {
           <CommitmentDeck />
         </Rise>
         <StepNote>{COMMITMENT_NOTE}</StepNote>
-      </View>
-    </>
-  );
-}
-
-export function MinutesStep() {
-  const scale = useOnboardingScale();
-
-  return (
-    <>
-      <StepHeadline>{MINUTES_HEADLINE}</StepHeadline>
-      <View className="min-h-0 flex-1" style={{ gap: scale.bodyGap }}>
-        <Rise index={2} className="min-h-0 flex-1">
-          <HoursGrid />
-        </Rise>
-        <StepNote>{MINUTES_NOTE}</StepNote>
       </View>
     </>
   );

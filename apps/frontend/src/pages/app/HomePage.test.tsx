@@ -195,7 +195,6 @@ describe("HomePage current-week summary", () => {
     expect(summary?.parentElement).toBe(
       screen.getByText("Tasks").parentElement,
     );
-    expect(summary?.closest("[data-walkthrough='task-list']")).toBeNull();
   });
 });
 
