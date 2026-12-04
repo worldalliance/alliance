@@ -2491,6 +2491,10 @@ export type KoraActionReviewProgressDto = {
      * Whether opening the review resumes one already started
      */
     started: boolean;
+    /**
+     * Whether reviewing more, beyond this action, would give the member something to review
+     */
+    moreAvailable: boolean;
 };
 
 export type KoraActionOutputDto = {

@@ -1,12 +1,19 @@
+import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
+import {
+  koraActionMorePath,
+  koraActionReviewPath,
+} from "@alliance/common/kora";
 import type { ActionDto } from "@alliance/shared/client";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
+import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useState } from "react";
@@ -28,14 +35,19 @@ export default function KoraActionTask({
   /** Refetches the action once the member has withdrawn from it here, before opening the review. */
   onWithdrawn: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const actionPath = koraActionReviewPath(action.id);
+  /** The web path the review modal shows, or null while it's closed. */
+  const [open, setOpen] = useState<string | null>(null);
   // The server completes the action once the last conversation is saved, with
   // the exit survey still open.
-  useMarkTaskCompleting({ actionId: action.id, completing: open });
+  useMarkTaskCompleting({
+    actionId: action.id,
+    completing: open === actionPath,
+  });
   const queryClient = useQueryClient();
   const invalidateActions = useInvalidateActions();
   const close = () => {
-    setOpen(false);
+    setOpen(null);
     void queryClient.invalidateQueries({
       queryKey: queryKeys.koraActionProgress(action.id),
     });
@@ -45,6 +57,11 @@ export default function KoraActionTask({
   const completed = action.viewer?.relation === "completed";
   const canBegin = !completed && canCompleteAction(action);
   const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
+  const more = useKoraReviewMore({
+    actionId: action.id,
+    enabled: completed,
+    onStarted: () => setOpen(koraActionMorePath(action.id)),
+  });
   const withdrawal = useKoraActionWithdraw({
     actionId: action.id,
     onWithdrawn,
@@ -60,7 +77,21 @@ export default function KoraActionTask({
   return (
     <View>
       {completed ? (
-        <KoraActionOutput actionId={action.id} />
+        <View className="gap-y-4">
+          <KoraActionOutput actionId={action.id} />
+          {more.available ? (
+            <FlowButton
+              kind={FlowButtonKind.Primary}
+              title={KORA_ACTION_COPY.reviewMore}
+              loading={more.pending}
+              iconRight={ArrowRight}
+              onPress={more.start}
+            />
+          ) : null}
+          {more.failed ? (
+            <Text className="text-red-500">{GENERIC_FAILURE}</Text>
+          ) : null}
+        </View>
       ) : canBegin ? (
         <View className="flex-row items-center gap-x-3">
           <FlowButton
@@ -68,7 +99,7 @@ export default function KoraActionTask({
             title={label ?? taskFlow.begin}
             loading={label === null}
             iconRight={ArrowRight}
-            onPress={() => setOpen(true)}
+            onPress={() => setOpen(actionPath)}
             className="flex-1"
           />
           {placeWithdraw ? null : (
@@ -88,7 +119,11 @@ export default function KoraActionTask({
           void withdrawal.withdraw(choice);
         }}
       />
-      <KoraReviewModal open={open} actionId={action.id} onClose={close} />
+      <KoraReviewModal
+        open={open !== null}
+        path={open ?? actionPath}
+        onClose={close}
+      />
     </View>
   );
 }

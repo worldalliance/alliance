@@ -7,7 +7,6 @@ import type {
   KoraParticipantDto,
   KoraReviewStateDto,
 } from "@alliance/shared/client";
-import { taskFlow } from "@alliance/shared/lib/copy";
 import { makeUser } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -130,20 +129,16 @@ test("thanks a reviewer who finished, and starts extra reviews on request", asyn
   expect(moreRequests).toBe(1);
 });
 
-test("leads a member with nothing open back to their tasks, never offering more", async () => {
-  for (const [phase, reviewed] of [
-    [KoraReviewPhase.Finished, true],
-    [KoraReviewPhase.NoneLeft, false],
-  ] as const) {
-    review = summary(phase, reviewed, 4);
+test("sends a member with no review open to their tasks", async () => {
+  for (const phase of [KoraReviewPhase.Finished, KoraReviewPhase.NoneLeft]) {
+    review = summary(phase, true, 4);
     const { unmount } = renderPage(authValue({ user: makeUser() }));
-    await screen.findByRole("heading", { name: REVIEW_COPY.thanksHeading });
-    screen.getByText(REVIEW_COPY.memberNoneLeft);
+    await waitFor(() =>
+      expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+    );
     expect(
-      screen.queryByRole("button", { name: REVIEW_COPY.reviewMore }),
+      screen.queryByRole("heading", { name: REVIEW_COPY.thanksHeading }),
     ).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
-    expect(screen.getByTestId("where").textContent).toBe("/tasks");
     unmount();
   }
   expect(moreRequests).toBe(0);

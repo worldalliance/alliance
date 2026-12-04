@@ -84,7 +84,13 @@ export function useKoraHome() {
  * A Kora review action's own assignment. The server completes the action when
  * it finishes or finds nothing to review, so leaving refetches the action.
  */
-export function useKoraActionReview(actionId: number) {
+export function useKoraActionReview({
+  actionId,
+  enabled,
+}: {
+  actionId: number;
+  enabled: boolean;
+}) {
   const queryClient = useQueryClient();
   useEffect(
     () => () => {
@@ -108,6 +114,7 @@ export function useKoraActionReview(actionId: number) {
         path: { id: actionId },
         throwOnError: true,
       }).then((res) => res.data),
+    enabled,
     retry: retryUnlessRefused(1),
     staleTime: Infinity,
   });

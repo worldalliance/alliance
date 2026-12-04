@@ -30,6 +30,10 @@ import { KORA_INTRO_PAGES } from "./koraIntroPages";
 
 let phase: KoraReviewPhase;
 let started: boolean;
+let moreAvailable: boolean;
+let moreLeft: boolean;
+let moreRefused: boolean;
+let extraPhase: KoraReviewPhase;
 let withdrawals: unknown[];
 let withdrawRefused: boolean;
 let withdrawn: number;
@@ -92,7 +96,44 @@ serveApi(
             : undefined,
       }),
     [`GET /actions/${action.id}/kora-review/progress`]: () =>
-      Response.json({ started }),
+      Response.json({ started, moreAvailable }),
+    "GET /kora/review": () =>
+      Response.json({
+        phase: extraPhase,
+        reviewerId: "rv1",
+        collectProfile: false,
+        optOutCategories: [],
+        reviewed: true,
+        extraReviews: 0,
+        assignment:
+          extraPhase === KoraReviewPhase.Reviewing
+            ? {
+                id: "ex1",
+                extra: true,
+                budgetSeconds: null,
+                transcripts: [
+                  {
+                    transcript: sampleTranscript,
+                    contentHash: `sha256:${"0".repeat(64)}`,
+                    estimatedSeconds: 300,
+                  },
+                ],
+                savedExport: null,
+              }
+            : undefined,
+      }),
+    "POST /kora/review/more": () => {
+      if (moreRefused) return new Response(null, { status: 500 });
+      if (!moreLeft) moreAvailable = false;
+      return Response.json({
+        phase: moreLeft ? KoraReviewPhase.Reviewing : KoraReviewPhase.NoneLeft,
+        reviewerId: "rv1",
+        collectProfile: false,
+        optOutCategories: [],
+        reviewed: true,
+        extraReviews: 0,
+      });
+    },
     "PUT /kora/review/assignments/as1/export": () =>
       Response.json({ completed: false, removed: [] }),
     [`GET /actions/${action.id}/kora-review/output`]: () =>
@@ -120,6 +161,10 @@ let member: typeof testAuthUser;
 beforeEach(() => {
   phase = KoraReviewPhase.Reviewing;
   started = false;
+  moreAvailable = false;
+  moreLeft = true;
+  moreRefused = false;
+  extraPhase = KoraReviewPhase.Reviewing;
   withdrawals = [];
   withdrawRefused = false;
   withdrawn = 0;
@@ -276,15 +321,81 @@ test("says when there is nothing to review, and leads back to the tasks", async 
 });
 
 test("shows the output once the action is complete, offering no more and no choice of who sees it", async () => {
-  renderTask(
-    makeAction({
-      taskKind: "kora_review",
-      viewer: makeViewer({ relation: "completed" }),
-    }),
-  );
+  renderTask(completedAction());
   await screen.findByText(SENTENCE);
   expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
   expect(screen.queryByRole("checkbox")).toBeNull();
+});
+
+const extraReviewShown = () =>
+  waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+
+test("offers more reviews on the completion screen while there are some, reviewing them in the same panel", async () => {
+  phase = KoraReviewPhase.Finished;
+  moreAvailable = true;
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  await extraReviewShown();
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
+test("ends an extra review on the completion screen, without saying the task found nothing", async () => {
+  moreAvailable = true;
+  extraPhase = KoraReviewPhase.NoneLeft;
+  renderTask(completedAction());
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  expect(screen.queryByText(KORA_ACTION_COPY.noneLeft)).toBeNull();
+  screen.getByRole("button", { name: taskFlow.viewTasks });
+});
+
+const completedAction = () =>
+  makeAction({
+    taskKind: "kora_review",
+    viewer: makeViewer({ relation: "completed" }),
+  });
+
+test("offers more reviews on a completed task while there are some, reviewing them in the task's panel", async () => {
+  moreAvailable = true;
+  renderTask(completedAction());
+  await screen.findByText(SENTENCE);
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  await extraReviewShown();
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
+test("drops the offer of more reviews when none is left after all, staying on the task", async () => {
+  moreAvailable = true;
+  moreLeft = false;
+  renderTask(completedAction());
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+    ).toBeNull(),
+  );
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
+test("says so when more reviews don't start, and stays on the task", async () => {
+  moreAvailable = true;
+  moreRefused = true;
+  renderTask(completedAction());
+  fireEvent.click(
+    await screen.findByRole("button", { name: KORA_ACTION_COPY.reviewMore }),
+  );
+  expect((await screen.findByRole("alert")).textContent).toBe(GENERIC_FAILURE);
+  expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
 test("offers no start when the member can't complete the action", () => {

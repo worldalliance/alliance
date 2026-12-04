@@ -13,6 +13,12 @@ export const KORA_REVIEW_PATH = `${KORA_PROJECT_PATH}/review`;
 export const koraActionReviewPath = (actionId: number) =>
   `/actions/${actionId}/review`;
 
+/** Opens the action's review page on the extra review `POST kora/review/more` started, instead of the action's own. */
+export const KORA_MORE_PARAM = "more";
+
+export const koraActionMorePath = (actionId: number) =>
+  `${koraActionReviewPath(actionId)}?${KORA_MORE_PARAM}`;
+
 /** What a review page tells the mobile app, when the app's WebView shows it. */
 export enum KoraWebViewMessage {
   /** The page shows its own close button, so the app hides its own. */

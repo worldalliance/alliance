@@ -83,27 +83,59 @@ describe("Kora review actions (e2e)", () => {
         await member()
           .get(`${reviewPath(actionId)}/progress`)
           .expect(200)
-      ).body;
+      ).body.started;
 
-    expect(await started(kora.id)).toEqual({ started: false });
-    expect(await started(kora.id)).toEqual({ started: false });
+    expect(await started(kora.id)).toBe(false);
+    expect(await started(kora.id)).toBe(false);
     await member().get(reviewPath(kora.id)).expect(200);
-    expect(await started(kora.id)).toEqual({ started: true });
-    expect(await started(other.id)).toEqual({ started: false });
+    expect(await started(kora.id)).toBe(true);
+    expect(await started(other.id)).toBe(false);
 
     const assignments = ctx.dataSource.getRepository(KoraAssignment);
     const { id, closesAt } = await assignments.findOneByOrFail({
       actionId: kora.id,
     });
     await assignments.update({ id }, { closesAt: new Date(0) });
-    expect(await started(kora.id)).toEqual({ started: false });
+    expect(await started(kora.id)).toBe(false);
     await assignments.update({ id }, { closesAt });
 
     await rate(member(), 3, reviewPath(kora.id));
-    expect(await started(kora.id)).toEqual({ started: false });
+    expect(await started(kora.id)).toBe(false);
     await request(ctx.app.getHttpServer())
       .get(`${reviewPath(kora.id)}/progress`)
       .expect(401);
+  });
+
+  it("offers a member more once their action is done, while some is left, as an extra assignment that completes no action", async () => {
+    await upload({ prefix: "A", count: 3, seconds: 450 });
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    const later = await liveAction("Later review", ActionTaskKind.KoraReview);
+    const agent = member();
+    const moreAvailable = async () =>
+      (await agent.get(`${reviewPath(kora.id)}/progress`).expect(200)).body
+        .moreAvailable;
+    const more = async () =>
+      (await agent.post("/kora/review/more").expect(200)).body;
+
+    expect(await moreAvailable()).toBe(false);
+    expect((await more()).phase).toBe(KoraReviewPhase.NoneLeft);
+    await rate(agent, 3, reviewPath(kora.id));
+    expect(await eventuallyCompleted(kora.id)).toBe(true);
+    expect(await moreAvailable()).toBe(true);
+    expect((await agent.get("/kora/review").expect(200)).body.phase).toBe(
+      KoraReviewPhase.NoneLeft,
+    );
+
+    const extra = await more();
+    expect(extra.phase).toBe(KoraReviewPhase.Reviewing);
+    expect(extra.assignment.extra).toBe(true);
+    await rate(agent, 2, "/kora/review");
+    const after = (await agent.get("/kora/review").expect(200)).body;
+    expect(after.phase).toBe(KoraReviewPhase.NoneLeft);
+    expect(after.extraReviews).toBe(1);
+    expect(await moreAvailable()).toBe(false);
+    await settle();
+    expect(await completed(later.id)).toBe(false);
   });
 
   it("resumes the action's own assignment on a later visit", async () => {

@@ -4,11 +4,9 @@ import {
   KoraReviewStatus,
 } from "@alliance/common/kora";
 import { R, type Result } from "@alliance/common/result";
-import { exportSchema } from "@alliance/kora-review/schemas";
-import type { KoraExport } from "@alliance/kora-review/types";
 import { Injectable, Logger } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { DataSource, type EntityManager, In, IsNull, Not } from "typeorm";
+import { DataSource, type EntityManager, IsNull, Not } from "typeorm";
 import type {
   KoraLoadedAssignment,
   KoraReviewState,
@@ -23,15 +21,13 @@ import {
   finishAssignment,
   stopAssignment,
 } from "./kora-completion";
-import {
-  changedResults,
-  checkExport,
-  resultTranscriptIds,
-  withoutResultsFor,
-} from "./kora-export-check";
 import { currentExport } from "./kora-export-upgrade";
 import { type KoraHome, koraHome } from "./kora-home";
-import { koraOffer, koraProgress } from "./kora-home-queries";
+import {
+  koraMemberCanReviewMore,
+  koraOffer,
+  koraProgress,
+} from "./kora-home-queries";
 import { openAssignment } from "./kora-open-assignment";
 import {
   bindNext,
@@ -42,35 +38,25 @@ import {
   inAssignment,
   loadedTranscript,
   newestOpenBatch,
-  releaseExpired,
 } from "./kora-pool";
 import { KoraProjectService } from "./kora-project.service";
-import { redactExport } from "./kora-redact";
-import { koraAjv, storedTranscript } from "./kora-upload";
+import {
+  type KoraSaved,
+  KoraSaveError,
+  type KoraSaveRefusal,
+  saveExport,
+} from "./kora-review-save";
 
 export type KoraIdentity = { userId: number } | { participantId: string };
 
-/** Members review only through their Kora review actions, which `forAction` starts. */
+/** A member's first review comes from a Kora review action, which `forAction` starts; only after one can they review more. */
 const isMember = (identity: KoraIdentity) => "userId" in identity;
-
-export enum KoraSaveError {
-  NotFound = "not_found",
-  Invalid = "invalid",
-}
-
-export type KoraSaved = { completed: boolean; removed: string[] };
 
 export enum KoraStopError {
   NotFound = "not_found",
   /** An action's assignment ends when its budget is reviewed, not on request. */
   Budgeted = "budgeted",
 }
-
-export type KoraSaveRefusal =
-  | { error: KoraSaveError.NotFound }
-  | { error: KoraSaveError.Invalid; reason: string };
-
-const validExport = koraAjv().compile<KoraExport>(exportSchema);
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === "object" && !Array.isArray(value)
@@ -107,7 +93,7 @@ export class KoraReviewService {
     });
   }
 
-  /** Starts another assignment once none is open, for a participant only. */
+  /** Starts another assignment once none is open, for a member only once they have finished one. */
   async more(identity: KoraIdentity): Promise<KoraReviewState> {
     const reviewer = await this.reviewerFor(identity);
     const status = (await this.projectService.project()).status;
@@ -115,7 +101,10 @@ export class KoraReviewService {
       await lockReviewer(manager, reviewer.id);
       const unfinished = await this.unfinished(manager, reviewer.id);
       if (unfinished) return this.reviewing(manager, reviewer, unfinished);
-      if (isMember(identity) || status !== KoraProjectStatus.Active) {
+      if (
+        status !== KoraProjectStatus.Active ||
+        (isMember(identity) && !(await this.hasCompleted(manager, reviewer.id)))
+      ) {
         return this.summary(manager, reviewer, KoraReviewPhase.NoneLeft);
       }
       return this.assign(manager, { reviewer });
@@ -172,17 +161,29 @@ export class KoraReviewService {
     });
   }
 
-  /** Whether the member has an unfinished review for the action that opening it would resume. */
-  async startedForAction(params: {
+  /**
+   * Whether the member has an unfinished review for the action that opening it
+   * would resume, and whether `more` would give them something to review.
+   */
+  async progressForAction(params: {
     userId: number;
     actionId: number;
-  }): Promise<boolean> {
-    return this.dataSource.getRepository(KoraAssignment).existsBy(
-      openAssignment({
-        actionId: params.actionId,
-        reviewer: { userId: params.userId },
-      }),
+  }): Promise<{ started: boolean; moreAvailable: boolean }> {
+    const manager = this.dataSource.manager;
+    // A read, so a member who never reviewed gets no reviewer row from it.
+    const reviewer = await manager.findOneBy(KoraReviewer, {
+      userId: params.userId,
+    });
+    if (!reviewer) return { started: false, moreAvailable: false };
+    const status = (await this.projectService.project()).status;
+    const started = await manager.existsBy(
+      KoraAssignment,
+      openAssignment({ actionId: params.actionId, reviewerId: reviewer.id }),
     );
+    const moreAvailable =
+      status === KoraProjectStatus.Active &&
+      (await koraMemberCanReviewMore(manager, reviewer.id));
+    return { started, moreAvailable };
   }
 
   /** Adds the client's report of active review time, capped by the time since its last report. */
@@ -231,78 +232,11 @@ export class KoraReviewService {
       if (!assignment) {
         return R.failure<KoraSaveRefusal>({ error: KoraSaveError.NotFound });
       }
-      await releaseExpired(manager, assignment.id);
-      const held = await heldRows(manager, assignment.id);
-      const { removed, dropped } = await this.droppedFrom(manager, {
+      return saveExport(manager, {
+        reviewer,
+        assignment,
         exported: params.exported,
-        assignmentId: assignment.id,
-        held,
-      });
-      const exported = withoutResultsFor(params.exported, dropped);
-      const checked = checkExport({
-        exported,
-        validate: validExport,
-        reviewerId: reviewer.id,
-        assignmentId: assignment.id,
-        transcripts: held.map((row) => {
-          const transcript = loadedTranscript(row);
-          return {
-            id: row.transcriptId,
-            contentHash: transcript.contentHash,
-            conversation: storedTranscript(transcript).conversation,
-          };
-        }),
-      });
-      if (!checked.ok) {
-        this.logger.warn(
-          `Refused Kora export for assignment ${assignment.id}: it ${checked.error}`,
-        );
-        return R.failure<KoraSaveRefusal>({
-          error: KoraSaveError.Invalid,
-          reason: checked.error,
-        });
-      }
-      const { statuses, profileAnswered, optOutCategories } = checked.value;
-      const now = new Date();
-      const changed = changedResults(
-        currentExport(assignment.export),
-        exported,
-      );
-      await manager.update(
-        KoraAssignment,
-        { id: assignment.id },
-        {
-          export: redactExport(exported),
-          lastActivityAt: now,
-        },
-      );
-      for (const [transcriptId, status] of statuses) {
-        await manager.update(
-          KoraAssignmentTranscript,
-          { assignmentId: assignment.id, transcriptId },
-          changed.has(transcriptId)
-            ? { status, lastActivityAt: now }
-            : { status },
-        );
-      }
-      if (optOutCategories.length > 0) {
-        await manager.query(
-          `UPDATE "kora_reviewer" SET "optOutCategories" = ARRAY(
-             SELECT DISTINCT unnest("optOutCategories" || $2::text[]) ORDER BY 1
-           ) WHERE "id" = $1`,
-          [reviewer.id, optOutCategories],
-        );
-      }
-      if (profileAnswered && !reviewer.profileAnsweredAt) {
-        await manager.update(
-          KoraReviewer,
-          { id: reviewer.id },
-          { profileAnsweredAt: now },
-        );
-      }
-      return R.success({
-        completed: assignment.completedAt !== null,
-        removed,
+        logger: this.logger,
       });
     });
   }
@@ -372,45 +306,6 @@ export class KoraReviewService {
       .orIgnore()
       .execute();
     return manager.findOneByOrFail(KoraReviewer, identity);
-  }
-
-  /**
-   * Results to drop for transcripts no longer in the assignment, released or
-   * taken out by a retire or delete, which a tool loaded before still sends.
-   * The save reports them so the tool swaps them.
-   */
-  private async droppedFrom(
-    manager: EntityManager,
-    params: {
-      exported: Record<string, unknown>;
-      assignmentId: string;
-      held: KoraAssignmentTranscript[];
-    },
-  ): Promise<{ removed: string[]; dropped: Set<string> }> {
-    const heldIds = new Set(params.held.map((row) => row.transcriptId));
-    const unheld = resultTranscriptIds(params.exported).filter(
-      (id) => !heldIds.has(id),
-    );
-    if (unheld.length === 0) return { removed: [], dropped: new Set() };
-    const releasedRows = await manager.find(KoraAssignmentTranscript, {
-      where: {
-        assignmentId: params.assignmentId,
-        transcriptId: In(unheld),
-        status: KoraReviewStatus.Released,
-      },
-      select: { transcriptId: true },
-    });
-    const released = releasedRows.map((r) => r.transcriptId);
-    const live = await manager.find(KoraTranscript, {
-      where: { id: In(unheld), batch: { retiredAt: IsNull() } },
-      select: { id: true },
-    });
-    const liveIds = new Set(live.map((t) => t.id));
-    const dropped = new Set([
-      ...released,
-      ...unheld.filter((id) => !liveIds.has(id)),
-    ]);
-    return { removed: [...dropped], dropped };
   }
 
   private unfinished(manager: EntityManager, reviewerId: string) {

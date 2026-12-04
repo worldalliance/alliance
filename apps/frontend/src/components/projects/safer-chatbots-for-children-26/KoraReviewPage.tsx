@@ -1,6 +1,5 @@
 import { KORA_PROJECT_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
-import { taskFlow } from "@alliance/shared/lib/copy";
 import { cn } from "@alliance/shared/styles/util";
 import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
 import { href, Navigate, useNavigate } from "react-router";
@@ -37,25 +36,6 @@ const THANKS = (
     {REVIEW_COPY.thanksHeading}
   </h1>
 );
-
-/** Members review only through their tasks, so their end state leads there instead of to more reviews. */
-function MemberFinished({ onViewTasks }: { onViewTasks: () => void }) {
-  return (
-    <section className="flex flex-col gap-4" aria-labelledby="kora-thanks">
-      {THANKS}
-      <p role="status" className="text-lg">
-        {REVIEW_COPY.memberNoneLeft}
-      </p>
-      <Button
-        color={ButtonColor.Black}
-        className="self-start"
-        onClick={onViewTasks}
-      >
-        {taskFlow.viewTasks}
-      </Button>
-    </section>
-  );
-}
 
 function Finished({
   state,
@@ -160,17 +140,12 @@ export default function KoraReviewPage() {
       );
     case KoraReviewPhase.Finished:
     case KoraReviewPhase.NoneLeft:
+      // Members review more from their completed task, never from here.
+      if (member.isAuthenticated)
+        return <Navigate to={href("/tasks")} replace />;
       return shell(
         <div className={cn(SITE_COL, "max-w-2xl py-12")}>
-          {member.isAuthenticated ? (
-            <MemberFinished
-              onViewTasks={
-                closeWebView ?? (() => void navigate(href("/tasks")))
-              }
-            />
-          ) : (
-            <Finished state={state} more={review.more} />
-          )}
+          <Finished state={state} more={review.more} />
         </div>,
       );
     default:

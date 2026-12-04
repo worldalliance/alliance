@@ -126,7 +126,7 @@ export class KoraActionReviewController {
     );
   }
 
-  /** Reads only, so a task card can ask without starting a review. */
+  /** Reads only, so a task card can ask without starting a review, or whether to offer more. */
   @Get(":id/kora-review/progress")
   @UseGuards(AuthGuard)
   @ApiOkResponse({ type: KoraActionReviewProgressDto })
@@ -135,7 +135,7 @@ export class KoraActionReviewController {
     @Request() req: JwtRequest,
   ): Promise<KoraActionReviewProgressDto> {
     return new KoraActionReviewProgressDto(
-      await this.reviewService.startedForAction({
+      await this.reviewService.progressForAction({
         userId: req.user.sub,
         actionId: id,
       }),
