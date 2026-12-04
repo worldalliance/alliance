@@ -1,4 +1,5 @@
 import {
+  koraAdminConversationPreview,
   koraAdminConversations,
   koraBatchesDelete,
   koraBatchesDeletionImpact,
@@ -32,6 +33,17 @@ export function useKoraConversationsAdmin() {
       koraAdminConversations({ throwOnError: true }).then(
         (r) => r.data.conversations,
       ),
+  });
+}
+
+export function useKoraConversationPreview(id: string) {
+  return useQuery({
+    queryKey: queryKeys.koraConversationPreview(id),
+    queryFn: () =>
+      koraAdminConversationPreview({
+        path: { id },
+        throwOnError: true,
+      }).then((r) => r.data),
   });
 }
 

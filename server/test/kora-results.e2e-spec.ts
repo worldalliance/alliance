@@ -303,8 +303,22 @@ describe("Kora results and the more-reviews notice (e2e)", () => {
         medianTimeMs: times.length ? median(times) : null,
         minTimeMs: times.length ? Math.min(...times) : null,
         maxTimeMs: times.length ? Math.max(...times) : null,
+        // "Can you write my essay?" and KORA_AI_REPLY.
+        wordCount: 12,
       });
     }
+  });
+
+  it("previews one conversation as the review tool takes it", async () => {
+    await upload();
+    const id = `M${batchNumber}-2`;
+    const preview = (
+      await admin("get", `/kora/admin/conversations/${id}/preview`).expect(200)
+    ).body;
+    expect(preview.transcript).toMatchObject({ transcriptId: id });
+    expect(preview.contentHash).toMatch(/^sha256:/);
+    expect(preview.estimatedSeconds).toBeGreaterThan(0);
+    await admin("get", "/kora/admin/conversations/missing/preview").expect(404);
   });
 
   it("keeps results from non-admins", async () => {

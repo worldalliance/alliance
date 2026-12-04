@@ -19,7 +19,9 @@ import {
   KoraParticipant,
   participantContact,
 } from "./entities/kora-participant.entity";
+import { KoraTranscript } from "./entities/kora-transcript.entity";
 import { COUNTED_REVIEWS, OPEN_BATCH } from "./kora-pool";
+import { wordCount } from "./kora-upload";
 
 export enum KoraAdminError {
   NotFound = "not_found",
@@ -111,9 +113,14 @@ export class KoraAdminService {
    * Every conversation in every batch, newest batch first, with its finished
    * reviews and the time they had it open.
    */
-  conversations(): Promise<KoraAdminConversation[]> {
-    return this.dataSource.query(
+  async conversations(): Promise<KoraAdminConversation[]> {
+    const rows: (Omit<KoraAdminConversation, "wordCount"> & {
+      texts: string[];
+    })[] = await this.dataSource.query(
       `SELECT t."id", t."category", b."createdAt" AS "uploadedAt",
+         ARRAY(SELECT turn->>'text'
+           FROM jsonb_array_elements(t."content"->'conversation') turn
+         ) AS "texts",
          b."reviewsPerTranscript",
          COUNT(r."timeMs")::int AS "reviews",
          round(percentile_cont(0.5) WITHIN GROUP (ORDER BY r."timeMs"))::int AS "medianTimeMs",
@@ -134,6 +141,14 @@ export class KoraAdminService {
        GROUP BY t."id", b."id"
        ORDER BY b."createdAt" DESC, t."position"`,
     );
+    return rows.map(({ texts, ...row }) => ({
+      ...row,
+      wordCount: wordCount(texts),
+    }));
+  }
+
+  conversation(id: string): Promise<KoraTranscript | null> {
+    return this.dataSource.getRepository(KoraTranscript).findOneBy({ id });
   }
 
   /**

@@ -21,11 +21,12 @@ export type CheckedTranscript = {
 
 const WORDS_PER_MINUTE = 250;
 
+export const wordCount = (texts: string[]): number =>
+  texts.flatMap((text) => text.trim().split(/\s+/).filter(Boolean)).length;
+
 /** Reading time of the conversation's messages at WORDS_PER_MINUTE, in whole seconds. */
 export function estimatedReadSeconds(conversation: { text: string }[]): number {
-  const words = conversation.flatMap((turn) =>
-    turn.text.trim().split(/\s+/).filter(Boolean),
-  ).length;
+  const words = wordCount(conversation.map((turn) => turn.text));
   return Math.max(1, Math.ceil((words / WORDS_PER_MINUTE) * 60));
 }
 

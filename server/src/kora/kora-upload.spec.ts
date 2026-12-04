@@ -6,6 +6,7 @@ import {
   checkTranscripts,
   contentHash,
   estimatedReadSeconds,
+  wordCount,
 } from "./kora-upload";
 
 const check = (text: string, existing: string[] = [], retired: string[] = []) =>
@@ -134,5 +135,12 @@ describe("estimatedReadSeconds", () => {
     expect(estimatedReadSeconds([turn(1)])).toBe(1);
     expect(estimatedReadSeconds([turn(251)])).toBe(61);
     expect(estimatedReadSeconds([{ text: "   " }])).toBe(1);
+  });
+});
+
+describe("wordCount", () => {
+  it("counts whitespace-separated words across every text", () => {
+    expect(wordCount(["  Hi there,\nfriend ", "ok", "   "])).toBe(4);
+    expect(wordCount([])).toBe(0);
   });
 });

@@ -1,15 +1,11 @@
-import { mountKoraReview } from "@alliance/kora-review";
-import { parseKoraTranscript } from "@alliance/kora-review/parse";
-import "@alliance/kora-review/style.css";
 import { Eye } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { useParams } from "react-router";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
 import { useRandomKoraTranscript } from "../../lib/useKoraBatchesAdmin";
 import { PlaceId, placeById, tabHref } from "../../places";
 import Button, { ButtonVariant } from "../../ui/Button";
-import { cn } from "../../ui/cn";
 import { ErrorState, LOAD_FAILED_FALLBACK } from "../../ui/templates/States";
+import { KoraReviewPreview } from "./KoraReviewPreview";
 
 const ASSIGNMENTS_HREF = tabHref(placeById(PlaceId.KoraParticipants), {
   tab: "assignments",
@@ -18,33 +14,6 @@ const ASSIGNMENTS_HREF = tabHref(placeById(PlaceId.KoraParticipants), {
 export default function TranscriptPreviewPage() {
   const { batchId = "" } = useParams();
   const preview = useRandomKoraTranscript(batchId);
-  const mountAt = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!preview.data || !mountAt.current) return;
-    const handle = mountKoraReview(mountAt.current, {
-      reviewerId: "admin-preview",
-      assignment: {
-        batchId: `preview-${batchId}`,
-        budgetSeconds: preview.data.estimatedSeconds,
-        transcripts: [
-          {
-            transcript: parseKoraTranscript(preview.data.transcript),
-            contentHash: preview.data.contentHash,
-            estimatedSeconds: preview.data.estimatedSeconds,
-          },
-        ],
-      },
-      savedExport: null,
-      collectProfile: false,
-      collectExitSurvey: false,
-      save: () => Promise.resolve(),
-      next: () => Promise.resolve(null),
-      onComplete: () => {},
-      onSaveStateChange: () => {},
-    });
-    return () => handle.unmount();
-  }, [preview.data, batchId]);
 
   return (
     <div className="flex h-svh flex-col bg-surface">
@@ -87,9 +56,10 @@ export default function TranscriptPreviewPage() {
           />
         </div>
       )}
-      <div
-        ref={mountAt}
-        className={cn("isolate min-h-0 flex-1", preview.isError && "hidden")}
+      <KoraReviewPreview
+        preview={preview.data}
+        batchId={`preview-${batchId}`}
+        className={preview.isError ? "hidden" : undefined}
       />
     </div>
   );
