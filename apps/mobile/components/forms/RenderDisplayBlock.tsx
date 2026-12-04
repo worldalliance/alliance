@@ -187,6 +187,9 @@ export function RenderDisplayBlockMobile({
       );
     case "divider":
       return <View className="h-px bg-zinc-200" />;
+    // visibleInApp hides it.
+    case "downloadApp":
+      return null;
     case "spacer": {
       const sizes: Record<NonNullable<typeof block.size>, string> = {
         xs: "h-2",

@@ -69,6 +69,7 @@ const BLOCK_TEXT_LINES: Record<DisplayKind, TextLines | null> = {
   previousAnswer: null,
   userLocation: null,
   chatTranscript: null,
+  downloadApp: null,
 };
 
 function inlineBlockText(

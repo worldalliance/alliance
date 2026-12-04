@@ -205,6 +205,7 @@ const renderDisplay = (block: DisplayBlock): string | null => {
       );
     case "divider":
     case "spacer":
+    case "downloadApp":
       return null;
     default:
       throw new Error(`unknown display kind: ${block satisfies never}`);

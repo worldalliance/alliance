@@ -53,6 +53,7 @@ const HOLDS_CHILDREN = {
   chatTranscript: false,
   expertMessage: false,
   accordion: true,
+  downloadApp: false,
 } as const satisfies Record<PageItem["kind"], boolean>;
 
 type ContainerKind = {

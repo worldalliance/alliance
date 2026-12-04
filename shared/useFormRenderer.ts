@@ -13,6 +13,8 @@ import {
   type FormSchema,
   type FormValue,
   type ListSubField,
+  type Page,
+  type PageItem,
 } from "@alliance/common/forms/form-schema";
 import {
   NO_OPTIONS,
@@ -181,6 +183,15 @@ export function useFormVisibility(args: {
   currentPageIndex: number;
   setCurrentPageIndex: (index: number) => void;
   effectiveDeviceType: DeviceVisibilityTarget;
+  /**
+   * Pages to leave out whatever their conditions, given which elements show;
+   * must be referentially stable. Client only: the server still requires a
+   * page's visible required questions, so exclude only pages that have none.
+   */
+  isPageExcluded?: (
+    page: Page,
+    isElementVisible: (element: PageItem) => boolean,
+  ) => boolean;
   visibilityValidatorResults: Record<number, boolean>;
   fieldLookup: Map<string, AnyField>;
   previousAnswerData: ConditionExtras["previousAnswerData"];
@@ -206,6 +217,7 @@ export function useFormVisibility(args: {
     currentPageIndex,
     setCurrentPageIndex,
     effectiveDeviceType,
+    isPageExcluded,
     visibilityValidatorResults,
     fieldLookup,
     previousAnswerData,
@@ -364,15 +376,25 @@ export function useFormVisibility(args: {
     [effectiveFormData, visibilityExtrasReadOnly],
   );
 
-  const visiblePageIndices = useMemo(
-    () =>
-      getVisiblePageIndices(
-        schema.pages ?? [],
-        effectiveFormData,
-        visibilityExtrasReadOnly,
-      ),
-    [schema.pages, effectiveFormData, visibilityExtrasReadOnly],
-  );
+  const visiblePageIndices = useMemo(() => {
+    const visible = getVisiblePageIndices(
+      schema.pages ?? [],
+      effectiveFormData,
+      visibilityExtrasReadOnly,
+    );
+    const kept = visible.filter(
+      (index) =>
+        !isPageExcluded?.(schema.pages[index], isElementCurrentlyVisible),
+    );
+    // A form whose every page is excluded keeps them, so it can still be completed.
+    return kept.length > 0 ? kept : visible;
+  }, [
+    schema.pages,
+    effectiveFormData,
+    visibilityExtrasReadOnly,
+    isPageExcluded,
+    isElementCurrentlyVisible,
+  ]);
 
   const nextVisiblePageIndex = useMemo(
     () => getNextVisiblePageIndex(visiblePageIndices, currentPageIndex),

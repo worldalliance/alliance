@@ -39,6 +39,7 @@ const LINKED_DISPLAY_FIELDS: LinkedFields = {
   userLocation: [],
   chatTranscript: ["messages"],
   accordion: [],
+  downloadApp: [],
 };
 const LINKED_COPY_TEXT: Record<CopyTextFormat, boolean> = {
   [CopyTextFormat.Plain]: false,

@@ -316,6 +316,11 @@ export const membershipFaq: {
 export const waitingForImageUpload =
   "Waiting for your photo to finish uploading.";
 
+export const profilePhoto = {
+  add: "Add photo",
+  change: "Change photo",
+} as const;
+
 export const cancelImageUpload = "Stop uploading this photo";
 
 export const cancelAllImageUploads = "Stop uploading";
@@ -380,8 +385,8 @@ export const linkHints = {
 } as const;
 
 export const outputFieldPublicToggle = {
-  showPublicly: "Show my response to other members",
-  hidePublicly: "Hide my response from others",
+  showPublicly: "Post my response to Activity",
+  hidePublicly: "Don't post my response to Activity",
 } as const;
 
 export const shareInfoPubliclyToggle = {

@@ -28,14 +28,17 @@ export function OptionText({
 const fold = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
-/** Whether typing `query` keeps an option: its label or detail contains it, ignoring case and accents. */
+/** Whether typing `query` keeps an option: its label, detail or a keyword contains it, ignoring case and accents. */
 export const optionMatches = (
-  option: { label: string; detail?: string | null },
+  option: {
+    label: string;
+    detail?: string | null;
+    keywords?: readonly string[];
+  },
   query: string,
 ) => {
   const q = fold(query.trim());
-  return (
-    fold(option.label).includes(q) ||
-    (!!option.detail && fold(option.detail).includes(q))
+  return [option.label, option.detail, ...(option.keywords ?? [])].some(
+    (text) => text != null && fold(text).includes(q),
   );
 };

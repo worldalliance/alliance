@@ -329,6 +329,13 @@ export const chatTranscriptBlockSchema = z.strictObject({
 });
 export type ChatTranscriptBlock = z.infer<typeof chatTranscriptBlockSchema>;
 
+export const downloadAppBlockSchema = z.strictObject({
+  ...baseBlockFields,
+  kind: z.literal("downloadApp"),
+  ...baseContentFields,
+});
+export type DownloadAppBlock = z.infer<typeof downloadAppBlockSchema>;
+
 export const expertMessageBlockSchema = z.strictObject({
   ...baseBlockFields,
   kind: z.literal("expertMessage"),
@@ -402,6 +409,7 @@ export const displayBlockSchema = z.discriminatedUnion("kind", [
   chatTranscriptBlockSchema,
   expertMessageBlockSchema,
   accordionBlockSchema,
+  downloadAppBlockSchema,
 ]);
 export type DisplayBlock = z.infer<typeof displayBlockSchema>;
 export type DisplayKind = DisplayBlock["kind"];
@@ -423,6 +431,7 @@ const _NESTABLE_BY_KIND = {
   previousAnswer: false,
   userLocation: false,
   accordion: false,
+  downloadApp: false,
 } as const satisfies Record<DisplayKind, boolean>;
 
 type OptedInNestableKind = {
@@ -460,6 +469,7 @@ export const MANUAL_IMPORT_FIELD_BY_KIND: Record<
   chatTranscript: null,
   expertMessage: "text",
   accordion: null,
+  downloadApp: null,
 };
 
 export const manualImportClipboardSchema = z

@@ -192,6 +192,7 @@ export function RenderField({
           field={field}
           fileUpload={fileUpload}
           fileUploadSlot={fileUploadSlot}
+          user={user}
         />
       );
 

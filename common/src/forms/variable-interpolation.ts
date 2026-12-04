@@ -37,6 +37,7 @@ const INTERPOLATED_DISPLAY_FIELDS: Record<DisplayKind, readonly string[]> = {
   spacer: [],
   html: [],
   accordion: [],
+  downloadApp: [],
 };
 
 const IMAGES_ITEM_PROPS = ["alt", "caption"] as const;

@@ -22,6 +22,7 @@ const FACTORIES: {
     thickness: "thin",
   }),
   spacer: (id) => ({ type: "display", kind: "spacer", id, size: "md" }),
+  downloadApp: (id) => ({ type: "display", kind: "downloadApp", id }),
   html: (id) => ({
     type: "display",
     kind: "html",

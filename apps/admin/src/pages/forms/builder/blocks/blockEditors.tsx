@@ -3,6 +3,7 @@ import type {
   DisplayKind,
 } from "@alliance/common/forms/display-blocks";
 import { EditableAccordionBlock } from "./EditableAccordionBlock";
+import { EditableDownloadAppBlock } from "./EditableDownloadAppBlock";
 import { EditablePreviousAnswerBlock } from "./EditablePreviousAnswerBlock";
 import { EditableUserLocationBlock } from "./EditableUserLocationBlock";
 import { NESTED_BLOCK_EDITORS } from "./nestedBlockEditors";
@@ -13,6 +14,7 @@ const BLOCK_EDITORS: { [K in DisplayKind]: BlockEditor<K> } = {
   previousAnswer: EditablePreviousAnswerBlock,
   userLocation: EditableUserLocationBlock,
   accordion: EditableAccordionBlock,
+  downloadApp: EditableDownloadAppBlock,
 };
 
 function renderEditorOfKind<K extends DisplayKind>(
