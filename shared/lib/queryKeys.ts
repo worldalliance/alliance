@@ -145,6 +145,8 @@ export const queryKeys = {
   koraParticipantsAdmin: () => ["koraAdminOverview"] as const,
   koraBatchesAdmin: () => ["koraBatchesList"] as const,
   koraConversationsAdmin: () => ["koraAdminConversations"] as const,
+  koraConversationPreview: (id: string) =>
+    ["koraAdminConversationPreview", id] as const,
   koraBatchEventsAdmin: () => ["koraBatchesEvents"] as const,
   koraAssignmentExport: (assignmentId: string) =>
     ["koraResultsAssignment", assignmentId] as const,

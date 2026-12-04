@@ -35,7 +35,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  SortDirection as TableSortDirection,
 } from "../../ui/Table";
 import { Banner, BannerTone } from "../../ui/templates/Banner";
 import {
@@ -53,7 +52,7 @@ import {
 } from "../../ui/templates/States";
 import { useToast } from "../../ui/ToastProvider";
 import { useFocusAfterRemoval } from "../../ui/useFocusAfterRemoval";
-import { useParticipantSort } from "./useParticipantSort";
+import { type Sorting, useUrlSort } from "./useUrlSort";
 
 type Deletion = {
   kind: KoraRecordKind;
@@ -66,9 +65,10 @@ type Deletion = {
   removed: () => void;
 };
 
-const TABLE_DIRECTION: Record<SortDirection, TableSortDirection> = {
-  [SortDirection.Asc]: TableSortDirection.Ascending,
-  [SortDirection.Desc]: TableSortDirection.Descending,
+const SORT_COLUMNS = Object.values(ParticipantSort);
+const NEWEST_FIRST: Sorting<ParticipantSort> = {
+  by: ParticipantSort.SignedUp,
+  direction: SortDirection.Desc,
 };
 
 const panelSkeleton = (columns: number, rows: number) => (
@@ -83,9 +83,11 @@ const panelSkeleton = (columns: number, rows: number) => (
 export function ParticipantsTab() {
   const overview = useKoraParticipantsAdmin();
   const [q, setQ] = useListSearch();
-  const [sort, toggleSort] = useParticipantSort();
-  const sortedBy = (column: ParticipantSort) =>
-    sort.by === column ? TABLE_DIRECTION[sort.direction] : null;
+  const {
+    sort,
+    toggle: toggleSort,
+    directionOf: sortedBy,
+  } = useUrlSort(SORT_COLUMNS, NEWEST_FIRST);
   const confirm = useConfirmOnPage();
   const { success } = useToast();
   const [problem, setProblem] = useState<string | null>(null);

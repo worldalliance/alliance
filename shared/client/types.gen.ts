@@ -4446,6 +4446,10 @@ export type KoraAdminConversationDto = {
     medianTimeMs: number | null;
     minTimeMs: number | null;
     maxTimeMs: number | null;
+    /**
+     * Words across every turn, child and AI
+     */
+    wordCount: number;
 };
 
 export type KoraAdminConversationsDto = {
@@ -15037,6 +15041,30 @@ export type KoraAdminConversationsResponses = {
 };
 
 export type KoraAdminConversationsResponse = KoraAdminConversationsResponses[keyof KoraAdminConversationsResponses];
+
+export type KoraAdminConversationPreviewData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/kora/admin/conversations/{id}/preview';
+};
+
+export type KoraAdminConversationPreviewErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraAdminConversationPreviewError = KoraAdminConversationPreviewErrors[keyof KoraAdminConversationPreviewErrors];
+
+export type KoraAdminConversationPreviewResponses = {
+    200: KoraTranscriptPreviewDto;
+};
+
+export type KoraAdminConversationPreviewResponse = KoraAdminConversationPreviewResponses[keyof KoraAdminConversationPreviewResponses];
 
 export type KoraAdminDeleteParticipantData = {
     body?: never;

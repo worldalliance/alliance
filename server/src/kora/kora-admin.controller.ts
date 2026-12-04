@@ -24,6 +24,7 @@ import {
   KoraAdminConversationsDto,
   KoraAdminOverviewDto,
 } from "./dto/kora-admin.dto";
+import { KoraTranscriptPreviewDto } from "./dto/kora-batch.dto";
 import {
   KoraAdminProjectDto,
   KoraNotifyQueuedDto,
@@ -129,6 +130,18 @@ export class KoraAdminController {
     return new KoraAdminConversationsDto(
       await this.adminService.conversations(),
     );
+  }
+
+  @Get("conversations/:id/preview")
+  @ApiOkResponse({ type: KoraTranscriptPreviewDto })
+  async conversationPreview(
+    @Param("id") id: string,
+  ): Promise<KoraTranscriptPreviewDto> {
+    const transcript = await this.adminService.conversation(id);
+    if (!transcript) {
+      throw new NotFoundException("Conversation not found");
+    }
+    return new KoraTranscriptPreviewDto(transcript);
   }
 
   @Delete("participants/:id")
