@@ -1,6 +1,6 @@
 import { KoraUserBatchStatus } from "@alliance/common/kora";
 import type { KoraHomeDto, KoraUserBatchDto } from "@alliance/shared/client";
-import { differenceInCalendarDays } from "date-fns";
+import { taskFlow } from "@alliance/shared/lib/copy";
 import { z } from "zod";
 import { HOME_COPY } from "./copy";
 
@@ -12,54 +12,35 @@ export enum HeroAction {
 }
 
 export type Hero = {
-  heading: string;
+  /** Stands in for the task's instructions once the participant has finished or caught up. */
+  status: string | null;
+  closesAt: string | null;
   action: { kind: HeroAction; label: string } | null;
   note: string | null;
   /** The open assignment the participant can stop, one without a budget that has reviews. */
   stoppable: string | null;
 };
 
-const CLOSES_SOON_DAYS = 2;
-
 export const statusOf = (batch: KoraUserBatchDto) =>
   z.enum(KoraUserBatchStatus).parse(batch.status);
-
-export const formatLongDate = (iso: string) =>
-  new Intl.DateTimeFormat("en", { month: "long", day: "numeric" }).format(
-    new Date(iso),
-  );
 
 export const formatShortDate = (iso: string) =>
   new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(
     new Date(iso),
   );
 
-function deadline(closesAt: string | null, now: Date): string {
-  if (!closesAt) return "";
-  const days = differenceInCalendarDays(new Date(closesAt), now);
-  const soon =
-    days >= 0 && days <= CLOSES_SOON_DAYS
-      ? HOME_COPY.closesSoon(
-          new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(
-            days,
-            "day",
-          ),
-        )
-      : "";
-  return HOME_COPY.by(formatLongDate(closesAt)) + soon;
-}
-
-export function heroOf(home: KoraHomeDto, now: Date): Hero {
+export function heroOf(home: KoraHomeDto): Hero {
   const find = (status: KoraUserBatchStatus) =>
     home.userBatches.find((b) => statusOf(b) === status);
   const open = find(KoraUserBatchStatus.Open);
   if (open) {
     const started = open.progress > 0;
     return {
-      heading: HOME_COPY.review + deadline(open.closesAt, now),
+      status: null,
+      closesAt: open.closesAt,
       action: {
         kind: HeroAction.Continue,
-        label: started ? HOME_COPY.continueReviewing : HOME_COPY.startReviewing,
+        label: started ? taskFlow.continue : taskFlow.begin,
       },
       note: started ? HOME_COPY.progress(open.progress) : HOME_COPY.startIntro,
       stoppable: started && open.remainingMinutes === null ? open.id : null,
@@ -71,7 +52,8 @@ export function heroOf(home: KoraHomeDto, now: Date): Hero {
   );
   if (ready && latest && statusOf(latest) === KoraUserBatchStatus.Done) {
     return {
-      heading: HOME_COPY.reviewedThanks(latest.progress),
+      status: HOME_COPY.reviewedThanks(latest.progress),
+      closesAt: ready.closesAt,
       action: { kind: HeroAction.Start, label: HOME_COPY.reviewAnother },
       note: null,
       stoppable: null,
@@ -79,14 +61,16 @@ export function heroOf(home: KoraHomeDto, now: Date): Hero {
   }
   if (ready) {
     return {
-      heading: HOME_COPY.review + deadline(ready.closesAt, now),
-      action: { kind: HeroAction.Start, label: HOME_COPY.startReviewing },
+      status: null,
+      closesAt: ready.closesAt,
+      action: { kind: HeroAction.Start, label: taskFlow.begin },
       note: HOME_COPY.startIntro,
       stoppable: null,
     };
   }
   return {
-    heading: HOME_COPY.caughtUp,
+    status: HOME_COPY.caughtUp,
+    closesAt: null,
     action: null,
     note: HOME_COPY.caughtUpNote,
     stoppable: null,

@@ -9,43 +9,16 @@ import { SITE_COL } from "../../../site/ui";
 import { WaitlistHeroImages } from "../democratic-grantmaking-26/DemocraticGrantmaking26";
 import { AboutSections } from "./AboutSections";
 import { ChatbotUseStat } from "./ChatbotUseStat";
-import {
-  HERO_IMAGES,
-  PARTICIPANT_GOAL,
-  SHOW_FACTS,
-  SHOW_TIMELINE,
-  SIGNUP_NOTE,
-} from "./copy";
+import { HERO_IMAGES, SHOW_FACTS, SHOW_TIMELINE, SIGNUP_NOTE } from "./copy";
 import { ExpertList } from "./ExpertList";
 import { FactBlocks } from "./FactBlocks";
 import { KoraClosedNotice } from "./KoraClosedNotice";
 import { KoraNavbar } from "./KoraNavbar";
 import { KoraSignIn } from "./KoraSignIn";
 import { NewsCollage } from "./NewsCollage";
-import { ParticipantsBar } from "./ParticipantsBar";
 import { ProjectTimeline } from "./ProjectTimeline";
-import { useKoraParticipantCount } from "./useKoraParticipant";
 
 const PROJECT_COL = cn(SITE_COL, "lg:max-w-[1400px]");
-
-function ProjectProgress() {
-  const participants = useKoraParticipantCount();
-  if (participants.data !== undefined) {
-    return (
-      <ParticipantsBar
-        participants={participants.data}
-        goal={PARTICIPANT_GOAL}
-      />
-    );
-  }
-  return (
-    <p className="site-sans text-base text-[var(--site-ink)]/70">
-      {participants.isError
-        ? "Participant count unavailable"
-        : "Loading participant count…"}
-    </p>
-  );
-}
 
 function ClosedSignIn() {
   const returningFromProvider = useOAuthNotice() !== null;
@@ -134,7 +107,6 @@ export function KoraSignUpPage({ closed }: { closed: boolean }) {
             "flex flex-col gap-12 pb-20 md:gap-16 md:pb-24 lg:pb-32",
           )}
         >
-          <ProjectProgress />
           {SHOW_TIMELINE && <ProjectTimeline currentIdx={0} />}
           <AboutSections />
           {SHOW_FACTS && <FactBlocks />}

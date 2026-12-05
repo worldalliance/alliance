@@ -1,6 +1,7 @@
 import { KORA_PROJECT_PATH, KoraProjectStatus } from "@alliance/common/kora";
 import type { KoraParticipantDto } from "@alliance/shared/client";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test } from "bun:test";
@@ -9,6 +10,7 @@ import { AuthContext } from "../../../lib/AuthContext";
 import { InviteSessionProvider } from "../../../site/invite/InviteSession";
 import { testAuthUser } from "../../../stories/testData";
 import { authValue } from "../../../testing/authValue";
+import { HOME_COPY } from "./copy";
 import { ALLIANCE_BLURB } from "./KoraNavbar";
 import SaferChatbotsForChildren26 from "./SaferChatbotsForChildren26";
 
@@ -29,7 +31,6 @@ serveApi(
   routes({
     "GET /kora/me": () =>
       Response.json({ participant, pendingCode: null, signupPending: false }),
-    "GET /kora/participants/count": () => Response.json({ count: 123 }),
     "POST /kora/sign-out": () =>
       new Response(null, { status: signOutFails ? 500 : 204 }),
     "GET /kora/review/home": () =>
@@ -46,6 +47,7 @@ serveApi(
           },
         ],
       }),
+    "GET /actions/kora-review/current": () => Response.json({ actionId: null }),
     "GET /kora/project": () =>
       projectFails
         ? new Response(null, { status: 500 })
@@ -63,13 +65,15 @@ beforeEach(() => {
 const renderPage = (member: Parameters<typeof authValue>[0] = {}) =>
   render(
     <MemoryRouter initialEntries={[KORA_PROJECT_PATH]}>
-      <QueryClientProvider client={new QueryClient()}>
-        <AuthContext.Provider value={authValue(member)}>
-          <InviteSessionProvider>
-            <SaferChatbotsForChildren26 />
-          </InviteSessionProvider>
-        </AuthContext.Provider>
-      </QueryClientProvider>
+      <SiteAppProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <AuthContext.Provider value={authValue(member)}>
+            <InviteSessionProvider>
+              <SaferChatbotsForChildren26 />
+            </InviteSessionProvider>
+          </AuthContext.Provider>
+        </QueryClientProvider>
+      </SiteAppProvider>
     </MemoryRouter>,
   );
 
@@ -90,13 +94,6 @@ test("shows a visitor who hasn't signed up the sign-up page", async () => {
 
   await screen.findByRole("button", { name: "Continue" });
   expect(h1()).toBe("Make AI chatbots safer for kids");
-});
-
-test("counts Kora participants, not Alliance members, toward the goal", async () => {
-  participant = null;
-  renderPage();
-
-  await screen.findByText("123 participants");
 });
 
 test("welcomes a participant", async () => {
@@ -227,10 +224,8 @@ test("shows a signed-in participant their home base once the project is active",
   status = KoraProjectStatus.Active;
   renderPage();
 
-  await screen.findByRole("heading", {
-    level: 1,
-    name: "Review conversations",
-  });
+  await screen.findByRole("heading", { level: 1, name: HOME_COPY.title });
+  await screen.findByRole("button", { name: "Begin" });
   expect(screen.queryByText("Thank you for joining the waitlist")).toBeNull();
   expect(screen.queryByText(/KoraBench/)).toBeNull();
   expect(screen.queryByRole("switch", { name: "Remind me" })).toBeNull();

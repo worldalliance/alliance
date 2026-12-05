@@ -1,3 +1,4 @@
+import { ActionTaskKind } from "@alliance/common/actionTask";
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "src/user/entities/user.entity";
@@ -39,6 +40,21 @@ export class ActionVisibilityService {
     private readonly cohortAdmissionService: CohortAdmissionService,
     private readonly singleMemberCohortService: SingleMemberCohortService,
   ) {}
+
+  /** The newest Kora review action whose page opens for a signed-out visitor, as the Kora project's participants are. */
+  async newestOpenKoraReviewActionId(): Promise<number | null> {
+    const actions = await this.actionRepository.find({
+      where: { taskKind: ActionTaskKind.KoraReview },
+      relations: { events: true },
+      order: { id: "DESC" },
+    });
+    for (const action of actions.map(parseAction)) {
+      if (await this.userCanOpenAction({ action, user: null })) {
+        return action.id;
+      }
+    }
+    return null;
+  }
 
   /** Whether the action's page opens for the user: a public-only action opens for anyone, though feeds leave it out. */
   async userCanOpenAction(params: ActionAccessParams): Promise<boolean> {

@@ -2361,6 +2361,13 @@ export type UpdateClusterDto = {
     displayName: string;
 };
 
+export type CurrentKoraActionDto = {
+    /**
+     * The newest Kora review action a signed-out visitor can open, or null with none
+     */
+    actionId: number | null;
+};
+
 export type KoraReviewPhase = 'reviewing' | 'finished' | 'none_left' | 'not_active';
 
 export type KoraTranscriptPreviewDto = {
@@ -11483,6 +11490,28 @@ export type HealthDbResponses = {
 };
 
 export type HealthDbResponse = HealthDbResponses[keyof HealthDbResponses];
+
+export type KoraActionReviewCurrentData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/actions/kora-review/current';
+};
+
+export type KoraActionReviewCurrentErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraActionReviewCurrentError = KoraActionReviewCurrentErrors[keyof KoraActionReviewCurrentErrors];
+
+export type KoraActionReviewCurrentResponses = {
+    200: CurrentKoraActionDto;
+};
+
+export type KoraActionReviewCurrentResponse = KoraActionReviewCurrentResponses[keyof KoraActionReviewCurrentResponses];
 
 export type KoraActionReviewStateData = {
     body?: never;

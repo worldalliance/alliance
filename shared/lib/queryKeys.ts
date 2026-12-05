@@ -157,7 +157,6 @@ export const queryKeys = {
   koraProjectAdmin: () => ["koraAdminProject"] as const,
   linkedGuestDraft: (taskFormId: number) =>
     ["tasksGetLinkedGuestDraft", taskFormId] as const,
-  koraParticipantCount: () => ["koraParticipantCount"] as const,
   koraReview: () => ["koraReviewState"] as const,
   koraActionReview: (actionId: number) =>
     ["koraActionReviewState", actionId] as const,
@@ -166,6 +165,7 @@ export const queryKeys = {
   koraActionOutput: (actionId: number) =>
     ["koraActionReviewOutput", actionId] as const,
   koraHome: () => ["koraReviewHome"] as const,
+  currentKoraAction: () => ["currentKoraAction"] as const,
   koraState: () => ["koraState"] as const,
   webHandoff: () => ["webHandoffCreate"] as const,
   linkPreview: (url: string) => ["linkPreviewGetPreview", url] as const,

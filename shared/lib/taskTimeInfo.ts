@@ -8,16 +8,20 @@ export interface TaskTimeInfoPropsShared {
   absoluteDeadline?: boolean;
 }
 
+const DUE_COLOR = "#71717a";
+
+export const dueSoonColor = (date: string) =>
+  new Date(date).getTime() - Date.now() < milliseconds({ days: 2 })
+    ? "#dc2626"
+    : DUE_COLOR;
+
 export function deadlineColor(
   nextEvent: ActionEventDto | null,
   action: ActionDto,
 ) {
-  return !!nextEvent &&
-    new Date(nextEvent.date).getTime() - Date.now() <
-      milliseconds({ days: 2 }) &&
-    !isActionOptional(action)
-    ? "#dc2626"
-    : "#71717a";
+  return !!nextEvent && !isActionOptional(action)
+    ? dueSoonColor(nextEvent.date)
+    : DUE_COLOR;
 }
 
 export function formatDeadline(date: string) {

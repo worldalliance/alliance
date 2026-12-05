@@ -9,11 +9,11 @@ import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ListTodo } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
-import KoraActionIntro, { koraIntroSeen } from "./KoraActionIntro";
+import KoraIntroGate, { koraIntroSeenKey } from "./KoraActionIntro";
 import KoraActionOutput from "./KoraActionOutput";
 import KoraReviewMoreButton from "./KoraReviewMoreButton";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
@@ -46,29 +46,14 @@ export default function KoraActionReview(props: ReviewProps) {
   if (userId === undefined) {
     throw new Error("A Kora review opened with no member signed in");
   }
-  const reader = { userId, actionId: props.actionId };
-  const [intro, setIntro] = useState(() => !koraIntroSeen(reader));
-  const reviewRef = useRef<HTMLDivElement>(null);
   return (
-    <>
-      {intro && (
-        <KoraActionIntro
-          reader={reader}
-          onDone={() => {
-            setIntro(false);
-            requestAnimationFrame(() =>
-              reviewRef.current
-                ?.querySelector<HTMLElement>("[data-kora-info]")
-                ?.focus(),
-            );
-          }}
-        />
+    <KoraIntroGate
+      seenKey={koraIntroSeenKey.member({ userId, actionId: props.actionId })}
+    >
+      {(intro) => (
+        <Review {...props} introOpen={intro.open} onInfo={intro.show} />
       )}
-      {/* Hidden rather than unmounted, so the review keeps unsaved answers while the intro is open. */}
-      <div ref={reviewRef} className={intro ? "hidden" : "contents"}>
-        <Review {...props} introOpen={intro} onInfo={() => setIntro(true)} />
-      </div>
-    </>
+    </KoraIntroGate>
   );
 }
 

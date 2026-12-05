@@ -9,6 +9,7 @@ import type {
 } from "@alliance/shared/client";
 import { makeUser } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test } from "bun:test";
@@ -17,6 +18,8 @@ import sampleTranscript from "../../../../../../kora-review/samples/transcript.j
 import { AuthContext } from "../../../lib/AuthContext";
 import { InviteSessionProvider } from "../../../site/invite/InviteSession";
 import { authValue } from "../../../testing/authValue";
+import { KORA_INTRO_BACK, koraIntroSeenKey } from "../../KoraActionIntro";
+import { KORA_INTRO_PAGES } from "../../koraIntroPages";
 import { REVIEW_COPY } from "./copy";
 import KoraReviewPage from "./KoraReviewPage";
 
@@ -73,7 +76,10 @@ serveApi(
   }),
 );
 
+const INTRO_KEY = koraIntroSeenKey.reviewer("rv1");
+
 beforeEach(() => {
+  localStorage.setItem(INTRO_KEY, "true");
   participant = { id: "p1", name: "Test Person", maskedContact: "•••0042" };
   review = reviewing();
   moreRequests = 0;
@@ -87,17 +93,19 @@ function Where() {
 const renderPage = (auth = authValue({})) =>
   render(
     <MemoryRouter initialEntries={[KORA_REVIEW_PATH]}>
-      <QueryClientProvider client={new QueryClient()}>
-        <AuthContext.Provider value={auth}>
-          <InviteSessionProvider>
-            <Routes>
-              <Route path={KORA_REVIEW_PATH} element={<KoraReviewPage />} />
-              <Route path={KORA_PROJECT_PATH} element={<Where />} />
-              <Route path="/tasks" element={<Where />} />
-            </Routes>
-          </InviteSessionProvider>
-        </AuthContext.Provider>
-      </QueryClientProvider>
+      <SiteAppProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <AuthContext.Provider value={auth}>
+            <InviteSessionProvider>
+              <Routes>
+                <Route path={KORA_REVIEW_PATH} element={<KoraReviewPage />} />
+                <Route path={KORA_PROJECT_PATH} element={<Where />} />
+                <Route path="/tasks" element={<Where />} />
+              </Routes>
+            </InviteSessionProvider>
+          </AuthContext.Provider>
+        </QueryClientProvider>
+      </SiteAppProvider>
     </MemoryRouter>,
   );
 
@@ -114,6 +122,27 @@ test("mounts the review tool for the reviewer's assignment", async () => {
   await waitFor(() =>
     expect(container.querySelector(".kr-app")).not.toBeNull(),
   );
+});
+
+test("shows a participant the intro pages and video before the review, until read", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  const { container, unmount } = renderPage();
+  await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
+  await screen.findByLabelText(/^KORA introduction video/);
+  await waitFor(() =>
+    expect(
+      container.querySelector(".kr-app")?.closest(".hidden"),
+    ).not.toBeNull(),
+  );
+  fireEvent.click(screen.getByRole("button", { name: KORA_INTRO_BACK }));
+  expect(container.querySelector(".kr-app")?.closest(".hidden")).toBeNull();
+  unmount();
+
+  renderPage();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  expect(
+    screen.queryByRole("heading", { name: KORA_INTRO_PAGES[0]!.title }),
+  ).toBeNull();
 });
 
 test("thanks a reviewer who finished, and starts extra reviews on request", async () => {

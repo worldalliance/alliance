@@ -7,6 +7,30 @@ import {
 import { formatTime } from "@alliance/shared/lib/utils";
 import { CalendarCheck, Clock } from "lucide-react";
 
+export function TaskDue({
+  date,
+  color,
+  absolute,
+}: {
+  date: string;
+  color: string;
+  absolute: boolean;
+}) {
+  const left = `${formatTime(new Date(date), { addSuffix: false })} left`;
+  return (
+    <div className="flex flex-row items-center gap-x-1.5 text-base group text-zinc-500">
+      <CalendarCheck className="h-4 w-4" color={color} aria-label="Deadline" />
+      {absolute ? (
+        <p className="text-zinc-500">
+          Due {formatDeadline(date)} ({left})
+        </p>
+      ) : (
+        <p style={{ color }}>{left}</p>
+      )}
+    </div>
+  );
+}
+
 const TaskTimeInfo = ({
   action,
   nextEvent,
@@ -25,29 +49,11 @@ const TaskTimeInfo = ({
         </div>
       )}
       {!!nextEvent && (
-        <div className="flex flex-row items-center gap-x-1.5 text-base group text-zinc-500">
-          <CalendarCheck
-            className="h-4 w-4"
-            color={color}
-            aria-label="Deadline"
-          />
-          {absoluteDeadline ? (
-            <p className="text-zinc-500">
-              Due {formatDeadline(nextEvent.date)} (
-              {`${formatTime(new Date(nextEvent.date), {
-                addSuffix: false,
-              })}`}{" "}
-              left)
-            </p>
-          ) : (
-            <p style={{ color: color }}>
-              {`${formatTime(new Date(nextEvent.date), {
-                addSuffix: false,
-              })}`}{" "}
-              left
-            </p>
-          )}
-        </div>
+        <TaskDue
+          date={nextEvent.date}
+          color={color}
+          absolute={absoluteDeadline}
+        />
       )}
     </div>
   );

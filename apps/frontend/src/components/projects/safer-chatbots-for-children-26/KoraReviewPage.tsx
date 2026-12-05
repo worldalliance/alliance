@@ -13,6 +13,7 @@ import { socialPreviewMeta } from "../../../lib/socialPreviewMeta";
 import { NAV_HEIGHT } from "../../../site/Navbar";
 import { SiteRoot } from "../../../site/PageShell";
 import { SITE_COL } from "../../../site/ui";
+import KoraIntroGate, { koraIntroSeenKey } from "../../KoraActionIntro";
 import TaskFlowHeader from "../../taskflow/TaskFlowHeader";
 import { REVIEW_COPY } from "./copy";
 import { KoraNavbar } from "./KoraNavbar";
@@ -132,11 +133,19 @@ export default function KoraReviewPage() {
       return <Navigate to={KORA_PROJECT_PATH} replace />;
     case KoraReviewPhase.Reviewing:
       return frame(
-        <KoraAssignmentReview
-          state={state}
-          onClose={close}
-          onComplete={() => void review.refresh()}
-        />,
+        // `site-sans` gives the intro and review the member app's face, as members see them.
+        <div className="site-sans contents">
+          <KoraIntroGate seenKey={koraIntroSeenKey.reviewer(state.reviewerId)}>
+            {(intro) => (
+              <KoraAssignmentReview
+                state={state}
+                onClose={close}
+                onInfo={intro.show}
+                onComplete={() => void review.refresh()}
+              />
+            )}
+          </KoraIntroGate>
+        </div>,
       );
     case KoraReviewPhase.Finished:
     case KoraReviewPhase.NoneLeft:

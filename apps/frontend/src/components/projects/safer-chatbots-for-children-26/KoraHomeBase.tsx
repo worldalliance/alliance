@@ -1,31 +1,26 @@
-import { KORA_EXAMPLE_PATH, KORA_REVIEW_PATH } from "@alliance/common/kora";
-import type { KoraHomeDto } from "@alliance/shared/client";
+import { KORA_REVIEW_PATH } from "@alliance/common/kora";
+import type { ActionDto, KoraHomeDto } from "@alliance/shared/client";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
+import { dueSoonColor } from "@alliance/shared/lib/taskTimeInfo";
+import { CardStyle } from "@alliance/shared/styles/card";
 import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { CONTACT_EMAIL } from "../../../site/content";
-import { DisplayHeading } from "../../../site/ui";
-import { AboutSections } from "./AboutSections";
+import { TaskDue } from "../../../pages/app/TaskTimeInfo";
+import { ActionAbout, ActionHeader } from "../../ActionDetails";
+import StackedCard from "../../system/StackedCard";
+import FlowButton, { FlowButtonKind } from "../../taskflow/FlowButton";
 import { HOME_COPY } from "./copy";
 import { type Hero, HeroAction, heroOf, showBatchTable } from "./koraHomeHero";
 import { KoraUserBatches } from "./KoraUserBatches";
 import {
   stopKoraAssignment,
+  useCurrentKoraAction,
   useKoraHome,
   useKoraReview,
 } from "./useKoraReview";
-
-export const EXAMPLE_OPENED_KEY = "kora.exampleOpened";
-
-function useExampleOpened(): boolean {
-  const [opened, setOpened] = useState(false);
-  useEffect(() => {
-    setOpened(localStorage.getItem(EXAMPLE_OPENED_KEY) === "true");
-  }, []);
-  return opened;
-}
 
 /** Asks first, since stopping drops the conversation in progress. */
 function StopReview({ assignmentId }: { assignmentId: string }) {
@@ -67,7 +62,8 @@ function StopReview({ assignmentId }: { assignmentId: string }) {
   );
 }
 
-function HeroSection({
+/** The review as the platform's task card, as on an action's page. */
+function TaskSection({
   hero,
   totalRanked,
   start,
@@ -82,132 +78,124 @@ function HeroSection({
 }) {
   const action = hero.action;
   return (
-    <section className="flex flex-col items-start gap-4">
-      <DisplayHeading as="h1" className="text-4xl sm:text-5xl">
-        {hero.heading}
-      </DisplayHeading>
-      {totalRanked > 0 && (
-        <p className="text-lg text-zinc-700">
-          {HOME_COPY.reviewedSoFar(totalRanked)}
-        </p>
-      )}
-      {hero.note && (
-        <p className="max-w-2xl text-lg text-zinc-700">{hero.note}</p>
-      )}
-      {action?.kind === HeroAction.Continue && (
-        <Button to={KORA_REVIEW_PATH} color={ButtonColor.Black}>
-          {action.label}
-        </Button>
-      )}
-      {hero.stoppable && <StopReview assignmentId={hero.stoppable} />}
-      {action?.kind === HeroAction.Start && (
-        <Button color={ButtonColor.Black} disabled={starting} onClick={start}>
-          {action.label}
-        </Button>
-      )}
-      {startFailed && (
-        <p role="alert" className="text-red-700">
-          {HOME_COPY.startFailed}
-        </p>
-      )}
-    </section>
-  );
-}
-
-function ExampleCard() {
-  return (
-    <section
-      aria-labelledby="kora-example"
-      className="flex flex-col items-start gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-6"
-    >
-      <h2 id="kora-example" className="text-xl font-medium">
-        {HOME_COPY.exampleHeading}
+    <section aria-labelledby="kora-task" className="flex flex-col">
+      <h2 id="kora-task" className="text-title-small mb-4">
+        {HOME_COPY.task}
       </h2>
-      <p className="text-zinc-700">{HOME_COPY.exampleBody}</p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button to={KORA_EXAMPLE_PATH} color={ButtonColor.White}>
-          {HOME_COPY.exampleButton}
-        </Button>
-        <span className="text-sm text-zinc-500">{HOME_COPY.exampleTime}</span>
-      </div>
+      <StackedCard
+        top={hero.status && <p className="font-medium">{hero.status}</p>}
+        topCardStyle={CardStyle.WhiteBorder}
+        bottom={
+          <div className="flex flex-col gap-y-4">
+            {hero.closesAt && (
+              <TaskDue
+                date={hero.closesAt}
+                color={dueSoonColor(hero.closesAt)}
+                absolute
+              />
+            )}
+            {hero.note && <p className="text-zinc-700">{hero.note}</p>}
+            {totalRanked > 0 && (
+              <p className="text-zinc-500">
+                {HOME_COPY.reviewedSoFar(totalRanked)}
+              </p>
+            )}
+            {action?.kind === HeroAction.Continue && (
+              <FlowButton
+                kind={FlowButtonKind.Primary}
+                nativeButton={false}
+                render={<Link to={KORA_REVIEW_PATH} />}
+                iconRight={ArrowRight}
+              >
+                {action.label}
+              </FlowButton>
+            )}
+            {action?.kind === HeroAction.Start && (
+              <FlowButton
+                kind={FlowButtonKind.Primary}
+                loading={starting}
+                onClick={start}
+                iconRight={ArrowRight}
+              >
+                {action.label}
+              </FlowButton>
+            )}
+            {hero.stoppable && (
+              <div>
+                <StopReview assignmentId={hero.stoppable} />
+              </div>
+            )}
+            {startFailed && (
+              <p role="alert" className="text-red-700">
+                {HOME_COPY.startFailed}
+              </p>
+            )}
+          </div>
+        }
+        bottomCardStyle={CardStyle.WhiteBorder}
+        bottomCardClassName="p-4 sm:p-6"
+      />
     </section>
-  );
-}
-
-function Questions() {
-  return (
-    <footer className="flex flex-col gap-4 border-t border-zinc-200 pt-6 text-zinc-700">
-      <p>
-        {HOME_COPY.questions}{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
-          {HOME_COPY.contact}
-        </a>
-      </p>
-      <details>
-        <summary className="cursor-pointer underline">
-          {HOME_COPY.about}
-        </summary>
-        <AboutSections className="mt-8" />
-      </details>
-    </footer>
   );
 }
 
 export function KoraHomeView({
   home,
-  now,
-  exampleOpened,
+  action,
   start,
   starting,
   startFailed,
 }: {
   home: KoraHomeDto;
-  now: Date;
-  exampleOpened: boolean;
+  action: ActionDto | null;
   start: () => void;
   starting: boolean;
   startFailed: boolean;
 }) {
-  const newcomer = home.totalRanked === 0 && !exampleOpened;
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-10">
-      <HeroSection
-        hero={heroOf(home, now)}
-        totalRanked={home.totalRanked}
-        start={start}
-        starting={starting}
-        startFailed={startFailed}
-      />
-      {newcomer && <ExampleCard />}
-      {showBatchTable(home) && (
-        <KoraUserBatches
-          batches={home.userBatches}
+    <div className="mx-auto flex w-full max-w-2xl flex-col lg:max-w-3xl">
+      {action ? (
+        <ActionHeader action={action} showImage={false}>
+          <p className="text-base md:text-lg">{action.shortDescription}</p>
+        </ActionHeader>
+      ) : (
+        <h1 className="text-title mb-6">{HOME_COPY.title}</h1>
+      )}
+      <div className="flex flex-col gap-y-8 sm:gap-y-12">
+        <TaskSection
+          hero={heroOf(home)}
+          totalRanked={home.totalRanked}
           start={start}
           starting={starting}
+          startFailed={startFailed}
         />
-      )}
-      {!newcomer && (
-        <Link to={KORA_EXAMPLE_PATH} className="self-start underline">
-          {exampleOpened ? HOME_COPY.exampleAgain : HOME_COPY.exampleLink}
-        </Link>
-      )}
-      <Questions />
+        {showBatchTable(home) && (
+          <KoraUserBatches
+            batches={home.userBatches}
+            start={start}
+            starting={starting}
+          />
+        )}
+        {action && <ActionAbout action={action} />}
+      </div>
     </div>
   );
 }
 
 export function KoraHomeBase() {
   const home = useKoraHome();
+  const action = useCurrentKoraAction();
   const { more } = useKoraReview(false);
   const navigate = useNavigate();
-  const exampleOpened = useExampleOpened();
   const start = () =>
     more.mutate(undefined, {
       onSuccess: () => void navigate(KORA_REVIEW_PATH),
     });
 
-  if (home.isPending) return <div aria-busy className="min-h-64" />;
-  if (home.isError) {
+  if (home.isPending || action.isPending) {
+    return <div aria-busy className="min-h-64" />;
+  }
+  if (home.isError || action.isError) {
     return (
       <p role="alert" className="text-red-700">
         {HOME_COPY.loadFailed}
@@ -217,8 +205,7 @@ export function KoraHomeBase() {
   return (
     <KoraHomeView
       home={home.data}
-      now={new Date()}
-      exampleOpened={exampleOpened}
+      action={action.data}
       start={start}
       starting={more.isPending}
       startFailed={more.isError}
