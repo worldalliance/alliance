@@ -82,6 +82,16 @@ test.each([
   },
 );
 
+test("DEPLOYMENT=thursday reads /alliance/thursday/server/ under NODE_ENV=staging", () => {
+  const prefix = "/alliance/thursday/server/";
+  const { exitCode, log } = run(
+    { NODE_ENV: "staging", DEPLOYMENT: "thursday" },
+    [{ Name: `${prefix}JWT_SECRET`, Value: "jwt" }],
+  );
+  expect(exitCode).toBe(0);
+  expect(log).toContain(`--path ${prefix} `);
+});
+
 test.each<Record<string, string>>([{}, { NODE_ENV: "development" }])(
   "refuses %p without calling AWS",
   (env) => {

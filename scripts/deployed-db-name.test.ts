@@ -27,7 +27,7 @@ test.each([[[]], [["development"]], [["staging", "extra"]]])(
     expect(result.exitCode).toBe(2);
     expect(result.stdout.toString()).toBe("");
     expect(result.stderr.toString()).toContain(
-      "usage: bun scripts/deployed-db-name.ts <staging|production>",
+      "usage: bun scripts/deployed-db-name.ts <staging|production|thursday>",
     );
   },
 );

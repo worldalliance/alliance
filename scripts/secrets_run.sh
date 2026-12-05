@@ -14,11 +14,13 @@ if [ "$#" -eq 0 ]; then
 fi
 
 if [ "$1" != --path ]; then
-  case "${NODE_ENV:-}" in
+  # DEPLOYMENT names a deployment that runs under another's NODE_ENV.
+  case "${DEPLOYMENT:-${NODE_ENV:-}}" in
     staging) env_name=staging ;;
     production) env_name=prod ;;
+    thursday) env_name=thursday ;;
     *)
-      echo "secrets_run.sh: no secrets for NODE_ENV='${NODE_ENV:-}'" >&2
+      echo "secrets_run.sh: no secrets for NODE_ENV='${NODE_ENV:-}' DEPLOYMENT='${DEPLOYMENT:-}'" >&2
       exit 1
       ;;
   esac

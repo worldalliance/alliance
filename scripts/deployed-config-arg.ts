@@ -1,19 +1,19 @@
 import { basename } from "node:path";
+import { z } from "zod";
 import {
-  type DeployedConfig,
-  deployedConfigFor,
+  Deployment,
+  deploymentSpec,
+  type DeploymentSpec,
 } from "../common/src/deployed-config";
-import { parseNodeEnv } from "../common/src/node-env";
 
-export function deployedConfigFromArgv(): DeployedConfig {
+export function deploymentFromArgv(): DeploymentSpec {
   const [arg, ...rest] = process.argv.slice(2);
-  const nodeEnv = parseNodeEnv(arg);
-  const config = nodeEnv.ok ? deployedConfigFor(nodeEnv.value) : undefined;
-  if (!config || rest.length) {
+  const deployment = z.enum(Deployment).safeParse(arg);
+  if (!deployment.success || rest.length) {
     console.error(
-      `usage: bun scripts/${basename(process.argv[1])} <staging|production>`,
+      `usage: bun scripts/${basename(process.argv[1])} <${Object.values(Deployment).join("|")}>`,
     );
     process.exit(2);
   }
-  return config;
+  return deploymentSpec(deployment.data);
 }

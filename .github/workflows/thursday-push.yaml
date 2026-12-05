@@ -1,0 +1,25 @@
+name: Thursday push
+
+# Hands every push to deploy-thursday.yaml on main, which deploys it only when
+# thursday tracks the pushed branch. This file runs from the pushed branch's
+# own copy, so a branch cut before it landed on main redeploys only once it
+# merges main; a manual run of deploy-thursday.yaml deploys it meanwhile.
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          gh workflow run deploy-thursday.yaml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f branch="$BRANCH" -f from-push=true

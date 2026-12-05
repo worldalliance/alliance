@@ -1,6 +1,6 @@
 import { z } from "zod";
+import { Deployment, deploymentSpec } from "../common/src/deployed-config";
 import { missingSuffix } from "../common/src/env";
-import { NodeEnv } from "../common/src/node-env";
 import { deployedStoreKeys, validateServerEnv } from "../server/src/config/env";
 import devSecrets from "./dev-secrets.json";
 
@@ -12,10 +12,17 @@ export type Expected = {
 };
 
 export const DEV_PREFIX = "/alliance/dev/";
-const CI_PATH = /^\/alliance\/(staging\/)?ci\//;
+const CI_PATH = /^\/alliance\/((staging|thursday)\/)?ci\//;
 export const SHARED_PREFIX = "/alliance/shared/";
 const SHARED_KEYS = ["APPLE_KEY_F9J58D7K92_P8_BASE64", "EC2_SSH_KEY"];
 export const DB_SYNC_PREFIX = "/alliance/staging/db-sync/";
+// Read by scripts/thursday_reseed.sh, nginx on thursday's host, and
+// deploy-thursday.yaml.
+const THURSDAY_KEYS = {
+  "/alliance/thursday/seed/": ["SEED_PASSWORD_HASH"],
+  "/alliance/thursday/access/": ["HTPASSWD"],
+  "/alliance/thursday/deploy/": ["TRACKED_BRANCH"],
+};
 export const DB_SYNC_KEYS = [
   "HEALTHCHECK_URL",
   "PROD_ASSETS_BUCKET",
@@ -58,8 +65,11 @@ export function findDrift(params: {
   return [...problems, ...strays].sort();
 }
 
-function requiredKeys(nodeEnv: NodeEnv.Staging | NodeEnv.Production): string[] {
-  const result = validateServerEnv({ NODE_ENV: nodeEnv });
+function requiredKeys(deployment: Deployment): string[] {
+  const result = validateServerEnv({
+    NODE_ENV: deploymentSpec(deployment).nodeEnv,
+    DEPLOYMENT: deployment,
+  });
   if (result.ok) return [];
   const notMissing = result.error.filter(
     (line) => !line.endsWith(missingSuffix),
@@ -100,8 +110,9 @@ export function devExpectations(manifest: unknown): Expected[] {
 export function expectations(): Expected[] {
   const dev = devExpectations(devSecrets);
   const deployed = [
-    { store: "staging", nodeEnv: NodeEnv.Staging },
-    { store: "prod", nodeEnv: NodeEnv.Production },
+    { store: "staging", deployment: Deployment.Staging },
+    { store: "prod", deployment: Deployment.Production },
+    { store: "thursday", deployment: Deployment.Thursday },
   ] as const;
   return [
     ...dev,
@@ -117,9 +128,15 @@ export function expectations(): Expected[] {
       allowed: new Set(DB_SYNC_KEYS),
       allowedBy: "DB_SYNC_KEYS in scripts/check-parameter-drift.ts",
     },
-    ...deployed.map(({ store, nodeEnv }) => ({
+    ...Object.entries(THURSDAY_KEYS).map(([prefix, keys]) => ({
+      prefix,
+      required: new Set(keys),
+      allowed: new Set(keys),
+      allowedBy: "THURSDAY_KEYS in scripts/check-parameter-drift.ts",
+    })),
+    ...deployed.map(({ store, deployment }) => ({
       prefix: `/alliance/${store}/server/`,
-      required: new Set(requiredKeys(nodeEnv)),
+      required: new Set(requiredKeys(deployment)),
       allowed: new Set(deployedStoreKeys),
       allowedBy: "inDeployedStore in server/src/config/env.ts",
     })),

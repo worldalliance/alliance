@@ -1,6 +1,8 @@
 import {
+  defaultDeployment,
   deployedConfigEnv,
-  deployedConfigFor,
+  Deployment,
+  deploymentSpec,
   developmentEnv,
 } from "@alliance/common/deployed-config";
 import {
@@ -13,7 +15,7 @@ import {
   requireEnvKey,
   httpUrl as url,
 } from "@alliance/common/env";
-import { isDeployed, NodeEnv } from "@alliance/common/node-env";
+import { isDeployed, NodeEnv, parseNodeEnv } from "@alliance/common/node-env";
 import { R, type Result } from "@alliance/common/result";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -24,6 +26,7 @@ const positiveInt = z.coerce.number().int().positive();
 
 const fields = {
   NODE_ENV: required(z.enum(NodeEnv)),
+  DEPLOYMENT: optional(z.enum(Deployment)),
   ALLIANCE_WITHOUT_TEAM_SECRETS: flag,
 
   DB_HOST: required(text),
@@ -105,16 +108,16 @@ const developmentCommitted: {
 } = developmentEnv;
 
 export function committedEnv(
-  nodeEnv: NodeEnv,
+  name: Deployment | NodeEnv.Development | NodeEnv.Test,
 ): Partial<Record<ServerEnvKey, string>> {
-  if (nodeEnv === NodeEnv.Development) return developmentCommitted;
-  const config = deployedConfigFor(nodeEnv);
-  if (!config) return {};
+  if (name === NodeEnv.Development) return developmentCommitted;
+  if (name === NodeEnv.Test) return {};
+  const { config, rds } = deploymentSpec(name);
   const { DOMAIN_NAME, ALT_DOMAIN_NAME, ...committed } =
     deployedConfigEnv(config);
   return {
     ...committed,
-    DB_CA_CERT: rdsCaBundle,
+    DB_CA_CERT: rds ? rdsCaBundle : undefined,
     APP_URL: `https://${DOMAIN_NAME}`,
     ALT_APP_URL: `https://${ALT_DOMAIN_NAME}`,
     ADMIN_URL: `https://admin.${DOMAIN_NAME}`,
@@ -125,19 +128,45 @@ export function committedEnv(
 const committedByEnv = new Map<
   string | undefined,
   Partial<Record<ServerEnvKey, string>>
->(Object.values(NodeEnv).map((nodeEnv) => [nodeEnv, committedEnv(nodeEnv)]));
+>(
+  (
+    [NodeEnv.Development, NodeEnv.Test, ...Object.values(Deployment)] as const
+  ).map((name) => [name, committedEnv(name)]),
+);
+
+export function deploymentOf(
+  config: Partial<Pick<ServerEnv, "NODE_ENV" | "DEPLOYMENT">>,
+): Deployment | undefined {
+  return (
+    config.DEPLOYMENT ??
+    (config.NODE_ENV === undefined
+      ? undefined
+      : defaultDeployment[config.NODE_ENV])
+  );
+}
+
+const committedFor = (source: Record<string, string | undefined>) => {
+  const nodeEnv = parseNodeEnv(source.NODE_ENV);
+  const deployment = z
+    .enum(Deployment)
+    .safeParse(source.DEPLOYMENT || undefined);
+  if (!nodeEnv.ok) return undefined;
+  return committedByEnv.get(
+    deploymentOf({
+      NODE_ENV: nodeEnv.value,
+      DEPLOYMENT: deployment.success ? deployment.data : undefined,
+    }) ?? nodeEnv.value,
+  );
+};
 
 const withCommitted = (source: Record<string, string | undefined>) =>
-  envWithFallback({
-    source,
-    fallback: committedByEnv.get(source.NODE_ENV) ?? {},
-  });
+  envWithFallback({ source, fallback: committedFor(source) ?? {} });
 
 // Merges only the key read, since env() sits on per-row paths.
 const committedSource = (key: ServerEnvKey) =>
   envWithFallback({
     source: { [key]: process.env[key] },
-    fallback: { [key]: committedByEnv.get(process.env.NODE_ENV)?.[key] },
+    fallback: { [key]: committedFor(process.env)?.[key] },
   });
 
 /** Reads `process.env` on every call, so a value a test sets is seen. Outside
@@ -177,8 +206,6 @@ const deployedSet = [
   "APPLE_PRIVATE_KEY_BASE64",
   "APPLE_SERVICES_ID",
   "APPLE_TEAM_ID",
-  "CLOUDFRONT_DOMAIN",
-  "DB_CA_CERT",
   "DB_PASSWORD",
   "EXPO_ACCESS_TOKEN",
   "GOOGLE_CLIENT_ID",
@@ -205,6 +232,7 @@ const deployedSet = [
 // seed an admin on staging.
 const inDeployedStore: Record<ServerEnvKey, boolean> = {
   NODE_ENV: false,
+  DEPLOYMENT: false,
   ALLIANCE_WITHOUT_TEAM_SECRETS: false,
   DB_HOST: true,
   DB_PORT: false,
@@ -346,9 +374,16 @@ function conditionallyRequired(config: Partial<ServerEnv>): ServerEnvKey[] {
     : [];
   const nodeEnv = config.NODE_ENV;
   if (nodeEnv === undefined) return [...cloudfront];
-  const dropped = withoutTeamSecrets(config) ? teamOnlyKeys : new Set();
+  const deployment = deploymentOf(config);
+  const spec = deployment && deploymentSpec(deployment);
+  const teamSecrets =
+    !withoutTeamSecrets(config) && (spec?.teamSecrets ?? true);
+  const dropped: ReadonlySet<ServerEnvKey> = teamSecrets
+    ? new Set()
+    : new Set([...teamOnlyKeys, "NOTIF_TEST_PHONE_NUMBER", "SMTP_HOST"]);
   return [
     ...setFor[nodeEnv].filter((key) => !dropped.has(key)),
+    ...(spec?.rds ? (["DB_CA_CERT"] as const) : []),
     // The committed config sets the URLs, and Parameter Store the bucket.
     ...(isDeployed(nodeEnv)
       ? ([
@@ -360,7 +395,10 @@ function conditionallyRequired(config: Partial<ServerEnv>): ServerEnvKey[] {
         ] as const)
       : []),
     ...(twilioSignatureEnforcedFor(nodeEnv)
-      ? (["TWILIO_AUTH_TOKEN", "APP_URL"] as const)
+      ? ([
+          ...(teamSecrets ? (["TWILIO_AUTH_TOKEN"] as const) : []),
+          "APP_URL",
+        ] as const)
       : []),
     // The Mailgun webhook builds a PostHog client in every NODE_ENV but test.
     ...(nodeEnv !== NodeEnv.Test ? (["POSTHOG_KEY"] as const) : []),
@@ -391,12 +429,22 @@ export function validateServerEnv(
       source: withCommitted(source),
       requiredKeys: conditionallyRequired,
     }),
-    (config) =>
-      config.ALLIANCE_WITHOUT_TEAM_SECRETS &&
-      !allowsWithoutTeamSecrets[config.NODE_ENV]
-        ? R.failure([
-            `ALLIANCE_WITHOUT_TEAM_SECRETS: only for development, not ${config.NODE_ENV}`,
-          ])
-        : R.success(config),
+    (config) => {
+      const problems = [
+        ...(config.ALLIANCE_WITHOUT_TEAM_SECRETS &&
+        !allowsWithoutTeamSecrets[config.NODE_ENV]
+          ? [
+              `ALLIANCE_WITHOUT_TEAM_SECRETS: only for development, not ${config.NODE_ENV}`,
+            ]
+          : []),
+        ...(config.DEPLOYMENT &&
+        deploymentSpec(config.DEPLOYMENT).nodeEnv !== config.NODE_ENV
+          ? [
+              `DEPLOYMENT: ${config.DEPLOYMENT} runs as NODE_ENV=${deploymentSpec(config.DEPLOYMENT).nodeEnv}, not ${config.NODE_ENV}`,
+            ]
+          : []),
+      ];
+      return problems.length ? R.failure(problems) : R.success(config);
+    },
   );
 }

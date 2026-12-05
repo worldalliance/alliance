@@ -19,7 +19,7 @@ export type DeployedConfig = {
   SEND_DEV_NOTIFS: boolean;
   WAITLIST_PUBLIC_MAIL_DAILY_CAP: number | undefined;
   USE_CLOUDFRONT: boolean;
-  CLOUDFRONT_DOMAIN: string;
+  CLOUDFRONT_DOMAIN: string | undefined;
   POSTHOG_KEY: string;
   POSTHOG_PROJECT_ID: string;
 };
@@ -36,38 +36,91 @@ const shared = {
   USE_CLOUDFRONT: true,
 } satisfies Partial<DeployedConfig>;
 
-const deployedConfig: {
-  [E in NodeEnv]: E extends DeployedNodeEnv ? DeployedConfig : undefined;
-} = {
-  [NodeEnv.Staging]: {
-    ...shared,
-    DOMAIN_NAME: "staging.thealliance.org",
-    ALT_DOMAIN_NAME: "staging.worldalliance.org",
-    APPLE_BUNDLE_ID: [
-      "com.alliancefoundation.alliancemobile",
-      "com.alliancefoundation.alliancemobile.dev",
-      "com.alliancefoundation.alliancemobile.staging",
-    ],
-    SEND_DEV_NOTIFS: true,
-    WAITLIST_PUBLIC_MAIL_DAILY_CAP: undefined,
-    CLOUDFRONT_DOMAIN: "d1dzp7yye3nwsb.cloudfront.net",
-    POSTHOG_KEY: "phc_Af7iQMRPzZS1T0MkYp20WgXyThUnWkNChHuYhuxomPS",
-    POSTHOG_PROJECT_ID: "232423",
+/** A deployed server: staging and production, plus thursday, a pre-release
+ * environment that runs as staging on its own host with fixture data. */
+export enum Deployment {
+  Staging = "staging",
+  Production = "production",
+  Thursday = "thursday",
+}
+
+export type DeploymentSpec = {
+  nodeEnv: DeployedNodeEnv;
+  config: DeployedConfig;
+  /** Its database is on RDS, reached over TLS verified with RDS's CA. */
+  rds: boolean;
+  /** It holds the team's third-party secrets: mail, SMS, push, sign-in, AI
+   * detection, PostHog queries and Slack. */
+  teamSecrets: boolean;
+};
+
+const staging: DeployedConfig = {
+  ...shared,
+  DOMAIN_NAME: "staging.thealliance.org",
+  ALT_DOMAIN_NAME: "staging.worldalliance.org",
+  APPLE_BUNDLE_ID: [
+    "com.alliancefoundation.alliancemobile",
+    "com.alliancefoundation.alliancemobile.dev",
+    "com.alliancefoundation.alliancemobile.staging",
+  ],
+  SEND_DEV_NOTIFS: true,
+  WAITLIST_PUBLIC_MAIL_DAILY_CAP: undefined,
+  CLOUDFRONT_DOMAIN: "d1dzp7yye3nwsb.cloudfront.net",
+  POSTHOG_KEY: "phc_Af7iQMRPzZS1T0MkYp20WgXyThUnWkNChHuYhuxomPS",
+  POSTHOG_PROJECT_ID: "232423",
+};
+
+const deployments: Record<Deployment, DeploymentSpec> = {
+  [Deployment.Staging]: {
+    nodeEnv: NodeEnv.Staging,
+    config: staging,
+    rds: true,
+    teamSecrets: true,
   },
-  [NodeEnv.Production]: {
-    ...shared,
-    DOMAIN_NAME: "thealliance.org",
-    ALT_DOMAIN_NAME: "worldalliance.org",
-    APPLE_BUNDLE_ID: [
-      "com.alliancefoundation.alliancemobile",
-      "com.alliancefoundation.alliancemobile.dev",
-    ],
-    SEND_DEV_NOTIFS: false,
-    WAITLIST_PUBLIC_MAIL_DAILY_CAP: 500,
-    CLOUDFRONT_DOMAIN: "dj92mxbdjuclo.cloudfront.net",
-    POSTHOG_KEY: "phc_4Bkir1Px9qIRnMQfMWQPcGIq6wjodf9jtme8fty3ZLt",
-    POSTHOG_PROJECT_ID: "188181",
+  [Deployment.Production]: {
+    nodeEnv: NodeEnv.Production,
+    config: {
+      ...shared,
+      DOMAIN_NAME: "thealliance.org",
+      ALT_DOMAIN_NAME: "worldalliance.org",
+      APPLE_BUNDLE_ID: [
+        "com.alliancefoundation.alliancemobile",
+        "com.alliancefoundation.alliancemobile.dev",
+      ],
+      SEND_DEV_NOTIFS: false,
+      WAITLIST_PUBLIC_MAIL_DAILY_CAP: 500,
+      CLOUDFRONT_DOMAIN: "dj92mxbdjuclo.cloudfront.net",
+      POSTHOG_KEY: "phc_4Bkir1Px9qIRnMQfMWQPcGIq6wjodf9jtme8fty3ZLt",
+      POSTHOG_PROJECT_ID: "188181",
+    },
+    rds: true,
+    teamSecrets: true,
   },
+  // Runs any branch, so it holds nothing that reaches staging's or
+  // production's data, nor any secret that could send a message.
+  [Deployment.Thursday]: {
+    nodeEnv: NodeEnv.Staging,
+    config: {
+      ...staging,
+      DOMAIN_NAME: "thurs.thealliance.org",
+      ALT_DOMAIN_NAME: "thurs.worldalliance.org",
+      SEND_DEV_NOTIFS: false,
+      USE_CLOUDFRONT: false,
+      CLOUDFRONT_DOMAIN: undefined,
+    },
+    rds: false,
+    teamSecrets: false,
+  },
+};
+
+export function deploymentSpec(deployment: Deployment): DeploymentSpec {
+  return deployments[deployment];
+}
+
+/** The deployment a server is unless `DEPLOYMENT` names another. */
+export const defaultDeployment: Record<NodeEnv, Deployment | undefined> = {
+  [NodeEnv.Staging]: Deployment.Staging,
+  [NodeEnv.Production]: Deployment.Production,
   [NodeEnv.Development]: undefined,
   [NodeEnv.Test]: undefined,
 };
@@ -93,7 +146,8 @@ export const developmentEnv = {
   APPLE_TEAM_ID: shared.APPLE_TEAM_ID,
   APPLE_KEY_ID: shared.APPLE_KEY_ID,
   APPLE_SERVICES_ID: shared.APPLE_SERVICES_ID,
-  APPLE_BUNDLE_ID: deployedConfig[NodeEnv.Production].APPLE_BUNDLE_ID.join(","),
+  APPLE_BUNDLE_ID:
+    deployments[Deployment.Production].config.APPLE_BUNDLE_ID.join(","),
   GOOGLE_CLIENT_ID: shared.GOOGLE_CLIENT_ID,
   MAIL_FROM: shared.MAIL_FROM,
   SMTP_HOST: "smtp.mailgun.org",
@@ -104,8 +158,12 @@ export const developmentEnv = {
 
 export function deployedConfigFor<E extends NodeEnv>(
   nodeEnv: E,
-): (typeof deployedConfig)[E] {
-  return deployedConfig[nodeEnv];
+): E extends DeployedNodeEnv ? DeployedConfig : undefined;
+export function deployedConfigFor(
+  nodeEnv: NodeEnv,
+): DeployedConfig | undefined {
+  const deployment = defaultDeployment[nodeEnv];
+  return deployment && deployments[deployment].config;
 }
 
 /** DOMAIN_NAME and ALT_DOMAIN_NAME have no server env key of their own. */

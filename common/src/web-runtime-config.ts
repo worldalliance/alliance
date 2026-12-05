@@ -1,20 +1,23 @@
-import { deployedConfigFor } from "./deployed-config";
+import { z } from "zod";
+import { Deployment, deploymentSpec } from "./deployed-config";
 import { parseNodeEnv } from "./node-env";
 import { R, type Result } from "./result";
 import { type WebRuntimeConfig, webRuntimeConfigSchema } from "./web-env";
 import { describeSchemaIssues } from "./zod-issues";
 
-/** The runtime config a web app serves in `mode`, from the committed deployed
- * config. Development and test carry only their environment and run without
- * PostHog: development reads its URLs from the dev ports, and a test supplies
- * its own. */
+/** The runtime config a web app serves in `mode`, a deployment or a NodeEnv,
+ * from the committed deployed config. Development and test carry only their
+ * environment and run without PostHog: development reads its URLs from the dev
+ * ports, and a test supplies its own. */
 export function webRuntimeConfigFor(
   mode: string | undefined,
 ): Result<WebRuntimeConfig, string[]> {
-  const nodeEnv = parseNodeEnv(mode);
+  const deployment = z.enum(Deployment).safeParse(mode);
+  const spec = deployment.success ? deploymentSpec(deployment.data) : undefined;
+  const nodeEnv = spec ? R.success(spec.nodeEnv) : parseNodeEnv(mode);
   if (!nodeEnv.ok) return R.failure([nodeEnv.error.message]);
   const environment = nodeEnv.value;
-  const config = deployedConfigFor(environment);
+  const config = spec?.config;
   const parsed = webRuntimeConfigSchema.safeParse(
     config
       ? {
