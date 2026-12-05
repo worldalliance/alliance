@@ -3,6 +3,7 @@ import { ActionTaskKind } from "@alliance/common/actionTask";
 import { KoraProjectStatus, KoraReviewPhase } from "@alliance/common/kora";
 import { milliseconds } from "date-fns";
 import { ActionActivity } from "src/actions/entities/action-activity.entity";
+import { Action, VisibilityMode } from "src/actions/entities/action.entity";
 import { KoraAssignment } from "src/kora/entities/kora-assignment.entity";
 import { KoraBatch } from "src/kora/entities/kora-batch.entity";
 import { KoraReviewer } from "src/kora/entities/kora-reviewer.entity";
@@ -24,6 +25,7 @@ import {
 import {
   koraAdminActor,
   koraClosesAt,
+  ORIGIN,
   setKoraProjectStatus,
 } from "./kora-fixtures";
 
@@ -459,5 +461,23 @@ describe("Kora review actions (e2e)", () => {
 
     expect(state.phase).toBe(KoraReviewPhase.Finished);
     expect(await completed(kora.id)).toBe(true);
+  });
+
+  it("tells a signed-out visitor the newest Kora review action they can open", async () => {
+    const open = await liveAction("Open review", ActionTaskKind.KoraReview);
+    const membersOnly = await liveAction(
+      "Members' review",
+      ActionTaskKind.KoraReview,
+    );
+    await ctx.dataSource
+      .getRepository(Action)
+      .update(membersOnly.id, { visibilityMode: VisibilityMode.AllMembers });
+    await liveAction("Newer form task", ActionTaskKind.Form);
+
+    const { body } = await request(ctx.app.getHttpServer())
+      .get("/actions/kora-review/current")
+      .set("Origin", ORIGIN)
+      .expect(200);
+    expect(body).toEqual({ actionId: open.id });
   });
 });

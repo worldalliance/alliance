@@ -1,18 +1,10 @@
 import { isActionShareable } from "@alliance/common/actionShare";
-import type {
-  ActionReviewerIcon,
-  ProfileDto,
-} from "@alliance/shared/client/types.gen";
 import { showActionPageTaskSection } from "@alliance/shared/lib/actionPageTaskPanel";
 import { useCompletedTaskForm } from "@alliance/shared/lib/actionTaskPanelCompleted";
-import {
-  hasViewerCompletedAction,
-  shuffledAuthors,
-} from "@alliance/shared/lib/actionUtils";
+import { hasViewerCompletedAction } from "@alliance/shared/lib/actionUtils";
 import { clipboardCopy } from "@alliance/shared/lib/copy";
 import { getActiveFollowUpForms } from "@alliance/shared/lib/followUpForm";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
-import { nameListSeparator } from "@alliance/shared/lib/nameList";
 import {
   getCompletedShareableTextTemplate,
   getDefaultShareableTextTemplate,
@@ -20,12 +12,8 @@ import {
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { useTaskFormAggregateViews } from "@alliance/shared/lib/useTaskFormAggregateViews";
 import AggregateProgressBarBlock from "@alliance/sharedweb/ui/AggregateProgressBarBlock";
-import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
-import { AvatarProfile } from "@alliance/sharedweb/ui/Avatar";
-import ExternalLinkPreview from "@alliance/sharedweb/ui/ExternalLinkPreview";
-import LinkedInIcon from "@alliance/sharedweb/ui/icons/LinkedInIcon";
 import { Link2Icon } from "lucide-react";
-import { Fragment, useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo } from "react";
 import {
   Link,
   Outlet,
@@ -38,38 +26,12 @@ import { useAuth } from "../lib/AuthContext";
 import { useCopyActionShareText } from "../lib/actionShare";
 import ActionCompletedBarWithInfo from "../pages/app/ActionCompletedBarWithInfo";
 import TaskTimeInfo from "../pages/app/TaskTimeInfo";
+import { ActionAbout, ActionHeader } from "./ActionDetails";
 import ActionEventsPanel from "./ActionEventsPanel";
 import { TaskPanelContext } from "./ActionPageTaskPanel";
 import Comments from "./Comments";
 import FollowUpFormPanel from "./FollowUpFormPanel";
 import ShareButton from "./ShareButton";
-
-const ReviewerIcon = ({ icon }: { icon: ActionReviewerIcon }) => {
-  switch (icon) {
-    case "linkedin":
-      return (
-        <span className="inline-block align-[-2px] mr-1">
-          <LinkedInIcon size="medium" />
-        </span>
-      );
-    default:
-      icon satisfies never;
-      return null;
-  }
-};
-
-/** Name list with separators, optionally prefixed (e.g. "Reviewed by"). */
-const NameList = ({ label, items }: { label?: string; items: ReactNode[] }) => (
-  <div className="flex flex-row flex-wrap gap-x-1">
-    {label && <p>{label}</p>}
-    {items.map((item, i) => (
-      <span key={i} className="text-nowrap">
-        {item}
-        {nameListSeparator(i, items.length)}
-      </span>
-    ))}
-  </div>
-);
 
 const ActionContents = () => {
   const context = useOutletContext<TaskPanelContext>();
@@ -108,11 +70,6 @@ const ActionContents = () => {
     }
   }, [location.hash]);
 
-  const authors = useMemo(
-    () => shuffledAuthors({ id: action.id, authors: action.authors }),
-    [action.authors, action.id],
-  );
-
   const activeFollowUpForms = useMemo(() => {
     return getActiveFollowUpForms(action);
     // dont want to show follow up before cohort recomputed
@@ -141,47 +98,32 @@ const ActionContents = () => {
 
   return (
     <div className="flex flex-col gap-y-3 flex-2 w-full">
-      {action?.image && (
-        <img
-          src={action.image}
-          className="w-full h-auto rounded-md border border-zinc-300 max-h-[200px] object-cover mb-5"
-        />
-      )}
-
-      <div className="flex flex-row justify-between items-start mb-6">
-        {action !== undefined && (
-          <div className="flex flex-col gap-y-3 w-full">
-            {action.project && (
-              <p className="text-lg font-semibold text-green-800">
-                {action.project.name}
-              </p>
-            )}
-            <div className="flex flex-row justify-between items-start gap-x-4">
-              <p className="text-title">{action.name}</p>
-              {isActionShareable(action) && (
-                <ShareButton
-                  onClick={handleShareAction}
-                  icon={Link2Icon}
-                  label={clipboardCopy.copyLink}
-                  copiedLabel={clipboardCopy.copiedToClipboard}
-                  className="mt-2 text-zinc-500 hover:text-zinc-700"
-                  iconClassName="w-5 h-5 shrink-0"
-                  iconOnly
-                />
-              )}
-            </div>
-            {loggedInMode ? (
-              <p className="text-base md:text-lg">{action.shortDescription}</p>
-            ) : (
-              <TaskTimeInfo
-                action={action}
-                nextEvent={nextEvent}
-                absoluteDeadline={true}
-              />
-            )}
-          </div>
+      <ActionHeader
+        action={action}
+        titleAside={
+          isActionShareable(action) && (
+            <ShareButton
+              onClick={handleShareAction}
+              icon={Link2Icon}
+              label={clipboardCopy.copyLink}
+              copiedLabel={clipboardCopy.copiedToClipboard}
+              className="mt-2 text-zinc-500 hover:text-zinc-700"
+              iconClassName="w-5 h-5 shrink-0"
+              iconOnly
+            />
+          )
+        }
+      >
+        {loggedInMode ? (
+          <p className="text-base md:text-lg">{action.shortDescription}</p>
+        ) : (
+          <TaskTimeInfo
+            action={action}
+            nextEvent={nextEvent}
+            absoluteDeadline={true}
+          />
         )}
-      </div>
+      </ActionHeader>
       <div className="flex flex-col gap-y-8 sm:gap-y-12">
         {loggedInMode && <ActionEventsPanel action={action} />}
         {progressViews.length > 0 && (
@@ -240,68 +182,7 @@ const ActionContents = () => {
         )}
         {loggedInMode && (
           <>
-            <div id="description">
-              <p className="text-title-small mb-4">Description</p>
-              <AppMarkdownWrapper
-                markdownContent={action?.body}
-                distinguishActionLinks={true}
-              />
-            </div>
-
-            {(!!authors.length || !!action.reviewers?.length) && (
-              <div>
-                <p className="text-title-small mb-4">Contributors</p>
-                <div className="flex flex-col gap-y-2">
-                  {!!authors.length && (
-                    <div className="flex flex-row flex-wrap gap-x-3 gap-y-1.5">
-                      {authors.map((author: ProfileDto) => (
-                        <Link
-                          key={author.id}
-                          to={href("/member/:id", {
-                            id: author.id.toString(),
-                          })}
-                          className="flex items-center gap-x-1.5 hover:underline"
-                        >
-                          <AvatarProfile
-                            pfp={author.profilePicture}
-                            size="override"
-                            thumbnail
-                            className="w-5 h-5 rounded"
-                          />
-                          <span>{author.displayName}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                  {!!action.reviewers?.length && (
-                    <NameList
-                      label="Reviewed by"
-                      items={action.reviewers.map((reviewer, i) =>
-                        reviewer.url ? (
-                          <ExternalLinkPreview
-                            key={i}
-                            href={reviewer.url}
-                            className="underline text-inherit"
-                          >
-                            {reviewer.icon && (
-                              <ReviewerIcon icon={reviewer.icon} />
-                            )}
-                            {reviewer.name}
-                          </ExternalLinkPreview>
-                        ) : (
-                          <Fragment key={i}>
-                            {reviewer.icon && (
-                              <ReviewerIcon icon={reviewer.icon} />
-                            )}
-                            {reviewer.name}
-                          </Fragment>
-                        ),
-                      )}
-                    />
-                  )}
-                </div>
-              </div>
-            )}
+            <ActionAbout action={action} />
 
             {isAuthenticated && (
               <div>

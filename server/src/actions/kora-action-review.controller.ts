@@ -15,8 +15,11 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiOkResponse } from "@nestjs/swagger";
+import { AuthOptionalGuard } from "src/auth/guards/authoptional.guard";
+import { Public } from "src/auth/public.decorator";
 import type { JwtRequest } from "src/auth/tokens";
 import {
+  CurrentKoraActionDto,
   KoraActionReviewProgressDto,
   KoraReviewStateDto,
 } from "src/kora/dto/kora-review.dto";
@@ -27,6 +30,7 @@ import {
   ActivityAlreadyExistsException,
   assertWithdrawalHasReason,
 } from "./action-activity.service";
+import { ActionVisibilityService } from "./action-visibility.service";
 import { ActionsService } from "./actions.service";
 import {
   ActionActivityDto,
@@ -60,7 +64,19 @@ export class KoraActionReviewController {
     private readonly activityService: ActionActivityService,
     private readonly reviewService: KoraReviewService,
     private readonly outputService: KoraActionOutputService,
+    private readonly actionVisibility: ActionVisibilityService,
   ) {}
+
+  /** Which action the Kora project's participants, who aren't members, see the task of. */
+  @Get("kora-review/current")
+  @UseGuards(AuthOptionalGuard)
+  @Public()
+  @ApiOkResponse({ type: CurrentKoraActionDto })
+  async current(): Promise<CurrentKoraActionDto> {
+    return new CurrentKoraActionDto(
+      await this.actionVisibility.newestOpenKoraReviewActionId(),
+    );
+  }
 
   /** Starts or resumes the member's review for a Kora review action; once it is finished or nothing is left to review, completes the action. */
   @Get(":id/kora-review")

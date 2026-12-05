@@ -153,6 +153,20 @@ export class KoraActionReviewProgressDto {
   }
 }
 
+export class CurrentKoraActionDto {
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      "The newest Kora review action a signed-out visitor can open, or null with none",
+  })
+  actionId: number | null;
+
+  constructor(actionId: number | null) {
+    this.actionId = actionId;
+  }
+}
+
 export class KoraNextTranscriptDto {
   @ApiProperty({
     type: () => KoraTranscriptPreviewDto,

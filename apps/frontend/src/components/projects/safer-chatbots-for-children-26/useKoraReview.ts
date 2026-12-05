@@ -4,6 +4,8 @@ import type {
 } from "@alliance/kora-review";
 import { parseKoraTranscript } from "@alliance/kora-review/parse";
 import {
+  actionsFindOne,
+  koraActionReviewCurrent,
   koraActionReviewState,
   koraReviewHome,
   koraReviewMore,
@@ -70,6 +72,23 @@ export const stopKoraAssignment = (assignmentId: string): Promise<void> =>
   koraReviewStop({ path: { id: assignmentId }, throwOnError: true }).then(
     () => undefined,
   );
+
+/** The action members do this review through, whose page the participant's home shows; null before one opens to the public. */
+export function useCurrentKoraAction() {
+  return useQuery({
+    queryKey: queryKeys.currentKoraAction(),
+    queryFn: async () => {
+      const { actionId } = (
+        await koraActionReviewCurrent({ throwOnError: true })
+      ).data;
+      if (actionId === null) return null;
+      return (
+        await actionsFindOne({ path: { id: actionId }, throwOnError: true })
+      ).data;
+    },
+    retry: retryUnlessRefused(1),
+  });
+}
 
 export function useKoraHome() {
   return useQuery({

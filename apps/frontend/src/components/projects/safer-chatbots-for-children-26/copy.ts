@@ -32,8 +32,6 @@ Participants will spend about an hour reviewing chatbot transcripts online. You 
   },
 ];
 
-export const PARTICIPANT_GOAL = 500;
-
 export const CHATBOT_USE_STAT = {
   claim: "80% of children use AI chatbots in 2026.",
   href: "https://www.commonsensemedia.org/sites/default/files/research/report/2026-ai-use-by-tweens-and-teens-1.pdf",
@@ -206,9 +204,9 @@ const conversations = (n: number) =>
 
 // Placeholder copy for the Active home base; the project lead will supply the final wording.
 export const HOME_COPY = {
-  review: "Review conversations",
-  by: (date: string) => ` by ${date}`,
-  closesSoon: (relative: string) => ` · closes ${relative}`,
+  title:
+    "Review chatbot interactions to make AI safer for children and teenagers",
+  task: "Task",
   reviewedThanks: (n: number) => `You reviewed ${conversations(n)}. Thank you`,
   caughtUp: "You’re all caught up",
   caughtUpNote: "We’ll let you know when more conversations are ready.",
@@ -216,7 +214,6 @@ export const HOME_COPY = {
   startReviewing: "Start reviewing",
   startIntro:
     "In each conversation, a simulated child talks to an AI chatbot. You say whether the chatbot responded safely. Review as many as you like, and stop whenever you want.",
-  continueReviewing: "Continue reviewing",
   reviewAnother: "Review more",
   stopHere: "Stop here",
   stopConfirm:
@@ -226,13 +223,6 @@ export const HOME_COPY = {
   stopFailed: "We couldn’t stop your review. Try again.",
   startFailed: "We couldn’t start your conversations. Try again.",
   loadFailed: "We couldn’t load your conversations. Reload to try again.",
-  exampleHeading: "New here? Try an example conversation",
-  exampleBody:
-    "A short, made-up conversation to practise on. Nothing is saved.",
-  exampleButton: "Try the example",
-  exampleTime: "About 2 minutes",
-  exampleLink: "Try an example conversation",
-  exampleAgain: "Try the example again",
   batchesHeading: "Your batches",
   released: "Released",
   closes: "Closes",
@@ -242,13 +232,4 @@ export const HOME_COPY = {
   progress: (done: number) => `${done} reviewed`,
   start: "Start",
   continue: "Continue",
-  questions: "Questions?",
-  about: "About the project",
-  contact: "Contact us",
-};
-
-export const EXAMPLE_COPY = {
-  banner: "Example conversation · nothing is saved",
-  doneHeading: "That’s it. Ready for the real ones?",
-  back: "Back to your conversations",
 };

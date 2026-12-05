@@ -60,6 +60,25 @@ export default function SaferChatbotsForChildren26() {
   if (!participant && !member.isAuthenticated) {
     return <KoraSignUpPage closed={closed} />;
   }
+  if (status === KoraProjectStatus.Active) {
+    // The task takes the member app's type and ground, so only the navbar and footer are site-styled.
+    return (
+      <div className="flex min-h-svh flex-col bg-page">
+        <SiteRoot className="min-h-0">
+          <KoraNavbar hideNavLinks />
+        </SiteRoot>
+        <main
+          className="flex-1 px-4 pb-16 md:px-8"
+          style={{ paddingTop: `calc(${NAV_HEIGHT}px + 2.5rem)` }}
+        >
+          <KoraHomeBase />
+        </main>
+        <SiteRoot className="min-h-0">
+          <SiteFooter collapsible />
+        </SiteRoot>
+      </div>
+    );
+  }
   return (
     <SiteRoot className="flex flex-col bg-white">
       <KoraNavbar hideNavLinks />
@@ -67,18 +86,12 @@ export default function SaferChatbotsForChildren26() {
         className={cn(SITE_COL, "flex-1 pb-16")}
         style={{ paddingTop: `calc(${NAV_HEIGHT}px + 2.5rem)` }}
       >
-        {status === KoraProjectStatus.Active ? (
-          <KoraHomeBase />
-        ) : (
-          <KoraWelcome
-            viewer={
-              member.isAuthenticated
-                ? KoraViewer.Member
-                : KoraViewer.Participant
-            }
-            status={status}
-          />
-        )}
+        <KoraWelcome
+          viewer={
+            member.isAuthenticated ? KoraViewer.Member : KoraViewer.Participant
+          }
+          status={status}
+        />
       </main>
       <SiteFooter collapsible />
     </SiteRoot>

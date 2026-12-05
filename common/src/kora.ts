@@ -90,8 +90,6 @@ export enum KoraUserBatchStatus {
   Closed = "closed",
 }
 
-export const KORA_EXAMPLE_PATH = `${KORA_REVIEW_PATH}/example`;
-
 export enum KoraBatchEventKind {
   Upload = "upload",
   Retire = "retire",

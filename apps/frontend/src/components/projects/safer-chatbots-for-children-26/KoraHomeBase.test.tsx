@@ -1,24 +1,35 @@
 import {
-  KORA_EXAMPLE_PATH,
   KORA_PROJECT_PATH,
   KORA_REVIEW_PATH,
   KoraReviewPhase,
   KoraUserBatchStatus,
 } from "@alliance/common/kora";
 import type { KoraHomeDto, KoraUserBatchDto } from "@alliance/shared/client";
+import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test } from "bun:test";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { HOME_COPY } from "./copy";
-import { EXAMPLE_OPENED_KEY, KoraHomeBase } from "./KoraHomeBase";
+import { KoraHomeBase } from "./KoraHomeBase";
 
 let home: KoraHomeDto;
 let homeFails: boolean;
 let moreFails: boolean;
 let moreRequests: number;
 let stopped: string[];
+let currentActionId: number | null;
+
+const KORA_ACTION = makeAction({
+  id: 7,
+  taskKind: "kora_review",
+  name: "Review chatbot conversations",
+  shortDescription: "Help make chatbots safer.",
+  image: "https://example.test/kora.png",
+  body: "Background on the review.",
+});
 
 const future = new Date(Date.now() + 20 * 86_400_000).toISOString();
 const row = (overrides: Partial<KoraUserBatchDto>): KoraUserBatchDto => ({
@@ -34,6 +45,9 @@ const offer = row({ id: null, status: KoraUserBatchStatus.Ready });
 
 serveApi(
   routes({
+    "GET /actions/kora-review/current": () =>
+      Response.json({ actionId: currentActionId }),
+    "GET /actions/slug/7": () => Response.json(KORA_ACTION),
     "GET /kora/review/home": () =>
       homeFails ? new Response(null, { status: 500 }) : Response.json(home),
     "POST /kora/review/assignments/a2/stop": () => {
@@ -58,6 +72,7 @@ serveApi(
 );
 
 beforeEach(() => {
+  currentActionId = KORA_ACTION.id;
   home = { totalRanked: 0, userBatches: [offer] };
   homeFails = false;
   moreFails = false;
@@ -69,30 +84,30 @@ beforeEach(() => {
 const renderHome = () =>
   render(
     <MemoryRouter initialEntries={[KORA_PROJECT_PATH]}>
-      <QueryClientProvider client={new QueryClient()}>
-        <Routes>
-          <Route path={KORA_PROJECT_PATH} element={<KoraHomeBase />} />
-          <Route path={KORA_REVIEW_PATH} element={<p>Review page</p>} />
-        </Routes>
-      </QueryClientProvider>
+      <SiteAppProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <Routes>
+            <Route path={KORA_PROJECT_PATH} element={<KoraHomeBase />} />
+            <Route path={KORA_REVIEW_PATH} element={<p>Review page</p>} />
+          </Routes>
+        </QueryClientProvider>
+      </SiteAppProvider>
     </MemoryRouter>,
   );
 
-test("offers a newcomer their first conversations and the example, without a table", async () => {
+test("offers a newcomer their first conversations under the action's own page content, with no example or table", async () => {
   renderHome();
-  await screen.findByRole("heading", {
-    level: 1,
-    name: /^Review conversations by /,
-  });
-  expect(
-    screen
-      .getByRole("link", { name: HOME_COPY.exampleButton })
-      .getAttribute("href"),
-  ).toBe(KORA_EXAMPLE_PATH);
+  await screen.findByRole("heading", { level: 1, name: KORA_ACTION.name });
+  expect(screen.getByText(KORA_ACTION.shortDescription)).toBeTruthy();
+  expect(screen.getByText("Description")).toBeTruthy();
+  expect(screen.getByText(KORA_ACTION.body)).toBeTruthy();
+  expect(document.querySelector(`img[src="${KORA_ACTION.image}"]`)).toBeNull();
+  expect(screen.queryByRole("link", { name: /example/i })).toBeNull();
   expect(screen.queryByText(/reviewed so far/)).toBeNull();
   expect(screen.queryByRole("table")).toBeNull();
   const intro = screen.getByText(HOME_COPY.startIntro);
-  const startButton = screen.getByRole("button", { name: "Start reviewing" });
+  expect(screen.getByText(/^Due /)).toBeTruthy();
+  const startButton = screen.getByRole("button", { name: "Begin" });
   expect(
     intro.compareDocumentPosition(startButton) &
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -103,19 +118,24 @@ test("offers a newcomer their first conversations and the example, without a tab
   expect(moreRequests).toBe(1);
 });
 
+test("still offers the review before any action is open to the public", async () => {
+  currentActionId = null;
+  renderHome();
+  await screen.findByRole("heading", { level: 1, name: HOME_COPY.title });
+  expect(screen.getByRole("button", { name: "Begin" })).toBeTruthy();
+  expect(screen.queryByText("Description")).toBeNull();
+});
+
 test("says when the conversations couldn't be started, and stays put", async () => {
   moreFails = true;
   renderHome();
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Start reviewing" }),
-  );
+  fireEvent.click(await screen.findByRole("button", { name: "Begin" }));
   expect((await screen.findByRole("alert")).textContent).toBe(
     HOME_COPY.startFailed,
   );
 });
 
-test("lists a returning participant's user-batches, with a smaller link to the example", async () => {
-  localStorage.setItem(EXAMPLE_OPENED_KEY, "true");
+test("lists a returning participant's user-batches", async () => {
   home = {
     totalRanked: 13,
     userBatches: [
@@ -124,19 +144,8 @@ test("lists a returning participant's user-batches, with a smaller link to the e
     ],
   };
   renderHome();
-  await screen.findByRole("heading", {
-    level: 1,
-    name: /^Review conversations by /,
-  });
+  await screen.findByRole("heading", { level: 1, name: KORA_ACTION.name });
   expect(screen.getByText("13 conversations reviewed so far")).toBeTruthy();
-  expect(
-    screen.queryByRole("heading", { name: HOME_COPY.exampleHeading }),
-  ).toBeNull();
-  expect(
-    screen
-      .getByRole("link", { name: HOME_COPY.exampleAgain })
-      .getAttribute("href"),
-  ).toBe(KORA_EXAMPLE_PATH);
 
   const [, open, done] = within(screen.getByRole("table")).getAllByRole("row");
   expect(within(open).getByText("3 reviewed")).toBeTruthy();
@@ -161,10 +170,7 @@ test("stops an open user-batch without a budget only once confirmed", async () =
   fireEvent.click(
     screen.getByRole("button", { name: HOME_COPY.stopConfirmButton }),
   );
-  await screen.findByRole("heading", {
-    level: 1,
-    name: "You’re all caught up",
-  });
+  await screen.findByText("You’re all caught up");
   expect(stopped).toEqual(["a2"]);
 });
 
@@ -184,10 +190,7 @@ test("says all caught up when nothing is open", async () => {
     userBatches: [row({ status: KoraUserBatchStatus.Done, progress: 10 })],
   };
   renderHome();
-  await screen.findByRole("heading", {
-    level: 1,
-    name: "You’re all caught up",
-  });
+  await screen.findByText("You’re all caught up");
   expect(screen.queryByRole("button", { name: /rank/i })).toBeNull();
 });
 

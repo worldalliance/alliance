@@ -2,7 +2,7 @@ import { taskFlow } from "@alliance/shared/lib/copy";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import projectOverview from "../assets/kora-project-overview.png";
 import { YouTubeEmbed } from "./AllianceIntroYouTubeEmbed";
 import { KORA_INTRO_PAGES, KoraIntroMedia } from "./koraIntroPages";
@@ -65,27 +65,64 @@ function Media({ media }: { media: KoraIntroMedia }) {
 
 export const KORA_INTRO_BACK = "Back to review";
 
-type IntroReader = { userId: number; actionId: number };
+/** The localStorage key that remembers a reader has seen the intro: a member per action, or a non-member's Kora reviewer. */
+export const koraIntroSeenKey = {
+  member: ({ userId, actionId }: { userId: number; actionId: number }) =>
+    `kora-intro-seen:${userId}:${actionId}`,
+  reviewer: (reviewerId: string) => `kora-intro-seen:reviewer:${reviewerId}`,
+};
 
-const seenKey = ({ userId, actionId }: IntroReader) =>
-  `kora-intro-seen:${userId}:${actionId}`;
+const koraIntroSeen = (seenKey: string) =>
+  localStorage.getItem(seenKey) !== null;
 
-export const koraIntroSeen = (reader: IntroReader) =>
-  localStorage.getItem(seenKey(reader)) !== null;
+/**
+ * The Kora intro pages until the reader has seen them, then `children`, which can open them again.
+ * `children` stay mounted while the intro shows, so a review keeps its unsaved answers.
+ */
+export default function KoraIntroGate({
+  seenKey,
+  children,
+}: {
+  seenKey: string;
+  children: (intro: { open: boolean; show: () => void }) => ReactNode;
+}) {
+  const [open, setOpen] = useState(() => !koraIntroSeen(seenKey));
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <>
+      {open && (
+        <IntroPages
+          seenKey={seenKey}
+          onDone={() => {
+            setOpen(false);
+            requestAnimationFrame(() =>
+              ref.current
+                ?.querySelector<HTMLElement>("[data-kora-info]")
+                ?.focus(),
+            );
+          }}
+        />
+      )}
+      <div ref={ref} className={open ? "hidden" : "contents"}>
+        {children({ open, show: () => setOpen(true) })}
+      </div>
+    </>
+  );
+}
 
-/** The Kora intro pages. Finishing or closing them calls `onDone` and marks them seen for the member and action. */
-export default function KoraActionIntro({
-  reader,
+/** Finishing or closing the pages calls `onDone` and marks them seen under `seenKey`. */
+function IntroPages({
+  seenKey,
   onDone,
 }: {
-  reader: IntroReader;
+  seenKey: string;
   onDone: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const page = KORA_INTRO_PAGES[index];
   const last = index === KORA_INTRO_PAGES.length - 1;
   const done = () => {
-    localStorage.setItem(seenKey(reader), "true");
+    localStorage.setItem(seenKey, "true");
     onDone();
   };
   return (
