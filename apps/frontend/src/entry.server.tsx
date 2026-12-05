@@ -14,7 +14,10 @@ import { ServerRouter } from "react-router";
 // Runs before the route modules evaluate, since React Router's server build
 // imports this entry first and root.tsx reads the API URL at module scope.
 // Kept out of sharedweb so client bundles never import the committed config.
-const config = webRuntimeConfigFor(process.env.NODE_ENV);
+const config = webRuntimeConfigFor(
+  // eslint-disable-next-line config-module/env-reads -- the server reads this at runtime; no client bundle imports this file
+  process.env.DEPLOYMENT || process.env.NODE_ENV,
+);
 if (!config.ok) {
   throw new Error(
     formatEnvProblems({

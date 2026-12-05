@@ -1,0 +1,109 @@
+name: Deploy thursday
+
+# Deploys a branch to thurs.thealliance.org, a pre-release environment on
+# fixture data, without waiting for tests. Run it from main with a branch:
+# thursday then tracks that branch, and thursday-push.yaml runs this again for
+# every push. The host reseeds the database when the branch differs from the
+# one it last seeded, or when `reset` is set. docs/deploying.md has more.
+
+run-name: Deploy thursday (${{ inputs.branch }}${{ inputs.from-push && ', push' || '' }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to deploy and track
+        type: string
+        required: true
+      reset:
+        description: Reseed the database even if the branch is unchanged
+        type: boolean
+        default: false
+      from-push:
+        description: Set by thursday-push.yaml; deploys only while the branch is the tracked one
+        type: boolean
+        default: false
+
+# One run at a time, each reading the tracked branch only once it starts, so
+# a queued push to a branch thursday has since left deploys nothing.
+concurrency:
+  group: deploy-thursday
+  queue: max
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-west-2
+  TRACKED_BRANCH: /alliance/thursday/deploy/TRACKED_BRANCH
+
+jobs:
+  select:
+    # The deploy roles trust this workflow only on main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      commit: ${{ steps.select.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/actions/aws
+            .github/ci.env
+
+      - uses: ./.github/actions/aws
+        with:
+          role: thursday
+          export-credentials: true
+
+      - id: select
+        env:
+          BRANCH: ${{ inputs.branch }}
+          FROM_PUSH: ${{ inputs.from-push }}
+        run: |
+          set -euo pipefail
+          git check-ref-format --branch "$BRANCH" > /dev/null \
+            || { echo "::error::$BRANCH is not a branch name"; exit 1; }
+          tracked=$(aws ssm get-parameter --name "$TRACKED_BRANCH" \
+            --query Parameter.Value --output text 2> /dev/null || true)
+          if [ "$FROM_PUSH" = true ] && [ "$BRANCH" != "$tracked" ]; then
+            echo "thursday tracks ${tracked:-no branch}, not $BRANCH; nothing to deploy"
+            exit 0
+          fi
+          commit=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" "refs/heads/$BRANCH" | cut -f1)
+          [ -n "$commit" ] || { echo "::error::no branch $BRANCH on GitHub"; exit 1; }
+          if [ "$BRANCH" != "$tracked" ]; then
+            aws ssm put-parameter --name "$TRACKED_BRANCH" --type String \
+              --value "$BRANCH" --overwrite > /dev/null
+            echo "thursday now tracks $BRANCH, after ${tracked:-no branch}"
+          fi
+          echo "deploying $BRANCH at $commit"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  builds:
+    needs: select
+    if: needs.select.outputs.commit
+    uses: ./.github/workflows/build-web.yaml
+    with:
+      commit: ${{ needs.select.outputs.commit }}
+      typecheck: false
+
+  deploy:
+    needs:
+      - select
+      - builds
+    uses: ./.github/workflows/deploy-environment.yaml
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+      id-token: write
+    with:
+      environment: thursday
+      commit: ${{ needs.select.outputs.commit }}
+      thursday-branch: ${{ inputs.branch }}
+      reset: ${{ inputs.reset }}

@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, jest } from "bun:test";
 import * as deployedConfigModule from "./deployed-config";
-import { deployedConfigFor } from "./deployed-config";
+import {
+  deployedConfigFor,
+  Deployment,
+  deploymentSpec,
+} from "./deployed-config";
 import { NodeEnv } from "./node-env";
 import { webRuntimeConfigFor } from "./web-runtime-config";
 
@@ -24,12 +28,22 @@ describe("webRuntimeConfigFor", () => {
     },
   );
 
+  it("builds thursday's config as staging on thursday's domains", () => {
+    expect(webRuntimeConfigFor("thursday")).toMatchObject({
+      ok: true,
+      value: {
+        environment: NodeEnv.Staging,
+        VITE_API_URL: "https://thurs.thealliance.org",
+        VITE_ALT_APP_URL: "https://thurs.worldalliance.org",
+      },
+    });
+  });
+
   it("lists every committed value the schema rejects", () => {
-    const staging = deployedConfigFor(NodeEnv.Staging);
-    jest.spyOn(deployedConfigModule, "deployedConfigFor").mockReturnValue({
+    const staging = deploymentSpec(Deployment.Staging);
+    jest.spyOn(deployedConfigModule, "deploymentSpec").mockReturnValue({
       ...staging,
-      ALT_DOMAIN_NAME: "",
-      POSTHOG_KEY: " ",
+      config: { ...staging.config, ALT_DOMAIN_NAME: "", POSTHOG_KEY: " " },
     });
     expect(webRuntimeConfigFor("staging")).toEqual({
       ok: false,

@@ -39,6 +39,10 @@ locals {
       instance = aws_instance.app_server.arn
       role     = aws_iam_role.ec2_role.id
     }
+    thursday = {
+      instance = aws_instance.app_server_thursday.arn
+      role     = aws_iam_role.ec2_role_thursday.id
+    }
   }
 }
 

@@ -87,6 +87,28 @@ locals {
       parameters           = []
       max_session_duration = 10800
     }
+    # deploy-thursday.yaml's branch selection and the smoke checks' login.
+    # Not an environment role: deploy-environment.yaml's smoke checks run for
+    # every deployment, so they can't name thursday's environment.
+    thursday = {
+      test  = "StringEquals"
+      trust = { "${local.github_sub_prefix}:ref:refs/heads/main" = ["refs/heads/main"] }
+      workflows = { "${local.github_sub_prefix}:ref:refs/heads/main" = [
+        "${local.github_repo}/.github/workflows/deploy-thursday.yaml@refs/heads/main",
+        "${local.github_repo}/.github/workflows/deploy-environment.yaml@refs/heads/main",
+      ] }
+      parameters           = ["thursday/ci/BASIC_AUTH"]
+      max_session_duration = 3600
+    }
+    thursday-hosts = {
+      test  = "StringEquals"
+      trust = { "${local.github_sub_prefix}:environment:thursday-hosts" = ["refs/heads/main"] }
+      workflows = { "${local.github_sub_prefix}:environment:thursday-hosts" = [
+        "${local.github_repo}/.github/workflows/deploy-environment.yaml@refs/heads/main",
+      ] }
+      parameters           = []
+      max_session_duration = 10800
+    }
     production-hosts = {
       test  = "StringEquals"
       trust = { "${local.github_sub_prefix}:environment:production-hosts" = ["refs/heads/production"] }

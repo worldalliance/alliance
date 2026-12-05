@@ -1,3 +1,3 @@
-import { deployedConfigFromArgv } from "./deployed-config-arg";
+import { deploymentFromArgv } from "./deployed-config-arg";
 
-console.log(deployedConfigFromArgv().DB_NAME);
+console.log(deploymentFromArgv().config.DB_NAME);

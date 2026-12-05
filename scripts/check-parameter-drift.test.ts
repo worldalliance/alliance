@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { NodeEnv } from "../common/src/node-env";
+import { Deployment } from "../common/src/deployed-config";
 import { committedEnv, deployedStoreKeys } from "../server/src/config/env";
 import {
   DB_SYNC_KEYS,
@@ -141,6 +141,7 @@ test("deployed paths require the uncommitted keys and allow only the deployed st
   expect(deployed.map(({ prefix }) => prefix)).toEqual([
     "/alliance/staging/server/",
     "/alliance/prod/server/",
+    "/alliance/thursday/server/",
   ]);
   for (const { required, allowed } of deployed) {
     expect(required.has("JWT_SECRET")).toBe(true);
@@ -152,9 +153,9 @@ test("deployed paths require the uncommitted keys and allow only the deployed st
 });
 
 test("no key a deployed path may hold is also committed config", () => {
-  for (const nodeEnv of [NodeEnv.Staging, NodeEnv.Production]) {
+  for (const deployment of Object.values(Deployment)) {
     const committed = new Set(
-      Object.entries(committedEnv(nodeEnv)).flatMap(([key, value]) =>
+      Object.entries(committedEnv(deployment)).flatMap(([key, value]) =>
         value === undefined ? [] : [key],
       ),
     );

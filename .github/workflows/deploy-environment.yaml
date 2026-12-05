@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: staging or production
+        description: staging, production or thursday
         type: string
         required: true
       commit:
@@ -29,6 +29,14 @@ on:
         description: JSON object recorded as the deployment's payload.
         type: string
         default: "{}"
+      thursday-branch:
+        description: Thursday only. The branch being deployed; the host reseeds when it differs from the branch it last seeded.
+        type: string
+        default: ""
+      reset:
+        description: Thursday only. Reseed even when the branch is the one last seeded.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -113,6 +121,10 @@ jobs:
         with:
           ref: ${{ inputs.commit }}
 
+      - name: Read deployed config
+        id: config
+        uses: ./.github/actions/deployed-config
+
       - name: Zip backend deploy workspace
         run: |
           rm -f nest-build.zip
@@ -146,14 +158,24 @@ jobs:
             apps/frontend/package.json \
             apps/mobile/package.json \
             citesting/package.json \
+            citesting/src \
+            citesting/fixtures \
             shared/package.json \
             sharedweb/package.json
+
+      # A file, not script text: a branch name may hold shell metacharacters.
+      - name: Write thursday's branch
+        env:
+          BRANCH: ${{ inputs.thursday-branch }}
+        run: printf '%s\n' "$BRANCH" > thursday-branch
 
       - name: Deploy Backend on EC2
         uses: ./.github/actions/run-on-host
         with:
           environment: ${{ env.env_name }}
-          files: nest-build.zip
+          files: |
+            nest-build.zip
+            thursday-branch
           timeout-minutes: 45
           script: |
             set -Euo pipefail
@@ -179,7 +201,21 @@ jobs:
 
             cd ~/
 
-            export NODE_ENV=${{ inputs.environment }}
+            export NODE_ENV=${{ steps.config.outputs.NODE_ENV }}
+            export DEPLOYMENT=${{ inputs.environment }}
+
+            if [ "$DEPLOYMENT" = thursday ]; then
+              branch=$(cat ~/thursday-branch)
+              reset='${{ inputs.reset }}'
+              seeded=$(cat ~/thursday-seeded-branch 2> /dev/null || true)
+              if [ "$reset" = true ] || [ "$seeded" != "$branch" ]; then
+                echo "Reseeding: deploying $branch, last seeded ${seeded:-nothing}, reset $reset"
+                unzip -p ~/nest-build.zip scripts/thursday_reseed.sh > ~/thursday_reseed.sh \
+                  && bash ~/thursday_reseed.sh \
+                  || { echo "::error::Reseeding failed; the log above says at which step."; exit 1; }
+                printf '%s\n' "$branch" > ~/thursday-seeded-branch
+              fi
+            fi
 
             deploy_backend=$(unzip -p ~/nest-build.zip scripts/deploy_backend.sh) || { echo "could not extract deploy_backend.sh"; exit 1; }
             bash -c "$deploy_backend" || exit 1
@@ -187,7 +223,7 @@ jobs:
             # The prod → staging sync runs from this box, outside the app, so
             # ship its script and schedule with the deploy. Staging only. Never
             # fails the deploy
-            if [ "${{ inputs.environment }}" != production ]; then
+            if [ "${{ inputs.environment }}" = staging ]; then
               install -m 755 ~/nest-backend/scripts/sync_prod_to_staging.sh \
                 ~/sync_prod_to_staging.sh.new \
                 && mv -f ~/sync_prod_to_staging.sh.new ~/sync_prod_to_staging.sh \
@@ -248,6 +284,8 @@ jobs:
           files: |
             deploy/nginx/alliance.conf
             deploy/nginx/check-cert.sh
+            deploy/thursday/access.conf
+            deploy/thursday/access-map.conf
             react-build.zip
           script: |
             df -h ~
@@ -307,7 +345,7 @@ jobs:
             bun pm cache rm || echo "::warning::bun pm cache rm failed; the disk fills up unless the Bun cache is cleared"
 
             pm2 delete client-ssr || true
-            pm2 start "NODE_ENV=${{ inputs.environment }} node server.js" --name client-ssr
+            pm2 start "NODE_ENV=${{ steps.config.outputs.NODE_ENV }} DEPLOYMENT=${{ inputs.environment }} node server.js" --name client-ssr
             pm2 save
             pm2 jlist | grep -q '"name":"pm2-logrotate"' || pm2 install pm2-logrotate || echo "::warning::pm2-logrotate install failed; pm2 logs grow unbounded"
 
@@ -332,6 +370,17 @@ jobs:
             sed -e "s/__DOMAIN__/$DOMAIN/g" -e "s/__LEGACY_DOMAIN__/$LEGACY_DOMAIN/g" \
               -e "s/__NEW_DOMAIN__/$NEW_DOMAIN/g" ~/alliance.conf \
               | sudo tee /etc/nginx/conf.d/alliance.conf > /dev/null
+            # Every HTTPS vhost includes this directory; only thursday fills it.
+            sudo mkdir -p /etc/nginx/alliance-access
+            if [ '${{ env.env_name }}' = thursday ]; then
+              ~/secrets_run.sh --path /alliance/thursday/access/ HTPASSWD -- \
+                bash -c 'printf "%s\n" "$HTPASSWD" | sudo tee /etc/nginx/alliance-access.htpasswd > /dev/null' \
+                || { echo "could not write the basic auth file"; exit 1; }
+              sudo chown root:nginx /etc/nginx/alliance-access.htpasswd
+              sudo chmod 640 /etc/nginx/alliance-access.htpasswd
+              sudo install -m 644 ~/access.conf /etc/nginx/alliance-access/thursday.conf
+              sudo install -m 644 ~/access-map.conf /etc/nginx/conf.d/alliance-access-map.conf
+            fi
             sudo nginx -t || { echo "nginx config invalid"; exit 1; }
             sudo systemctl reload nginx
 
@@ -435,17 +484,38 @@ jobs:
     # an ancestor through the admin deploy.
     if: &after-admin-deploy ${{ !cancelled() && needs.deploy-admin-app.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - *refuse-partial-rerun
 
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.commit }}
-          sparse-checkout: .github/actions/deployed-config
+          sparse-checkout: |
+            .github/actions/deployed-config
+            .github/actions/aws
+            .github/ci.env
 
       - name: Read deployed config
         id: config
         uses: ./.github/actions/deployed-config
+
+      - name: Read thursday's login
+        id: login
+        if: inputs.environment == 'thursday'
+        uses: ./.github/actions/aws
+        with:
+          role: thursday
+          parameters: thursday/ci/BASIC_AUTH
+
+      # curl reads ~/.curlrc, so every check below sends the login.
+      - name: Send thursday's login with every check
+        if: inputs.environment == 'thursday'
+        env:
+          CREDENTIALS: ${{ fromJSON(steps.login.outputs.secrets || '{}').BASIC_AUTH }}
+        run: printf 'user = "%s"\n' "$CREDENTIALS" > ~/.curlrc
 
       - name: Check main app
         run: |
@@ -473,17 +543,38 @@ jobs:
       - deploy-admin-app
     if: *after-admin-deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - *refuse-partial-rerun
 
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.commit }}
-          sparse-checkout: .github/actions/deployed-config
+          sparse-checkout: |
+            .github/actions/deployed-config
+            .github/actions/aws
+            .github/ci.env
 
       - name: Read deployed config
         id: config
         uses: ./.github/actions/deployed-config
+
+      - name: Read thursday's login
+        id: login
+        if: inputs.environment == 'thursday'
+        uses: ./.github/actions/aws
+        with:
+          role: thursday
+          parameters: thursday/ci/BASIC_AUTH
+
+      # curl reads ~/.curlrc, so every check below sends the login.
+      - name: Send thursday's login with every check
+        if: inputs.environment == 'thursday'
+        env:
+          CREDENTIALS: ${{ fromJSON(steps.login.outputs.secrets || '{}').BASIC_AUTH }}
+        run: printf 'user = "%s"\n' "$CREDENTIALS" > ~/.curlrc
 
       - name: Check main app
         run: |
@@ -571,17 +662,38 @@ jobs:
       - deploy-admin-app
     if: *after-admin-deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - *refuse-partial-rerun
 
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.commit }}
-          sparse-checkout: .github/actions/deployed-config
+          sparse-checkout: |
+            .github/actions/deployed-config
+            .github/actions/aws
+            .github/ci.env
 
       - name: Read deployed config
         id: config
         uses: ./.github/actions/deployed-config
+
+      - name: Read thursday's login
+        id: login
+        if: inputs.environment == 'thursday'
+        uses: ./.github/actions/aws
+        with:
+          role: thursday
+          parameters: thursday/ci/BASIC_AUTH
+
+      # curl reads ~/.curlrc, so every check below sends the login.
+      - name: Send thursday's login with every check
+        if: inputs.environment == 'thursday'
+        env:
+          CREDENTIALS: ${{ fromJSON(steps.login.outputs.secrets || '{}').BASIC_AUTH }}
+        run: printf 'user = "%s"\n' "$CREDENTIALS" > ~/.curlrc
 
       # Installed apps call the API on the legacy domain.
       - name: Check API health
@@ -605,7 +717,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: guard
-    if: ${{ needs.guard.outputs.deployment_id }}
+    # Thursday's CI role holds no source map upload key.
+    if: ${{ needs.guard.outputs.deployment_id && inputs.environment != 'thursday' }}
     environment: ${{ inputs.environment }}
     permissions:
       actions: read
@@ -666,6 +779,8 @@ jobs:
     needs:
       - guard
       - deploy-nest-backend
+    # No app build points at thursday.
+    if: inputs.environment != 'thursday'
     uses: ./.github/workflows/publish-mobile-ota.yaml
     permissions:
       contents: read

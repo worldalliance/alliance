@@ -6,6 +6,7 @@ set -euo pipefail
 case "$ENVIRONMENT" in
   staging) instance=$STAGING_INSTANCE_ID ;;
   production) instance=$PRODUCTION_INSTANCE_ID ;;
+  thursday) instance=${THURSDAY_INSTANCE_ID:?set THURSDAY_INSTANCE_ID in .github/ci.env from terraform output thursday_instance_id} ;;
   *) echo "::error::unknown environment: $ENVIRONMENT" >&2; exit 1 ;;
 esac
 work=$(mktemp -d)
