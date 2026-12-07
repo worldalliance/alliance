@@ -13,6 +13,7 @@ export enum ButtonColor {
   Blue = "blue",
   Red = "red",
   Light = "light",
+  Grey = "grey",
   Outline = "outline",
   White = "white",
   Transparent = "transparent",
@@ -41,6 +42,7 @@ const colorClasses: Record<ButtonColor, string> = {
   [ButtonColor.Blue]: "bg-blue-500 border border-blue-500",
   [ButtonColor.Red]: "bg-red-100 border border-red-500",
   [ButtonColor.Light]: "bg-stone-200 border border-stone-300",
+  [ButtonColor.Grey]: "bg-zinc-200 border border-transparent",
   [ButtonColor.Outline]: "bg-transparent border border-stone-300",
   [ButtonColor.White]: "bg-white border border-stone-300",
   [ButtonColor.Transparent]: "bg-transparent border border-transparent",
@@ -53,12 +55,25 @@ const sizeClasses: Record<ButtonSize, string> = {
   [ButtonSize.Custom]: "",
 };
 
+const spinnerColors: Record<ButtonColor, string> = {
+  [ButtonColor.Black]: "#fff",
+  [ButtonColor.Green]: "#fff",
+  [ButtonColor.Blue]: "#fff",
+  [ButtonColor.Red]: "#fff",
+  [ButtonColor.Light]: "#444",
+  [ButtonColor.Grey]: "#444",
+  [ButtonColor.Outline]: "#444",
+  [ButtonColor.White]: "#444",
+  [ButtonColor.Transparent]: "#fff",
+};
+
 const textColorClasses: Record<ButtonColor, string> = {
   [ButtonColor.Black]: "text-white",
   [ButtonColor.Green]: "text-white",
   [ButtonColor.Blue]: "text-white",
   [ButtonColor.Red]: "text-red-500",
   [ButtonColor.Light]: "text-zinc-800",
+  [ButtonColor.Grey]: "text-black",
   [ButtonColor.Outline]: "text-zinc-800",
   [ButtonColor.White]: "text-zinc-800",
   [ButtonColor.Transparent]: "text-zinc-800",
@@ -94,16 +109,7 @@ export default function Button({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={
-            color === ButtonColor.Outline ||
-            color === ButtonColor.White ||
-            color === ButtonColor.Light
-              ? "#444"
-              : "#fff"
-          }
-        />
+        <ActivityIndicator size="small" color={spinnerColors[color]} />
       ) : children ? (
         children
       ) : title ? (

@@ -7,7 +7,7 @@ import { cn } from "@alliance/shared/styles/util";
 import { useId } from "react";
 import { imageSrcFromKey } from "../lib/imageSrc";
 import { AvatarProfile } from "../ui/Avatar";
-import { ButtonColor } from "../ui/Button";
+import { BaseButtonVariant, baseButtonVariants } from "../ui/BaseButton";
 import UploadingWithCancel from "../ui/UploadingWithCancel";
 import {
   RenderLabel,
@@ -97,8 +97,8 @@ export function ImageUploadField({
         {!locked && !uploading && (
           <label
             className={cn(
-              ButtonColor.White,
-              "relative shrink-0 cursor-pointer rounded px-4 py-2 font-medium has-focus-visible:ring-2 has-focus-visible:ring-green has-focus-visible:ring-offset-2",
+              baseButtonVariants({ variant: BaseButtonVariant.Grey }),
+              "shrink-0 has-focus-visible:ring-2 has-focus-visible:ring-green has-focus-visible:ring-offset-2",
             )}
           >
             <input

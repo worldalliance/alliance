@@ -99,7 +99,7 @@ export function ImageUploadField({
         {!locked && !uploading && (
           <Button
             onPress={pick}
-            color={ButtonColor.White}
+            color={ButtonColor.Grey}
             title={action}
             className="min-h-12"
             accessibilityRole="button"
