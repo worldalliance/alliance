@@ -1,4 +1,4 @@
-import { R } from "@alliance/common/result";
+import { sameSitePath } from "@alliance/sharedweb/lib/sameSitePath";
 
 export type ReturnToState = { returnTo: string };
 
@@ -7,29 +7,13 @@ export type SnapshotMigrationTarget = {
   name: string;
 };
 
-// Any absolute origin works; avoiding `window` keeps this usable outside browsers.
-const SAME_ORIGIN_BASE = "https://return-to.invalid";
-
 export function getReturnTo(state: unknown, fallback: string): string {
-  if (
-    typeof state !== "object" ||
-    state === null ||
-    !("returnTo" in state) ||
-    typeof state.returnTo !== "string" ||
-    !state.returnTo.startsWith("/")
-  ) {
-    return fallback;
-  }
-
-  // Resolve rather than prefix-match: URL parsing folds backslashes into
-  // slashes, so `/\evil.com` reaches another origin while passing any check on
-  // a leading `//`.
-  const candidate = state.returnTo;
-  const parsed = R.fromThrowable(() => new URL(candidate, SAME_ORIGIN_BASE));
-  if (!parsed.ok || parsed.value.origin !== SAME_ORIGIN_BASE) return fallback;
-
-  const { pathname, search, hash } = parsed.value;
-  return `${pathname}${search}${hash}`;
+  return typeof state === "object" &&
+    state !== null &&
+    "returnTo" in state &&
+    typeof state.returnTo === "string"
+    ? sameSitePath(state.returnTo, fallback)
+    : fallback;
 }
 
 export function getDirectSnapshotTarget(params: {
