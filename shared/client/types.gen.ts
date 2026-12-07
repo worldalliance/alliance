@@ -831,6 +831,10 @@ export type UserDto = {
     email: string;
     phoneNumberVerified: boolean;
     hasActiveContract: boolean;
+    /**
+     * Joined once signup confirmed numbers by code, and hasn't confirmed one
+     */
+    phoneConfirmationOwed: boolean;
     contractEvents?: Array<ContractEventDto>;
     lastContractEvent?: ContractEventDto;
     oauthAccounts?: Array<OAuthAccountDto>;
@@ -1042,6 +1046,10 @@ export type AdminUserListItemDto = {
     email: string;
     phoneNumberVerified: boolean;
     hasActiveContract: boolean;
+    /**
+     * Joined once signup confirmed numbers by code, and hasn't confirmed one
+     */
+    phoneConfirmationOwed: boolean;
     contractEvents?: Array<ContractEventDto>;
     lastContractEvent?: ContractEventDto;
     oauthAccounts?: Array<OAuthAccountDto>;
@@ -1110,6 +1118,10 @@ export type UserAdminDetailDto = {
     email: string;
     phoneNumberVerified: boolean;
     hasActiveContract: boolean;
+    /**
+     * Joined once signup confirmed numbers by code, and hasn't confirmed one
+     */
+    phoneConfirmationOwed: boolean;
     contractEvents?: Array<ContractEventDto>;
     lastContractEvent?: ContractEventDto;
     oauthAccounts?: Array<OAuthAccountDto>;

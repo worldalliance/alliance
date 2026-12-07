@@ -260,6 +260,25 @@ describe("AccountStep", () => {
     });
   });
 
+  it("forgets the signup draft once a login succeeds, before the member loads", async () => {
+    window.localStorage.setItem(
+      "alliance:onboarding-draft",
+      JSON.stringify({ email: "member@example.com", password: "s3cret" }),
+    );
+    onLogin.mockImplementationOnce(() => new Promise(() => {}));
+    render(<Harness />);
+
+    fillWithoutReact("member@example.com", "s3cret");
+    fireEvent.click(screen.getByRole("button", { name: /log in/i }));
+
+    await waitFor(() => expect(onLogin).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(
+        window.localStorage.getItem("alliance:onboarding-draft"),
+      ).toBeNull(),
+    );
+  });
+
   it("shows the message the page that sent the member here hands over", () => {
     render(
       <Harness
@@ -272,6 +291,10 @@ describe("AccountStep", () => {
 
   it("sends a migrated account to the new domain instead of signing it in", async () => {
     window.happyDOM.setURL("https://worldalliance.org/login?redirect=%2Ftasks");
+    window.localStorage.setItem(
+      "alliance:onboarding-draft",
+      JSON.stringify({ email: "moved@example.com", password: "s3cret" }),
+    );
     loginReply = () =>
       Response.json(
         { statusCode: 409, message: ACCOUNT_MOVED_MESSAGE },
@@ -288,6 +311,7 @@ describe("AccountStep", () => {
       );
     });
     expect(onLogin).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("alliance:onboarding-draft")).toBeNull();
   });
 
   it("stops hopping a migrated account once one hop has bounced back", async () => {
@@ -319,6 +343,10 @@ describe("AccountStep", () => {
   });
 
   it("posts a review account's credentials to staging instead of signing it in", async () => {
+    window.localStorage.setItem(
+      "alliance:onboarding-draft",
+      JSON.stringify({ email: "reviewer@example.com", password: "s3cret" }),
+    );
     const submitted: HTMLFormElement[] = [];
     jest
       .spyOn(HTMLFormElement.prototype, "submit")
@@ -345,6 +373,7 @@ describe("AccountStep", () => {
     });
     expect(onLogin).not.toHaveBeenCalled();
     expect(screen.queryByText("Invalid email or password")).toBeNull();
+    expect(window.localStorage.getItem("alliance:onboarding-draft")).toBeNull();
   });
 
   it("says review sign-in is unavailable when staging sends the reviewer back", () => {

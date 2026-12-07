@@ -129,6 +129,13 @@ export class User extends UserRetiredColumns {
   })
   phoneNumberVerifiedAt: Date | null;
 
+  @Column({
+    default: true,
+    comment:
+      "Signup still owes a number confirmed by code; false for accounts created before signup asked for one",
+  })
+  phoneConfirmationRequired: boolean;
+
   @Column({ default: false })
   phoneNumberUnsubscribed: boolean;
 

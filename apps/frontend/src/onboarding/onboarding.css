@@ -71,68 +71,6 @@ html.ob-locked body {
   line-height: 1.4;
 }
 
-/* The compact hours block sizes itself off the height it is handed rather than
-   off its width alone, so all 168 squares fit the panel at every breakpoint.
-   The gaps and the two labels come out of the height before the aspect ratio
-   is applied and the gaps go back on after, which is what keeps the cells
-   square. `--hours-chrome` rounds the labels up: overshooting costs a few
-   pixels of grid, undershooting overruns the panel. */
-.ob-hours-fit {
-  container-type: size;
-}
-
-.ob-hours-block {
-  display: flex;
-  --hours-gap: clamp(2px, 0.6vh, 7px);
-  --hours-chrome: calc(var(--ob-caption) * 3.2 + 1.5rem);
-  /* The height term goes negative on a short enough viewport, and an unguarded
-     `width` resolves that to zero and paints nothing. Inside the `100%` cap,
-     so a crop is only ever vertical. */
-  --hours-floor: calc(var(--hours-columns) * 0.75rem);
-  width: min(
-    100%,
-    max(
-      var(--hours-floor),
-      calc(
-        (
-            100cqh - var(--hours-chrome) - (var(--hours-rows) - 1) *
-              var(--hours-gap)
-          ) *
-          var(--hours-columns) / var(--hours-rows) +
-          (var(--hours-columns) - 1) * var(--hours-gap)
-      )
-    )
-  );
-}
-
-/* Which arrangement. The screen decides, not the box: the headline, the note
-   and the footer take their height first, so the box is landscape-shaped on a
-   portrait tablet and says nothing about how the device is being held.
-
-   A day per row unless the screen is read vertically, where a screen within
-   4:5 of square counts as neither and keeps the day per row. The width is
-   separate, and off the box, because it asks whether 24 columns have the room
-   to stay legible at all. */
-.ob-hours-block--wide {
-  display: none;
-}
-
-@media (min-aspect-ratio: 4 / 5) {
-  @container (min-width: 28rem) {
-    .ob-hours-block--narrow {
-      display: none;
-    }
-
-    .ob-hours-block--wide {
-      display: flex;
-    }
-  }
-}
-
-.ob-hours-grid {
-  gap: var(--hours-gap);
-}
-
 /* The agreement card must fit whole and must not scroll, so the promise beside
    it yields on any viewport too short to hold both. */
 .ob-promise {
@@ -167,15 +105,6 @@ html.ob-locked body {
 @media (min-width: 1024px) {
   :root {
     --ob-margin: 1.75rem;
-  }
-}
-
-/* The grid's two anchors are gone below this, so the block must stop reserving
-   a line of height for them. Written the way Tailwind writes `max-lg`, which is
-   what hides them, so the two cannot part company on a fractional width. */
-@media (width < 64rem) {
-  .ob-root .ob-hours-block {
-    --hours-chrome: calc(var(--ob-caption) * 2.2 + 0.85rem);
   }
 }
 
@@ -260,6 +189,17 @@ html.ob-locked body {
 .ob-panel--leaving {
   opacity: 0;
   pointer-events: none;
+}
+
+/* The panel stays for the tour's intro to shrink, and only what it holds
+   fades. */
+.ob-panel--to-tour {
+  pointer-events: none;
+}
+
+.ob-panel--to-tour > * {
+  opacity: 0;
+  transition: opacity var(--ob-leave, 300ms) var(--ob-swap);
 }
 
 /* Width and left off `vw` rather than `right`/`%`, because `vw` counts a

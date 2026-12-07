@@ -1,7 +1,7 @@
 import { milliseconds } from "date-fns";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { OnboardingStep } from "./flow";
+import { OnboardingStep, withoutRemovedStep } from "./flow";
 
 const KEY = "alliance:onboarding-draft";
 
@@ -15,7 +15,7 @@ const DRAFT_TTL_MS = milliseconds({ days: 7 });
 const draftSchema = z.object({
   email: z.string(),
   password: z.string(),
-  step: z.enum(OnboardingStep),
+  step: z.preprocess(withoutRemovedStep, z.enum(OnboardingStep)),
   /** Only restored onto the same invite, so a second link starts its own run. */
   referralCode: z.string().nullable(),
   savedAt: z.number(),

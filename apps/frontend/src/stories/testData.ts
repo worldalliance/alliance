@@ -143,6 +143,7 @@ export const testAuthUser: UserDto = {
   email: "first.lastname@example.com",
   phoneNumber: null,
   phoneNumberVerified: false,
+  phoneConfirmationOwed: false,
   preferredReminderTime: null,
   timeZone: null,
   customCityString: null,

@@ -32,7 +32,7 @@ import {
 import { FriendStatus } from "../entities/friend.entity";
 import { User } from "../entities/user.entity";
 import type { ReferrerResolution } from "../referral.service";
-import { hasPassword } from "../user.utils";
+import { hasPassword, owesPhoneConfirmation } from "../user.utils";
 
 export type FriendStatusDtoArgs = {
   status: FriendStatus;
@@ -266,6 +266,13 @@ export class UserDto extends PickType(User, [
   @Allow()
   hasActiveContract: boolean;
 
+  @ApiProperty({
+    description:
+      "Joined once signup confirmed numbers by code, and hasn't confirmed one",
+  })
+  @Allow()
+  phoneConfirmationOwed: boolean;
+
   @ApiPropertyOptional({ type: ContractEventDto, isArray: true })
   @IsOptional()
   @Type(() => ContractEventDto)
@@ -318,6 +325,7 @@ export class UserDto extends PickType(User, [
     this.communities = user.communities;
     this.leaderOfIds = user.leaderOfIds;
     this.hasActiveContract = user.hasActiveContract;
+    this.phoneConfirmationOwed = owesPhoneConfirmation(user);
     this.profilePicture = user.profilePicture
       ? getImageSource(user.profilePicture)
       : null;

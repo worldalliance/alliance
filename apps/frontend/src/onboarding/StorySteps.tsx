@@ -6,7 +6,6 @@ import {
   GrowthMilestones,
   MilestoneSize,
 } from "../site/graphics/GrowthMilestones";
-import { HoursGrid, HoursGridSize } from "../site/graphics/HoursGrid";
 import { PriorityCard } from "../site/sections/Priorities";
 import { riseStyle, StepHeadline, StepNote } from "./chrome";
 import { CommitmentMocks } from "./graphics/CommitmentMocks";
@@ -18,13 +17,7 @@ export const COMMUNITY_HEADLINE =
 export const COMMITMENT_HEADLINE =
   "Members commit to weekly participation, which allows us to design projects with precision.";
 
-export const COMMITMENT_NOTE = "Tap to explore";
-
-export const MINUTES_HEADLINE =
-  "Project tasks take about fifteen minutes of your week.";
-
-export const MINUTES_NOTE =
-  "You can complete the task at any time during the week.";
+export const COMMITMENT_NOTE = "Tap to view next project.";
 
 export const SCALE_HEADLINE =
   "The larger we are, the more impact we can have. Every new member is vital to us at this experimental stage.";
@@ -90,9 +83,11 @@ export function CommitmentStep() {
   return (
     <>
       <StepHeadline>{COMMITMENT_HEADLINE}</StepHeadline>
+      {/* The note captions the deck, so it sits close under the cards and the
+          step's gap goes between it and the buttons. */}
       <div
         className="flex min-h-0 flex-1 flex-col lg:flex-none"
-        style={{ gap: "var(--ob-gap)" }}
+        style={{ gap: "var(--ob-gap-tight)" }}
       >
         <div
           className="ob-rise flex min-h-0 flex-1 flex-col"
@@ -100,29 +95,9 @@ export function CommitmentStep() {
         >
           <CommitmentMocks />
         </div>
-        <StepNote className="ob-drop-landscape lg:hidden">
+        <StepNote className="ob-drop-landscape mb-[var(--ob-gap)] lg:hidden">
           {COMMITMENT_NOTE}
         </StepNote>
-      </div>
-    </>
-  );
-}
-
-export function MinutesStep() {
-  return (
-    <>
-      <StepHeadline>{MINUTES_HEADLINE}</StepHeadline>
-      <div
-        className="flex min-h-0 flex-1 flex-col"
-        style={{ gap: "var(--ob-gap)" }}
-      >
-        <div
-          className="ob-rise mx-auto flex min-h-0 w-full flex-1 flex-col lg:w-[86%]"
-          style={riseStyle(2)}
-        >
-          <HoursGrid size={HoursGridSize.Compact} className="min-h-0 flex-1" />
-        </div>
-        <StepNote className="ob-drop-landscape">{MINUTES_NOTE}</StepNote>
       </div>
     </>
   );

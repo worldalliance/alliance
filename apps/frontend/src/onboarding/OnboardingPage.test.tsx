@@ -1,7 +1,5 @@
-import type { ContractDto, UserDto } from "@alliance/shared/client";
+import type { UserDto } from "@alliance/shared/client";
 import { membershipAgreement } from "@alliance/shared/lib/copy";
-import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
-import * as configModule from "@alliance/sharedweb/lib/config";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -10,130 +8,30 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import {
-  createMemoryRouter,
-  MemoryRouter,
-  Outlet,
-  RouterProvider,
-  useLocation,
-} from "react-router";
-import * as ytEmbedModule from "../components/AllianceIntroYouTubeEmbed";
-import { AuthContext, type AuthContextType } from "../lib/AuthContext";
+import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
+import { AuthContext } from "../lib/AuthContext";
 import { InviteSessionProvider } from "../site/invite/InviteSession";
 import * as landingBodyModule from "../site/sections/LandingBody";
 import { testAuthUser } from "../stories/testData";
-import OnboardingPage from "./OnboardingPage";
-import * as onboardingPanelModule from "./OnboardingPanel";
+import { authValue } from "../testing/authValue";
 import { OnboardingStep } from "./flow";
+import OnboardingPage from "./OnboardingPage";
+import {
+  agreement,
+  confirmPhoneNumber,
+  member,
+  pathname,
+  Search,
+  search,
+  setUpOnboardingPage,
+  step,
+  stub,
+  visit,
+} from "./OnboardingPage.testing";
+import * as onboardingPanelModule from "./OnboardingPanel";
 import { walkthroughStartHref } from "./walkthrough/steps";
 
-let contract: ContractDto | null;
-let signRefusal: { status: number; message: string } | null;
-let signUnreachable: boolean;
-
-serveApi(
-  routes({
-    "GET /contract/current": () => Response.json(contract),
-    "POST /auth/register": () => Response.json({}),
-    "GET /auth/me": () => Response.json({ user: testAuthUser }),
-    "POST /contract/sign/:id": () => {
-      if (signUnreachable) throw new TypeError("Failed to fetch");
-      return signRefusal === null
-        ? Response.json({ date: "2026-03-10T12:00:00.000Z" })
-        : Response.json(
-            { statusCode: signRefusal.status, message: signRefusal.message },
-            { status: signRefusal.status },
-          );
-    },
-    "GET /user/referrerProfile/:code": () =>
-      Response.json({
-        kind: "user",
-        displayName: "Inviter",
-        profilePicture: null,
-      }),
-    "GET /user/onetimeInvite/:code": () => new Response(null, { status: 404 }),
-    "POST /user/nmembers": () => Response.json({ count: 1000 }),
-    "GET /user/slug/:id": () =>
-      Response.json({ profilePicture: null, displayName: "" }),
-    "GET /user/signupSocialProof": () => Response.json({ profiles: [] }),
-  }),
-);
-
-/** The session the provider set by the time the page reads it. */
-const member = (hasActiveContract: boolean): UserDto => ({
-  ...testAuthUser,
-  hasActiveContract,
-});
-
-beforeEach(() => {
-  contract = null;
-  signRefusal = null;
-  signUnreachable = false;
-  localStorage.clear();
-  // The landing body's player reaches for a YouTube thumbnail on render.
-  jest.spyOn(ytEmbedModule, "default").mockImplementation(() => <></>);
-  // The OAuth return URL the account step builds needs a real origin.
-  jest
-    .spyOn(configModule, "getBaseUrl")
-    .mockReturnValue("https://test.alliance");
-});
-
-declare global {
-  interface Window {
-    happyDOM: { setURL: (url: string) => void };
-  }
-}
-
-const noop = () => Promise.resolve();
-
-const authValue = (user: UserDto | undefined): AuthContextType => ({
-  isAuthenticated: !!user,
-  user,
-  isImpersonation: false,
-  refreshUser: noop,
-  login: noop,
-  onLogin: noop,
-  logout: noop,
-  loading: false,
-});
-
-const Search = () => (
-  <>
-    <div data-testid="search">{useLocation().search}</div>
-    <div data-testid="pathname">{useLocation().pathname}</div>
-  </>
-);
-
-const search = () => screen.getByTestId("search").textContent ?? "";
-
-const pathname = () => screen.getByTestId("pathname").textContent ?? "";
-
-const step = () => new URLSearchParams(search()).get("step");
-
-// The OAuth return URL the account step builds needs a real origin.
-window.happyDOM.setURL("https://test.alliance/onboarding");
-
-/**
- * Returns a call that settles auth on the user it is given, keeping the page
- * mounted.
- */
-const visit = (url: string, user?: UserDto, { authLoading = false } = {}) => {
-  const queryClient = new QueryClient();
-  const page = (pageUser: UserDto | undefined, loading: boolean) => (
-    <MemoryRouter initialEntries={[url]}>
-      <QueryClientProvider client={queryClient}>
-        <AuthContext.Provider value={{ ...authValue(pageUser), loading }}>
-          <InviteSessionProvider>
-            <OnboardingPage />
-            <Search />
-          </InviteSessionProvider>
-        </AuthContext.Provider>
-      </QueryClientProvider>
-    </MemoryRouter>
-  );
-  const { rerender } = render(page(user, authLoading));
-  return (settled?: UserDto) => rerender(page(settled, false));
-};
+setUpOnboardingPage();
 
 // The provider returns `linked` rather than `signed_up` whenever a user row
 // already exists for the address, which is every invited member whose partial
@@ -154,6 +52,31 @@ test("a provider sign-in by a member who has entered it goes to the platform", a
   visit("/onboarding?google=signed_in", member(true));
 
   await waitFor(() => expect(pathname()).toBe("/tasks"));
+});
+
+test.each([
+  "//elsewhere.example",
+  "/%5Celsewhere.example",
+  "/%09/elsewhere.example",
+  "//%5B",
+  "/.//elsewhere.example",
+])(
+  "a provider sign-in sends a member to no other site, given %s",
+  async (target) => {
+    visit(`/onboarding?google=signed_in&redirect=${target}`, member(true));
+
+    await waitFor(() => expect(pathname()).toBe("/tasks"));
+  },
+);
+
+test("a provider sign-in keeps a redirect on this site", async () => {
+  visit(
+    "/onboarding?google=signed_in&redirect=/actions/5%3Ftab%3D1",
+    member(true),
+  );
+
+  await waitFor(() => expect(pathname()).toBe("/actions/5"));
+  expect(search()).toBe("?tab=1");
 });
 
 test("a provider signup walks on from the screen it lands on", async () => {
@@ -236,9 +159,9 @@ test("a provider signup keeps its screen once the agreement is signed", async ()
 });
 
 test("a member with an account keeps their place across a reload", async () => {
-  visit(`/onboarding?step=${OnboardingStep.Minutes}`, testAuthUser);
+  visit(`/onboarding?step=${OnboardingStep.Scale}`, testAuthUser);
 
-  await waitFor(() => expect(step()).toBe(OnboardingStep.Minutes));
+  await waitFor(() => expect(step()).toBe(OnboardingStep.Scale));
 });
 
 test("forgets the tab's invitation once signup has used it", async () => {
@@ -253,11 +176,7 @@ test("forgets the tab's invitation once signup has used it", async () => {
 });
 
 test("forgets the tab's invitation once email signup has used it", async () => {
-  contract = {
-    id: 1,
-    markdown: "",
-    description: [{ point: "Act together", subtext: "" }],
-  };
+  stub.contract = agreement;
   sessionStorage.setItem(
     "alliance:invite",
     JSON.stringify({ explicit: null, saved: "good" }),
@@ -278,7 +197,7 @@ test("forgets the tab's invitation once email signup has used it", async () => {
     target: { value: "Sam Member" },
   });
   expect(sessionStorage.getItem("alliance:invite")).not.toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Join" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
   await waitFor(() =>
     expect(sessionStorage.getItem("alliance:invite")).toBeNull(),
@@ -298,6 +217,19 @@ test("sends a member who has entered the agreement on from its link", async () =
   visit(agreementLink, member(true));
 
   await waitFor(() => expect(pathname()).toBe("/tasks"));
+});
+
+test("sends a signed-in member who has entered the agreement on from a signup link, before they type a new account", async () => {
+  visit("/signup?ref=abc", member(true));
+
+  await waitFor(() => expect(pathname()).toBe("/tasks"));
+});
+
+test("keeps a signed-in member who still owes the agreement on signup", async () => {
+  visit("/signup?ref=abc", member(false));
+
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(pathname()).toBe("/signup");
 });
 
 // `/login` and `/onboarding` render the same module, so the page instance
@@ -324,7 +256,7 @@ test("sends a member who has entered the agreement on after logging in from its 
   const queryClient = new QueryClient();
   const page = (user: UserDto | undefined) => (
     <QueryClientProvider client={queryClient}>
-      <AuthContext.Provider value={authValue(user)}>
+      <AuthContext.Provider value={authValue({ user })}>
         <RouterProvider router={router} />
       </AuthContext.Provider>
     </QueryClientProvider>
@@ -339,18 +271,14 @@ test("sends a member who has entered the agreement on after logging in from its 
 });
 
 const withContract = () => {
-  contract = {
-    id: 1,
-    markdown: "",
-    description: [{ point: "Act together", subtext: "" }],
-  };
+  stub.contract = agreement;
 };
 
 const enterAgreement = async () => {
   fireEvent.change(await screen.findByLabelText("Sign your full name"), {
     target: { value: "Sam Member" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Join" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
 };
 
 test("starts a member joining for the first time on the walkthrough", async () => {
@@ -358,6 +286,7 @@ test("starts a member joining for the first time on the walkthrough", async () =
   visit(agreementLink, member(false));
 
   await enterAgreement();
+  await confirmPhoneNumber();
 
   await waitFor(() =>
     expect(pathname() + search()).toBe(walkthroughStartHref()),
@@ -390,7 +319,7 @@ test("starts a first-time joiner on the walkthrough under the data router", asyn
     <QueryClientProvider client={queryClient}>
       <AuthContext.Provider
         value={{
-          ...authValue(user),
+          ...authValue({ user }),
           onLogin: async () => rerender(page(member(true))),
         }}
       >
@@ -401,6 +330,7 @@ test("starts a first-time joiner on the walkthrough under the data router", asyn
   const { rerender } = render(page(member(false)));
 
   await enterAgreement();
+  await confirmPhoneNumber();
 
   await waitFor(() =>
     expect(pathname() + search()).toBe(walkthroughStartHref()),
@@ -420,27 +350,32 @@ test("returns a paused member who joins again to their tasks, without the walkth
   });
 
   await enterAgreement();
+  await confirmPhoneNumber();
 
   await waitFor(() => expect(pathname()).toBe("/tasks"));
   expect(search()).toBe("");
 });
 
 const failToSign = async (expected: string) => {
-  contract = {
-    id: 1,
-    markdown: "",
-    description: [{ point: "Act together", subtext: "" }],
-  };
+  stub.contract = agreement;
   visit(`/onboarding?step=${OnboardingStep.Agreement}`, member(false));
 
   fireEvent.change(await screen.findByLabelText("Sign your full name"), {
     target: { value: "Sam Member" },
   });
-  const join = screen.getByRole("button", { name: "Join" });
+  const join = screen.getByRole("button", { name: "Next" });
   fireEvent.click(join);
+  expect(join.getAttribute("aria-disabled")).toBe("true");
+  expect(join.hasAttribute("disabled")).toBe(false);
 
   expect(await screen.findByText(expected)).toBeTruthy();
-  await waitFor(() => expect(join.hasAttribute("disabled")).toBe(false));
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole("button", { name: "Next" })
+        .getAttribute("aria-disabled"),
+    ).toBeNull(),
+  );
 };
 
 test.each([
@@ -450,13 +385,13 @@ test.each([
 ])(
   "shows a signature refused with %i as %j and lets the member try again",
   async (status, expected) => {
-    signRefusal = { status, message: "Contract is outdated" };
+    stub.signRefusal = { status, message: "Contract is outdated" };
     await failToSign(expected);
   },
 );
 
 test("lets the member try again when the agreement never reached the server", async () => {
-  signUnreachable = true;
+  stub.signUnreachable = true;
   await failToSign("We couldn’t record your agreement. Please try again.");
 });
 
@@ -480,4 +415,43 @@ test("offers no invitation on the signup it leads to", async () => {
 
   await screen.findByRole("link", { name: /Log In/ });
   expect(screen.queryByRole("link", { name: "Accept invite" })).toBeNull();
+});
+
+test("resumes a signed-out visitor's draft without waiting for the session", () => {
+  localStorage.setItem(
+    "alliance:onboarding-draft",
+    JSON.stringify({
+      email: "member@example.com",
+      password: "a long password",
+      step: OnboardingStep.Scale,
+      referralCode: null,
+      savedAt: Date.now(),
+    }),
+  );
+  visit("/onboarding", undefined, { authLoading: true });
+
+  expect(step()).toBe(OnboardingStep.Scale);
+});
+
+test("resumes a draft saved on the removed minutes step at the agreement", () => {
+  localStorage.setItem(
+    "alliance:onboarding-draft",
+    JSON.stringify({
+      email: "member@example.com",
+      password: "a long password",
+      step: "minutes",
+      referralCode: null,
+      savedAt: Date.now(),
+    }),
+  );
+  visit("/onboarding", undefined, { authLoading: true });
+
+  expect(step()).toBe(OnboardingStep.Agreement);
+});
+
+test("sends a member on a link to the removed minutes step to the agreement", async () => {
+  stub.contract = agreement;
+  visit("/onboarding?step=minutes", member(false));
+
+  expect(await screen.findByLabelText("Sign your full name")).toBeTruthy();
 });

@@ -35,6 +35,7 @@ export const user = (
   email: `${overrides.name}@example.com`,
   phoneNumber: null,
   phoneNumberVerified: false,
+  phoneConfirmationOwed: false,
   preferredReminderTime: null,
   timeZone: null,
   shareEmailWithCommunityLead: false,

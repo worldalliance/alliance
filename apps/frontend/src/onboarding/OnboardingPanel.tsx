@@ -1,3 +1,4 @@
+import { OTP_CODE_LENGTH } from "@alliance/common/otp";
 import type {
   ContractDto,
   ProfileDto,
@@ -18,13 +19,10 @@ import {
 } from "./flow";
 import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
+import type { PhoneCodeEntryProps } from "./PhoneCodeEntry";
+import { PHONE_SKIP_LABEL, PhoneStep } from "./PhoneStep";
 // import { MobileAppFooter, MobileAppStep } from "./MobileAppStep";
-import {
-  CommitmentStep,
-  CommunityStep,
-  MinutesStep,
-  ScaleStep,
-} from "./StorySteps";
+import { CommitmentStep, CommunityStep, ScaleStep } from "./StorySteps";
 
 const PANEL_STYLE: StyleWithVars = {
   "--ob-leave": `${PANEL_FADE_MS}ms`,
@@ -44,6 +42,7 @@ export function OnboardingPanel({
   goNext,
   join,
   agreementSigned,
+  joined,
   submitting,
   latestContract,
   inviter,
@@ -52,6 +51,7 @@ export function OnboardingPanel({
   signedName,
   onSignedNameChange,
   error,
+  phone,
 }: {
   step: OnboardingStep;
   skipPanelMorph: boolean;
@@ -60,6 +60,8 @@ export function OnboardingPanel({
   goNext: () => void;
   join: () => void;
   agreementSigned: boolean;
+  /** The agreement is signed, so the agreement step only moves on to the phone step. */
+  joined: boolean;
   submitting: boolean;
   latestContract: ContractDto | null;
   inviter: ReferrerProfileDto | null;
@@ -68,6 +70,21 @@ export function OnboardingPanel({
   signedName: string;
   onSignedNameChange: (name: string) => void;
   error: string | null;
+  phone: {
+    number: string;
+    onNumberChange: (phoneNumber: string) => void;
+    /** A whole, valid number is entered, which "Get started" waits for. */
+    complete: boolean;
+    /** Sends the code to the number. */
+    save: () => void;
+    refused: boolean;
+    skip: () => void;
+    logOut?: () => void;
+    /** Present once a code has gone to the number. */
+    codeEntry: PhoneCodeEntryProps | null;
+    verify: () => void;
+    busy: boolean;
+  };
 }) {
   const isAccount = step === OnboardingStep.Account;
   const filled = FILLED_SEGMENTS[step];
@@ -107,10 +124,6 @@ export function OnboardingPanel({
         return storyStep(<CommitmentStep />, { fill: true });
       case OnboardingStep.Scale:
         return storyStep(<ScaleStep />);
-      case OnboardingStep.Minutes:
-        // The grid sizes itself off the height it is handed, which it only has
-        // once the body stops growing to fit its contents.
-        return storyStep(<MinutesStep />, { fill: true });
       case OnboardingStep.Agreement:
         return (
           <StepLayout
@@ -120,9 +133,9 @@ export function OnboardingPanel({
               <FooterNav
                 onBack={goBack}
                 onNext={join}
-                nextLabel="Join"
+                nextLabel="Next"
                 nextDisabled={
-                  !agreementSigned || submitting || joinPhase !== JoinPhase.Idle
+                  !(joined || agreementSigned) || joinPhase !== JoinPhase.Idle
                 }
                 loading={submitting}
                 index={4}
@@ -138,7 +151,7 @@ export function OnboardingPanel({
                 signedName={signedName}
                 onSignedNameChange={onSignedNameChange}
                 error={error}
-                received={joinPhase !== JoinPhase.Idle}
+                received={joined || joinPhase !== JoinPhase.Idle}
               />
             ) : (
               <p
@@ -149,6 +162,49 @@ export function OnboardingPanel({
                 page.
               </p>
             )}
+          </StepLayout>
+        );
+      case OnboardingStep.Phone:
+        return (
+          <StepLayout
+            eyebrow={STEP_EYEBROW[step]}
+            footer={
+              <FooterNav
+                onBack={phone.codeEntry?.onChangeNumber ?? goBack}
+                onNext={
+                  phone.refused
+                    ? phone.skip
+                    : phone.codeEntry
+                      ? phone.verify
+                      : phone.save
+                }
+                nextLabel={
+                  phone.refused
+                    ? PHONE_SKIP_LABEL
+                    : phone.codeEntry
+                      ? "Verify"
+                      : "Next"
+                }
+                nextDisabled={
+                  !(
+                    phone.refused ||
+                    (phone.codeEntry
+                      ? phone.codeEntry.code.length === OTP_CODE_LENGTH
+                      : phone.complete)
+                  ) || joinPhase !== JoinPhase.Idle
+                }
+                loading={phone.busy}
+                index={4}
+              />
+            }
+          >
+            <PhoneStep
+              phoneNumber={phone.number}
+              onPhoneNumberChange={phone.onNumberChange}
+              refused={phone.refused}
+              codeEntry={phone.codeEntry}
+              onLogOut={phone.logOut}
+            />
           </StepLayout>
         );
       case OnboardingStep.MobileApp:
@@ -174,6 +230,7 @@ export function OnboardingPanel({
         isAccount ? "ob-panel--intro hidden lg:block" : "ob-panel--full",
         skipPanelMorph && "ob-panel--instant",
         joinPhase === JoinPhase.Leaving && "ob-panel--leaving",
+        joinPhase === JoinPhase.LeavingToTour && "ob-panel--to-tour",
         TONE_CLASS[STEP_TONE[step]],
       )}
       style={PANEL_STYLE}

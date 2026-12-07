@@ -310,6 +310,7 @@ export function makeUser(overrides: Partial<UserDto> = {}): UserDto {
     email: "ada@example.com",
     phoneNumber: null,
     phoneNumberVerified: false,
+    phoneConfirmationOwed: false,
     preferredReminderTime: null,
     timeZone: null,
     customCityString: null,

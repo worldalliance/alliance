@@ -1,6 +1,8 @@
 import { AnalyticsEvent } from "@alliance/common/analytics";
 import { errorMessage } from "@alliance/common/errorMessage";
+import { isCanonicalE164 } from "@alliance/common/phone";
 import { R } from "@alliance/common/result";
+import { sameSitePath } from "@alliance/sharedweb/lib/sameSitePath";
 // eslint-disable-next-line api-client/named-hooks-only -- registration opens the session, and join reloads the member itself
 import { authRegister } from "@alliance/shared/client";
 import { captureEvent } from "@alliance/shared/lib/analytics";
@@ -37,22 +39,29 @@ import { LandingBody } from "../site/sections/LandingBody";
 import "../site/site.css";
 import { AccountStep } from "./AccountStep";
 import {
+  CONTINUE_PARAM,
+  deferPhoneStep,
   isOnboardingStep,
   // MOBILE_WEB_QUERY,
   OnboardingStep,
+  oweTour,
   stepAfter,
   stepBefore,
+  takeOwedTour,
+  withoutRemovedStep,
 } from "./flow";
 import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
 import "./onboarding.css";
 import { OnboardingPanel } from "./OnboardingPanel";
+import { useJoinedMemberRedirect } from "./useJoinedMemberRedirect";
 import { useLockedViewport } from "./useLockedViewport";
 import {
   clearDraft,
   useDraftWriter,
   useInitialDraft,
 } from "./useOnboardingDraft";
+import { usePhoneConfirmation } from "./usePhoneConfirmation";
 import { walkthroughStartHref } from "./walkthrough/steps";
 
 export function meta() {
@@ -71,14 +80,20 @@ const OnboardingPage = () => {
   useSiteBackground();
   const navigate = useNavigate();
   const location = useLocation();
-  const { onLogin, isAuthenticated, user, loading: authLoading } = useAuth();
+  const {
+    onLogin,
+    logout,
+    isAuthenticated,
+    user,
+    loading: authLoading,
+  } = useAuth();
   const { fetch: fetchMe } = useMe();
   const { latestContract } = useContract();
   const contractSignature = useContractSignature();
   const [searchParams, setSearchParams] = useSearchParams();
   const oauthNotice = useOAuthNotice();
 
-  const stepParam = searchParams.get("step");
+  const stepParam = withoutRemovedStep(searchParams.get("step"));
   // The provider lands here before auth loads. Until the OAuth effect below
   // redirects, Account and any draft that points back at it would flash the
   // invite-only heading. The notice outlives that redirect; the landing ends
@@ -101,10 +116,12 @@ const OnboardingPage = () => {
   });
   const { data: memberCount } = useAllianceMemberCount();
 
-  const redirectAfterLogin = useMemo(() => {
-    const target = searchParams.get("redirect");
-    return target?.startsWith("/") ? target : href("/tasks");
-  }, [searchParams]);
+  const redirectAfterLogin = useMemo(
+    () => sameSitePath(searchParams.get("redirect"), href("/tasks")),
+    [searchParams],
+  );
+
+  const continueParam = searchParams.get(CONTINUE_PARAM);
 
   const draft = useInitialDraft(referralCode);
   const [email, setEmail] = useState(draft?.email ?? "");
@@ -112,6 +129,14 @@ const OnboardingPage = () => {
   const [signedName, setSignedName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+  const [joinedNow, setJoinedNow] = useState(false);
+  // The phone step's Next, pressed before Join's account and signature land.
+  const [awaitingJoin, setAwaitingJoin] = useState(false);
+  // Set by Join: the member it signed in, whom `user` may not show yet when
+  // they leave, and whether this was their first time.
+  const joinedIdRef = useRef<number | undefined>(undefined);
+  const firstJoinRef = useRef(false);
   const [joinPhase, setJoinPhase] = useState(JoinPhase.Idle);
   // A provider hands the member back on a later screen. Morphing the panel out
   // of the sign-up hero from there just plays the account screen underneath it.
@@ -121,6 +146,9 @@ const OnboardingPage = () => {
   // A provider signs the member in before the flow starts, so a session counts
   // as an account the same way registering at Join does.
   const registered = registeredRef.current || isAuthenticated;
+  // Signing reloads the member, but a failed reload leaves hasActiveContract
+  // false.
+  const joined = joinedNow || (user?.hasActiveContract ?? false);
 
   const goTo = useCallback(
     (next: OnboardingStep) => {
@@ -139,8 +167,15 @@ const OnboardingPage = () => {
     [setSearchParams],
   );
 
+  // The phone step shows before the account exists, and needs one, so a
+  // signup left there resumes at the agreement.
   useDraftWriter(
-    { email, password, step, referralCode },
+    {
+      email,
+      password,
+      step: step === OnboardingStep.Phone ? OnboardingStep.Agreement : step,
+      referralCode,
+    },
     !registered && !oauthLanding,
   );
 
@@ -161,31 +196,24 @@ const OnboardingPage = () => {
     goTo(OnboardingStep.Account);
   }, [step, email, goTo, navigate, registered, authLoading]);
 
-  // Joining makes the contract active while this step still shows, until its
-  // own navigation commits, and Join picks its own destination.
-  useEffect(() => {
-    if (authLoading || submitting || joinPhase !== JoinPhase.Idle) return;
-    if (step === OnboardingStep.Agreement && user?.hasActiveContract) {
-      navigate(redirectAfterLogin, { replace: true });
-    }
-  }, [
-    authLoading,
-    submitting,
-    joinPhase,
+  useJoinedMemberRedirect({
     step,
     user,
-    navigate,
-    redirectAfterLogin,
-  ]);
+    authLoading,
+    oauthLanding,
+    joining: submitting || joinedNow,
+    to: redirectAfterLogin,
+  });
 
-  // Land back on the screen the draft left off at, once per load.
+  // Land back on the screen the draft left off at, once per load. A draft
+  // predates the account, so it never moves a member the platform sent here.
   const resumedRef = useRef(false);
   useEffect(() => {
     if (resumedRef.current) return;
     resumedRef.current = true;
-    if (oauthLanding) return;
+    if (oauthLanding || registered || continueParam !== null) return;
     if (draft && draft.step !== step) goTo(draft.step);
-  }, [draft, step, goTo, oauthLanding]);
+  }, [draft, step, goTo, oauthLanding, registered, continueParam]);
 
   const oauthError =
     oauthNotice?.kind === "error" ? oauthNoticeMessage(oauthNotice) : null;
@@ -250,33 +278,53 @@ const OnboardingPage = () => {
     if (previous) goTo(previous);
   }, [step, goTo]);
 
-  const enterPlatform = useCallback(
-    async (target: string) => {
-      if (leavingRef.current) return;
-      leavingRef.current = true;
-      setJoinPhase(JoinPhase.Leaving);
-      const fadeMs = prefersReducedMotion() ? 0 : PANEL_FADE_MS;
-      const fade = new Promise<void>((resolve) => {
-        window.setTimeout(resolve, fadeMs);
-      });
-      const sessionP = R.fromPromise(onLogin());
-      const [, session] = await Promise.all([fade, sessionP]);
-      navigate(session.ok ? target : href("/login"));
-    },
-    [onLogin, navigate],
-  );
+  const enterPlatform = useCallback(async () => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    const toTour =
+      takeOwedTour(user?.id ?? joinedIdRef.current) || firstJoinRef.current;
+    setJoinPhase(toTour ? JoinPhase.LeavingToTour : JoinPhase.Leaving);
+    const fadeMs = prefersReducedMotion() ? 0 : PANEL_FADE_MS;
+    const fade = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, fadeMs);
+    });
+    const sessionP = R.fromPromise(onLogin());
+    const [, session] = await Promise.all([fade, sessionP]);
+    if (!session.ok) {
+      navigate(href("/login"));
+      return;
+    }
+    navigate(
+      toTour
+        ? walkthroughStartHref()
+        : sameSitePath(continueParam, redirectAfterLogin),
+    );
+  }, [onLogin, navigate, continueParam, redirectAfterLogin, user]);
 
-  // Registration waits until Join, so an account only ever exists alongside a
-  // signed agreement.
-  const join = useCallback(async () => {
+  // Registration waits until the agreement's Next, so an account only ever
+  // exists alongside a signed agreement. The phone step shows at once while it
+  // runs; its Next waits on `joinRef`, and a failure returns to the agreement.
+  const joinRef = useRef<Promise<boolean> | null>(null);
+  const join = async () => {
     if (submitting) return;
+    if (joined) {
+      goTo(OnboardingStep.Phone);
+      return;
+    }
     if (!latestContract) {
       setError("The membership agreement is unavailable. Please try again.");
       return;
     }
     setError(null);
     setSubmitting(true);
+    joinRef.current = signUpAndSign(latestContract.id);
+    goTo(OnboardingStep.Phone);
+    if (!(await joinRef.current)) goTo(OnboardingStep.Agreement);
+  };
+
+  const signUpAndSign = async (contractId: number): Promise<boolean> => {
     const rejoining = user?.lastContractEvent !== undefined;
+    let joinedId = user?.id;
 
     if (!registered) {
       const registration = await authRegister({
@@ -297,7 +345,7 @@ const OnboardingPage = () => {
           }),
         );
         setSubmitting(false);
-        return;
+        return false;
       }
       registeredRef.current = true;
       clearDraft();
@@ -305,6 +353,7 @@ const OnboardingPage = () => {
 
       const me = await R.fromPromise(fetchMe());
       const user = me.ok ? me.value.user : undefined;
+      joinedId = user?.id;
       if (user) {
         posthog.identify(user.id.toString(), {
           email: user.email,
@@ -315,7 +364,7 @@ const OnboardingPage = () => {
     }
 
     const signature = await contractSignature.sign({
-      contractId: latestContract.id,
+      contractId,
       signedName: signedName.trim(),
     });
     if (!signature.ok) {
@@ -327,7 +376,7 @@ const OnboardingPage = () => {
         }),
       );
       setSubmitting(false);
-      return;
+      return false;
     }
 
     // if (mobileWeb) {
@@ -335,25 +384,21 @@ const OnboardingPage = () => {
     //   goTo(OnboardingStep.MobileApp);
     //   return;
     // }
-    await enterPlatform(
-      rejoining ? redirectAfterLogin : walkthroughStartHref(),
-    );
+    joinedIdRef.current = joinedId;
+    firstJoinRef.current = !rejoining;
+    if (!rejoining && joinedId !== undefined) oweTour(joinedId);
+    setJoinedNow(true);
     setSubmitting(false);
-  }, [
-    submitting,
-    user,
-    redirectAfterLogin,
-    registered,
-    signedName,
-    email,
-    password,
-    referralCode,
-    latestContract,
-    enterPlatform,
-    clearInvite,
-    fetchMe,
-    contractSignature,
-  ]);
+    return true;
+  };
+
+  const shownPhoneNumber = phoneNumber ?? user?.phoneNumber ?? "";
+  const phoneComplete = isCanonicalE164(shownPhoneNumber);
+
+  const phoneConfirmation = usePhoneConfirmation({
+    phoneNumber: shownPhoneNumber,
+    onConfirmed: enterPlatform,
+  });
 
   // Every provider sign-in returns here, so until auth says where the member
   // belongs, any step shown is the wrong one for someone.
@@ -375,7 +420,7 @@ const OnboardingPage = () => {
       <div className="relative h-dvh">
         {/* Same tier as the panel, which follows it in the DOM and so stays on
             top: the panel fades out over this rather than being cut off by it. */}
-        {joinPhase === JoinPhase.Leaving && (
+        {joinPhase !== JoinPhase.Idle && (
           <div
             className={cn(
               zIndex.drawer,
@@ -413,6 +458,7 @@ const OnboardingPage = () => {
           goNext={goNext}
           join={join}
           agreementSigned={agreementSigned}
+          joined={joined}
           submitting={submitting}
           latestContract={latestContract}
           inviter={inviter}
@@ -421,6 +467,33 @@ const OnboardingPage = () => {
           signedName={signedName}
           onSignedNameChange={setSignedName}
           error={error}
+          phone={{
+            number: shownPhoneNumber,
+            complete: phoneComplete,
+            onNumberChange: (number) => {
+              setPhoneNumber(number);
+              phoneConfirmation.clearRefusal();
+            },
+            save: () => {
+              if (!phoneComplete) return;
+              if (!submitting || !joinRef.current)
+                return phoneConfirmation.send();
+              setAwaitingJoin(true);
+              void joinRef.current.then((ok) => {
+                setAwaitingJoin(false);
+                if (ok) phoneConfirmation.send();
+              });
+            },
+            refused: phoneConfirmation.refused,
+            codeEntry: phoneConfirmation.codeEntry,
+            verify: phoneConfirmation.verify,
+            busy: phoneConfirmation.busy || awaitingJoin,
+            skip: () => {
+              if (user) deferPhoneStep(user.id);
+              void enterPlatform();
+            },
+            logOut: continueParam !== null ? () => void logout() : undefined,
+          }}
         />
       </div>
 

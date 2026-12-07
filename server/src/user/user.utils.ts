@@ -20,6 +20,13 @@ export function hasPassword(user: Pick<User, "password">): boolean {
   return Boolean(user.password);
 }
 
+/** Whether the platform sends this member to confirm their number by code. */
+export function owesPhoneConfirmation(
+  user: Pick<User, "hasActiveContract" | "phoneConfirmationRequired">,
+): boolean {
+  return user.hasActiveContract && user.phoneConfirmationRequired;
+}
+
 export function loadedUserTags(
   user: Pick<User, "id" | "tags">,
 ): Relation<Tag>[] {
