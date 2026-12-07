@@ -17,6 +17,7 @@ export const FORM_BUILDER_PREVIEW_USER: UserDto = {
   name: "Preview User",
   phoneNumber: null,
   phoneNumberVerified: false,
+  phoneConfirmationOwed: false,
   preferredReminderTime: null,
   timeZone: null,
   customCityString: null,

@@ -14,17 +14,22 @@ import {
 /** The action carrying an update leads, since it is the one that shows a result. */
 const ACTIONS: ActionExample[] = [
   {
-    id: "data-breach",
+    id: "police-ai-records",
     title:
-      "Check if your personal information was exposed in major data breaches",
+      "Submit a public records request on AI spending by California police",
     description:
-      "Members use an online tool to find whether their personal information turned up in a known breach, and how to secure it.",
+      "Members ask California police departments to disclose their AI and surveillance contracts, to build a statewide map of police technology use.",
     timeline: [
       {
         kind: TimelineEntryKind.Update,
-        title: "Members found 1,412 exposures across 143 accounts",
+        title: "Records show a 47% increase in police AI spending",
+        time: "2 days ago",
+        body: "We mapped the purchases from 102 departments, so anyone can see what police in their city are buying.",
+      },
+      {
+        kind: TimelineEntryKind.Update,
+        title: "Members got records from 102 police departments",
         time: "6 days ago",
-        body: "We passed the patterns to a journalist at Consumer Reports, and sent members’ notes on the tool itself back to Mozilla.",
       },
       {
         kind: TimelineEntryKind.Event,
@@ -32,44 +37,49 @@ const ACTIONS: ActionExample[] = [
         time: "23 days ago",
       },
     ],
-    barAtIndex: 1,
-    completed: 143,
-    expected: 177,
+    barAtIndex: 2,
+    completed: 87,
+    expected: 100,
     minutes: 15,
     body: [
       {
-        text: "You’ll use a free online tool called Mozilla Monitor to determine whether your personal information has been leaked in a data breach and, if so, take steps to protect the compromised accounts.",
+        text: "You’ll send a public records request asking a California police department to disclose its contracts for AI and surveillance technology.",
       },
       {
         heading: "Background",
-        text: "A data breach occurs when personal information, such as passwords, financial information, or health records, is leaked online. Usually, breaches result from cyberattacks or data mismanagement.",
+        text: "Police departments increasingly use predictive policing algorithms, mass-surveillance networks and AI that drafts police reports. Their deals with tech vendors aren’t disclosed to the public by default.",
       },
     ],
   },
   {
-    id: "roadless-rule",
-    title:
-      "Submit a public comment on the repeal of the Roadless Rule in the United States",
+    id: "food-drive",
+    title: "Make a plan to collect and donate food",
     description:
-      "The rule protects 58 million acres of national forest from logging roads. Members comment in their own words before the period closes.",
+      "Over two weeks, members run food drives in their communities and bring what they collect to a local food bank.",
     timeline: [
+      {
+        kind: TimelineEntryKind.Update,
+        title: "Members donated more than 400 items and $1,300 to food banks",
+        time: "4 days ago",
+        body: "The most-donated items were beans, pasta and rice, alongside 9 full bags of groceries and 6 buckets of homegrown lemons and limes.",
+      },
       {
         kind: TimelineEntryKind.Event,
         title: "Members taking action",
-        time: "2 days ago",
+        time: "25 days ago",
       },
     ],
-    barAtIndex: 0,
-    completed: 133,
-    expected: 150,
+    barAtIndex: 1,
+    completed: 112,
+    expected: 155,
     minutes: 15,
     body: [
       {
-        text: "The Forest Service has opened a comment period on repealing the 2001 Roadless Rule. Comments in your own words carry more weight, so we have drafted talking points for you to adapt.",
+        text: "This week you’ll plan a food drive, and next week you’ll bring what you collect to the donation location you chose.",
       },
       {
-        heading: "Talking points",
-        text: "Experts argue that roadless areas supply drinking water to millions of people, cost far less to maintain than roaded forest, and reduce the risk of wildfires.",
+        heading: "Background",
+        text: "About one in ten people worldwide face severe food insecurity. Community food banks can offer relief from hunger.",
       },
     ],
   },

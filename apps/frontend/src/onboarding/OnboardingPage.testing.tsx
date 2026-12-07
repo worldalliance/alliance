@@ -2,8 +2,9 @@ import type { ContractDto, UserDto } from "@alliance/shared/client";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import * as configModule from "@alliance/sharedweb/lib/config";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
+import { z } from "zod";
 import * as ytEmbedModule from "../components/AllianceIntroYouTubeEmbed";
 import { AuthContext } from "../lib/AuthContext";
 import { InviteSessionProvider } from "../site/invite/InviteSession";
@@ -15,9 +16,17 @@ type ApiStub = {
   contract: ContractDto | null;
   signRefusal: { status: number; message: string } | null;
   signUnreachable: boolean;
-  profileUpdates: unknown[];
-  profileUnreachable: boolean;
-  profileRefusal: { status: number; message: string } | null;
+  /** Holds the signature's answer until it settles. */
+  signHeld: Promise<void> | null;
+  /** Holds the registration's answer until it settles. */
+  registerHeld: Promise<void> | null;
+  /** The numbers a code was sent to. */
+  codeSends: string[];
+  sendUnreachable: boolean;
+  sendRefusal: { status: number; error: string; message: string } | null;
+  /** The codes the member entered. */
+  codeVerifies: string[];
+  verifyRefusal: { status: number; error: string; message: string } | null;
   signatures: number;
 };
 
@@ -25,11 +34,21 @@ const freshStub = (): ApiStub => ({
   contract: null,
   signRefusal: null,
   signUnreachable: false,
-  profileUpdates: [],
-  profileUnreachable: false,
-  profileRefusal: null,
+  signHeld: null,
+  registerHeld: null,
+  codeSends: [],
+  sendUnreachable: false,
+  sendRefusal: null,
+  codeVerifies: [],
+  verifyRefusal: null,
   signatures: 0,
 });
+
+const refusal = (params: { status: number; error: string; message: string }) =>
+  Response.json(
+    { statusCode: params.status, error: params.error, message: params.message },
+    { status: params.status },
+  );
 
 /** What the API answers and has received, reset before each test. */
 export let stub = freshStub();
@@ -45,10 +64,14 @@ export function setUpOnboardingPage() {
   serveApi(
     routes({
       "GET /contract/current": () => Response.json(stub.contract),
-      "POST /auth/register": () => Response.json({}),
+      "POST /auth/register": async () => {
+        await stub.registerHeld;
+        return Response.json({});
+      },
       "GET /auth/me": () => Response.json({ user: testAuthUser }),
-      "POST /contract/sign/:id": () => {
+      "POST /contract/sign/:id": async () => {
         stub.signatures += 1;
+        await stub.signHeld;
         if (stub.signUnreachable) throw new TypeError("Failed to fetch");
         return stub.signRefusal === null
           ? Response.json({ date: "2026-03-10T12:00:00.000Z" })
@@ -72,19 +95,25 @@ export function setUpOnboardingPage() {
       "GET /user/slug/:id": () =>
         Response.json({ profilePicture: null, displayName: "" }),
       "GET /user/signupSocialProof": () => Response.json({ profiles: [] }),
-      "POST /user/update": async ({ request }) => {
-        if (stub.profileUnreachable) throw new TypeError("Failed to fetch");
-        if (stub.profileRefusal) {
-          return Response.json(
-            {
-              statusCode: stub.profileRefusal.status,
-              message: stub.profileRefusal.message,
-            },
-            { status: stub.profileRefusal.status },
-          );
-        }
-        stub.profileUpdates.push(await request.json());
-        return Response.json(testAuthUser);
+      "POST /user/phone/code": async ({ request }) => {
+        if (stub.sendUnreachable) throw new TypeError("Failed to fetch");
+        if (stub.sendRefusal) return refusal(stub.sendRefusal);
+        const body = z
+          .object({ phoneNumber: z.string() })
+          .parse(await request.json());
+        stub.codeSends.push(body.phoneNumber);
+        return Response.json({
+          challengeToken: `challenge-${stub.codeSends.length}`,
+          maskedDestination: "•••• 2671",
+          resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),
+          expiresAt: new Date(Date.now() + 600_000).toISOString(),
+        });
+      },
+      "POST /user/phone/code/verify": async ({ request }) => {
+        const body = z.object({ code: z.string() }).parse(await request.json());
+        stub.codeVerifies.push(body.code);
+        if (stub.verifyRefusal) return refusal(stub.verifyRefusal);
+        return new Response(null, { status: 204 });
       },
     }),
   );
@@ -163,4 +192,17 @@ export const visit = (
   );
   const { rerender } = render(page(user, authLoading));
   return (settled?: UserDto) => rerender(page(settled, false));
+};
+
+export const CODE = "123456";
+
+/** Enters a number on the phone step and the code texted to it. */
+export const confirmPhoneNumber = async (number = "4155552671") => {
+  fireEvent.change(await screen.findByLabelText("Phone number"), {
+    target: { value: number },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
+  fireEvent.change(await screen.findByLabelText("Code"), {
+    target: { value: CODE },
+  });
 };

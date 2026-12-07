@@ -1,25 +1,30 @@
 import PhoneNumberInputWithCountry from "@alliance/sharedweb/forms/PhoneNumberInputWithCountry";
 import { useId } from "react";
 import { riseStyle, StepHeadline, StepNote } from "./chrome";
+import { PhoneCodeEntry, type PhoneCodeEntryProps } from "./PhoneCodeEntry";
 
-export const PHONE_HEADLINE = "Add your phone number";
+export const PHONE_HEADLINE = "One last thing.";
 
-const PHONE_NOTE = "We’ll send you a message when a new task is assigned.";
+const PHONE_NOTE =
+  "Verify your phone number. We’ll send you a message when a new task is assigned.";
 
 export const PHONE_REFUSED =
-  "We can’t accept this number at this time. Enter a different one, or continue without one.";
+  "We can’t accept this number at this time. Enter a different one, or add it later.";
 
-export const PHONE_SKIP_LABEL = "Continue without a number";
+export const PHONE_SKIP_LABEL = "Add my number later";
 
 export function PhoneStep({
   phoneNumber,
   onPhoneNumberChange,
   refused,
+  codeEntry,
   onLogOut,
 }: {
   phoneNumber: string;
   onPhoneNumberChange: (phoneNumber: string) => void;
   refused: boolean;
+  /** Present once a code has gone to `phoneNumber`. */
+  codeEntry: PhoneCodeEntryProps | null;
   onLogOut?: () => void;
 }) {
   const labelId = useId();
@@ -33,18 +38,24 @@ export function PhoneStep({
         className="ob-rise mx-auto flex w-full max-w-md flex-col gap-2 rounded-xl bg-white p-5"
         style={riseStyle(3)}
       >
-        <span id={labelId} className="sr-only">
-          Phone number
-        </span>
-        <PhoneNumberInputWithCountry
-          labelId={labelId}
-          value={phoneNumber}
-          onChange={onPhoneNumberChange}
-        />
-        {refused && (
-          <p className="font-medium text-red-600" role="alert">
-            {PHONE_REFUSED}
-          </p>
+        {codeEntry ? (
+          <PhoneCodeEntry {...codeEntry} />
+        ) : (
+          <>
+            <span id={labelId} className="sr-only">
+              Phone number
+            </span>
+            <PhoneNumberInputWithCountry
+              labelId={labelId}
+              value={phoneNumber}
+              onChange={onPhoneNumberChange}
+            />
+            {refused && (
+              <p className="font-medium text-red-600" role="alert">
+                {PHONE_REFUSED}
+              </p>
+            )}
+          </>
         )}
       </div>
       {onLogOut && (

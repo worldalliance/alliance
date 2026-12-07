@@ -1,6 +1,6 @@
 import { cn } from "@alliance/shared/styles/util";
 import CompletedBar from "@alliance/sharedweb/ui/CompletedBar";
-import { ChevronRight, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import Timeline from "../../components/system/Timeline";
 import { MEMBER_FACES } from "../memberFaces";
 
@@ -15,7 +15,7 @@ export type TimelineEntry =
       kind: TimelineEntryKind.Update;
       title: string;
       time: string;
-      body: string;
+      body?: string;
     };
 
 export type ActionExample = {
@@ -89,14 +89,21 @@ function Entry({
   if (entry.kind === TimelineEntryKind.Update) {
     return (
       <div className="overflow-hidden rounded border border-zinc-200 bg-gray-1">
-        <p className="border-b border-zinc-200 px-3 py-2 text-[12.5px] font-semibold">
+        <p
+          className={cn(
+            "px-3 py-2 text-[12.5px] font-semibold",
+            entry.body && "border-b border-zinc-200",
+          )}
+        >
           <span className="text-green">Update: </span>
           {entry.title}
           <span className="ml-1.5 font-normal text-zinc-500">{entry.time}</span>
         </p>
-        <p className="bg-white px-3 py-2 text-[12.5px] leading-[1.45] text-zinc-700">
-          {entry.body}
-        </p>
+        {entry.body && (
+          <p className="bg-white px-3 py-2 text-[12.5px] leading-[1.45] text-zinc-700">
+            {entry.body}
+          </p>
+        )}
       </div>
     );
   }
@@ -133,23 +140,17 @@ export function ActionExampleCard({
       className="flex h-full flex-col overflow-hidden bg-white p-4 pb-0"
       style={{ borderRadius: "var(--site-radius-card)" }}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-serif text-[17px] leading-tight font-medium text-[var(--site-ink)]">
-            {action.title}
-          </p>
-          <p className="flex items-center gap-1.5 text-[12.5px] text-green">
-            <Clock className="size-3.5" aria-label="Clock" />
-            {action.minutes} minutes
-          </p>
-        </div>
-        <span className="flex shrink-0 items-center gap-0.5 rounded bg-zinc-100 px-2 py-1 text-[11.5px] text-black">
-          Details
-          <ChevronRight className="size-3" aria-hidden />
-        </span>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <p className="font-serif text-[17px] leading-tight font-medium text-[var(--site-ink)]">
+          {action.title}
+        </p>
+        <p className="flex items-center gap-1.5 text-[12.5px] text-green">
+          <Clock className="size-3.5" aria-label="Clock" />
+          {action.minutes} minutes
+        </p>
       </div>
 
-      <p className="mt-2.5 text-[12.5px] leading-[1.45] text-[var(--site-ink)]/75">
+      <p className="mt-1.5 text-[12.5px] leading-[1.45] text-[var(--site-ink)]/75">
         {action.description}
       </p>
 

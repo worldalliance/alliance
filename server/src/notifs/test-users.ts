@@ -12,6 +12,7 @@ export const testUser = new User({
   email: "test@example.com",
   phoneNumber: env("NOTIF_TEST_PHONE_NUMBER") ?? null,
   phoneNumberVerifiedAt: null,
+  phoneConfirmationRequired: false,
   emailVerified: false,
   devices: [],
   contractEvents: [

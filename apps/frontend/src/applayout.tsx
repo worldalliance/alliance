@@ -97,8 +97,7 @@ export default function AppLayout() {
 
   // An admin impersonating a member must not be made to enter one for them.
   const owesNumber =
-    !!user?.hasActiveContract &&
-    !user.phoneNumber &&
+    !!user?.phoneConfirmationOwed &&
     !isPhoneStepDeferred(user.id) &&
     !isImpersonation;
   // Checked as a member enters the platform, not as they edit: one who

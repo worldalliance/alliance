@@ -17,7 +17,7 @@ export const COMMUNITY_HEADLINE =
 export const COMMITMENT_HEADLINE =
   "Members commit to weekly participation, which allows us to design projects with precision.";
 
-export const COMMITMENT_NOTE = "Tap to explore";
+export const COMMITMENT_NOTE = "Tap to view next project.";
 
 export const SCALE_HEADLINE =
   "The larger we are, the more impact we can have. Every new member is vital to us at this experimental stage.";
@@ -83,9 +83,11 @@ export function CommitmentStep() {
   return (
     <>
       <StepHeadline>{COMMITMENT_HEADLINE}</StepHeadline>
+      {/* The note captions the deck, so it sits close under the cards and the
+          step's gap goes between it and the buttons. */}
       <div
         className="flex min-h-0 flex-1 flex-col lg:flex-none"
-        style={{ gap: "var(--ob-gap)" }}
+        style={{ gap: "var(--ob-gap-tight)" }}
       >
         <div
           className="ob-rise flex min-h-0 flex-1 flex-col"
@@ -93,7 +95,7 @@ export function CommitmentStep() {
         >
           <CommitmentMocks />
         </div>
-        <StepNote className="ob-drop-landscape lg:hidden">
+        <StepNote className="ob-drop-landscape mb-[var(--ob-gap)] lg:hidden">
           {COMMITMENT_NOTE}
         </StepNote>
       </div>

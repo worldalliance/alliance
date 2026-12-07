@@ -103,6 +103,7 @@ export class PhoneVerificationService {
         changes: {
           phoneNumber,
           phoneNumberVerifiedAt: new Date(),
+          phoneConfirmationRequired: false,
           // A STOP belongs to the number, whichever account holds it.
           phoneNumberUnsubscribed: optedOut,
         },

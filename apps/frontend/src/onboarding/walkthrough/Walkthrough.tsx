@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import "../onboarding.css";
 import {
+  DIALOGUE_SHADOW,
   FIRST_TASK_ANCHOR,
   TOUR_INTRO_PARAM,
   WALKTHROUGH_PARAM,
@@ -29,20 +30,25 @@ const SCROLL_SETTLE_MS = 420;
 
 type Box = { top: number; left: number; width: number; height: number };
 
-function sameBox(a: Box | null, b: Box) {
+type TaskBox = Box & { radius: number };
+
+function sameBox(a: TaskBox | null, b: TaskBox) {
   return (
     a !== null &&
     Math.abs(a.top - b.top) < 1 &&
     Math.abs(a.left - b.left) < 1 &&
     Math.abs(a.width - b.width) < 1 &&
-    Math.abs(a.height - b.height) < 1
+    Math.abs(a.height - b.height) < 1 &&
+    a.radius === b.radius
   );
 }
 
 const TASK_SELECTOR = `[data-walkthrough="${FIRST_TASK_ANCHOR}"]`;
 
-function Spotlight({ box }: { box: Box }) {
-  const shade = "pointer-events-auto fixed bg-black/60";
+function Spotlight({ box }: { box: TaskBox }) {
+  // Catches clicks around the task; the shade itself is drawn by the cutout's
+  // shadow, which follows the task's rounded corners.
+  const shade = "pointer-events-auto fixed";
   // Clamped to the viewport: an anchor taller than the screen would otherwise
   // make shades thousands of pixels long, which the compositor mishandles.
   const top = Math.max(box.top - PADDING, 0);
@@ -53,24 +59,36 @@ function Spotlight({ box }: { box: Box }) {
   return (
     <>
       <div
+        data-tour-shade
         className={shade}
         style={{ top: 0, left: 0, right: 0, height: top }}
       />
       <div
+        data-tour-shade
         className={shade}
         style={{ top: bottom, left: 0, right: 0, bottom: 0 }}
       />
       <div
+        data-tour-shade
         className={shade}
         style={{ top, left: 0, width: left, height: bottom - top }}
       />
       <div
+        data-tour-shade
         className={shade}
         style={{ top, left: right, right: 0, height: bottom - top }}
       />
       <div
-        className="pointer-events-none fixed rounded-lg ring-2 ring-white/80"
-        style={{ top, left, width: right - left, height: bottom - top }}
+        data-tour-cutout
+        className="pointer-events-none fixed ring-2 ring-white/80"
+        style={{
+          top,
+          left,
+          width: right - left,
+          height: bottom - top,
+          borderRadius: box.radius + PADDING,
+          boxShadow: "0 0 0 200vmax rgb(0 0 0 / 0.6)",
+        }}
       />
     </>
   );
@@ -181,7 +199,7 @@ function OpenWalkthrough({
   close: () => void;
   endIntro: () => void;
 }) {
-  const [measured, setMeasured] = useState<Box | null>(null);
+  const [measured, setMeasured] = useState<TaskBox | null>(null);
   const [seen, setSeen] = useState(false);
   const [dialogue, setDialogue] = useState<HTMLDivElement | null>(null);
   const [dialogueBox, setDialogueBox] = useState<Box | null>(null);
@@ -266,11 +284,17 @@ function OpenWalkthrough({
         }
 
         setMeasured((previous) => {
-          const box: Box = {
+          const box: TaskBox = {
             top: r.top,
             left: r.left,
             width: r.width,
             height: r.height,
+            // The marker wraps the task's card, whose corners these follow.
+            radius:
+              parseFloat(
+                getComputedStyle(el.firstElementChild ?? el)
+                  .borderTopLeftRadius,
+              ) || 0,
           };
           return sameBox(previous, box) ? previous : box;
         });
@@ -298,31 +322,42 @@ function OpenWalkthrough({
       data-ob-tour
       className={cn("pointer-events-none fixed inset-0", zIndex.modal)}
     >
-      <div
-        className={cn("transition-opacity duration-300", intro && "opacity-0")}
-      >
-        {seen && measured && <Spotlight box={measured} />}
+      {/* Under the intro's white page, so the shade is in place as it fades. */}
+      {seen && measured && <Spotlight box={measured} />}
 
+      {/* Hidden while the intro's panel shrinks into its place, so the two
+          never show at once; its words fade in once it has. */}
+      <div
+        ref={setDialogue}
+        role="status"
+        className={cn(
+          "pointer-events-auto fixed bottom-4 left-1/2 z-10 w-[min(30rem,calc(100vw-1.5rem))]",
+          "-translate-x-1/2 rounded-xl bg-[var(--ob-navy)] p-4 text-white sm:bottom-8 sm:p-5",
+          DIALOGUE_SHADOW,
+          (!seen || intro) && "invisible",
+        )}
+      >
         <div
-          ref={setDialogue}
-          role="status"
           className={cn(
-            "pointer-events-auto fixed bottom-4 left-1/2 z-10 w-[min(30rem,calc(100vw-1.5rem))]",
-            "-translate-x-1/2 rounded-xl bg-[var(--ob-navy)] p-4 text-white sm:bottom-8 sm:p-5",
-            "shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]",
-            !seen && "invisible",
+            "transition-opacity duration-300",
+            intro && "opacity-0",
           )}
         >
           <p className="text-[length:var(--ob-body)] font-semibold">
-            Your first task
+            Welcome to the Alliance!
           </p>
           <p className="mt-1 text-[length:var(--ob-ui)] leading-snug text-pretty text-white/85">
-            Welcome to the Alliance! Start with this task.
+            Press ‘Begin’ to start your first task.
           </p>
         </div>
       </div>
 
-      {intro && <WalkthroughIntro onDone={endIntro} />}
+      {intro && (
+        <WalkthroughIntro
+          target={seen ? dialogueBox : null}
+          onDone={endIntro}
+        />
+      )}
     </div>
   );
 }

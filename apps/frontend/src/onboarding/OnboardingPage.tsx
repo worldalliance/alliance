@@ -3,7 +3,7 @@ import { errorMessage } from "@alliance/common/errorMessage";
 import { isCanonicalE164 } from "@alliance/common/phone";
 import { R } from "@alliance/common/result";
 // eslint-disable-next-line api-client/named-hooks-only -- registration opens the session, and join reloads the member itself
-import { authRegister, userUpdate } from "@alliance/shared/client";
+import { authRegister } from "@alliance/shared/client";
 import { captureEvent } from "@alliance/shared/lib/analytics";
 import { membershipAgreement } from "@alliance/shared/lib/copy";
 import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
@@ -53,12 +53,14 @@ import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
 import "./onboarding.css";
 import { OnboardingPanel } from "./OnboardingPanel";
+import { useJoinedMemberRedirect } from "./useJoinedMemberRedirect";
 import { useLockedViewport } from "./useLockedViewport";
 import {
   clearDraft,
   useDraftWriter,
   useInitialDraft,
 } from "./useOnboardingDraft";
+import { usePhoneConfirmation } from "./usePhoneConfirmation";
 import { walkthroughStartHref } from "./walkthrough/steps";
 
 export function meta() {
@@ -145,8 +147,9 @@ const OnboardingPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
-  const [phoneRefused, setPhoneRefused] = useState(false);
   const [joinedNow, setJoinedNow] = useState(false);
+  // The phone step's Next, pressed before Join's account and signature land.
+  const [awaitingJoin, setAwaitingJoin] = useState(false);
   // Set by Join: the member it signed in, whom `user` may not show yet when
   // they leave, and whether this was their first time.
   const joinedIdRef = useRef<number | undefined>(undefined);
@@ -181,8 +184,15 @@ const OnboardingPage = () => {
     [setSearchParams],
   );
 
+  // The phone step shows before the account exists, and needs one, so a
+  // signup left there resumes at the agreement.
   useDraftWriter(
-    { email, password, step, referralCode },
+    {
+      email,
+      password,
+      step: step === OnboardingStep.Phone ? OnboardingStep.Agreement : step,
+      referralCode,
+    },
     !registered && !oauthLanding,
   );
 
@@ -203,24 +213,14 @@ const OnboardingPage = () => {
     goTo(OnboardingStep.Account);
   }, [step, email, goTo, navigate, registered, authLoading]);
 
-  // Back from the phone step shows a joined member their signed agreement, so
-  // only one who arrives at it from elsewhere is sent on.
-  const phoneShownRef = useRef(false);
-  useEffect(() => {
-    if (step === OnboardingStep.Phone) phoneShownRef.current = true;
-    if (authLoading || submitting || joinedNow || phoneShownRef.current) return;
-    if (step === OnboardingStep.Agreement && user?.hasActiveContract) {
-      navigate(redirectAfterLogin, { replace: true });
-    }
-  }, [
-    authLoading,
-    submitting,
-    joinedNow,
+  useJoinedMemberRedirect({
     step,
     user,
-    navigate,
-    redirectAfterLogin,
-  ]);
+    authLoading,
+    oauthLanding,
+    joining: submitting || joinedNow,
+    to: redirectAfterLogin,
+  });
 
   // Land back on the screen the draft left off at, once per load. A draft
   // predates the account, so it never moves a member the platform sent here.
@@ -298,7 +298,9 @@ const OnboardingPage = () => {
   const enterPlatform = useCallback(async () => {
     if (leavingRef.current) return;
     leavingRef.current = true;
-    setJoinPhase(JoinPhase.Leaving);
+    const toTour =
+      takeOwedTour(user?.id ?? joinedIdRef.current) || firstJoinRef.current;
+    setJoinPhase(toTour ? JoinPhase.LeavingToTour : JoinPhase.Leaving);
     const fadeMs = prefersReducedMotion() ? 0 : PANEL_FADE_MS;
     const fade = new Promise<void>((resolve) => {
       window.setTimeout(resolve, fadeMs);
@@ -310,15 +312,17 @@ const OnboardingPage = () => {
       return;
     }
     navigate(
-      takeOwedTour(user?.id ?? joinedIdRef.current) || firstJoinRef.current
+      toTour
         ? walkthroughStartHref()
         : inAppPath(continueParam, redirectAfterLogin),
     );
   }, [onLogin, navigate, continueParam, redirectAfterLogin, user]);
 
-  // Registration waits until Join, so an account only ever exists alongside a
-  // signed agreement.
-  const join = useCallback(async () => {
+  // Registration waits until the agreement's Next, so an account only ever
+  // exists alongside a signed agreement. The phone step shows at once while it
+  // runs; its Next waits on `joinRef`, and a failure returns to the agreement.
+  const joinRef = useRef<Promise<boolean> | null>(null);
+  const join = async () => {
     if (submitting) return;
     if (joined) {
       goTo(OnboardingStep.Phone);
@@ -330,6 +334,12 @@ const OnboardingPage = () => {
     }
     setError(null);
     setSubmitting(true);
+    joinRef.current = signUpAndSign(latestContract.id);
+    goTo(OnboardingStep.Phone);
+    if (!(await joinRef.current)) goTo(OnboardingStep.Agreement);
+  };
+
+  const signUpAndSign = async (contractId: number): Promise<boolean> => {
     const rejoining = user?.lastContractEvent !== undefined;
     let joinedId = user?.id;
 
@@ -352,7 +362,7 @@ const OnboardingPage = () => {
           }),
         );
         setSubmitting(false);
-        return;
+        return false;
       }
       registeredRef.current = true;
       clearDraft();
@@ -371,7 +381,7 @@ const OnboardingPage = () => {
     }
 
     const signature = await contractSignature.sign({
-      contractId: latestContract.id,
+      contractId,
       signedName: signedName.trim(),
     });
     if (!signature.ok) {
@@ -383,7 +393,7 @@ const OnboardingPage = () => {
         }),
       );
       setSubmitting(false);
-      return;
+      return false;
     }
 
     // if (mobileWeb) {
@@ -396,40 +406,16 @@ const OnboardingPage = () => {
     if (!rejoining && joinedId !== undefined) oweTour(joinedId);
     setJoinedNow(true);
     setSubmitting(false);
-    goTo(OnboardingStep.Phone);
-  }, [
-    submitting,
-    user,
-    joined,
-    registered,
-    signedName,
-    email,
-    password,
-    referralCode,
-    latestContract,
-    goTo,
-    clearInvite,
-    fetchMe,
-    contractSignature,
-  ]);
+    return true;
+  };
 
   const shownPhoneNumber = phoneNumber ?? user?.phoneNumber ?? "";
   const phoneComplete = isCanonicalE164(shownPhoneNumber);
 
-  const savePhone = useCallback(async () => {
-    if (submitting || !phoneComplete) return;
-    setSubmitting(true);
-    const saved = await R.fromPromise(
-      userUpdate({ body: { phoneNumber: shownPhoneNumber } }),
-    );
-    if (!saved.ok || !saved.value.response.ok) {
-      setPhoneRefused(true);
-      setSubmitting(false);
-      return;
-    }
-    await enterPlatform();
-    setSubmitting(false);
-  }, [submitting, phoneComplete, shownPhoneNumber, enterPlatform]);
+  const phoneConfirmation = usePhoneConfirmation({
+    phoneNumber: shownPhoneNumber,
+    onConfirmed: enterPlatform,
+  });
 
   // Every provider sign-in returns here, so until auth says where the member
   // belongs, any step shown is the wrong one for someone.
@@ -451,7 +437,7 @@ const OnboardingPage = () => {
       <div className="relative h-dvh">
         {/* Same tier as the panel, which follows it in the DOM and so stays on
             top: the panel fades out over this rather than being cut off by it. */}
-        {joinPhase === JoinPhase.Leaving && (
+        {joinPhase !== JoinPhase.Idle && (
           <div
             className={cn(
               zIndex.drawer,
@@ -503,10 +489,22 @@ const OnboardingPage = () => {
             complete: phoneComplete,
             onNumberChange: (number) => {
               setPhoneNumber(number);
-              setPhoneRefused(false);
+              phoneConfirmation.clearRefusal();
             },
-            save: () => void savePhone(),
-            refused: phoneRefused,
+            save: () => {
+              if (!phoneComplete) return;
+              if (!submitting || !joinRef.current)
+                return phoneConfirmation.send();
+              setAwaitingJoin(true);
+              void joinRef.current.then((ok) => {
+                setAwaitingJoin(false);
+                if (ok) phoneConfirmation.send();
+              });
+            },
+            refused: phoneConfirmation.refused,
+            codeEntry: phoneConfirmation.codeEntry,
+            verify: phoneConfirmation.verify,
+            busy: phoneConfirmation.busy || awaitingJoin,
             skip: () => {
               if (user) deferPhoneStep(user.id);
               void enterPlatform();

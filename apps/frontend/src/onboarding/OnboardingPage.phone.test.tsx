@@ -3,6 +3,8 @@ import { testAuthUser } from "../stories/testData";
 import { isPhoneStepDeferred, OnboardingStep, phoneStepHref } from "./flow";
 import {
   agreement,
+  CODE,
+  confirmPhoneNumber,
   member,
   pathname,
   search,
@@ -22,42 +24,123 @@ const joinToPhoneStep = async () => {
   fireEvent.change(await screen.findByLabelText("Sign your full name"), {
     target: { value: "Sam Member" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Join" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
   await screen.findByText(PHONE_HEADLINE);
   expect(step()).toBe(OnboardingStep.Phone);
 };
 
-test("asks for a phone number after the agreement, and saves it before entering the platform", async () => {
+test("saves a signup that reaches the phone step before its account exists as at the agreement", async () => {
+  stub.contract = agreement;
+  stub.registerHeld = new Promise(() => {});
+  localStorage.setItem(
+    "alliance:onboarding-draft",
+    JSON.stringify({
+      email: "new@example.com",
+      password: "s3cret-pass",
+      step: OnboardingStep.Agreement,
+      referralCode: null,
+      savedAt: Date.now(),
+    }),
+  );
+  visit(`/onboarding?step=${OnboardingStep.Agreement}`);
+  fireEvent.change(await screen.findByLabelText("Sign your full name"), {
+    target: { value: "Sam Member" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  await screen.findByText(PHONE_HEADLINE);
+
+  expect(
+    JSON.parse(localStorage.getItem("alliance:onboarding-draft") ?? "{}").step,
+  ).toBe(OnboardingStep.Agreement);
+});
+
+test("asks for a phone number after the agreement, and enters the platform once its code is confirmed", async () => {
   await joinToPhoneStep();
 
-  const getStarted = screen.getByRole<HTMLButtonElement>("button", {
-    name: /Get started/,
+  const next = screen.getByRole<HTMLButtonElement>("button", {
+    name: /^Next/,
   });
-  expect(getStarted.disabled).toBe(true);
+  expect(next.disabled).toBe(true);
 
   fireEvent.change(screen.getByLabelText("Phone number"), {
     target: { value: "415" },
   });
-  expect(getStarted.disabled).toBe(true);
+  expect(next.disabled).toBe(true);
 
   fireEvent.change(screen.getByLabelText("Phone number"), {
     target: { value: "4155552671" },
   });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
+
+  expect(await screen.findByText(/Enter the code we sent to/)).toBeTruthy();
+  expect(stub.codeSends).toEqual(["+14155552671"]);
+  expect(step()).toBe(OnboardingStep.Phone);
+
+  fireEvent.change(screen.getByLabelText("Code"), {
+    target: { value: CODE },
+  });
 
   await waitFor(() =>
     expect(`${pathname()}${search()}`).toBe(walkthroughStartHref()),
   );
-  expect(stub.profileUpdates).toEqual([{ phoneNumber: "+14155552671" }]);
+  expect(stub.codeVerifies).toEqual([CODE]);
+});
+
+test("keeps the member on the code after a wrong one, with the server's reason", async () => {
+  await joinToPhoneStep();
+  stub.verifyRefusal = {
+    status: 400,
+    error: "otp_wrong_code",
+    message: "That code isn’t correct. Try again.",
+  };
+
+  await confirmPhoneNumber();
+
+  expect(
+    await screen.findByText("That code isn’t correct. Try again."),
+  ).toBeTruthy();
+  expect(screen.getByLabelText<HTMLInputElement>("Code").value).toBe("");
+  expect(step()).toBe(OnboardingStep.Phone);
+});
+
+test("lets the member continue without a number after too many wrong codes", async () => {
+  await joinToPhoneStep();
+  stub.verifyRefusal = {
+    status: 429,
+    error: "otp_throttled",
+    message: "Too many attempts. Try again in 15 minutes.",
+  };
+
+  await confirmPhoneNumber();
+  fireEvent.click(
+    await screen.findByRole("button", { name: new RegExp(PHONE_SKIP_LABEL) }),
+  );
+
+  await waitFor(() =>
+    expect(`${pathname()}${search()}`).toBe(walkthroughStartHref()),
+  );
+});
+
+test("goes back from the code to the number, keeping it", async () => {
+  await joinToPhoneStep();
+  fireEvent.change(screen.getByLabelText("Phone number"), {
+    target: { value: "4155552671" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
+  await screen.findByLabelText("Code");
+
+  fireEvent.click(screen.getByRole("button", { name: "Change number" }));
+
+  expect(
+    (await screen.findByLabelText<HTMLInputElement>("Phone number")).value,
+  ).toContain("415");
+  expect(step()).toBe(OnboardingStep.Phone);
 });
 
 test("returns a member the platform sent to the phone step to the page they opened", async () => {
   stub.contract = agreement;
   visit(phoneStepHref("/actions/5?tab=1"), member(true));
-  fireEvent.change(await screen.findByLabelText("Phone number"), {
-    target: { value: "4155552671" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  await confirmPhoneNumber();
 
   await waitFor(() => expect(pathname()).toBe("/actions/5"));
   expect(search()).toBe("?tab=1");
@@ -78,12 +161,16 @@ test("offers no way to log out during signup", async () => {
 
 test("lets a member the platform sent to the phone step in without a number for the visit once theirs is refused", async () => {
   stub.contract = agreement;
-  stub.profileRefusal = { status: 409, message: "Taken" };
+  stub.sendRefusal = {
+    status: 503,
+    error: "otp_delivery_failed",
+    message: "We couldn’t send a code to this number.",
+  };
   visit(phoneStepHref("/actions/5"), member(true));
   fireEvent.change(await screen.findByLabelText("Phone number"), {
     target: { value: "4155552671" },
   });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
   fireEvent.click(
     await screen.findByRole("button", { name: new RegExp(PHONE_SKIP_LABEL) }),
   );
@@ -118,10 +205,7 @@ test("gives a member who left at the phone step the first-task tour once the pla
   cleanup();
 
   visit(phoneStepHref("/tasks"), member(true));
-  fireEvent.change(await screen.findByLabelText("Phone number"), {
-    target: { value: "4155552671" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  await confirmPhoneNumber();
 
   await waitFor(() =>
     expect(`${pathname()}${search()}`).toBe(walkthroughStartHref()),
@@ -133,10 +217,7 @@ test("keeps a tour another member is owed from a member who signs in on the same
   cleanup();
 
   visit(phoneStepHref("/tasks"), { ...member(true), id: testAuthUser.id + 1 });
-  fireEvent.change(await screen.findByLabelText("Phone number"), {
-    target: { value: "4155552671" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  await confirmPhoneNumber();
 
   await waitFor(() => expect(`${pathname()}${search()}`).toBe("/tasks"));
 });
@@ -145,13 +226,29 @@ test("sends a member who reloaded on the phone step to their tasks, not the walk
   stub.contract = agreement;
   visit(`/onboarding?step=${OnboardingStep.Phone}`, member(true));
 
-  fireEvent.change(await screen.findByLabelText("Phone number"), {
-    target: { value: "4155552671" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  await confirmPhoneNumber();
 
   await waitFor(() => expect(pathname()).toBe("/tasks"));
   expect(search()).toBe("");
+});
+
+test("shows the phone step while the agreement is still being signed, and texts the code once it is", async () => {
+  let release = () => {};
+  stub.signHeld = new Promise((resolve) => {
+    release = resolve;
+  });
+  await joinToPhoneStep();
+
+  fireEvent.change(screen.getByLabelText("Phone number"), {
+    target: { value: "4155552671" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(stub.codeSends).toEqual([]);
+
+  release();
+  expect(await screen.findByText(/Enter the code we sent to/)).toBeTruthy();
+  expect(stub.codeSends).toHaveLength(1);
 });
 
 test("goes back from the phone step to the signed agreement without signing it again", async () => {
@@ -163,7 +260,7 @@ test("goes back from the phone step to the signed agreement without signing it a
     screen.getByLabelText<HTMLInputElement>("Sign your full name").readOnly,
   ).toBe(true);
 
-  fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
   await screen.findByText(PHONE_HEADLINE);
   expect(step()).toBe(OnboardingStep.Phone);
   expect(stub.signatures).toBe(1);
@@ -179,19 +276,19 @@ test("keeps the agreement signed after a reload on the phone step", async () => 
   expect(screen.getByText("Agreement received")).toBeTruthy();
   expect(screen.queryByLabelText("Sign your full name")).toBeNull();
 
-  fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
   await screen.findByText(PHONE_HEADLINE);
   expect(stub.signatures).toBe(0);
 });
 
-test("lets the member try another number when the phone number never reached the server", async () => {
+test("lets the member try another number when the code request never reached the server", async () => {
   await joinToPhoneStep();
-  stub.profileUnreachable = true;
+  stub.sendUnreachable = true;
 
   fireEvent.change(screen.getByLabelText("Phone number"), {
     target: { value: "4155552671" },
   });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
 
   expect(await screen.findByText(PHONE_REFUSED)).toBeTruthy();
   expect(step()).toBe(OnboardingStep.Phone);
@@ -201,23 +298,22 @@ test("lets the member try another number when the phone number never reached the
   });
   expect(screen.queryByText(PHONE_REFUSED)).toBeNull();
   expect(
-    screen.getByRole<HTMLButtonElement>("button", { name: /Get started/ })
-      .disabled,
+    screen.getByRole<HTMLButtonElement>("button", { name: /^Next/ }).disabled,
   ).toBe(false);
 });
 
-test("lets the member continue without a number once the server refuses theirs", async () => {
+test("lets the member continue without a number once a code can't be sent to theirs", async () => {
   await joinToPhoneStep();
-  stub.profileRefusal = {
-    status: 409,
-    message:
-      "This phone number is already linked to an account. Enter a different number.",
+  stub.sendRefusal = {
+    status: 503,
+    error: "otp_delivery_failed",
+    message: "We couldn’t send a code to this number.",
   };
 
   fireEvent.change(screen.getByLabelText("Phone number"), {
     target: { value: "4155552671" },
   });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
 
   expect(await screen.findByText(PHONE_REFUSED)).toBeTruthy();
   fireEvent.click(
@@ -227,5 +323,5 @@ test("lets the member continue without a number once the server refuses theirs",
   await waitFor(() =>
     expect(`${pathname()}${search()}`).toBe(walkthroughStartHref()),
   );
-  expect(stub.profileUpdates).toEqual([]);
+  expect(stub.codeVerifies).toEqual([]);
 });

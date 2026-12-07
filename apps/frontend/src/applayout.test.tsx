@@ -68,7 +68,11 @@ const openAs = (
   return screen.getByTestId("where").textContent;
 };
 
-const signed = { ...testAuthUser, hasActiveContract: true };
+const signed = {
+  ...testAuthUser,
+  hasActiveContract: true,
+  phoneConfirmationOwed: true,
+};
 
 it("sends a signed member with no phone number to the phone step, then back", () => {
   expect(openAs("/tasks?x=1#done", { user: signed })).toBe(
@@ -80,7 +84,19 @@ it.each([
   [
     "a member with a number",
     "/tasks",
-    { user: { ...signed, phoneNumber: "+14155552671" } },
+    {
+      user: {
+        ...signed,
+        phoneNumber: "+14155552671",
+        phoneNumberVerified: true,
+        phoneConfirmationOwed: false,
+      },
+    },
+  ],
+  [
+    "a member who joined before signup confirmed numbers",
+    "/tasks",
+    { user: { ...signed, phoneConfirmationOwed: false } },
   ],
   ["a member who hasn't signed", "/tasks", { user: testAuthUser }],
   ["an admin impersonating", "/tasks", { user: signed, isImpersonation: true }],
@@ -119,9 +135,7 @@ it("still sends a member to the phone step after they open account deletion", as
 
   await act(() => router.navigate("/tasks"));
 
-  expect(screen.getByTestId("where").textContent).toBe(
-    phoneStepHref("/tasks"),
-  );
+  expect(screen.getByTestId("where").textContent).toBe(phoneStepHref("/tasks"));
 });
 
 it("leaves a member on the page when they clear their number there", () => {
@@ -140,7 +154,14 @@ it("leaves a member on the page when they clear their number there", () => {
       <RouterProvider router={router} />
     </AuthContext.Provider>
   );
-  const { rerender } = render(page({ ...signed, phoneNumber: "+14155552671" }));
+  const { rerender } = render(
+    page({
+      ...signed,
+      phoneNumber: "+14155552671",
+      phoneNumberVerified: true,
+      phoneConfirmationOwed: false,
+    }),
+  );
 
   rerender(page(signed));
 

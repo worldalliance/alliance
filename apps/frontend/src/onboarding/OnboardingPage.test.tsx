@@ -18,6 +18,7 @@ import { OnboardingStep } from "./flow";
 import OnboardingPage from "./OnboardingPage";
 import {
   agreement,
+  confirmPhoneNumber,
   member,
   pathname,
   Search,
@@ -196,7 +197,7 @@ test("forgets the tab's invitation once email signup has used it", async () => {
     target: { value: "Sam Member" },
   });
   expect(sessionStorage.getItem("alliance:invite")).not.toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Join" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
   await waitFor(() =>
     expect(sessionStorage.getItem("alliance:invite")).toBeNull(),
@@ -216,6 +217,19 @@ test("sends a member who has entered the agreement on from its link", async () =
   visit(agreementLink, member(true));
 
   await waitFor(() => expect(pathname()).toBe("/tasks"));
+});
+
+test("sends a signed-in member who has entered the agreement on from a signup link, before they type a new account", async () => {
+  visit("/signup?ref=abc", member(true));
+
+  await waitFor(() => expect(pathname()).toBe("/tasks"));
+});
+
+test("keeps a signed-in member who still owes the agreement on signup", async () => {
+  visit("/signup?ref=abc", member(false));
+
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(pathname()).toBe("/signup");
 });
 
 // `/login` and `/onboarding` render the same module, so the page instance
@@ -264,14 +278,7 @@ const enterAgreement = async () => {
   fireEvent.change(await screen.findByLabelText("Sign your full name"), {
     target: { value: "Sam Member" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Join" }));
-};
-
-const givePhoneNumber = async () => {
-  fireEvent.change(await screen.findByLabelText("Phone number"), {
-    target: { value: "4155552671" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: /Get started/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
 };
 
 test("starts a member joining for the first time on the walkthrough", async () => {
@@ -279,7 +286,7 @@ test("starts a member joining for the first time on the walkthrough", async () =
   visit(agreementLink, member(false));
 
   await enterAgreement();
-  await givePhoneNumber();
+  await confirmPhoneNumber();
 
   await waitFor(() =>
     expect(pathname() + search()).toBe(walkthroughStartHref()),
@@ -323,7 +330,7 @@ test("starts a first-time joiner on the walkthrough under the data router", asyn
   const { rerender } = render(page(member(false)));
 
   await enterAgreement();
-  await givePhoneNumber();
+  await confirmPhoneNumber();
 
   await waitFor(() =>
     expect(pathname() + search()).toBe(walkthroughStartHref()),
@@ -343,7 +350,7 @@ test("returns a paused member who joins again to their tasks, without the walkth
   });
 
   await enterAgreement();
-  await givePhoneNumber();
+  await confirmPhoneNumber();
 
   await waitFor(() => expect(pathname()).toBe("/tasks"));
   expect(search()).toBe("");
@@ -356,13 +363,19 @@ const failToSign = async (expected: string) => {
   fireEvent.change(await screen.findByLabelText("Sign your full name"), {
     target: { value: "Sam Member" },
   });
-  const join = screen.getByRole("button", { name: "Join" });
+  const join = screen.getByRole("button", { name: "Next" });
   fireEvent.click(join);
   expect(join.getAttribute("aria-disabled")).toBe("true");
   expect(join.hasAttribute("disabled")).toBe(false);
 
   expect(await screen.findByText(expected)).toBeTruthy();
-  await waitFor(() => expect(join.getAttribute("aria-disabled")).toBeNull());
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole("button", { name: "Next" })
+        .getAttribute("aria-disabled"),
+    ).toBeNull(),
+  );
 };
 
 test.each([

@@ -26,9 +26,11 @@ function Task() {
         }
       }}
     >
-      <button type="button" onClick={(event) => event.stopPropagation()}>
-        Begin
-      </button>
+      <div style={{ borderRadius: 12 }}>
+        <button type="button" onClick={(event) => event.stopPropagation()}>
+          Begin
+        </button>
+      </div>
     </div>
   );
 }
@@ -47,7 +49,7 @@ it("points a new member at their first task and leaves when they begin it", asyn
   renderAt("/tasks?walkthrough=1");
 
   const tour = screen.getByRole("status");
-  expect(tour.textContent).toContain("Your first task");
+  expect(tour.textContent).toContain("Welcome to the Alliance!");
   expect(within(tour).queryAllByRole("button")).toHaveLength(0);
   await waitFor(() => expect(tour.className).not.toContain("invisible"));
 
@@ -82,7 +84,7 @@ it("shows nowhere but the tasks page", () => {
   expect(screen.queryByRole("status")).toBeNull();
 });
 
-const shade = () => document.querySelector("[data-ob-tour] .bg-black\\/60");
+const shade = () => document.querySelector("[data-tour-shade]");
 
 it("closes on a click on the dimmed area", async () => {
   renderAt("/tasks?walkthrough=1");
@@ -95,6 +97,17 @@ it("closes on a click on the dimmed area", async () => {
 
   expect(screen.queryByRole("status")).toBeNull();
   expect(screen.getByTestId("search").textContent).toBe("");
+});
+
+it("rounds the highlight's corners to follow the task's", async () => {
+  renderAt("/tasks?walkthrough=1");
+
+  await waitFor(() =>
+    expect(
+      document.querySelector<HTMLElement>("[data-tour-cutout]")?.style
+        .borderRadius,
+    ).toBe("20px"),
+  );
 });
 
 it("closes on a click on the box itself", async () => {
@@ -116,16 +129,26 @@ it("stays through a click elsewhere before it shows", () => {
   expect(screen.getByRole("status")).toBeTruthy();
 });
 
-it("stays through a click on the white fade from signup", async () => {
+it("stays through a click on the panel shrinking in from signup", () => {
   renderAt("/tasks?walkthrough=1&intro=1");
-  const tour = screen.getByRole("status");
-  await waitFor(() => expect(tour.className).not.toContain("invisible"));
 
-  const fade = document.querySelector("[data-tour-intro]");
-  if (!fade) throw new Error("no fade");
-  fireEvent.click(fade);
+  const intro = document.querySelector("[data-tour-intro]");
+  if (!intro) throw new Error("no intro");
+  fireEvent.click(intro);
 
   expect(screen.getByRole("status")).toBeTruthy();
+});
+
+it("shows its box once the panel from signup has shrunk into it", async () => {
+  renderAt("/tasks?walkthrough=1&intro=1");
+  const tour = screen.getByRole("status");
+  expect(tour.className).toContain("invisible");
+
+  await waitFor(
+    () => expect(document.querySelector("[data-tour-intro]")).toBeNull(),
+    { timeout: 2000 },
+  );
+  expect(tour.className).not.toContain("invisible");
 });
 
 function LeaveAndReturn() {

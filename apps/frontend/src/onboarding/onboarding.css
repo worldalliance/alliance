@@ -191,6 +191,17 @@ html.ob-locked body {
   pointer-events: none;
 }
 
+/* The panel stays for the tour's intro to shrink, and only what it holds
+   fades. */
+.ob-panel--to-tour {
+  pointer-events: none;
+}
+
+.ob-panel--to-tour > * {
+  opacity: 0;
+  transition: opacity var(--ob-leave, 300ms) var(--ob-swap);
+}
+
 /* Width and left off `vw` rather than `right`/`%`, because `vw` counts a
    classic scrollbar and the alternatives stop short of it, leaving a strip of
    page beside the panel.

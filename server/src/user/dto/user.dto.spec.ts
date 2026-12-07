@@ -77,3 +77,37 @@ describe("lastContractEvent", () => {
     expect(user.contractEvents).toEqual(loaded);
   });
 });
+
+describe("UserDto phoneConfirmationOwed", () => {
+  const signedMember = (overrides: Partial<User>): User => {
+    const signed = Object.assign(new ContractEvent(), {
+      id: 1,
+      date: new Date("2026-12-07T09:00:00Z"),
+      type: ContractEventType.SIGNED,
+      automatic: false,
+      contractId: 1,
+    });
+    return Object.assign(new User(), {
+      id: 1,
+      name: "New Member",
+      profilePicture: null,
+      phoneConfirmationRequired: true,
+      contractEvents: [signed],
+      ...overrides,
+    });
+  };
+
+  it("is owed by a signed member who hasn't confirmed a number", () => {
+    expect(new UserDto(signedMember({})).phoneConfirmationOwed).toBe(true);
+  });
+
+  it("is not owed once one is confirmed, or by an account from before", () => {
+    const settled = signedMember({ phoneConfirmationRequired: false });
+    expect(new UserDto(settled).phoneConfirmationOwed).toBe(false);
+  });
+
+  it("is not owed before the agreement is signed", () => {
+    const unsigned = signedMember({ contractEvents: [] });
+    expect(new UserDto(unsigned).phoneConfirmationOwed).toBe(false);
+  });
+});

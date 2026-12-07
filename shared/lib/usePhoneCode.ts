@@ -61,6 +61,7 @@ export function useVerifyPhoneCode() {
           ...member,
           phoneNumber,
           phoneNumberVerified: true,
+          phoneConfirmationOwed: false,
         });
       }
     },

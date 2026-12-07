@@ -105,6 +105,7 @@ describe("Phone verification (e2e)", () => {
       expect.objectContaining({ phoneNumber, phoneNumberVerified: true }),
     );
     expect((await reload(member)).phoneNumberVerifiedAt).toBeInstanceOf(Date);
+    expect((await reload(member)).phoneConfirmationRequired).toBe(false);
   });
 
   it("texts the opt-in confirmation once the number is verified", async () => {

@@ -1,3 +1,4 @@
+import { OTP_CODE_LENGTH } from "@alliance/common/otp";
 import type {
   ContractDto,
   ProfileDto,
@@ -18,6 +19,7 @@ import {
 } from "./flow";
 import { GrantmakingCard } from "./GrantmakingCard";
 import { JoinPhase, PANEL_FADE_MS } from "./joinPhase";
+import type { PhoneCodeEntryProps } from "./PhoneCodeEntry";
 import { PHONE_SKIP_LABEL, PhoneStep } from "./PhoneStep";
 // import { MobileAppFooter, MobileAppStep } from "./MobileAppStep";
 import { CommitmentStep, CommunityStep, ScaleStep } from "./StorySteps";
@@ -73,10 +75,15 @@ export function OnboardingPanel({
     onNumberChange: (phoneNumber: string) => void;
     /** A whole, valid number is entered, which "Get started" waits for. */
     complete: boolean;
+    /** Sends the code to the number. */
     save: () => void;
     refused: boolean;
     skip: () => void;
     logOut?: () => void;
+    /** Present once a code has gone to the number. */
+    codeEntry: PhoneCodeEntryProps | null;
+    verify: () => void;
+    busy: boolean;
   };
 }) {
   const isAccount = step === OnboardingStep.Account;
@@ -126,10 +133,9 @@ export function OnboardingPanel({
               <FooterNav
                 onBack={goBack}
                 onNext={join}
-                nextLabel={joined ? "Continue" : "Join"}
+                nextLabel="Next"
                 nextDisabled={
-                  !(joined || agreementSigned) ||
-                  joinPhase !== JoinPhase.Idle
+                  !(joined || agreementSigned) || joinPhase !== JoinPhase.Idle
                 }
                 loading={submitting}
                 index={4}
@@ -164,14 +170,30 @@ export function OnboardingPanel({
             eyebrow={STEP_EYEBROW[step]}
             footer={
               <FooterNav
-                onBack={goBack}
-                onNext={phone.refused ? phone.skip : phone.save}
-                nextLabel={phone.refused ? PHONE_SKIP_LABEL : "Get started"}
-                nextDisabled={
-                  !(phone.refused || phone.complete) ||
-                  joinPhase !== JoinPhase.Idle
+                onBack={phone.codeEntry?.onChangeNumber ?? goBack}
+                onNext={
+                  phone.refused
+                    ? phone.skip
+                    : phone.codeEntry
+                      ? phone.verify
+                      : phone.save
                 }
-                loading={submitting}
+                nextLabel={
+                  phone.refused
+                    ? PHONE_SKIP_LABEL
+                    : phone.codeEntry
+                      ? "Verify"
+                      : "Next"
+                }
+                nextDisabled={
+                  !(
+                    phone.refused ||
+                    (phone.codeEntry
+                      ? phone.codeEntry.code.length === OTP_CODE_LENGTH
+                      : phone.complete)
+                  ) || joinPhase !== JoinPhase.Idle
+                }
+                loading={phone.busy}
                 index={4}
               />
             }
@@ -180,6 +202,7 @@ export function OnboardingPanel({
               phoneNumber={phone.number}
               onPhoneNumberChange={phone.onNumberChange}
               refused={phone.refused}
+              codeEntry={phone.codeEntry}
               onLogOut={phone.logOut}
             />
           </StepLayout>
@@ -207,6 +230,7 @@ export function OnboardingPanel({
         isAccount ? "ob-panel--intro hidden lg:block" : "ob-panel--full",
         skipPanelMorph && "ob-panel--instant",
         joinPhase === JoinPhase.Leaving && "ob-panel--leaving",
+        joinPhase === JoinPhase.LeavingToTour && "ob-panel--to-tour",
         TONE_CLASS[STEP_TONE[step]],
       )}
       style={PANEL_STYLE}
