@@ -14,6 +14,17 @@ import FlowButton, { FlowButtonKind } from "./FlowButton";
 
 export const FLOW_COLUMN = "mx-auto w-full max-w-[640px] px-4";
 
+/**
+ * A scrollbar appearing, as when a list opens below a field, mustn't shift the
+ * column. From a 674px window, the 640px column plus two 17px scrollbars, both
+ * edges keep it centred and level with the header and footer; the scroll area
+ * is as wide as that, since the collapsed nav leaves the panel at least 692px
+ * from md up. Narrower, one edge keeps its left side level with theirs, up to
+ * half a scrollbar off from a 640px window.
+ */
+export const FLOW_SCROLL =
+  "overflow-y-auto [scrollbar-gutter:stable] min-[674px]:[scrollbar-gutter:stable_both-edges]";
+
 export function TaskFlowTitle({ children }: { children: ReactNode }) {
   return (
     <ModalTitle className="mt-2 mb-4 text-3xl font-semibold text-zinc-900">
@@ -35,7 +46,7 @@ export function TaskFlowPage({
     <div className="flex min-h-0 flex-1 flex-col">
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className={cn("min-h-0 flex-1 overscroll-contain", FLOW_SCROLL)}
       >
         <div className={cn(FLOW_COLUMN, "pb-6")}>{children}</div>
       </div>

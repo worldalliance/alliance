@@ -29,7 +29,8 @@ const PER_VIEWER_FIELDS = {
   manualUserContent: true,
 } as const;
 
-// null excludes kinds that require viewer state.
+// null excludes kinds that require viewer state, and kinds the app leaves out
+// (see visibleInApp), since the app renders update cards too.
 const DISPLAY_ONLY_SCHEMA_BY_KIND = {
   header: headerBlockSchema.omit(PER_VIEWER_FIELDS),
   text: textBlockSchema.omit(PER_VIEWER_FIELDS),
@@ -47,6 +48,7 @@ const DISPLAY_ONLY_SCHEMA_BY_KIND = {
   accordion: accordionBlockSchema.omit(PER_VIEWER_FIELDS),
   previousAnswer: null,
   userLocation: null,
+  downloadApp: null,
 } satisfies Record<DisplayKind, z.ZodObject | null>;
 
 export const displayOnlyBlockSchema = z.discriminatedUnion("kind", [

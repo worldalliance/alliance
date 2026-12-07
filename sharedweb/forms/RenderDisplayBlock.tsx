@@ -32,6 +32,7 @@ import {
 } from "./accordionStyles";
 import BigLinkDisplay from "./BigLinkDisplay";
 import CopyTextDisplay from "./CopyTextDisplay";
+import DownloadAppDisplay from "./DownloadAppDisplay";
 import { ExpertBubble } from "./ExpertBubble";
 import { headerClassName, headerLevel } from "./headerStyles";
 import { lazyFormPart } from "./lazyFormPart";
@@ -376,6 +377,9 @@ export default function RenderDisplayBlock({
 
     case "copytext":
       return <CopyTextDisplay block={block} />;
+
+    case "downloadApp":
+      return <DownloadAppDisplay />;
 
     case "accordion":
       if (block.sections.length === 0) return null;

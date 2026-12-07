@@ -1,23 +1,39 @@
+import { publicDisplayName } from "@alliance/common/displayName";
 import type { ImageField } from "@alliance/common/forms/form-schema";
-import { PERSON_SILHOUETTE } from "@alliance/shared/forms/personSilhouette";
-import { cancelImageUpload } from "@alliance/shared/lib/copy";
+import type { UserDto } from "@alliance/shared/client";
+import { shownProfilePicture } from "@alliance/shared/forms/shownProfilePicture";
+import { cancelImageUpload, profilePhoto } from "@alliance/shared/lib/copy";
 import { cn } from "@alliance/shared/styles/util";
-import UploadingWithCancel from "@alliance/sharedweb/ui/UploadingWithCancel";
+import { useId } from "react";
 import { imageSrcFromKey } from "../lib/imageSrc";
-import { ValidationMessage, type FieldInputProps } from "./fieldParts";
-import { OptionalLabelPrefix } from "./OptionalLabelPrefix";
+import { AvatarProfile } from "../ui/Avatar";
+import { BaseButtonVariant, baseButtonVariants } from "../ui/BaseButton";
+import UploadingWithCancel from "../ui/UploadingWithCancel";
+import {
+  RenderLabel,
+  useQuestionLabelId,
+  ValidationMessage,
+  type FieldInputProps,
+} from "./fieldParts";
 import { useImagePick, type FileFieldUploadProps } from "./useImagePick";
 
+/** Shows the photo as other members see it, beside the member's name. */
 export function ImageUploadField({
   field,
   value,
   disabled,
   errorMessage,
+  labelRightAddon,
   isOutputView,
+  hideLabel,
   required,
   fileUpload,
   fileUploadSlot,
-}: FieldInputProps<ImageField> & FileFieldUploadProps) {
+  user,
+}: FieldInputProps<ImageField> &
+  FileFieldUploadProps & { user?: Omit<UserDto, "email"> }) {
+  const labelId = useQuestionLabelId(field);
+  const actionId = useId();
   const hasError = errorMessage !== null;
   const { pick, uploading, error, cancel } = useImagePick({
     field,
@@ -25,71 +41,87 @@ export function ImageUploadField({
     fileUpload,
     fileUploadSlot,
   });
-  const imageUrl =
-    typeof value === "string" && value ? imageSrcFromKey(value) : null;
-  const locked = disabled || uploading || isOutputView;
+  const answer = typeof value === "string" && value ? value : null;
+  const locked = disabled || isOutputView;
+  const current = shownProfilePicture({
+    field,
+    profilePicture: user?.profilePicture,
+    locked: !!locked,
+    required,
+  });
 
   return (
     <div className="space-y-1">
-      {!required && !isOutputView && <OptionalLabelPrefix />}
-      <label
+      <RenderLabel
+        field={field}
+        labelId={labelId}
+        error={errorMessage}
+        labelRightAddon={labelRightAddon}
+        isOutputView={isOutputView}
+        hideLabel={hideLabel}
+        required={required}
+      />
+      <div
         className={cn(
-          "flex flex-col items-center gap-y-3 pt-4",
-          !locked && "cursor-pointer",
+          "flex items-center gap-3 rounded-md border bg-white p-3",
+          hasError ? "border-red-500" : "border-zinc-300",
         )}
       >
-        <input
-          type="file"
-          accept="image/*"
-          onChange={pick}
-          required={required && !imageUrl}
-          disabled={locked}
-          aria-invalid={hasError}
-          className="peer sr-only"
-        />
-        <span
-          className={cn(
-            "flex size-36 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-green peer-focus-visible:ring-offset-2",
-            hasError ? "border-red-500" : "border-zinc-300",
-          )}
-        >
-          {imageUrl ? (
-            <img src={imageUrl} alt="" className="size-full object-cover" />
-          ) : (
-            <PersonSilhouette />
+        {answer ? (
+          <img
+            src={imageSrcFromKey(answer)}
+            alt=""
+            className="size-12 shrink-0 rounded object-cover"
+          />
+        ) : (
+          <AvatarProfile
+            pfp={current}
+            size="override"
+            className="size-12"
+            alt=""
+          />
+        )}
+        <span className="min-w-0 flex-1 truncate font-medium text-zinc-900">
+          {user && !isOutputView && publicDisplayName(user)}
+        </span>
+        <span role="status" className="shrink-0">
+          {uploading && (
+            <UploadingWithCancel
+              label="Uploading..."
+              cancelLabel={cancelImageUpload}
+              onCancel={cancel}
+              className="text-zinc-600"
+            />
           )}
         </span>
-        {field.label !== null && (
-          <span className={hasError ? "text-red-600" : "text-zinc-500"}>
-            {field.label}
-          </span>
+        {!locked && !uploading && (
+          <label
+            className={cn(
+              baseButtonVariants({ variant: BaseButtonVariant.Grey }),
+              "shrink-0 has-focus-visible:ring-2 has-focus-visible:ring-green has-focus-visible:ring-offset-2",
+            )}
+          >
+            <input
+              type="file"
+              accept="image/*"
+              onChange={pick}
+              required={required && !answer}
+              aria-labelledby={[labelId, actionId].filter(Boolean).join(" ")}
+              aria-invalid={hasError}
+              className="sr-only"
+            />
+            <span id={actionId}>
+              {(answer ?? current) ? profilePhoto.change : profilePhoto.add}
+            </span>
+          </label>
         )}
-      </label>
-      {uploading && (
-        <div className="flex justify-center">
-          <UploadingWithCancel
-            label="Uploading..."
-            cancelLabel={cancelImageUpload}
-            onCancel={cancel}
-            className="text-blue-600"
-          />
-        </div>
-      )}
+      </div>
       <ValidationMessage message={errorMessage} />
-      {error && <p className="text-center text-red-600">{error}</p>}
+      {error && (
+        <p className="text-red-600" role="alert">
+          {error}
+        </p>
+      )}
     </div>
-  );
-}
-
-function PersonSilhouette() {
-  return (
-    <svg
-      viewBox={PERSON_SILHOUETTE.viewBox}
-      aria-hidden
-      className="size-3/4 fill-zinc-200"
-    >
-      <circle {...PERSON_SILHOUETTE.head} />
-      <path d={PERSON_SILHOUETTE.body} />
-    </svg>
   );
 }

@@ -17,6 +17,7 @@ export const OUTPUT_BY_KIND = {
   chatTranscript: false,
   expertMessage: false,
   accordion: false,
+  downloadApp: false,
 } as const satisfies Record<DisplayKind, boolean>;
 
 export type OutputDisplayBlockKind = {

@@ -8,11 +8,13 @@ import { type DeviceVisibilityTarget } from "@alliance/common/forms/device";
 import { type DisplayBlock } from "@alliance/common/forms/display-blocks";
 import {
   collectVariableResolutionFields,
+  isQuestionField,
   variableInputFieldsById,
   type AnyField,
   type FormSchema,
   type FormValue,
   type ListSubField,
+  type Page,
 } from "@alliance/common/forms/form-schema";
 import {
   NO_OPTIONS,
@@ -181,6 +183,12 @@ export function useFormVisibility(args: {
   currentPageIndex: number;
   setCurrentPageIndex: (index: number) => void;
   effectiveDeviceType: DeviceVisibilityTarget;
+  /**
+   * Pages to leave out whatever their conditions; must be referentially
+   * stable. One with a question showing stays, since its answer would be
+   * neither shown nor stripped, and the server may require it.
+   */
+  isPageExcluded?: (page: Page) => boolean;
   visibilityValidatorResults: Record<number, boolean>;
   fieldLookup: Map<string, AnyField>;
   previousAnswerData: ConditionExtras["previousAnswerData"];
@@ -206,6 +214,7 @@ export function useFormVisibility(args: {
     currentPageIndex,
     setCurrentPageIndex,
     effectiveDeviceType,
+    isPageExcluded,
     visibilityValidatorResults,
     fieldLookup,
     previousAnswerData,
@@ -364,15 +373,31 @@ export function useFormVisibility(args: {
     [effectiveFormData, visibilityExtrasReadOnly],
   );
 
-  const visiblePageIndices = useMemo(
-    () =>
-      getVisiblePageIndices(
-        schema.pages ?? [],
-        effectiveFormData,
-        visibilityExtrasReadOnly,
-      ),
-    [schema.pages, effectiveFormData, visibilityExtrasReadOnly],
-  );
+  const visiblePageIndices = useMemo(() => {
+    const visible = getVisiblePageIndices(
+      schema.pages ?? [],
+      effectiveFormData,
+      visibilityExtrasReadOnly,
+    );
+    const kept = visible.filter((index) => {
+      const page = schema.pages[index];
+      return (
+        !isPageExcluded?.(page) ||
+        page.fields.some(
+          (field) => isQuestionField(field) && isElementCurrentlyVisible(field),
+        )
+      );
+    });
+    // A form whose every visible page is excluded keeps them, so it can still
+    // be completed.
+    return kept.length > 0 ? kept : visible;
+  }, [
+    schema.pages,
+    effectiveFormData,
+    visibilityExtrasReadOnly,
+    isPageExcluded,
+    isElementCurrentlyVisible,
+  ]);
 
   const nextVisiblePageIndex = useMemo(
     () => getNextVisiblePageIndex(visiblePageIndices, currentPageIndex),

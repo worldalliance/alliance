@@ -11,7 +11,7 @@ import { InsertMode, type AvailableElement } from "./InsertPoint";
 /** "Text Area Field" → "Text area": the group says whether it is a question or content. */
 export const pickerLabel = (name: string) =>
   name
-    .replace(/ (Field|Block)$/, "")
+    .replace(/ (field|block)$/i, "")
     .split(" ")
     .map((word, at) =>
       at === 0 || word === word.toUpperCase() ? word : word.toLowerCase(),
@@ -65,6 +65,7 @@ export function InsertPicker({
               element.type === "copy"
                 ? element.name
                 : pickerLabel(element.name),
+            keywords: [element.id],
             icon: iconOf(element),
           })),
       });
