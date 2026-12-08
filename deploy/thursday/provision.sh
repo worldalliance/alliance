@@ -15,15 +15,18 @@ sudo dnf install -y unzip nginx certbot postgresql17-server postgresql17 jq
 
 # PostgreSQL listens on localhost only, by default, and asks every TCP client
 # for a password.
-if [ ! -f /var/lib/pgsql/data/PG_VERSION ]; then
+# The data directory is postgres's alone, so ec2-user checks it through sudo.
+if ! sudo test -f /var/lib/pgsql/data/PG_VERSION; then
   sudo postgresql-setup --initdb
 fi
 sudo sed -i -E 's/^(host\s+all\s+all\s+(127\.0\.0\.1\/32|::1\/128)\s+)\S+$/\1scram-sha-256/' \
   /var/lib/pgsql/data/pg_hba.conf
 sudo systemctl enable --now postgresql
 sudo systemctl reload postgresql
-DB_PASSWORD=$(aws ssm get-parameter --region us-west-2 --with-decryption \
-  --name /alliance/thursday/server/DB_PASSWORD --query Parameter.Value --output text)
+# The host's role reads its parameters only by path.
+DB_PASSWORD=$(aws ssm get-parameters-by-path --region us-west-2 --with-decryption \
+  --path /alliance/thursday/server/ --output json \
+  | jq -er '.Parameters[] | select(.Name == "/alliance/thursday/server/DB_PASSWORD") | .Value')
 # Superuser: the seed loader sets session_replication_role, and nothing else
 # lives in this cluster.
 sudo -u postgres psql -X -v ON_ERROR_STOP=1 -v password="$DB_PASSWORD" <<'SQL'

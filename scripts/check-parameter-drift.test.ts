@@ -152,6 +152,18 @@ test("deployed paths require the uncommitted keys and allow only the deployed st
   }
 });
 
+test("thursday's tracked branch may exist before its first deploy or after", () => {
+  const thursday = expectations().filter(({ prefix }) =>
+    prefix.startsWith("/alliance/thursday/deploy/"),
+  );
+  const drift = (names: string[]) => findDrift({ names, expected: thursday });
+  expect(drift([])).toEqual([]);
+  expect(drift(["/alliance/thursday/deploy/TRACKED_BRANCH"])).toEqual([]);
+  expect(drift(["/alliance/thursday/deploy/OTHER"])).toEqual([
+    "/alliance/thursday/deploy/OTHER is not in THURSDAY_DEPLOY_PREFIX in scripts/check-parameter-drift.ts",
+  ]);
+});
+
 test("no key a deployed path may hold is also committed config", () => {
   for (const deployment of Object.values(Deployment)) {
     const committed = new Set(

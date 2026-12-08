@@ -21,8 +21,9 @@ export const DB_SYNC_PREFIX = "/alliance/staging/db-sync/";
 const THURSDAY_KEYS = {
   "/alliance/thursday/seed/": ["SEED_PASSWORD_HASH"],
   "/alliance/thursday/access/": ["HTPASSWD"],
-  "/alliance/thursday/deploy/": ["TRACKED_BRANCH"],
 };
+// deploy-thursday.yaml writes it on its first run, so it isn't required.
+const THURSDAY_DEPLOY_PREFIX = "/alliance/thursday/deploy/";
 export const DB_SYNC_KEYS = [
   "HEALTHCHECK_URL",
   "PROD_ASSETS_BUCKET",
@@ -134,6 +135,12 @@ export function expectations(): Expected[] {
       allowed: new Set(keys),
       allowedBy: "THURSDAY_KEYS in scripts/check-parameter-drift.ts",
     })),
+    {
+      prefix: THURSDAY_DEPLOY_PREFIX,
+      required: new Set(),
+      allowed: new Set(["TRACKED_BRANCH"]),
+      allowedBy: "THURSDAY_DEPLOY_PREFIX in scripts/check-parameter-drift.ts",
+    },
     ...deployed.map(({ store, deployment }) => ({
       prefix: `/alliance/${store}/server/`,
       required: new Set(requiredKeys(deployment)),
