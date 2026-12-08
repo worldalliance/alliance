@@ -13,6 +13,7 @@ import {
 } from "./ContextRules";
 import type { ControllerField, RuleCondition } from "./fieldConditions";
 import { FieldRule } from "./FieldRule";
+import { GroupRule } from "./GroupRule";
 import { ValidatorRule } from "./ValidatorRule";
 
 export type RuleSources = {
@@ -46,6 +47,8 @@ function ruleTitle(condition: Condition): string {
       return "First contract signed";
     case "completedActionCount":
       return "Completed tasks";
+    case "inGroup":
+      return "Group";
     default:
       throw new Error(
         `unknown condition: ${JSON.stringify(condition satisfies never)}`,
@@ -110,6 +113,8 @@ function RuleBody({
       return <FirstContractSignedRule condition={shown} onChange={set} />;
     case "completedActionCount":
       return <CompletedActionsRule condition={shown} onChange={set} />;
+    case "inGroup":
+      return <GroupRule condition={shown} onChange={set} />;
     default:
       throw new Error(
         `unknown condition: ${JSON.stringify(shown satisfies never)}`,

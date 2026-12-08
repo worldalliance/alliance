@@ -191,6 +191,7 @@ export const serveLaunchApi = () => {
           userPropertyHasValue: {},
           firstContractSignedAt: null,
           completedActionCount: 0,
+          groupIds: [],
         }),
       "GET /user/list": () =>
         api.userListFails

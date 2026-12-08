@@ -20,6 +20,8 @@ export type AccountConditionExtras = {
    * zero, matching the guest/never-completed evaluation.
    */
   completedActionCount?: number;
+  /** Ids of the live groups the user is a member of; undefined is none. */
+  groupIds?: readonly number[];
 };
 
 export function evaluateAccountCondition(
@@ -59,6 +61,14 @@ export function evaluateAccountCondition(
     }
     case "completedActionCount":
       return (extras.completedActionCount ?? 0) >= cond.atLeast;
+    case "inGroup": {
+      const groupIds = extras.groupIds ?? [];
+      const member =
+        cond.communityId === undefined
+          ? groupIds.length > 0
+          : groupIds.includes(cond.communityId);
+      return cond.inGroup ? member : !member;
+    }
     default:
       cond satisfies never;
       return false;

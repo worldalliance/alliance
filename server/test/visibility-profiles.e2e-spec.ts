@@ -1,4 +1,5 @@
 import request from "supertest";
+import { Community } from "../src/community/entities/community.entity";
 import {
   CustomValidator,
   CustomValidatorType,
@@ -162,6 +163,41 @@ describe("Grouping members by what a form shows them (e2e)", () => {
         { results: [false, false], userIds: [ctx.adminUserId] },
       ]),
     );
+  });
+
+  it("counts only live groups a member has joined", async () => {
+    const communities = ctx.dataSource.getRepository(Community);
+    const joined = await communities.save({
+      name: "Joined",
+      users: [{ id: ctx.testUserId }],
+    });
+    const deleted = await communities.save({
+      name: "Deleted",
+      users: [{ id: ctx.adminUserId }],
+    });
+    await communities.softDelete(deleted.id);
+    await ctx.dataSource
+      .getRepository(User)
+      .update(ctx.adminUserId, { pendingCommunity: { id: joined.id } });
+
+    const response = await profile({
+      schema: showingIf([
+        { kind: "inGroup", inGroup: true },
+        { kind: "inGroup", inGroup: true, communityId: joined.id },
+        { kind: "inGroup", inGroup: true, communityId: deleted.id },
+      ]),
+    });
+
+    expect(response.body.profiles).toEqual(
+      expect.arrayContaining([
+        { results: [true, true, false], userIds: [ctx.testUserId] },
+        { results: [false, false, false], userIds: [ctx.adminUserId] },
+      ]),
+    );
+    const context = await request(ctx.app.getHttpServer())
+      .get(`/user/${ctx.testUserId}/visibilitycontext`)
+      .set("Authorization", `Bearer ${ctx.adminAccessToken}`);
+    expect(context.body.groupIds).toEqual([joined.id]);
   });
 
   it("refuses user ids that match no user", async () => {
