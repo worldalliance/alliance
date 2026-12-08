@@ -18,11 +18,11 @@ export function TaskDue({
 }) {
   const left = `${formatTime(new Date(date), { addSuffix: false })} left`;
   return (
-    <div className="flex flex-row items-center gap-x-1.5 text-base group text-zinc-500">
-      <CalendarCheck className="h-4 w-4" color={color} aria-label="Deadline" />
+    <div className="flex flex-row items-center gap-x-1 text-sm group bg-zinc-100 rounded px-2 py-0.5">
+      <CalendarCheck className="h-3 w-3" color={color} aria-label="Deadline" />
       {absolute ? (
         <p className="text-zinc-500">
-          Due {formatDeadline(date)} ({left})
+          {formatDeadline(date)} ({left})
         </p>
       ) : (
         <p style={{ color }}>{left}</p>
@@ -39,11 +39,11 @@ const TaskTimeInfo = ({
   const color = deadlineColor(nextEvent, action);
 
   return (
-    <div className="flex flex-row flex-wrap gap-x-4">
+    <div className="flex flex-row flex-wrap gap-x-1">
       {!!action.timeEstimate && (
-        <div className="flex flex-row items-center gap-x-1.5 text-base text-zinc-500">
-          <Clock className="h-4 w-4 text-green" aria-label="Clock" />
-          <p className="text-green">
+        <div className="flex flex-row items-center gap-x-1 text-sm bg-green rounded px-2 py-0.5">
+          <Clock className="h-3 w-3 text-white" aria-label="Clock" />
+          <p className="text-white">
             {withCount(action.timeEstimate, "minute")}
           </p>
         </div>

@@ -25,7 +25,12 @@ const TASK_BODY = [
 function GrantTaskMock() {
   return (
     <div className="w-full max-w-[31.2rem] rounded-xl bg-white p-5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.55)]">
-      <p className="text-[1.0625rem] leading-snug font-semibold text-balance text-black">
+      <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-green)]">
+        <Clock className="size-3.5" aria-hidden />
+        {TASK_MINUTES} minutes
+      </div>
+
+      <p className="mt-2 text-[1.0625rem] leading-snug font-semibold text-balance text-black">
         {TASK_TITLE}
       </p>
 
@@ -34,11 +39,6 @@ function GrantTaskMock() {
         tone={ProgressTone.OnCard}
         caption={false}
       />
-
-      <div className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-[var(--color-green)]">
-        <Clock className="size-3.5" aria-hidden />
-        {TASK_MINUTES} minutes
-      </div>
 
       {/* Three lines and then it feathers out, the way the real task body does. */}
       <div

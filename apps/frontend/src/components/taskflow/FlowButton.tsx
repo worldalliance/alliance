@@ -13,7 +13,7 @@ const KINDS: Record<
   FlowButtonKind,
   { variant: BaseButtonVariant; className: string }
 > = {
-  [FlowButtonKind.Primary]: { variant: BaseButtonVariant.Green, className: "" },
+  [FlowButtonKind.Primary]: { variant: BaseButtonVariant.Black, className: "" },
   [FlowButtonKind.Secondary]: {
     variant: BaseButtonVariant.Grey,
     className: "",

@@ -124,9 +124,8 @@ function Entry({
 }
 
 /**
- * An action laid out the way `LargeActionCard` lays one out — title, then the
- * time estimate, then the description and timeline — from authored content
- * rather than the API, at a fixed pixel size for a caller that scales it.
+ * An action laid out the way `LargeActionCard` lays one out, from authored
+ * content rather than the API, at a fixed pixel size for a caller that scales it.
  */
 export function ActionExampleCard({
   action,
@@ -141,12 +140,12 @@ export function ActionExampleCard({
       style={{ borderRadius: "var(--site-radius-card)" }}
     >
       <div className="flex min-w-0 flex-col gap-1.5">
-        <p className="font-serif text-[17px] leading-tight font-medium text-[var(--site-ink)]">
-          {action.title}
-        </p>
         <p className="flex items-center gap-1.5 text-[12.5px] text-green">
           <Clock className="size-3.5" aria-label="Clock" />
           {action.minutes} minutes
+        </p>
+        <p className="font-serif text-[17px] leading-tight font-medium text-[var(--site-ink)]">
+          {action.title}
         </p>
       </div>
 

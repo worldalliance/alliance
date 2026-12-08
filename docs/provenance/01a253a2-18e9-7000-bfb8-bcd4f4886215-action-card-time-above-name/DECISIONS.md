@@ -1,0 +1,3 @@
+- Below the `sm` breakpoint the card already placed the time on the first row and the title on the second. From `sm` up, those rows swapped so the title came first. The swap is removed, so the time stays above the title at every width. The details control stays in the top-right and, from `sm` up, still spans both header rows. (agent decision)
+- The mobile large action card already shows the time above the name, so it is unchanged. (agent decision)
+- `ActionExampleCard` and the grantmaking task mock are static drawings of that header. Their time lines move above the title so the drawings still match the card. (agent decision)

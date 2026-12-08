@@ -135,12 +135,12 @@ const LargeActionCard: React.FC<LargeActionCardProps> = ({
         )}
         <div className="p-0 sm:p-2">
           <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
-            <p className="text-title text-xl! col-span-2 row-start-2 sm:col-span-1 sm:row-start-1">
-              {action.name}
-            </p>
-            <div className="col-start-1 row-start-1 sm:row-start-2">
+            <div className="col-start-1 row-start-1">
               <TaskTimeInfo action={action} nextEvent={nextEvent} />
             </div>
+            <p className="text-title text-xl! col-span-2 row-start-2 sm:col-span-1 sm:col-start-1">
+              {action.name}
+            </p>
             <div className="col-start-2 row-start-1 flex items-center gap-x-2 sm:row-span-2 sm:self-start">
               <div ref={setMenuSlot} className="empty:hidden" />
               {showDetails && (
@@ -154,7 +154,7 @@ const LargeActionCard: React.FC<LargeActionCardProps> = ({
               )}
             </div>
           </div>
-          <p className="my-4">{action.shortDescription}</p>
+          <p className="mt-1 mb-4">{action.shortDescription}</p>
           <ActionCompletedBarWithInfo
             friendActivities={friendActivities}
             action={action}
