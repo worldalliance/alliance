@@ -26,10 +26,10 @@ sql () { psql -X -v ON_ERROR_STOP=1 -d "$1"; }
 cd "${RELEASE:?set by the re-exec above}"
 bun install --frozen-lockfile
 
-# seed-database.ts drops and recreates its database, then migrates and loads
-# it.
-CITESTING_DB_NAME=alliance_next DB_HOST=localhost DB_USERNAME=alliance \
-  DB_PASSWORD=$DB_PASSWORD bun citesting/src/seed-database.ts
+# seed-database.ts drops and recreates its database, then migrates it as
+# NODE_ENV=test, which DEPLOYMENT=thursday contradicts, and loads it.
+env -u DEPLOYMENT CITESTING_DB_NAME=alliance_next DB_HOST=localhost DB_USERNAME=alliance \
+  DB_PASSWORD="$DB_PASSWORD" bun citesting/src/seed-database.ts
 
 printf '%s\n' 'UPDATE "user" SET "password" = :'"'"'hash'"'"';' \
   | psql -X -v ON_ERROR_STOP=1 -v hash="$SEED_PASSWORD_HASH" -d alliance_next
