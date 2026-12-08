@@ -83,8 +83,9 @@ export function CommitmentStep() {
   return (
     <>
       <StepHeadline>{COMMITMENT_HEADLINE}</StepHeadline>
-      {/* The note captions the deck, so it sits close under the cards and the
-          step's gap goes between it and the buttons. */}
+      {/* The note captions the deck, so it sits close under the cards. The
+          deck takes every spare pixel of height, since a phone's cards are
+          sized by it. */}
       <div
         className="flex min-h-0 flex-1 flex-col lg:flex-none"
         style={{ gap: "var(--ob-gap-tight)" }}
@@ -95,7 +96,7 @@ export function CommitmentStep() {
         >
           <CommitmentMocks />
         </div>
-        <StepNote className="ob-drop-landscape mb-[var(--ob-gap)] lg:hidden">
+        <StepNote className="ob-drop-landscape lg:hidden">
           {COMMITMENT_NOTE}
         </StepNote>
       </div>
