@@ -1,6 +1,7 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import type { Condition } from "@alliance/common/forms/visible-if-formula";
 import { retryUnlessRefused } from "@alliance/shared/lib/retryQuery";
+import { makeCommunity } from "@alliance/shared/lib/testFixtures";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -247,6 +248,22 @@ it("names a saved validator and the tag it checks", async () => {
   expect(
     (await screen.findAllByText("Member has tag (non-US) fails")).length,
   ).toBe(2);
+});
+
+it("names the group a group condition checks", async () => {
+  api.alsoServing({
+    "GET /community/list": () =>
+      Response.json([makeCommunity({ id: 4, name: "North" })]),
+  });
+  profiles = [
+    { results: [false], userIds: [1, 2] },
+    { results: [true], userIds: [3] },
+  ];
+  renderPicker({
+    schema: gatedBy([{ kind: "inGroup", inGroup: true, communityId: 4 }]),
+  });
+
+  expect((await screen.findAllByText("user is in North")).length).toBe(2);
 });
 
 it("tells a form with no member conditions from one with no members listed", () => {

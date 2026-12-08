@@ -61,6 +61,8 @@ export function invertCondition(condition: Condition): Condition | null {
       return { ...condition, userHasCity: !condition.userHasCity };
     case "userPropertyHasValue":
       return { ...condition, hasValue: !condition.hasValue };
+    case "inGroup":
+      return { ...condition, inGroup: !condition.inGroup };
     // A validator with no result yet fails both resultEquals values, so
     // NOT passes is not the same as fails.
     case "validator":

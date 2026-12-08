@@ -97,6 +97,17 @@ const conditionCompletedActionCountSchema = z.strictObject({
   atLeast: z.number().int().min(0),
 });
 
+/**
+ * True when the user is (`inGroup: true`) or isn't (`inGroup: false`) a member
+ * of group `communityId`, or of any group when `communityId` is absent.
+ * Members waiting to sign before joining are not in the group yet.
+ */
+const conditionInGroupSchema = z.strictObject({
+  kind: z.literal("inGroup"),
+  inGroup: z.boolean(),
+  communityId: z.number().int().positive().optional(),
+});
+
 export const conditionSchema = z.discriminatedUnion("kind", [
   conditionEqualsSchema,
   conditionIncludesOptionSchema,
@@ -110,6 +121,7 @@ export const conditionSchema = z.discriminatedUnion("kind", [
   conditionUserPropertyHasValueSchema,
   conditionFirstContractSignedSchema,
   conditionCompletedActionCountSchema,
+  conditionInGroupSchema,
 ]);
 
 export type Condition = z.infer<typeof conditionSchema>;
@@ -135,6 +147,7 @@ export const CONDITION_KIND_IS_ACCOUNT_DERIVED = {
   userPropertyHasValue: true,
   firstContractSigned: true,
   completedActionCount: true,
+  inGroup: true,
 } as const satisfies Record<ConditionKind, boolean>;
 
 /**
@@ -189,6 +202,7 @@ export function conditionFieldReference(
     case "userPropertyHasValue":
     case "firstContractSigned":
     case "completedActionCount":
+    case "inGroup":
       return null;
     default:
       // A kind added in a newer build reads nothing this build can follow.

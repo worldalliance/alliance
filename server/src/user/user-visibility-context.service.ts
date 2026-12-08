@@ -7,6 +7,7 @@ import type { AccountDerivedConditionKind } from "@alliance/common/forms/visible
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { PrerequisiteProgressService } from "src/actions/prerequisite-progress.service";
+import { Community } from "src/community/entities/community.entity";
 import { type Repository } from "typeorm";
 import { MyVisibilityContext } from "./dto/user-visibility-context.dto";
 import {
@@ -22,6 +23,8 @@ export class UserVisibilityContextService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(ContractEvent)
     private readonly contractEventRepository: Repository<ContractEvent>,
+    @InjectRepository(Community)
+    private readonly communityRepository: Repository<Community>,
     private readonly prerequisiteProgressService: PrerequisiteProgressService,
   ) {}
 
@@ -56,6 +59,19 @@ export class UserVisibilityContextService {
   async getCompletedActionCount(userId: number): Promise<number> {
     return (await this.prerequisiteProgressService.loadCompletions({ userId }))
       .length;
+  }
+
+  /**
+   * Ids of the live groups the user is a member of; a pending member, assigned
+   * but not yet signed, is in none.
+   */
+  async getGroupIds(userId: number): Promise<number[]> {
+    const groups = await this.communityRepository.find({
+      select: { id: true },
+      where: { users: { id: userId } },
+      order: { id: "ASC" },
+    });
+    return groups.map((group) => group.id);
   }
 
   /**
@@ -124,6 +140,7 @@ export class UserVisibilityContextService {
       completedActionCount: async () => ({
         completedActionCount: await this.getCompletedActionCount(userId),
       }),
+      inGroup: async () => ({ groupIds: await this.getGroupIds(userId) }),
     };
 
     const requested = kinds
@@ -140,6 +157,7 @@ export class UserVisibilityContextService {
         userPropertyHasValue: emptyUserPropertyPresence(),
         firstContractSignedAt: null,
         completedActionCount: 0,
+        groupIds: [],
       },
     );
   }

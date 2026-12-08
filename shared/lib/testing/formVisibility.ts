@@ -78,6 +78,13 @@ export const SETTLED_INPUTS: VisibilityInputs = {
   },
 };
 
+export const GUEST_ACCOUNT = {
+  userHasCity: false,
+  firstContractSignedAt: null,
+  completedActionCount: 0,
+  groupIds: [],
+} as const;
+
 export const NO_SOURCES_READY: SourceHistories = {
   status: SourceHistoriesStatus.Ready,
   sources: NO_SOURCE_HISTORIES,
