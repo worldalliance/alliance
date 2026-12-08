@@ -28,11 +28,16 @@ put() {
   echo "created $1"
 }
 
-bucket=$(terraform -chdir=terraform output -raw thursday_assets_bucket_name)
-
 printf localhost | put /alliance/thursday/server/DB_HOST
 printf alliance | put /alliance/thursday/server/DB_USERNAME
-printf %s "$bucket" | put /alliance/thursday/server/ASSETS_BUCKET
+# Terraform's output needs an initialized terraform/, so it's read only when
+# the parameter is missing.
+if exists /alliance/thursday/server/ASSETS_BUCKET; then
+  echo "kept    /alliance/thursday/server/ASSETS_BUCKET"
+else
+  terraform -chdir=terraform output -raw thursday_assets_bucket_name \
+    | put /alliance/thursday/server/ASSETS_BUCKET
+fi
 for key in DB_PASSWORD JWT_SECRET JWT_REFRESH_SECRET; do
   openssl rand -hex 32 | tr -d '\n' | put "/alliance/thursday/server/$key"
 done
