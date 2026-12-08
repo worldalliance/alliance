@@ -46,6 +46,10 @@ export const NEW_ACCOUNT_OFF: readonly Pick<
 >[] = [
   { kind: NotificationKind.ActionUpdates, channel: NotificationChannel.Text },
   { kind: NotificationKind.ActionUpdates, channel: NotificationChannel.Email },
+  {
+    kind: NotificationKind.GroupMemberJoined,
+    channel: NotificationChannel.Text,
+  },
 ];
 
 type Cell = Pick<NotificationPreference, "userId" | "kind" | "channel">;

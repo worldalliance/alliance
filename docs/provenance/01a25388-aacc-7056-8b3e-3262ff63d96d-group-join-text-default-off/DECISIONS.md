@@ -1,0 +1,1 @@
+- Existing accounts keep their settings: the change only adds a row to `NEW_ACCOUNT_OFF`, which `UserService.create` writes as an override at signup. No migration backfills existing members, since the request was for new defaults. (agent decision)
