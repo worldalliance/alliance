@@ -1,0 +1,5 @@
+# Decisions
+
+- **"Writes to the profile" means the profile's description or photo.** `ProfileDto`, which other members see, carries `profileDescription` and `profilePicture`. `form-profile-answers.service.ts` fills those from a `textarea` field with `autoExtractUserData` and from an `image` or `file` field with `autoExtractUserData`. Other extractions (phone, city, time zone, reminder time, notification settings) don't appear on the profile, so their outputs keep the checkbox.
+- **The rule lives in `outputPublicToggle`.** The web (`sharedweb/forms/OutputPublicToggle.tsx`) and the app (`apps/mobile/components/forms/OutputPublicToggle.tsx`) both draw the checkbox from it, so one check covers both. With no checkbox, the answer's Activity visibility is the field's default.
+- **The success screen's subtitle needs no code change.** Staff set it per task on the admin's Output tab (`completionSubtitle`). The "We'll share a progress update…" line shows only where that is blank, so the onboarding task's new line is an admin edit on each environment.

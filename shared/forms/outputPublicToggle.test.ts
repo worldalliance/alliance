@@ -17,6 +17,28 @@ describe("outputPublicToggle", () => {
   });
 
   it.each([
+    { kind: "textarea", autoExtractUserData: true },
+    { kind: "image", autoExtractUserData: true },
+    { kind: "file", autoExtractUserData: true },
+  ] as const)(
+    "shows no toggle for an output that also fills in the profile ($kind)",
+    (extracting) => {
+      const answer: AnyField = {
+        id: "bio",
+        type: "input",
+        label: "Bio",
+        output: { output: true },
+        ...extracting,
+      };
+      expect(outputPublicToggle(answer, true)).toBeNull();
+      expect(
+        outputPublicToggle({ ...answer, autoExtractUserData: false }, true)
+          ?.label,
+      ).toBe(outputFieldPublicToggle.hidePublicly);
+    },
+  );
+
+  it.each([
     { sharePublicly: true, checked: false },
     { sharePublicly: false, checked: true },
   ])(

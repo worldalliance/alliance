@@ -22,11 +22,21 @@ export function publicToggle(params: {
   };
 }
 
+/**
+ * The profile shows its photo and description to other members whatever
+ * Activity does, so hiding the response there wouldn't keep it private.
+ */
+const writesToProfile = (field: AnyField): boolean =>
+  (field.kind === "textarea" ||
+    field.kind === "image" ||
+    field.kind === "file") &&
+  !!field.autoExtractUserData;
+
 export function outputPublicToggle(
   field: AnyField,
   sharePublicly: boolean,
 ): PublicToggle | null {
-  if (!field.output?.output) return null;
+  if (!field.output?.output || writesToProfile(field)) return null;
   return publicToggle({
     privateByDefault: !!field.output.privateByDefault,
     sharePublicly,
