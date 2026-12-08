@@ -16,6 +16,7 @@ export enum UserValueProperty {
   StaffTitle = "staffTitle",
   ReferredById = "referredById",
   ShareInfoPublicly = "shareInfoPublicly",
+  Group = "group",
 }
 
 export const USER_VALUE_PROPERTY_LABELS = {
@@ -33,6 +34,7 @@ export const USER_VALUE_PROPERTY_LABELS = {
   [UserValueProperty.StaffTitle]: "Staff title",
   [UserValueProperty.ReferredById]: "Referred by",
   [UserValueProperty.ShareInfoPublicly]: "Public profile",
+  [UserValueProperty.Group]: "Group",
 } as const satisfies Record<UserValueProperty, string>;
 
 export const USER_VALUE_PROPERTIES = Object.values(
@@ -54,6 +56,8 @@ export type UserValuePropertyBag = {
   staffTitle: string | null | undefined;
   referredById: number | null | undefined;
   shareInfoPublicly: boolean | null | undefined;
+  /** Whether the member belongs to at least one group. */
+  group: boolean;
 };
 
 type _bagKeys = Assert<
@@ -87,6 +91,7 @@ const EMPTY_PRESENCE: UserPropertyPresence = {
   [UserValueProperty.StaffTitle]: false,
   [UserValueProperty.ReferredById]: false,
   [UserValueProperty.ShareInfoPublicly]: false,
+  [UserValueProperty.Group]: false,
 };
 
 export function emptyUserPropertyPresence(): UserPropertyPresence {
@@ -114,5 +119,6 @@ export function userValuePropertyPresence(
     [UserValueProperty.StaffTitle]: isPresent(bag.staffTitle),
     [UserValueProperty.ReferredById]: bag.referredById != null,
     [UserValueProperty.ShareInfoPublicly]: bag.shareInfoPublicly === true,
+    [UserValueProperty.Group]: bag.group,
   };
 }
