@@ -1,3 +1,7 @@
+import {
+  koraIntroQuestions,
+  TASK_FORM_IS_KORA_INTRO,
+} from "@alliance/common/forms/kora-intro";
 import { pickForCount } from "@alliance/common/plural";
 import type { ActionEventDto } from "@alliance/shared/client";
 import { ACTION_STATUS_LABELS } from "../../lib/actionStatusDisplay";
@@ -109,8 +113,11 @@ export function launchBlockers(params: {
     | "loading"
     | "spellcheckLoading"
   > & {
-    actions: (Pick<LaunchAction, "unready" | "ownMemberStart"> & {
-      action: { id: number };
+    actions: (Pick<
+      LaunchAction,
+      "unready" | "ownMemberStart" | "taskFormSchema"
+    > & {
+      action: Pick<LaunchAction["action"], "id" | "taskKind">;
     })[];
   };
   schedule: LaunchSchedule;
@@ -168,6 +175,18 @@ export function launchBlockers(params: {
     block(
       LaunchSection.Actions,
       `${plural(ownEvents.length, "task already has its", "tasks already have their")} own members taking action event. Delete it, or take the task out of the suite, before launching.`,
+    );
+  }
+  const koraWithQuestions = data.actions.filter(
+    ({ action, taskFormSchema }) =>
+      TASK_FORM_IS_KORA_INTRO[action.taskKind] &&
+      taskFormSchema !== null &&
+      koraIntroQuestions(taskFormSchema).length > 0,
+  );
+  if (koraWithQuestions.length > 0) {
+    block(
+      LaunchSection.Actions,
+      `${plural(koraWithQuestions.length, "Kora review task has questions in its task form", "Kora review tasks have questions in their task forms")}. A Kora intro can only show content: remove the questions on the task's Form tab.`,
     );
   }
   const unready = data.actions.filter((entry) =>

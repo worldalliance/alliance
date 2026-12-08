@@ -1,0 +1,266 @@
+import { emptyTaskFormSchema } from "@alliance/common/forms/empty-task-form-schema";
+import { KoraReviewPhase } from "@alliance/common/kora";
+import { taskFlow } from "@alliance/shared/lib/copy";
+import {
+  TaskFlowCompletionProvider,
+  useHeldWhileTaskCompletes,
+} from "@alliance/shared/lib/TaskFlowCompletionContext";
+import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
+import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect } from "bun:test";
+import { useState } from "react";
+import { MemoryRouter, useLocation } from "react-router";
+import sampleTranscript from "../../../../kora-review/samples/transcript.json";
+import { AuthContext } from "../lib/AuthContext";
+import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
+import { testAuthUser } from "../stories/testData";
+import { authValue } from "../testing/authValue";
+import KoraActionTask from "./KoraActionTask";
+
+/** What the served API answers, reset before each test. */
+export const kora = {
+  phase: KoraReviewPhase.Reviewing,
+  started: false,
+  moreAvailable: false,
+  moreLeft: true,
+  moreRefused: false,
+  extraPhase: KoraReviewPhase.Reviewing,
+  withdrawals: [] as unknown[],
+  withdrawRefused: false,
+  withdrawn: 0,
+  sharePublicly: true,
+  shares: [] as unknown[],
+  shareRefused: false,
+  /** The action's task form pages, or null for an action with no task form. */
+  introForm: null as { fields: unknown[] }[] | null,
+  introFormRefused: false,
+  member: testAuthUser,
+};
+
+export const SENTENCE = "I reviewed 2 transcripts about online safety.";
+const koraOutput = () => ({
+  output: {
+    id: 0,
+    formId: 0,
+    answers: {},
+    deviceType: null,
+    publicAnswers: { "kora-review-output": true },
+    visibilityValidatorResults: {},
+    schemaSnapshot: {
+      pages: [],
+      outputViews: [
+        {
+          type: "default",
+          id: "kora-review-output",
+          blocks: [
+            { type: "display", kind: "text", id: "sentence", text: SENTENCE },
+          ],
+        },
+      ],
+    },
+  },
+  sharePublicly: kora.sharePublicly,
+});
+
+export const action = makeAction({ taskKind: "kora_review", timeEstimate: 15 });
+
+export const completedAction = () =>
+  makeAction({
+    taskKind: "kora_review",
+    viewer: makeViewer({ relation: "completed" }),
+  });
+
+const INTRO_FORM_ID = 7;
+
+export const INTRO_KEY = `kora-intro-seen:${testAuthUser.id}:${action.id}`;
+
+/** Serves a Kora review action's API to the calling test file, with its intro already read. */
+export function serveKoraTask() {
+  serveApi(
+    routes({
+      [`GET /actions/slug/${action.id}`]: () =>
+        Response.json({
+          ...action,
+          taskFormId: kora.introForm === null ? null : INTRO_FORM_ID,
+        }),
+      [`GET /tasks/slug/${INTRO_FORM_ID}`]: () =>
+        kora.introFormRefused
+          ? new Response(null, { status: 500 })
+          : Response.json({
+              id: INTRO_FORM_ID,
+              title: "Intro",
+              formSnapshotId: 1,
+              schema: {
+                ...emptyTaskFormSchema(),
+                pages: (kora.introForm ?? []).map((page, index) => ({
+                  id: `p${index}`,
+                  ...page,
+                })),
+              },
+            }),
+      [`GET /actions/${action.id}/kora-review`]: () =>
+        Response.json({
+          phase: kora.phase,
+          reviewerId: "rv1",
+          collectProfile: false,
+          optOutCategories: [],
+          reviewed: kora.phase === KoraReviewPhase.Finished,
+          extraReviews: 0,
+          assignment:
+            kora.phase === KoraReviewPhase.Reviewing
+              ? {
+                  id: "as1",
+                  extra: false,
+                  budgetSeconds: 900,
+                  transcripts: [
+                    {
+                      transcript: sampleTranscript,
+                      contentHash: `sha256:${"0".repeat(64)}`,
+                      estimatedSeconds: 300,
+                    },
+                  ],
+                  savedExport: null,
+                }
+              : undefined,
+        }),
+      [`GET /actions/${action.id}/kora-review/progress`]: () =>
+        Response.json({
+          started: kora.started,
+          moreAvailable: kora.moreAvailable,
+        }),
+      "GET /kora/review": () =>
+        Response.json({
+          phase: kora.extraPhase,
+          reviewerId: "rv1",
+          collectProfile: false,
+          optOutCategories: [],
+          reviewed: true,
+          extraReviews: 0,
+          assignment:
+            kora.extraPhase === KoraReviewPhase.Reviewing
+              ? {
+                  id: "ex1",
+                  extra: true,
+                  budgetSeconds: null,
+                  transcripts: [
+                    {
+                      transcript: sampleTranscript,
+                      contentHash: `sha256:${"0".repeat(64)}`,
+                      estimatedSeconds: 300,
+                    },
+                  ],
+                  savedExport: null,
+                }
+              : undefined,
+        }),
+      "POST /kora/review/more": () => {
+        if (kora.moreRefused) return new Response(null, { status: 500 });
+        if (!kora.moreLeft) kora.moreAvailable = false;
+        return Response.json({
+          phase: kora.moreLeft
+            ? KoraReviewPhase.Reviewing
+            : KoraReviewPhase.NoneLeft,
+          reviewerId: "rv1",
+          collectProfile: false,
+          optOutCategories: [],
+          reviewed: true,
+          extraReviews: 0,
+        });
+      },
+      "PUT /kora/review/assignments/as1/export": () =>
+        Response.json({ completed: false, removed: [] }),
+      [`GET /actions/${action.id}/kora-review/output`]: () =>
+        Response.json(koraOutput()),
+      [`POST /actions/${action.id}/kora-review/share`]: async ({ request }) => {
+        if (kora.shareRefused) return new Response(null, { status: 500 });
+        const body: { sharePublicly: boolean } = await request.json();
+        kora.shares.push(body);
+        kora.sharePublicly = body.sharePublicly;
+        return Response.json(koraOutput(), { status: 201 });
+      },
+      [`POST /actions/${action.id}/kora-review/withdraw`]: async ({
+        request,
+      }) => {
+        if (kora.withdrawRefused) return new Response(null, { status: 500 });
+        kora.withdrawals.push(await request.json());
+        return Response.json({}, { status: 201 });
+      },
+    }),
+  );
+
+  beforeEach(() => {
+    Object.assign(kora, {
+      phase: KoraReviewPhase.Reviewing,
+      started: false,
+      moreAvailable: false,
+      moreLeft: true,
+      moreRefused: false,
+      extraPhase: KoraReviewPhase.Reviewing,
+      withdrawals: [],
+      withdrawRefused: false,
+      withdrawn: 0,
+      sharePublicly: true,
+      shares: [],
+      shareRefused: false,
+      introForm: null,
+      introFormRefused: false,
+      member: testAuthUser,
+    });
+    localStorage.setItem(INTRO_KEY, "true");
+  });
+}
+
+function Where() {
+  return <p data-testid="where">{useLocation().pathname}</p>;
+}
+
+/** Drops a task once it's complete, as the tasks page does. */
+function Tasks({ action: shown }: { action: ReturnType<typeof makeAction> }) {
+  const [live, setLive] = useState(true);
+  const listed = useHeldWhileTaskCompletes(live);
+  return (
+    <>
+      <button type="button" onClick={() => setLive(false)}>
+        Refetch
+      </button>
+      {listed && (
+        <KoraActionTask
+          action={shown}
+          onWithdrawn={() => (kora.withdrawn += 1)}
+        />
+      )}
+    </>
+  );
+}
+
+export const renderTask = (shown: ReturnType<typeof makeAction>) =>
+  render(
+    <MemoryRouter initialEntries={["/start"]}>
+      <SiteAppProvider>
+        <QueryClientProvider
+          client={
+            new QueryClient({ defaultOptions: { queries: { retry: false } } })
+          }
+        >
+          <AuthContext.Provider value={authValue({ user: kora.member })}>
+            <NavbarOptionsProvider>
+              <TaskFlowCompletionProvider>
+                <Tasks action={shown} />
+              </TaskFlowCompletionProvider>
+              <Where />
+            </NavbarOptionsProvider>
+          </AuthContext.Provider>
+        </QueryClientProvider>
+      </SiteAppProvider>
+    </MemoryRouter>,
+  );
+export const beginButton = () =>
+  waitFor(() => {
+    const button = screen.getByRole("button", { name: taskFlow.begin });
+    expect(button.getAttribute("aria-busy")).toBe("false");
+    return button;
+  });
+export const begin = async () => fireEvent.click(await beginButton());

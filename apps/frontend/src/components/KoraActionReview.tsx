@@ -49,6 +49,7 @@ export default function KoraActionReview(props: ReviewProps) {
   return (
     <KoraIntroGate
       seenKey={koraIntroSeenKey.member({ userId, actionId: props.actionId })}
+      introActionId={props.actionId}
     >
       {(intro) => (
         <Review {...props} introOpen={intro.open} onInfo={intro.show} />

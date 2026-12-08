@@ -1,16 +1,28 @@
+import { formSchema } from "@alliance/common/forms/form-schema";
+import {
+  koraIntroFormPages,
+  type KoraIntroFormPage,
+} from "@alliance/common/forms/kora-intro";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { useAction } from "@alliance/shared/lib/useAction";
+import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
+import RenderDisplayBlock from "@alliance/sharedweb/forms/RenderDisplayBlock";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
+import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import projectOverview from "../assets/kora-project-overview.png";
 import { YouTubeEmbed } from "./AllianceIntroYouTubeEmbed";
 import { KORA_INTRO_PAGES, KoraIntroMedia } from "./koraIntroPages";
+import LoadFailed from "./LoadFailed";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 import { TaskFlowPage } from "./taskflow/TaskFlowScreen";
 
 const KORA_VIDEO_ID = "3CkSRdX5xxg";
+
+export const KORA_INTRO_LOAD_FAILED = "We couldn’t load the introduction.";
 
 function ProjectOverview() {
   const [enlarged, setEnlarged] = useState(false);
@@ -63,6 +75,41 @@ function Media({ media }: { media: KoraIntroMedia }) {
   }
 }
 
+type IntroPage = { key: string; content: ReactNode };
+
+const BUILT_IN_PAGES: IntroPage[] = KORA_INTRO_PAGES.map((page) => ({
+  key: page.title,
+  content: (
+    <>
+      <h1 className="mt-2 mb-4 text-3xl font-semibold text-zinc-900">
+        {page.title}
+      </h1>
+      {page.before && (
+        <AppMarkdownWrapper
+          markdownContent={page.before}
+          className="mb-6 text-zinc-900"
+        />
+      )}
+      <Media media={page.media} />
+      <AppMarkdownWrapper
+        markdownContent={page.after}
+        className="mt-6 text-zinc-900"
+      />
+    </>
+  ),
+}));
+
+const formIntroPage = (page: KoraIntroFormPage): IntroPage => ({
+  key: page.id,
+  content: (
+    <div className="mt-2 space-y-6">
+      {page.blocks.map((block, index) => (
+        <RenderDisplayBlock key={block.id ?? index} block={block} />
+      ))}
+    </div>
+  ),
+});
+
 export const KORA_INTRO_BACK = "Back to review";
 
 /** The localStorage key that remembers a reader has seen the intro: a member per action, or a non-member's Kora reviewer. */
@@ -81,28 +128,31 @@ const koraIntroSeen = (seenKey: string) =>
  */
 export default function KoraIntroGate({
   seenKey,
+  introActionId,
   children,
 }: {
   seenKey: string;
+  /** The action whose task form is the intro when it has display blocks; null for the built-in pages. */
+  introActionId: number | null;
   children: (intro: { open: boolean; show: () => void }) => ReactNode;
 }) {
   const [open, setOpen] = useState(() => !koraIntroSeen(seenKey));
   const ref = useRef<HTMLDivElement>(null);
+  const done = () => {
+    localStorage.setItem(seenKey, "true");
+    setOpen(false);
+    requestAnimationFrame(() =>
+      ref.current?.querySelector<HTMLElement>("[data-kora-info]")?.focus(),
+    );
+  };
   return (
     <>
-      {open && (
-        <IntroPages
-          seenKey={seenKey}
-          onDone={() => {
-            setOpen(false);
-            requestAnimationFrame(() =>
-              ref.current
-                ?.querySelector<HTMLElement>("[data-kora-info]")
-                ?.focus(),
-            );
-          }}
-        />
-      )}
+      {open &&
+        (introActionId === null ? (
+          <IntroPages pages={BUILT_IN_PAGES} onDone={done} />
+        ) : (
+          <ActionIntroPages actionId={introActionId} onDone={done} />
+        ))}
       <div ref={ref} className={open ? "hidden" : "contents"}>
         {children({ open, show: () => setOpen(true) })}
       </div>
@@ -110,72 +160,127 @@ export default function KoraIntroGate({
   );
 }
 
-/** Finishing or closing the pages calls `onDone` and marks them seen under `seenKey`. */
-function IntroPages({
-  seenKey,
+function ActionIntroPages({
+  actionId,
   onDone,
 }: {
-  seenKey: string;
+  actionId: number;
   onDone: () => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const page = KORA_INTRO_PAGES[index];
-  const last = index === KORA_INTRO_PAGES.length - 1;
-  const done = () => {
-    localStorage.setItem(seenKey, "true");
-    onDone();
-  };
+  const action = useAction(actionId);
+  const taskFormId = action.data?.taskFormId ?? null;
+  const form = useTaskForm(taskFormId);
+  const formPages = useMemo(
+    () =>
+      form.data
+        ? koraIntroFormPages(formSchema.parse(form.data.schema)).map(
+            formIntroPage,
+          )
+        : null,
+    [form.data],
+  );
+  const failed = action.isError ? action : form.isError ? form : null;
+  if (failed) {
+    return (
+      <IntroFrame onClose={onDone}>
+        <div role="alert">
+          <LoadFailed
+            message={KORA_INTRO_LOAD_FAILED}
+            onRetry={() => void failed.refetch()}
+            retrying={failed.isFetching}
+          />
+        </div>
+      </IntroFrame>
+    );
+  }
+  if (action.data && taskFormId === null) {
+    return <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
+  }
+  if (formPages === null) {
+    return (
+      <IntroFrame onClose={onDone}>
+        <div className="flex justify-center py-12" aria-busy>
+          <Spinner />
+        </div>
+      </IntroFrame>
+    );
+  }
+  return (
+    <IntroPages
+      pages={formPages.length > 0 ? formPages : BUILT_IN_PAGES}
+      onDone={onDone}
+    />
+  );
+}
+
+function IntroFrame({
+  onClose,
+  pageKey,
+  footer,
+  children,
+}: {
+  onClose: () => void;
+  pageKey?: string;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <>
       <div className="pt-4">
         <TaskFlowHeader
-          onClose={done}
+          onClose={onClose}
           closeLabel={KORA_INTRO_BACK}
           disabled={false}
           progressSaved={false}
           onWithdraw={null}
         />
       </div>
-      <TaskFlowPage
-        key={index}
-        footer={
-          <div className="flex gap-x-3">
-            {index > 0 && (
-              <FlowButton
-                kind={FlowButtonKind.Secondary}
-                className="flex-1"
-                onClick={() => setIndex(index - 1)}
-                iconLeft={ArrowLeft}
-              >
-                {taskFlow.back}
-              </FlowButton>
-            )}
-            <FlowButton
-              kind={FlowButtonKind.Primary}
-              className="flex-1"
-              onClick={last ? done : () => setIndex(index + 1)}
-              iconRight={ArrowRight}
-            >
-              {last ? taskFlow.continue : taskFlow.next}
-            </FlowButton>
-          </div>
-        }
-      >
-        <h1 className="mt-2 mb-4 text-3xl font-semibold text-zinc-900">
-          {page.title}
-        </h1>
-        {page.before && (
-          <AppMarkdownWrapper
-            markdownContent={page.before}
-            className="mb-6 text-zinc-900"
-          />
-        )}
-        <Media media={page.media} />
-        <AppMarkdownWrapper
-          markdownContent={page.after}
-          className="mt-6 text-zinc-900"
-        />
+      <TaskFlowPage key={pageKey} footer={footer}>
+        {children}
       </TaskFlowPage>
     </>
+  );
+}
+
+/** Finishing or closing the pages calls `onDone`. */
+function IntroPages({
+  pages,
+  onDone,
+}: {
+  pages: IntroPage[];
+  onDone: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const page = pages[index];
+  const last = index === pages.length - 1;
+  return (
+    <IntroFrame
+      onClose={onDone}
+      pageKey={page.key}
+      footer={
+        <div className="flex gap-x-3">
+          {index > 0 && (
+            <FlowButton
+              kind={FlowButtonKind.Secondary}
+              className="flex-1"
+              onClick={() => setIndex(index - 1)}
+              iconLeft={ArrowLeft}
+            >
+              {taskFlow.back}
+            </FlowButton>
+          )}
+          <FlowButton
+            kind={FlowButtonKind.Primary}
+            className="flex-1"
+            onClick={last ? onDone : () => setIndex(index + 1)}
+            iconRight={ArrowRight}
+          >
+            {last ? taskFlow.continue : taskFlow.next}
+          </FlowButton>
+        </div>
+      }
+    >
+      {page.content}
+    </IntroFrame>
   );
 }
