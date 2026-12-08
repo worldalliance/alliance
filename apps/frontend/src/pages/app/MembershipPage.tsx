@@ -1,7 +1,6 @@
 import {
   getSignedMessage,
   getSuspensionMessage,
-  WEEKLY_COMMITMENT_CONFIRMATION,
 } from "@alliance/shared/lib/contract";
 import {
   membershipAgreement,
@@ -57,8 +56,6 @@ const MembershipPage: React.FC = () => {
     lastContractEvent,
     signedName,
     setSignedName,
-    confirmation,
-    setConfirmation,
     isSubmitting,
     canSign,
     sign,
@@ -168,18 +165,6 @@ const MembershipPage: React.FC = () => {
                       <div className="flex flex-col gap-y-4 border-zinc-200 border-t pt-5">
                         <h3 className="font-semibold">Signing</h3>
                         <div className="flex flex-col gap-y-2">
-                          <p className="rounded border border-l-4 border-zinc-200 border-l-green bg-zinc-50 px-4 py-3 italic text-zinc-800">
-                            {WEEKLY_COMMITMENT_CONFIRMATION}
-                          </p>
-                          <textarea
-                            name="weeklyCommitmentConfirmation"
-                            aria-label="Weekly commitment confirmation"
-                            value={confirmation}
-                            onChange={(e) => setConfirmation(e.target.value)}
-                            placeholder="Type the above statement here"
-                            rows={2}
-                            className="resize-y rounded border border-zinc-200 bg-white px-3 py-3 text-[11pt] transition-all duration-200 hover:border-zinc-300 focus:border-green focus:outline-none"
-                          />
                           <div className="flex flex-col gap-y-3 sm:flex-row">
                             <FormInput
                               name="name"

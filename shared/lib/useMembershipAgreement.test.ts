@@ -1,6 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ContractDto, ContractEventDto } from "../client";
-import { WEEKLY_COMMITMENT_CONFIRMATION } from "./contract";
 import { membershipAgreement } from "./copy";
 import { queryWrapper } from "./testing/queryWrapper";
 import { routes, serveApi } from "./testing/serveApi";
@@ -106,7 +105,6 @@ const loaded = async (result: Agreement) => {
 const fillIn = (result: Agreement) =>
   act(() => {
     result.current.setSignedName("Jane Smith");
-    result.current.setConfirmation(WEEKLY_COMMITMENT_CONFIRMATION);
   });
 
 const status = (result: Agreement) => ({
@@ -278,7 +276,6 @@ describe("useMembershipAgreement signing", () => {
     expect(signBodies).toEqual([{ signedName: "Jane Smith" }]);
     expect(result.current.lastContractEvent).toEqual(signed(2));
     expect(result.current.latestSigned).toBe(true);
-    expect(result.current.confirmation).toBe("");
     expect(meRequests).toBe(1);
     expect(showError).not.toHaveBeenCalled();
   });
@@ -306,7 +303,6 @@ describe("useMembershipAgreement signing", () => {
     expect(showError).toHaveBeenCalledTimes(1);
     expect(meRequests).toBe(0);
     expect(result.current.lastContractEvent).toBeNull();
-    expect(result.current.confirmation).toBe(WEEKLY_COMMITMENT_CONFIRMATION);
     expect(result.current.isSubmitting).toBe(false);
   });
 
@@ -334,7 +330,6 @@ describe("useMembershipAgreement signing", () => {
     expect(showError.mock.calls).toEqual([[REFUSAL]]);
     expect(meRequests).toBe(0);
     expect(result.current.lastContractEvent).toBeNull();
-    expect(result.current.confirmation).toBe(WEEKLY_COMMITMENT_CONFIRMATION);
   });
 
   it("reports a refused suspension with the server's reason", async () => {
