@@ -106,7 +106,8 @@ test("offers a newcomer their first conversations under the action's own page co
   expect(screen.queryByText(/reviewed so far/)).toBeNull();
   expect(screen.queryByRole("table")).toBeNull();
   const intro = screen.getByText(HOME_COPY.startIntro);
-  expect(screen.getByText(/^Due /)).toBeTruthy();
+  expect(screen.getByLabelText("Deadline")).toBeTruthy();
+  expect(screen.getByText(/\(.+ left\)$/)).toBeTruthy();
   const startButton = screen.getByRole("button", { name: "Begin" });
   expect(
     intro.compareDocumentPosition(startButton) &
