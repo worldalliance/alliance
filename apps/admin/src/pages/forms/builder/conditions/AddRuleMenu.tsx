@@ -127,6 +127,10 @@ export function AddRuleMenu({
               atLeast: 1,
             }),
           },
+          {
+            label: "Group",
+            create: (): Condition => ({ kind: "inGroup", inGroup: true }),
+          },
         ]
       : [
           {

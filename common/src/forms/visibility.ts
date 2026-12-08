@@ -232,6 +232,7 @@ export function evaluateCondition(
     case "userPropertyHasValue":
     case "firstContractSigned":
     case "completedActionCount":
+    case "inGroup":
       return evaluateAccountCondition(cond, extras);
     case "equals":
     case "includesOption":
@@ -295,6 +296,7 @@ function savedResponseReplay(
       case "userPropertyHasValue":
       case "firstContractSigned":
       case "completedActionCount":
+      case "inGroup":
         return false;
       default:
         cond satisfies never;
@@ -677,6 +679,7 @@ function evaluateConditionResults(
       case "userPropertyHasValue":
       case "firstContractSigned":
       case "completedActionCount":
+      case "inGroup":
         results[name] = evaluateCondition(cond, data, extras);
         break;
       case "equals":

@@ -3,6 +3,7 @@ import type { FormValue } from "@alliance/common/forms/form-value";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "bun:test";
 import {
+  GUEST_ACCOUNT,
   NO_AGGREGATES_READY,
   NO_SOURCES_READY,
   SETTLED_INPUTS,
@@ -43,9 +44,7 @@ const visibility = (params: {
       sourceHistories: NO_SOURCES_READY,
       variableAggregates: NO_AGGREGATES_READY,
       randomizationKey: "form:1:user:1",
-      userHasCity: false,
-      firstContractSignedAt: null,
-      completedActionCount: 0,
+      ...GUEST_ACCOUNT,
       visibilityInputs: SETTLED_INPUTS,
     }),
   ).result.current;

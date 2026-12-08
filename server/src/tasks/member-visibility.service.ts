@@ -154,6 +154,7 @@ export class MemberVisibilityService {
       firstContractSignedAt:
         visibilityContext.firstContractSignedAt?.toISOString() ?? null,
       completedActionCount: visibilityContext.completedActionCount,
+      groupIds: visibilityContext.groupIds,
     };
   }
 

@@ -7,6 +7,7 @@ import { withCount } from "@alliance/common/plural";
 import { Check, ExternalLink, X } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { Link } from "react-router";
+import { useCommunitiesAdmin } from "../lib/useCommunitiesAdmin";
 import { useConditionFieldLookup } from "../lib/useConditionFieldLookup";
 import { useCustomValidatorAdmin } from "../lib/useCustomValidatorAdmin";
 import { useCustomValidatorTypesAdmin } from "../lib/useCustomValidatorTypesAdmin";
@@ -41,19 +42,40 @@ const ValidatorConditionText = ({
   return `${name}${argument ? ` (${argument})` : ""} ${condition.resultEquals === false ? "fails" : "passes"}`;
 };
 
+type GroupCondition = Extract<Condition, { kind: "inGroup" }>;
+
+const GroupConditionText = ({
+  condition,
+  fieldOf,
+}: {
+  condition: GroupCondition;
+  fieldOf: ConditionFieldLookup;
+}) => {
+  const name = useCommunitiesAdmin().data?.find(
+    (group) => group.id === condition.communityId,
+  )?.name;
+  if (!name) return describeCondition(condition, fieldOf);
+  return `user is ${condition.inGroup ? "in" : "not in"} ${name}`;
+};
+
 const ConditionText = ({
   condition,
   fieldOf,
 }: {
   condition: Condition;
   fieldOf: ConditionFieldLookup;
-}) =>
-  condition.kind === "validator" &&
-  !isDraftValidatorId(condition.validatorId) ? (
-    <ValidatorConditionText condition={condition} fieldOf={fieldOf} />
-  ) : (
-    describeCondition(condition, fieldOf)
-  );
+}) => {
+  if (
+    condition.kind === "validator" &&
+    !isDraftValidatorId(condition.validatorId)
+  ) {
+    return <ValidatorConditionText condition={condition} fieldOf={fieldOf} />;
+  }
+  if (condition.kind === "inGroup" && condition.communityId !== undefined) {
+    return <GroupConditionText condition={condition} fieldOf={fieldOf} />;
+  }
+  return describeCondition(condition, fieldOf);
+};
 
 const cardGrid = "grid grid-cols-1 gap-3 sm:grid-cols-2";
 const cardClass =

@@ -5,6 +5,7 @@ import {
 import { act, renderHook } from "@testing-library/react";
 import {
   gatedOnYes,
+  GUEST_ACCOUNT,
   listField,
   lookupFor,
   NO_AGGREGATES_READY,
@@ -85,9 +86,7 @@ function renderValidation(args: {
         sourceHistories: NO_SOURCES_READY,
         variableAggregates: NO_AGGREGATES_READY,
         randomizationKey: "form:1:user:1",
-        userHasCity: false,
-        firstContractSignedAt: null,
-        completedActionCount: 0,
+        ...GUEST_ACCOUNT,
         visibilityInputs: SETTLED_INPUTS,
       });
       const validation = useFormValidation({

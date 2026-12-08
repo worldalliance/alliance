@@ -77,8 +77,9 @@ export function useTaskFormSubmission() {
       if (result.response.ok) {
         invalidateAggregateViews(taskFormId);
         if (isMember) {
-          // Bumped `completedActionCount` (and `firstContractSignedAt` for a
-          // contract-signing action).
+          // Bumped `completedActionCount` (and, for a contract-signing action,
+          // `firstContractSignedAt` and `groupIds`: re-signing re-adds a
+          // returning member to their group).
           invalidateVisibilityContext();
           // A form with a contract field can add a signed member.
           invalidateMemberCount();

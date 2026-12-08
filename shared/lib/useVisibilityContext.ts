@@ -16,6 +16,7 @@ export type VisibilityContext = {
   userPropertyHasValue: UserPropertyPresence;
   firstContractSignedAt: string | null;
   completedActionCount: number;
+  groupIds: number[];
   isLoading: boolean;
   /** This mount's fetch failed, so the values above are stale or defaults. */
   failed: boolean;
@@ -54,12 +55,13 @@ export function hasSettledSinceMount(
 /**
  * The viewer's account-derived values consumed by form visibility conditions
  * (`userHasCity`, `userPropertyHasValue`, `firstContractSigned`,
- * `completedActionCount`): the viewer's from `GET /user/myvisibilitycontext`,
- * or, for an admin previewing as a member (`previewUserId`), that member's
- * from `GET /user/:id/visibilitycontext` — the same values the server uses
- * when stripping hidden answers at submission. Only fetches when the schema
- * actually contains such a condition and `enabled` is true (whenever there is
- * someone to read values for: a logged-in viewer or a previewed member);
+ * `completedActionCount`, `inGroup`): the viewer's from
+ * `GET /user/myvisibilitycontext`, or, for an admin previewing as a member
+ * (`previewUserId`), that member's from `GET /user/:id/visibilitycontext` —
+ * the same values the server uses when stripping hidden answers at
+ * submission. Only fetches when the schema actually contains such a
+ * condition and `enabled` is true (whenever there is someone to read values
+ * for: a logged-in viewer or a previewed member);
  * otherwise returns defaults without a request, which match the
  * guest/never-signed evaluation semantics.
  *
@@ -116,6 +118,7 @@ export function useVisibilityContext(
         data?.userPropertyHasValue ?? emptyUserPropertyPresence(),
       firstContractSignedAt: data?.firstContractSignedAt ?? null,
       completedActionCount: data?.completedActionCount ?? 0,
+      groupIds: data?.groupIds ?? [],
       isLoading,
       failed,
     }),

@@ -99,6 +99,7 @@ const mapConditionForOptionValue = (
     case "deviceType":
     case "firstContractSigned":
     case "hasValue":
+    case "inGroup":
     case "outputBlockVisible":
     case "userHasCity":
     case "userPropertyHasValue":

@@ -177,6 +177,7 @@ export const serveTaskFlow = () => {
           userPropertyHasValue: {},
           firstContractSignedAt: null,
           completedActionCount: 0,
+          groupIds: [],
         });
       },
       "GET /actions/slug/:id": () => Response.json(serverAction),

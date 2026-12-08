@@ -1,5 +1,6 @@
 import { UserValueProperty } from "@alliance/common/forms/user-properties";
 import type { Condition } from "@alliance/common/forms/visible-if-formula";
+import { makeCommunity } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { fireEvent } from "@testing-library/react";
 import { latest, renderEditor, rule } from "./conditionEditorTesting";
@@ -8,6 +9,8 @@ serveApi(
   routes({
     "GET /tasks/listForms": () => Response.json([]),
     "GET /tasks/customValidators": () => Response.json([]),
+    "GET /community/list": () =>
+      Response.json([makeCommunity({ id: 4, name: "North" })]),
   }),
 );
 
@@ -76,4 +79,24 @@ it("switches which user property a rule checks", () => {
     property: other,
     hasValue: true,
   });
+});
+
+it("narrows a group rule to one group and back to any", async () => {
+  editing({ kind: "inGroup", inGroup: true });
+  const group = rule("c1").getByRole("combobox", { name: "Group" });
+  await rule("c1").findByRole("option", { name: "North" });
+  fireEvent.change(group, { target: { value: "4" } });
+  expect(latest()?.conditions.c1).toEqual({
+    kind: "inGroup",
+    inGroup: true,
+    communityId: 4,
+  });
+  fireEvent.change(group, { target: { value: "any" } });
+  expect(latest()?.conditions.c1).toEqual({ kind: "inGroup", inGroup: true });
+});
+
+it("flags a group rule whose group was deleted", async () => {
+  editing({ kind: "inGroup", inGroup: false, communityId: 9 });
+  await rule("c1").findByText(/That group was deleted/);
+  rule("c1").getByRole("option", { name: "Deleted group (9)" });
 });

@@ -54,6 +54,7 @@ const remapConditionFieldReferences = (
     case "userPropertyHasValue":
     case "firstContractSigned":
     case "completedActionCount":
+    case "inGroup":
       return condition;
     default:
       condition satisfies never;

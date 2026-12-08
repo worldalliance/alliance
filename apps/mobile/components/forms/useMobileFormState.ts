@@ -179,6 +179,7 @@ export function useMobileFormState({
     userPropertyHasValue,
     firstContractSignedAt,
     completedActionCount,
+    groupIds,
     isLoading: visibilityContextLoading,
     failed: visibilityContextFailed,
   } = useVisibilityContext(schema, {
@@ -249,6 +250,7 @@ export function useMobileFormState({
     userPropertyHasValue,
     firstContractSignedAt,
     completedActionCount,
+    groupIds,
     visibilityInputs: {
       pending: {
         visibilityContext: visibilityContextLoading,

@@ -236,6 +236,7 @@ export function useWebFormState({
     userPropertyHasValue: visibilityContext.userPropertyHasValue,
     firstContractSignedAt: visibilityContext.firstContractSignedAt,
     completedActionCount: visibilityContext.completedActionCount,
+    groupIds: visibilityContext.groupIds,
     visibilityInputs: {
       pending: {
         visibilityContext: visibilityContext.isLoading,

@@ -79,6 +79,8 @@ export function describeCondition(
       return `first contract signed ${CONTRACT_COMPARISON_TEXT[condition.comparison]} ${condition.date}`;
     case "completedActionCount":
       return `completed actions ≥ ${condition.atLeast}`;
+    case "inGroup":
+      return `user is ${condition.inGroup ? "in" : "not in"} ${condition.communityId === undefined ? "any group" : `group ${condition.communityId}`}`;
     default:
       throw new Error(
         `unknown condition: ${JSON.stringify(condition satisfies never)}`,

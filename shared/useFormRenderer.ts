@@ -200,6 +200,7 @@ export function useFormVisibility(args: {
   userPropertyHasValue?: UserPropertyPresence;
   firstContractSignedAt: string | null;
   completedActionCount: number;
+  groupIds: readonly number[];
   /**
    * Selections drop only once none of these is set. Verdicts not yet requested
    * are read from `visibilityValidatorResults`.
@@ -225,6 +226,7 @@ export function useFormVisibility(args: {
     userPropertyHasValue,
     firstContractSignedAt,
     completedActionCount,
+    groupIds,
     visibilityInputs,
   } = args;
 
@@ -242,6 +244,7 @@ export function useFormVisibility(args: {
       userPropertyHasValue: userPropertyHasValue ?? emptyUserPropertyPresence(),
       firstContractSignedAt,
       completedActionCount,
+      groupIds,
     }),
     [
       effectiveDeviceType,
@@ -252,6 +255,7 @@ export function useFormVisibility(args: {
       userPropertyHasValue,
       firstContractSignedAt,
       completedActionCount,
+      groupIds,
     ],
   );
 

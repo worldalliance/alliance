@@ -1015,6 +1015,7 @@ export type MyVisibilityContextDto = {
     userPropertyHasValue: UserPropertyPresenceDto;
     firstContractSignedAt?: string;
     completedActionCount: number;
+    groupIds: Array<number>;
 };
 
 export type AdminUserListItemDto = {
