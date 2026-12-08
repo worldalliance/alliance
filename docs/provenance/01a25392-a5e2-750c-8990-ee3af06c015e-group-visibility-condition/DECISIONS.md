@@ -1,0 +1,10 @@
+# Decisions
+
+The user left the two product questions below to the agent, asking it to carry on while they worked on something else. Both are agent decisions.
+
+- **Pending members are not in the group.** A member that staff assigned before they signed sits in `User.pendingCommunity`, not `Community.users`, and the group's own pages and notifications don't treat them as members. The condition reads `Community.users` only.
+- **One condition kind, `inGroup`, with an optional `communityId`.** When it's absent the condition means "any group"; when it's set it means that group. `inGroup: false` negates, as `userHasCity` does. To cover several groups, admins OR conditions in the builder as for every other condition, so one condition names one group at most.
+- **Soft-deleted groups don't count.** The context lists only live communities. A condition naming a deleted group is false for everyone, and "any group" ignores deleted ones.
+- **The visibility context carries the member's group ids** (`groupIds`), not a yes/no per condition. One fetch answers every `inGroup` condition in a schema, and the client evaluates it like the other account-derived kinds. A member gets only their own ids; an admin previewing as a member gets that member's.
+- **Rollout.** A build that doesn't know `inGroup` already blocks any schema containing it (`findUnknownConditionKind`), the path `completedActionCount` took when it was added. So older mobile builds refuse to render such a form instead of rendering it wrong. Reconstructed from existing code.
+- **Supersedes the "Group" property of `01a2570c-c176-7000-b16a-8385826d0f4e-form-condition-in-group`.** That task added `UserValueProperty.Group` to the `userPropertyHasValue` condition for the same need. This condition covers it, can also name one group, and makes admins choose "is in / is not in" instead of a property list, so keeping both would give two ways to say the same thing. The property is removed. No staging form used it when it was removed (all 143 checked), and it never reached production. The `inGroup` code is taken as this branch wrote it; that task contributes only the onboarding requirement.

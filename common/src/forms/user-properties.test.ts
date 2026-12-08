@@ -19,7 +19,6 @@ const emptyBag = {
   staffTitle: null,
   referredById: null,
   shareInfoPublicly: null,
-  group: false,
 };
 
 describe("userValuePropertyPresence", () => {
@@ -69,13 +68,6 @@ describe("userValuePropertyPresence", () => {
       userValuePropertyPresence({ ...emptyBag, shareInfoPublicly: true })
         .shareInfoPublicly,
     ).toBe(true);
-  });
-
-  it("treats group as set only when the member belongs to a group", () => {
-    expect(userValuePropertyPresence(emptyBag).group).toBe(false);
-    expect(userValuePropertyPresence({ ...emptyBag, group: true }).group).toBe(
-      true,
-    );
   });
 
   it("returns an all-false map from emptyUserPropertyPresence", () => {

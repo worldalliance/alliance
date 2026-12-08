@@ -1007,7 +1007,6 @@ export type UserPropertyPresenceDto = {
     staffTitle: boolean;
     referredById: boolean;
     shareInfoPublicly: boolean;
-    group: boolean;
 };
 
 export type MyVisibilityContextDto = {
@@ -1015,6 +1014,7 @@ export type MyVisibilityContextDto = {
     userPropertyHasValue: UserPropertyPresenceDto;
     firstContractSignedAt?: string;
     completedActionCount: number;
+    groupIds: Array<number>;
 };
 
 export type AdminUserListItemDto = {

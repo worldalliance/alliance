@@ -16,7 +16,6 @@ export class UserPropertyPresenceDto implements UserPropertyPresence {
   @ApiProperty() staffTitle: boolean;
   @ApiProperty() referredById: boolean;
   @ApiProperty() shareInfoPublicly: boolean;
-  @ApiProperty() group: boolean;
 
   constructor(input: UserPropertyPresence) {
     this.name = input.name;
@@ -33,7 +32,6 @@ export class UserPropertyPresenceDto implements UserPropertyPresence {
     this.staffTitle = input.staffTitle;
     this.referredById = input.referredById;
     this.shareInfoPublicly = input.shareInfoPublicly;
-    this.group = input.group;
   }
 }
 
@@ -42,14 +40,15 @@ export type MyVisibilityContext = {
   userPropertyHasValue: UserPropertyPresence;
   firstContractSignedAt: Date | null;
   completedActionCount: number;
+  groupIds: number[];
 };
 
 /**
  * User-account-derived values consumed by form visibility conditions
  * (`userHasCity`, `userPropertyHasValue`, `firstContractSigned`,
- * `completedActionCount`). Mirrors the server-side extras used when stripping
- * hidden answers at submission, so clients preview the same visibility the
- * server enforces.
+ * `completedActionCount`, `inGroup`). Mirrors the server-side extras used when
+ * stripping hidden answers at submission, so clients preview the same
+ * visibility the server enforces.
  */
 export class MyVisibilityContextDto {
   @ApiProperty()
@@ -64,6 +63,9 @@ export class MyVisibilityContextDto {
   @ApiProperty()
   completedActionCount: number;
 
+  @ApiProperty({ type: Number, isArray: true })
+  groupIds: number[];
+
   constructor(input: MyVisibilityContext) {
     this.userHasCity = input.userHasCity;
     this.userPropertyHasValue = new UserPropertyPresenceDto(
@@ -71,5 +73,6 @@ export class MyVisibilityContextDto {
     );
     this.firstContractSignedAt = input.firstContractSignedAt ?? undefined;
     this.completedActionCount = input.completedActionCount;
+    this.groupIds = input.groupIds;
   }
 }
