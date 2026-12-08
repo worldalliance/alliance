@@ -1,6 +1,10 @@
 /* alliance/max-lines 700 -- baseline: past the limit when the ratchet was adopted, not judged one unit */
 import { type ZodError, z } from "zod";
 import { R, type Result } from "../result";
+import {
+  type AccountConditionExtras,
+  evaluateAccountCondition,
+} from "./account-conditions";
 import { fieldAnswerKeys, stripOrphanedNotes } from "./conversation";
 import type { DeviceVisibilityTarget } from "./device";
 import type { DisplayBlock } from "./display-blocks";
@@ -15,10 +19,6 @@ import {
   isQuestionField,
 } from "./form-schema";
 import { pairedToggleRequired } from "./paired-toggles";
-import {
-  type UserPropertyPresence,
-  emptyUserPropertyPresence,
-} from "./user-properties";
 import {
   type Condition,
   SelectedCountComparison,
@@ -96,7 +96,7 @@ export const hasContent = (value: FormValue | undefined): boolean => {
   return true;
 };
 
-export type ConditionExtras = {
+export type ConditionExtras = AccountConditionExtras & {
   deviceType: DeviceVisibilityTarget;
   visibilityValidatorResults?: VisibilityValidatorResults;
   fieldLookup?: Map<string, AnyField>;
@@ -104,19 +104,7 @@ export type ConditionExtras = {
   visibilityEvaluationStack?: Set<string>;
   previousAnswerData?: Record<number, Record<string, unknown>>;
   outputBlockVisibility?: Map<string, boolean>;
-  userHasCity?: boolean;
-  userPropertyHasValue?: UserPropertyPresence;
   pageByFieldId?: Map<string, Page>;
-  /**
-   * ISO datetime of the user's earliest `signed` contract event;
-   * null/undefined when they have never signed.
-   */
-  firstContractSignedAt?: string | null;
-  /**
-   * How many distinct actions the user has completed; undefined is treated as
-   * zero, matching the guest/never-completed evaluation.
-   */
-  completedActionCount?: number;
 };
 
 type ValueBasedCondition = Extract<
@@ -240,38 +228,11 @@ export function evaluateCondition(
         extras.outputBlockVisibility?.get(cond.outputBlockVisible) ?? true;
       return actual === expected;
     }
-    case "userHasCity": {
-      const present = extras.userHasCity ?? false;
-      return cond.userHasCity ? present : !present;
-    }
-    case "userPropertyHasValue": {
-      const presence =
-        extras.userPropertyHasValue ?? emptyUserPropertyPresence();
-      const present = presence[cond.property] ?? false;
-      return cond.hasValue ? present : !present;
-    }
-    case "firstContractSigned": {
-      if (!extras.firstContractSignedAt) {
-        return false;
-      }
-      const signedAt = Date.parse(extras.firstContractSignedAt);
-      const threshold = Date.parse(cond.date);
-      if (Number.isNaN(signedAt) || Number.isNaN(threshold)) {
-        return false;
-      }
-      const { comparison } = cond;
-      switch (comparison) {
-        case "before":
-          return signedAt < threshold;
-        case "onOrAfter":
-          return signedAt >= threshold;
-        default:
-          comparison satisfies never;
-          return false;
-      }
-    }
+    case "userHasCity":
+    case "userPropertyHasValue":
+    case "firstContractSigned":
     case "completedActionCount":
-      return (extras.completedActionCount ?? 0) >= cond.atLeast;
+      return evaluateAccountCondition(cond, extras);
     case "equals":
     case "includesOption":
     case "anySelected":
