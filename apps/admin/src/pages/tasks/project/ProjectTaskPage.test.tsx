@@ -38,6 +38,15 @@ serveApi(
           events: [],
           actions: [{ id: 7 }],
         }),
+      // A redirect lands on the overview, whose project panel reads this.
+      "GET /projects/:id": ({ params }) =>
+        Response.json({
+          id: Number(params.id),
+          name: "Heat",
+          category: [],
+          slug: "heat",
+          steps: [],
+        }),
     },
     (request) =>
       request.url.endsWith("/actions/evaluate-cohort")
