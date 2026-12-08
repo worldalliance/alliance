@@ -5,6 +5,9 @@ description: >-
   admin deploy installs on the host as config.json.
 
 outputs:
+  NODE_ENV:
+    description: The NODE_ENV the deployment runs under; thursday runs as staging.
+    value: ${{ steps.read.outputs.NODE_ENV }}
   DOMAIN_NAME:
     description: The environment's primary domain, which names its certificates and API host.
     value: ${{ steps.read.outputs.DOMAIN_NAME }}

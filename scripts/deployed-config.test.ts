@@ -5,6 +5,8 @@ import { z } from "zod";
 import {
   deployedConfigEnv,
   deployedConfigFor,
+  Deployment,
+  deploymentSpec,
   domainMove,
 } from "../common/src/deployed-config";
 import { NodeEnv } from "../common/src/node-env";
@@ -15,10 +17,11 @@ const run = (...args: string[]) =>
 
 describe("deployed-config.ts", () => {
   test("prints the values the deploy workflow reads as GITHUB_OUTPUT lines", () => {
-    for (const nodeEnv of [NodeEnv.Staging, NodeEnv.Production] as const) {
-      const config = deployedConfigFor(nodeEnv);
+    for (const deployment of Object.values(Deployment)) {
+      const { config, nodeEnv } = deploymentSpec(deployment);
       const { legacyDomain, newDomain } = domainMove(config);
-      expect(run(nodeEnv).stdout.toString().trim().split("\n")).toEqual([
+      expect(run(deployment).stdout.toString().trim().split("\n")).toEqual([
+        `NODE_ENV=${nodeEnv}`,
         `DOMAIN_NAME=${config.DOMAIN_NAME}`,
         `ALT_DOMAIN_NAME=${config.ALT_DOMAIN_NAME}`,
         `LEGACY_DOMAIN_NAME=${legacyDomain}`,
@@ -73,7 +76,7 @@ describe("deployed-config.ts", () => {
       const result = run(...args);
       expect(result.exitCode).toBe(2);
       expect(result.stderr.toString()).toContain(
-        "usage: bun scripts/deployed-config.ts <staging|production>",
+        "usage: bun scripts/deployed-config.ts <staging|production|thursday>",
       );
     }
   });

@@ -5,3 +5,6 @@ paths:
   .github/workflows/deploy.yaml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
+  .github/workflows/deploy-thursday.yaml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { NodeEnv } from "../common/src/node-env";
+import { Deployment } from "../common/src/deployed-config";
 import { committedEnv, deployedStoreKeys } from "../server/src/config/env";
 import {
   DB_SYNC_KEYS,
@@ -141,6 +141,7 @@ test("deployed paths require the uncommitted keys and allow only the deployed st
   expect(deployed.map(({ prefix }) => prefix)).toEqual([
     "/alliance/staging/server/",
     "/alliance/prod/server/",
+    "/alliance/thursday/server/",
   ]);
   for (const { required, allowed } of deployed) {
     expect(required.has("JWT_SECRET")).toBe(true);
@@ -151,10 +152,22 @@ test("deployed paths require the uncommitted keys and allow only the deployed st
   }
 });
 
+test("thursday's tracked branch may exist before its first deploy or after", () => {
+  const thursday = expectations().filter(({ prefix }) =>
+    prefix.startsWith("/alliance/thursday/deploy/"),
+  );
+  const drift = (names: string[]) => findDrift({ names, expected: thursday });
+  expect(drift([])).toEqual([]);
+  expect(drift(["/alliance/thursday/deploy/TRACKED_BRANCH"])).toEqual([]);
+  expect(drift(["/alliance/thursday/deploy/OTHER"])).toEqual([
+    "/alliance/thursday/deploy/OTHER is not in THURSDAY_DEPLOY_PREFIX in scripts/check-parameter-drift.ts",
+  ]);
+});
+
 test("no key a deployed path may hold is also committed config", () => {
-  for (const nodeEnv of [NodeEnv.Staging, NodeEnv.Production]) {
+  for (const deployment of Object.values(Deployment)) {
     const committed = new Set(
-      Object.entries(committedEnv(nodeEnv)).flatMap(([key, value]) =>
+      Object.entries(committedEnv(deployment)).flatMap(([key, value]) =>
         value === undefined ? [] : [key],
       ),
     );

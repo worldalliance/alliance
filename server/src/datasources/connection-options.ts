@@ -1,5 +1,5 @@
-import { NodeEnv } from "@alliance/common/node-env";
-import { env, requireEnv } from "../config/env";
+import { deploymentSpec } from "@alliance/common/deployed-config";
+import { deploymentOf, env, requireEnv } from "../config/env";
 
 import {
   assertWorktreeDatabase,
@@ -37,8 +37,11 @@ export const connectionOptions = (): PostgresConnectionOptions => {
     subscribers: [SlugSubscriber],
   };
 
-  return env("NODE_ENV") === NodeEnv.Production ||
-    env("NODE_ENV") === NodeEnv.Staging
+  const deployment = deploymentOf({
+    NODE_ENV: env("NODE_ENV"),
+    DEPLOYMENT: env("DEPLOYMENT"),
+  });
+  return deployment && deploymentSpec(deployment).rds
     ? {
         ...shared,
         ssl: {
