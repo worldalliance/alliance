@@ -81,7 +81,7 @@ export class UserVisibilityContextService {
   async userPropertyPresence(userId: number): Promise<UserPropertyPresence> {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      relations: { city: true, communities: true },
+      relations: { city: true },
     });
     if (!user) {
       return emptyUserPropertyPresence();
@@ -101,7 +101,6 @@ export class UserVisibilityContextService {
       staffTitle: user.staffTitle,
       referredById: user.referredById,
       shareInfoPublicly: user.shareInfoPublicly,
-      group: (user.communities?.length ?? 0) > 0,
     });
   }
 

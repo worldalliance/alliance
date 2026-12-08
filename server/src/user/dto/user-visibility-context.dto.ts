@@ -16,7 +16,6 @@ export class UserPropertyPresenceDto implements UserPropertyPresence {
   @ApiProperty() staffTitle: boolean;
   @ApiProperty() referredById: boolean;
   @ApiProperty() shareInfoPublicly: boolean;
-  @ApiProperty() group: boolean;
 
   constructor(input: UserPropertyPresence) {
     this.name = input.name;
@@ -33,7 +32,6 @@ export class UserPropertyPresenceDto implements UserPropertyPresence {
     this.staffTitle = input.staffTitle;
     this.referredById = input.referredById;
     this.shareInfoPublicly = input.shareInfoPublicly;
-    this.group = input.group;
   }
 }
 

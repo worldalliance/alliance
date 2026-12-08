@@ -1007,7 +1007,6 @@ export type UserPropertyPresenceDto = {
     staffTitle: boolean;
     referredById: boolean;
     shareInfoPublicly: boolean;
-    group: boolean;
 };
 
 export type MyVisibilityContextDto = {
