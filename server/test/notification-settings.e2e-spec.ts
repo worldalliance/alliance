@@ -109,7 +109,7 @@ describe("Notification settings (e2e)", () => {
     ).toBe("Jordan Ellis wants to be friends");
   });
 
-  it("starts a signup with action update texts and emails off", async () => {
+  it("starts a signup with action update texts and emails and group join texts off", async () => {
     const signup = await ctx.app.get(UserService).create({
       email: `settings-${++users}@example.com`,
       password: "pass",
@@ -134,6 +134,11 @@ describe("Notification settings (e2e)", () => {
       {
         kind: NotificationKind.ActionUpdates,
         channel: NotificationChannel.Email,
+        override: false,
+      },
+      {
+        kind: NotificationKind.GroupMemberJoined,
+        channel: NotificationChannel.Text,
         override: false,
       },
     ]);
