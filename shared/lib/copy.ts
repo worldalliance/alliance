@@ -455,8 +455,8 @@ export const agreementEnteredCount = ({
   signedCount: number;
 }) =>
   afterInviter
-    ? `and ${Math.max(signedCount - 1, 0).toLocaleString("en-US")} others have entered the agreement.`
-    : `${signedCount.toLocaleString("en-US")} members have entered the agreement.`;
+    ? `and ${Math.max(signedCount - 1, 0).toLocaleString("en-US")} others have entered into the agreement.`
+    : `${signedCount.toLocaleString("en-US")} members have entered into the agreement.`;
 
 /**
  * The 1,000-member milestone, named in four places: the onboarding Scale screen

@@ -15,7 +15,7 @@ export const AGREEMENT_HEADLINE =
   "Join a group of people who can count on each other.";
 
 export const AGREEMENT_NOTE =
-  "This agreement is core to our planning ability. Once you enter it, you become a member.";
+  "This agreement is what makes the Alliance work. Once you enter into it, you become a member.";
 
 /** Overlapping faces stop fitting the panel's width past this on a phone. */
 const FACE_COUNT = 5;

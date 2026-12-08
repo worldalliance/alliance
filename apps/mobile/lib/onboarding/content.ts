@@ -5,10 +5,10 @@ import type { ImageSourcePropType } from "react-native";
 export const GATE_TITLE = "The Alliance";
 
 export const COMMUNITY_HEADLINE =
-  "We’re assembling a community that works together to combat global problems by committing 15 minutes every week.";
+  "We work together to combat global problems by committing 15 minutes every week.";
 
 export const COMMITMENT_HEADLINE =
-  "Members commit to weekly participation, which allows us to plan actions in advance.";
+  "Since we know how many members will show up, we can plan projects with precision.";
 
 export const COMMITMENT_NOTE = "Tap to explore";
 
@@ -16,15 +16,16 @@ export const SCALE_HEADLINE =
   "The larger we are, the more impact we can have. Every new member is vital to us at this experimental stage.";
 
 export const SCALE_NOTE =
-  "Our work is advised by scientists, analysts, and other experts for rigor and effectiveness.";
+  "Our work is advised by scientists, founders, and other experts for rigor and effectiveness.";
 
 export const PRIORITIES_NOTE =
-  "We focus on combatting urgent global crises that result from a lack of human coordination.";
+  "We focus on urgent global crises that could be solved if people worked together consistently.";
 
-export const AGREEMENT_HEADLINE = "Help us build a network of reliability.";
+export const AGREEMENT_HEADLINE =
+  "Join a group of people who can count on each other.";
 
 export const AGREEMENT_NOTE =
-  "This agreement is core to the Alliance. Once you sign it, you become a member.";
+  "This agreement is what makes the Alliance work. Once you enter into it, you become a member.";
 
 export const DETAILS_LINK = "View more details";
 

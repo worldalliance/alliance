@@ -1,7 +1,7 @@
 import { nextMilestone } from "@alliance/shared/lib/copy";
 import { MilestoneKind, type Milestone } from "@alliance/shared/lib/milestones";
 import { useAllianceMemberCount } from "@alliance/shared/lib/useAllianceMemberCount";
-import { priorities, PRIORITIES_NOTE } from "../site/content";
+import { priorities } from "../site/content";
 import {
   GrowthMilestones,
   MilestoneSize,
@@ -12,10 +12,13 @@ import { CommitmentMocks } from "./graphics/CommitmentMocks";
 import { usePriorityRowFit } from "./usePriorityRowFit";
 
 export const COMMUNITY_HEADLINE =
-  "We’re assembling a community that works together to combat global problems by committing 15 minutes every week.";
+  "We work together to combat global problems by committing 15 minutes every week.";
+
+export const PRIORITIES_NOTE =
+  "We focus on urgent global crises that could be solved if people worked together consistently.";
 
 export const COMMITMENT_HEADLINE =
-  "Members commit to weekly participation, which allows us to design projects with precision.";
+  "Since we know how many members will show up, we can plan projects with precision.";
 
 export const COMMITMENT_NOTE = "Tap to view next project.";
 
@@ -23,7 +26,7 @@ export const SCALE_HEADLINE =
   "The larger we are, the more impact we can have. Every new member is vital to us at this experimental stage.";
 
 export const SCALE_NOTE =
-  "Our work is advised by scientists, analysts, and other experts for rigor and effectiveness.";
+  "Our work is advised by scientists, founders, and other experts for rigor and effectiveness.";
 
 /** The reachable half of the track, which is all onboarding shows. */
 const REACHED_MILESTONES: Milestone[] = [

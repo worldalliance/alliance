@@ -3,10 +3,10 @@ import { useId } from "react";
 import { riseStyle, StepHeadline, StepNote } from "./chrome";
 import { PhoneCodeEntry, type PhoneCodeEntryProps } from "./PhoneCodeEntry";
 
-export const PHONE_HEADLINE = "One last thing.";
+export const PHONE_HEADLINE = "Enter your phone number.";
 
 const PHONE_NOTE =
-  "Verify your phone number. We’ll send you a message when a new task is assigned.";
+  "We’ll text you when a new task is assigned. You can change your notification settings later.";
 
 export const PHONE_REFUSED =
   "We can’t accept this number at this time. Enter a different one, or add it later.";
