@@ -215,7 +215,7 @@ export function AgreementStep({
                   className="text-white"
                   style={{ fontSize: scale.ui }}
                 >
-                  Agreement Received
+                  Agreement received
                 </Text>
               </Animated.View>
             )}
