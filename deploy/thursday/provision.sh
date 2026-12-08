@@ -11,7 +11,8 @@ set -euo pipefail
 NAMES=(thurs.thealliance.org thurs.worldalliance.org)
 ADMIN_NAMES=(admin.thurs.thealliance.org admin.thurs.worldalliance.org)
 
-sudo dnf install -y unzip nginx certbot postgresql17-server postgresql17 jq
+# contrib holds the extensions the migrations create: uuid-ossp, citext, pg_trgm.
+sudo dnf install -y unzip nginx certbot postgresql17-server postgresql17 postgresql17-contrib jq
 
 # PostgreSQL listens on localhost only, by default, and asks every TCP client
 # for a password.
