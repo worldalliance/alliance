@@ -11,6 +11,7 @@ import { useCreateFormAdmin } from "@alliance/shared/lib/useFormsAdmin";
 import {
   FormUpdateFailure,
   useAdminTaskFormActions,
+  type FormUpdateError,
 } from "@alliance/shared/lib/useTaskForm";
 import { copyToClipboard } from "@alliance/sharedweb/lib/clipboard";
 import { useCallback, useState } from "react";
@@ -43,6 +44,10 @@ export type DisplayOnlySave = (params: {
 
 const SAVED_AGAIN = "Someone saved again. Review their latest changes.";
 const COPY_FAILED = "Couldn't copy your version.";
+
+const failedSaveMessage = (error: FormUpdateError): string =>
+  (error.kind === FormUpdateFailure.Failed ? error.message : null) ??
+  SAVE_FAILED_FALLBACK;
 
 export function useFormSave({
   displayOnlySave,
@@ -199,7 +204,7 @@ export function useFormSave({
           },
         });
 
-        if (!result.ok && result.error === FormUpdateFailure.Conflict) {
+        if (!result.ok && result.error.kind === FormUpdateFailure.Conflict) {
           const theirs = await fetchTheirs(formId);
           if (R.isSuccess(theirs)) {
             setConflict({
@@ -216,7 +221,7 @@ export function useFormSave({
         }
 
         if (!result.ok) {
-          setSaveError(SAVE_FAILED_FALLBACK);
+          setSaveError(failedSaveMessage(result.error));
           return;
         }
         savedForm = result.value;
@@ -313,7 +318,7 @@ export function useFormSave({
           expectedFormSnapshotId: conflict.theirsSnapshotId,
         },
       });
-      if (!result.ok && result.error === FormUpdateFailure.Conflict) {
+      if (!result.ok && result.error.kind === FormUpdateFailure.Conflict) {
         const theirs = await fetchTheirs(formId);
         if (R.isSuccess(theirs)) {
           setConflict({
@@ -331,7 +336,7 @@ export function useFormSave({
         setConflict(null);
         showSuccessToast("Saved your version");
       } else {
-        setSaveError(SAVE_FAILED_FALLBACK);
+        setSaveError(failedSaveMessage(result.error));
       }
     } catch (error) {
       setSaveError(

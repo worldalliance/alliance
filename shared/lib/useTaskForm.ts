@@ -1,4 +1,4 @@
-import { errorMessage } from "@alliance/common/errorMessage";
+import { errorMessage, refusalMessage } from "@alliance/common/errorMessage";
 import { R, type Result } from "@alliance/common/result";
 import {
   queryOptions,
@@ -70,6 +70,11 @@ export enum FormUpdateFailure {
   Failed = "failed",
 }
 
+export type FormUpdateError =
+  | { kind: FormUpdateFailure.Conflict }
+  /** `message` is the server's refusal, null when it gave none worth showing. */
+  | { kind: FormUpdateFailure.Failed; message: string | null };
+
 /** For admin code that acts on the stored form once; a screen that renders
  * it as it changes reads `useAdminTaskForm`. */
 export function useAdminTaskFormActions() {
@@ -112,22 +117,30 @@ export function useAdminTaskFormActions() {
     }: {
       formId: number;
       body: UpdateFormDto;
-    }): Promise<Result<FormDto, FormUpdateFailure>> => {
+    }): Promise<Result<FormDto, FormUpdateError>> => {
       const sent = await R.fromPromise(
         tasksUpdateFormAdmin({ path: { formId }, body }),
-        (error) => {
+        (error): FormUpdateError => {
           console.error("Failed to save form:", error);
-          return FormUpdateFailure.Failed;
+          return { kind: FormUpdateFailure.Failed, message: null };
         },
       );
       if (!sent.ok) return sent;
       const response = sent.value;
       if (response.data) return R.success(response.data);
-      return R.failure(
-        response.response.status === 409
-          ? FormUpdateFailure.Conflict
-          : FormUpdateFailure.Failed,
-      );
+      const { status } = response.response;
+      if (status === 409)
+        return R.failure({ kind: FormUpdateFailure.Conflict });
+      const message = refusalMessage({
+        status,
+        error: response.error,
+        fallback: "",
+        sessionExpired: "",
+      });
+      return R.failure({
+        kind: FormUpdateFailure.Failed,
+        message: message || null,
+      });
     },
     onSuccess: (result, { formId }) => {
       if (!result.ok) return;

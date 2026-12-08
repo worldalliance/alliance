@@ -3,16 +3,18 @@ import {
   koraIntroFormPages,
   type KoraIntroFormPage,
 } from "@alliance/common/forms/kora-intro";
+import { computeActiveUserKey } from "@alliance/shared/formrenderer";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { useAction } from "@alliance/shared/lib/useAction";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
-import RenderDisplayBlock from "@alliance/sharedweb/forms/RenderDisplayBlock";
+import FormPage from "@alliance/sharedweb/forms/FormPage";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import projectOverview from "../assets/kora-project-overview.png";
+import { useAuth } from "../lib/AuthContext";
 import { YouTubeEmbed } from "./AllianceIntroYouTubeEmbed";
 import { KORA_INTRO_PAGES, KoraIntroMedia } from "./koraIntroPages";
 import LoadFailed from "./LoadFailed";
@@ -99,13 +101,26 @@ const BUILT_IN_PAGES: IntroPage[] = KORA_INTRO_PAGES.map((page) => ({
   ),
 }));
 
-const formIntroPage = (page: KoraIntroFormPage): IntroPage => ({
-  key: page.id,
+const NO_VARIABLES: ReadonlyMap<string, string> = new Map();
+
+// The intro evaluates no conditions and loads no variables, previous answers
+// or location; the admin Form tab warns about blocks that need them.
+const formIntroPage = (params: {
+  page: KoraIntroFormPage;
+  activeUserKey: string | undefined;
+}): IntroPage => ({
+  key: params.page.id,
   content: (
     <div className="mt-2 space-y-6">
-      {page.blocks.map((block, index) => (
-        <RenderDisplayBlock key={block.id ?? index} block={block} />
-      ))}
+      <FormPage
+        elements={params.page.blocks}
+        activeUserKey={params.activeUserKey}
+        isElementCurrentlyVisible={() => true}
+        variableValues={NO_VARIABLES}
+        blockProps={{}}
+        fieldRef={() => () => {}}
+        renderField={() => null}
+      />
     </div>
   ),
 });
@@ -167,17 +182,18 @@ function ActionIntroPages({
   actionId: number;
   onDone: () => void;
 }) {
+  const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
   const action = useAction(actionId);
   const taskFormId = action.data?.taskFormId ?? null;
   const form = useTaskForm(taskFormId);
   const formPages = useMemo(
     () =>
       form.data
-        ? koraIntroFormPages(formSchema.parse(form.data.schema)).map(
-            formIntroPage,
+        ? koraIntroFormPages(formSchema.parse(form.data.schema)).map((page) =>
+            formIntroPage({ page, activeUserKey }),
           )
         : null,
-    [form.data],
+    [form.data, activeUserKey],
   );
   const failed = action.isError ? action : form.isError ? form : null;
   if (failed) {

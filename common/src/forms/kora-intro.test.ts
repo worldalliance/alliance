@@ -4,7 +4,9 @@ import { formSchema } from "./form-schema";
 import {
   koraIntroConditions,
   koraIntroFormPages,
+  KoraIntroGap,
   koraIntroQuestions,
+  koraIntroUnfilled,
 } from "./kora-intro";
 
 const schema = formSchema.parse({
@@ -94,6 +96,52 @@ describe("koraIntroConditions", () => {
     expect(koraIntroConditions(conditioned)).toEqual([
       { pageNumber: 1, block: null },
       { pageNumber: 2, block: "Header Block: For group A" },
+    ]);
+  });
+});
+
+describe("koraIntroUnfilled", () => {
+  it("lists blocks with variables or member data, not plain content or questions", () => {
+    const unfilled = formSchema.parse({
+      ...emptyTaskFormSchema(),
+      pages: [
+        {
+          id: "a",
+          fields: [
+            { type: "display", kind: "header", id: "h", text: "Plain" },
+            { type: "display", kind: "text", id: "t", text: "Hi #{name}" },
+            {
+              type: "input",
+              kind: "textarea",
+              id: "q",
+              label: "Age #{name}",
+            },
+          ],
+        },
+        {
+          id: "b",
+          fields: [
+            {
+              type: "display",
+              kind: "userLocation",
+              id: "loc",
+              title: "Your area",
+            },
+          ],
+        },
+      ],
+    });
+    expect(koraIntroUnfilled(unfilled)).toEqual([
+      {
+        pageNumber: 1,
+        block: "Text Block: Hi #{name}",
+        gap: KoraIntroGap.Variable,
+      },
+      {
+        pageNumber: 2,
+        block: "User Location Block: Your area",
+        gap: KoraIntroGap.MemberData,
+      },
     ]);
   });
 });

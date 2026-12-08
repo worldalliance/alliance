@@ -1,11 +1,14 @@
 import { emptyTaskFormSchema } from "@alliance/common/forms/empty-task-form-schema";
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { koraIntroQuestionsRefusal } from "@alliance/common/forms/kora-intro";
+import request from "supertest";
 import {
   ActionEvent,
   ActionStatus,
 } from "../src/actions/entities/action-event.entity";
 import { Action } from "../src/actions/entities/action.entity";
+import { Form, loadedFormSnapshot } from "../src/tasks/entities/form.entity";
+import { formSchemaOf } from "../src/tasks/form-snapshot-schema";
 import { TasksModule } from "../src/tasks/tasks.module";
 import { createActionAsAdmin, patchActionAsAdmin } from "./action-requests";
 import {
@@ -82,5 +85,42 @@ describe("Kora intro launch guard (e2e)", () => {
       ]),
     );
     await patchActionAsAdmin(ctx, id, { taskKind: "kora_review" }).expect(200);
+  });
+
+  it("refuses saving a question into a launched Kora review task's form", async () => {
+    const header = {
+      id: "h",
+      type: "display" as const,
+      kind: "header" as const,
+      text: "Learn about KORA",
+    };
+    const id = await launchedFormTask(withFields([header]));
+    await patchActionAsAdmin(ctx, id, { taskKind: "kora_review" }).expect(200);
+    const { taskFormId } = await ctx.dataSource
+      .getRepository(Action)
+      .findOneByOrFail({ id });
+    if (taskFormId === null) throw new Error("the task lost its form");
+    const save = (fields: FormSchema["pages"][number]["fields"]) =>
+      request(ctx.app.getHttpServer())
+        .put(`/tasks/updateForm/${taskFormId}`)
+        .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+        .send({ schema: withFields(fields) });
+
+    const refused = await save([
+      header,
+      { id: "age", type: "input", kind: "textarea", label: "Age" },
+    ]).expect(400);
+    expect(refused.body.message).toBe(koraIntroQuestionsRefusal(NAME));
+    const stored = await ctx.dataSource.getRepository(Form).findOneOrFail({
+      where: { id: taskFormId },
+      relations: { formSnapshot: true },
+    });
+    expect(
+      formSchemaOf(loadedFormSnapshot(stored)).pages[0].fields.map(
+        (field) => field.id,
+      ),
+    ).toEqual(["h"]);
+
+    await save([{ ...header, text: "About KORA" }]).expect(200);
   });
 });

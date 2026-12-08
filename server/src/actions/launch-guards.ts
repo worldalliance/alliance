@@ -12,8 +12,9 @@ import { ActionEvent, ActionStatus } from "./entities/action-event.entity";
 
 /**
  * Refuses, inside the writing transaction, a change that leaves any of the
- * actions with a `member_action` event it can't have. Writers of events, or
- * of an action's kind, task form or suite, call it after their writes.
+ * actions with a `member_action` event it can't have. Writers of events, of
+ * an action's kind, task form or suite, or of a form's content call it after
+ * their writes.
  */
 export async function assertLaunchAllowed(
   manager: EntityManager,

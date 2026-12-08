@@ -135,3 +135,23 @@ test("says the intro failed to load, and loads it on retry", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByRole("heading", { name: "About this study" });
 });
+
+test("shows the member their own content in the task-form intro", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = [
+    {
+      fields: [
+        {
+          ...header("For everyone"),
+          manualPerUser: true,
+          manualUserContent: {
+            [String(testAuthUser.id)]: { text: "For this member" },
+          },
+        },
+      ],
+    },
+  ];
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "For this member" });
+});

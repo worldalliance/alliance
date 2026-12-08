@@ -1,6 +1,8 @@
 import {
   koraIntroConditions,
+  KoraIntroGap,
   koraIntroQuestions,
+  koraIntroUnfilled,
   TASK_FORM_IS_KORA_INTRO,
 } from "@alliance/common/forms/kora-intro";
 import { useAdminTaskForm } from "@alliance/shared/lib/useTaskForm";
@@ -39,11 +41,17 @@ export function FormTab({
   );
 }
 
+const GAP_EFFECT: Record<KoraIntroGap, string> = {
+  [KoraIntroGap.Variable]: "shows its variables' names, not their values",
+  [KoraIntroGap.MemberData]: "shows empty",
+};
+
 function KoraIntroBanners({ taskFormId }: { taskFormId: number | null }) {
   const schema =
     taskFormWithSchema(useAdminTaskForm(taskFormId))?.schema ?? null;
   const questions = schema ? koraIntroQuestions(schema) : [];
   const conditions = schema ? koraIntroConditions(schema) : [];
+  const unfilled = schema ? koraIntroUnfilled(schema) : [];
   return (
     <>
       <Banner>
@@ -75,6 +83,21 @@ function KoraIntroBanners({ taskFormId }: { taskFormId: number | null }) {
             {conditions.map(({ pageNumber, block }, index) => (
               <li key={index}>
                 Page {pageNumber}: {block ?? "the whole page"}
+              </li>
+            ))}
+          </ul>
+        </Banner>
+      )}
+      {unfilled.length > 0 && (
+        <Banner tone={BannerTone.Warning}>
+          <p>
+            The intro loads no answers, variables or location, so these show
+            differently from the form.
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {unfilled.map(({ pageNumber, block, gap }, index) => (
+              <li key={index}>
+                Page {pageNumber}: {block}, which {GAP_EFFECT[gap]}
               </li>
             ))}
           </ul>
