@@ -32,6 +32,11 @@ case "$ENVIRONMENT" in
       esac
     fi
     ;;
+  thursday)
+    # deploy-thursday.yaml deploys one run at a time, each at its branch's tip
+    # when it starts, and a branch switch can rightly deploy an older commit,
+    # so every run deploys.
+    ;;
   production)
     tip=$(gh api "$repo/git/ref/heads/production" --jq .object.sha)
     [ "$tip" = "$COMMIT" ] || skip "the production branch now points at $tip."

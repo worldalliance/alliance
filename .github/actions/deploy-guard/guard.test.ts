@@ -168,6 +168,17 @@ describe("guard.sh on production", () => {
   });
 });
 
+test("guard.sh on thursday deploys any commit, opening a thursday-live deployment", () => {
+  const result = guard({ env: { ENVIRONMENT: "thursday" } });
+  expectDeploys(result);
+  expect(result.calls).not.toContain("environment=thursday-live&");
+  expect(result.calls).not.toContain("compare");
+  expect(result.body).toMatchObject({
+    environment: "thursday-live",
+    production_environment: false,
+  });
+});
+
 test("guard.sh fails on an unknown environment", () => {
   const result = guard({ env: { ENVIRONMENT: "prod" } });
   expect(result.code).toBe(1);
