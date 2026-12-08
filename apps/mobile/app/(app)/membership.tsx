@@ -1,7 +1,6 @@
 import {
   getSignedMessage,
   getSuspensionMessage,
-  WEEKLY_COMMITMENT_CONFIRMATION,
 } from "@alliance/shared/lib/contract";
 import {
   membershipAgreement,
@@ -131,8 +130,6 @@ export default function MembershipScreen() {
     lastContractEvent,
     signedName,
     setSignedName,
-    confirmation,
-    setConfirmation,
     isSubmitting,
     canSign,
     sign,
@@ -147,9 +144,7 @@ export default function MembershipScreen() {
     user,
     showError: (message) => Alert.alert("Error", message),
   });
-  useBlockResumeRestart(
-    !latestSigned && (signedName !== "" || confirmation !== ""),
-  );
+  useBlockResumeRestart(!latestSigned && signedName !== "");
 
   const handleContractSuspend = () => {
     Alert.alert(membershipAgreement.suspend, suspendContractConfirmation, [
@@ -262,25 +257,6 @@ export default function MembershipScreen() {
                               >
                                 Signing
                               </Text>
-                            </View>
-
-                            <View className="gap-y-2">
-                              <View className="rounded border border-l-4 border-zinc-200 border-l-green bg-zinc-50 px-4 py-3">
-                                <Text className="italic text-zinc-800">
-                                  {WEEKLY_COMMITMENT_CONFIRMATION}
-                                </Text>
-                              </View>
-                              <TextInput
-                                className={`${inputClasses} min-h-20`}
-                                value={confirmation}
-                                onChangeText={setConfirmation}
-                                placeholder="Type the statement here"
-                                placeholderTextColor="#9ca3af"
-                                accessibilityLabel="Weekly commitment confirmation"
-                                multiline
-                                scrollEnabled={false}
-                                textAlignVertical="top"
-                              />
                             </View>
 
                             <View className="flex-row items-start">

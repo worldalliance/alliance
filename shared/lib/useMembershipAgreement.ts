@@ -23,13 +23,11 @@ export function useMembershipAgreement(params: {
   const latestContract = currentContract.data;
   const contractSignature = useContractSignature();
   const [signedName, setSignedName] = useState("");
-  const [confirmation, setConfirmation] = useState("");
   const [lastContractEvent, setLastContractEvent] =
     useState<ContractEventState>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const canSign =
-    latestContract != null &&
-    canSignAgreement({ signedName, confirmation, isSubmitting });
+    latestContract != null && canSignAgreement({ signedName, isSubmitting });
   // The server always has a current contract, so an empty response failed too.
   const contractLoadFailed =
     failedToLoad(currentContract) || latestContract === null;
@@ -62,7 +60,6 @@ export function useMembershipAgreement(params: {
           date: signed.value.date,
         }),
       );
-      setConfirmation("");
     } else {
       console.error("Error signing contract:", signed.error);
       showError(
@@ -103,8 +100,6 @@ export function useMembershipAgreement(params: {
     lastContractEvent,
     signedName,
     setSignedName,
-    confirmation,
-    setConfirmation,
     isSubmitting,
     canSign,
     sign,

@@ -5,7 +5,6 @@ import {
   signedContractEvent,
   signedContractId,
   suspendedContractEvent,
-  WEEKLY_COMMITMENT_CONFIRMATION,
 } from "./contract";
 import { formatShortDate } from "./dateFormatters";
 
@@ -31,26 +30,15 @@ it.each([
 describe("canSignAgreement", () => {
   const ready = {
     signedName: "Jane Smith",
-    confirmation: WEEKLY_COMMITMENT_CONFIRMATION,
     isSubmitting: false,
   };
 
-  it("allows a named, confirmed signature", () => {
+  it("allows a named signature", () => {
     expect(canSignAgreement(ready)).toBe(true);
-  });
-
-  it("accepts a confirmation with a typo", () => {
-    expect(
-      canSignAgreement({
-        ...ready,
-        confirmation: "I comit to complete each task to the best of my abilty.",
-      }),
-    ).toBe(true);
   });
 
   it.each([
     ["no name", { signedName: "" }],
-    ["a short confirmation", { confirmation: "I commit." }],
     ["a submission in flight", { isSubmitting: true }],
   ])("refuses %s", (_, change) => {
     expect(canSignAgreement({ ...ready, ...change })).toBe(false);
