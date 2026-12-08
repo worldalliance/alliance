@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useConfirmOnPage } from "../../lib/useConfirmOnPage";
@@ -15,6 +16,10 @@ import { ManageTagsDialog } from "./ManageTagsDialog";
 const TABS = ["entries", "emails"] as const;
 type Tab = (typeof TABS)[number];
 
+// On a phone the wrapped filter bar can fill the screen, leaving a fixed-height
+// table no room, so there the whole page scrolls instead.
+const ROOM_TO_FILL = "(min-width: 48rem) and (min-height: 40rem)";
+
 const written = (draft: EmailDraft | null) =>
   draft !== null && (draft.subject.trim() !== "" || draft.body.trim() !== "");
 
@@ -24,6 +29,7 @@ export default function WaitlistPage() {
   const navigate = useNavigate();
   const confirm = useConfirmOnPage();
   const tags = useWaitlistTagsAdmin();
+  const fill = useMediaQuery(ROOM_TO_FILL);
   // The draft lives here, so it survives a visit to the Emails tab.
   const [draft, setDraft] = useState<EmailDraft | null>(() =>
     emailDraftFromState(location.state),
@@ -101,7 +107,7 @@ export default function WaitlistPage() {
 
   return (
     <Page
-      fill
+      fill={fill}
       place={PlaceId.Waitlist}
       actions={actions[tabs.value]}
       tabs={tabs}
