@@ -1,0 +1,17 @@
+[Unit]
+Description=oauth2-proxy, thursday's Google sign-in
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=oauth2-proxy
+EnvironmentFile=/etc/oauth2-proxy/thursday.env
+ExecStart=/usr/local/bin/oauth2-proxy --config=/etc/oauth2-proxy/thursday.cfg
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

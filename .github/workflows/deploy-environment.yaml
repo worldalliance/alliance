@@ -287,6 +287,9 @@ jobs:
             deploy/nginx/check-cert.sh
             deploy/thursday/access.conf
             deploy/thursday/access-map.conf
+            deploy/thursday/install-oauth2-proxy.sh
+            deploy/thursday/oauth2-proxy.cfg
+            deploy/thursday/oauth2-proxy.service
             react-build.zip
           script: |
             df -h ~
@@ -374,11 +377,9 @@ jobs:
             # Every HTTPS vhost includes this directory; only thursday fills it.
             sudo mkdir -p /etc/nginx/alliance-access
             if [ '${{ env.env_name }}' = thursday ]; then
-              ~/secrets_run.sh --path /alliance/thursday/access/ HTPASSWD -- \
-                bash -c 'printf "%s\n" "$HTPASSWD" | sudo tee /etc/nginx/alliance-access.htpasswd > /dev/null' \
-                || { echo "could not write the basic auth file"; exit 1; }
-              sudo chown root:nginx /etc/nginx/alliance-access.htpasswd
-              sudo chmod 640 /etc/nginx/alliance-access.htpasswd
+              ~/secrets_run.sh --path /alliance/thursday/access/ HTPASSWD OAUTH2_PROXY_CLIENT_ID \
+                OAUTH2_PROXY_CLIENT_SECRET OAUTH2_PROXY_COOKIE_SECRET -- bash ~/install-oauth2-proxy.sh \
+                || { echo "could not install oauth2-proxy"; exit 1; }
               sudo install -m 644 ~/access.conf /etc/nginx/alliance-access/thursday.conf
               sudo install -m 644 ~/access-map.conf /etc/nginx/conf.d/alliance-access-map.conf
             fi

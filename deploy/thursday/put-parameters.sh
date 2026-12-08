@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 #
 # Puts thursday's parameters in SSM, once Terraform has created its bucket.
-# Secrets are random and never printed; the one shared password, for the site
-# login and every seeded account, is asked for. A parameter that already exists
-# is kept, so a rerun fills in only what's missing.
+# Secrets are random and never printed. Asked for: the Google OAuth client
+# that oauth2-proxy signs people in with, and the one shared password for every
+# seeded account and the smoke checks. A parameter that already exists is
+# kept, so a rerun fills in only what's missing.
 #
 #   AWS_PROFILE=<admin profile> bash deploy/thursday/put-parameters.sh
 
@@ -35,6 +36,17 @@ printf %s "$bucket" | put /alliance/thursday/server/ASSETS_BUCKET
 for key in DB_PASSWORD JWT_SECRET JWT_REFRESH_SECRET; do
   openssl rand -hex 32 | tr -d '\n' | put "/alliance/thursday/server/$key"
 done
+# oauth2-proxy takes a 32-byte cookie secret; 16 random bytes in hex are 32.
+openssl rand -hex 16 | tr -d '\n' | put /alliance/thursday/access/OAUTH2_PROXY_COOKIE_SECRET
+
+if ! exists /alliance/thursday/access/OAUTH2_PROXY_CLIENT_ID; then
+  read -rp "Google OAuth client ID for thursday: " client_id
+  printf %s "$client_id" | put /alliance/thursday/access/OAUTH2_PROXY_CLIENT_ID
+fi
+if ! exists /alliance/thursday/access/OAUTH2_PROXY_CLIENT_SECRET; then
+  read -rsp "Its client secret: " client_secret && echo
+  printf %s "$client_secret" | put /alliance/thursday/access/OAUTH2_PROXY_CLIENT_SECRET
+fi
 
 login=(/alliance/thursday/seed/SEED_PASSWORD_HASH /alliance/thursday/access/HTPASSWD /alliance/thursday/ci/BASIC_AUTH)
 missing=false

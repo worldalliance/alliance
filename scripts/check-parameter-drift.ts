@@ -16,11 +16,16 @@ const CI_PATH = /^\/alliance\/((staging|thursday)\/)?ci\//;
 export const SHARED_PREFIX = "/alliance/shared/";
 const SHARED_KEYS = ["APPLE_KEY_F9J58D7K92_P8_BASE64", "EC2_SSH_KEY"];
 export const DB_SYNC_PREFIX = "/alliance/staging/db-sync/";
-// Read by scripts/thursday_reseed.sh, nginx on thursday's host, and
+// Read by scripts/thursday_reseed.sh, oauth2-proxy on thursday's host, and
 // deploy-thursday.yaml.
 const THURSDAY_KEYS = {
   "/alliance/thursday/seed/": ["SEED_PASSWORD_HASH"],
-  "/alliance/thursday/access/": ["HTPASSWD"],
+  "/alliance/thursday/access/": [
+    "HTPASSWD",
+    "OAUTH2_PROXY_CLIENT_ID",
+    "OAUTH2_PROXY_CLIENT_SECRET",
+    "OAUTH2_PROXY_COOKIE_SECRET",
+  ],
 };
 // deploy-thursday.yaml writes it on its first run, so it isn't required.
 const THURSDAY_DEPLOY_PREFIX = "/alliance/thursday/deploy/";

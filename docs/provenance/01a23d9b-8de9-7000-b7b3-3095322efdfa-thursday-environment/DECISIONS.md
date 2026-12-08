@@ -114,16 +114,18 @@ Seed accounts sign in with the shared password, whose bcrypt hash is in SSM. Mem
 
 ## Access
 
-nginx basic auth covers thursday's frontend, admin and API, through `deploy/thursday/access.conf`. Every HTTPS vhost includes `/etc/nginx/alliance-access/*.conf`, which is empty on staging and production. A `map` (`deploy/thursday/access-map.conf`) lets two kinds of request through without the login:
+oauth2-proxy (pinned to v7.15.6 by checksum) signs people in with Google, and nginx's `auth_request` asks it about every request to thursday's frontend, admin and API, through `deploy/thursday/access.conf`. Every HTTPS vhost includes `/etc/nginx/alliance-access/*.conf` at server level, which is empty on staging and production. Basic auth was dropped because browsers kept re-prompting on both subdomains; Google sign-in sets a cookie on `.thurs.thealliance.org`, which both subdomains and the admin's cross-origin API calls carry. nginx turns oauth2-proxy's 401 into a redirect to `/oauth2/start`, so no browser prompt is ever triggered. No vhost sets `error_page` or `proxy_intercept_errors`, so the app's own 401s reach the browser unchanged.
 
-- `OPTIONS`, since browsers send CORS preflights without credentials, and admin's API calls are cross-origin.
+A `map` (`deploy/thursday/access-map.conf`) lets two kinds of request through without signing in, checked in the auth subrequest, where nginx's `$request_method` is the main request's:
+
+- `OPTIONS`, since browsers send CORS preflights without cookies, and admin's API calls are cross-origin.
 - Loopback, since the server-side render calls the API on thursday's public name. Provisioning maps that name to `127.0.0.1`.
 
-The htpasswd comes from `/alliance/thursday/access/HTPASSWD` at deploy. The smoke checks read `thursday/ci/BASIC_AUTH` and write it to `~/.curlrc`, so every existing `curl` sends it.
+The deploy (`deploy/thursday/install-oauth2-proxy.sh`) installs oauth2-proxy as a systemd service on `127.0.0.1:4180`, with the client ID, client secret and cookie secret from `/alliance/thursday/access/`. The smoke checks read `thursday/ci/BASIC_AUTH` and write it to `~/.curlrc`; oauth2-proxy accepts that `Authorization: Basic` header against `/alliance/thursday/access/HTPASSWD`, so the checks need no Google account.
 
-`deploy/thursday/put-parameters.sh` writes all three from one prompted password, hashed with the server's bcryptjs (`$2b$`, which the host's libxcrypt reads for nginx), so the site login and the seeded accounts share it. It generates the other secrets at random without printing them, and keeps any parameter that already exists.
+`deploy/thursday/put-parameters.sh` writes the seed hash, `HTPASSWD` and `BASIC_AUTH` from one prompted password, hashed with the server's bcryptjs (`$2b$`, which oauth2-proxy accepts), so the seeded accounts and the smoke checks share it. It asks for the OAuth client's ID and secret, generates the other secrets at random without printing them, and keeps any parameter that already exists.
 
-The `X-Robots-Tag: noindex` header was dropped. nginx drops a server-level `add_header` in every location that sets its own, so the header would have been unreliable, and the login already keeps crawlers out ([EVIDENCE.md](EVIDENCE.md) §4).
+The `X-Robots-Tag: noindex` header was dropped. nginx drops a server-level `add_header` in every location that sets its own, so the header would have been unreliable, and the sign-in already keeps crawlers out ([EVIDENCE.md](EVIDENCE.md) §4).
 
 ## Synthetic Kora project
 
@@ -136,4 +138,4 @@ The seed gains one Kora project with synthetic transcripts, enough to activate i
 
 ## Defaults the user didn't object to
 
-An own host was the user's answer. The rest were agent-proposed and shown to the user without objection: basic auth, skipping tests, typecheck and lint while keeping the build and smoke checks, `NODE_ENV=staging` with its own config, and the `thurs.worldalliance.org` alt name. They're agent decisions, not requirements.
+An own host was the user's answer. The rest were agent-proposed and shown to the user without objection: basic auth (since replaced by Google sign-in at the user's choice), skipping tests, typecheck and lint while keeping the build and smoke checks, `NODE_ENV=staging` with its own config, and the `thurs.worldalliance.org` alt name. They're agent decisions, not requirements.

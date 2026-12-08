@@ -28,6 +28,10 @@ Research by a researcher subagent, checked 2026-12-03. Each finding carries its 
 - **Vendor:** Twilio's test credentials send nothing and cost nothing. [Twilio](https://www.twilio.com/docs/iam/test-credentials)
 - **Vendor:** AWS recommends limiting which processes can reach instance metadata, with a firewall rule per user. [AWS IMDS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-limiting-access.html)
 
+- **Vendor:** oauth2-proxy's nginx integration: `auth_request` to `/oauth2/auth`, `error_page 401` to a sign-in redirect, with `--reverse-proxy` and `--trusted-proxy-ip`. [oauth2-proxy nginx](https://oauth2-proxy.github.io/oauth2-proxy/configuration/integrations/nginx)
+- **Vendor:** its options: `cookie_domains`, `whitelist_domains`, `email_domains`, `htpasswd_file` (bcrypt), `display_htpasswd_form`. [oauth2-proxy options](https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview)
+- **Source:** oauth2-proxy v7.15.6 loads a session from an `Authorization: Basic` header when `htpasswd_file` is set (`oauthproxy.go`, `buildSessionChain`), accepts `$2b$` and `$2y$` bcrypt (`pkg/authentication/basic/htpasswd.go`). nginx handles the preflight and loopback exemptions itself rather than relying on oauth2-proxy's `skip_auth_preflight` and `trusted_ips`, whose effect on `/oauth2/auth` wasn't checked. nginx's `$request_method` reads `r->main` (`src/http/ngx_http_variables.c`), so it is the main request's in a subrequest.
+
 ## Repository findings, 2026-12-03, revision a768b0efd
 
 - Staging's instance role reads SSM `/alliance/staging/db-sync/*`, which holds the production sync's read-only database login (`terraform/secrets.tf:44`, `scripts/sync_prod_to_staging.sh`). It also reads production's asset bucket, apart from `mms-media/*` (`terraform/staging.tf:196`, `terraform/main.tf:453`).

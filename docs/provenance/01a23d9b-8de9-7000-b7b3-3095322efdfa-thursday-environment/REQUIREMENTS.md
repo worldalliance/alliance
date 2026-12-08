@@ -32,4 +32,5 @@ task: Spec a new staging server at thursday.thealliance.org that tracks a GitHub
 ## Delivery and sign-in
 
 - Nothing leaves thursday: no email, no SMS, and no push notifications, Expo push included. (agent-proposed, user-approved)
+- Only people signed in with a Google account on the team's domains reach thursday, through Google sign-in in front of the whole site, replacing the basic-auth login, which kept re-prompting on `thurs` and `admin.thurs`. (user-originated; the domains `worldalliance.org` and `thealliance.org` are agent-assumed, since the user didn't name them) The user creates thursday's own Google OAuth client. (user-originated)
 - Testers sign in to seed accounts with one shared password. Kora participants sign in through the existing test-phone path, which skips delivery. (agent-proposed, user-approved)
