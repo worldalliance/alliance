@@ -386,7 +386,7 @@ export const linkHints = {
 
 export const outputFieldPublicToggle = {
   showPublicly: "Post my response to Activity",
-  hidePublicly: "Don't post my response to Activity",
+  hidePublicly: "Don't show my response to other members",
 } as const;
 
 export const shareInfoPubliclyToggle = {
