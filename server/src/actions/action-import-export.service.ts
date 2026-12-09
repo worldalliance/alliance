@@ -3,10 +3,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { writeUnderLive } from "src/datasources/soft-delete";
 import { ReminderGroupService } from "src/notifs/reminder-group.service";
-import {
-  assertNoPartitionLaunch,
-  followGrid,
-} from "src/suite-partitions/partition-guards";
+import { followGrid } from "src/suite-partitions/partition-guards";
 import { Form } from "src/tasks/entities/form.entity";
 import { FormSnapshotService } from "src/tasks/formsnapshot.service";
 import { parseFormSchemaOrThrow } from "src/tasks/parse-form-schema";
@@ -26,6 +23,7 @@ import {
 } from "./entities/action.entity";
 import { FormSlugSequence, insertForm } from "./form-slug";
 import { GeneralUpdatesService } from "./general-updates.service";
+import { assertLaunchAllowed } from "./launch-guards";
 
 @Injectable()
 export class ActionImportExportService {
@@ -210,7 +208,7 @@ export class ActionImportExportService {
           );
         }
         await followGrid(em, { actionIds: [actionId], entering: true });
-        await assertNoPartitionLaunch(em, [actionId]);
+        await assertLaunchAllowed(em, [actionId]);
 
         return actionRepo.findOneOrFail({
           where: { id: actionId },

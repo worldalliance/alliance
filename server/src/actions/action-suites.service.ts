@@ -5,7 +5,6 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { assertLive, softDeleteCascade } from "src/datasources/soft-delete";
-import { assertNoPartitionLaunch } from "src/suite-partitions/partition-guards";
 import { type Repository } from "typeorm";
 import { ActionParticipantsService } from "./action-participants.service";
 import { ActionsService } from "./actions.service";
@@ -27,6 +26,7 @@ import {
 } from "./entities/action-suite.entity";
 import { Action, loadedActionEvents } from "./entities/action.entity";
 import { GeneralUpdatesService } from "./general-updates.service";
+import { assertLaunchAllowed } from "./launch-guards";
 import { assertPrerequisitesValid } from "./prerequisite-validation";
 
 @Injectable()
@@ -92,7 +92,7 @@ export class ActionSuitesService {
             em: manager,
             actionIds: actions.map((action) => action.id),
           });
-          await assertNoPartitionLaunch(
+          await assertLaunchAllowed(
             manager,
             actions.map((action) => action.id),
           );
@@ -205,7 +205,7 @@ export class ActionSuitesService {
           await em.update(ActionEvent, id, body);
         }
         await assertPrerequisitesValid({ em, actionIds });
-        await assertNoPartitionLaunch(em, actionIds);
+        await assertLaunchAllowed(em, actionIds);
       },
     });
     await this.generalUpdates.syncGeneralUpdateDatesForSuites([suiteId]);

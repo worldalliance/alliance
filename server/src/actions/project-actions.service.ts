@@ -8,7 +8,6 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { assertLive, softDeleteCascade } from "src/datasources/soft-delete";
 import { ReminderGroupService } from "src/notifs/reminder-group.service";
-import { assertNoPartitionLaunch } from "src/suite-partitions/partition-guards";
 import { FormSnapshotService } from "src/tasks/formsnapshot.service";
 import { isUniqueViolation } from "src/utils/db-errors";
 import { DataSource, Repository } from "typeorm";
@@ -31,6 +30,7 @@ import {
 import { Project } from "./entities/project.entity";
 import { insertForm } from "./form-slug";
 import { GeneralUpdatesService } from "./general-updates.service";
+import { assertLaunchAllowed } from "./launch-guards";
 import { assertPrerequisitesValid } from "./prerequisite-validation";
 import { previousProjectStep } from "./project-steps";
 import { sharesSuite } from "./sole-action-suite";
@@ -166,7 +166,7 @@ export class ProjectActionsService {
         const launch = await saveEvent(body.launch);
         if (body.deadline) await saveEvent(body.deadline);
         await assertPrerequisitesValid({ em, actionIds: [actionId] });
-        await assertNoPartitionLaunch(em, [actionId]);
+        await assertLaunchAllowed(em, [actionId]);
         for (const reminder of body.reminders) {
           await this.reminderGroupService.createReminderGroup(
             launch.id,

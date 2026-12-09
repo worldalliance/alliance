@@ -13,12 +13,14 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ActionFormLinksService } from "src/actions/action-form-links.service";
+import { Action } from "src/actions/entities/action.entity";
 import {
   displayFormSlug,
   findFormOwners,
   insertForm,
   renameFormSlug,
 } from "src/actions/form-slug";
+import { assertLaunchAllowed } from "src/actions/launch-guards";
 import { ContractService } from "src/contract/contract.service";
 import { softDeleteCascade } from "src/datasources/soft-delete";
 import { In, type Repository } from "typeorm";
@@ -264,6 +266,15 @@ export class TasksService {
           "This form was changed by someone else since you opened it.",
         );
       }
+
+      const actions = await em.find(Action, {
+        where: { taskFormId: formId },
+        select: { id: true },
+      });
+      await assertLaunchAllowed(
+        em,
+        actions.map((action) => action.id),
+      );
 
       if (snapshotChanged) {
         await this.formSnapshotService.recordHistorical({

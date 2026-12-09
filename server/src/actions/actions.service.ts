@@ -12,10 +12,7 @@ import {
   writeUnderLive,
 } from "src/datasources/soft-delete";
 import { EditableContent } from "src/forum/entities/editablecontent.entity";
-import {
-  assertNoPartitionLaunch,
-  followGrid,
-} from "src/suite-partitions/partition-guards";
+import { followGrid } from "src/suite-partitions/partition-guards";
 import { Form } from "src/tasks/entities/form.entity";
 import { User } from "src/user/entities/user.entity";
 import type {
@@ -60,6 +57,7 @@ import {
 } from "./entities/action.entity";
 import { FormSlugSequence, slugFormForAction } from "./form-slug";
 import { GeneralUpdatesService } from "./general-updates.service";
+import { assertLaunchAllowed } from "./launch-guards";
 import {
   assertNotAPrerequisite,
   assertPrerequisitesValid,
@@ -433,7 +431,7 @@ export class ActionsService {
           actionIds: [id],
           entering: suiteId != null && suiteId !== oldSuiteId,
         });
-        await assertNoPartitionLaunch(em, [id]);
+        await assertLaunchAllowed(em, [id]);
         if (newName !== undefined && suiteId != null) {
           await renameSoleActionSuite(em, {
             suiteId,

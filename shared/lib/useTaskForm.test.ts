@@ -20,6 +20,7 @@ let storedStatus = 200;
 let storedRequests = 0;
 let heldResponse: Promise<void> | null = null;
 let updateStatus = 200;
+const UPDATE_REFUSAL = "Changed";
 let updateUnreachable = false;
 
 serveApi(
@@ -42,7 +43,7 @@ serveApi(
       if (updateUnreachable) throw new TypeError("Failed to fetch");
       return updateStatus === 200
         ? Response.json({ ...stored, formSnapshotId: 2 })
-        : Response.json({ message: "Changed" }, { status: updateStatus });
+        : Response.json({ message: UPDATE_REFUSAL }, { status: updateStatus });
     },
   }),
 );
@@ -153,15 +154,21 @@ it("caches the saved form and invalidates the forms derived from it", async () =
   );
 });
 
-it("tells a conflicting save from a failed one, caching neither", async () => {
+it("tells a conflicting save from a refused or failed one, caching none", async () => {
   const { client, actions } = adminActions();
   client.setQueryData(queryKeys.formsAdmin(), []);
   const save = () => actions().updateForm({ formId: 7, body: { schema: {} } });
 
   updateStatus = 409;
-  expect(await save()).toEqual(R.failure(FormUpdateFailure.Conflict));
+  expect(await save()).toEqual(R.failure({ kind: FormUpdateFailure.Conflict }));
   updateStatus = 400;
-  expect(await save()).toEqual(R.failure(FormUpdateFailure.Failed));
+  expect(await save()).toEqual(
+    R.failure({ kind: FormUpdateFailure.Failed, message: UPDATE_REFUSAL }),
+  );
+  updateStatus = 500;
+  expect(await save()).toEqual(
+    R.failure({ kind: FormUpdateFailure.Failed, message: null }),
+  );
 
   expect(client.getQueryData(queryKeys.taskFormAdmin(7))).toBeUndefined();
   expect(client.getQueryState(queryKeys.formsAdmin())?.isInvalidated).toBe(
@@ -262,6 +269,8 @@ it("fails a save that never reached the server", async () => {
     body: { schema: {} },
   });
 
-  expect(result).toEqual(R.failure(FormUpdateFailure.Failed));
+  expect(result).toEqual(
+    R.failure({ kind: FormUpdateFailure.Failed, message: null }),
+  );
   expect(client.getQueryData(queryKeys.taskFormAdmin(7))).toBeUndefined();
 });

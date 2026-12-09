@@ -135,7 +135,10 @@ export default function KoraReviewPage() {
       return frame(
         // `site-sans` gives the intro and review the member app's face, as members see them.
         <div className="site-sans contents">
-          <KoraIntroGate seenKey={koraIntroSeenKey.reviewer(state.reviewerId)}>
+          <KoraIntroGate
+            seenKey={koraIntroSeenKey.reviewer(state.reviewerId)}
+            introActionId={null}
+          >
             {(intro) => (
               <KoraAssignmentReview
                 state={state}

@@ -1,3 +1,5 @@
+import { emptyTaskFormSchema } from "@alliance/common/forms/empty-task-form-schema";
+import { formSchema } from "@alliance/common/forms/form-schema";
 import { describe, expect, it } from "bun:test";
 import { TextSource } from "./actionTextFindings";
 import {
@@ -15,7 +17,7 @@ const schedule = {
   memberActionAt: new Date("2026-01-16T03:00:00Z"),
   officeActionAt: new Date("2026-01-23T07:59:00Z"),
 };
-const action = { id: 1 };
+const action = { id: 1, taskKind: "form" as const };
 const finding = {
   key: "f1",
   dismissKey: "d1",
@@ -31,7 +33,9 @@ const finding = {
 
 const ready = {
   data: {
-    actions: [{ action, unready: [], ownMemberStart: null }],
+    actions: [
+      { action, unready: [], ownMemberStart: null, taskFormSchema: null },
+    ],
     recipientCount: 1,
     textFindings: [finding],
     errors: [],
@@ -59,7 +63,12 @@ describe("launchBlockers", () => {
       label: "Part of a project",
       isReady: false,
     };
-    const entry = { action, unready: [body, project], ownMemberStart: null };
+    const entry = {
+      action,
+      unready: [body, project],
+      ownMemberStart: null,
+      taskFormSchema: null,
+    };
     const dismissed = new Set([
       ...ready.dismissedKeys,
       ...checklistDismissKeys(entry),
@@ -122,12 +131,51 @@ describe("launchBlockers", () => {
         data: {
           ...ready.data,
           actions: [
-            { action, unready: [], ownMemberStart: "2026-01-10T03:00:00Z" },
+            {
+              action,
+              unready: [],
+              ownMemberStart: "2026-01-10T03:00:00Z",
+              taskFormSchema: null,
+            },
           ],
         },
       }),
     ).toEqual([
       "1 task already has its own members taking action event. Delete it, or take the task out of the suite, before launching.",
+    ]);
+  });
+
+  it("refuses a Kora review task whose form has questions, and only that", () => {
+    const withQuestion = {
+      ...emptyTaskFormSchema(),
+      pages: [
+        {
+          id: "p1",
+          fields: [
+            {
+              type: "input" as const,
+              kind: "textarea" as const,
+              id: "q1",
+              label: "Age",
+            },
+          ],
+        },
+      ],
+    };
+    const entry = (taskKind: "form" | "kora_review") => ({
+      action: { id: 1, taskKind },
+      unready: [],
+      ownMemberStart: null,
+      taskFormSchema: formSchema.parse(withQuestion),
+    });
+    const run = (taskKind: "form" | "kora_review") =>
+      messages({
+        ...ready,
+        data: { ...ready.data, actions: [entry(taskKind)] },
+      });
+    expect(run("form")).toEqual([]);
+    expect(run("kora_review")).toEqual([
+      "1 Kora review task has questions in its task form. A Kora intro can only show content: remove the questions on the task's Form tab.",
     ]);
   });
 
@@ -210,6 +258,7 @@ describe("launchBlockers", () => {
                 { id: "body", label: "Full body content", isReady: false },
               ],
               ownMemberStart: null,
+              taskFormSchema: null,
             },
           ],
           errors: ["Couldn't load the task A."],
