@@ -5,6 +5,7 @@ import type {
   TextareaField,
   TextField,
 } from "@alliance/common/forms/form-schema";
+import { useNumberText } from "@alliance/shared/forms/useNumberText";
 import { cn } from "@alliance/shared/styles/util";
 import { TextInput, type TextInputProps, View } from "react-native";
 import CharacterLimitNotice from "../system/CharacterLimitNotice";
@@ -138,9 +139,7 @@ export function NumberInputField({
   required,
 }: FieldInputProps<NumberField>) {
   const inputBase = inputClasses({ hasError: errorMessage !== null, disabled });
-  const numberDecimalPlaces = field.allowDecimals
-    ? (field.decimalPlaces ?? undefined)
-    : undefined;
+  const { text, onType, onCommit } = useNumberText({ field, value, onChange });
   return (
     <View>
       <RenderLabel
@@ -152,27 +151,18 @@ export function NumberInputField({
       <TextInput
         accessibilityLabel={fieldAccessibilityLabel(field)}
         className={inputBase}
-        value={value === undefined || value === null ? "" : String(value)}
-        onChangeText={(text) => {
-          if (text.trim() === "") {
-            onChange?.("");
+        value={text}
+        onChangeText={(typed) => {
+          const next = typed.trim().replace(/e[-+]?$/i, "");
+          if (
+            !/^[-+]?(\d*\.?\d*|(\d+\.?\d*|\.\d+)e[-+]?\d+)$/i.test(next) ||
+            Math.abs(Number(next)) === Infinity
+          ) {
             return;
           }
-          if (field.allowDecimals && /^-?\d*\.?\d*$/.test(text)) {
-            const next = parseFloat(text);
-            if (Number.isNaN(next)) {
-              onChange?.("");
-            } else if (numberDecimalPlaces !== undefined) {
-              const factor = Math.pow(10, numberDecimalPlaces);
-              onChange?.(Math.round(next * factor) / factor);
-            } else {
-              onChange?.(next);
-            }
-            return;
-          }
-          const next = parseFloat(text);
-          onChange?.(Number.isNaN(next) ? "" : next);
+          onType(next);
         }}
+        onBlur={onCommit}
         onFocus={onFocus}
         keyboardType={field.allowDecimals ? "decimal-pad" : "numeric"}
         editable={!disabled}
