@@ -189,7 +189,7 @@ export function createSurveys(ctx: SurveysCtx) {
     },
     {
       id: "exit_q6",
-      q: "Did the session take about 12 minutes?",
+      q: "Did the session take about 15 minutes?", // 12 minutes is a slight adjustment but the target is still 15 minutes of members' time
       opts: {
         shorter: "Shorter",
         about_right: "About right",
