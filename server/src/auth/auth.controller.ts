@@ -38,7 +38,6 @@ import { IsEnum, IsOptional } from "class-validator";
 import type { Request as ExpressRequest, Response } from "express";
 import { PosthogService } from "src/posthog/posthog.service";
 import { OnlyThrottle } from "src/utils/throttle";
-import { env, requireEnv } from "../config/env";
 import { AuthService } from "./auth.service";
 import {
   AuthMeResponseDto,
@@ -58,7 +57,7 @@ import { AuthGuard } from "./guards/auth.guard";
 import { RefreshTokenGuard } from "./guards/refresh.guard";
 import { Public } from "./public.decorator";
 import { OAUTH_THROTTLE, SIGNUP_THROTTLE } from "./signup-throttle.config";
-import { siteUrlForHost } from "./site-url";
+import { siteUrlForRequest } from "./site-url";
 import {
   extractGuestTokenFromCookie,
   extractRefreshTokenFromCookie,
@@ -179,7 +178,7 @@ export class AuthController {
     @Body() body: ReviewSignInDto,
     @Res() res: Response,
   ): Promise<void> {
-    const siteUrl = this.siteUrl(req);
+    const siteUrl = siteUrlForRequest(req);
     const tokens = await R.fromPromise(
       this.authService.reviewLogin(body.email, body.password),
     );
@@ -404,14 +403,6 @@ export class AuthController {
 
     this.authService.setAuthCookies(res, access_token, refresh_token);
 
-    res.redirect(this.siteUrl(req) + "/tasks");
-  }
-
-  private siteUrl(req: ExpressRequest): string {
-    return siteUrlForHost({
-      host: req.get("host"),
-      appUrl: requireEnv("APP_URL"),
-      altAppUrl: env("ALT_APP_URL"),
-    });
+    res.redirect(siteUrlForRequest(req) + "/tasks");
   }
 }

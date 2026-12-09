@@ -11,13 +11,12 @@ import {
 } from "@nestjs/common";
 import { ApiOkResponse, ApiQuery, ApiResponse } from "@nestjs/swagger";
 import type { Request as ExpressRequest, Response } from "express";
-import { env, requireEnv } from "../config/env";
 import { AuthService } from "./auth.service";
 import { WebHandoffDto } from "./dto/web-handoff.dto";
 import { AuthGuard } from "./guards/auth.guard";
 import { NotImpersonatingGuard } from "./guards/not-impersonating.guard";
 import { OAuthSessionService } from "./oauth/oauth-session.service";
-import { siteUrlForHost } from "./site-url";
+import { siteUrlForRequest } from "./site-url";
 import type { JwtRequest } from "./tokens";
 import { sitePath, WebHandoffService } from "./web-handoff.service";
 
@@ -62,11 +61,6 @@ export class WebHandoffController {
       );
       this.authService.setAuthCookies(res, access_token, refresh_token);
     }
-    const site = siteUrlForHost({
-      host: req.get("host"),
-      appUrl: requireEnv("APP_URL"),
-      altAppUrl: env("ALT_APP_URL"),
-    });
-    res.redirect(site + sitePath(next, "/"));
+    res.redirect(siteUrlForRequest(req) + sitePath(next, "/"));
   }
 }
