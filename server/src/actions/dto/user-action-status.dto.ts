@@ -75,6 +75,7 @@ export class UserActionStatusDto {
   @ApiProperty()
   deadlinePassed: boolean;
 
+  /** Read-only preview before launch, for staff in staff preview and for authors who can open the action only as its author; named for the first. */
   @ApiProperty()
   staffPreview: boolean;
 

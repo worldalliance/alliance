@@ -248,9 +248,11 @@ export function resolveUserActionStatus(params: {
     ActionActivity,
     "id" | "type" | "createdAt" | "declineReason" | "isMoral" | "outOfTime"
   >[];
+  /** Whether the viewer sees the action read-only as its author (`ActionVisibilityService.isAuthorPreview`). */
+  authorPreview: boolean;
   now: Date;
 }): UserActionStatus {
-  const { action, user, cohort, activities, now } = params;
+  const { action, user, cohort, activities, authorPreview, now } = params;
 
   const dismissed = activities.some(
     (activity) => activity.type === ActionActivityType.USER_DISMISSED,
@@ -333,7 +335,8 @@ export function resolveUserActionStatus(params: {
     ),
     deadlineAt,
     deadlinePassed,
-    staffPreview: isStaffPreviewActiveFor({ user, action, now }),
+    staffPreview:
+      authorPreview || isStaffPreviewActiveFor({ user, action, now }),
     display: resolveUserActionPillStatus({
       isJoined: isParticipant,
       isAway: cohort.admitted && awayDuringWindow,

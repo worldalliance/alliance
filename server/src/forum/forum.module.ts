@@ -1,3 +1,4 @@
+import { ActionVisibilityModule } from "src/actions/action-visibility.module";
 import { Module, forwardRef } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Action } from "src/actions/entities/action.entity";
@@ -36,6 +37,7 @@ import { LegacyDeletedFlagService } from "./legacy-deleted-flag.service";
       Action,
       PostTag,
     ]),
+    ActionVisibilityModule,
     MailModule,
     MmsModule,
     forwardRef(() => NotifsModule),

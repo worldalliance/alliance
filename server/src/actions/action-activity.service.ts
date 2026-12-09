@@ -29,6 +29,7 @@ import {
 } from "./action-activity-status";
 import { ActionParticipantsService } from "./action-participants.service";
 import { ActionsService } from "./actions.service";
+import { ActionVisibilityService } from "./action-visibility.service";
 import {
   ActionActivityDto,
   CreateActionActivityDto,
@@ -81,6 +82,7 @@ export class ActionActivityService {
     @InjectRepository(ActionActivity)
     private readonly actionActivityRepository: Repository<ActionActivity>,
     private readonly actionsService: ActionsService,
+    private readonly actionVisibility: ActionVisibilityService,
     private readonly participants: ActionParticipantsService,
     private readonly memberActions: MemberActionsService,
     private readonly userService: UserService,
@@ -129,6 +131,7 @@ export class ActionActivityService {
 
     if (!adminCreated) {
       assertNotInStaffPreview(action);
+      await this.actionVisibility.assertNotInAuthorPreview({ action, userId });
     }
 
     if (

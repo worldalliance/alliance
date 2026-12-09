@@ -22,6 +22,7 @@ import {
   assertWithdrawalHasReason,
 } from "src/actions/action-activity.service";
 import { ActionFormVariantService } from "src/actions/action-form-variant.service";
+import { ActionVisibilityService } from "src/actions/action-visibility.service";
 import { Action, parseAction } from "src/actions/entities/action.entity";
 import {
   FollowUpForm,
@@ -95,6 +96,7 @@ export class FormSubmissionService {
     private followUpFormRepository: TypedRepository<FollowUpForm>,
     private userService: UserService,
     private readonly actionActivityService: ActionActivityService,
+    private readonly actionVisibility: ActionVisibilityService,
     private contractService: ContractService,
     private formSnapshotService: FormSnapshotService,
     private actionFormVariantService: ActionFormVariantService,
@@ -110,22 +112,10 @@ export class FormSubmissionService {
     const form = await this.tasksService.getForm(formId);
     const user = await this.userService.findOneOrFail(userId);
 
-    await assertAssignedForm(this.actionFormVariantService, {
+    const action = await this.actionOpenToSubmission({
       actionId: submitFormDto.actionId,
       userId,
       formId,
-    });
-
-    const action = await this.actionRepository.findOne({
-      where: { id: submitFormDto.actionId },
-      relations: { events: true },
-    });
-    if (action) {
-      assertNotInStaffPreview(action);
-    }
-    await assertActionNotSubmitted(this.actionFormVariantService, {
-      actionId: submitFormDto.actionId,
-      userId,
     });
 
     // One instant for both completion checks, so a deadline passing
@@ -357,22 +347,7 @@ export class FormSubmissionService {
     assertWithdrawalHasReason(withdrawal);
     const form = await this.tasksService.getForm(formId);
     const user = await this.userService.findOneOrFail(userId);
-    await assertAssignedForm(this.actionFormVariantService, {
-      actionId,
-      userId,
-      formId,
-    });
-    const action = await this.actionRepository.findOne({
-      where: { id: actionId },
-      relations: { events: true },
-    });
-    if (action) {
-      assertNotInStaffPreview(action);
-    }
-    await assertActionNotSubmitted(this.actionFormVariantService, {
-      actionId,
-      userId,
-    });
+    await this.actionOpenToSubmission({ actionId, userId, formId });
 
     const assignedRow = await this.formRowAssignmentService.memberRow(
       form,
@@ -449,5 +424,30 @@ export class FormSubmissionService {
     }
 
     return ids;
+  }
+
+  private async actionOpenToSubmission(params: {
+    actionId: number;
+    userId: number;
+    formId: number;
+  }): Promise<Action | null> {
+    const { actionId, userId } = params;
+    await assertAssignedForm(this.actionFormVariantService, params);
+    const action = await this.actionRepository.findOne({
+      where: { id: actionId },
+      relations: { events: true },
+    });
+    if (action) {
+      assertNotInStaffPreview(action);
+      await this.actionVisibility.assertNotInAuthorPreview({
+        action: parseAction(action),
+        userId,
+      });
+    }
+    await assertActionNotSubmitted(this.actionFormVariantService, {
+      actionId,
+      userId,
+    });
+    return action;
   }
 }

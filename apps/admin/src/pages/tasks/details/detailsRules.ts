@@ -63,7 +63,7 @@ export const detailsSaveNote = (
       return "Creates a draft whose page opens at once to anyone with the link.";
     if (form.staffPreview)
       return "Creates a draft that staff see at once on their home pages.";
-    return "Creates a draft with no events: members can't see it until it launches.";
+    return "Creates a draft with no events: only admins, and its authors by link, see it until it launches.";
   }
   if (task.status !== "draft" && !task.archived)
     return "This task is live: a save reaches members at once.";

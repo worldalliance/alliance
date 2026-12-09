@@ -1,5 +1,6 @@
+import { hasMemberActionStarted } from "@alliance/common/actionEvent";
 import { ActionTaskKind } from "@alliance/common/actionTask";
-import { Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "src/user/entities/user.entity";
 import { In, type Repository } from "typeorm";
@@ -56,9 +57,61 @@ export class ActionVisibilityService {
     return null;
   }
 
-  /** Whether the action's page opens for the user: a public-only action opens for anyone, though feeds leave it out. */
+  /** Whether the action's page opens for the user: a public-only action opens for anyone, and an unarchived one for its authors, though feeds leave both out. */
   async userCanOpenAction(params: ActionAccessParams): Promise<boolean> {
-    return params.action.publicOnly || this.userCanSeeAction(params);
+    const { action, user } = params;
+    return (
+      action.publicOnly ||
+      (await this.userCanSeeAction(params)) ||
+      (!!user &&
+        !action.archived &&
+        (await this.isActionAuthor({ actionId: action.id, userId: user.id })))
+    );
+  }
+
+  /** Whether the user opens the action only as its author, before members can start taking action: they see it read-only. */
+  async isAuthorPreview(params: {
+    action: ParsedAction;
+    user: User;
+    now: Date;
+  }): Promise<boolean> {
+    const { action, user, now } = params;
+    if (
+      action.publicOnly ||
+      hasMemberActionStarted(loadedActionEvents(action), now)
+    ) {
+      return false;
+    }
+    return (
+      (await this.isActionAuthor({ actionId: action.id, userId: user.id })) &&
+      !(await this.userCanSeeAction({ action, user, now }))
+    );
+  }
+
+  async assertNotInAuthorPreview(params: {
+    action: ParsedAction;
+    userId: number;
+  }): Promise<void> {
+    const user = await this.loadUserForActionVisibility(params.userId);
+    if (
+      user &&
+      (await this.isAuthorPreview({
+        action: params.action,
+        user,
+        now: new Date(),
+      }))
+    ) {
+      throw new ForbiddenException("This action hasn't launched yet");
+    }
+  }
+
+  private isActionAuthor(params: {
+    actionId: number;
+    userId: number;
+  }): Promise<boolean> {
+    return this.actionRepository.exists({
+      where: { id: params.actionId, authors: { id: params.userId } },
+    });
   }
 
   async userCanSeeAction(params: ActionAccessParams): Promise<boolean> {
