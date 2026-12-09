@@ -7,6 +7,8 @@ import {
   resolveFormValue,
 } from "@alliance/shared/forms/formValueUpdater";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, spyOn } from "bun:test";
+import * as Localization from "expo-localization";
 import { useState } from "react";
 import { NumberInputField } from "./TextFields";
 
@@ -127,5 +129,52 @@ describe("NumberInputField", () => {
     });
     fireEvent.blur(box());
     expect(box().value).toBe("1");
+  });
+
+  const mockSeparator = (decimalSeparator: string) =>
+    beforeEach(() => {
+      const [locale] = Localization.useLocales();
+      spyOn(Localization, "useLocales").mockReturnValue([
+        { ...locale, decimalSeparator },
+      ]);
+    });
+
+  describe("where the decimal separator goes with other digits", () => {
+    mockSeparator("٫");
+
+    it("shows a point", () => {
+      expect(typeKeys("4.5")).toEqual({ shown: "4.5", answer: 4.5 });
+    });
+  });
+
+  describe("where the decimal separator is a comma", () => {
+    mockSeparator(",");
+
+    it("keeps a typed comma", () => {
+      expect(typeKeys("4,5")).toEqual({ shown: "4,5", answer: 4.5 });
+    });
+
+    it("reads a point and shows a comma", () => {
+      expect(typeKeys("4.5")).toEqual({ shown: "4,5", answer: 4.5 });
+    });
+
+    it("cuts the box to the decimal limit when left", () => {
+      typeKeys("4,000");
+      fireEvent.blur(box());
+      expect(box().value).toBe("4");
+    });
+
+    it("ignores text with both a point and a comma", () => {
+      typeKeys("4");
+      change("1.234,5");
+      expect(box().value).toBe("4");
+    });
+
+    it("leaves a decimal for validation where decimals are off", () => {
+      expect(typeKeys("4,5", wholeNumber)).toEqual({
+        shown: "4,5",
+        answer: 4.5,
+      });
+    });
   });
 });

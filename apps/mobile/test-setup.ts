@@ -115,6 +115,9 @@ mock.module("expo-application", () => ({
 }));
 mock.module("uniwind", () => ({ useResolveClassNames: () => ({}) }));
 mock.module("react-native-markdown-display", () => ({ default: Host }));
+mock.module("expo-localization", () => ({
+  useLocales: () => [{ decimalSeparator: "." }],
+}));
 const secureStore = new Map<string, string>();
 mock.module("expo-secure-store", () => ({
   getItemAsync: async (key: string) => secureStore.get(key) ?? null,

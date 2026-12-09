@@ -1,5 +1,14 @@
 # Evidence
 
+## Decimal separators by region
+
+Measured 2026-12-09 with Node 26.8.1 (ICU 78.3, CLDR 48): `Intl.NumberFormat(tag).formatToParts(1.1)` for each of the 242 two- and three-letter languages `Intl.NumberFormat` supports, alone and with each of 280 region codes.
+
+- Where the digits are 0-9, the separator is always `,` or `.`.
+- The only other separator is `٫` (U+066B), always with other digits, in languages such as Arabic, Persian and Urdu.
+
+In a browser, `expo-localization` 57.0.2 takes the second UTF-16 code unit of `(1.1).toLocaleString(tag)` as the separator (`src/ExpoLocalization.ts`). The same expression in that Node for `ff-Adlm-GN-u-nu-adlm`, whose digits take two code units each, gives U+DD51, half of the digit 1.
+
 ## Submitting without leaving the box
 
 Checked 2026-12-09: whether pressing a form's submit button can leave the focus in a number box.

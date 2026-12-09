@@ -7,6 +7,7 @@ import type {
 } from "@alliance/common/forms/form-schema";
 import { useNumberText } from "@alliance/shared/forms/useNumberText";
 import { cn } from "@alliance/shared/styles/util";
+import { useLocales } from "expo-localization";
 import { TextInput, type TextInputProps, View } from "react-native";
 import CharacterLimitNotice from "../system/CharacterLimitNotice";
 import { fieldAccessibilityLabel } from "./fieldAccessibilityLabel";
@@ -140,6 +141,8 @@ export function NumberInputField({
 }: FieldInputProps<NumberField>) {
   const inputBase = inputClasses({ hasError: errorMessage !== null, disabled });
   const { text, onType, onCommit } = useNumberText({ field, value, onChange });
+  // Other separators only go with digits this box can't read.
+  const separator = useLocales()[0].decimalSeparator === "," ? "," : ".";
   return (
     <View>
       <RenderLabel
@@ -151,9 +154,12 @@ export function NumberInputField({
       <TextInput
         accessibilityLabel={fieldAccessibilityLabel(field)}
         className={inputBase}
-        value={text}
+        value={text.replace(".", separator)}
         onChangeText={(typed) => {
-          const next = typed.trim().replace(/e[-+]?$/i, "");
+          const next = typed
+            .trim()
+            .replace(separator, ".")
+            .replace(/e[-+]?$/i, "");
           if (
             !/^[-+]?(\d*\.?\d*|(\d+\.?\d*|\.\d+)e[-+]?\d+)$/i.test(next) ||
             Math.abs(Number(next)) === Infinity
