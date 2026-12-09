@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict pB23TOszRgOTrOMaADAupV1pHTB8F15v1BjwSCL44rMPPVJhpbva8rLtGO2FbEq
+\restrict 22HQiESc1HiaThuu6paBDHLsjbgLdIB5V0Kwl0fSlMfDTLSyobsLqSp4IbVLW7m
 
 -- Dumped from database version 17.10 (Homebrew)
 -- Dumped by pg_dump version 17.10 (Homebrew)
@@ -24,25 +24,13 @@ SET row_security = off;
 --
 
 COPY public.action_suite (id, name, "createdAt", "updatedAt", "deletedAt") FROM stdin;
-2	Week 1: BYOC + Quotes	2025-11-03 11:28:58.725583-08	2025-11-03 11:28:58.725583-08	\N
-3	Week 2: Inequality discussion	2025-11-03 12:52:11.689428-08	2025-11-03 12:52:11.689428-08	\N
-4	Week 3: Personalize reminders + Nonprofit website feedback	2025-11-03 12:52:41.18727-08	2025-11-03 12:52:41.18727-08	\N
-5	Week 4: $1000 voting + action/problem suggestions	2025-11-03 12:53:19.957704-08	2025-11-03 12:53:19.957704-08	\N
-6	Week 5: $1000 voting + pothole preparation 	2025-11-11 18:42:20.893173-08	2025-11-11 18:42:20.893173-08	\N
-7	Week 6: Report a pothole	2025-11-11 19:54:52.322429-08	2025-11-11 19:54:52.322429-08	\N
-8	Week 7: Feedback	2025-11-22 12:46:14.615243-08	2025-11-22 12:46:14.615243-08	\N
-9	Week 8: AI data use	2025-12-02 21:59:15.074743-08	2025-12-02 21:59:15.074743-08	\N
-10	Week 9: Local problem identification	2025-12-09 18:08:39.678421-08	2025-12-09 18:08:39.678421-08	\N
-11	Week 10: AI Privacy FaF campiagn + read updates	2025-12-16 22:07:26.622214-08	2025-12-16 22:07:26.622214-08	\N
-12	Week 11: Submit public comment	2025-12-25 22:30:28.071961-08	2025-12-25 22:30:28.071961-08	\N
-13	Week 11: Review three previous Alliance actions	2025-12-25 23:15:37.888061-08	2025-12-25 23:15:37.888061-08	\N
-14	Week 12: Member directory + e-waste planning	2026-01-07 18:17:41.886112-08	2026-01-07 18:17:41.886112-08	\N
-17	Week 13: E-waste	2026-01-14 16:47:53.920641-08	2026-01-14 16:47:53.920641-08	\N
-16	Week 13: Expert AMA + progress update	2026-01-14 15:48:58.343678-08	2026-01-14 15:48:58.343678-08	\N
-19	Week 14: Collect unclaimed property for a potential future donation	2026-01-16 23:23:40.435283-08	2026-01-16 23:23:40.435283-08	\N
-20	Week 15: Culture discussion	2026-01-29 18:37:20.043503-08	2026-01-29 18:37:20.043503-08	\N
-21	Week 16: Growth reading + invites	2026-02-05 16:12:18.074446-08	2026-02-05 16:12:18.074446-08	\N
 1	Onboarding	2025-11-03 11:27:59.186297-08	2025-11-03 11:27:59.186297-08	\N
+100	Week 1: Street sweep	2025-12-30 10:00:00-08	2025-12-30 10:00:00-08	\N
+101	Week 2: Library cards	2025-12-30 10:00:00-08	2025-12-30 10:00:00-08	\N
+102	Week 3: Kitchen energy check	2025-12-30 10:00:00-08	2025-12-30 10:00:00-08	\N
+103	Week 4: Rain barrel rebates	2025-12-30 10:00:00-08	2025-12-30 10:00:00-08	\N
+104	Week 5: Thank-you notes and next month's project	2025-12-30 10:00:00-08	2025-12-30 10:00:00-08	\N
+105	Week 6: Pollinator patches	2025-12-30 10:00:00-08	2025-12-30 10:00:00-08	\N
 \.
 
 
@@ -58,44 +46,21 @@ COPY public.project (id, name, "createdAt", "updatedAt", category, "deletedAt", 
 -- Data for Name: action; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.action (id, name, image, body, "shortDescription", "updatedAt", "taskFormId", "timeEstimate", archived, "suiteId", priority, "usersJoined", "preventCompletion", "publicOnly", "squareThumbnailImage", "squareThumbnailImageAlt", "usersCompleted", "shouldCompleteAfterDeadline", "visibilityMode", optional, onboarding, "isContractSigningAction", "isForumParticipationAction", "computedAutocompleteAt", "customStatType", "customStatLabel", "customStatValue", "customStatGoal", "cohortExpression", "createdAt", "forumParticipationPostId", "forumParticipationIncludeChildren", reviewers, "staffPreview", "projectId", category, "prerequisiteActionIds", "deletedAt", slug) FROM stdin;
-26	Read and discuss an article about global inequality	\N	In the near future, we will take actions related to poverty relief. \n\nTo establish relevant background information, we will read and discuss [Global inequality is huge](https://ourworldindata.org/global-inequality-opportunity-to-give). This article gives important figures about global income inequality and describes possible interventions, some of which the Alliance may support in the future.\n\nThe discussion is hosted at this link (not in the comments below): [https://worldalliance.org/forum/post/9](https://worldalliance.org/forum/post/9)	This action is to introduce members to high-level statistics about global inequality and to establish shared knowledge for future actions.	2026-02-11 12:17:46.193176-08	22	15	f	3	0	6	f	f	\N	\N	1	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-10-15 19:22:03.854679-07	\N	f	[]	f	\N	{poverty}	{}	\N	read-and-discuss-an-article-about-global-inequality
-52	Participate in an experiment to measure awareness of AI data use practices	\N	Artificial intelligence (AI) services, such as ChatGPT, have the potential to leak users’ personal information as a result of model training processes.\n\nFor instance, a user’s chats with an AI may be used to train a future AI model. The model could memorize the data and, once released, [surface it to another user](https://arxiv.org/abs/2310.15469). Companies do not offer methods of erasing information from the “memories” of their AI models. Therefore, once the model has been trained and released to the public, the user has very little control over any data they knowingly or unknowingly contributed.\n\nCompanies sometimes offer settings that allow users to control how their data is used. However, users are often opted into sharing their data for training and other purposes by default.\n\nTwo-in-three Americans claim to possess ["little to no understanding"](https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/) of how their data is used by digital services. When application developers are required to request permission to track their users proactively, a [large majority of users](https://www.flurry.com/blog/att-opt-in-rate-monthly-updates/) deny them.\n\nFew studies exist on the impact of opt-in vs. opt-out policies that address AI privacy concerns.\n\nThis action will measure members’ awareness of and inclination to change major AI services’ privacy settings. If the responses suggest that opt-in policies would better serve users than an opt-out policy, we will use the data to kick-start a follow-up campaign that:\n\n1. Helps members’ friends and family take steps to protect their privacy.\n2. Pushes the media to promote the adoption of AI data use opt-in policies.	Results will inform a follow-up AI data use campaign. 	2026-02-11 12:17:46.143023-08	46	10	f	9	0	6	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-12-03 05:13:17.485747-08	\N	f	[]	f	\N	{technology}	{}	\N	participate-in-an-experiment-to-measure-awareness-of-ai-data-use-practices
-60	Collect e-waste for proper disposal	\N	This action asks members to collect e-waste and make a plan for its proper disposal. Next week, members will properly dispose of their e-waste. The goals of this action are to:\n1. Inform members of the costs of improperly discarded e-waste.\n2. Dispose of e-waste properly.\n\n**Costs of e-waste**\n\nElectronic waste (e-waste), such as old phones, batteries, and chargers, is usually thrown away with normal trash. A widely cited report claims that e-waste is responsible for about [70% of heavy metals in landfills](http://web.archive.org/web/20130930082652/https://infohouse.p2ric.org/ref/41/40164.htm), which subsequently leach into surrounding soil, air, and water over time or as a result of improper landfill management.\n\n[Most e-waste ends up in landfills](https://www.cnn.com/2024/03/20/climate/electronic-waste-recycling-climate-un) in developing countries such as Ghana and Nigeria. People, including children, collect and dismantle e-waste in nearby landfills for short-term income. Toxic materials released from the e-waste causes severe health problems, including [reduced IQ, impaired lung function, and still births](https://www.greenpolicyplatform.org/sites/default/files/downloads/resource/9789240023901-eng.pdf). Continued deposition of e-waste [discourages investment](https://www.sciencedirect.com/topics/earth-and-planetary-sciences/waste-export) in longer-term, safer local industry.\n\n**Recycling e-waste**\n\nAs of 2022, only about [22% of e-waste is properly recycled](http://web.archive.org/web/20240326015506/https://api.globalewaste.org/publications/file/297/Global-E-waste-Monitor-2024.pdf). \n\nComprehensive reclamation of precious metals from e-waste would significantly reduce emissions-producing and exploitative mining activities. For instance, over 34,000 tons of cobalt [ended up in e-waste](https://www.cobaltinstitute.org/news/mining-cobalt-from-waste-capturing-lost-value-in-a-responsible-cobalt-value-chain/) in 2022, over one-sixth of the cobalt mined in the same time period.	Members will properly dispose of their collected e-waste the week of January 12th.	2026-02-11 12:17:46.090109-08	54	14	f	14	10	5	t	f	1767751266007.webp	E-waste in the Alliance office	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-08 02:53:24.75268-08	\N	f	[]	f	\N	{environment,poverty}	{}	\N	collect-e-waste-for-proper-disposal
-57	Read a few general updates	\N	This action is to provide members with a few updates relevant to the holiday season.	This action is to provide members with a few updates relevant to the holiday season.	2026-02-11 12:17:46.010999-08	49	3	f	11	1	5	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-12-17 05:37:08.164908-08	\N	f	[]	f	\N	{meta}	{}	\N	read-a-few-general-updates
-59	Decide whether to make basic profile information public	\N	Public information about members will increase the Alliance’ transparency.	Public information about members will improve the Alliance’s transparency.	2026-02-11 12:17:45.958995-08	53	1	f	14	11	5	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-08 00:39:58.691332-08	\N	f	[]	f	\N	{meta}	{}	\N	decide-whether-to-make-basic-profile-information-public
-13	Participate in a discussion about potential habit changes	\N	We are planning a series of near-term collective actions. Once we reach 100 members, we would like to run an action in which all members adopt the same habit change for a two-week period to achieve measurable real-world impact, such as waste reduction. The goal is to explore whether members are more motivated to make habit changes for impact when others do the same.\n\nTo help plan this action, we are asking members to suggest small, manageable habit changes that could be trialed by the group.\n\nThe discussion is hosted at this link (not in the comments below): [https://worldalliance.org/forum/post/6](https://worldalliance.org/forum/post/6).	This discussion is about small habit changes that would be impactful with 100 members.	2026-02-11 12:17:46.127043-08	8	5	f	1	0	2	t	f	\N	\N	2	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-18 01:13:17.711732-07	\N	f	[]	f	\N	{meta}	{}	\N	participate-in-a-discussion-about-potential-habit-changes
-18	Provide a quote about Alliance participation	\N	 	Member quotes will strengthen our pitch to potential Alliance staff, endorsers, and funders.	2026-02-11 12:17:45.987177-08	14	5	f	2	0	6	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-10-07 21:49:38.818731-07	\N	f	[]	f	\N	{meta}	{}	\N	provide-a-quote-about-alliance-participation
-54	Submit a public comment to your local government	\N	Local government is an important and relatively low-profile vehicle for societal change. In the United States, local governments controlled [$1.9 trillion](https://www.urban.org/policy-centers/cross-center-initiatives/state-and-local-finance-initiative/state-and-local-backgrounders/state-and-local-expenditures) in 2021. For context, state spending amounted to about [$1.8 trillion](https://www.urban.org/policy-centers/cross-center-initiatives/state-and-local-finance-initiative/state-and-local-backgrounders/state-and-local-expenditures) while federal spending was [$6.8 trillion](https://www.cbo.gov/publication/58268) during the same time period.\n\nPublic comments, often submitted via email or online forms, allow citizens to provide direct input to governments. These comments are often integrated into public meeting agendas (such as city council meetings or zoning board meetings) to help governments understand public sentiment. Recent research analyzing more than 20 years of public comment data from San Francisco determined the preferences of public commenters correlate with [local lawmakers’ votes](https://onlinelibrary.wiley.com/doi/abs/10.1111/ajps.12900).\n\nThe same study also found the demographics of public commenters to be unrepresentative of the public at large along key demographic lines. By nature of its commitment-based membership model, the Alliance has the opportunity to reduce the disproportionate influence of vocal minorities on public comments.\n\n[A few weeks ago](https://worldalliance.org/actions/53), members researched an issue or pending policy in their communities. Now, members will submit a comment on that issue and discuss their chosen issue with other members.\n\nGoing forward, the office will track the meeting minutes of members’ municipalities to determine whether or not our comments were addressed publicly.	Local governments may respond to high-quality public comments that advance Alliance priorities.	2026-02-11 12:17:46.187026-08	51	15	f	12	-1	5	f	f	\N	\N	0	t	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "Manual", "userIds": [7, 10, 11, 12, 15, 17, 19, 20, 21, 23, 24, 26, 29, 31, 35, 36, 38, 42, 44, 49, 51, 54, 55, 62, 64, 67, 68, 71, 72, 76, 77, 79, 80, 82, 83, 86]}	2025-12-10 00:59:12.118688-08	\N	f	[]	f	\N	{democracy}	{}	\N	submit-a-public-comment-to-your-local-government
-55	Participate in a survey on ethical AI privacy settings	\N		Results will inform a follow-up AI data use campaign. 	2026-02-11 12:17:46.004362-08	48	5	f	\N	0	1	f	t	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "Tag", "tagId": "91ebbc8b-b416-49d2-bd70-d023acab72da"}	2025-12-11 23:18:04.006782-08	\N	f	[]	f	\N	{technology}	{}	\N	participate-in-a-survey-on-ethical-ai-privacy-settings
-58	Review three previous Alliance actions	\N	A review of past actions will help new members better understand the Alliance.	A review of past actions will help new members better understand the Alliance.	2026-02-11 12:17:46.025168-08	52	15	f	13	0	0	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "Manual", "userIds": [70, 81, 84, 85, 87, 88, 89, 90, 92, 93, 94, 95, 96, 98, 99]}	2025-12-26 07:16:50.957447-08	\N	f	[]	f	\N	{meta}	{}	\N	review-three-previous-alliance-actions
-64	Properly dispose of the e-waste you collected	\N	Last week, members collected e-waste and planned for its proper disposal. This week, members will properly dispose of their e-waste. The goals of these actions are to: \n1. Inform members of the costs of improperly discarded e-waste.\n2. Dispose of e-waste properly.\n\nMembers collected a total 57 kg (126 lbs) of e-waste last week.\n\nInformation about e-waste and the consequences of improper disposal can be found in the description of [Collect e-waste for proper disposal](https://worldalliance.org/actions/60).\n\n	Proper disposal of e-waste will prevent it from ending up in landfills.	2026-02-11 12:17:46.120784-08	57	15	f	17	-1	3	t	f	1768347427200.webp	Member e-waste	0	f	all_members	f	f	f	f	\N	none	\N	\N	\N	{"type": "Manual", "userIds": [12, 64, 10, 7, 33, 20, 66, 98, 48, 55, 41, 28, 94, 44, 42, 88, 70, 21, 68, 96, 84, 31, 29, 24, 17]}	2026-01-15 01:09:22.218475-08	\N	f	[]	f	\N	{environment}	{}	\N	properly-dispose-of-the-e-waste-you-collected
-75	Test current action	\N		This is an action that will show in the tasks page for CI testing.	2026-02-11 12:17:46.16237-08	68	0	f	\N	0	5	f	f	\N	\N	0	f	all_members	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-02-11 20:07:39.574563-08	\N	f	[]	f	\N	{}	{}	\N	test-current-action
-72	Explore the platform	\N	This action is to help familiarize new members with the platform.	This action is to help familiarize new members with the platform.	2026-02-11 12:17:45.929046-08	65	3	f	1	-3	0	f	f	\N	\N	0	f	all_members	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-30 00:15:04.848213-08	\N	f	[]	f	\N	{}	{}	\N	explore-the-platform
-71	Contribute to a discussion about Alliance culture	\N	The culture of the Alliance is ultimately up to members to create and uphold. An explicit, Alliance-wide discussion will help us develop our culture intentionally and collectively, rather than randomly and in isolation.\n\nThe relevant forum post is located at this link: https://worldalliance.org/forum/post/16	In order to work effectively, the Alliance will need to establish a constructive culture.	2026-02-11 12:17:46.056811-08	64	15	f	20	0	4	f	f	\N	\N	0	f	all_members	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-29 23:15:03.257004-08	\N	f	[]	f	\N	{}	{}	\N	contribute-to-a-discussion-about-alliance-culture
-50	Report a pothole in your community	\N	This action asks members to report potholes to their respective municipalities. The goals of this action are to:\n\n1. Fill potholes.\n2. Introduce members to an effective way to engage with local government.\n\n### Costs of potholes\n\nPotholes cost the world billions of dollars in vehicle damages, accidents, and increased emissions annually. Authoritative information is sparse, but surveys indicate potholes cost US drivers [$3B in 2016](https://wanada.org/pothole-damage-costs-u-s-drivers-3-billion-a-year/) and UK drivers [£1.5B in 2024](https://www.etelimited.co.uk/news/potholes-cost-nations-drivers-over-a-billion-pounds-in-repairs). \n\nAround [3 percent of drivers](https://www.autoinsurance.com/research/pothole-damage/) in America need repairs due to potholes each year, with an average repair cost of just over $300. An unexpected $300 repair bill is a significant financial burden for low-income individuals.\n\n### Repairing potholes\n\nBusinesses [charge $45 to $150 or higher](https://pavemade.com/pages/understanding-the-costs-involved-in-asphalt-repair-3) to repair a pothole, depending on size and depth. Statistics about the cost of municipal pothole repairs are difficult to find, but a [Texas Department of Transportation audit](https://www.governing.com/archive/who-should-fix-the.html) suggests the cost of road repairs is 2-5x cheaper for government workers. \n\nEstimates suggest that there are [55 million potholes](https://www.niradynamics.com/latest/potholes-sweden-europe-usa) in the US, which implies an average yearly cost of around $50 per pothole.\n\nIf a pothole is not repaired early, water can [accumulate under the pavement](https://www.asphaltmagazine.com/preventing-and-repairing-potholes-and-pavement-cracks/) and cause larger failures that are more expensive to repair.\n\n### Reporting potholes\n\nIf a pothole is reported to a local municipality in the US, they are generally required to fill it in “reasonable time,” [often](https://www.houstonpotholes.org/) [within](https://www.sf.gov/data--pothole-response) [3](https://www.cityofrochester.gov/departments/department-environmental-services-des/pothole-repair) [days](https://www.seattle.gov/transportation/projects-and-programs/programs/maintenance-and-paving/potholes). Even if the municipality does not fill the pothole, it becomes liable for damages caused by the reported pothole in the future. \n\nTo verify response times, the office asked two people to locate and report potholes in North Andover, Massachusetts and Berkeley, California. Both potholes were filled within 72 hours.\n\nEven though pothole reports are highly effective, available data suggests that residents rarely report potholes. For instance, in 2021 only [20% of the potholes repaired](https://www.nlc.org/article/2022/10/28/using-ai-and-machine-learning-to-proactively-address-urban-blight/) by the City of Memphis had been reported by citizens; the rest were identified by street maintenance crews.\n\n```imgcap\n1762827853197.webp\nBefore and after of a pothole a member reported in Berkeley, California.\n```\n\n```imgcap\n1762827924484.webp\nThe service request filled by the City of Berkeley.\n```\n	Reporting potholes could prevent thousands of dollars in damages and will help members learn about local government.	2026-02-11 12:17:45.998039-08	44	15	f	7	0	6	t	f	1765911493684.webp	A pothole reported by a member	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-11-12 03:54:34.417634-08	\N	f	[]	f	\N	{poverty}	{}	\N	report-a-pothole-in-your-community
-14	Sign a letter requesting news coverage of a bring-your-own-cup cafe coalition	\N	Relevant background:\n- 50 billion disposable cups are [thrown away yearly](https://www.nature.com/articles/d41586-023-03562-w) in the US.\n- To reduce waste, many cafes allow customers to bring their own reusable cups from home.\n- [Research suggests](https://www.sciencedirect.com/science/article/pii/S0969698922000017) that education about disposable cup waste is more effective than discounts at causing customers to bring their own cups. \n\nWhat the office did:\n- The office assembled a coalition of 5 cafes with 12 total locations. They agreed to encourage customers to bring their own cups by posting flyers with information about the impact of disposable cup waste.\n- The materials and participating cafes can be found at [https://byoc.cafe](https://byoc.cafe).\n- To encourage cafes to join, the office told them that Alliance members would co-sign a letter asking local news outlets to write about the coalition.\n\nNext steps:\n- After members sign the letter, the office will send it off to local journalists.\n- Ideally, a journalist will agree to write about the cafes.\n- The office will send the article to the cafes.\n- If this initiative succeeds, the office will use it as an example when it requests that businesses make similar policy changes in the future.\n\n```imgcap\n1759964091349.webp\nFarmers Union Coffee Roasters in Eugene, WA\n```\n\n```imgcap\n1759964078852.webp\nFIT BAR Superfood Cafe in Seattle, WA\n```	This action is to test whether promised media outreach can prompt businesses to take action.	2026-02-11 12:17:46.149344-08	10	4	f	2	0	6	t	f	1765912025673.webp	A cafe team took this photo for the article	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-24 22:36:49.970825-07	\N	f	[]	f	\N	{environment}	{}	\N	sign-a-letter-requesting-news-coverage-of-a-bring-your-own-cup-cafe-coalition
-53	Prepare to submit a public comment to your local government	\N	Local government is an important and relatively low-profile vehicle for societal change. In the United States, local governments controlled [$1.9 trillion](https://www.urban.org/policy-centers/cross-center-initiatives/state-and-local-finance-initiative/state-and-local-backgrounders/state-and-local-expenditures) in 2021. For context, state spending amounted to about [$1.8 trillion](https://www.urban.org/policy-centers/cross-center-initiatives/state-and-local-finance-initiative/state-and-local-backgrounders/state-and-local-expenditures) while federal spending was [$6.8 trillion](https://www.cbo.gov/publication/58268) during the same time period.\n\nResearch suggests the preferences of public commenters correlate with [local lawmakers’ votes](https://onlinelibrary.wiley.com/doi/abs/10.1111/ajps.12900). Research also suggests that [high-quality public comments](https://regulatorystudies.columbian.gwu.edu/quality-not-quantity-key-effective-commenting) can have disproportionate influence. \n\nThe office has planned a series of actions to help each member produce a high-quality public comment that could influence local policy and to help members connect local issues to the Alliance’s priorities:\n\n* **This week, members will identify and research issues of concern in their municipality.**\n* Then, the office will develop recommendations for each member's comment - for instance, by identifying policies that address their issue of concern.\n* Then, members will use the office's personalized recommendations to write and submit public comments and discuss their chosen issues with other members.\n* Finally, the office will analyze meeting minutes for members’ municipalities to determine inclusion of members’ comments in meeting agendas.	Members will use this week's research to submit a public comment the week of December 29th.	2026-02-11 12:17:46.168778-08	47	15	f	10	3	6	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-12-10 00:35:38.211618-08	\N	f	[]	f	\N	{democracy}	{}	\N	prepare-to-submit-a-public-comment-to-your-local-government
-32	Answer questions about nonprofit website copy and design	\N	Tech-savvy corporations regularly experiment with their website copy and design. Most nonprofits lack the resources to do such experimentation, even though simple changes can significantly increase donations. For example, GiveDirectly’s experiments with their website design resulted in a [34% increase in the chance](https://www.givedirectly.org/fundraising-experiments/) that a website visitor would donate.\n\nIn the future, the office’s ability to easily obtain feedback from members could help many nonprofits gather the data they need to improve their donation conversion rates. To test this idea at a small scale, the office has designed a series of questions that may help three nonprofits improve their websites.\n\nAfter members answer the questions, the office will deliver summarized and anonymized recommendations to each nonprofit.\n\nSources for quotes from GiveDirectly recipients: [Victor in Kenya](https://www.givedirectly.org/cameras-2021/) (caption of Jediadah’s 9th photo), [Zawadi in Kenya](https://live.givedirectly.org/profile/9e0cf58f-a3f4-4c46-b163-2e2f5b17b75e?s=support%20allowed%20me%20to%20take%20my%20daughter%2C%20who%20was%20in%20critical%20condition%2C%20to%20the%20hospital%20and%20save%20her%20life&p=1), [Lonely in Malawi](https://live.givedirectly.org/profile/0197e658-15b1-708e-90da-2fd24b03fb99?s=school&p=2), [Naomi in Kenya](https://live.givedirectly.org/profile/019850ed-526a-7073-bebe-3a0e37c8318e?s=life&p=2), and [Sabastian in Kenya](https://live.givedirectly.org/profile/9e0cc024-3815-47fa-accd-e43fac7345ac?s=explained%20so%20well&p=1).	This action is to test if website feedback is useful to nonprofits and to establish initial contact with potential future partners.	2026-02-11 12:17:46.133181-08	26	12	f	4	0	6	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-10-25 21:38:20.048338-07	\N	f	[]	f	\N	{poverty}	{}	\N	answer-questions-about-nonprofit-website-copy-and-design
-34	Personalize your task reminders	\N	The strategic office is collecting extra information from members to make task reminders more helpful.\n\nFirst, the office is testing a new community program in which members can help remind one another to complete tasks.\n\nSecond, the office is collecting information about preferred reminder times.	A new community program and other options are now available to make task reminders more helpful to you.	2026-02-11 12:17:46.017604-08	28	2	f	4	0	6	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-10-26 01:23:34.930347-07	\N	f	[]	f	\N	{meta}	{}	\N	personalize-your-task-reminders
-46	Suggest a problem that could be addressed by a future Alliance action	\N	The strategic office intends to develop a process by which members can contribute to Alliance action planning.\n\nTo inform the design of this process, the office is asking members to give an example of a problem that the Alliance could address. The goal is to understand the range of members’ ideas before deciding how much direction or structure to provide.\n\nUntil we have a formal process, please email [mark@worldalliance.org](mailto:mark@worldalliance.org) with any suggested actions.	Suggestions will inform a process by which members can contribute to action planning.	2026-02-11 12:17:46.066049-08	41	8	f	5	0	6	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-11-04 01:06:27.953993-08	\N	f	[]	f	\N	{meta}	{}	\N	suggest-a-problem-that-could-be-addressed-by-a-future-alliance-action
-47	Decide how to allocate $1,000 next week	\N	In order to run smoothly, the Alliance will require that members can quickly reach agreements about how to act.\n\nTo test a process for reaching agreement in a low-stakes setting, the office has solicited $1,000 from a donor, which we will determine how to spend together. This week, we will collect proposals and decide on a voting system. Next week, we will vote on proposals.\n\nBelow is the commitment provided by the donor:\n\n> I, Lukas Finnveden, commit to donate $1,000 to the cause selected by Alliance member consensus via a process designed by the Alliance office, as long as I am legally able to do so and I do not believe the donation to be against humanity’s best interests.	This action asks members to consider different voting methods and solicits proposals for donations.	2026-02-11 12:17:46.155792-08	40	7	f	5	1	6	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-11-04 01:07:22.317088-08	\N	f	[]	f	\N	{meta}	{}	\N	decide-how-to-allocate-dollar1000-next-week
-48	Plan for next week’s pothole-related task	\N	The action due on November 24th is to "Report a pothole in your community." To learn about the benefits of reporting potholes, refer to [the description of that action](https://worldalliance.org/actions/50).\n\nSince that task requires going outside, members are asked to plan for how they are going to complete that task.	This action is to ensure members can successfully complete next week’s task.	2026-02-11 12:17:46.047581-08	42	5	f	6	1	6	t	f	1765921963882.webp	A pothole reported by a member	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-11-12 02:50:13.307606-08	\N	f	[]	f	\N	{poverty}	{}	\N	plan-for-next-weeks-pothole-related-task
-10	Make a reliability plan	\N	This action is to help the office understand how members plan to complete tasks.	This action is to help the office understand how members plan to complete tasks.	2026-02-11 12:17:45.950697-08	5	3	f	1	-1	4	f	f	\N	\N	3	f	public	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-01 21:05:18.67719-07	\N	f	[]	f	\N	{meta}	{}	\N	make-a-reliability-plan
-11	Sign your membership contract	\N	The reliability of members allows us to make effective plans. This action requests an initial commitment from new members.	The reliability of members allows us to make effective plans.	2026-02-11 12:17:46.039005-08	6	2	f	1	10	3	f	f	\N	\N	2	f	public	f	t	t	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-08 23:17:05.473179-07	\N	f	[]	f	\N	{meta}	{}	\N	sign-your-membership-contract
-49	Approve proposals for how to spend $1,000	\N	We are testing a process for reaching agreement in a low-stakes setting. Last week, members submitted proposals and decided on a voting process. Information about last week’s action can be found at this link: [Decide how to allocate $1,000 next week](https://worldalliance.org/actions/47).\n\nThe results of last week’s vote:\n\n* Members who voted for “Top 5” (23 votes) mostly did so because they wanted to guarantee that the $1,000 was spent.\n* Members who voted for “75% approval” (15 votes) mostly did so because they wanted a strong chance that the $1,000 would be spent, but would still satisfy a majority of members.\n* No members voted for “100% approval.” Many members indicated they believed that we should prioritize taking action over full consensus.\n\nThis week, members will indicate their approval of each of the 15 proposals the office has curated. After, the office will pick a winning proposal from the top 5 proposals and spend the money.\n\n**Details on update calculations:**\n\nWe allocated $600 to Cool Earth to offset a year of CO2 emissions for all current Alliance members.\n1. A [2016 report](https://www.givingwhatwecan.org/reports/cool-earth) by Giving What We Can estimates that a $1 donation to Cool Earth can offset 1 ton of CO2.\n2. The average US resident produces around [15 tons](https://climate.mit.edu/ask-mit/how-much-ton-carbon-dioxide) of CO2 per year.\n3. There are 40 Alliance members.\n\n40 members x 15 tons CO2/member x $1/ton CO2 ≈ $600.\n\nWe allocated $400 to GiveDirectly to cover about 5 months of expenditure for a single household in Kenya, Malawi, Mozambique, Rwanda, or Uganda.\n1. GiveDirectly’s direct cash transfer program gives each household in a village about $1,000.\n2. $1,000 USD is about 12 months' expenditure for the average household in poverty in the countries where GiveDirectly works. See, for instance, Chapter 6 of [Uganda National Household Survey 2019/2020](https://www.ubos.org/wp-content/uploads/publications/09_2021Uganda-National-Survey-Report-2019-2020.pdf).\n\n5 months x $1,000/12 months ≈ $400	The office will pick a final winner from the 5 proposals with the highest approval.	2026-02-11 12:17:46.175007-08	43	5	f	6	2	6	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-11-12 03:34:01.180417-08	\N	f	[]	f	\N	{meta}	{}	\N	approve-proposals-for-how-to-spend-dollar1000
-51	Provide feedback to the office	\N	The office periodically requests feedback from members to improve its platform, processes, and actions. \n\nIn addition to general feedback, Alliance governance requires that members participate in a simple oversight process after “3 months have passed and 10 tasks have been completed by Alliance members” since the last oversight process.\n\nAdditional information about Alliance governance can be found [here](https://worldalliance.org/governance).	Periodic feedback from members helps the Alliance improve and is required for its governance.	2026-02-11 12:17:46.107169-08	45	15	f	8	0	6	t	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-11-21 20:10:10.228213-08	\N	f	[]	f	\N	{meta}	{}	\N	provide-feedback-to-the-office
-56	Invite friends and family to fill out our AI privacy survey	\N	Two weeks ago, members completed a survey designed to measure awareness of AI data use practices. The survey revealed that:\n1. Most members were uncomfortable with their data being used to train AI.\n2. Most members were unaware of settings that allowed them to control whether their data was used to train AI.\n\nChatGPT was the most-used platform among members, with 28 of 34 respondents using the service; 19 of those 28 respondents would prefer not to have models trained on their conversations. However, only half of those respondents had already switched off the relevant setting. \n\nWe expect members’ friends and family members to have similar privacy preferences. Having friends and family fill out the same survey that members completed [two weeks ago](https://worldalliance.org/actions/52) will:\n1. Help members’ friends and family control their data.\n2. Bolster our planned follow-up campaign with additional evidence. We plan to share our data with relevant researchers, journalists, non-profits, and contacts at OpenAI and Google.	Additional data will help us conduct a follow-up awareness campaign.	2026-02-11 12:17:46.181213-08	50	12	f	11	2	5	f	f	1765910145202.webp	A survey flyer that a member displayed in their community	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-12-16 23:30:02.196882-08	\N	f	[]	f	\N	{technology}	{}	\N	invite-friends-and-family-to-fill-out-our-ai-privacy-survey
-62	Ask experts questions about the recent US withdrawal from international institutions	\N	Engaging with experts will help members better understand the past and future of international cooperation. We are hosting this discussion in light of the United States’ recent decision to withdraw from 66 international institutions, including the United Nations Framework Convention on Climate Change (UNFCCC) and Intergovernmental Panel on Climate Change (IPCC).\n\n**Forum post where the discussion will occur: [https://worldalliance.org/forum/post/15](https://worldalliance.org/forum/post/15).**	Engaging with experts will help members better understand the past and future of international cooperation.	2026-02-11 12:17:46.074181-08	55	10	f	16	3	4	f	f	\N	\N	0	f	all_members	t	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-14 23:44:37.614603-08	\N	f	[]	f	\N	{environment,poverty,democracy,technology}	{}	\N	ask-experts-questions-about-the-recent-us-withdrawal-from-international
-66	Read the Alliance’s recent progress update	\N	The office recently wrote a public progress update that describes the key learnings from the actions the Alliance has run so far. This update includes information about members’ reliability, members’ experience, action production, and other topics.\n\nYou can read the progress update [here](https://worldalliance.org/progress/early-action-learnings). 	Reading the update will help members better understand the Alliance’s operations.	2026-02-11 12:17:45.966149-08	59	10	f	16	0	4	f	f	\N	\N	0	f	all_members	t	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-15 00:25:15.429213-08	\N	f	[]	f	\N	{meta}	{}	\N	read-the-alliances-recent-progress-update
-70	Collect unclaimed property for a potential future donation	\N	Unclaimed property refers to money that is owed to a person, but could not be delivered to them. The government holds onto this money until the person claims it.\n\nThis action helps members claim money that they are owed. Since the office helped members collect money that they may not have claimed otherwise, we suggest that members donate about half of the money they receive. These contributions will help the Alliance achieve our goal of donating $500 to GiveDirectly.	Members will have the option to donate some of the money they collect in a future action.	2026-02-11 12:17:45.942226-08	63	15	f	19	0	4	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-17 06:56:09.226962-08	\N	f	[]	f	\N	{poverty}	{}	\N	collect-unclaimed-property-for-a-potential-future-donation
-73	Read about Alliance growth plans	\N	In this action, members will read about our plans for growth.\n\nOur current goal is to **grow to at least 110 members** from our current [79 members](https://worldalliance.org/members) (a ~40% increase in size). At this size, we will be able to test new group and invite processes, as well as run actions that involve more external coordination.\n\nSo far, the office has asked specific people to become group leads, and group leads have invited members on an ad hoc basis. **Now, anyone can become a group lead, and anyone can invite new members.**	We plan to grow in stages in preparation for a public launch.	2026-02-11 12:17:46.114581-08	66	5	f	21	1	5	f	f	\N	\N	0	f	all_members	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-02-06 00:27:51.620657-08	\N	f	[]	f	\N	{meta}	{}	\N	read-about-alliance-growth-plans
-15	Unsubscribe from unwanted catalogs	\N	 	Save paper by unsubscribing from unused catalogs.	2026-02-11 12:17:45.975283-08	11	10	t	\N	0	0	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2025-09-25 00:00:48.005717-07	\N	f	[]	f	\N	{environment}	{}	\N	unsubscribe-from-unwanted-catalogs
-16	Place yourself on the National Do Not Mail List	\N	Reduce junk mail and save paper by registering on the National Do Not Mail List	Reduce junk mail and save paper by registering on the National Do Not Mail List	2026-02-11 12:17:46.031011-08	12	5	t	\N	0	0	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2025-09-25 00:49:59.957797-07	\N	f	[]	f	\N	{environment}	{}	\N	place-yourself-on-the-national-do-not-mail-list
-17	Prepare for future actions involving Instagram	\N	Some future alliance tasks will require members to have Instagram accounts. If you do not have an account, please create one.	Create an Instagram account for use in future Alliance tasks.	2026-02-11 12:17:45.907475-08	13	10	t	\N	0	0	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2025-09-25 23:48:16.97632-07	\N	f	[]	f	\N	{meta}	{}	\N	prepare-for-future-actions-involving-instagram
-9	Set up your account	\N	This action is to ensure members can easily learn about one another.	Profile pictures and descriptions help members learn about one another.	2026-02-11 12:17:45.972658-08	3	3	f	1	-2	3	f	f	1765925205045.webp	Members	2	f	public	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-08-30 22:34:46.781779-07	\N	f	[]	f	\N	{meta}	{}	\N	set-up-your-account
-12	Get to know the platform	\N	You are now on an **action page**. An action page contains all relevant information about a particular collective action and provide updates on action progress.\n\nThis onboarding action is to help you become familiar with the platform. Below is what you should know:\n\n### Platform organization\nThe platform is organized into 5 main pages. You can get to any of them by using the navigation bar at the top of every page.\n1.  **Tasks** is where you will see all tasks you need to complete.\n2. **Activity** is where you can see, upvote, and comment on other members' activity.\n3. **Actions** is where you can view the full list of actions the Alliance has taken.\n4. **Forum**  is used for discussions and questions.\n5. **Priorities** contains updates on our status and our progress on key issues.\n\n### Action stages\nActions can enter 5 different stages. Since this onboarding action never ends nor requires commitments, it is always in the **Members taking action** stage. See the "Stage" section on the right hand side of this page.\n\nDescription of all action stages:\n1. **Gathering commitments** means the office is confirming that members will participate in an action. We will only take action if every member who is needed confirms.\n2. **Pending office action** means that the office is handling intermediate logistics.\n3. **Members taking action** means that it is time for members to act.\n4. **Pending office resolution** means that the office is handling logistics necessary to obtain final results.\n5. **Resolved** means that the action has either succeeded or failed.	This action is to help members become familiar with the website.	2026-02-11 12:17:46.082287-08	7	2	t	1	0	2	f	f	\N	\N	2	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-09 20:05:06.270565-07	\N	f	[]	f	\N	{meta}	{}	\N	get-to-know-the-platform
-74	Consider inviting new members to the Alliance	\N	This action is the first “growth action”, an action that asks members to consider inviting people to the Alliance.\n\nOur current goal is to **grow to at least 110 members** from our current [79 members](https://worldalliance.org/members) (a ~40% increase in size). At this size, we will be able to test new group and invite processes, as well as run actions that involve more external coordination.\n\nMembers’ invitations in this action will:\n\n1. Help us reach our next stage of growth.\n2. Help us assess whether members can reliably bring in another member—and, therefore, whether the Alliance can grow when it needs to grow.	Growth actions will help the Alliance reach its next stage of growth.	2026-02-11 12:17:46.09735-08	67	10	f	21	0	5	f	f	\N	\N	0	f	all_members	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-02-06 00:43:50.317579-08	\N	f	[]	f	\N	{meta}	{}	\N	consider-inviting-new-members-to-the-alliance
+COPY public.action (id, name, image, body, "shortDescription", "updatedAt", "taskFormId", "timeEstimate", archived, "suiteId", priority, "usersJoined", "preventCompletion", "publicOnly", "squareThumbnailImage", "squareThumbnailImageAlt", "usersCompleted", "shouldCompleteAfterDeadline", "visibilityMode", optional, onboarding, "isContractSigningAction", "isForumParticipationAction", "computedAutocompleteAt", "customStatType", "customStatLabel", "customStatValue", "customStatGoal", "cohortExpression", "createdAt", "forumParticipationPostId", "forumParticipationIncludeChildren", reviewers, "staffPreview", "projectId", category, "prerequisiteActionIds", "deletedAt", slug, "taskKind", "usersJoinedComputation") FROM stdin;
+75	Test current action	\N		This is an action that will show in the tasks page for CI testing.	2026-02-11 12:17:46.16237-08	68	0	f	\N	0	0	f	f	\N	\N	0	f	all_members	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-02-11 20:07:39.574563-08	\N	f	[]	f	\N	{}	{}	\N	test-current-action	form	12
+10	Make a reliability plan	\N	This action is to help the office understand how members plan to complete tasks.	This action is to help the office understand how members plan to complete tasks.	2026-02-11 12:17:45.950697-08	5	3	f	1	-1	51	f	f	\N	\N	51	f	public	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-01 21:05:18.67719-07	\N	f	[]	f	\N	{meta}	{}	\N	make-a-reliability-plan	form	23
+11	Sign your membership contract	\N	The reliability of members allows us to make effective plans. This action requests an initial commitment from new members.	The reliability of members allows us to make effective plans.	2026-02-11 12:17:46.039005-08	6	2	f	1	10	51	f	f	\N	\N	51	f	public	f	t	t	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-08 23:17:05.473179-07	\N	f	[]	f	\N	{meta}	{}	\N	sign-your-membership-contract	form	24
+9	Set up your account	\N	This action is to ensure members can easily learn about one another.	Profile pictures and descriptions help members learn about one another.	2026-02-11 12:17:45.972658-08	3	3	f	1	-2	51	f	f	1765925205045.webp	Members	51	f	public	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-08-30 22:34:46.781779-07	\N	f	[]	f	\N	{meta}	{}	\N	set-up-your-account	form	35
+72	Explore the platform	\N	This action is to help familiarize new members with the platform.	This action is to help familiarize new members with the platform.	2026-02-11 12:17:45.929046-08	65	3	f	1	-3	51	f	f	\N	\N	51	f	all_members	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-30 00:15:04.848213-08	\N	f	[]	f	\N	{}	{}	\N	explore-the-platform	form	13
+100	Spend 20 minutes picking up litter on your street	\N	Grab a bag and a pair of gloves and spend 20 minutes collecting litter on your street or a nearby park path.\n\nCount the bags you fill so we can add up the total across members.	A short sweep by many members adds up to a visibly cleaner neighborhood.	2025-12-29 10:00:00-08	1000	25	f	100	0	45	f	f	\N	\N	43	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2025-12-29 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	spend-20-minutes-picking-up-litter-on-your-street	form	36
+101	Get a library card and borrow one book	\N	Visit your local library, sign up for a card if you don't have one, and borrow any book.\n\nBranches report usage to their councils, so every new card is a small vote for keeping them open.	Library usage numbers help keep branch hours and budgets in place.	2026-01-05 10:00:00-08	1001	30	f	101	0	36	f	f	\N	\N	32	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-05 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	get-a-library-card-and-borrow-one-book	form	37
+102	Recommend a book to other members	\N	Tell other members about a book you'd recommend, and why. We'll collect the answers into a reading list.	A shared reading list for members who want one.	2026-01-05 10:00:00-08	1002	10	f	101	0	40	f	f	\N	\N	34	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-05 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	recommend-a-book-to-other-members	form	38
+103	Check your fridge temperature and door seals	\N	Put a thermometer in your fridge for an hour, then check the door seals by closing the door on a sheet of paper. If the paper slides out easily, the seal may need replacing.	A fridge set a few degrees too cold wastes energy every hour of the day.	2026-01-12 10:00:00-08	1003	15	f	102	0	47	f	f	\N	\N	43	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-12 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	check-your-fridge-temperature-and-door-seals	form	39
+104	Find out whether your area offers rain barrel rebates	\N	Search your water utility's website, or call them, to find out whether they offer a rebate on rain barrels. Note the amount and any conditions.	Many water utilities pay part of the cost of a rain barrel, but few people know.	2026-01-19 10:00:00-08	1004	20	f	103	0	42	f	f	\N	\N	37	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-19 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	find-out-whether-your-area-offers-rain-barrel-rebates	form	40
+105	Write a thank-you note to a public worker	\N	Write a short note thanking a public worker in your area: a librarian, a bus driver, a park crew, or anyone else whose work you rely on. Hand it over or post it.	Librarians, bus drivers and park crews rarely hear that their work is noticed.	2026-01-30 10:00:00-08	1005	15	f	104	0	35	f	f	\N	\N	21	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	write-a-thank-you-note-to-a-public-worker	form	41
+106	Vote on next month's group project	\N	Pick the project you'd most like members to take on next month. The option with the most votes wins.	Members choose what we work on together next month.	2026-01-30 10:00:00-08	1006	5	f	104	0	40	f	f	\N	\N	22	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	vote-on-next-month-s-group-project	form	42
+107	Discuss what makes a good group project	\N	Tell other members which past project you enjoyed most, and what you'd change about how we run them.	Share what you've liked, and not liked, about past projects.	2026-01-30 10:00:00-08	1007	10	f	104	0	39	f	f	\N	\N	24	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	discuss-what-makes-a-good-group-project	form	43
+108	Plan a small pollinator patch	\N	Pick a sunny spot, even a window box, and choose three native plants that flower at different times of year.	A square meter of native flowers feeds bees and butterflies all summer.	2026-02-06 10:00:00-08	1008	20	f	105	0	0	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-02-06 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	plan-a-small-pollinator-patch	form	44
 \.
 
 
@@ -104,20 +69,11 @@ COPY public.action (id, name, image, body, "shortDescription", "updatedAt", "tas
 --
 
 COPY public.community (id, name, description, photo, "createdAt", "updatedAt", public, "maxCapacity", "allowMemberInvites", "allowStaffAssignments", "deletedAt") FROM stdin;
-4	Eamon's group	Reminder and discussion group for Eamon's friends and family	\N	2025-11-18 22:34:14.613327-08	2025-11-18 22:34:14.613327-08	f	10	t	t	\N
-8	Dulce's group	Reminder and discussion group for Dulce's friends	\N	2025-11-26 00:15:57.336112-08	2025-11-26 00:15:57.336112-08	f	10	t	t	\N
-10	Dana's group	Reminder and discussion group for Dana's friends and family	\N	2026-01-13 14:53:14.003746-08	2026-01-13 14:53:14.003746-08	f	10	t	t	\N
-11	Luka's group	Reminder and discussion group for Luka's friends	\N	2026-01-15 11:13:44.598813-08	2026-01-15 11:13:44.598813-08	f	10	t	t	\N
-12	Kylen's group	Reminder and discussion group for Kylen's group	\N	2026-01-15 11:35:40.518472-08	2026-01-15 11:35:40.518472-08	f	10	t	t	\N
-13	Rishi's group	Reminder and discussion group for Rishi's friends and family.	\N	2026-01-23 21:19:12.990737-08	2026-01-23 21:19:12.990737-08	f	10	t	t	\N
-14	Selena's group	Reminder and discussion group for Selena's friends	\N	2026-01-24 16:31:49.014826-08	2026-01-24 16:31:49.014826-08	f	10	t	t	\N
-15	Liam's group	Reminder and discussion group for Liam's friends	\N	2026-01-26 11:53:35.397628-08	2026-01-26 11:53:35.397628-08	f	10	t	t	\N
-9	Charles's Group	Reminder and discussion group for Charles's friends	1770257072542.webp	2025-12-03 20:14:39.50493-08	2026-02-05 19:32:18.412671-08	f	20	t	t	\N
-3	Bryan's group	Bryan's Alliance group for action reminders	1770266780508.webp	2025-11-18 22:28:12.828358-08	2026-02-05 22:14:06.372184-08	t	40	t	t	\N
-17	Alex's Group	Reminder and discussion group for Alex's friends	\N	2026-02-09 12:03:07.997385-08	2026-02-09 12:03:07.997385-08	f	\N	f	f	\N
-1	Grant's Group	Reminder and discussion group for Grant's friends.	1770248545092.webp	2025-11-14 12:41:07.256422-08	2026-02-06 21:09:31.309635-08	f	50	t	t	\N
-16	Alex's Group	Reminder and discussion group for Alex's friends	1770248820613.webp	2026-01-29 12:56:52.063097-08	2026-02-07 00:12:59.841602-08	f	25	t	t	\N
-7	Sidney and Mark's group	Sidney and Mark's reminder group for Alliance members.	1770241578852.webp	2025-11-25 23:11:59.439901-08	2026-02-08 14:55:27.74401-08	f	30	t	t	\N
+1	Community A	Members who work on actions together, led by Leader Pip Marigold.	\N	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	10	t	t	\N
+2	Community B	Members who work on actions together, led by Leader Otto Bramblecrest.	\N	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	10	t	t	\N
+3	Community C	Members who work on actions together, led by Leader Juniper Vale.	\N	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	10	t	t	\N
+4	Community D	Members who work on actions together, led by Leader Rufus Tinkerton.	\N	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	10	t	t	\N
+5	Community E	Members who work on actions together, led by Leader Mabel Sprocket.	\N	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	10	t	t	\N
 \.
 
 
@@ -125,7 +81,7 @@ COPY public.community (id, name, description, photo, "createdAt", "updatedAt", p
 -- Data for Name: campaign; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.campaign (id, name, code, picture, "createdAt", "updatedAt", kind, "communityId", "deletedAt") FROM stdin;
+COPY public.campaign (id, name, code, picture, "createdAt", "updatedAt", kind, "communityId", "deletedAt", "invitePageDescription") FROM stdin;
 \.
 
 
@@ -150,361 +106,30 @@ COPY public.cluster (id, "displayName", "createdAt", "updatedAt") FROM stdin;
 --
 
 COPY public.editable_content (id, body, attachments, "createdAt", "updatedAt") FROM stdin;
-81	.	[]	2025-10-23 12:28:23.527599-07	2025-10-23 13:49:02.087163-07
-53	Increase use of public transportation/bikes, as opposed to car 	[]	2025-10-04 20:13:03.017825-07	2025-10-04 20:13:03.017825-07
-38	Leaning into the quantifiable aspect:\n- donating $40x100 = one life saved according to Givewell's current numbers\n- Cleaning up X lbs of trash \n- Moving $X of purchasing to alternatives (e.g. using Libby instead of Audible, I don't have any examples of this that I think would be particularly good though)\n- I'd personally like to try being more strict about only buying animal products that make a notable effort to treat animals more kindly (e.g. AWA eggs). This could probably be quantified relatively easily. 	[]	2025-09-25 23:09:23.607828-07	2025-09-25 23:09:23.607828-07
-214	What's the biggest impact in daily life a person can make in recycling?	[]	2026-01-16 12:50:28.238606-08	2026-01-16 12:50:28.238606-08
-39	I like 2-4. I think for the purposes of this action we wouldn't think of donating as a habit change, but I'm excited to try some form of regular small-scale donation pooling in the near future.	[]	2025-09-25 23:19:33.385411-07	2025-09-25 23:19:33.385411-07
-40	I want to bring a trash bag whenever going on a hike to pickup trash on the trail. 	[]	2025-09-26 05:44:08.368983-07	2025-09-26 05:44:08.368983-07
-41	who is the office?	[]	2025-09-26 10:07:39.5692-07	2025-09-26 10:07:39.5692-07
-42	The office is the set of full-time people managing the Alliance. See:\n- [People](https://worldalliance.org/people)\n- [Guide which describes our structure](https://worldalliance.org/guide)	[]	2025-09-27 19:39:06.384319-07	2025-09-27 19:39:06.384319-07
-130	Love to see it	[]	2025-12-09 17:27:46.210154-08	2025-12-09 17:27:46.210154-08
-43	I want to make looseleaf tea every day!	[]	2025-09-29 21:42:04.250954-07	2025-09-29 21:42:04.250954-07
-140	Mark and I have a similar attitude towards meat consumption.	[]	2026-01-01 18:40:14.688825-08	2026-01-01 18:40:14.688825-08
-44	This is a great idea! I've been wanting to clean up some trash around the Caltrain station that I typically take in to work. I have trash bags and will get tongs this next week.	[]	2025-09-29 22:24:47.778296-07	2025-09-29 22:24:47.778296-07
-77	Such disparity was sadly unsurprising, but I was surprised at both how many lives prior aid has saved and how many lives will be lost by revoking such aid. Such figures make real change seem much more achievable: I am now more inclined to sooner orient my career toward helping others.	[]	2025-10-21 21:51:55.93553-07	2025-10-21 21:51:55.93553-07
-292	Interesting research article! I think producing something similar with Alliance actions is a great idea.	[]	2026-02-04 23:12:52.627625-08	2026-02-04 23:12:52.627625-08
-82	I thought I was prepared for the numbers in inequality but still shocked to see the extremes. I will make a yearly calendar reminder to donate to https://www.givedirectly.org/. 	[]	2025-10-23 14:51:44.505952-07	2025-10-23 14:51:44.505952-07
-311	I generally feel that critical thinking / theory is really important. By this I mean trying to understand what it means to hold various positions or take certain actions and in particular, how the way we conceptualize things changes the world. There's obviously a balance to be had -- we shouldn't spend all of our time thinking and not acting, and we shouldn't constantly reevaluate our policies and concepts to the point of disarray -- but not enough can certainly lead to unintentionally harmful / undesired outcomes. Thinking critically is pretty difficult and I think we could all stand to do more of it. Especially if/as/when the alliance gains more influence, meaningfully encouraging such behavior from all members and integrating it transparently seems essential to avoiding just creating another institution with different people (whom we might like more than current politicians/billionaires) at the wheel. I remain pretty skeptical that this isn't a likely outcome at the moment.\n\n\nSome actionables: \n- I would like to see more explicit and transparent discussion from the office re. internal political processes and how we can make sure this doesn't just concentrate power in their hands. I would want member participation to be a primary part of this and to clearly affect alliance plans / policy. I don't know alliance leadership personally and so am not in a position to trust that I'm not contributing to them gaining influence, which they may then use in undesirable (not agreed-upon) ways. Basically, we should try to make it as straightforward as possible for members to determine to what degree they align with the alliance beyond just the four stated causes.\n- Some of the alliance's (or the office's?) positions seem overly simplistic / naive to me; I don't think this reflects reality and thus may lead to either being ineffective or to members / alliance as a whole being misled. It also indicates to me that these positions may have been constructed without sufficient input from other parties. \n    - For example, I think the idea of "broad agreement" is quite simplistic. Janos said something similar below, but to reiterate, even if we agree on a cause, many ways of achieving it may be more disagreeable to members than protecting status quo. Portraying approval in such a way can then be deceptive. Discussion of and input on nuances could be concretely available for those interested without overwhelming those who don't have bandwidth. For instance, making more transparent how the office chooses which actions we all do by exposing the thought process / discussions they had.\n    - Re. focusing on what we agree on -- is there any logging of what we disagree on so that we know and can make sure we're doing actions that are generally not in that space? Do we know what we disagree on in the first place? I feel like if this is meant seriously, some explicit processes surrounding it would be in order.\n- I appreciate this week's style of action -- explicit solicitation of discussion to help shape alliance culture / goals. I think it's really good to conceptualize this sort of thing as an action. \n    - I would add that it might be better to begin by stating the questions, and then giving the office's stances (perhaps even as a comment instead of in the post body). Opening the discussion by first telling me your beliefs and without explicitly welcoming dissent or negation of these beliefs (primarily asked members to posit) makes me feel like your beliefs are much more important than my own / unlikely to change substantively from this discussion. You did explicitly welcome us to agree with and elaborate on one of your points though. \n    - Understanding any avenues in which this action did genuinely change your beliefs / alliance roadmap, or at least cause you to have more uncertainty on some area or investigate it further, would help us. \n\nI don't mean to be overly negative but I do believe negation is a crucial part of any self-critical constructive process :)	[]	2026-02-05 19:56:22.301541-08	2026-02-05 19:59:27.566285-08
-320	+1	[]	2026-02-05 23:14:11.30513-08	2026-02-05 23:14:11.30513-08
-338	Welcome!	[]	2026-02-06 10:02:10.398271-08	2026-02-06 10:02:10.398271-08
-45	I want to volunteer and become more involved in my immediate community, but sometimes face a language barrier due to my rusty Spanish. I'd like to begin practicing Spanish for 15 minutes each day and take 60 minute long conversational classes with a Spanish teach on a platform like italki. I'll also look into using spaced repetition apps like Anki. 	[]	2025-09-29 22:29:21.760902-07	2025-09-29 22:29:21.760902-07
-1		[]	2025-09-08 16:06:28.480589-07	2025-11-12 23:10:01.667175-08
-2	testing	[]	2025-09-08 16:06:28.480589-07	2025-11-12 23:13:49.555297-08
-349	Welcome Rona!	[]	2026-02-07 18:16:06.812853-08	2026-02-07 18:16:06.812853-08
-7		[]	2025-09-08 16:06:28.480589-07	2025-09-08 16:06:28.480589-07
-8		[]	2025-09-08 16:06:28.480589-07	2025-09-08 16:06:28.480589-07
-62	hi	[]	2025-10-16 12:47:09.663742-07	2025-10-16 12:47:09.663742-07
-5	the alliance is by far the most wholesome social media network that I've been part of!	[]	2025-09-08 16:06:28.480589-07	2025-11-26 00:33:12.951468-08
-120	I like the explanation of how the fund was allocated. Thanks.	[]	2025-11-25 13:01:03.061414-08	2025-11-25 13:01:03.061414-08
-121	No sign yet of the expected repair... 🙁	[]	2025-11-26 02:30:35.166615-08	2025-11-26 02:30:35.166615-08
-178	Also the US has always been a major contributor to climate sciences. I am concerned by what will happen to the National Center for Atmospheric Research  (NCAR) or the National Oceanic and Atmospheric Administration (NOAA). Already the EPA has seen its mandate reduced. 	[]	2026-01-15 07:25:57.298331-08	2026-01-15 07:25:57.298331-08
-284	Welcome!	[]	2026-02-04 16:21:55.577487-08	2026-02-04 16:21:55.577487-08
-146		["1768026806400.webp"]	2026-01-11 00:01:12.328997-08	2026-01-11 00:01:12.328997-08
-99	I am willing to try this, but I think I would prefer a text message to remind me than a phone call.  	[]	2025-10-27 05:39:48.963372-07	2025-10-27 05:39:48.963372-07
-272	I agree and think this is important!	[]	2026-02-02 13:48:19.083112-08	2026-02-02 13:48:19.083112-08
-307	I think the proposed cultural pillars are a good start but are missing at least an immune system against epistemic & value decay.\n\nContext / Background:\n\nI think there’s a tendency for groups to decay into certain dynamics that are hard to escape, and it’s good to have cultural immune systems to protect from those natural pressures (like an immune system protecting a body from infection). These dynamics can emerge from seemingly benign individual motivations like "desire to connect / be included" and "caring about the mission/group". Here’s my rough ontology broken out by immune system:\n\n**Epistemic & value decay** (mitigated by a culture of truth-seeking, openness, and honesty. This feels like the biggest missing immune system and why I recommended scout mindset).\n\n1. **Memetic** - Generally, ideas that spread best aren’t necessarily true or effective. This can lead to values drifting into more extreme or dilute versions of themselves.\n2. **Groupthink** - Cohesion/conformity get more rewarded than accuracy. Cognitive biases become strengths, dissent feels costly and people self-censor/evaporate, blind spots and tribalism get reinforced.\n3. **Evaporative** - Many types of decay are sped up when people with different values/ideas/etc find it easier to leave than engage.\n4. **Consequentialist** - Small ethical compromises accumulate "for the sake of the mission/org".\n\n**Identity decay** (mitigated by a holding group membership/identity lightly and keeps focus on the work itself.)\n\n5. **Identity reification** - The group reifies a certain self-image leading to perverse outcomes (victim triangle dynamics, role rigidity, tribalism).\n    - **Victim-aggressor inversion** - The group maintains a self-image of being persecuted even as it gains power, using that narrative to justify aggressive actions as defensive.\n    - **Ingroup / outgroup** - Group identity focuses on ingroup / outgroup dynamics rather than commitment to shared values.\n    - **Founder/leader** - Identity gets wrapped up with specific founders/leaders. Criticism of the leader becomes criticism of the mission, and the leader's blind spots become the group's.\n6. **Signaling / Purity spirals** - Members compete to show status/commitment through increasingly extreme behavior.\n\n**Execution decay** (mitigated by focusing on outcomes, accountability, and mission clarity)**:**\n\n7. **Mission creep/drift** - Gradual expansion or distraction beyond focus/competence until the group is spread thin or distracted and ineffective at original goals.\n8. **Sclerosis** - Processes, values, and structures that made sense early on become rigid and resist adaptation, members feel helpless to 'the system'.\n9. **Corruption** - Focus gradually shifts to benefitting the individuals/institution rather than the mission.\n\nOverall I think the Alliance’s existing leadership and membership, along with the outcome-focused pillar form a good start for an immune system against most of the identity & execution decay dynamics, but I would advocate for the addition (or reformulation) of a cultural pillar to make us more robust to epistemic & value decay (and generally for the office to be attentive to the evolution of these dynamics).	[]	2026-02-05 18:12:41.657185-08	2026-02-05 18:14:21.351229-08
-270	Agreed. I think the fact the Alliance exists is very important by itself. And I wonder how to cope with all the newcomers that should be galvanized by the news of its existence. Just the fact a new organization with no real shape his emerging in different areas of the world because the people involved want to improve the situation, that gives hope! \nI like “Shoot for the moon. Even if you miss, you'll land among the stars." I have noticed there is an area of activism where a lot can be done because nobody tries, it seems too difficult, it's the area of transnational issues. A few years ago I started to suggest the creation of an international  scientific body of chemists on the model of the climate IPCC. Nobody thought it was possible. Well, with some friends we managed to gather a group of scientists who lobbied their country and ( lots of efforts...) the world has now a new institution called " the Intergovernmental Science-Policy Panel on Chemicals, Waste and Pollution (ISP-CWP) under the umbrella of the UN environment organization. \nWhen Greenpeace was founded, Bob Hunter (the Vancouver journalist at the origin) told me: "I hesitated between creating a mouvement  (we would say a NGO) or a Church." Surely our actions are rooted in a deep ethical sense of our responsibility  towards Mother Earth! Later the Greenpeace sailors  went from the victory to victory, astonished by the easyness of these victories! Nobody before them had done anything to protect the sea against dumping waste, polluting the waters, overfishing.\nThis brings me to the idea that the planet needs a steward that does not exist yet. So we are in charge of global affairs, global affairs that trickle down in each part of the world, that affect all of us. It means we must find the articulation between  our patriotism  (our country) and the care of the planet (the planet being the humanity but also - and here you have an argument- all living creatures)\nFor instance there is another "common" that is endangered : the outer space crowded with bits of satellites, burn residues,  parts of rockets, paint flakes, junk of any sort. Something like 15 000 tonnes and 40 000 large bits (millions smaller) circling arount the Earth at  20 000 km/h. Do we have an international concern ? No!\n	[]	2026-02-02 03:30:58.445169-08	2026-02-02 03:30:58.445169-08
-102	Minimizing the use of disposable or single-use products, something I've tried to stick with recently, is relying only on my reusable water bottle rather than plastic ones. I don't know how much plastic the average person uses, but I think 100 people over 2 weeks could have a measurable impact.	[]	2025-10-29 23:33:21.373467-07	2025-10-29 23:33:21.373467-07
-337	a lot of the improving the world stuff i think about and have experience with has to do with poverty alleviation, so the principle i thought of was a balance between caution and optimism: \n- there are good reasons why extreme poverty hasn't been solved yet. it's a dry, distasteful pill to swallow, but all these global resources and energy have been poured into global poverty alleviation, yet the proportion of resources that have historically gone into truly effective, sustainable alleviation/development is astonishingly small.\n- put those resources into the wrong hands, even well-meaning hands, and you get devastating unintended consequences. wanting to create large scale change means risking adverse effects that are difficult to quantify. we have to act with urgency, but we have to match the scale of impact accordingly by dedicating the utmost caution and care to every action we take. \n- (i think tackling other priorities (environmental destruction, the breakdown of democratic institutions, and dangerous technological development) should operate with different balances. e.g. a direct action initiative to protect the environment of a certain region is less likely to have negative, unintended consequences on the people living there, compared to involvement in its social or political institutions) \n\ni think we can: \n- make sure discussion is always intentional. we should be incredibly cautious, and we should critically discuss ideas and courses of action, but if we get stuck in the muck, no change will ever happen. our discussions should be held with the intention of reaching a course of action or inaction. \n---- but discussion can reach an impasse: as mentioned in the post, improving the world relative to the status quo requires weighing things. but if it comes to it, which may happen when the alliance strives for its higher goals, i don't feel qualified to make decisions on if a cost to family A is outweighed by a benefit to family B. i'd like to see how other alliance members critically engage with actions that are deeply moral. would a majority agreement change my own morals? what measures will be used to justify an action? \n- always seek and utilize local knowledge. e.g. with big poverty action, we can discuss for hours, but most of us have never experienced living in the places our actions target. with the power that collective action holds, we should make sure we're not utilizing expert knowledge that claims to know better, but learn from people living there\n- be aware of the ideologies we buy into, but don't let public perception stop good action: this is kind of like organizing a large social movement and even if the social movement doesn't explicitly lean into a political left or right, it's going to have to take action, and that action will inevitably be put a some political box. the existence of so many ways of how to go about the alliance's goals reflects all the paths we could take, but they won't be seen the same by the public. yet members should be able to confidently say that the action wasn't top down and ideologically driven but inspired from the ground up! \n\nopen to any thoughts!! 	[]	2026-02-06 01:45:20.843487-08	2026-02-06 01:45:20.843487-08
-332	(Mark and I are writing this together.)\n\nHi James, first off – thank you for this substantive engagement. It means a lot to us to see others taking the Alliance seriously, and we think taking it seriously means thinking hard about ways that it could fail. We will now respond point by point.\n\n> seems essential to avoiding just creating another institution with different people \n\nWe do not think that there is, or will be, a “secret sauce” that prevents the Alliance from facing the many problems that other institutions face. We think that at least for the foreseeable future, the quality of the world’s institutions will continue to be sensitive to the quality of the people within them. This makes it all the more important that we (both office and members) take our jobs seriously.\n\nThere are many factors that will help us as an institution – critical thinking included, regular communication between members included (see Sidney’s reply to [Rishi](https://worldalliance.org/forum/post/16?replyId=298) about some of the benefits we think this will confer) – and there are also many unique challenges we will face as a result of our structure that other institutions do not. We expect to make many mistakes, and we hope you will understand that we are learning as we go.\n\n> I would like to see more explicit and transparent discussion from the office re. internal political processes and how we can make sure this doesn't just concentrate power in their hands.\n\nWe would love to have much more information available about our ideas for governance processes. We have not been able to spend substantive time providing such information, nor do we have particularly sophisticated processes yet that we have believed to require explanation beyond what is currently available on our website (e.g., our [Governance](https://worldalliance.org/governance) page and basic explanations for our actions, e.g. [pothole-reporting explanation](https://worldalliance.org/actions/50)). We plan to attend more to our communication as we grow, as it will both become more important and we will have more internal capacity.\n\nIn lieu of “official” information, we’ll outline some of our personal perspectives on this issue. These are, by the way, subject to change – we ultimately want to develop processes and governance that make it most likely that we can resolve global crises.\n\nWe (Mark and I) expect that as the Alliance grows, the office will have more power. We currently believe that, in the long run, a coherent strategy will be necessary to make progress on our core priorities, and that coherence and urgency will require power to be somewhat concentrated. This is not ideal from our perspective, but once again: we have not solved the general problem of institutional design as a society, and we believe various experimental, decentralized models of organizations do not yet offer sufficient coordination potential.\n\nUltimately, membership in the Alliance is voluntary. This implicit “vote” holds the office accountable because any power the office has is power entrusted to the office by members. \n\nTo build on this foundation, we think about three broad strategies for mitigating the risks of power concentration:\n1. We have, and will continue to develop, formal governance. Our current governance process requires us to run a regular oversight action every 3 months that attempts to understand overall member approval (binding) as well as miscellaneous member opinions (non-binding, but taken seriously). The next such process will be run towards the end of February. (We will likely want to make a few modifications to this process soon, subject to member approval.)\n2. We will maintain a high level of transparency so that, to borrow your words, it is as “straightforward as possible for members to determine to what degree they align with the Alliance.” We are currently not as transparent as we want to be in the long run. In addition to generally making much more information available, we plan to introduce many processes that help members learn about how the office makes decisions. For example, we might have “office hours” in which staff answer member questions, audits of office activity, member advisory boards (random or elected), or “votes of no confidence” for specific Alliance staff positions.\n3. Collecting information and preferences from members and integrating it into various processes internally. There are two halves to this:\n  - We plan to regularly solicit information about member beliefs, preferences, and aspects of the member experience. For example, we plan to run regular feedback actions, survey randomly sampled members, etc.\n  - We plan to design processes that allow members to actively provide information to the office. We expect most members will not do so regularly, but we want to ensure that those that do can efficiently share information with the relevant parties. Currently, members can share information with any staff member by messaging them on the platform; in the long run, processes for surfacing information will have to be designed thoughtfully, and will leverage technology, designated staff positions, and potentially Alliance community structures.\n\n> Some of the alliance's (or the office's?) positions seem overly simplistic / naive to me\n\nFirst, it seems helpful to clarify that the positions in the post are Mark’s and my perspective (not the Alliance’s or the office’s).\n\nMore substantively, we believe the characterization of the principles we have laid out, and particularly “broad agreement,” as “overly simplistic / naive” is too cynical. We agree that it will be difficult to translate broad agreement about a cause into concrete actions. But core to the Alliance is the belief there are worlds that are preferred to our current world by the vast majority of people, including worlds free of global crises.\n\nWhen we speak of broad agreement, we are laying out what gives us hope that the Alliance might succeed. There will be many times, and many places, to discuss implementation and cleverly overcome challenges; this is the bulk of the work ahead of us. It is our strong belief that if we cannot collectively recognize what so many of us have in common, if we cannot share a hope or a dream, then we will not succeed.\n\n> Re. focusing on what we agree on -- is there any logging of what we disagree on so that we know and can make sure we're doing actions that are generally not in that space\n\nRight now, members can withdraw from actions if they believe they are immoral. This has not happened yet, but if/when it does, we plan to have an option to make individual withdrawals public.\n\nMembers are welcome to express disagreement by commenting on actions or posting on the forum. We also tend to check actions with a handful of members prior to launching them, but we currently do so informally. In the future we plan to develop processes to solicit such feedback more systematically (perhaps with randomly sampled members).\n\nWe’re interested in learning more about member preferences and beliefs, both to find areas of agreement and disagreement. We might run a general “beliefs and values” survey as a starting point, although we will likely wait until we have a higher diversity of members so the action is more informative, or until the information becomes more action-relevant.\n\nWe’re nervous about explicitly selecting for actions with high agreement and filtering out actions with disagreement. We want to take actions that we strongly believe will advance our priorities, even when not all members agree that those actions do so. If we avoid actions with disagreement deliberately, our beliefs risk becoming distorted by incorrect consensus opinions. As a result, new members may not join the Alliance unless their beliefs accord with our preexisting consensus. This distorted member body could distort actions further, which could further distort the member body, until the Alliance is defined by a narrow worldview. (This is all related to the memetic and group-think risks [Kyle](https://worldalliance.org/forum/post/16?replyId=314) wrote about.)\n\nFinally, Mark and I agree with [Diane’s](https://worldalliance.org/forum/post/16?replyId=286) comment that sometimes “part of being cooperative is also being willing to perform actions that slightly deviate from your own values.”\n\n> I would add that it might be better to begin by stating the questions, and then giving the office's stances (perhaps even as a comment instead of in the post body).\n\nGood suggestion - we have moved the questions to the top (though retained them at the bottom as well for ease of reading). \n\nWe considered leaving our perspective in a comment, but we wanted to provide a basic perspective for members to build upon to start the discussion. As a result, we would have had to pin our comment, which felt more self-important than keeping our perspective in the post body.\n\n> Understanding any avenues in which this action did genuinely change your beliefs / alliance roadmap, or at least cause you to have more uncertainty on some area or investigate it further, would help us.\n\nWe plan to write an action update once the action is complete, summarizing major points that members have brought up.\n\nOne thing that stood out to us was the volume of comments about wanting to see more progress updates. In response, we’ve:\n- Added a temporary, textual roadmap to our Information page that we plan to make more detailed and visual in the future.\n- Moved action updates out of the Notifications page onto the homepage so that they are more prominent.\n- Decided with the team to run some kind of regular action keeping members up-to-date on our internal activities, key stats, and so on. We aren’t sure exactly what this will look like yet, but we should begin to do this in the next few weeks.\n\n> I don't mean to be overly negative but I do believe negation is a crucial part of any self-critical constructive process :)\n\n:)	[]	2026-02-06 00:26:21.397502-08	2026-02-06 00:36:35.166246-08
-344	thanks mark!! 	[]	2026-02-06 23:37:01.105494-08	2026-02-06 23:37:01.105494-08
-345	Welcome, Clare!	[]	2026-02-06 23:37:30.227238-08	2026-02-06 23:37:30.227238-08
-347	Welcome Jaden!	[]	2026-02-07 13:03:03.949633-08	2026-02-07 13:03:03.949633-08
-9	fdsfdsa	[]	2025-09-08 16:06:28.480589-07	2025-09-08 16:06:28.480589-07
-10	nice!	[]	2025-09-08 16:06:28.480589-07	2025-09-08 16:06:28.480589-07
-11	wow heres a cool one	[]	2025-09-08 16:06:28.480589-07	2025-09-08 16:06:28.480589-07
-12	i added a description!	[]	2025-09-08 16:06:28.480589-07	2025-09-08 16:06:28.480589-07
-13	This was so easy!	[]	2025-09-08 17:17:33.648777-07	2025-09-08 17:17:33.648777-07
-17	I want to recycle 25% more.	[]	2025-09-17 21:49:20.109297-07	2025-09-18 18:15:02.477067-07
-21	Quick math suggests ~200-350 average plastic bottles for an average recycling bin	[]	2025-09-18 23:13:24.101942-07	2025-09-18 23:13:24.101942-07
-22	I would like to reduce carbon emissions via more public transit and walking. Also interested in omitting single use paper towels, reducing single-use plastic.	[]	2025-09-18 23:47:19.927694-07	2025-09-18 23:47:19.927694-07
-18	I'm hoping to decrease my carbon emissions by increasing the amount of car trips that are carpooled and reducing unnecessary trips in general.	[]	2025-09-18 17:03:20.583586-07	2025-09-18 17:03:20.583586-07
-23	I will use washable rags instead paper towels, and cloth napkins instead of paper napkins.	[]	2025-09-19 04:00:17.626648-07	2025-09-19 04:00:17.626648-07
-15	I'm personally interested in trying to completely avoid single-use plastics. It seems like the average American consumes ~1.5 kg of single-use plastics per week, so if 100 members participated for 2 weeks, we'd collectively avoid ~300 kg of plastic waste.	[]	2025-09-17 20:02:02.721124-07	2025-09-17 20:02:02.721124-07
-16	I want to try only spending money on groceries, utilities, rent, transportation, medications, and hygiene products. 	[]	2025-09-17 20:17:07.747681-07	2025-09-17 20:17:07.747681-07
-24	Great goal, me too!!	[]	2025-09-19 14:51:12.942107-07	2025-09-19 14:51:12.942107-07
-100	We will pass this on to Bryan!	[]	2025-10-27 12:53:54.741047-07	2025-10-27 12:54:19.226922-07
-103	Text is preferred. 	[]	2025-10-31 20:51:42.411013-07	2025-10-31 20:51:42.411013-07
-30	Good goal! I’d like to work on that too. Possibly through planning trips more effectively, eg running errands close to work to combine two unavoidable trips into one	[]	2025-09-20 21:39:15.540126-07	2025-09-20 21:39:15.540126-07
-19	I'd like to try to reduce my plastic usage.	[]	2025-09-18 17:47:56.856143-07	2025-09-18 17:47:56.856143-07
-20	I also would like to try recycling and composting more. I currently do this very little mostly due to not having good processes/receptacles set up, but this is probably easy to do. (I wonder what the environmental impact is of purchasing a new recycling bin is and how much recycling I'd need to do to offset this?)	[]	2025-09-18 18:05:10.852742-07	2025-09-18 18:05:10.852742-07
-25	Excellent idea!!	[]	2025-09-19 14:51:34.597564-07	2025-09-19 14:51:34.597564-07
-31	I am OK doing small changes to habits.  But we should all consider all the time the need and therefore our readiness to also work on changes that will help all of us to change (ie policy, and therefore politics)	[]	2025-09-22 01:32:46.808302-07	2025-09-22 01:32:46.808302-07
-14	We’ll be inviting more members over the next few weeks. Once we reach 100, we’d like to launch a habit-focused collective action: asking members to make a 2-week habit change that is small on its own but **adds up to measurable impact when 100 people do it collectively.**\n\nExamples include adopting a vegetarian diet, pausing online purchases, and swapping washable rags for paper towels.\n\nAfter the 2 weeks, we’ll ask members how the change went and if they plan to continue practicing the habit.\n\nIt would be useful for our planning to understand what kinds of changes members would be interested in trying out. **We're especially looking for changes that will have quantifiable effects.**\n\nPlease leave suggestions here.	[]	2025-09-17 18:40:45.0759-07	2025-09-20 14:46:00.685014-07
-26	Always turn off the lights when you leave a room.	[]	2025-09-20 14:50:36.553451-07	2025-09-20 14:50:36.553451-07
-27	Is the idea to limit consumption to the essential, as opposed to the non-esssential?	[]	2025-09-20 15:13:50.360511-07	2025-09-20 15:14:04.282638-07
-28	Yep. I also want to measure how much I spend on non-essentials. 	[]	2025-09-20 16:44:07.091715-07	2025-09-20 16:44:07.091715-07
-29	I want to be more mindful about water usage—particularly when doing the dishes or making sure I do full loads of laundry.	[]	2025-09-20 17:56:12.229173-07	2025-09-20 17:56:12.229173-07
-32	Carry hand sanitizer with you. Pick up at least 1 item of sidewalk trash each day, toss approprtiately.	[]	2025-09-23 12:14:47.405157-07	2025-09-23 12:15:01.108606-07
-33	Additionally, replace old incandescent and CFLs with LEDs.	[]	2025-09-23 12:18:42.44945-07	2025-09-23 12:18:42.44945-07
-34	I want to be more careful about my grocery purchases. To purchase only what I can reasonably eat during that week alongside meal planning so that no ingredient/leftover goes to waste. 	[]	2025-09-23 22:47:09.20372-07	2025-09-23 22:47:09.20372-07
-35	Not ordering delivery or out. If you do, eat at the restaurant to reduce plastic and disposable containers. 	[]	2025-09-24 21:59:45.521467-07	2025-09-24 21:59:45.521467-07
-36	gratitude exercises	[]	2025-09-25 13:22:14.23029-07	2025-09-25 13:22:14.23029-07
-37	Take a day where you don't use devices (phone or computer). I personally do this most Saturdays and like it a lot, I typically do a variant where I allow myself to use devices if I have a specific well formulated intention that would serve the day well, and then I set them back down as soon as I'm done. 	[]	2025-09-25 22:45:46.614897-07	2025-09-25 22:45:46.614897-07
-46	Idea: Attending a hearing on an active local political issue giving public comment. \nExample: I recently went to a hearing on the planning and zoning commission in San Francisco and advocated for building more housing. There are small enough hearings but have high impact as the number of attendees is <100. The people that showed up are older, wealthier, and advocated against housing as it would lower their property values. My comment was this is an acceptable tradeoff if more people can afford to live in the city, including people who keep the city running (teachers, cleaning staff, firefigheters).\nTime: Time involvement is as little as 15 minutes, assuming people can attend on a weekday. \nImpact: High and quantifiable (can measure fraction of comments for/against an issue), and the ultimate outcome is a pass/no pass of an issue out of committee. Low-attendance hearings like this can have disproportionate impact, and is largely insulated from polarizing national politics.\n\n(This assumes that a decent fraction (>20) of members are located in the San Francisco Bay Area)	[]	2025-10-01 02:26:48.171606-07	2025-10-01 02:26:48.171606-07
-47	Goal: Reducing waste in developed countries.\nPossible Action #1: Measuring one's weekly trash/compost/recycling breakdown. Ideally this would be as easy as a photo.\nProgress over time: Reduced landfill usage by 1000kg over 1 month.\nPossible Action #2: Counting the number of rush deliveries from online shopping.\nProgress over time: Measuring this can help reduce the usage over time, and having ~100 members would start to show progress in a meaningful way (e.g. 1 ton CO2e reduced from shipping).	[]	2025-10-01 02:31:29.752283-07	2025-10-01 02:31:29.752283-07
-48	Goal: Collective boycott of problematic/dangerous brands. Impact would be an economic reduction of revenue for a business that would notice it, which ideally reduces that company's incentive to continue the dangerous activity.\nA high level example might be stopping Disney+ subscriptions to punish ABC's decision to cancel Kimmel's show (which seemed to work).\nI can't readily think of a case where ~100 members boycotting something would have a significant impact on a business's bottom line. Perhaps for a geographically small region (e.g. San Francisco Bay Area) 100 members might have an effect. Or maybe for a service that is overrepresented in the 100 first members of The World Alliance, e.g. tech service that we all use (punish Duolingo for using AI to fire people by sending bug reports with the bug report all having the same message?) I'm kind of reaching here but I think there might be something that 100 people can do.	[]	2025-10-01 02:35:22.117794-07	2025-10-01 02:35:22.117794-07
-49	Love this - a fun way to make this collective could be sharing a picture from transit/walking that other Alliance members could react to in a social media way to further incentivize doing more transit/walking. kind of similar to how Strava uses social media as reinforcement for running/biking among it's members?	[]	2025-10-01 02:38:11.553696-07	2025-10-01 02:38:11.553696-07
-50	* Open the windows instead of using AC in the car (when it's not raining and you're not on the highway)\n* Wear a jacket instead of turning on heaters\n* Be awake while the sun is up and asleep when it's down and avoid turning on lights in rooms with decent natural lighting (more viable during the summer)\n* Avoid chicken and beef (maybe only consume for some fixed max number of meals per day)	[]	2025-10-01 16:01:49.512915-07	2025-10-01 16:01:49.512915-07
-51	I want to start air-drying my clothes instead of using a dryer. Cuts down on energy use (which also  saves on the bills :)) 	[]	2025-10-02 00:13:20.426635-07	2025-10-02 00:13:20.426635-07
-52	We're planning to hold off on "adversarial" action such as boycotts until we reach a scale at which is likely to be more effective + we also think our group will grow more healthily if our focus to start is carrots instead of sticks. But happy to consider any particular opportunity.	[]	2025-10-04 18:33:09.47921-07	2025-10-04 18:33:09.47921-07
-54	I try to keep on healthy diet.  Eat more veggies/fruits…stay away from junk foods, and exercise.  I realized that being healthy is more important than anything else. 	[]	2025-10-06 22:40:06.941945-07	2025-10-06 22:40:06.941945-07
-55	does stopping checking social media count? possibly reduction? or would additive qualities be better, like reading poetry?	[]	2025-10-08 14:28:31.410063-07	2025-10-08 14:28:31.410063-07
-56	Reducing social media usage counts (I want to do this myself too). However, it would be great if suggested habit changes would have a measurable positive impact on the world that can be aggregated across members.	[]	2025-10-08 15:17:20.054371-07	2025-10-08 15:17:20.054371-07
-57	Keep a couple of small tupperwares in the car or my bag so that when I take leftovers from a restaurant I can pack them in my own reusable containers. 	[]	2025-10-08 20:30:11.212952-07	2025-10-08 20:30:11.212952-07
-58	Reduce plastic waste from grocery purchases (ideally by buying things with no packaging, but failing that recyclable)\nPerform preventative maintenance on daily drivers to keep lifetimes long	[]	2025-10-08 21:10:48.129951-07	2025-10-08 21:10:48.129951-07
-59	I want to bring a reusable shopping tote to the grocery store instead of getting a paper bag each time. 	[]	2025-10-09 11:38:05.939432-07	2025-10-09 11:38:05.939432-07
-3	The goals of the Alliance will require that members engage in good-faith dialogue with other members, sometimes about sensitive topics. Please remember that every member is here because they want to make the world a better place and they likely deserve the benefit of the doubt.\n\nSo, **please be polite to one another**. The office will moderate the forum and add more specific guidelines if necessary.	[]	2025-09-08 16:06:28.480589-07	2025-10-11 15:30:29.202225-07
-60	I looked at the article that suggests education is more effective than financial incentives, and certainly education seems crucial. Still it seems to me that I’ve read that charging people fairly tiny amounts for plastic bags at the grocery store, has dramatically reduced plastic bag usage in certain countries. (https://www.gov.uk/government/news/plastic-bag-use-falls-by-more-than-98-after-charge-introduction) What about suggesting that customers who bring their own cups get some type of reward? It could be worked into a store’s “loyalty program.” For instance, customers could have a check-off card for a free drink after bringing their own cup 10x or whatever.	[]	2025-10-14 21:32:49.326482-07	2025-10-14 21:36:24.73604-07
-61	Please:\n- Read [Global inequality is huge](https://ourworldindata.org/global-inequality-opportunity-to-give).\n- Answer the following questions: **What in the article surprised you? Do the figures or proposed interventions change the way you want to act, if at all?** Feel free to share any other thoughts and reflections.	[]	2025-10-16 12:04:34.132932-07	2025-10-16 12:04:34.132932-07
-64	test comment	[]	2025-10-16 13:33:50.991253-07	2025-10-16 13:33:50.991253-07
-65	future post	[]	2025-10-17 16:14:09.6493-07	2025-10-17 16:14:09.6493-07
-104	Text is best for me.	[]	2025-11-02 18:53:43.641567-08	2025-11-02 18:53:43.641567-08
-109		["1763011549832.webp"]	2025-11-13 22:53:35.833469-08	2025-11-13 22:53:35.833469-08
-4	The municipality responded to my email, and they have programmed the repair of the wall.  It is, however, not clear when the actual work will be done...	[]	2025-09-08 16:06:28.480589-07	2025-11-14 11:48:33.694465-08
-195	The blog cited data up to 2021. With the recent withdrawals from the IPCC and the UNFCCC, I'd expect that the financial contribution from US would decrease significantly. Will other countries contribute less as well, following US's lead? It is a BIG question. As the biggest economy in the world, US's recent actions are truly worrisome.	[]	2026-01-15 12:42:16.671309-08	2026-01-15 12:42:16.671309-08
-285	Welcome!	[]	2026-02-04 16:22:13.287877-08	2026-02-04 16:22:13.287877-08
-107		[{"key": "1762926127931.webp", "url": "https://worldalliance.org/api/images/1762926127931.webp"}]	2025-11-12 23:09:53.873439-08	2025-11-12 23:09:53.873439-08
-66	I found the following sentences particularly surprising, "When participants learned the actual global median income, their generosity increased considerably. They not only expressed support for higher foreign aid spending, but also changed their behavior: their willingness to donate to international charities rose by 55% compared to those who remained unaware of the true global income disparity."\n\nI didn't expect that something as simple as asking people to predict the median income and then telling them the real median income would be enough to change people's willingness to help. Although, I do wonder if the fact that people SAID they were more likely to donate actually means that they truly ARE more likely to donate.\n\nThis makes me think that a large-scale campaign to simply make people aware of a few statistics may be more effective than I would've thought at helping out with a problem like this.	[]	2025-10-17 22:07:45.783954-07	2025-10-17 22:07:45.783954-07
-67	"American citizens are ten times richer than they believe, compared to the global median" is surprising to me, and seems like an opportunity. I hope that one day we can establish direct and personal channels of communication between people in rich and poor countries so that those in rich countries can see and feel how far their help can go. I would like to connect more with people from other countries on my own time, perhaps via a penpal program.	[]	2025-10-17 23:21:26.225295-07	2025-10-17 23:21:53.069778-07
-68	I've read a very similar articles before through Effective Altruism. Still, every time, I find that my internal benchmark for what it means to be globally rich, is so so poorly calibrated. Blows my mind how stark the differences in wealth are. This is motivating to donate globally for sure. I like the penpal program idea Sidney mentioned - donating to a direct channel feels more rewarding than arbitrarily giving to an organization (although a lot of organizations do have channels that report how the money was used / it's impact).	[]	2025-10-18 00:09:37.076289-07	2025-10-18 00:09:37.076289-07
-69	I spent 10 minutes with my spouse estimating global median income, and after we looked up the result I felt... fed up with these stupid levels of relative abundance and immediately donated 2% of my income to GiveDirectly. 	[]	2025-10-18 11:17:03.731764-07	2025-10-18 11:17:03.731764-07
-70	This makes me happy.	[]	2025-10-18 16:59:52.145029-07	2025-10-18 16:59:52.145029-07
-71	Yes, it would be good to have more foreign aid, as well as more charity.  The reality, however, is that governments are cutting back. The US leads (cancel US-AID) but others are also going in this direction.  Charity makes one feel good.  It can help, but it cannot be the solution.  What is really needed is to help poor countries to develop their economies - especially to move away from simply exporting resources to making use of those resources themselves. But the global north has been reluctant to allow that - as they don’t want a too successful global south.  So, let us focus on what matters most: to create better conditions for economic development in the global south.  And there are many different paths forward for that.	[]	2025-10-18 20:45:25.490092-07	2025-10-18 20:45:25.490092-07
-73	I was largely not surprised by the scale of global inequality. I would also be more curious as to wealth, where I expect the numbers might be even more disparate.\nIn so far as I was not surprised, it doesn't really change how I wish to act, though having some more numbers on hand is always useful. One thing it made me think about was sort of the balance between charitable giving and business investment; charitable acts and USAID have certainly saved thousands of lives, but it doesn't seem like it has broken the cycle so to speak. Kind of callous perhaps, but focusing more on raising productivity may be a better lens long term than saving lives. The right way of doing so, however, isn't necessarily obvious, and improving health is generally necessary for productivity.	[]	2025-10-19 19:58:10.735411-07	2025-10-19 19:59:33.653747-07
-108	hmmm	[{"key": "1762973936500.webp", "url": "https://worldalliance.org/api/images/1762973936500.webp"}]	2025-11-13 12:26:42.425228-08	2025-11-13 12:26:42.425228-08
-72	Unfortunately, not surprised by the great disparities documented and described in the article as I've seen similar data previously.   Love the tip about Give Directly and will add it to my giving list.\n\nWhat did surprise somewhat was the jump from a problem to a limited set of redistribution solutions (i.e., giving away fish as expressed in the old parable).   Redistribution is useful no doubt, and a handy remedy for the relatively wealthy individuals who are the audience of the article.   But a more comprehensive and complex set of solutions would include a focus on the sustainable activity of "fishing" itself.   So, as another commenter here already pointed out, this means helping poorer countries develop their own economies.  And this would include acting in ways that don't impose added costs on poorer countries as they "fish," like making the climate more hostile, which richer countries do disproportionately.	[]	2025-10-19 10:48:07.559932-07	2025-10-19 15:03:37.267878-07
-75	Not surprised disparity is so huge - it’s huge between 20k/year no savings and a billionaire also. Think I’d still rather contribute towards local need now. Maybe when income is more disposable, I’ll donate internationally. 	[]	2025-10-20 22:00:30.288702-07	2025-10-20 22:00:30.288702-07
-74	Mark and I agree that charity is not the full solution, but think it can be part of the solution. In particular, charity (including cash transfers, per our understanding) can target solutions that bolster development.\n\nOf course there are larger and more systemic changes that are needed, but providing assistance or donations to aid organizations is something that we can do feasibly in the near future given the number of members we have. These aid organizations may focus on education, health, or water access, or anything else. We will do our best to understand which solutions are most conducive to long-term development.	[]	2025-10-19 21:47:57.832359-07	2025-10-19 22:06:55.074416-07
-105	For reference: 101002964407	[]	2025-11-12 22:58:09.186876-08	2025-11-12 22:58:09.186876-08
-113	Good news!	[]	2025-11-14 13:56:49.124293-08	2025-11-14 13:56:49.124293-08
-98	In the current US “policy / national executive leadership” reality this data is so sobering and another stark example of how much good can be done with so little (“little” in terms of what is actually available and realistic for so many Americans and Europeans in particular). \n\nOur family has set up a formal “giving fund” this year and will be establishing an annual giving plan by year end. This article makes me think differently about both the amount and destinations of these gifts. 	[]	2025-10-25 12:35:45.937144-07	2025-10-25 12:35:45.937144-07
-101	I found this article to be very interesting. Unfortunately, I seemed to fall into the category of Americans who vastly overestimated the global median income.  While I was aware of much of the general information presented, I was unaware of many of the exact numbers. This has made me realize that any action I take could be much more impactful than I originally thought, with donations that won't significantly affect me being potentially life-changing to others. My chances of donating to a cause like GiveDirectly have definitely increased after reading this.	[]	2025-10-29 23:19:20.487534-07	2025-10-29 23:19:20.487534-07
-106		[{"key": "1762925939234.webp", "url": "https://worldalliance.org/api/images/1762925939234.webp"}]	2025-11-12 23:06:45.112124-08	2025-11-12 23:06:45.112124-08
-110	I'd like to always give a non-insignificant amount to unhoused people / people on the street who ask, at least $20. I was raised to believe that donations like that are pointless but I'm starting to feel otherwise; I think part of it is just recognizing what people in my community need.	[]	2025-11-14 07:21:32.385078-08	2025-11-14 07:21:32.385078-08
-114	Feel free to track the repair of my small pothole! City of South San Francisco request #20420703 :)	[]	2025-11-15 22:59:45.083946-08	2025-11-15 23:00:15.182794-08
-286	Hi hi!! I admire the work you’re doing :) Excited to be involved 	[]	2026-02-04 16:29:09.872148-08	2026-02-04 16:29:09.872148-08
-111	I've been thinking a lot recently about the balance of individual vs. collective action - particularly the famous Michael Maniates paper on individualization (https://www.sindark.com/phd/thesis/sources/Maniates.pdf). For a while I eschewed individual habit changes for a systemic approach but I think that there is some value to living out values / envisioning new alternatives.	[]	2025-11-14 07:23:56.771437-08	2025-11-14 07:23:56.771437-08
-78	First of all, sorry if I’m somehow posting these articles wrong. I’m trying to make edits to be more responsive to the questions you actually asked, so sorry if I do this twice, or something.\n\nFirst, I wasn't surprised by the article, as I’ve had some awareness, since poring over the National Geographic as a young kid, complete with photos of people living in hair-raising conditions, about the vast chasm among people and countries when it comes to living standards and the prevalence of horrifying poverty. Moving from a town full of poverty to the Bay Area when I was 18 (to go to college) also placed “in my face” the extreme inequality in the US. \n\nSecond, the article doesn’t make me want to “change the way I act,” since I’ve always donated money to nonprofits, including internationally. I’ve always felt I should “do something,” again, I guess, because of my “exposure,” if you will, to inequality. There is the question of how much to give, at any given time, which is dependent on a lot of life factors, most of which are unpredictable, which makes me more risk averse. (I’ve often thought, since we’re self-employed and my Blue Shield premium is more monstrous even than my rent, that once I’m on Medicare, I’m more likely to give more.) \n\nI like the Give Directly website, and I feel like the individual stories would definitely help motivate giving in a GoFundMe kind of way. I just made a one-time donation myself. The site seems well-tailored for people attuned to social media - a good update on older forms of “charity.”  It does seem like GoFundMe type campaigns can be very helpful for individuals, at least in specific, one-time situations, like dealing with the Altadena fires or a medical emergency. It seems like Give Directly could be very helpful for individuals and small communities. \n\nIt would be interesting to know how many people do a monthly pledge. I always fear monthly pledges for fear of unintentionally running down my savings. Also, I’ve always felt it’s concerning when people have to rely on GoFundMe for medical care, for instance. It seems like basic things like medical care should be more systematic. I haven’t reviewed enough of Give Directly’s website to really understand the scope, however. \n\nIt seems to me that part of the issue is inculcating in people the idea that “doing something” should be part of their daily life, a systematic thing. It would be interesting to know more about the monthly pledgers on GiveDirectly. Maybe there’s info on the website I haven’t uncovered. In general I’m curious, for people who have, empirically,  systematically donated in the past, what made them do it? More generally I think it would be interesting, to know more about the circumstances under which people actually have, in the past, systematically donated money to people they’re never going to meet. \n\nA couple other examples of large systematic donations by groups of people come to mind. One is the practice of tithing, which I think is still at least somewhat “a thing” in the Mormon Church. A second is the Giving Pledge initiated by Warren Buffett and the Gates Foundation. In both of those instances, it seems like “giving” is part of group norms - one group being the Mormons, and the other group being, presumably, notably wealthy people who maybe know the Gateses /Warren Buffett and also are altruistic? (I haven’t researched the Giving Pledge or who does it, but it seems like it has gotten off the ground.) \n\nThen of course there is Effective Altruism. I don’t know much about it, but I think Mark does? What works for them?? Are group norms involved? Is there a “community” approach that reinforces the giving? \n\nNow that I think about it, while I periodically donate to various charities and nonprofits, I’m not usually very systematic about it. But one area where I have been systematic, did involve a group, and group norms. As a member of the First Presbyterian Church of Altadena, for years I raised money in connection with the CROP Hunger Walk, an event organized each fall by Church World Service for their projects helping needy communities throughout the world.  (I plan to resume doing this when I return to Pasadena.) I probably never would have “gone to the trouble” of trying to solicit donations — I hate asking people for money — schlepping over with canned goods for local food banks (also part of the walk), recruited my kids to walk with us, etc., were it not for the fact that taking part in the CROP Hunger Walk was part of the norms and traditions of our Church, as it is of many houses of worship in Pasadena and throughout the country. \n\nChurches traditionally have raised money for needy communities, including overseas - they’ve probably done it for centuries — so declining church enrollment bodes ill for this source of money. I don’t know if anyone has systematically studied the benefits to recipients of church aid. That would be interesting to know more about.\n\nAnyway the suggestion made in this forum of trying to inculcate this idea of systematic giving as a community norm, for example in school, seems to be a very good one. \n\nHaving said all of this, it does seem like, for significant and lasting improvement in living standards, which require things like water, electricity and health infrastructure, a more organized approach than individual donations is probably a prerequisite.	[]	2025-10-21 22:26:21.052629-07	2025-10-22 08:15:46.898234-07
-79	Systematic/community giving is something we want the Alliance to enable in the future, when we are a much larger group. The hope is Alliance members will be able to trust that their collective dollars are allocated according to a coherent, expert-developed, shared plan.\n\nThis would be comparable to the systematic foreign aid enabled by taxation. Expected differences are that Alliance membership is and can only ever be voluntary; we want to be transparent and lean; and we likely want to be more focused than government foreign aid programs on economic self-sufficiency (easier said than done and we have much to learn). \n\nOne fact that is interesting to me is that Americans tend to think that ~25% of the federal budget goes to foreign aid, and think that about 10% should actually go to foreign aid. Both of those numbers are far higher than actual <1%. When people learn of the actual percentage, they become more pro-aid.\n\nThis makes us wonder if the right combination of information and direct, personal connection to those in need could motivate wealthy individuals around the world to make large, regular, voluntary contributions.	[]	2025-10-22 11:42:27.721083-07	2025-10-22 11:42:27.721083-07
-80	A more mundane way to increase giving is to pay closer attention to donor experience and copy. GiveDirectly's experiments on this front have resulted in $3M/year more donations, as described in [https://www.lennysnewsletter.com/p/how-givedirectly-increased-donations](https://www.lennysnewsletter.com/p/how-givedirectly-increased-donations) and [https://www.givedirectly.org/fundraising-experiments/](https://www.givedirectly.org/fundraising-experiments/).\n\nRe LA fires: GiveDirectly helped get over $2.5M to low-income families impacted by the LA fires! The program is described at [https://www.givedirectly.org/lafires/](https://www.givedirectly.org/lafires/).	[]	2025-10-22 11:56:22.939028-07	2025-10-22 11:58:55.08689-07
-212	I would add the competition around the price of energy. The American energy poliy brings the price of oil very low, making it difficult to substitute alternatives sources of energy, therefore slowing down the climate friendly efforts.\n	[]	2026-01-16 08:52:19.166788-08	2026-01-16 08:52:19.166788-08
-216	Action for Climate Empowerment (ACE) is a framework established under the UN Framework Convention on Climate Change to encompass work carried out pursuant to Article 6 of the Convention and Article 12 of the Paris Agreement. Its overarching objective is to empower all members of society to engage in climate action through the six ACE elements: climate change education, public awareness, training, public participation, public access to information, and international cooperation on these issues.\n\nUnder the Glasgow work programme, Parties adopted a four-year ACE action plan (Decisions 23/CP.27 and 22/CMA.4), which sets out short-term, clear, and time-bound activities across the four priority areas of the work programme and the six ACE elements in a balanced manner. The action plan represents a concrete step toward empowering all members of society, including children and youth, to participate meaningfully in climate action.\n\nImplementation of the Glasgow work programme and its action plan is regularly monitored by the COP and reviewed as necessary.	[]	2026-01-16 14:03:12.341316-08	2026-01-16 14:03:12.341316-08
-76	I spent some time reading about similar things a few years ago, but misremembered the GDP/capita of India as double what it actually was, which resulted in me overestimating the global median income as double what it actually was. A doubling of global median income would change the lives of more than 4 billion people and likely provide capital that would aid development of local industry.\n\nSuch numbers are very abstract to me because it is almost impossible for me to imagine the living conditions of such people. The environment where I live assumes people have much higher incomes. And this is only the *median* income; according to the world bank, almost 700 million people live on less than $800 a year ($2.15 a day, the World Banks line for extreme poverty). \n\nReading interviews from [https://live.givedirectly.org/](https://live.givedirectly.org/) gives me concrete examples of what it *means* to have such low income. An excerpt from the an interview with Kadzo in Kenya from 4 days ago:\n> We haven’t been able to harvest anything in the last two planting seasons, leaving my family of three in a bit of a tight spot. It’s fascinating how our daily meals now depend entirely on my casual labour. What if I miss a day? The thought of going to bed hungry weighs heavily on my mind. Sometimes, we even manage only a single meal a day because of the scarcity of food. I can not help but wonder: will the rains come this planting season? I’m holding onto the hope that they will help alleviate our hunger challenges. Is it curious how much nature influences our lives?\n\nAs of now, GiveDirectly has 120,351 other stories.	[]	2025-10-21 12:31:39.974704-07	2025-10-23 15:25:07.110577-07
-83	The surprising statement for me was if you make 20k post tax you’re the top 10% income. But this doesn’t really surprise in the way that “wow i make so much money” but more like “knowing it and yet i don’t really feel it”. I’ve lived and worked in other foreign countries (both developed and developing), and honestly it doesn’t feel different. Prices was adjusted for salary, i was just getting by and hustling every day, and life just goes on for both US and outside. So i don’t think the solution is just asking for the average american to give more (even though this is a super good thing to recognize we could always give more) but with the billionaire system so that’s it’s more long term. \n\nGranted i have a good office job in all of these cases, which in some countries that might be already a luxury.	[]	2025-10-24 10:56:20.196391-07	2025-10-24 10:57:33.402069-07
-63	Please:\n- Read [Global inequality is huge](https://ourworldindata.org/global-inequality-opportunity-to-give).\n- Answer the following questions: **What in the article surprised you? Do the figures or proposed interventions change the way you want to act, if at all?** Feel free to share any other thoughts and reflections.\n\nRemember to go back to your "Tasks" page and complete the action after you have contributed to the discussion.	[]	2025-10-16 13:22:13.250116-07	2025-10-24 11:20:22.960153-07
-84	My feelings are mixed. I do believe in giving as directly as possible assuming least amount of admin overhead, providing aid & assistance to those in need as efficient and effectively as possible. That said, we do need to find more ways to get the word out on the issues and also wish the press would help. No Kings is nice but what is the overall vision here besides removing the King from office? How are our progressive leaders speaking to the benefits of decreasing global inequality (in a systemically broken government we can't even address this in the US)? And lastly, how raising awareness benefits the givers ( spiritually, financially (tax break?), etc.) which I think should be part of any message since most people, like it or not, prioritize self interest.	[]	2025-10-24 12:56:07.412498-07	2025-10-24 12:56:07.412498-07
-281	Agreed. We will also retain the withdrawal option specified in the contract to accommodate cases of significant deviation.	[]	2026-02-03 16:16:23.996924-08	2026-02-03 16:16:23.996924-08
-209	Act locally! Quite a large number of cities and states launched a movement in the US "We are still in" , meaning still in the Paris agreement on climate change.  These cities and States were pledging to reduce their greenhouse gases emissions.	[]	2026-01-16 08:00:05.163123-08	2026-01-16 08:00:05.163123-08
-85	I wasn't particularly surprised by anything in the article, in the sense that if I sat down for a minute and thought about any of this, I would probably have predicted most of the information provided. Unfortunately, I have not in fact done that. I stopped donating regularly when I moved to a different country and took a massive pay cut (in exchange for things I found more valuable than money, of course) with a vague resolution to start again once I had the logistics set up, but then I never did, and completely forgot about it. In that sense, the article has changed the way I act, because I'm going to start donating regularly again.	[]	2025-10-24 17:53:28.664799-07	2025-10-24 17:53:28.664799-07
-172	There are no legal consequences.  The UNFCCC treaty has articles that allow State Parties to withdraw.  The US would be expected to follow the procedures in those articles.  Non-legal consequences is an other matter altogether - especially since these would be against the world's largest economy (at least for now) and the world's largest military power.  Nevertheless, if other State Parties cooperate, one could expect actions like non-investing in certain sectors; not inviting the US for certain activities, etc.  However, in my view these would not be helpful. 	[]	2026-01-15 00:02:30.267901-08	2026-01-15 00:02:30.267901-08
-86	Good article. Not super surprising but always the sort of reminder that basically makes me feel positively about charitable giving. Sad to think of current USAID cuts and how much work would need to be done just to get us back to where we were a year ago. The whole concept of 'lifestyle creep' and people feeling poor as a globally very rich American is interesting to think about: it's hard to know how many struggling Americans are truly facing just super high costs of living vs. have an in some ways crazy high expectation of luxury that guides their spending. Re: the global average income that the article there's always some question in my mind about how "global average income" as a figure exists in the context of things like global cost of living and exchange rates, and so I wonder if there' some adjacent metric people use that's more free of this for discussing relative amounts of poverty. Though luckily this sort of doesn't matter when considering the impact that direct charitable giving can have, because exchange rates etc. work in our favor. 	[]	2025-10-24 19:44:57.621562-07	2025-10-24 19:44:57.621562-07
-97	Like many others in this forum, I was not surprised by the scale of global inequality, nor was I surprised by the relatively low-cost initiatives that can easily improve standards of living and life quality across the globe. What did surprise me, though, was a) the fact that an annual post-tax income of $20,000 puts one in the global 10% and b) the relative effectiveness of direct cash transfers. To the first point, there has been much emphasis on the need to tax wealthy individuals — especially the ultra-wealthy — and redistribute that income, yet it is impressive and really heartening to see how much impact any single person in the developed world can have for the price of just two cups of coffee. As the article points out, if we reconceptualize our idea of who is “rich,” it may expand the pool of willing and eligible donors who can make the world better.\nTo the second point, the article discusses the foreign aid programs of countries like the US, the Gavi alliance, and other similar initiatives. I wonder if these programs — particularly USAID — would be more effective if they were to simply give an equivalent amount of aid in the form of cash transfers?	[]	2025-10-25 11:14:10.948843-07	2025-10-25 11:14:10.948843-07
-87	I liked this article. I still felt surprised seeing the global median income statistic, even though I guessed within 1.5-2x of the correct figure when prompted to slow down and do so by the article. Even though I can rationally give a reasonable guess, the American mindset of what income is associated with poverty means that the instant reaction is still one of "wow....that number is really low". And I think that both that shock of trying to imagine billions of people worldwide living off of that income, as well as the realization that donating what feels like a small amount to you (i.e. someone from America/developed country) could be a significant percentage of someone's yearly wage, are really strong motivators for one to give charitably. \n\nThat being said, this just makes me think about exponential impacts that could be realized by targeting this type of message at the very very wealthy, even by American/developed country standards, as I think there exists a similar problem of average/median citizens of developed countries underestimating the inequality between them and the financial elites of their countries. Like if every average citizen of a developed country can help, say, on the order of 10^2-10^3 people in the world's poorest countries via direct aid, and an average centimillionaire could very comfortably part with life-changing money for 10^2-10^3 average Americans, then one could conclude that this said centimillionaire has the resources to directly benefit millions of lives, if they can be convinced/given the avenues to do so. I do think we all have the obligation to keep ourselves informed and help how we can, given the gaps we are either aware of or just newly made aware of, but additionally how/to whom we choose to pass this message on should be just as important an obligation.	[]	2025-10-24 22:44:18.441606-07	2025-10-24 22:44:18.441606-07
-88	I always believed that there are huge inequities between nations. However the actual number is truly shocking. Governmental aids are effective in combating diseases in a large scale, while the model like DirectGive seems efficient in providing immediate relief to a family or community.  However, improving local economies and providing long term jobs would be a sustainable and self-propelling solution.\n\nOne note about the article. Citing the average income without the context of cost of living in different countries leaves holes in authors’ arguments. For example, one can hardly feel rich in California with $20000 annual income.	[]	2025-10-24 22:59:29.451749-07	2025-10-24 22:59:29.451749-07
-89	It was truly surprising how low the global average median income is. \n\nWhat unfortunately wasn’t surprising was how few countries have upheld their promise of contributing 0.15% of their national income to least developed countries. Further the contributions are experiencing funding cuts. \n\nI think learning about the methods for donating and how easily accessible they are is promising, and honestly I wouldn't mind donating small sums. But I think the biggest impact would result from many people doing this, ordinary everyday folks who can spare a few dollars. But how do we reach and convince them?\n\nThis also doesn’t address the obnoxious income and wealth disparities that exist, but it’s something. 	[]	2025-10-24 23:28:01.502204-07	2025-10-24 23:28:01.502204-07
-90	It's interesting to see the inequality numbers. After going to Africa for safari, it was clear that income inequality was massive. People there live on just a few dollars a day versus the average lunch in SF costing over $20. While there I was motivated to help the local people and the local tribes. Reading this article, I'm reminded that I should do more to help. 	[]	2025-10-24 23:39:26.491765-07	2025-10-24 23:39:26.491765-07
-91	The inequality numbers written out are shocking, I have always known that the US has a lot more resources, but the raw numbers are definitely eye opening. Agreed that making people more aware of the stark differences between what they think countries like the US contribute vs how much they actually do could go a long way in ensuring that consistent aid is delivered to organizations. Definitely encourages me to do more, and sheds more light on the fact that every little bit does in fact help.  	[]	2025-10-24 23:43:02.001488-07	2025-10-24 23:43:02.001488-07
-92	The fact that the top 10% of income earners starts at a salary of 20k blew my mind. It’s interesting how most of us think of “the rich” as people wealthier than ourselves, when really most of the US is rich in the context of the world. This definitely strengthens the argument of why the US should contribute more money to foreign aid.	[]	2025-10-25 00:31:43.560146-07	2025-10-25 00:31:43.560146-07
-175	Not that I am aware of.	[]	2026-01-15 00:10:02.663903-08	2026-01-15 00:10:02.663903-08
-215	How do these international organizations think about individual habits and ways to change them (recycling, public transportation use, etc.) in their planning? 	[]	2026-01-16 13:02:54.23351-08	2026-01-16 13:02:54.23351-08
-93	Typing this on Siri, so there may be typos, but I enjoyed reading the article. I was particularly surprised by some of the statistics on the type of countries that were the most likely to provide money to the poor. I was surprised the only three countries met the United Nations targets. It was interesting that those countries were Luxembourg, Sweden, etc. I also was interested by the organizations call for more foreign aid. I wonder how they identified that intervention in particular and I wonder what type of foreign aid they would find most relevant and how does supporting foreign a compared to other interventions for instance Supporting cancer, breakthroughs or scientific research in one one’s home country and I wonder what the blog would think about supporting private companies versus nonprofit.	[]	2025-10-25 00:51:26.012379-07	2025-10-25 00:51:26.012379-07
-94	For me, these were the most interesting tidbits:\n- Foreign aid still dwarfs private philanthropy and is one of the biggest channels of global redistribution.\n- [Americans] imagine they are only a little richer than the typical person worldwide, when they are vastly richer...The gap between perception and reality matters when it comes to foreign aid and charitable giving. Nair’s research revealed that correcting false beliefs can directly impact a person’s willingness to support people in poorer countries.\n\nWonder how we can make alleviate the perception gap to encourage giving. 	[]	2025-10-25 01:03:13.970505-07	2025-10-25 01:03:13.970505-07
-95	It’s very interesting to see how wealth and income inequality breakdown worldwide. I was surprised by how much exponentially bigger the gaps were when the entire world is pictured compared to the data in the gaps in the US. It makes me think a lot about how widely different our lifestyles are from the majority of the world and how we often leave developing countries out of these conversations where we work towards equality, which is inherently unequal.	[]	2025-10-25 01:05:29.738015-07	2025-10-25 01:05:29.738015-07
-217	What was it like to talk to the Iraq Prime Minister about climate change?	[]	2026-01-16 17:54:31.656661-08	2026-01-16 17:54:31.656661-08
-219	What can we expect to see from the U.S after this withdrawal? And given the size and influence of the U.S, what impact might this withdrawal have on the institutions themselves?	[]	2026-01-17 15:58:53.42369-08	2026-01-17 15:58:53.42369-08
-220	Why is China reluctant to assume a role of leadership? Do you mean in the context of climate change efforts specifically, or in general?	[]	2026-01-17 16:09:19.606168-08	2026-01-17 16:09:19.606168-08
-221	Without the U.S. in bodies like the UNFCCC/IPCC, who is most likely to shape the global climate agenda now and what topics might get deprioritized?	[]	2026-01-17 16:15:32.229639-08	2026-01-17 16:15:32.229639-08
-96	I first learned of the scale of global economic inequality in a moral philosophy class that covered Peter Singer's "child drowning in a shallow pond" analogy. Tl;dr - most people wouldn't think twice about ruining their $100 shoes by wading into a pond to save a drowning child, so why aren't they equally willing to donate $100 to an impoverished community and save even more lives. Our discussion on this paper drilled deeper into the perceived moral difference and exigence between saving the life of someone first hand and one who you are never likely to meet. These discussions and a few great Vlog Brothers (Hank and John Green) videos on the topic have shaped my beliefs on this topic today.\n\n I think that the best stewards of communities are participants in or members of that community, but am also compelled by the wild exchange rate between USD and other currencies. When donating to international non-profits, I hope that my funds are being used as effectively as possible, with spending decisions directed by true stakeholders in the community being supported (eg GiveDirectly). But even if they aren't, the absolute difference in scale between currencies makes most "waste" inconsequential towards the ultimate goal of charity.	[]	2025-10-25 01:25:03.732145-07	2025-10-25 01:25:03.732145-07
-115	After almost an hour, I hadn’t found any potholes on Pasadena city streets that seemed worth reporting, another piece of evidence in support of a view I’d formed over the course of many years, that Pasadena may actually be pretty well run, as far as cities go. Then I looked in Eagle Rock for about 40 minutes, including parking and looking at various areas more closely, and didn’t find any potholes worth reporting, although there were some really terrible, tripping-hazard sidewalks. Finally I found a couple potholes on Pasadena Ave at the very south edge of South Pasadena. They weren’t terribly egregious but at least I didn’t feel embarrassed reporting them. I spent last year in Houston and feel like I experienced a lot more potholes there.	[]	2025-11-21 13:45:49.916744-08	2025-11-21 13:45:49.916744-08
-116	I used to believe in giving to charitable organizations as the best way to provide "support" for anyone I come across that seems homeless. I thought that the $ I gave directly might be wasted on drugs & alcohol which of course I did not support so given to charity seemed to make sense. My brother's position was that although that could be true, if given directly you would definitely be providing relief to a person's immediate pain & comfort and at least they'd be getting 100% of the $ (and may be used for drugs, food, clothing, etc.). So, since then, I have chosen both methods. I don't believe there is a right or wrong approach, life is filled with grayness. Whatever you do, directly or indirectly, your care is what matters most. 	[]	2025-11-21 16:22:06.550435-08	2025-11-21 16:22:06.550435-08
-117	Re: Eagle Rock sidewalks, you could try reporting through LA's 311 ([https://myla311.lacity.gov/s/](https://myla311.lacity.gov/s/)), although I read elsewhere that these repairs can take awhile.	[]	2025-11-21 20:53:38.66425-08	2025-11-21 20:54:33.824221-08
-118	Voting results:\n* 23 members voted for “Top 5.” They mostly did so because they wanted to guarantee that the $1,000 was spent.\n* 15 members voted for “75% approval.” They mostly did so because they wanted a strong chance that the $1,000 would be spent, but also wanted to satisfy a majority of members.\n* No members voted for “100% approval.” Many members suggested that we should prioritize taking action over full consensus.	[]	2025-11-24 15:37:59.27742-08	2025-11-24 15:37:59.27742-08
-170	Not that I am aware of. Also, I don't believe that withdrawing from an organisation is the best way to improve it - especially for a large country like the US, that could have significant voice for change. Rather, institutions need to be strengthened by Member States by being active inside.  You need to ask, however, what is the purpose of such mass withdrawals from these organisations?  To make them better, or instead to deconstruct the international institutions created over the decades since WWII.	[]	2026-01-14 23:53:01.295707-08	2026-01-15 00:13:39.862423-08
-179	I wouldn't say a tide, but at least a backlash in environmental policies. In a world of competition the cost of energy is a very important factor. Adressing climate change means transitioning away from fossil fuels, which is  sometimes tricky or expensive.  When oil becomes  cheap in a major economy like the US because of unleashed extraction and denial of climate change, other economies  are driven to postpone or weaken their environmentl policies, and even to go back to oil, in order to compete on a level playing field.   	[]	2026-01-15 07:48:54.953105-08	2026-01-15 07:48:54.953105-08
-6	Actually I’m coming back to this because I’m not 100% sure I’d want to make a public comment on this. The main reason I put this “zone zero” comment was that, after an hour and a half of working on this assignment, it was the most “feasible-seeming” answer I could give that met assignment criteria. (I do think by spending 10 minutes it’s very hard to give a quality answer.)  I know something about and respect Howells, the fellow who wrote the underlying article, but I’m just not sure, given the enforcement difficulties. This troubled me so I have come back. I was more inclined to do something about the Elephant Hill Open Space in El Sereno, which meets the preventing environmental harm goal, albeit in my county, not my city; but after over an hour of researching I couldn’t find some ongoing project that seemed amenable to a public comment. Maybe the staff could? Here is an article link. https://www.latimes.com/travel/newsletter/2025-11-13/la-the-wild-elephant-hill-hiking-trail	[]	2025-09-08 16:06:28.480589-07	2025-12-12 13:14:16.299628-08
-119	The most-approved proposals were:\n1. Donate $1,000 to [Hurricane Melissa survivors](https://www.givedirectly.org/hurricanemelissa/) in Jamaica via GiveDirectly (28 members)\n2. Donate $1,000 to [GiveDirectly](https://www.givedirectly.org/) (25 members)\n3. Donate $1,000 to [Cool Earth](https://www.coolearth.org/) (24 members)\n4. Donate $1,000 to [Feeding America](https://www.feedingamerica.org/) (19 members)\n5. Donate $1,000 to the [Malala Fund](https://malala.org/) (19 members)\n6. Give the office full discretion on how to use the $1,000 to grow the team (19 members)\n\nThe office decided to split the $1,000 between two initiatives. \n1. $600 was donated to [Cool Earth](https://www.coolearth.org/). This amount was calculated to offset a year of CO2 emissions for all current Alliance members.\n2. $400 was donated to [GiveDirectly](https://www.givedirectly.org/). This amount will cover about 5 months of expenditure for a single household in Kenya, Malawi, Mozambique, Rwanda, or Uganda.\n\nDonation receipts:\n(Note: The donor chose to cover credit card fees so that Cool Earth and GiveDirectly would receive the full amounts.)\n\n![Cool Earth receipt](https://worldalliance.org/api/images/1763935520222.webp)\n\n![GiveDirectly receipt](https://worldalliance.org/api/images/1763935553152.webp)	[]	2025-11-24 15:40:13.369872-08	2025-11-24 15:40:13.369872-08
-122	Collectively, members found and reported 19 potholes in the United States and 1 crumbling wall in Switzerland.\n\nBy our estimate below of a $50 annual cost per pothole, we have prevented over ~$1,000 in expected damages.\n\nIf you'd like to share updates on the status of your reported potholes, you can do so in the discussion section below or on your personal action activity, which you can find on your profile.	[]	2025-11-27 13:10:47.633533-08	2025-11-27 13:10:47.633533-08
-123	2 Potoholes tracking status at Church/28th St.... still pending:\n\nhttps://sfmta.tfaforms.net/157?case_num=1406409	[]	2025-12-02 16:14:26.875156-08	2025-12-02 16:14:26.875156-08
-125	Wow Berkeley sent a crew to fix my reported pothole within 2 days! 	[]	2025-12-04 15:34:48.157475-08	2025-12-04 15:34:48.157475-08
-126	Berkeley reported filled 2 days later, and I checked today. They patched some parts - it's still a rough patch but better. I wonder if municipalities goodhart this a bit to check the box of 'responded' so they are no longer liable	[]	2025-12-04 15:48:28.742497-08	2025-12-04 15:48:28.742497-08
-127	According to SF 311 tracker, my pothole was repaired ~2 days after I reported it. Haven't checked it out yet though.	[]	2025-12-04 19:13:44.089355-08	2025-12-04 19:14:08.716352-08
-176	They are certainly not familiar with the "details".  But many leaders are continuously briefed on the key issues, especially as preparations for the meetings of the COPs approach, where Heads of States and Governments (HoSGs) have to participate in discussions, and sometimes decision-making. As part of the UN secretariats, I have participated in many events where HoSGs were interacting on climate change.  Many of them were very well briefed - others less so... Beyond the briefings, many leaders (past and present) are personally interested in addressing climate change (Lula, Merkel, Obama, Rudd - just to name a few)	[]	2026-01-15 00:26:40.088477-08	2026-01-15 00:26:40.088477-08
-173	For now, all the rest of the State Parties are continuing their efforts undertaking Paris Agreement unchanged.  Depending on the continuation of US domestic policies against low-/zero-carbon energy and political and economic pressure on other countries, this may change over time. Some such developments are already visible (e.g., some weakening of ambition in the EU)	[]	2026-01-15 00:04:52.900569-08	2026-01-15 00:28:09.92312-08
-180	Thank you for the confirmation :)\nUnfortunately, I've not gotten texts so far - emails work fine though, am getting weekly task notifications. Double checked my settings and everything seems in order (text/SMS is enabled for everything, phone number has the prefix as well)	[]	2026-01-15 07:55:37.761403-08	2026-01-15 07:55:37.761403-08
-213	While I have not seen any public confirmation from the UN depositary of a formal U.S. withdrawal from the UNFCCC, in principle the United States could still participate as a Party at the next COP. Should such a formal notification be submitted, it would only take effect one year after the date of receipt, in accordance with Article 25, paragraph 2, of the UNFCCC.\n\nThat said, based on what occurred in Belém, it is reasonable to assume that the United States will not be present at the negotiating table at the next COP. The immediate consequence is that the U.S. will not participate in decision-making. And, ultimately, climate negotiations are not climate action—the process is now moving toward implementation rather than methodology. As Brice says, act locally!	[]	2026-01-16 10:55:23.084925-08	2026-01-16 10:55:23.084925-08
-246	Response from my city supervisors legislative aide:\n\n--\n\nHi Akash,\n\nThis is awesome - thank you! Very happy to see we are aligned with limiting the TNCs on Market. Did you hear from Scott Feeny or Rishav Rout? I had passed on your contact info to them as they are supporters of Better Market. \n\nRe homelessness ask - let me connect with my colleague Jen, who staffs more on the Hairball and Bernal, because she will know the right contacts for homelessness. \n\nRe neighborhood asks - this is great, and is aligned with current efforts we are undertaking to get a list of priorities for each neighborhood. Jen from our office has been working with transit advocates there, including Mahdi I believe, and they recently shared a comprehensive proposal of their ask ... (cut off for brevity)	[]	2026-01-29 15:41:19.087282-08	2026-01-29 15:41:19.087282-08
-282	"I don't doubt there being cases where gamification worked out - but wanting to do good purely as its own motivation is something I appreciate greatly."\n\nThis post really resonates with me and changed my perspective on this topic. I originally suggested gamification as a tactic for increasing action completion rates, as some people tend to be externally motivated. But you are right that it could attract the wrong members to the Alliance and end up hurting us in the long term. If people are really internally driven to make the world a better place, that is all the motivation they need to complete difficult tasks. The real reward comes from seeing the results of our actions and progress over time, as Grant highlighted in his post below.	[]	2026-02-03 22:16:59.163439-08	2026-02-03 22:16:59.163439-08
-289	I did a search on Cowspiracy and came across [Ninety Minutes to Reduce One's Intention to Eat Meat: A Preliminary Experimental Investigation on the Effect of Watching the Cowspiracy Documentary on Intention to Reduce Meat Consumption](https://www.frontiersin.org/journals/communication/articles/10.3389/fcomm.2020.00069/full)—seems like a pretty influential documentary.\n\nIn the future, it would be neat to use Alliance actions to try to measure the helpfulness of this sort of education.	[]	2026-02-04 21:16:07.357782-08	2026-02-04 21:19:28.911813-08
-262	A principle I would say is to Walk In Love. "And walk in love, as Christ loved us and gave himself up for us, a fragrant offering and sacrifice to God."\n\nI would say that one of the most impactful ways we can be helpful is to each other.	[]	2026-01-31 14:20:24.542677-08	2026-01-31 14:20:24.542677-08
-263	The total amount members expect to donate is over $2,000, more than four times our initial goal of $500.\n\nWe do not know the exact amount because some members do not know exactly how much unclaimed property they have, and there may be duplicate claims among members from the same family.	[]	2026-01-31 14:39:52.263532-08	2026-01-31 14:41:27.489649-08
-232	Yes, maybe not commercially viable, but perhaps still a worthwhile public service. It was interesting to hear from European members about ease of drop-off in Slovenia, Switzerland, etc. Sounded like some combination of walkability in those places and more standardized/ubiquitous/efficient waste collection systems.	[]	2026-01-20 12:17:53.597844-08	2026-01-20 12:17:53.597844-08
-124	# Member oversight question\n\n**94% of members** expected more than 80% of their contributions to result in outcomes they approve of. Therefore, [we cleared our 75% threshold](https://worldalliance.org/governance) for this oversight process.\n\n# How we plan to address common feedback\n\n**54% of members wanted more interaction with other members.** In the short term, we plan to facilitate greater interaction in our new [Groups](https://worldalliance.org/groups) feature (see the new “Groups” tab in the menu on the left) by encouraging group leads to facilitate small-scale discussions and organize meetings. In addition, for every action we plan going forward, we will consider potential discussion opportunities.  \n\n**Many members wanted a single place to view important Alliance updates.** We will replace the Priorities page with a new [Information](https://worldalliance.org/information) page that describes our current priorities, relevant updates, and key resources (such as our upcoming FAQ).\n\n**Some members could not complete actions while on vacation** due to a poor Internet connection. We added an “Away” feature to your [Settings](https://worldalliance.org/settings) page where you can schedule a period of time in which you are not expected to complete actions.\n\n# Member opinions on actions\n\n**We saw a large diversity of favorite and least favorite actions.** Clear favorites were [“Report a pothole in your community”](https://worldalliance.org/actions/50) (20 selections) and [“](https://worldalliance.org/actions/50)[Decide how to allocate $1,000 next week”](https://worldalliance.org/actions/47) (19 selections).\n\n**There was a correlation between favorite and least favorite actions**; actions that were several members’ favorites were other members’ least favorites, such as [“Read and discuss an article about global inequality”](https://worldalliance.org/actions/26) (14 favorites, 5 least favorites) and [“Report a pothole in your community”](https://worldalliance.org/actions/50) (20 favorites, 6 least favorites).\n\n# Willingness to invite new members\n\n**The median willingness to invite new members was an 8/10.**\n\nSoon, members will be able to invite new members through their [group](https://worldalliance.org/groups).	[]	2025-12-04 11:29:49.916896-08	2025-12-04 11:29:49.916896-08
-129	Awesome and very promising!	[]	2025-12-09 17:25:23.724225-08	2025-12-09 17:32:41.903592-08
-131	I'm also in Berkeley; they sent one the morning after I reported it!	[]	2025-12-09 17:34:15.480744-08	2025-12-09 17:34:15.480744-08
-132	Great coverage.   On the front page of a coffee store trade mag no less!   New stores may sign up for program after reading this.  Way to go Alliance!	[]	2025-12-09 18:43:38.213383-08	2025-12-09 18:43:38.213383-08
-133	Real world impact, very cool	[]	2025-12-09 21:51:08.537107-08	2025-12-09 21:51:08.537107-08
-128	Bhavi Patel, a journalist at Barista Magazine ("a destination for coffee professionals" with "tens of thousands of readers"), published an article about the bring-your-own cup cafe coalition we created: [https://www.baristamagazine.com/washington-cafes-are-uniting-to-combat-disposable-cup-waste-and-they-want-you-to-join-them/](https://www.baristamagazine.com/washington-cafes-are-uniting-to-combat-disposable-cup-waste-and-they-want-you-to-join-them/)\n\n**Recall that media coverage was not itself the desired outcome of this action. The desired outcome was the cafes' adoption of a sustainable policy**, which happened in advance because the cafes could count on Alliance members to help them achieve follow-up coverage. We have now fulfilled our promise to the cafes.\n\nRecap of what happened:\n1. The Alliance office created [https://byoc.cafe/](https://byoc.cafe/).\n2. The Alliance office reached out to several cafes in the Renton, WA area, asking them to adopt and advertise a bring-your-own cup policy provided that Alliance members would help them attain media coverage.\n3. The cafes agreed to adopt the policy and printed out flyers to advertise the policy to customers.\n4. Alliance members signed a letter asking journalists to cover the coalition of cafes.\n5. The Alliance office sent the letter to a few relevant journalists.\n6. Bhavi interviewed some of the cafe owners and wrote the article.\n\n![Barista Magazine article](https://worldalliance.org/api/images/1765237298519.webp)	[]	2025-12-09 17:20:20.553819-08	2025-12-09 17:20:20.553819-08
-134	**GiveDirectly**\n\nSurvey responses suggested 3 ways to improve GiveDirectly’s website:\n1. Remove the interactive elements from the “Giving cash is” section.\n2. Display recipient stories by default instead of placing them behind portraits.\n3. Replace longer stories with short quotes.\n\nWe sent this information to Olivia, a senior manager of growth at GiveDirectly. Her response:\n\n> Thanks so much for putting this together and sharing! Really helpful insights — several of them touching on improvements we're currently making for the website, e.g. formatting for the recipient stories. We're planning to move towards this new card design — will look into shortening the quotes as well based on your feedback.\n\n![New GiveDirectly card design](https://worldalliance.org/api/images/1765308908685.webp)\n\nIn a follow-up call, Olivia indicated interest in future collaboration with the Alliance, e.g. to test strategies for word-of-mouth donation recommendations.\n\n**New Incentives**\n\nSurvey responses indicated “Vaccinations Encouraged” was very confusing. A majority of members (18/30) guessed “Vaccinations Encouraged” meant the number of people to whom New Incentives recommended vaccinations. The intended meaning of "Vaccinations encouraged" is the number of vaccinations incentivized by corresponding cash transfers.\n\nWe sent this information to New Incentives’ Communications Manager. She thanked us for the information and indicated she would talk to her team and brainstorm ideas for more effective communication.\n\n**Learning Alliance**\n\nMembers understood the goal of the Learning Alliance, but did not understand what the Learning Alliance actually did. A majority of responses (17/30) expressed difficulty in locating or understanding information, often complaining that it was buried in dense paragraphs.\n\nWe sent this information to the founders of the Learning Alliance. They thanked us for the feedback, which supported their own beliefs on how to improve their website. They are currently prioritizing new programs and training staff, but hope to revise their website in the first half of 2026.\n	[]	2025-12-10 13:04:29.909206-08	2025-12-10 13:04:29.909206-08
-135	Yay	[]	2025-12-11 20:45:13.239049-08	2025-12-11 20:45:13.239049-08
-174	Yes, many.  The US departing from the IPCC, for example, does not necessarily stop US scientists from contributing to the IPCC's efforts directly or indirectly. Philanthropy can help to fill the financial gaps in the budgets of the UNFCCC and the IPCC, and in some cases also pay the salaries of scientists, whose funding may have disappeared.  An other important departure of the US is from the Green Climate Fund - and there also, philanthropy can help - at least for some time. And there are many non-state actors, such as local authorities (e.g., State of California, cities worldwide, etc.) which can do a lot, and they have clearly said they would.	[]	2026-01-15 00:08:28.235254-08	2026-01-15 00:29:27.271803-08
-169	The US is a top emitter currently (about 12% of global) and historically  (about a quarter of all emissions to date).  Withdrawal from UNFCCC and IPCC does not automatically result in emissions increasing.  However, it is the domestic  policies the current administration has put in which at best slow down emission cuts (e.g., through renewables) and at worse actually increase US emissions.  And while that will make a difference, in terms of global total, it is not huge. A potential secondary effect of other countries being discouraged by the US from high ambition in their emission cuts, could result in additional emission cuts being avoided. We can see many examples of such weakening of efforts, such as in the EU.  The challenge is that at a time when global emissions should be dropping rapidly to stay within the 1.5-2C goal of the Paris Agreement, the total result of US actions will slow down the overall efforts.	[]	2026-01-14 23:52:23.220237-08	2026-01-15 00:39:34.164416-08
-181	We've never seen such a systematic withdrawal. But in the past there were some multilateral conventions the US didn't join, like the law of the sea (UNCLOS) which is strong and functional in spite of the absence of the US	[]	2026-01-15 07:57:03.080128-08	2026-01-15 07:57:03.080128-08
-341	> I think it's useful to seriously consider making solving huge global problems - including quite urgent ones - the alliance's and our individual responsibilities.\n\nAgreed, especially because nobody else in the world has assumed responsibility for their resolution (many dedicated people make important progress on these issues all the time, but nobody has stepped up to assume responsibility for the problems in full - who would or could?).\n\nIt sounds highly ambitious to assume this responsibility, and it is, but the classic advice is that if we want something to get done, the "buck" must stop somewhere.	[]	2026-02-06 12:13:25.122523-08	2026-02-06 12:13:40.175847-08
-233	Katherine, I thought Mark Carney's WEF speech was relevant: [https://www.weforum.org/stories/2026/01/davos-2026-special-address-by-mark-carney-prime-minister-of-canada/](https://www.weforum.org/stories/2026/01/davos-2026-special-address-by-mark-carney-prime-minister-of-canada/)	[]	2026-01-22 12:19:25.438635-08	2026-01-22 12:19:25.438635-08
-136	Overall, our survey revealed that:\n1. Most members were uncomfortable with their data being used to train AI.\n2. Most members were unaware of settings that allowed them to control whether their data was used to train AI.\n\n28 of 34 respondents used ChatGPT. 19 of those 28 respondents did not want their data used for AI training. However, only half of those respondents had already switched off the relevant setting.\n\n26 of 34 respondents used Meta products. 23 of those 26 respondents did not want Meta to use their data for training, including some members who were OK with OpenAI using their data for training.\n\nSeveral members who did not want Gemini to be trained on their conversations did not toggle the relevant setting because the same setting controls whether Google erases chat histories.\n\nGiven these results, we are launching a [follow-up action](https://worldalliance.org/actions/56) to invite more people to complete our survey.	[]	2025-12-16 22:52:47.080088-08	2025-12-16 22:52:47.080088-08
-137	Associated action: [https://worldalliance.org/actions/54](https://worldalliance.org/actions/54).\n\nPlease answer the following questions about your public comment:\n1. What was your issue of concern, and why did you choose it?\n2. What was your proposed solution, and why did you choose it?\n\nRemember to go back to your "Tasks" page and complete the action after you have contributed to the discussion.	[]	2025-12-24 22:22:15.406285-08	2025-12-24 22:22:15.406285-08
-138	There was no option for choosing your country / phone number's registered country, so I included the international call prefix when inputting my phone #. I assume this is wanted for people outside the US, but am leaving this comment just in case :)	[]	2025-12-31 12:33:53.592049-08	2025-12-31 12:33:53.592049-08
-139	This is most likely over by now, but in case anyone reads it in the future I'll leave a couple things I changed a few years back, ending w/the mindset that brought me there. Hope it sparks similar ideas if this seems like something worthwhile ;)\n\nInstead of going vegetarian or vegan or the like, which is not really for me, I instead only *mostly* eat like one would. Like most everything, diets are also more than just a binary of y/n options. In other words many of my meals consist of, or at the very least include, what would normally be seen as "vegan" things (moreso than they did before I mean). A similar and halfway common version of this is having "fruit Friday", or some such, instead of changing one's regular diet.\n\nAnother change was that when I do buy meat, I tend to choose fish/poultry (birdmeat) over pork/lamb over beef. I still eat all types, however pork, lamb, and even more so beef have a much much heftier negative impact (e.g. on the environment) - thereby choosing them less often eliminates most of the negative consequences, even if I were to not eat more vegan meals otherwise.\n\nIt's a nice compromise that I've seen can work for many that otherwise don't change their lifestyle, not because they don't want to but simply because turning full on vegan is too much for them & they simply didn't think of the fact that you don't have to go all the way. Sometimes 20% of the effort can bring 80% of the result ^_^	[]	2025-12-31 13:30:48.301147-08	2025-12-31 13:30:48.301147-08
-141	This reminded me of my experience of China’s cities (e.g., Guangzhou) which were often incredibly green and lush and felt quite futuristic in this sense. I remember seeing watering trucks quite frequently throughout the day. I’m not saying this doesn’t have drawbacks (maybe requires careful local ecosystem research etc) but that I feel this is a vision of the possible future that we were sold in the past and haven’t realized, but that other places have invested in (i.e., it’s possible). At least we got self-driving cars xd	[]	2026-01-05 17:18:47.054191-08	2026-01-05 17:18:47.054191-08
-142	Just read about Guangzhou's  Yuejiang Ecological Belt, very neat: [https://www.gz.gov.cn/guangzhouinternational/government/honoursandawards/content/post_7400800.html](https://www.gz.gov.cn/guangzhouinternational/government/honoursandawards/content/post_7400800.html)	[]	2026-01-07 12:49:55.977153-08	2026-01-07 12:49:55.977153-08
-143	For those of you living in SF, Recology linked to this website for locations that accept various recycled objects (including e-waste). https://www.sfenvironment.org/sfrecycles	[]	2026-01-08 10:44:19.228245-08	2026-01-08 10:52:01.136917-08
-144	Just wanted to share - got a quick response from OneShoreline after I submitted my comment on their work helping San Mateo County develop sea level rise mitigation strategies! 	["1767845129901.webp"]	2026-01-08 21:33:15.893752-08	2026-01-08 21:33:15.893752-08
-145	I also got an acknowledgment from Arcadia city council.\n	["1768022634715.webp"]	2026-01-10 22:51:40.723551-08	2026-01-10 22:51:40.723551-08
-151	I got two responses from Berkeley + an ask for further suggestions + copied in relevant people who work on this.	["1768262660962.webp"]	2026-01-13 17:32:06.890676-08	2026-01-13 17:32:06.890676-08
-147	I asked ChatGPT and got the answer below. It may not be accurate, but the big picture should be more or less correct.  It seems there is still a lot needed to be improved.\n\n————\nGlobal Reality (Summary)\n\n\t•\t~20% of global e-waste is formally recycled\n\t•\t~80% is landfilled, incinerated, informally recycled, or undocumented\n\t•\tEven “recycled” e-waste often crosses borders multiple times\n————\nE-waste does not end up in a single place; its final destination depends on how and where it is collected, processed, and regulated. In practice, e-waste typically follows one of five paths:\n⸻\n\n1. Certified Recycling Facilities (Best-Case Outcome)\n\nIn countries with strong enforcement (e.g., U.S., EU, Japan):\n\t•\tE-waste is processed by certified recyclers (R2, e-Stewards).\n\t•\tDevices are:\n\t•\tManually dismantled\n\t•\tComponents sorted (plastics, circuit boards, metals)\n\t•\tMaterials are sent to specialized downstream processors:\n\t•\tPrecious metals → smelters/refiners (often in Canada, Germany, Belgium, Japan)\n\t•\tPlastics → plastic reprocessors\n\t•\tGlass → leaded glass treatment (for CRTs)\n\nEnd result: Materials re-enter manufacturing supply chains.\n\n⸻\n\n2. Export to Developing Countries (Common but Problematic)\n\nA significant share of global e-waste is exported—legally or illegally—to:\n\t•\tWest Africa (Ghana, Nigeria)\n\t•\tSouth Asia (India, Pakistan)\n\t•\tSoutheast Asia (Vietnam, Thailand, Indonesia)\n\t•\tChina (historically; now restricted)\n\nOften labeled as “used electronics” or “donations.”\n\nEnd result:\n\t•\tValuable metals extracted\n\t•\tNon-valuable or toxic residues dumped or burned\n\n⸻\n\n3. Informal Recycling Operations (High Environmental Cost)\n\nIn many importing countries:\n\t•\tDevices are dismantled by hand\n\t•\tMetals recovered using:\n\t•\tOpen-air burning\n\t•\tAcid leaching\n\t•\tWorkers often lack protective equipment\n\nEnd result:\n\t•\tSoil, air, and water contamination\n\t•\tSevere health impacts\n\t•\tOnly ~20–30% of material value recovered\n\n⸻\n\n4. Landfills and Incinerators (Still Happens)\n\nDespite recycling programs:\n\t•\tSome e-waste is:\n\t•\tIncorrectly disposed of\n\t•\tRejected by recyclers due to cost\n\t•\tEnds up in:\n\t•\tMunicipal landfills\n\t•\tWaste-to-energy incinerators\n\nEnd result:\n\t•\tToxic metals (lead, mercury, cadmium) can leach or volatilize\n\t•\tPermanent material loss\n\n⸻\n\n5. Data Destruction and Refurbishment Path\n\nHigher-value devices (phones, laptops, servers):\n\t•\tAre refurbished and resold domestically or internationally\n\t•\tComponents reused or harvested\n\nEnd result:\n\t•\tExtended device lifespan\n\t•\tReduced material extraction demand\n\n⸻\n\nGlobal Reality (Summary)\n\t•\t~20% of global e-waste is formally recycled\n\t•\t~80% is landfilled, incinerated, informally recycled, or undocumented\n\t•\tEven “recycled” e-waste often crosses borders multiple times\n\n⸻\n\nHow to Ensure E-Waste Ends Up Responsibly\n\nIf this is actionable for you:\n\t1.\tUse R2 or e-Stewards certified recyclers\n\t2.\tAvoid vague “free recycling” programs with no transparency\n\t3.\tPrefer manufacturer take-back programs\n\t4.\tAsk where downstream processing occurs	[]	2026-01-11 11:35:03.031943-08	2026-01-11 11:36:11.136227-08
-148	I got a response from Arcadia Unified School District Board of Education.	["1768106431199.webp"]	2026-01-11 22:08:17.155274-08	2026-01-11 22:08:17.155274-08
-149	thanks for pointing that out! (and sorry for the late reply, we dont have good notifs set up for this yet). putting the full number including international prefix should work fine and is exactly what we expect, but we should definitely add a comment clarifying. let us know if you don't end up getting text notifications or if something goes wrong though!	[]	2026-01-13 16:49:01.185643-08	2026-01-13 16:50:10.047909-08
-150	true	[]	2026-01-13 17:06:25.169447-08	2026-01-13 17:06:25.169447-08
-152	Members brought in a total of 122 external respondents. The members who brought in the most respondents were:\n1. [Xiuqin Wu](https://worldalliance.org/member/21) (18)\n2. [Janos Pasztor](https://worldalliance.org/member/33) (16)\n3. [Bryan Xu](https://worldalliance.org/member/20) (14)\n\nOf the 88 respondents who use ChatGPT, 72% did not want OpenAI to train AI models on their conversations. 54% of those who did not want their data used for training turned off the setting immediately.\n\nMost (78%) of respondents use Meta products and 94% of those individuals did not want Meta to train AI models on their information. \n\nThese results are consistent with our findings from the member-only survey.\n\nThe office’s next step is to share these results with journalists.	[]	2026-01-13 19:50:09.911691-08	2026-01-13 19:52:16.069429-08
-182	What would you say are the biggest impacts of the current US's "anti-multilateralism" - for lack of a better term - attitude?\nMore precisely, I am interested in consequences you feel are often overlooked or otherwise understated.	[]	2026-01-15 09:44:36.916509-08	2026-01-15 09:44:36.916509-08
-264	I strongly agree w/this. To me, there being good in the world or things improving aren't laws of the cosmos - guarantees, common sense, something to just be expected, or whatever other way one could phrase it. It's not impossible for things to improve; it is possible. But for that possibility to become a reality, quite often in my opinion, someone actually has to work for it. Things CAN improve... if there's effort put into improving things.	[]	2026-02-01 08:47:00.451795-08	2026-02-01 08:47:45.251679-08
-229	How could interaction between countries look like from now on, given that this withdrawal appears to signal the current U.S. government's distaste for friendly, non-binding international cooperation? \n\nIt appears that globally, nationalism is rising, while interest in globalism (free trade, climate change, etc) seems to be waning. What are the potential consequences of the U.S. antagonizing other countries through these actions? 	[]	2026-01-19 20:33:07.69996-08	2026-01-19 20:33:07.69996-08
-265	I adore, a strong word I know but it's the truth, that gamifying is explicitly stated as not being on the agenda [as of writing]. Intellectually speaking I can see how it would serve as a great incentive for increasing completion rate, as well as member count, but I can also see many a way in which it could backfire and be a reason for its end if overdone.\n\nPerhaps it's my bias speaking because I've seen similar things happen in the past - I don't doubt there being cases where gamification worked out -  but wanting to do good purely as its own motivation is something I appreciate greatly. Getting gratification out of external reasons, rather than simply acting out of a want to do good, often times leads to a slow and gradual goal misalignment [in my opinion]. Slowly priorities shift, in large part due to the brain simply starting to associate the "good" part of trying to do good with the game-like rewards; it doesn't help that that results in emotionally feeling well for the reward rather than the act itself.\nI also believe that said lack of extrinsic motivators is not only a simple but also a great way to achieve high completion rates on tasks. It serves as a filter - the people who join the Alliance do so purely out of wanting to contribute to its goals, not for any other reason. Those who sign on as members are thereby inherently more self-motivated, naturally resulting in a high completion rate.\n\nTwo guides to my internal compass that I like to always keep in mind are the following:\n- the Golden Rule, "Do unto others as you would be done unto yourself"\n- and quote/saying/belief, “Shoot for the moon. Even if you miss, you'll land among the stars.”\nBoth to me are as beautiful as they are simple. Help - out of no other reason than you yourself would [likely] want to be helped. Strive for ideals, even if you fail you'll at least have made some difference (or lacking even that, have the knowledge that you tried). I'm under no illusion that I'll save the world, but I do not deny the fact that I sometimes do have the power to help in smaller and/or localized scales. Do I believe the Alliance can save the world? No, chances are it never will do something so grand, but I can *envision* a future where such an organization of people affects the globe positively. Whether it actually does or not aside, it already has smaller effects today - which in of itself is worth it to me.\nTL;DR - find your own reasons that intrinsically motivate you to do good. If you believe the Alliance does/has the potential to do good, then engaging with the Alliance will be a natural thing to do.	[]	2026-02-01 09:45:12.27847-08	2026-02-01 09:45:12.27847-08
-153	On January 7th, 2026, the U.S. decided to [withdraw from 66 international institutions](https://www.whitehouse.gov/presidential-actions/2026/01/withdrawing-the-united-states-from-international-organizations-conventions-and-treaties-that-are-contrary-to-the-interests-of-the-united-states/). Among these institutions are the [UNFCCC](https://en.wikipedia.org/wiki/United_Nations_Framework_Convention_on_Climate_Change) and [IPCC](https://en.wikipedia.org/wiki/Intergovernmental_Panel_on_Climate_Change).\n\nThe office has arranged for 4 experts to answer members’ questions about international cooperation:\n\n- [Fareed Yasseen](https://en.wikipedia.org/wiki/Fareed_Mustafa_Kamil_Yasseen), former Iraqi Ambassador to the United States; former Iraq Climate Envoy and adviser to the Prime Minister on climate change.\n- [Janos Pasztor](https://en.wikipedia.org/wiki/Janos_Pasztor_\\(diplomat\\)), former UN Assistant Secretary-General for Climate Change.\n- [Brice Lalonde](https://en.wikipedia.org/wiki/Brice_Lalonde), former French Minister of the Environment; Executive Coordinator of United Nations Conference on Sustainable Development.\n- [Laurence Pollier](https://fr.linkedin.com/in/laurence-pollier-cc2024), former UNFCCC Subsidiary Body for Implementation Coordinator.\n\nPost your questions below. Topics that may be of interest:\n- Consequences of the U.S. withdrawal (e.g. on agenda-setting, funding, scientific expertise, specific countries’ attitudes towards cooperation, global balance of power, biosphere)\n- Contextualization of U.S. withdrawal (e.g. how it relates to the U.S.’s previous withdrawal from the Paris Agreement)\n- What can be done next, and by whom\n- Successes and limitations of international cooperation on climate change and other issues\n- The experts’ general beliefs and experiences\n\nThese experts are on the Alliance platform and will aim to answer all questions that are asked throughout the next week.	[]	2026-01-14 15:53:23.69926-08	2026-01-14 15:53:23.69926-08
-154	In your experience(s), how familiar are various world leaders and other officials with the details of UNFCCC conference proceedings/recommendations/outcomes?	[]	2026-01-14 17:01:07.870337-08	2026-01-14 17:03:07.164485-08
-155	Historically, how influential was the US specifically as a member of the UNFCCC and/or IPCC (as compared to other countries or nation-states)?	[]	2026-01-14 19:40:04.27587-08	2026-01-14 19:41:08.202814-08
-156	In your mind(s), are there any historical events similar to this mass withdrawal?	[]	2026-01-14 19:58:08.13343-08	2026-01-14 19:59:08.373421-08
-157	To what extent has the U.S. souring on international climate cooperation over the last few years contributed to a general tide of other countries expending less effort addressing climate issues, or has the U.S. mainly acted alone with international cooperation otherwise remaining strong?	[]	2026-01-14 20:02:48.735555-08	2026-01-14 20:02:48.735555-08
-158	US is one of the major CO2 emission sources. In your opinion, how severely will US’s withdrawal from Climate Change protocols impact the world’s efforts?	[]	2026-01-14 20:06:37.353728-08	2026-01-14 20:06:37.353728-08
-160	What is the general attitude that Iraqis have (and had at the time) to the US invasion? I imagine they have been quite negative, but it would be nice to put more color to that description in my head.\n\nI would also be interested to better understand how the general attitude towards the US invasion has changed over time.	[]	2026-01-14 20:09:31.626289-08	2026-01-14 20:09:31.626289-08
-161	The current US administration posed a deep cut on fundings for climate and environmental research. Will it have a significant impact on IPCC?	[]	2026-01-14 20:11:58.232496-08	2026-01-14 20:11:58.232496-08
-162	Are there ways that people in the US (scientists, funders, city/state governments, etc.) could still contribute meaningfully to international cooperation on climate change?	[]	2026-01-14 20:28:15.95598-08	2026-01-14 20:28:15.95598-08
-163	How do you think the US withdrawals will impact the attitudes and contributions of other countries, especially those who emit significantly less carbon than the US?	[]	2026-01-14 21:00:21.850064-08	2026-01-14 21:00:21.850064-08
-164	What legal and non-legal consequences can other nations impose or enforce against the US for its unilateral withdrawal from international agreements and norms? If no consequences, how can other nations be expected to abide by these agreements and norms in the future?	[]	2026-01-14 21:01:34.907908-08	2026-01-14 21:02:18.730127-08
-165	To add to this: if there have been any similar historical events to the US withdrawals, have you ever seen any of them lead to a stronger system afterward?	[]	2026-01-14 21:08:02.189008-08	2026-01-14 21:08:02.189008-08
-166	How much irreversible damage will be done assuming the US rejoins in a future administration 3 years from now?	[]	2026-01-14 21:08:48.567736-08	2026-01-14 21:08:48.567736-08
-167	To add: are there any roles that the US formerly filled that no other countries are able to?	[]	2026-01-14 21:09:14.198583-08	2026-01-14 21:09:14.198583-08
-168	Yes, it will.  The core budget of the IPCC is small - a few million dollars a year.  Funding is voluntary from various sources.  The US Gov. has been providing ¼ to a ⅓ of these funds.  So, if it disappears, it has an impact.  On the other hand, the amount in an absolute sense is small, therefore it can be made up from other sources over time.	[]	2026-01-14 23:43:40.41214-08	2026-01-14 23:43:40.41214-08
-171	There is some debate between lawyers on whether the US can easily rejoin the UNFCCC or not.  But notwithstanding this debate, the US - if willing - will find a way to rejoin.  If it takes time, decisions may be made by the COPs the US may not like. But none of these are truly irreversible.  However, it is fair to say that breaking things is easier than rebuilding new.  	[]	2026-01-14 23:57:54.367904-08	2026-01-14 23:57:54.367904-08
-230	In what ways can the United States remain competitive while responding to the economic, strategic, and diplomatic pressures of China’s clean-energy leadership? Does this pressure push the U.S. government to improve in the future?	[]	2026-01-19 23:47:31.858748-08	2026-01-20 00:03:55.818059-08
-177	The US has always played important roles, both in the IPCC and the UNFCCC.  So much of the science has been US driven/developed. But this is changing and also accelerated by US domestic actions to reduce funding for climate science. At the same time, the opposite is happening in China.  The US has always participated in the COPs in serious numbers. There was a time (long time ago) when China had just 2 delegates coming to the COP. Now it is many hundreds.  The world is changing!  The US often played key roles to move the agendas forward, but not always necessarily in ways that helped the overall climate objectives. For example, the US negotiated hard to make the Kyoto Protocol as weak as possible, and once it achieved that, it went ahead, and did not ratify it.  For the Paris Agreement PA), the US was very helpful, for example to engage with China (the G2), but it was US insistence to make the emission reductions voluntary and not legally binding that weakened the PA... etc....	[]	2026-01-15 00:59:23.942182-08	2026-01-15 00:59:23.942182-08
-222	This is a very general question, but with the US currently out, is there any stomach, among the rest of the planet, for  rules with some kind of enforceability to be reconsidered? Might China & EU, for example, spearhead such a thing, given China’s dominant position, I think, in producing solar panels, and the EU’s use of same?  And combining this with a push for using less US oil? Feel free to ignore this question because I feel pretty ignorant, but I was just wondering if, without the US, where fossil money, so to speak, is still very influential, the notion of a bigger role for these institutions could be contemplated.	[]	2026-01-17 18:13:35.613508-08	2026-01-17 18:13:35.613508-08
-223	I think this is a good question.	[]	2026-01-17 18:17:46.208169-08	2026-01-17 18:17:46.208169-08
-183	Among laymen it appears to me as though it's a somewhat common opinion that such actions (i.e. withdrawing from international organizations) are essentially done out of the current US's simple albeit aggressive money-first stance. Could you, as people that have been *actually* involved in international issues themselves, please give your thoughts on the matter?\nOne of many justifications for holding this belief is that the US even pulled out of the UN organizations Children in Armed Conflict and Violence Against Children, which [to my knowledge] are solely focused on protecting children and have no goals outside of that. The argument here being that if you withdraw from of those you care about the "lost" money of cooperating with them more important than the safety of children. This question doesn't specifically pertain to these two organizations, however if you have any comments on this topic I would love to hear them as well! :)	[]	2026-01-15 09:44:56.910362-08	2026-01-15 09:44:56.910362-08
-184	A sentiment that's somewhat starting to gain traction, at least among my circle of friends, is that there's a certain positive aspect to the US being so "unfriendly" and aggressive. That being that certain figures, political or otherwise, are being all but forced to cut relations with the US  - further leading to, in our case, more self-reliance for the EU. This coming from the fact that the aforementioned figures can't deny or gloss over the US's unsavory actions anymore, because of their blatant disregard for both its own as well as internationals laws and agreements.\nPerhaps it's the naivety of youth, since I am one and my friends likewise are, but we're searching for silver linings in an otherwise bad situation. If I could have your takes on this I would greatly appreciate it!	[]	2026-01-15 09:45:28.39966-08	2026-01-15 09:45:28.39966-08
-185	Provided it's not considered too off-topic, how do you feel about COP's workings and accomplishments?\nCOP has had [as far as my understanding goes] less than stellar results in the past few years, which isn't helped in the least by the many lobbyists attending - to the point that I've heard that some members of the UNFCCC are even planning to hold a new conference (hosted by Colombia and the Netherlands), with the wishes and intent to get more concrete results. Additionally, provided you've heard of the "First International Conference on the Just Transition Away from Fossil Fuels", I would like to know what you think might come of it as well.	[]	2026-01-15 09:45:44.879282-08	2026-01-15 09:45:44.879282-08
-186	There are many ways to address this issue.  I would like to start with the responsibility of the Parties to the UNFCCC. The "COP" is nothing more than the conference of the Parties - or put an other way, the meeting of the Parties to the UNFCCC.  They do this once a year, and they make decisions, agree on budgets, etc.  So the first point I would like to make is that let us not look at the accomplishments of the  COP, but rather those of the Parties (ie states, and some regional economic organisations) and judge what they bring to the collective. If the Parties are not ready for high ambition, they will simply ensure that no COP decision can emerge that requires countries to be more ambitious than what they are prepared for.\n\nAn other way is to look at the efficiency of the COP process, and see to what extent it could be improved to help Parties to come to good (ambitious decisions). There are many ideas for such "efficiency" improvements, including limiting the total size of the COPs (not much success on that); agreeing to a voting system so that not all decisions would have to be made by consensus (there have been efforts to do this for the last 3 decades, so it needs serious political support to make this happen); encouraging groups of countries (ie not the totality of Parties) to agree on specific measures (such as the Colombia-Netherlands initiative); etc.   And there is a lot more....	[]	2026-01-15 09:59:57.811235-08	2026-01-15 09:59:57.811235-08
-187	US withdrawal from these entities has nothing to do with their costs to the US taxpayer.  The costs in total are just a few billions, which is really peanuts for a large government like the US.  I would suggest that part of the reason is ideological (as expressed by the president) and part of it is a show, a demonstration of the new policy to ignore international organisations, and and also international law.	[]	2026-01-15 10:03:14.517243-08	2026-01-15 10:03:14.517243-08
-188	The US has been the main actor building up the international system as we know it during the decades since WWII (the international law, norms, and the institutions that support those), so having the "mother" of all this now quit makes multilateral work that much more difficult. It is not impossible - and in some cases, the absence of the US can make the negotiations easier (at least in the short term) - but the remainder of the international community will have to rebuild the institutions and processes to enable good progress without such a significant country.	[]	2026-01-15 10:09:44.830722-08	2026-01-15 10:09:44.830722-08
-207	Donald Trump has often denied the reality of climate change, and in his first presidency has already withdrawn the US from the Paris climate agreement of 2015.  As for the other 65 organizations, I think it is rather a surprise to see so many withdrawals in one go, but we know the President disregards most international organizations and thinks they don't offer value for money.\nWhat are the interests of the US for now?   It's for each of you to answer. I suppose the President wants to implement a MAGA policy in his personal way and that he believes the US can stand alone in today's world.	[]	2026-01-16 07:37:37.338041-08	2026-01-16 07:37:37.338041-08
-208	For the time being the other large economy that is still complying with the United Nations Climate Change agreement, and more generally advocates  a orderly multilateral world,   is China. China  is actually championing green technologies but it is reluctant to assume a role of leadership.  The European Union would probably want to play that role, but its economy is lagging and it must decide whether it wants to become a federation or stay a loose union of sovereign states	[]	2026-01-16 07:54:57.145716-08	2026-01-16 07:54:57.145716-08
-210	Politics is one thing, science is another, markets and technology another again. Quite a lot of commentators, energy experts, believe that the next energy wave will be electrification, because electricity can be produced without emetting carbon dioxide, because it also carries information and because it is so ubiquitous and so multipurpose. Therefore in spite of political rethorics, markets and technologies could drive the American economy in a climate compatible path faster than expected.  It means that with a change in politics, the recovery timeline could go even faster, especially if the US becomes wary of China's advance in green technologies.	[]	2026-01-16 08:19:01.599268-08	2026-01-16 08:19:01.599268-08
-218	Yes finance is a big question. The last climate conferences have updated the assessment of  the financial goal needed by developing countries to confront climate change. 300 billions a year and looking for a thousand more years later. An impressive number.\nThe OECD is tracking the flows of climate finance. see: https://www.oecd.org/en/about/news/announcements/2025/10/oecd-contributions-to-assessments-of-progress-on-mobilising-and-aligning-finance-with-climate-goals.html\nIt is difficult to define the scope of climate finance because it depends of what you add: grants, loans, private investments, and what you divide as finance for development and finance for climate. In the last decade, attention has shifted to adaptation, damage remediation or compensation. And it also brings endless debates on the efficiency of the financing.	[]	2026-01-17 07:08:12.606102-08	2026-01-17 07:08:12.606102-08
-189	To build on Janos’ response, I would like to elaborate on the decision-making process under the UNFCCC. All decisions are taken by consensus. While there is no formal definition of consensus, in UN practice it refers to the adoption of decisions by general agreement, in the absence of any formal objection. This means that, for a decision to be adopted by the COP (as well as the CMP and the CMA), no Party raise its flag to object.\n\nDecisions are taken by consensus because Parties have been unable, since COP1, to agree on voting rules as set out in the draft Rules of Procedure. As a result, the draft Rules of Procedure are applied with the exception of the rule on voting. In the absence of voting, consensus remains the only means of adopting decisions.\n\nAt the closing of COP30, the COP President announced the creation of two “roadmaps” (1) halting and reverting deforestation and 2) transitioning away from fossil fuels. Politically, these roadmaps played an important role in helping to calm concerns and in bringing the room to closure. They mattered in that moment. But once the plenary ends, we return to the fundamentals of how the UNFCCC process works: under the draft Rules of Procedure, a COP President’s authority is procedural. Presidencies can steer, convene and facilitate consensus — often in very challenging circumstances — but they cannot create new mandates on behalf of Parties.\n\nIn this case, the roadmaps were not presented for adoption, and consequently they do not carry formal status within the UNFCCC process. They remain Presidency initiatives, with political value for those who choose to engage with them, but they do not create obligations for Parties or for the Governing and Subsidiary Bodies unless and until Parties decide otherwise.  Presidency initiatives can help unlock difficult moments — and sometimes they are essential to getting us over the line. But once the gavel falls, it is important to distinguish political gestures from procedural mandates.  That clarity maintains trust in the process and preserves the legitimacy of the consensus Parties are working so hard to achieve.	[]	2026-01-15 10:55:30.908427-08	2026-01-15 10:55:30.908427-08
-190	To what extent can the EU's weakening of ambition be attributed to the US vs. its own societies and politics (which are themselves, of course, influenced to some degree by the US)?	[]	2026-01-15 11:04:50.755153-08	2026-01-15 11:04:50.755153-08
-191	https://www.cgdev.org/blog/has-china-really-provided-more-climate-finance-developing-countries-us	[]	2026-01-15 11:06:50.065391-08	2026-01-15 11:06:50.065391-08
-192	just got the test text test, it went through now ^_^	[]	2026-01-15 11:18:10.118404-08	2026-01-15 11:18:10.118404-08
-193	yay great! yeah there was a problem with our text sending configuration (hadn't enabled permission for some international areas) that is now fixed so you should be able to get reminder/announcement texts in the future	[]	2026-01-15 11:19:10.562014-08	2026-01-15 11:19:10.562014-08
-194	Since COP21 in Paris, host countries have invited world leaders to participate in a "Leaders’ Summit" as part of the conference, offering a platform for national statements and peer-level exchanges. For instance, 150 HoSG attended COP 21, around 120 in Glasgow for COP 26, over 100 in Sharm el-Sheikh COP 27, 150 in Dubai COP 28, 80 in Baku COP 29 and around 30-60 leaders in Belém COP 30. If the leaders themselves are not familiar with the details, their teams are!	[]	2026-01-15 11:25:47.817897-08	2026-01-15 11:25:47.817897-08
-197	Here's my current guesses on the top effects of these withdrawals (with the hope that y'all experts can correct me / point out what's missing)\n- further loss of legitimacy/trust in the US (other actors are less likely to want to put effort into coordination with the US on a variety of topics in the future. General loss of coordination on these topics and/or ceding coordination facilitation to other actors like China on things like climate, trade, security, etc.). \n- loss of funding over the next ~4 years\n  - Roughly $1B for UNFPA & UN Women, very roughly 40,000 additional deaths of mothers and children. \n  - Roughly $200M for scientific & political research across the other institutions. \n\nOn the climate side of things, I'm not sure how much of an effect it will have on warming. My current uninformed guess is something like 0.1º - 0.3º of additional warming due to the Trump admin here and elsewhere (e.g. scaling down climate finance). \n\nAny corrections / other top effects you would highlight at a similar scale?	[]	2026-01-15 12:57:22.021524-08	2026-01-15 12:57:22.021524-08
-198	Looking ahead, assuming (a big assumption I am aware) that the next US administration works with urgency to return to pre-2024 energy and climate policies, what kind of “recovery timeline” do/might you expect for regaining our global pre-2024 momentum?	[]	2026-01-15 14:23:51.649922-08	2026-01-15 14:23:51.649922-08
-199	Arguably I suppose, this type of  withdrawal is awful. If there was 1 thing that you recommend to us individuals that directly supports facilitating tactical, focused, multilateral, multinational cooperative efforts, what would that be? 	[]	2026-01-15 15:46:33.733318-08	2026-01-15 15:46:33.733318-08
-196	Members collected a total of 57 kg (126 lbs) of e-waste and plan to dispose of it this week.\n\n\n![Some photos of e-waste collected by members](https://dj92mxbdjuclo.cloudfront.net/1768418139810.webp)	[]	2026-01-15 12:45:08.278335-08	2026-01-15 16:58:33.008157-08
-200	It is probably both.  Essentially internal, but that internal scene is also being impacted by what is happening in Washington.  Maybe Brice and Laurence might weigh in on this.	[]	2026-01-15 23:48:54.056361-08	2026-01-15 23:48:54.056361-08
-201	With the US withdrawal from these international institutions, are there any signs of other large world economies stepping up to fill that void in terms of leadership that you think could motivate the EU, etc. to not loosen their own policies and move the world towards positive change?	[]	2026-01-16 00:42:21.149729-08	2026-01-16 00:42:21.149729-08
-202	- Was the withdrawal preceded by any signs or policy changes? \n- What are the Interests of the United States for now?	[]	2026-01-16 06:07:50.440964-08	2026-01-16 06:07:50.440964-08
-203	How does this decision affect U.S. soft power and credibility in other international negotiations (trade, security, health), if at all? 	[]	2026-01-16 06:13:04.351052-08	2026-01-16 06:13:04.351052-08
-204	I believe the soft power is hurt because it is built on respect, trust, and leadership in multilateral institutions like those this administration has left. On the other side, it seems the US has chosen to use hard power and bilateral agrements.  So one could say the US hard power is increasing	[]	2026-01-16 07:16:11.9374-08	2026-01-16 07:16:11.9374-08
-205	The withdrawal from UNFCCC (the Convention adopted in 1992, the framework treaty) was preceeded by the withdrawal *January 2025) of the USA from the Paris Agreement (PA) (a treaty adopted in 2015 under the Convention). The PA is a separate treaty that operates within the institutional and legal framework of the Convention. \nFor now the US Administration does not seem to have any interest in the process - they did not show up in Belém. However, climate action and implementation of the provisions of the UNFCCC and the PA does not stop with the withdrawal from the process, as outlined in several of the comments below.	[]	2026-01-16 07:21:36.26706-08	2026-01-16 07:21:59.90704-08
-211	Predictability is very important in politics, as trust, rule of law, international procedures... For the last 70 years the world was in a sort of pax americana era that probably got Europe to feel comfortable and fall asleep. The wake up is a bit brutal! It takes time to move away from a geopolitical order to a new one. Let's not forget that it was the US who invented the United Nations and the international institutions attached to them. So today the same US are shaking it up and nodding to something like a division of the world among great empires ( the US, Russia, China). \nWell, the EU doesn't seem strong enough to be the fourth. What worries me it that in human history, new international orders are brough in by wars. And we really don't want a war.	[]	2026-01-16 08:47:59.721261-08	2026-01-16 08:47:59.721261-08
-206	I agree, mostly driven by its own societies. The US plays a secondary role by adding uncertainty that makes it difficult to turn climate leadership into a socially credible project.	[]	2026-01-16 07:28:06.924068-08	2026-01-16 07:29:47.442858-08
-224	With the U.S. withdrawing from both the UNFCCC and the IPCC after decades of participation, what actually changes inside the system of international climate cooperation? Beyond the symbolism, how does this affect agenda-setting, scientific credibility, funding flows, and trust among countries, especially for those that have historically looked to U.S. engagement as a signal of seriousness?	[]	2026-01-17 20:21:24.850919-08	2026-01-17 20:21:24.850919-08
-225	I have been wondering about a puzzling phenomenon. On one hand,  news media publishes more messages on Global warming and urgency to cut greenhouse emissions; On the other hand, sales of  gas guzzling SUVs and pickup trucks in US keep increasing. As of now, about three quarters of new automobile sales are SUVs and trucks. What causes the discrepancy? Does it mean that lots of people really don’t care or just pay lip service? Do you observe similar trend in other countries?	[]	2026-01-17 23:05:41.594342-08	2026-01-17 23:05:41.594342-08
-226	Since 2015, it seems like the US has been bouncing back-and-forth every 4 years between climate policies. What kind of equilibrium do we reach when we have this behavior, and what do you think it will mean long-term for climate policy globally?	[]	2026-01-17 23:34:50.438203-08	2026-01-17 23:34:50.438203-08
-159	I am curious to better understand the discourse that happened on the Iraqi side during and after the US invasion of Iraq in 2003. What sorts of decisions was the Iraqi government contemplating? What did negotiations with the US look like? What were some of the priorities the Iraqi government was trying to balance?	[]	2026-01-14 20:07:40.627077-08	2026-01-18 10:36:07.843229-08
-227	Too bad that we all have so much e waste but standard waste pickup of garbage + recycle + compost doesn't cover it. I had so much e waste in my garage and storage that I wanted to dispose responsibly but never had the motivation to go drop off until the Alliance pushed me. Wish this was easier - how come there is no standard collection service. I suspect it's not commercially feasible.	[]	2026-01-19 14:01:50.019434-08	2026-01-19 14:01:50.019434-08
-228	Oh another point - as I found some expensive old routers and extenders like Eero and Orbi, I thought maybe someone could use them instead of turning to e waste so I posted in Craigslist for free give away and sure enough within a few hours people came and collected it with the promise to use them. Hopefully they do reuse and dispose responsibly if not. Should've made them promise they'd dispose responsibly if ithe products didn't work for them.. \n\nWe know the mantra - just need to practice it always - reduce - reuse - recycle - finally dispose responsibly 	[]	2026-01-19 14:08:53.806675-08	2026-01-19 14:08:53.806675-08
-266	> Getting gratification out of external reasons, rather than simply acting out of a want to do good, often times leads to a slow and gradual goal misalignment [in my opinion].\n\n> It serves as a filter - the people who join the Alliance do so purely out of wanting to contribute to its goals, not for any other reason.\n\nMark and I agree. It's helpful to hear that others share this sentiment.	[]	2026-02-01 15:12:45.598874-08	2026-02-01 22:17:30.711747-08
-231	The UNFCCC process will continue to be shaped by the remaining key drivers:\n\nChina, which views the IPCC more as a calculator than a guiding compass, is both the largest emitter and a major investor in renewable energy and will largely define what is feasible.\nThe European Union, with its strong trust in the IPCC and robust regulatory frameworks and standards, will seek to exert normative and political influence.\nThe Global South (including BASIC, the African Group, and AILAC), which holds varied levels of trust in the IPCC, will continue to prioritize historical responsibility, development needs, and climate finance.\nFinancial actors (such as multilateral development banks and insurers) and the private sector will play an increasingly influential role, as the debate shifts from how to save the planet to which investments remain viable.\n\nOverall, the focus is likely to move further toward adaptation, resilience, loss and damage, and means of implementation, rather than mitigation.	[]	2026-01-20 02:30:49.944179-08	2026-01-20 02:30:49.944179-08
-234	From my contacts with Chinese actors:  China does not wish to be catapulted into the position the US left (whatever that role was - and we can discuss how much the US actually led the process). They want to continue to play leadership role on issues they are leading, and will continue to lead (clean energy, EVs, infrastructure development, South-South Cooperation, etc.). This is true for areas other than climate change as well.  They don’t necessarily see a world led by one or an other country as such.  Instead, countries which have the capacities should play key roles with the global institutions (such as the UN - see China’s Global Governance Initiative of Sep 2025).	[]	2026-01-23 00:30:08.113987-08	2026-01-23 00:30:08.113987-08
-235	The simple answer is yes.  The US needs to improve.  Whether one agrees or not with all the details of the Chinese strategy toward clean energy, EVs, etc., They have a clear strategy, and are moving in the direction set by the strategy, which is toward the new concept of an “electro state”. The US government , on the other hand is trying to kill the efforts going in that direction, and instead putting policies in place that are going in the opposite direction, back toward a “petrostate”. This is a strategic mistake, that will cost the US dearly in the years to come.	[]	2026-01-23 00:36:03.752573-08	2026-01-23 00:36:03.752573-08
-236	At the minimum, the impact of such bouncing back and forth will be a reduction of overall ambition. It will also show to other countries that the US is not a reliable partner.  And this would be very unfortunate.  (C.f. Yesterday’s developments at the WEF meeting in Davos).	[]	2026-01-23 00:39:56.113158-08	2026-01-23 00:39:56.113158-08
-237	Yes, this is a good question, and yes Carney’s speech at Davos is not just relevant, but a key analysis of where we are, and how we can move forward.  I strongly recommend to read the speech. What seems to be emerging here is a new world order where many continue to believe in common values, multilateralism and a rules-based order, but in this new world (which is not yet there, but is evolving) the rules and compliance to them will no longer be the responsibility of one hegemonic superpower. This is big, and addressing all the implications requires a lot more than a quick response.  Maybe we can make this into a full topic after this one on the climate change issues is completed.	[]	2026-01-23 00:48:44.205262-08	2026-01-23 00:48:44.205262-08
-239	I just read Carney’s speech - I definitely agree, it is an incisive analysis of the current situation and a well-thought out strategy for Canada and others.  	[]	2026-01-23 20:07:08.164001-08	2026-01-23 20:07:08.164001-08
-112	Will have to read this. Part of the idea here is that this would not, in fact, be individual action; 100 is small, but much bigger than 1. With millions of members, these sorts of collective habit changes would amount to something significant.\n\nThere's also a culture I hope to create in which we simply do what is in our power to make the world better. Right now, we cannot make much of a dent in the political realm, so these sorts of habit changes do not obviously trade off against more effective political actions.	[]	2025-11-14 11:15:13.884505-08	2026-01-24 22:40:12.686608-08
-240	Honestly, though, I wonder about so-called American “hegemony.” Again,  I’m not that well-informed, and maybe it’s my "rust-belt" upbringing (and I say that lovingly since I absolutely love my old home in the so-called American heartland and wish the jobs were still there), but given the decline of our manufacturing and defense sectors, I worry that my country’s economy is built upon a house of cards. I worry that it’s not “just” the current administration, but that the basic infrastructure supporting the “Pax Americana” has evaporated, while much of Congress  - who simply take American hegemony for granted — seems oblivious. However, this is off-topic, I guess. People talk about the 20th century as being “the American Century.” For at least ten years I’ve been thinking the next one will be “The China Century.” We’ll see.	[]	2026-01-23 20:11:58.335891-08	2026-01-23 23:50:00.034844-08
-241	Krystal Scanlon, a reporter at Digiday (2 million monthly visits), featured our AI privacy survey in an article about ChatGPT ads. The article is currently displayed on Digiday's homepage. Link to article: https://digiday.com/marketing/as-chatgpts-growth-slows-ads-look-like-the-next-risky-move/\n\n![Paragraphs of article that reference our AI privacy survey](https://dj92mxbdjuclo.cloudfront.net/1769536044651.webp)\n\nThe office's next step is to share the article and our data with relevant researchers and contacts at OpenAI.	[]	2026-01-28 11:25:06.133203-08	2026-01-28 11:25:06.133203-08
-242	Members have indicated that they plan to donate more money than we initially expected, so we are raising this action's donation goal from $500 to $1,000.	[]	2026-01-28 12:29:41.18688-08	2026-01-28 12:29:41.18688-08
-243	Welcome!	[]	2026-01-29 14:41:08.481554-08	2026-01-29 14:41:08.481554-08
-244	Thanks for joining!	[]	2026-01-29 14:41:46.405517-08	2026-01-29 14:41:46.405517-08
-245	Love the family zoning / D8 shoutout!	[]	2026-01-29 15:32:52.347267-08	2026-01-29 15:32:52.347267-08
-247	Welcome!	[]	2026-01-29 17:11:27.806095-08	2026-01-29 17:11:27.806095-08
-248	This discussion is for members to consider what kind of culture they would like to build together. In this discussion, members will:\n- Describe a cultural principle or principles that they think will help the Alliance succeed.\n- Explain why they think those principles are important.\n- Explain what specific things they think we can all do to uphold those principles.\n\nTo kick off the discussion, we (Sidney and Mark) will share our own perspective.\n\nWhen we think about what we want our culture to look like, we think about our shared goal: to end global poverty, environmental destruction, the decline of democratic institutions, and dangerous technological development. We hope to bring together many millions of people to pursue this goal, which will be a challenging and delicate task.\n\nWhat kind of culture can we build to help us achieve our shared goal – in particular, by enabling complex coordination?\n\nFor us, three big ideas come to mind:\n1. **Being responsible**: we will each need to understand that others are counting on us.\n2. **Being cooperative**: we will need to avoid excessive focus on disagreements.\n3. **Being focused on outcomes**: we will need to prevent perfection from being the enemy of good.\n\n## Being responsible\n\nAn “alliance” is an agreement between people to advance their shared goals. For an alliance to work, the members who comprise it must trust one another to do their part (as some of the experts pointed out in our [discussion about UN institutions](https://worldalliance.org/forum/post/15)).\n\nHere are some ways we think this idea applies to the Alliance:\n\n1. **We think it is important that members take the contract seriously.** If members reliably complete their Alliance tasks, then the office can count on them when planning future actions, and other members can believe their efforts are being matched.    \n2. We hope members will take personal ownership of the success of the Alliance. When members support or argue with other members, talk positively or negatively about the Alliance with friends, complete tasks with more or less care, etc., **these actions either help or harm our long-term potential.**\n3. In the future, we may need to take actions that are inconvenient or difficult. In order to make such tradeoffs, we hope that members will **take seriously the idea that we have influence** over the problems we want to solve.\n \nWe sometimes receive suggestions to rely more on incentives and engagement tactics to “get members to complete tasks,” rather than to rely on members' responsibility. For example, we could gamify actions with a point system or use more emotional appeal in our task descriptions. While such an approach might provide short-term benefits, we believe it would undermine long-term trust, focus, and cohesion. At the extreme end, it would shift us away from our purpose:\n\n- We’d have to market ourselves rather than communicate honestly.\n- We’d have to evaluate actions based on their sensationalism rather than their effectiveness.\n- Instead of being a shared undertaking, the Alliance would simply become a small group (the office) cajoling members to participate.\n\nWe think of members as equal partners in the Alliance. We treat members with respect, and hope that members will do the same by keeping their commitments.\n\n## Being cooperative\n\nThe Alliance hopes to use broad agreement in order to spur action. For example, [“between 80-89% of the world’s population want stronger climate action.”](https://www.theguardian.com/environment/2025/sep/02/politicians-underestimate-support-climate-action-limiting-policies-study) Our focus on [global crises](https://worldalliance.org/guide#priorities) reflects not only urgency and scale, but also the existence of substantial common ground.\n\nWe do not intend for the Alliance to judge what is generally “right” and “wrong,” nor do we intend to solve every problem. We think that trying to do so will cause the Alliance to fracture and prevent us from accomplishing the goals that we already know we share.\n\nWe want to focus on **solving specific problems**, and to focus on **what we agree on rather than what we disagree on**. We think this means:\n\n1. Being willing to work with people we disagree with.\n2. Disagreeing respectfully and productively with one another. It may help to keep in mind that every member of the Alliance is here because they want to make the world better.\n3. Helping others even when it does not benefit oneself. A member may not find a particular action compelling, but by contributing nonetheless, they enable reciprocity: others will, in turn, support the actions that matter most to that member.\n\nWe hope that a cooperative culture will allow us to eventually bridge interests, geographies, and ideologies.\n\n## Being focused on outcomes\n\nFirst and foremost, we want to accomplish a goal together. We think the Alliance should be fair and effective. However, we do not think that the desire to be “perfectly fair” or “optimally effective” should prevent action that makes the world better.\n\nWe think this means:\n\n1. Focusing on what **we can do to have an impact, rather than what we wish others would do**. While we will sometimes pressure the actors most responsible for global problems, direct action will often be more effective.\n2. **Weighing actions against the costs and benefits of inaction.** The actions we will take will inevitably involve tradeoffs and risks that deserve scrutiny. However, even if an action does not address every root cause or equity concern, it could still improve the world relative to the status quo.\n3. Giving the Alliance room to **make mistakes and learn from them**.\n\nMany of the consequences of global crises are irreversible – species going extinct, for instance, or lives lost to extreme poverty. We hope to be able to act with appropriate urgency.\n\n## Discussion\n\nAs mentioned, please: \n- Describe at least one principle (either one that is important to you, or one of the above) that you think will help the Alliance succeed.\n- Explain why you think the principle is important.\n- Explain what specific things you think we can all do to uphold the principle.	[]	2026-01-29 19:14:00.510338-08	2026-02-05 22:06:19.136291-08
-249	I believe the ability of members to hold civil discussions in the presence of stark disagreements is central to the success of the Alliance. Although the Alliance is structured upon rather noncontroversial driving goals, members may eventually encounter disagreements regarding the best ways to pursue such goals. \n\nIf disagreeing members feel that their (potentially unpopular) opinions are not being heard or represented by the majority, they may respond by either escalating combative discussions or leaving the Alliance. These are both harmful outcomes, as the Alliance relies on every member feeling represented. Our success is also dependent on ideological diversity, which necessitates a culture of civil discourse.\n\nWe can all uphold this principle by "putting ourselves in the other person's shoes" before we respond to a comment or action that we disagree with. This requires us to be outspoken when we do disagree, but to do so in a considerate way.	[]	2026-01-29 21:15:55.918846-08	2026-01-29 21:15:55.918846-08
-278	I think that being focused on outcomes will help the alliance succeed the most. If we can prioritize measurable progress, we can maintain the momentum necessary to tackle massive, intimidating problems. By accepting that an imperfect but immediate action is more valuable than an ideal plan that never leaves the drawing board, we can turn our shared effort into real results. Of course, there is always a balance to be had since if we focus on outcomes too much, we sacrifice the thoroughness necessary to ensure our actions don't have unintended long-term consequences. Specifically we can all uphold this principle by supporting a chosen course of action even if it wasn't our first choice, provided it moves us toward our shared goal. This means prioritizing participation over perfection, moving forward despite a lack of total consensus, and coming into each action with an open mind.	[]	2026-02-03 00:47:06.410458-08	2026-02-03 00:47:06.410458-08
-301	> I would just add that in the future when our membership has grown to a significant level, it would be beneficial to creat tiers of membership that require different level of commitment or effort to grow membership.\n\nGreat suggestion - we have plans to do so. Our plan is to have a baseline member contract, and offer optional additional commitments for members who wish to use more of their resources to aid the Alliance. We want to be careful about how these contracts affect weight in Alliance governance so all members remain equal partners in the Alliance.	[]	2026-02-05 11:25:47.242824-08	2026-02-05 11:25:47.242824-08
-302	Welcome!	[]	2026-02-05 11:29:05.885857-08	2026-02-05 11:29:05.885857-08
-250	Focusing on agreement is one of the best ways the Alliance can move forward to be effective. Given that the strength of the Alliance lies in the membership, alignment on a specific solution enables us to be more effective in certain situations, whether it's by taking action together or influencing the right organizations. For many issues with broadly global alignment, a lack of direction generally seems to be one of the biggest reasons to inaction. \n\nDiversity of perspectives is acknowledged to be an important factor in making organizations more impactful, and as Alex said, an individual lack of consensus can be a useful signal that the discussion or solution is missing an important perspective. However, one of our most limited resources is time. \n\nI believe we can be more productive if we focus on action towards a solution. This could mean resolving our tasks within the deadlines and avoiding discourse without action. One aspect of acting on a solution is, occasionally, figuring out what that solution even is. If we individually aim to converge on a solution during our discussions, we can start taking action sooner than if we spend our time on just discussion.	[]	2026-01-29 23:31:02.337049-08	2026-01-29 23:31:02.337049-08
-251	Globalism is waning in the US, but it is not waning everywhere. Certainly not from a Chinese perspective, and  neither in Europe (though perhaps less than before). But since the US is such an important player, its absence makes things more difficult.  The current world order (with all its rules and norms, as well as institutions) has essentially been set up by the USA - and done in a way to advance US interests. Now, it is the USA that is throwing all this in the trash can, and many believe that this will be hugely detrimental to the USA while it will help others...  The big challenge you have identified is that the USA is both economically and militarily very strong, and can antagonise (and indeed has been antagonising) countries and institutions. 	[]	2026-01-29 23:53:53.941999-08	2026-01-29 23:53:53.941999-08
-252	The "being cooperative" principle resonates with me a lot. This is a quality that allows any community, including the Alliance, to thrive. This does not necessarily entail agreeing with others, but rather being kind to and understanding of others, even despite differing opinions. Giving the benefit of the doubt, as it were.\n\nThese types of interactions also mutually generate positive associations with the Alliance and its community, which is good for the long term health and stability of memberships in the Alliance (and therefore good for the world as well).\n\nI think the internet is known to be a place where people act cynical or uncharitable (even if they may not act that way in-person). It is important that the Alliance, being an online community, attempt to prevent this undesirable behavior as much as possible.\n\nI like the idea that we should "keep in mind that every member of the Alliance is here because they want to make the world better." Not only that, but also that we should keep in mind that kindness begets kindness. Being charitable to others is not simply a single standalone event, but it contributes to a more desirable culture and community. And picking fights and trying to assert dominance may feel good in the moment, but also provides others with a negative impression of you.\n\nHopefully we can all act more cooperatively not only to fellow members of the Alliance, but in our lives in general.	[]	2026-01-29 23:58:35.870305-08	2026-01-29 23:58:35.870305-08
-253	Katherine, you are raising some really important issues that have impacts on a number of the questions and answers in this exchange here.  Difficult to deal with all of this in such brief ways, but let me try just a few points.  I would have to disagree with you about the "decline of the defense sector".  The opposite is in fact true in the USA - but Defense-related production may have moved from traditional places to others.   The effect of globalisation (and let us remind ourselves - the globalised world economy was essentially created by the US to advance its own interests) has left many in America poorer, but one needs to ask the question to what extent that was due to "globalisation" as such, or lack of worker-friendly policies in the USA - especially since the Reagan era.  Thomas Picketty explains this in his excellent book: "A Brief History of Equality". The "American Century" is clearly weakening, and the Chinese world is strengthening.  However, I am not sure that what is in front of us is a "Chinese century". The world is more complex than just a US or a Chinese century...  	[]	2026-01-30 00:09:06.175069-08	2026-01-30 00:09:06.175069-08
-254	“I like the idea that we should "keep in mind that every member of the Alliance is here because they want to make the world better."” This statement resonates with me deeply. Both at in a general, long-term manner and especially at this particular point in time when so much of the US and global news seems to be focused on actions by people who do not seem to be working to make the world a better. \n\nI think our community would be strengthened by having the opportunity to see more clearly and more easily reminders (and data) of the outcomes that have been produced by prior actions.	[]	2026-01-30 11:53:02.240384-08	2026-01-30 11:53:02.240384-08
-256	> If we individually aim to converge on a solution during our discussions, we can start taking action sooner than if we spend our time on just discussion.\n\nI've noticed that online discussions often become very general/abstract and turn into a debate about the validity of a general principle or class of actions. The generality of these debates makes them very difficult to resolve, especially in a timely manner. Your suggestion to focus discussion on topics/questions that are relevant for taking action could counteract that tendency.	[]	2026-01-30 14:18:11.557562-08	2026-01-30 14:18:11.557562-08
-255	> I think our community would be strengthened by having the opportunity to see more clearly and more easily reminders (and data) of the outcomes that have been produced by prior actions.\n\nWe are working on it! Right now, action updates that we send out are buried in notifications. We plan to display them more visibly on the homepage. You can also see past updates on the [Information page](https://worldalliance.org/information).	[]	2026-01-30 11:58:51.274426-08	2026-01-30 17:08:15.659178-08
-280	Of the three principles above, I think "being responsible" is the most important for the Alliance's success. I first realized this in my high school AP Environmental Science class when we watched Planet Earth and Cowspiracy. These documentaries showed how our individual choices, like eating less beef, can impact the planet if a lot of people committed to it. This reflects the idea of responsibility, as personal commitment is the foundation of effective collective action. \n\nSpecific things we can do to uphold the principle of "being responsible" include taking the Alliance contract seriously and reliably completing our weekly tasks.	[]	2026-02-03 15:25:50.643562-08	2026-02-03 15:25:50.643562-08
-269	One principle that is especially important to me is remembering that we are acting together as a collective, not as individuals optimizing for our own preference. In that sense, members will definitely have to make some compromises when we tackle future challenges, because the complexity of the problems we'll attempt to solve call for trust and coordination. This has definitely been something I've learned as I've worked in groups that have a larger common goal, as when members aren't on the same page, progress severely stalls.\n\nWhile it will definitely be hard at some points to be the one who makes the compromise, Grant's post about optimism is a great reminder to look back on when that happens. Ultimately, we will all share the same broader goal, so it is only through cooperation that we will be able to achieve, even if it may not be achieved the exact way you may envision.	[]	2026-02-02 01:43:48.143303-08	2026-02-02 01:43:48.143303-08
-258	"We hope that a cooperative culture will allow us to eventually bridge interests, geographies, and ideologies."\n\nAgreed on the outcome for a path to scaling and making real impact. Scaling is important to having enough clout to address the problem areas. \n\nHowever, I don't see how we grow big enough to make any significant dent in any of the (absolutely massive) 4 problem areas. \n\nI think for boosting motivation and getting buy-in beyond the current alliance membership of early adopters, it would help to see:\n\n1) the current plan from the management team on plans to tackle even one of the 4 problem areas and how those plans break down into our weekly 15 minute assignments. So far I haven't gotten to see the vision on how we get to a level of scale or buy-in beyond our weekly ad-hoc tasks (which are not nothing, some progress beats 0 progress). \n\n2) I do think some gamification is worth investing time in developing. The reason social media is so addictive is the gamification element - in lieu of in person social reinforcement, we get our sense of fulfillment through internet points and parasocial liking and commenting. I think the closest example so far from the alliance has been us posting our successful local govt interactions - it has been heartening and exciting to see all the responses from others. This lends credence to the idea that we can actually make a systemic change on any of those 4 major problem areas (which otherwise feels quite bleak).\n\ntl;dr would be great to have a public master plan and celebrate our weekly accomplishments towards that master plan (to be clear, neither of these is an easy task 🫠)\n	[]	2026-01-30 19:49:28.810907-08	2026-01-30 19:49:28.810907-08
-259	Glad you liked the responses to the comment action.\n\nSome responses to your thoughts: \n- We don't feel qualified yet to give a "master plan" at such a level of specificity that it can be broken down into our current 15-minute tasks - in order to do this, we will need to build a very large team of experts, and hope to do so before we launch publicly.\n- However, we can certainly paint in broad strokes our plan to get from where we are now to our launch, as well as explain how we expect to grow after our launch. We think the former will involve planned growth pushes via member invitations (we will be launching our first growth-oriented action next week!). We think the latter will involve member invitations but also a lot of spontaneous discovery. We plan on adding a nicer, more detailed roadmap to our [Information page](https://worldalliance.org/information) in the coming days.\n- We do plan to improve our social features for those who want them (currently around 1/2 of members), as well as make action updates prettier and display them more prominently.\n	[]	2026-01-30 23:15:39.87316-08	2026-01-30 23:15:39.87316-08
-257	With respect to the principle of responsibility, it seems like this is foundational to Alliance effectiveness and differentiation as a model.   There are probably other types of organizations that can function or are even designed to function with variable or lower levels of member participation.\n\nBut the Alliance's model is one that requires more like a consistent 90%+.   Which is not to say they are unusually insistent or demanding on members.    But to deliver the promised level of effectiveness, the model needs high and predictable levels of  participation.\n\n Why?   My understanding is that the Alliance wants to be able to make credible assertions about what it can do to outside actors and influencers.   For example, if you (coffee shop, e-waste processor, elected official, etc.) agree or fail to do "X", then the Alliance will do "Y".    With predictability and proven levels of participation in its pocket, the Alliance can secure agreements or alter behaviors that it otherwise couldn't, thereby multiplying and leveraging its force.\n\nPerhaps the model of a trade union illustrates the point.   Members of a union may not want to strike, as it causes them personal pain and loss, but they've pledged to do so and will do so if union leaders call them to it.   Crucially, this is understood by all parties, and so union leaders can accomplish at lot at the bargaining table, usually without ever having to call a strike.   Credibility creates a force multiplier.\n\nSo I suspect the Alliance is saying that for it to achieve its potential as a unique organization, it needs members to be at 100% or at 0%.   Contract in place, or not in place.   Pre-committed  or not.   And either is totally okay!   Respect to everyone and the choices they make.  :-)   But the Alliance's model is simply optimized and searching for member fit at the ~100% level.	[]	2026-01-30 19:14:29.318732-08	2026-02-02 17:00:31.976396-08
-277	The principle that most resonates with me is focusing on outcomes. In the case of the Alliance, I think the way we do things matters less than the results, considering the positive outcomes we strive for. As a group, and especially a group that is growing, we are bound to reach disagreements about fairness or optimized actions. I think these concerns are a lower priority, as we will never get things done if we waste all of our time focusing on finding the best things to do. It's best to just do, then worry about improving as we go.  I think focusing on this principle, especially while the Alliance is still young, will help us grow and become the group we want to be. My suggestion for following this principle is to avoid spending too much time or effort using polls or suggestions for smaller goals, accepting non-unanimous agreements, and focusing more weekly tasks on efforts that will result in a tangible outcome.	[]	2026-02-02 23:58:44.684677-08	2026-02-03 00:12:48.630191-08
-283	This task is coming at me at a challenging time (i.e., too little time). I read through the starting point from Sidney and Mark, and fundamentally I agree with it.  I also browsed through the discussion, but there I am afraid I did not have the time to do a thorough job to read and respond.  I would, however, like to add one important issue.  We will have to find better ways to interact and come to certain conclusions on challenging issues.  When our numbers become bigger, we need to invent some political process that will work within the Alliance.  An interesting example is the reference to 80-89% of people want climate action.  But the real challenge comes when you break this down to figure out what kind of action?  Do we put all our energies (literally and figuratively) into making nuclear fusion work, or do we focus on solar PV?  I am simplifying, and in some ways exaggerating, but there will often be situations when the Alliance has to have a path to decisions on certain issues.	[]	2026-02-04 11:57:05.750631-08	2026-02-04 12:13:46.677876-08
-287	As much as I believe focusing on outcomes is the priority, the most important contributor to that end is through a focus on personal responsibility. If you want to change the world, start with yourself and lead by example. But cooperation is key, as strength in numbers will help us reach each goal. \nTo avoid excessive disagreements, when debating an issue, it may be helpful to begin with a suggestion for how the issue may be best handled before or in lieu of stating criticism of another idea. \nI agree incentives are not the right path, as it leads people to do things for reasons other than for the intended goal and which will not lead to the kind of change that Alliance is seeking. \nTo avoid excessive disagreements, when debating an issue, it may be helpful to begin with a suggestion for how the issue may be best handled before or in lieu of stating criticism of another idea. \n	[]	2026-02-04 19:14:48.90024-08	2026-02-04 19:14:48.90024-08
-267	I think for me the “being focused on outcomes” principle is very important.  I also agree with the three sub-principles (focusing on what we ourselves can do, using cost-benefit analysis, and allowing room to make mistakes.) We all have limited time, and we’re all here, not primarily for social or entertainment reasons, but to try to accomplish something positive toward the Alliance’s four-fold goals. \n\nI think displaying specific task outcomes for Alliance members to see, to the extent possible, is an important motivator. In general I think people don’t do things they agree with/think are good because those things are costly in time or money or attention/thought and  they feel that "their little bit” just doesn’t matter (cost-benefit analysis again!)   Low voter turnout is a classic example. Therefore, as others have mentioned, I think, whenever Mark, Sidney & the staff can manage it, coming up with a tangible, visible, easily interpreted display of any concrete bits of progress resulting from our tasks, even very small, seems quite helpful. People are hungry for good news that can be communicated easily to friends and colleagues. The photos of E-waste collected, for example, were (I thought) impactful. I think it would be good to make these displays of progress somehow more prominent on the platform - you may already be planning this. \n\nOf course, small actions can sometimes lead to big outcomes, with careful strategy and, of course, luck, or, as we now call it, virality :)  The carefully-strategized Montgomery Bus Boycott/role of Rosa Parks comes to mind. In any case, crafting and implementing strategy usually requires strong leadership, with this, at least for now, being Mark & Sidney’s bailiwick. \n\nI also like “being cooperative” and “being responsible,” and the way you’ve set out those goals, though those issues aren’t as salient for me, since I generally find myself promptly dropping out of groups where those values are not more or less upheld.  (I’m not active on social media.)  I trust that these values will be upheld as long as the group is mostly people personally known by Mark and Sidney.  Once the group is opened to the public, or whatever, and gets to be bigger, I’m not sure how maintaining  standards of cooperation and responsibility will work. Obviously people can be dropped from the group if they do not comply with their contracts. Re: cooperation, I do feel like I’ve read that active moderation is very helpful on this score. Also, just the fact that the Alliance is not built around profit-making will help a lot, I should think, since, as I understand it, a lot of social media is more or less geared around getting people worked up, in order to keep them on the platform and reading ads or whatever.	[]	2026-02-01 16:43:34.009542-08	2026-02-01 17:08:33.431055-08
-268	I agree! Christ's model of selfless love would strongly benefit Alliance culture. We're able to make a much stronger impact when our actions are rooted in serving others, and a collective pursuit of this service can spark genuine change in the world.	[]	2026-02-01 23:14:05.509789-08	2026-02-01 23:14:05.509789-08
-260	A principle I weigh heavily is **optimism**---the shared belief that coordinated action can change outcomes.\n\nI believe in the promise of the Alliance, and I don't think the Alliance can succeed without that belief being broadly held. The model asks people to reliably show up week after week, making small but meaningful contributions whose impact may not always be immediately visible. That only makes sense if Alliance members are optimistic that such actions compound and that collective effort pointed in the right direction can make nontrivial dents in massive problems.\n\nTo uphold an optimistic culture, we can:\n\n- Frequently share evidence of progress, even when it's incremental\n- Frame uncertainty as reassurance that the Alliance is tackling real problems, not as discouragement\n- Remind ourselves that we're participating in the Alliance because change is possible, not because it's guaranteed\n\nOptimism isn't about certainty; it's about choosing to believe that trust, coordination, and consistent steps can stack up against admittedly daunting issues. Without this belief, the Alliance cannot exist.	[]	2026-01-30 23:34:26.940474-08	2026-01-30 23:38:10.418537-08
-261	Grant's post resonates with me. Coming from a place of realistic optimism will lead toward better engagement and persistence, proactive problem-solving, improved team relationships, and overall satisfaction while making those small but meaningful contributions week after week.  	[]	2026-01-31 09:18:30.318209-08	2026-01-31 09:18:30.318209-08
-279	 I think part of being cooperative is also being willing to perform actions that slightly deviate from your own values. That is, it’s easy to do things for others and be somewhat proactive even if you don’t find a particular action compelling, but it’s another thing to still cooperate when you believe the action runs counter to some of your beliefs.... even if it’s in service of some greater goal you believe in.\n\nNow, I don’t think anyone should completely disregard their deeply rooted values for the sake of the group, that’s very dangerous, but I think, in smaller ways, it may sometimes be necessary, and that’s ok. I think recognizing that, and spending time figuring out where you draw the line, is important. In some ways, the Alliance needs to push for a kind of collective humility, and with that, cooperation comes much more easily.\n\nI think this is especially important given that the major goals of the Alliance are ambiguous in what they even mean. I have some idea, w.r.t. my own experiences, of what these could be, but I can easily imagine how others may deviate from my perspective based on race, gender, and most importantly, class.	[]	2026-02-03 15:11:06.374381-08	2026-02-03 15:11:06.374381-08
-238	Bryan, I think this is happening everywhere.  But the US being probably the most consumerist country in the world, these developments are more visible.  Consumption is a key component of emissions.  And the kind of cars being driven are a key part of that.  So why do people choose SUVs?  Well, some don’t care about climate change.   Others care, but believe that somebody else should do something about it (like the Chinese or the Indians - this is very convenient).  Then there is the pressure from the car manufactures.  And the pressure from the neighbors.    And then the beliefs that you need a big heavy car for your own security… It is a kind of vicious  circle…	[]	2026-01-23 01:05:01.687266-08	2026-02-04 12:14:03.094833-08
-288	For me, one core piece of our culture should be thoughtful engagement. That means we can disagree, but we do it with curiosity and good faith. We critique ideas, not people. We explain our reasoning. We listen fully before responding. If we model intellectual generosity now, that becomes the baseline for everyone who joins later.\nI also think culture connects directly to diversity. If new members walk into a space where inside dynamics feel closed off or where only the loudest voices shape decisions, we’ll unintentionally narrow who feels welcome. But if we prioritize clarity, openness, and shared ownership, we create room for more perspectives to meaningfully participate. The culture we build will determine not just who joins, but who stays and contributes.\nAnother piece for me is reliability. Trust grows when people follow through. If we say we’ll complete something, we do it, or we communicate early if we can’t. That kind of accountability isn’t about pressure; it’s about building a community where we can depend on each other and therefore take on bigger goals together.\nFinally, I think it would help if we normalize re-centering on our mission when small disagreements start to pull us sideways. It’s okay to debate, but we should keep asking ourselves: does this move us closer to our priorities? That kind of shared focus protects both our relationships and our impact.\n	[]	2026-02-04 20:10:33.480328-08	2026-02-04 20:10:33.480328-08
-273	I think part of my reasoning here is related to being more of a "mistake theorist" than "conflict theorist": https://slatestarcodex.com/2018/01/24/conflict-vs-mistake/	[]	2026-02-02 13:59:07.575673-08	2026-02-02 13:59:07.575673-08
-274	I spent a few more mins looking into the polling, here's one article with some polling results (which I think illustrates somewhat how different the answers can be depending on the exact question being asked): https://epic.uchicago.edu/news/2025-poll-americans-views-on-climate-change-and-policy-in-15-charts/	[]	2026-02-02 14:07:00.417094-08	2026-02-02 14:07:00.417094-08
-275	I believe a key principle to help the Alliance succeed is open-mindedness. This quality ensures that every member respects diverse perspectives and beliefs. It fosters an environment where unique approaches to different issues are welcomed. By embracing diverse viewpoints, we can enhance our collaborative efficiency. Cultivating an open-minded culture is essential for the Alliance to thrive, as it allows all members to express their ideas without fear of being disrespected. It encourages innovative strategies for modern issues. Ultimately, this inclusivity facilitates cooperation and strengthens our collaborative problem-solving capabilities.  Open-mindedness is vital for the Alliance, facilitating mutual respect and a willingness to explore new solutions to societal challenges. By prioritizing an open mind to diverse thought, we can improve our collaboration and drive more efficient outcomes.	[]	2026-02-02 18:05:22.083706-08	2026-02-02 18:05:22.083706-08
-276	The principle that resonates with me most is prioritizing outcomes over having a perfect plan or "right move." Since the Alliance's goals require similar amounts of effort from all or most members, coordination can be difficult when everyone envisions a different approach to the same problem.  Especially when reaching a detailed consensus among many diverse perspectives is already inherently challenging, waiting for unanimous agreement on every detail could mean waiting indefinitely.\n\nThis is why members may need to recognize that not everyone will share the same vision for a proposed solution. The overall priority for accomplishing a goal is best described as one that allows for members to voice concerns without getting too focused on less important details, as ultimately, taking more imperfect actions is better than taking none at all.\n\n	[]	2026-02-02 20:18:18.689746-08	2026-02-02 20:18:18.689746-08
-316	This resonates with me as well. Although totally aligned on not gamifying, I do believe there will eventually need to be space for some sort of membership tiering so people can be responsible at a level at which they can dedicate their efforts. Maybe they could fluctuate or people can take on optional tasks as well. 	[]	2026-02-05 22:14:35.773987-08	2026-02-05 22:14:35.773987-08
-271	A principle I think is important is "rigor" or "carefulness" or something like that, plus "avoiding polarization". If the Alliance succeeds, it will have a huge influence and the Office will have an enormous amount of power. It is easy to be overconfident about whether some particular drastic action is helpful, and end up doing something harmful (or relatedly, having much less positive impact than you could have done with slightly more careful thinking). I'm especially concerned about politicization/polarization/tribalism. \nFor instance, in the post above, there is a claim that "80-89% of the world's population want stronger climate action". This particular statistic isn't that important, but claims like these are important to determining what the Alliance prioritizes - if in fact only a minority of people supported stronger climate action that would be a important signal for the Alliance to reconsider whether this is something they should be pushing on, and to try to understand why some people don't think this is a good idea. So I would want to trust that the Office is being careful about how much to trust these kinds of statistics, and especially to avoid adopting the viewpoint of one narrow political or social demographic. In this case, the citation for that statistic goes to an article in the Guardian, which represents a particular social/political/demographic group that is unusually sympathetic to environmental concerns. It is also my understanding that you can get polls to come out with very different numbers depending on how you word the questions etc. So I would not want to take that statistic at face value for determining how much global support there really is - I would want to look at the actual studies that were done, the methodology, the affiliations of the authors, whether there are contradictory studies. I think it's important for members to hold the Office to very high standards if we're trusting them to select actions and direct the energies of a large number of members.	[]	2026-02-02 13:45:51.717924-08	2026-02-02 13:45:51.717924-08
-290	I do believe outcomes are obviously important but should not negate honest efforts. Effective communication of outcomes, whether successful or not, that result from clearly stated goals should help recruitment and inspire members either by sharing in success, learning by mistakes, or rethinking tactics/strategy. Retrospectives can help if orchestrated effectively.\n\nI'm not sold on the idea of feeling that you need to communicate a culture. I think an optimal “culture” is developed organically by member and leadership actions & behaviors, leading by example, being empathetic, inclusive, showing humility, and being humble - just some immediate thoughts :-)\n\nI also don't think that you can tell people they need to be responsible or have communal values or ethics, they either have them or they don't. We all live in glass houses filled with ambiguity and trade offs about things we value, with varying degrees of narcissist tendencies, some based on privilege, some on basic survival. In either case, an open mind and willingness to lean in is what matters most. Share more, listen better, show up. Ugggh… love to all!\n\n	[]	2026-02-04 22:16:48.561209-08	2026-02-04 22:16:48.561209-08
-291	I believe that maintaining the Alliance’s core values will become harder as the membership grows and we get closer to the vision (a large number of people committed to taking small actions that compound and result in strong positive outcomes). It’s inevitable that a higher percentage of members will be less reliable and disagree more on certain paths of action. \n\nHowever, I agree with the office and others in the forum that mention an outcome-focused culture. This alone will mitigate the problems I mentioned earlier - if we can facilitate concrete improvements to the Alliance’s main issues, that itself will incentivize more people to contribute, especially if those improvements are a direct, undeniable result of reliability. \n\nI also heavily agree with the idea of improving the world relative to the status quo. In my opinion, there’s a huge sense of pessimism regarding these issues (ie, “the systems that cause the issues are unbreakable, so why bother?”). Tailoring actions around this goal will help create real impact, even if it’s small, and motivate members to contribute. \n\nI’m curious about anyone’s thoughts on how the Alliance’s processes and challenges will change as the organization grows. 	[]	2026-02-04 23:01:58.202889-08	2026-02-04 23:01:58.202889-08
-293	To me, the most critical principle is being responsible and accountable to our commitment to the Alliance, which to me  is the same as being focused on outcomes. \n\nHaving taken our commitment seriously, we are bound to cooperate and harmonize our efforts, and work through our differences of opinion, blessed by our diversity.\n\nWe are already taking a very important step in this direction - to take the time and effort to complete our assignments.  If each of us continues to do so, and we continue to add similar committed members, and the leadership continues to set the goals and direction for the rest of us, we will make a difference to the world.	[]	2026-02-05 00:06:16.838002-08	2026-02-05 00:06:16.838002-08
-294	To me, culture of love seems to be a fundamental ingredient for successful nonprofit organizations. Most religions embrace love. Spreading love while doing tasks allows us to achieve outcomes as well as care for related people and things.	[]	2026-02-05 00:19:39.551679-08	2026-02-05 00:19:39.551679-08
-295	Love this. I wonder about a practice for improving open mindedness, and if that might be or could be one of the most important goals for the Alliance.	[]	2026-02-05 02:12:17.67246-08	2026-02-05 02:12:17.67246-08
-296	I strongly support many of the principles and comments by fellow members as I have added my like/heart under these principles/comments. I would just add that in the future when our membership has grown to a significant level, it would be beneficial to creat tiers of membership that require different level of commitment or effort to grow membership.	[]	2026-02-05 02:50:05.989026-08	2026-02-05 02:50:05.989026-08
-297	I'm a proponent if setting SMART goals to help with clarity & expectations , that plus conducting retrospectives as goals are met or not.\n\n"Components of a SMART Goal\nSpecific:\nDefine exactly what you want to achieve (e.g., what, why, who).\n\nMeasurable:\nInclude criteria to measure progress (e.g., how much, how many).\n\nAchievable:\nEnsure the goal is realistic based on skills and resources\n\nRelevant:\nEnsure the goal aligns with broader objectives.\n\nTime-bound:\nSet a firm deadline or timeframe. "	[]	2026-02-05 09:08:32.883494-08	2026-02-05 09:08:32.883494-08
-298	If I were to add a cultural pillar, it would be 'scout mindset', "the motivation to see things as they are, not as you wish they were." A mix of openness, truth-seeking, and being willing to face reality even if it's uncomfortable. As contrasted with the 'soldier mindset' which is more about defending one's beliefs. 	[]	2026-02-05 10:46:34.430886-08	2026-02-05 10:46:34.430886-08
-317	+1 to this. Transparency is key especially when the ask is to focus on outcomes and be cooperative. Especially being transparent on things we don’t want to focus on or have decided not to spend time on (whether temporarily or permanently).	[]	2026-02-05 22:16:18.841889-08	2026-02-05 22:16:18.841889-08
-299	I think the principle of cooperation is important as described because its quite likely we will have tasks that we don’t necessarily understand the importance of or even maybe agree with, and we should be able to rely on folks to complete then regardless (up to a point, of course). \n\nThat being said, I think we should expand the pillar of cooperation to include task creation - folks should feel welcome and encouraged to pitch tasks to the team that they think are worth consideration, even if they’re not fully formed ideas yet. This allows idea gen to also be more decentralized and I think increases people’s investment in the community. 	[]	2026-02-05 11:11:01.062182-08	2026-02-05 11:11:01.062182-08
-300	Yes, it would be great if members wanted to pitch ideas. We plan to develop a better process for this, but in the meantime, please feel free to email us: [contact@worldalliance.org](mailto:contact@worldalliance.org).	[]	2026-02-05 11:15:19.610316-08	2026-02-05 11:15:19.610316-08
-303	I liked this post! It does seem like we should worry about ending up too far in the direction of a kind of conflict-adjacent theory that sounds like "what if we just ask people to abide by these principles that we decided are universal while ignoring the kind of complex incentive-webs that caused people to act the way they do and that we might not totally have the power to adjust." Also that there could be a level of 'mistake hardness' that makes the kind of mass pressure activities we want to do implausible for certain systems, though this can hopefully be mitigated by some forms of expert research for actions.	[]	2026-02-05 11:36:13.225486-08	2026-02-05 11:36:13.225486-08
-305	> I'm not sold on the idea of feeling that you need to communicate a culture. I think an optimal “culture” is developed organically by member and leadership actions & behaviors, leading by example, being empathetic, inclusive, showing humility, and being humble - just some immediate thoughts :-)\n\nI agree that culture is largely communicated through "show, don't tell." We will do our best to embody the culture through actions, the design of the platform, communications, and other facets of the Alliance :) \n\nI do think, however, that as we grow it's important for members to have common knowledge of our norms and expectations. Explicit discussions like this one can help members understand the what and why of Alliance culture, which will (I hope) both allow the culture to develop organically and make it easier for new members to become a part of.	[]	2026-02-05 11:48:38.769569-08	2026-02-05 23:20:05.79823-08
-336	I recently read the book Abundance by Ezera Klein and one of my biggest takeaways was his claim that many of the bottlenecks in Liberal policymaking today is the attempt to solve too many problems in one bill. In the attempt to create an “optimally effective” solution, the solution ends up being far too complicated to enforce, and comes far too late to achieve the intended effects with the urgency required. Americans recognize these bottlenecks as evident from their criticism of “the bureaucracy.” I believe that these same Americans are anxious for a group that can achieve results. Therefore, I believe the principle of “being focused on outcomes” is the best way to attract the kind of support that will benefit the alliance, as well as the type of people who are eager to be a part of such a group as the alliance. Having this principle embedded in the group culture early on will help guard against the pressure to address every problem later on, and the efficiency-killing consequences of decision paralysis. To achieve results, the alliance must be willing and able to make decisions and act on them, even if imperfect. To uphold this principle, members must be instructed on the specific, tangible goal of certain actions and be developed/trained in a way where they can direct their actions towards this specific goal and have the conviction of mind to resist criticism of its seemingly limited scope.	[]	2026-02-06 01:10:56.303815-08	2026-02-06 01:10:56.303815-08
-342	> How will we respond to the first task that majority of Alliance members decline to carry out out of disagreement?\nThank you for bringing this up - we think this is quite important to consider this explicitly beforehand, possibly even worth having a dedicated discussion about.\n\nRealistically, we should expect this will happen. When it does happen, it could be for any number of reasons: the office makes a big mistake, or members lack important context, or perhaps an issue is so urgent that it is worth doing something even in the face of predictable disagreement.\n\nWhen this happens, I hope that all parties will be able to take the long view, and to consider the action in the overall context and trajectory of the Alliance. In some scenarios, the office may need to seriously reconsider its people and processes for action evaluation. In different scenarios, it may be appropriate for members to lend the benefit of the doubt, and continue to believe in and take responsibility for the long-term possibilities of the Alliance rather than react too strongly or too negatively, or instinctively cast blame on others before looking inwards.\n\nPersonally, I hope that members will also understand that the office is simply a group of people, all of whom make mistakes constantly, and will do their best to learn.	[]	2026-02-06 13:09:15.937394-08	2026-02-06 13:09:15.937394-08
-306	Grant's post distills it well.How do we show this optimism as a cultural value? How do show others that coordinated optimism can help with meaningful change? How will these proof points get others to believe in our goals?	[]	2026-02-05 14:22:26.758947-08	2026-02-05 14:22:26.758947-08
-304	Re: challenges as we grow: I strongly agree that a major challenge will be retaining the ability to solve problems as we come to disagree more about the "how" vs. the "why." (We are less worried about members becoming unreliable because we restrict membership to people who complete tasks reliably - so from our perspective, what would have been a reliability problem is actually more of a growth/accessibility problem.)\n\nThere likely won't be a silver-bullet solution. But, some things we think will help:\n- Building an outcomes-focused culture, as you said, which can be more concretely realized in various ways. For instance, we could have a discussions norm of asking explicitly whether or not a disagreement is relevant to our goals (Katherine Carpio's idea below).\n- Developing decision-making processes that allow us to evaluate the tradeoffs of actions efficiently and thoroughly (as Janos Pasztor suggested below). We anticipate that this will be very challenging; we do not know how to do this yet, nor do we currently have the capacity to accommodate such a process for every action. However, when we develop and run these processes in the future, we think it will be good to not take for granted that we are all here to solve the same problems. When we disagree, we hope that everyone will believe that we disagree about facts, not fundamental morality, and that this will allow us to disagree more kindly and productively.\n- Subjecting decision-making processes to democratic approval before implementing them. This way, most members will hopefully agree about the "way to make decisions," and therefore be more willing to accept specific outcomes that a process produces, even if they have some disagreement with those specific outcomes.\n- We are very excited about the fact that reliability means we will have a constant, open line of communication with members. **This means that in cases of severe disagreement, we may be able to make significant progress by running actions that help everyone understand everyone else's viewpoints.** From our perspective, this stands in stark contrast to the current state of political affairs in which everyone receives information from different sources, and therefore cannot come to agreement over time. (There are studies on deliberation that suggest that people's opinions can change very quickly when they are exposed to opposing viewpoints expressed in good faith.)	[]	2026-02-05 11:47:06.340494-08	2026-02-05 11:56:22.806379-08
-339	Agreed - we think a lot about how to best convey the direction of the Alliance and the progress we have made. \n\n* We currently don't have a roadmap of external goals because we have such high uncertainty over the impact we'll be able to have. We have a small roadmap on our [Information](https://worldalliance.org/information) page. As we learn more, we hope to plan actions as part of a broader strategy to achieve specific objectives, which we will convey to members. To do this rigorously, we'll need a large team of experts, and hope have such a team before we launch publicly.\n* We made action updates more visible by now displaying the on the homepage after tasks are completed.	[]	2026-02-06 11:51:40.009211-08	2026-02-06 11:51:40.009211-08
-308	The 42 members who chose to share their profile information publicly are now displayed in our public member directory: [https://worldalliance.org/people](https://worldalliance.org/people)\n\n![Member directory](https://dj92mxbdjuclo.cloudfront.net/1770253183572.webp)	[]	2026-02-05 18:23:23.959593-08	2026-02-05 18:27:46.094893-08
-309	I read the blurb about the task a week ago but didn't read the office's suggested principles (didn't have time, also wanted to think about it myself first). The main idea that came to mind was "Being respectful," both of other members (e.g. in forum discussions, and particularly when disagreeing with someone; being willing to engage in productive discussion and avoiding assumption of bad intentions) as well as of our commitment to the office (doing tasks on time, acknowledging that our actions can have a meaningful influence on the Alliance's culture and effectiveness).\n\nThis seems to be a mix of "Being responsible" and "Being cooperative", which I think is a better way of explaining the concept. "Being respectful" is pretty vague and can cover a lot of things besides responsibility and cooperation.	[]	2026-02-05 19:27:38.324639-08	2026-02-05 19:27:38.324639-08
-310	A common thread between the theme of being outcome-focused and being  cooperative is the idea of humility (as @Bob Grand so nicely put it). Humility means, as members, being willing to recognize that we do not know everything the office is doing and to trust their hard work. Thus, we are not overly critical and are instead curious and patient. Humility also means that the office is willing to recognize their solutions might need improvement to become the best possible action; or, that the action may not work despite the best possible research, implementation, and intention, due to outside factors. For an endeavor as big and hopeful as this one, humility seems like a critical foundation for learning and eventual success.	[]	2026-02-05 19:30:24.714103-08	2026-02-05 19:30:24.714103-08
-312	Being focused on outcomes is important for success of the Alliance so that members feel their time towards efforts are worthwhile. \nMeasuring impact and reporting back to members is a great way to do this after tasks. These also give good conversation starters for spreading the word about the alliance to get new members. \n	[]	2026-02-05 19:56:43.031422-08	2026-02-05 19:56:43.031422-08
-313	I appreciate your effort formalizing this for us and feel like this kind of critical thought should definitely have a place here! It's not enough to just have "good intentions". 	[]	2026-02-05 20:05:28.997198-08	2026-02-05 20:05:28.997198-08
-314	I think maintain a positive atmosphere, value members' contributions, suport each others to achieve goals are important.	[]	2026-02-05 20:31:02.189082-08	2026-02-05 20:31:02.189082-08
-315	I think a couple important cultural pillars for me are transparency and equality. When it comes to what tasks or actions are going to be taken by the Alliance, I think it will be important to have a transparent decision making process where members have an equal chance to provide their input. I agree that cooperation and focusing on outcomes should make up the foundation for the kind of culture we want to build, but I also think it's important to not slip into a state where a few people make decisions and the rest do as they're told. I think some amount of healthy disagreement is needed because I believe that's how we collectively come to the best ideas we can at the time with the collective best knowledge we have. I do agree we should not let disagreements prevent us from taking actions, and some sort of framework for how to move forward despite disagreements will also be important to have as part of our culture. I think this can help build a sense of ownership, responsibility, and respect. 	[]	2026-02-05 20:51:35.676179-08	2026-02-05 20:51:35.676179-08
-318	The cultural quality I'll suggest, which aligns well with what Sidney and Mark wrote, is "bias towards action". On surface level, there's lots of work to be doing, so let's get it done! Especially when actions are easily reversible or low effort, let's jump in. Even if just to experiment. In my opinion, we are a long long ways from "introducing weasels to New Zealand" level of influence that would hazard caution, even if we aspire to eventually promote collective action on that scale.  \n\nThis idea also applies when it comes to growing a culture. The words by which we claim to abide and the way we interface is important. But it's exceedingly possible for orgs to have bylaws and constitutions that differ vastly from their actual culture and practices. "Bias towards action" applies here as well- what we do decides who we are, not our opinions, not our preferences, our actions. The best way to promote a cultural tenet is to embody it, and the best way to measure our success it to assess what we do. \n\nAdhering to the contract, maintaining high task completion, and evident effort on behalf of the office are key. Y'all will set the tone; the culture this org takes on will be an extension of your actions and decisions. \n\nSome other things to keep in mind while I'm rambling: 1) What mechanisms, intentional or implicit, will serve to confer status within our membership. We should consult some David W. Marx here. Towards what will we confer cachet. 2) What cultural practices that aren't related to collective active or altruism do we want to explore to organically beckon culture? Maybe we collectively make revelry on July 6th (philosopher Peter Singer's birthday), or mail a card to someone else in the alliance. Maybe those things are best created organically. 3) How will we come to define and internalize the relationship between "the office" and regular Alliance members- can we skirt connotations of big brother / cult leaders that are not uncommon in organizations when a central body disseminates instructions? How will we respond to the first task that majority of Alliance members decline to carry out out of disagreement? 	[]	2026-02-05 23:09:31.699745-08	2026-02-05 23:09:31.699745-08
-319	For me, being cooperative and open-minded matter the most. Most of the time, my friends and I align on the issues in the world we worry about, the problems we want to solve, from AI safety to homelessness in SF. However, we often approach these problems with different solutions because of our diverse backgrounds and experiences. To me, it is important to focus on our common goals, like Sidney and Mark said, and to be open to a wide range of ideas. Because there is no silver bullet for these complex problems, I think progress is most likely when we allow multiple approaches to coexist and inform one another.	[]	2026-02-05 23:12:19.362191-08	2026-02-05 23:12:19.362191-08
-321	From the Alliance front page: "The Alliance is a global group of people cooperating to improve the world. Our priorities are extreme poverty, environmental destruction, the breakdown of democratic institutions, and dangerous technological development."\n\nWe joined the Alliance because we agree on the goals and want to make the world a better place by doing what we can, one task at a time.  I think we should all remember this and try to support each other, and respect each other even if we disagree in discussions. We should also try to assume suggestions/comments from others are coming with good intentions. We can only achieve our goals if we work together towards them. Being open, honest, respectful, and calm will go a long way to build trust among members. 	[]	2026-02-05 23:18:58.737356-08	2026-02-05 23:18:58.737356-08
-322	regarding the cooperation point, what is the mechanism through which members can disagree? am personally happy to receive direction like robotic sheep, but it feels like there’s a missing mapping: if i find an action compelling, i do it; if i’m neutral, i do it as a quid pro quo; if i actively disagree, it seems natural to not do the action. but then am i still upholding the contract?	[]	2026-02-05 23:24:32.608471-08	2026-02-05 23:24:32.608471-08
-323	I believe positivity is important to the wellbeing of the Alliance. A positive environment shapes how members interact with each other and with the Office. When people assume good intent and respond thoughtfully, conversations stay focused on solving problems rather than defending positions, which helps decisions move faster and with less friction. It also encourages members to share early ideas or acknowledge mistakes sooner — often where better solutions emerge. In practice, this looks like acknowledging others’ efforts, asking clarifying questions before criticizing, and offering specific improvement suggestions instead of blame. Positivity doesn’t mean avoiding criticism; it means giving direct feedback in a way that preserves trust.	[]	2026-02-05 23:41:40.874161-08	2026-02-05 23:41:40.874161-08
-324	Per the contract, you can withdraw from an action if you believe it is immoral. The contract leaves it to you to decide where you draw the line.	[]	2026-02-05 23:42:31.199799-08	2026-02-05 23:42:31.199799-08
-325	One  principle I think is important is to be able to hear other peoples views with an open mind. Diversity is a key to success and we all come different backgrounds and will have different opinions on topics. It’s important to remember to listen and try to see from others perspectives before chiming in with one’s own views. There’s a lot we can all learn from each other’s different walks of life. One thing we can do to ensure we are practicing open mindedness is fully take in what others are saying and process it before thinking of what our response is gonna be or our own opinions on it. This will help us be more collaborative and be able to support each other by better understanding one another. 	[]	2026-02-06 00:02:20.023463-08	2026-02-06 00:02:20.023463-08
-355	Hm I think I would go even further than that and be worried that in at least some cases the reasons people aren't doing actions that seem obviously good to us aren't because the person is insufficiently altruistic or coordinated or motivated enough, but because the actions aren't actually positive (or at least aren't a good use of time relative to other things). I think this is especially true for anything that's a "pressure activity" where it's a somewhat zero-sum bid to allocate resources or attention to one thing rather than other things. \n\nMaybe something like "humility" is also what I care about here (that's important both for taking the right actions and for not alienating people)	[]	2026-02-09 17:56:45.507394-08	2026-02-09 17:56:45.507394-08
-326	As I am studying abroad in Thailand right now, I am learning a lot about Thai social structures and relationships. Thai culture has a concept called the “circle of concern”, and anyone who you have a common goal with or any connection to is considered within your circle of concern. In order to maintain social harmony and uphold your reputation, you must make decisions that support the relationships within your circle of concern. \n\nThis can be applied to the Alliance because we can think about problem-solving and setting aside time to complete tasks as necessary aspects of maintaining harmony in the group. Rather than trying to perfect solutions, we need to think about what would work best for common interests within our circle of concern- in this case, the common goals of the Alliance. It’s important to prioritize progress rather than the perfect solution, which means setting aside some of our own interests to maintain harmony and effective collaboration within this group.	[]	2026-02-06 00:07:16.648988-08	2026-02-06 00:07:16.648988-08
-327	The principle that most resonated with me was ‘Responsibility’. In order for us to have any sort of positive impact we have to put in the time and that means completing tasks when they’re due. \nThe Alliance is dependent on collective action. I don’t see how we can function without responsible members committing their time every week. I will say, I am a bit on the backend of things when it comes to timeliness, but the tasks can and should be completed. \nReceiving the automated messages alerting/reminding us that a task is due is actually so helpful. But if that doesn’t seem to do the trick, members can also set up there own alarms or dedicated specific times for when they want to work on the week’s tasks.  	[]	2026-02-06 00:09:32.634381-08	2026-02-06 00:09:32.634381-08
-328	For me, the visible direction of the alliance is important for it to succeed. I think it’s important because the overall goals can sometimes be hazy when working in 15 minute increments weekly. I think possibly having a published roadmap of goals so we could see how the tasks tie into them would help with that.	[]	2026-02-06 00:14:13.454848-08	2026-02-06 00:14:13.454848-08
-329	In my mind, the most important principle is the following (which you stated):\n"Helping others even when it does not benefit oneself. A member may not find a particular action compelling, but by contributing nonetheless, they enable reciprocity: others will, in turn, support the actions that matter most to that member."\nNot only is it important as a principle, I think it is even more essential to place a great deal of emphasis on, because it is so counter to current cultural norms. Like I think most folks agree that we should "disagree respectfully" in most cases, and likely try to do so normally. However, doing things not directly beneficial to oneself because others benefit more than it cost you has very much fallen out of current fashion (see the book The Upswing).\nI think so much of the challenges we face ultimately come about because people fail to uphold this principle. Everybody acting fully self-interestedly to the extent that the law allows them creates deep harms (for profit health insurance?) and well as simple inefficiencies (traffic jams would happen less if people didn't try to beat traffic, allowing everyone (including those doing the lane changes!) to get to their destinations faster).\nHonestly, I think the biggest way to uphold this principle is to show that other people are doing it too. Most of the time I've talked to people about this idea, they say "nobody will be the first one to do it," and that is why they won't; but if you constantly remind people that it does happen, then they don't feel like they are the only ones sacrificing for a pointless cause. Maybe an interesting thing to do could be to have everybody rate how much they care about the subject of each of the actions they've taken; then, folks could see how the rest of the alliance is going out of their way for something they don't deeply care about to help advance the causes they do? 	[]	2026-02-06 00:21:50.387077-08	2026-02-06 00:21:50.387077-08
-330	One principle that first came to mind as being important is almost a mix between the first two outlined principles of being responsible and cooperative. I would define this important defining principle to be accountability, both to other members of the alliance as well as to those we intend to benefit through individual tasks. I find this to be paramount in ensuring that the alliance is able to function efficiently as well as be able to maintain other guiding principles. I think that upholding accountability to those we seek to benefit is integral to keeping the alliance alive and continuing to strive to do good by keeping those we want to help in mind. I think that continuing to have these sorts of forums/discussions amongst the alliance is the best way to maintain our accountability by providing/encouraging a platform for sharing thoughts of members and allowing them to interact. Accountability can also be maintained in a more personal, direct sense by encouraging other friends in the alliance to stay involved or find ways to give feedback.	[]	2026-02-06 00:22:29.600168-08	2026-02-06 00:22:29.600168-08
-331	I think the principle most likely to result in success for the Alliance is cooperation, and to a further extent collaboration. I think cooperation between Alliance members can make achieving our shared goals seem like a more manageable task. As an individual, many of the problems addressed in the introduction can seem daunting, and lead to inaction or apathy. Cooperation is therefore crucial to preserving the momentum needed to reach larger audiences and achieve bigger goals. Furthermore, I think that collaboration between the Alliance and other organizations and individuals is a natural progression of this principle. Utilizing our strengths and filling the gaps of our weaknesses by working transparently and collaboratively with others is a fantastic way to multiply the positive effect of our tasks. \n\nIn regard to upholding this principle, I think that working hard to understand these challenges from different perspectives and seeing the bigger picture of each focus area is very important. It can be easy to see tasks as single actions taken by individuals, but engaging with other members and seeing the larger impact of working collaboratively can make even the most lofty of the Alliance's goals seem tangible and achievable. 	[]	2026-02-06 00:22:35.329127-08	2026-02-06 00:22:35.329127-08
-335	I think it is critical that we stay true to our opinions so that the future culture of alliance can remain truthful and not just turn into a echo chamber.	[]	2026-02-06 00:50:18.599995-08	2026-02-06 00:50:18.599995-08
-340	I like this concept, and generally find it fascinating when social harmony is maintained explicitly. I appreciate this attitude because I feel like cooperation/harmony are often invisible when things are going well, and so they are forgotten and do not receive attention/care needed to prevent them from degrading.	[]	2026-02-06 11:58:39.681249-08	2026-02-06 11:58:39.681249-08
-333	This is something I also strongly agree with. Especially in our current political & cultural environment, it can be really easy to feel cynical about the power of collective action - to see all the protests & the petitions & the calls to action, yet feel like things are still only getting worse. Collective action of any sort requires some level of optimism & (what can feel like) blind belief that your small contribution can somehow add up to anything, whether it's voting or boycotting or even just working with others to clean up your neighborhood.\n\nThis kind of optimism also feels tied up with trust for me: I sustain the optimism by trusting in the other members to also uphold their commitments, thereby ensuring my individual contribution gets multiplied into something much bigger. If the link from an individual action to the overall goals is not clear to me, trusting in the overarching principles & the process by which we've chosen the actions can help me stay motivated & believe that this action is still something worth doing, even if I don't fully understand why.	[]	2026-02-06 00:32:25.03975-08	2026-02-06 00:32:25.03975-08
-334	One of my favorite blog posts is called "Staring into the abyss as a core life skill": https://www.benkuhn.net/abyss/. Brief explanation from the author: "Staring into the abyss means thinking reasonably about things that are uncomfortable to contemplate, like arguments against your religious beliefs, or in favor of breaking up with your partner." I unfortunately think more skilled staring into the abyss and acting appropriately in response, is becoming increasingly important, quite rapidly. \n\nEthnopopulism is on the rise, and democracies around the world are crumbling. Extreme global poverty reduction appears to be slowing down. Deaths from factory farming and CO2 emissions continue to increase. I'm worried that by default, rapid advances in AI capabilities, combined with the people who lead frontier AI labs and the countries most able to regulate them, will lead to concentration of power and abuse of said power, reckless development, and incompetent regulation of these technologies. It is easier emotionally not to confront what is difficult about the world. Global issues are no government's or individual's responsibility to solve. They're also everyone's responsibility to solve. \n\nI don't have particularly insightful recommendations. I think it's useful to seriously consider making solving huge global problems - including quite urgent ones - the alliance's and our individual responsibilities. And it's also useful to figure out how to make trying our best to solve them rewarding, enjoyable, and sustainable. One way is to do so in community/alliance with others. :)	[]	2026-02-06 00:48:54.885428-08	2026-02-06 00:48:54.885428-08
-343	> but if it comes to it, which may happen when the alliance strives for its higher goals, i don't feel qualified to make decisions on if a cost to family A is outweighed by a benefit to family B. i'd like to see how other alliance members critically engage with actions that are deeply moral. would a majority agreement change my own morals? what measures will be used to justify an action?\n\nWe strongly desire to advance our priorities in a way that improves the world for everyone. Unfortunately, the world will force tradeoffs that mean it won't always be possible to do this. I don't think there's an easy answer here, but agree that we should incorporate local knowledge, be highly cautious, and think carefully about all the consequences of our actions. \n\nWe've also considered some other ways of approaching tradeoffs, although all of this is a bit hand-wavy and theoretical, and no general prescription can be made without knowing the specific details: \n* As we grow, we will develop a long-term plan that makes nearly everyone better off, and explain how specific actions are part of this plan. So actions with tradeoffs will ideally move us towards a long-term future without those tradeoffs.\n* If the tradeoffs for an action are harsh, we might pair it with an action with the "opposite" tradeoffs, so both actions together result in nearly everyone being better off on a shorter timescale.\n* In situations where tradeoffs are made, we will be extra careful to communicate the reasoning behind the tradeoff.	[]	2026-02-06 15:10:04.631334-08	2026-02-06 15:10:04.631334-08
-346	> Honestly, I think the biggest way to uphold this principle is to show that other people are doing it too.\n\nI like this thought, and will think about ways to do it. One idea for the future is to sometimes pair an action that benefits Party A and costs Party B with an action that benefits Party B and costs Party A.	[]	2026-02-07 11:45:12.431284-08	2026-02-07 11:45:12.431284-08
-348	Thanks, I’m excited to be a part of this!	[]	2026-02-07 13:11:56.517294-08	2026-02-07 13:11:56.517294-08
-350	Seconded! A book that I think would be great reading (esp for the Alliance leadership) is The Power of Us - big focus on using learnings from social psych to fully realize the benefit of diverse groups. I think this will be especially important as membership increases and the Alliance takes on increasingly bigger pieces of these complex problems.	[]	2026-02-07 20:01:11.759686-08	2026-02-07 20:01:11.759686-08
-351	I think a culture of (self-)education is going to be an important part of the Alliance - I see this as being largely a combo of the "Responsibility" and "Outcomes Focus" pillars mentioned above, but one could argue all three pillars contribute. As more people join the Alliance and it looks to tackle increasingly hard problems and subproblems of interest, it's quite likely that many members will be well-intentioned but inadequately informed about current circumstances, proposed solutions, consequences, costs, etc. As a result, I think members have an obligation to seek more information about the actions they participate in, and teach and learn from each other as well - this can be as simple as staying informed on the news regularly, but might be more involved too (e.g. picking up a book in a topic of interest or starting a discussion post on the Alliance forum). Likewise, I think Alliance leadership would do well to prioritize education as a part of the creation/facilitation of specific actions, because it's possible that in being asked to do something as part of the Alliance, members encounter an issue in depth for the first time. This might even come in the form of bringing on domain-specific researchers or educators as staff, depending on the topic at hand. \n\nI think it's really important for the overall morale and effectiveness of the Alliance that in a news cycle dominated by big problems that seem insurmountable or unsolvable, or even untouchable by regular individuals, we learn that we can actually do something, and specifically what we can do (and as mentioned by many other people on this post, that we see the progress we help create). Although "education" is quite broad and can be very complex, I think it's still a sound assumption that the more the Alliance knows (on average and in aggregate), the ceiling of good grows monotonically. \n	[]	2026-02-07 20:18:53.342848-08	2026-02-07 20:18:53.342848-08
-352	Welcome!	[]	2026-02-08 22:22:55.047766-08	2026-02-08 22:22:55.047766-08
-353	Great job, way to stay consistent, starting a plan is key.	[]	2026-02-08 22:23:13.282338-08	2026-02-08 22:23:13.282338-08
-354	Great! Way to stay outside your comfort zone!	[]	2026-02-08 22:24:09.210006-08	2026-02-08 22:24:25.79264-08
+1000	Welcome to the forum! This is the place to share what you've done, ask questions about an action, and swap ideas for future projects.\n\nPlease be kind: everyone here gives up some of their week to help.	[]	2026-01-02 01:00:00-08	2026-01-02 01:00:00-08
+1001	Thanks for setting this up! Excited to get started.	[]	2026-01-02 20:00:00-08	2026-01-02 20:00:00-08
+1002	Is there a way to see past actions?	[]	2026-01-03 08:00:00-08	2026-01-03 08:00:00-08
+1003	Yes, they're on your profile and on each action's page.	[]	2026-01-03 20:00:00-08	2026-01-03 20:00:00-08
+1004	Hello from the lake, where it is very cold.	[]	2026-01-04 08:00:00-08	2026-01-04 08:00:00-08
+1005	I found a single roller skate and a garden gnome. What did everyone else find?	[]	2026-01-09 01:00:00-08	2026-01-09 01:00:00-08
+1006	A full set of bowling pins. Truly baffling.	[]	2026-01-09 20:00:00-08	2026-01-09 20:00:00-08
+1007	Three umbrellas, all inside out.	[]	2026-01-10 08:00:00-08	2026-01-10 08:00:00-08
+1008	Bowling pins! There must be a story there.	[]	2026-01-10 20:00:00-08	2026-01-10 20:00:00-08
+1009	Mostly bottle caps, but a lot of them.	[]	2026-01-11 08:00:00-08	2026-01-11 08:00:00-08
+1010	Bottle caps add up fast. Nice work.	[]	2026-01-11 20:00:00-08	2026-01-11 20:00:00-08
+1011	Post the book you recommended for the library action here too, so we can all see the list in one place.	[]	2026-01-16 01:00:00-08	2026-01-16 01:00:00-08
+1012	A field guide to the birds of my region. It changed my morning walks.	[]	2026-01-16 20:00:00-08	2026-01-16 20:00:00-08
+1013	Anything about the history of bicycles.	[]	2026-01-17 08:00:00-08	2026-01-17 08:00:00-08
+1014	Seconded. Bird guides are underrated.	[]	2026-01-17 20:00:00-08	2026-01-17 20:00:00-08
+1015	A lot of you found your fridge set colder than it needs to be. Around 4°C (39°F) keeps food safe without wasting energy.	[]	2026-01-24 01:00:00-08	2026-01-24 01:00:00-08
+1016	Mine was at 1°C. Fixed it, and the lettuce is happier.	[]	2026-01-24 20:00:00-08	2026-01-24 20:00:00-08
+1017	The paper test showed my seal is worn. Ordering a new one.	[]	2026-01-25 08:00:00-08	2026-01-25 08:00:00-08
+1018	Good catch. A worn seal is an easy fix.	[]	2026-01-25 20:00:00-08	2026-01-25 20:00:00-08
+1019	The vote is open on next month's project. If you have an idea that isn't on the list, share it here.	[]	2026-02-09 01:00:00-08	2026-02-09 01:00:00-08
+1020	A seed swap would be fun in the spring.	[]	2026-02-09 20:00:00-08	2026-02-09 20:00:00-08
+1021	Repair café, please! I have three toasters to fix.	[]	2026-02-10 08:00:00-08	2026-02-10 08:00:00-08
+1022	Only three? Bring them all.	[]	2026-02-10 20:00:00-08	2026-02-10 20:00:00-08
+1023	Could we do a coat drive before winter ends?	[]	2026-02-11 08:00:00-08	2026-02-11 08:00:00-08
 \.
 
 
@@ -513,63 +138,24 @@ COPY public.editable_content (id, body, attachments, "createdAt", "updatedAt") F
 --
 
 COPY public.form_snapshot (id, schema, hash, "createdAt", "deletedAt") FROM stdin;
-19	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1770246985092", "kind": "text", "text": "Our current goal is to **grow to at least 110 members** from our current [79 members](https://worldalliance.org/members) (a \\\\~40% increase in size). Learning, rather than growth, is our primary objective at this stage; however, incremental growth helps us learn new lessons.\\n\\nAt this size, we hope to:\\n- Test new community structures and invite processes, such as a way for group leads to share knowledge with one other.\\n- Test more complex actions, such as those that involve more external collaboration.\\n- Be in a better position to build external support, such as that of experts and partners.\\n\\nThis action is the Alliance's first “growth action.” **If each member can successfully invite at least 1 new person, then each growth action could more than double the size of the Alliance**. In theory, it would take ten growth actions to increase membership a thousand-fold.\\n\\n![Alliance growth diagram](https://dj92mxbdjuclo.cloudfront.net/1770255651460.webp)", "type": "display"}, {"id": "block-1770247694063", "kind": "text", "text": "**Inviting members is optional.** If you choose to invite new members, your invitations will:\\n1. Help us reach our next stage of growth.  \\n2. Help us assess whether we can effectively invite new members—and, therefore, whether the Alliance can grow when it needs to grow.\\n3. Help us improve future growth actions. For example, we will develop an understanding of how to craft invitations and who to invite.\\n\\n**How to invite a new member**:\\n1. Go to our new [Invites](http://www.worldalliance.org/invites) page.\\n2. Decide whether or not you are willing to ensure the new member completes tasks for their first few weeks (by sending them reminders if needed). If you are, then click \\"Myself\\" in answer to the first question; if not, click \\"Someone else.\\"\\n3. Go through the invite creation process.\\n4. Click \\"Share invite link\\" in the invitation that appears below, and send it to the person you are inviting.\\n\\nIn early tests, about one-third of invites were accepted. Therefore, **we recommend inviting at least 3 people.**\\n\\nWhen sending invites, it is likely best to personalize your description of the Alliance, and why you think the invitee should join - some members have had more success with casual invitations, and others with formal and lengthy explanations. However, here is a sample invitation for reference:", "type": "display"}, {"id": "block-1770336091643", "kind": "quote", "text": "Hi [Name], would you be interested in joining a community I'm part of called the Alliance? It's a group that takes regular action to improve the world. I think it could be fun to complete the 15-minute weekly tasks together. For example, we've dropped off e-waste, voted on ways to donate a pool of $1K, and recently did a Q&A with ex-UN diplomats.\\n\\nHere's an invite link: [your link]", "type": "display"}, {"id": "block-1770247316647", "kind": "text", "text": "**For members who recently joined the Alliance:** it may make sense to wait to invite new members. However, you are more than welcome to send invitations if you would like; you might enjoy completing Alliance tasks alongside family and friends.", "type": "display", "visibleIfFormula": {"formula": "condition2", "conditions": {"condition2": {"date": "2026-01-17T08:00:00.000Z", "kind": "firstContractSigned", "comparison": "onOrAfter"}}}}, {"id": "field-1770338026569", "kind": "number", "type": "input", "label": "How many people did you invite?", "required": false}, {"id": "field-1770247789030", "kind": "textarea", "rows": 1, "type": "input", "label": "Do you have any comments or questions?", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	929dcae3b610fc1e5bf8053084a03e04fe2de2cfa63ed2d2412e0d918ad9aebe	2026-04-28 17:56:00.162943-07	\N
-15	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-1760488463558", "kind": "checkbox", "type": "input", "label": "**Step 1**: Tell us which cafe you will contact.", "required": false}, {"id": "field-1760488474644", "kind": "text", "type": "input", "label": "", "required": false}, {"id": "field-1760488479989", "kind": "checkbox", "type": "input", "label": "**Step 2**: Contact the cafe with the message we wrote [here](here).", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	425999fea1980104ca25f97595320e880a2d754656001e93a003c89e6472cc45	2026-04-28 17:56:00.162943-07	\N
-37	{"pages": [{"id": "page-1", "title": "Task", "fields": [{"id": "block-1765235388887", "kind": "text", "text": "Public comments, often submitted via email or online forms, allow citizens to provide direct input to governments. These comments are often integrated into public meeting agendas (such as city council meetings or zoning board meetings) to help governments understand public sentiment.\\n\\nThe office has planned a series of actions to help each member produce a high-quality public comment that could influence local policy and to help members connect local issues to the Alliance’s priorities:\\n\\n* **This week, members will identify and research issues of concern in their municipality.**\\n* Then, the office will develop recommendations for each member's comment — for instance, by identifying policies that address their issue of concern.\\n* Then, members will use the office's personalized recommendations to write and submit public comments and discuss their chosen issues with other members. (Upcoming action [here](https://worldalliance.org/actions/54).)\\n* Finally, the office will analyze meeting minutes for members’ municipalities to determine whether members’ comments were included in meeting agendas.\\n\\n**Note:** The Alliance will be on holiday break, and no new tasks will be assigned, from December 22-28.\\n\\nExamples of issues of concern in local news:\\n\\n1. [Groups push back on Montana’s ‘data center boom’ in petition before utility commission](https://montanafreepress.org/2025/11/18/groups-push-back-on-montanas-data-center-boom/)\\n2. [By the shrinking Colorado, AZ Dems and environmentalists rally for climate action](https://www.azcentral.com/story/news/local/arizona-environment/2025/10/28/adelita-grijalva-sierra-club-urge-environmental-protections-colorado-river-water/86937006007/)\\n3. [Nashville’s ‘participatory budgeting’ experiment is over. How will residents get a say in city spending?](https://wpln.org/post/nashvilles-participatory-budgeting-experiment-is-over-how-will-residents-get-a-say-in-city-spending/)", "type": "display"}, {"id": "block-1765241917018", "kind": "text", "text": "**Step 1:** Spend 10 minutes identifying and researching a current issue in your municipality that is connected to one of our priorities: extreme poverty, environmental destruction, the decline of democratic institutions, and dangerous technological development.\\n\\nTo identify a specific issue, you could:\\n1. Look up your city + one of our priorities (or a related smaller-scale issue). For example: \\"poverty in Austin, \\" \\"polluted estuary in Oakland, \\" \\"facial recognition in London.\\"\\n2. Browse your preferred local news source. If you do not have one, we have created a non-comprehensive spreadsheet with sources for members' municipalities [here](https://docs.google.com/spreadsheets/u/1/d/e/2PACX-1vSPyPPUXTOTgL6XE3qQXW_KvbSFoHl8nGwF7dH7IJ1Hsz8wgS9zYwTfPjuxVOKmtGUYNKcrfSwowCqr/pubhtml?gid=0&single=true).\\n\\n", "type": "display"}, {"id": "field-1765248993025", "kind": "textarea", "rows": 1, "type": "input", "label": "**Step 2:** What city do you live in?", "required": true}, {"id": "field-1765236018251", "kind": "textarea", "rows": 4, "type": "input", "label": "**Step 3:** Provide a short summary (2-3 sentences) of your chosen issue. Please explain how it is connected to one of the Alliance’s priorities.", "output": {"output": true}, "required": true}, {"id": "field-1765236037598", "kind": "textarea", "rows": 1, "type": "input", "label": "**Step 4:** Provide a link to a news article or other information source that discusses the issue. This reference will help the office conduct follow-up research on your behalf.", "output": {"output": true}, "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": [{"id": "output-view-1765408702691-la", "type": "default", "title": "View 1", "blocks": [{"id": "output-field-1765408789386-4ggz", "format": "field", "fieldId": "field-1765236018251", "showLabel": true, "labelOverride": "Issue of concern:"}, {"id": "output-field-1765408820887-r81p", "format": "field", "fieldId": "field-1765236037598", "showLabel": true, "labelOverride": "Information source:"}], "description": ""}]}	553f4c587c3d039958d01b29196dfec33048ef9ff264f2cf31f6deec0c546f3c	2026-04-28 17:56:00.162943-07	\N
-36	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1770246027255", "kind": "text", "text": "In this action, members will read about the office’s plans for growth.\\n\\nMembership is invite-only as we prepare for a public launch. Until then, our **plan is to grow cautiously in stages: invite new members, then refine the Alliance’s processes before growing again.**\\n\\nWe have largely [learned the lessons](https://worldalliance.org/progress/early-action-learnings) we wanted to learn from our current membership size, including:\\n- How current members and groups tend to complete tasks and build habits.\\n- How to design simple, small-scale actions.\\n- How our online platform can be improved, such as by making action updates more accessible.\\n\\nNow, our goal is to **grow to at least 110 members** from our current [79 members](https://worldalliance.org/members) (a ~40% increase in size). At this size, we hope to:\\n- Test new community structures and invite processes, such as a way for group leads to share knowledge with one other.\\n- Test more complex actions, such as those that involve more external collaboration.\\n- Be in a better position to build external support, such as from experts and partners.\\n\\nOur pre-launch growth plans require:\\n\\n1. **Groups**, so that members can support and hold each other accountable.\\n2. **Member invitations**, so that we can grow carefully and sustainably.", "type": "display"}, {"id": "block-1770246076125", "kind": "header", "text": "Read about groups", "type": "display", "level": 3}, {"id": "block-1770246081979", "kind": "text", "text": "To build trust and reliability, the Alliance is organized into accountability groups. Each group has a lead who ensures their members complete tasks on time. Members are accountable to their group lead.\\n\\nMost members are already in a group. You can see your group on the [Groups](https://worldalliance.org/groups) page.\\n\\nWe’ve found that new members have a smoother experience, and are more likely to complete tasks reliably, when they are held accountable by another member. Therefore, we aim to place new members into a group as soon as they join.", "type": "display"}, {"id": "field-1770246088588", "kind": "checkbox", "type": "input", "label": "**Step 1**: Read our guide to accountability groups: [https://worldalliance.org/groups-guide](https://worldalliance.org/groups-guide)", "required": true, "defaultValue": null}, {"id": "block-1770246091110", "kind": "header", "text": "Read about invites", "type": "display", "level": 3}, {"id": "block-1770246096104", "kind": "text", "text": "So far, the office has asked specific people to become group leads, and group leads have invited members on an ad hoc basis.\\n\\n**Now, anyone can become a group lead, and anyone can invite new members.**\\n\\nWe hope that this change means that:\\n\\n1. We will start to see a slow trickle of new members.\\n2. When we want to, we will be able to grow the Alliance in large increments by launching actions that ask members to invite others.", "type": "display"}, {"id": "field-1770246097583", "kind": "checkbox", "type": "input", "label": "**Step 2**: Explore the new [invites page](https://worldalliance.org/invites) located in the sidebar.", "required": true}, {"id": "field-1770246189764", "kind": "textarea", "rows": 2, "type": "input", "label": "Do you have any questions or comments about growth plans, groups, or invites?", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	9dc0513a7168edf7551f202aa3e490d57b2fba27126b91bcafd59070bd4b8923	2026-04-28 17:56:00.162943-07	\N
 44	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-1770748795855", "kind": "textarea", "rows": 3, "type": "input", "label": "Please fill this in", "required": false}, {"id": "field-1770748801349", "kind": "checkbox", "type": "input", "label": "Please check this box", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	cf10a8bad73973712ef5c6a4aafdd12c5e646a53c01d3af31b1305eaca307e73	2026-04-28 17:56:00.162943-07	\N
 1	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1761685068051", "kind": "text", "text": "You are responsible for completing tasks on time. However, we offer a variety of systems to help. ", "type": "display"}, {"id": "block-1761693746972", "kind": "header", "text": "Notifications", "type": "display", "level": 3}, {"id": "field-1757527742080", "kind": "phone", "type": "input", "label": "By default, you will receive **text notifications** when you are assigned a task. Please enter your phone number below.", "required": true, "placeholder": "", "customValidatorId": 19, "autoExtractUserData": true}, {"id": "block-1761694220260", "kind": "text", "text": "You can pick a preferred time to receive automated notifications. Please pick a time when you are likely to be free.", "type": "display"}, {"id": "field-1761685585408", "kind": "timezone", "type": "input", "label": "What’s your timezone?", "required": true, "autoExtractUserData": true}, {"id": "field-1761692184325", "kind": "time", "type": "input", "label": "What time of day would you prefer to be sent notifications?", "required": true, "autoExtractUserData": true}]}, {"id": "page-2", "title": "Page 2", "fields": [{"id": "block-1761694458696", "kind": "text", "text": "You are responsible for completing tasks on time. However, we offer a variety of systems to help. ", "type": "display"}, {"id": "block-1761693724496", "kind": "header", "text": "Groups", "type": "display", "level": 3}, {"id": "block-1761692738480", "kind": "text", "text": "In addition to being a general member of the Alliance, you can also join a smaller Alliance group. Alliance groups consist of members who hold one another accountable and can convene for smaller-scale activities, such as discussions.\\n\\nYour group lead will remind you of deadlines and answer any questions you have about your tasks.", "type": "display"}, {"id": "field-1761692743909", "kind": "radio", "type": "input", "label": "Would you like to join a group? If so, we will match you to an existing group in 3-5 days.", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "validator", "validatorId": 22, "resultEquals": false}}}}, {"id": "field-1764895591141", "kind": "checkbox", "type": "input", "label": "You were added to a group automatically when you signed up. Click on the \\"Groups\\" page in the menu to see your group.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "validator", "validatorId": 22, "resultEquals": true}}}}]}, {"id": "page-3", "title": "Page 3", "fields": [{"id": "block-1761694470582", "kind": "text", "text": "You are responsible for completing tasks on time. However, we offer a variety of systems to help. ", "type": "display"}, {"id": "block-1761693782406", "kind": "header", "text": "Other systems", "type": "display", "level": 3}, {"id": "block-1770399385015", "kind": "text", "text": "Members use a variety of other methods to complete tasks on time. Right now, every task has a 7-day window in which it can be completed, so you can set a recurring reminder for yourself at any time.", "type": "display"}, {"id": "field-1761692883765", "kind": "multiselect", "type": "input", "label": "Which of these methods do you plan to use?", "options": [{"label": "Make a recurring calendar event", "value": "option1"}, {"label": "Set a recurring alarm on my phone", "value": "option2"}, {"label": "None", "value": "option3"}, {"label": "Other", "value": "option4"}], "required": true}, {"id": "field-1765503420282", "kind": "textarea", "rows": 1, "type": "input", "label": "Please create a recurring calendar event now.", "required": true, "placeholder": "What time is the event? E.g., Mondays at 6pm.", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1761692883765", "includesOption": "option1"}}}}, {"id": "field-1765503477581", "kind": "textarea", "rows": 1, "type": "input", "label": "Please create a recurring alarm now.", "required": true, "placeholder": "What time is the alarm? E.g., Mondays at 6pm.", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1761692883765", "includesOption": "option2"}}}}, {"id": "field-1765488765875", "kind": "textarea", "rows": 2, "type": "input", "label": "(Optional) Explain your plan to complete tasks on time. This will help us develop recommendations for future members.", "required": false, "placeholder": "Please be as specific as you can.", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1761692883765", "includesOption": "option4"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	e672da3e09fbc4c8dbc6c52e05e9b0115bf0540620a7607505be29f9a2d6397b	2026-04-28 17:56:00.162943-07	\N
-2	{"pages": [{"id": "page-1", "title": "Open-ended questions", "fields": [{"id": "block-1764030747698", "kind": "text", "text": "We are asking for feedback to improve our platform, processes, and actions. This feedback also includes an oversight question, which is part of our [governance process](https://worldalliance.org/governance).", "type": "display"}, {"id": "block-1763680562478", "kind": "header", "text": "Open-ended questions", "type": "display", "level": 2}, {"id": "field-1763680093122", "kind": "textarea", "rows": 2, "type": "input", "label": "**1.** Please tell us about anything you want — observational, suggestive, positive, negative — about your experience with the Alliance.", "required": false}, {"id": "field-1763680594578", "kind": "textarea", "rows": 3, "type": "input", "label": "**2.** What is the Alliance? Please explain in your own words. The office will use these responses to improve our communications.", "required": true}]}, {"id": "page-2", "title": "Action questions", "fields": [{"id": "block-1764031114099", "kind": "text", "text": "We are asking for feedback to improve our platform, processes, and actions. This feedback also includes an oversight question, which is part of our [governance process](https://worldalliance.org/governance).", "type": "display"}, {"id": "block-1763928314093", "kind": "header", "text": "Action questions", "type": "display", "level": 2}, {"id": "field-1764031525298", "kind": "radio", "type": "input", "label": "**3. Main oversight question:** Do you expect that, going forward, at least 80% of your contributions to the Alliance will result in outcomes that you approve of?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "field-1764031542629", "kind": "textarea", "rows": 2, "type": "input", "label": "Please explain why you expect this:", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764031525298", "equals": "no"}}}}, {"id": "field-1763680709825", "kind": "multiselect", "type": "input", "label": "**4.** What triggers you to complete a task?", "options": [{"label": "I complete the action after I receive a text reminder", "value": "option1"}, {"label": "I spontaneously think of the Alliance in my free time", "value": "option2"}, {"label": "I wait until near the deadline", "value": "option3"}, {"label": "I have an alarm/calendar event", "value": "option4"}, {"label": "Something else", "value": "option5"}], "required": true}, {"id": "field-1763680809212", "kind": "textarea", "rows": 2, "type": "input", "label": "Please elaborate:", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1763680709825", "includesOption": "option5"}}}}, {"id": "field-1763680941271", "kind": "textarea", "rows": 2, "type": "input", "label": "**5.** Have you experienced any challenges when completing actions?", "required": true}, {"id": "field-1763680972796", "kind": "multiselect", "type": "input", "label": "**6.** Select your favorite actions so far (max 3):", "options": [{"label": "[Participate in a discussion about potential habit changes](https://worldalliance.org/actions/13)", "value": "Habit_Changes"}, {"label": "[Sign a letter requesting news coverage of a bring-your-own-cup cafe coalition](https://worldalliance.org/actions/14)", "value": "Letter_BYOC"}, {"label": "[Provide a quote about Alliance participation](https://worldalliance.org/actions/18)", "value": "Quote_BYOC"}, {"label": "[Read and discuss an article about global inequality](https://worldalliance.org/actions/26)", "value": "Global_Inequality"}, {"label": "[Answer questions about nonprofit website copy and design](https://worldalliance.org/actions/32)", "value": "Nonprofit_Design"}, {"label": "[Decide how to allocate $1,000](https://worldalliance.org/actions/47)", "value": "Allocate_1000"}, {"label": "[Suggest a problem that could be addressed by a future Alliance action](https://worldalliance.org/actions/46)", "value": "Suggest_Action"}, {"label": "[Approve proposals for how to spend $1,000](https://worldalliance.org/actions/49)", "value": "Approve_1000_Proposals"}, {"label": "[Personalize your task reminders](https://worldalliance.org/actions/34)", "value": "Personalize_Reminders"}, {"label": "[Report a pothole in your community](https://worldalliance.org/tasks)", "value": "Report_Pothole"}, {"label": "I did not have a favorite action", "value": "No_Favorite"}], "required": true, "defaultValue": null, "maxSelections": 3, "randomizeOptions": false}, {"id": "field-1763682110769", "kind": "textarea", "rows": 2, "type": "input", "label": "**7.** Why were the actions you selected your favorites? If you did not have a favorite, please write N/A.", "required": true}, {"id": "field-1763682314463", "kind": "multiselect", "type": "input", "label": "**8.** Select your least favorite actions so far (max 3):", "options": [{"label": "[Participate in a discussion about potential habit changes](https://worldalliance.org/actions/13)", "value": "Habit_Changes"}, {"label": "[Sign a letter requesting news coverage of a bring-your-own-cup cafe coalition](https://worldalliance.org/actions/14)", "value": "Letter_BYOC"}, {"label": "[Provide a quote about Alliance participation](https://worldalliance.org/actions/18)", "value": "Quote_BYOC"}, {"label": "[Read and discuss an article about global inequality](https://worldalliance.org/actions/26)", "value": "Global_Inequality"}, {"label": "[Answer questions about nonprofit website copy and design](https://worldalliance.org/actions/32)", "value": "Nonprofit_Design"}, {"label": "[Decide how to allocate $1,000](https://worldalliance.org/actions/47)", "value": "Allocate_1000"}, {"label": "[Suggest a problem that could be addressed by a future Alliance action](https://worldalliance.org/actions/46)", "value": "Suggest_Action"}, {"label": "[Approve proposals for how to spend $1,000](https://worldalliance.org/actions/49)", "value": "Approve_1000_Proposals"}, {"label": "[Personalize your task reminders](https://worldalliance.org/actions/34)", "value": "Personalize_Reminders"}, {"label": "[Report a pothole in your community](https://worldalliance.org/tasks)", "value": "Report_Pothole"}, {"label": "I did not have a least favorite action", "value": "No_Favorite"}], "required": true, "maxSelections": 3, "randomizeOptions": false}, {"id": "field-1763682600964", "kind": "textarea", "rows": 3, "type": "input", "label": "**9.** Why were the actions you selected your least favorites? If you did not have a least favorite, please write N/A.", "required": true}]}, {"id": "page-4", "title": "Platform questions", "fields": [{"id": "block-1764031125643", "kind": "text", "text": "We are asking for feedback to improve our platform, processes, and actions. This feedback also includes an oversight question, which is part of our [governance process](https://worldalliance.org/governance).", "type": "display"}, {"id": "block-1763928360734", "kind": "header", "text": "Platform questions", "type": "display", "level": 2}, {"id": "field-1764034127020", "kind": "radio", "type": "input", "label": "**10.** Do you want more, less, or the same amount of interaction with fellow members?", "options": [{"label": "More", "value": "more"}, {"label": "Same", "value": "same"}, {"label": "Less", "value": "less"}], "required": true}, {"id": "field-1764034149855", "kind": "textarea", "rows": 2, "type": "input", "label": "Are there any particular kinds of interactions you would like?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764034127020", "equals": "more"}}}}, {"id": "field-1763683505336", "kind": "textarea", "rows": 2, "type": "input", "label": "**11.** Have you experienced any difficulties using the Alliance website?", "required": true}, {"id": "field-1763683571431", "kind": "textarea", "rows": 2, "type": "input", "label": "**12.** Are there any features you would like us to add to the website?", "required": true}]}, {"id": "page-5", "title": "Conclusion", "fields": [{"id": "block-1764031131196", "kind": "text", "text": "We are asking for feedback to improve our platform, processes, and actions. This feedback also includes an oversight question, which is part of our [governance process](https://worldalliance.org/governance).", "type": "display"}, {"id": "block-1763928373939", "kind": "header", "text": "Conclusion", "type": "display", "level": 2}, {"id": "field-1764008755004", "kind": "range", "type": "input", "label": "**13.** On a scale from 1 to 10, how willing are you to invite a friend to join the Alliance?", "endLabel": "Extremely willing", "required": true, "startLabel": "Not at all willing", "optionCount": 10}, {"id": "field-1764031793265", "kind": "textarea", "rows": 3, "type": "input", "label": "**14.** Do you have any questions about the Alliance? We will answer common questions in an upcoming public FAQ.", "required": true}, {"id": "field-1763684191754", "kind": "textarea", "rows": 2, "type": "input", "label": "**15.** Are there any other thoughts or feedback that you would like to share?", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	7b88cf5c8f0e1429d853faf88759e59a40c7662d224f1dc82cdb10e3e115f8c8	2026-04-28 17:56:00.162943-07	\N
-3	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1766550158018", "kind": "text", "text": "2 weeks ago, Alliance members submitted issues of concern in [Prepare to submit a public comment to your local government](https://worldalliance.org/actions/53).\\n\\nSince then, [Eamon](https://worldalliance.org/member/24), a staff member, compiled 1-3 suggestions for each member's public comment. **These suggestions are not necessarily representative of Eamon’s, or the office’s, beliefs – they were selected to be diverse, reasonably specific, and likely underrepresented in typical public comments.**\\n\\nThis week, members will use these suggestions to submit public comments. Over the next few weeks, the office will analyze meeting minutes for members’ municipalities. We will notify you if your comments were addressed in any meetings.", "type": "display"}, {"id": "block-1766550313973", "kind": "header", "text": "Step 1", "type": "display", "level": 2}, {"id": "block-1766550338186", "kind": "text", "text": "Read the suggestion(s) compiled for you below.", "type": "display"}, {"id": "block-1766550397857", "kind": "quote", "text": "Placeholder for member's issue of concern", "type": "display", "manualPerUser": true, "manualUserContent": {"7": {"text": "**Your issue of concern**: SF dumps sewage into the Bay during storms. This is bad for recreation, kills wildlife, threatens endangered species. This is an environmental issue."}, "10": {"text": "**Your issue of concern**: I am concerned about the tension between the rising cost of living, to which the natural solution is more housing, and the wishes of people who live in SF to not have more housing built in their cities. I am generally aware of the NIMBY and YIMBY movements, but don't follow the discourse closely and don't know what policy levers these groups try to influence. I'm especially interested in policy solutions that consider both the preference of many people in SF to not have more housing vs general economic/social benefits of having more housing."}, "11": {"text": "**Your issue of concern**: Berkeley's City Council recently voted to encrypt police radio channels. Without transparency, Berkeley risks corrupt police activity and stepping away from democracy."}, "12": {"text": "**Your issue of concern**: gas powered leaf blowers are excessive air and noise environmental polluters, often exceeding 75 decibels and the emissions of internal combustion engines."}, "15": {"text": "**Your issue of concern**: I'm concerned about the SFMTA system not being allocated sufficient budget. I've heard about imminent pretty drastic cuts to many services, which seems not great to me. This is related to poverty / economic equality as the most affected citizens are those who rely on the affordable transportation that buses, etc. provide them."}, "17": {"text": "**Your issue of concern**: Too many homeless people, little if any progress to effectively deal with root causes. Real estate prices too high to house low income families. No effort to promote minimum basic income and building low income housing."}, "19": {"text": "**Your issue of concern**: I searched for environmental impact in San Francisco. It is connected to our concern around environmental destruction. The article stated that although the marshes have improved with the work humans have done over the years, when you go inland toward the Delta, the quality of water and volume of water is poor. This is impacting fish and will have other downstream impacts as it continues. The report card that is issued as part of this study also refreshes once every 5 years which means it’s something to pay attention to."}, "20": {"text": "**Your issue of concern**: Homelessness. There are more than 100 homeless people in Arcadia. Economic hardship is one of the major factors."}, "21": {"text": "**Your issue of concern**: After 20 minutes searching, I didn’t find an item that I think very closely related the  Alliance’s priorities.  I think AI education could be one. But I am not sure how a municipal government can help."}, "23": {"text": "**Your issue of concern**: Poverty rate in SF increased dramatically in 2023."}, "24": {"text": "**Your issue of concern**: This story discusses increased flooding in a section of town. In recent years, I have noticed increased runoff in our community after rain storms, which accumulates heavy metals and pesticides that are dangerous for the environment and our watershed. This flooding is, in part, due to our town’s development of formerly-permeable land (like woodlands) without building sufficient infrastructure to capture and retain rainwater. This relates to our focus area of environmental degradation."}, "26": {"text": "**Your issue of concern**: Wetland loss and overall watershed health in the bay area. This is important to me because it's in my city and it has to do with the issue I feel strongest about."}, "29": {"text": "**Your issue of concern**: The 16th Street and Mission intersection in San Francisco is a hotspot for fencing of stolen goods and drug use. Mayor Lurie has vowed to crack down on illegal activity in the area. However, maintaining an extended police presence there is only displacing people to other parts of Mission Street (e.g. 24th); now does it address the structural issues that lead to homeless and crime in the area. This issue relates to the Alliance's priority on extreme poverty."}, "31": {"text": "**Your issue of concern**: I'm choosing infill development. The housing shortage in the bay leads to housing being unaffordable for many. By increasing supply through building housing on previously wasted land, such as parking lots, the supply is able to be increased without the environmental impact of the urban sprawl growing."}, "35": {"text": "**Your issue of concern**: Though homelessness isn't as obvious in Taipei as it is in cities in other countries, it does still exist. But possibly because it's not as obvious, I don't often hear about it either. I looked up homelessness because it's related to poverty."}, "36": {"text": "**Your issue of concern**: SOMA residents blame concentration of service centers in the community of enabling the houseless community to continue drug use and desecration. The conditions covered in this article focus mostly on residents safety concerns but they stem from poverty, one of the Alliance’s priority issues."}, "38": {"text": "**Your issue of concern**: I would like to address homelessness in my neighborhood and surrounding neighborhoods. There are 2-3 spots in my neighborhood, Portola, that have unhoused people, mostly close to the highway. There is another spot under an intersection that has unhoused people. I'd like to get these people to systemic relief, both for them and also for the benefit of the housed people in my community."}, "42": {"text": "**Your issue of concern**: The nashville participatory budgeting issue shows the caveats of trying to open up public voting for where city investment goes. The alliance requires participation to be a part of the decisions, in nashville participation was not required so it was not very effective before it got cut."}, "44": {"text": "**Your issue of concern**: Stratification of economic society in San Mateo and California at large. Larger trend of Asian and non-Hispanic white individuals seeing wage increases, all others seeing wage decreases and struggling in service jobs. This is related to poverty, which curiously is highest in California compared to all other states when one adjusts for the standard of living (PPIC)."}, "49": {"text": "**Your issue of concern**: Millbrae and the adjacent municipality of Burlingame are debating the process of how, where and how much to build barriers to protect against sea level rise. This is a complex issue with many stakeholders and views that aligns well with the Alliance's overall mission to protect against environmental destruction."}, "51": {"text": "**Your issue of concern**: Phoenix area has been ranked as high as 4th worst in the country for high ozone days, which is a significant public health concern. Ground-level ozone (smog) is a powerful lung irritant react in the presence of sunlight and heat. This address into climate change concerns in Alliance’s priorities."}, "54": {"text": "**Your issue of concern**: I was more inclined to do something about the Elephant Hill Open Space in El Sereno, which meets the preventing environmental harm goal, albeit in my county, not my city; but after over an hour of researching I couldn’t find some ongoing project that seemed amenable to a public comment."}, "55": {"text": "**Your issue of concern**: Menlo Park has deployed the Flock Safety cameras, which enable automated tracking of vehicles in the area. I consider this to be significant government overreach corresponding to a \\"dangerous technological development\\" and potentially \\"decline of democratic institutions\\" as it moves us significantly closer to a surveillance state."}, "62": {"text": "**Your issue of concern**: The article explains how Trump’s federal crackdown on campus protests is pressuring even Berkeley to scale back its long standing free speech culture. This connects to the decline of democratic institutions because government pressure on universities weakens free expression and reduces the independence of places meant to encourage open debate."}, "64": {"text": "**Your issue of concern**: There was an AI toy stuffed animal for children that gave inappropriate and potentially dangerous advice. I think it’s important to ensure impressionable children are not exposed to dangerous information. This specific toy was taken off the market, but this highlights a larger issue with lack of regulation of AI for younger audiences."}, "67": {"text": "**Your issue of concern**: My chosen issue is the homelessness problem in San Jose. This is connected to the ideas of wealth inequality in a wealthy part of the United States."}, "68": {"text": "**Your issue of concern**: I chose the issue of a lack of resources for homeless people in Boston struggling during winter months. This issue falls in line with the Alliance's goal of helping end severe poverty. From different articles I read, homeless shelters are often lacking in funds and supplies to properly accommodate the influx of homeless individuals during harsh conditions. I believe advocating for action from the city would be a tremendous help and pave the way for further support and resources for the homeless community in Boston."}, "71": {"text": "**Your issue of concern**: Poverty in Boston."}, "72": {"text": "**Your issue of concern**: The city of San Jose faces the issue of homelessness. \\"Based on the  2023 City of San José Homeless Point in Time Count, more than 6, 250 people are unhoused in the City on any given day, including nearly 4, 500 who live outdoors.\\" This connects to The Alliance's priority of aiding extreme poverty, since I believe homelessness falls into that category."}, "76": {"text": "**Your issue of concern**: Herbicides have been detected on trees throughout Champaign-Urbana. They took leaf samples from many trees including in parks and around schools. Herbicide pollution relates to the priority of environmental destruction."}, "77": {"text": "**Your issue of concern**: Poverty in Hialeah. Cost of living has been burdening families in the city. Recently had local elections and cost of living has been the biggest issue."}, "79": {"text": "**Your issue of concern**: lack of housing, air quality, and walking and cycling path, not pedestrain friendly..."}, "80": {"text": "**Your issue of concern**: In NYC, SNAP benefits (food stamps) are changing in March 2026 for able bodied adults without disabilities where they need to begin reporting work or volunteer hours to continue receiving benefits. The government currently isn’t doing much to spread this information from what I can tell, and I could easily see a world where many qualifying people lose coverage because they didn’t realize they needed to report these. Poverty and food security is already a big issue in NYC, and SNAP problems worsen conditions for those that need it most."}, "82": {"text": "**Your issue of concern**: Discussion of how AI should be used in education at Berkeley high schools. Some relevance to dangerous technological development: how well do ordinary people understand AI, is it easy to ensure it's net positive, are people making decisions in sensible ways (e.g. correct prioritization of concerns about environmental impact vs less effective learning vs inaccurate information)?"}, "83": {"text": "**Your issue of concern**: At a high-level, barriers to human interaction and connection have increased due to internet, smartphones, social media, commodification of people, etc; I view this as contributing to the breakdown of democracy. The more specific and local result is that in-person interactions are difficult to come by sans some pre-specified shared interest or institution. The short student article is about the lack of people-first third spaces in Berkeley that don't require spending money or some other kind of buy in."}, "86": {"text": "**Your issue of concern**: Earlier this year, Berkeley passed an ordinance to ban algorithmic rent-pricing software. However, the ban is currently on hold because the software company, RealPage, sued the city. This connects to the Alliance’s priority on dangerous technological development because such algorithmic rent-pricing software can harm renters and worsen affordability."}}}, {"id": "block-1766550515659", "kind": "text", "text": "Suggestions only appear here if you completed [Prepare to submit a public comment to your local government](https://worldalliance.org/actions/53).", "type": "display", "manualPerUser": true, "manualUserContent": {"11": {"text": "**Suggestion 1**: Advocate to the Berkeley City Council for a return to open police channels altogether. A downside of this suggestion is that it is unlikely to be adopted due to the [overwhelming support](https://localnewsmatters.org/2025/11/04/berkeley-city-council-votes-to-encrypt-police-radio-communications-drawing-public-outcry/) for this policy by the city council, implying most city councilors would not support the change. In addition, the vote was done to comply with a state directive."}, "12": {"text": "**Suggestion 1**: Advocate for the City of Saratoga to offer rebates to residents and commercial businesses to purchase electric lawn and garden equipment. While [AB 1346](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202120220AB1346) prohibits the sale of gas-powered garden equipment, it does not provide for the rapid transition from gas-powered equipment to electric equipment; individual municipalities have taken this upon themselves. Although the effectiveness of this program does not appear to have been studied, similar rebate programs for electrification initiatives have been shown to [boost](https://link.springer.com/article/10.1007/s10640-022-00691-0) the adoption of electric appliances. "}, "17": {"text": "**Suggestion 1**: You could advocate for San Francisco to redirect resources from programs that seek to diminish visible homelessness, such as encampment sweeps, towards evidence-based programs that provide long-term treatment and housing solutions. In particular, you could comment on the fact that Mayor Lurie recently [passed legislation](https://www.sfchronicle.com/totalsf/article/lurie-s-new-rv-policy-promises-enforcement-sf-21097528.php) aiming to decrease the presence of RVs on the streets. This legislation does not appear to significantly increase total available housing options."}, "19": {"text": "**Suggestion 1**: You could advocate for San Francisco to invest greater resources into the installation of [rain gardens](https://www.epa.gov/soakuptherain/soak-rain-rain-gardens) and other green infrastructure that would prevent waste from entering the Bay during storms, which tend to overwhelm San Francisco's combined wastewater-stormwater sewer system."}, "20": {"text": "**Suggestion 1**: According to the [article you provided](https://www.arcadiaca.gov/enrich/recreation___community_services/homeless_services/causes_of_homelessness.php), the leading cause of homelessness in Arcadia is “a growing gap between income and affordable housing.” Most people who are homeless, according to this article, are employed but do not make enough money to afford housing.\\n\\nYou could advocate for Arcadia to incentivize multifamily zoning by cutting taxes, slashing fees, or expediting processes for eligible developers. California [legalized](https://www.hcd.ca.gov/sites/default/files/docs/planning-and-community/sb-9-fact-sheet.pdf) converting single-family homes to multi-family homes with a limited approval process, and Arcadia is [striving to permit](https://www.arcadiaca.gov/shape/development_services_department/planning___zoning/housing_element_update.php?referrer=grok.com) an additional 3,200 units by 2031. Converting single-family lots to multi-family lots could quickly add [more housing stock](https://www.catrentalstore.com/en_US/blog/building-timelines.html) to the market."}, "21": {"text": "**Suggestion 1**: You could advocate for Arcadia Unified School District to adopt the recommendations of the [California Public Schools: Artificial Intelligence Working Group](https://www.cde.ca.gov/ci/pl/aiineducationworkgroup.asp), which is currently working to develop statewide guidance for educators around the use of AI in school. It is likely that the findings of this group will not be presented until the spring of 2026, meaning districts will not be able to implement the policies until the 2026-2027 school year."}, "23": {"text": "**Suggestion 1**: You could advocate for the city to adopt incentives that will encourage developers to participate in the plan to upzone San Francisco’s western and northern neighborhoods.\\n\\nMany [experts attribute](https://www.sfchronicle.com/california/article/poverty-rate-state-california-21079414.php) the high rate of poverty in San Francisco to high housing costs. In an effort to lower these costs, the city recently upzoned several neighborhoods to [encourage greater development](https://missionlocal.org/2025/12/sf-upzoning-passes-board/) and increase housing supply.\\n\\nHowever, the city’s chief economist [found](https://newspack-missionlocal.s3.amazonaws.com/mission/wp-content/uploads/2025/10/250700_economic_impact_final.pdf) that this plan would only result in an additional 14,600 units — far short of the state-mandated 36,000 housing units by 2031. The plan could be [bolstered](https://newspack-missionlocal.s3.amazonaws.com/mission/wp-content/uploads/2025/10/San-Francisco-Housing-Element-Rezoning-Letter-2025.10.29-Report-Attached.pdf) by reducing fees or cutting taxes for housing developers to make housing construction more attractive."}, "26": {"text": "**Suggestion 1**: You could advocate for San Francisco to invest greater resources into the installation of [rain gardens](https://www.epa.gov/soakuptherain/soak-rain-rain-gardens) and other green infrastructure that would prevent waste from entering the Bay during storms, which tend to overwhelm San Francisco's combined wastewater-stormwater sewer system."}, "29": {"text": "**Suggestion 1**: You could advocate for San Francisco to revive and expand the Law Enforcement Assisted Diversion (LEAD) Program at 16th & Mission.\\n\\nSan Francisco previously operated a LEAD pilot program from 2017-2019 that specifically targeted the 16th Street/Mission BART station, allowing police to redirect low-level drug offenders to treatment and social services instead of jail. [Research found](https://www.researchgate.net/publication/353464708_A_Process_Evaluation_of_San_Francisco's_Law_Enforcement_Assisted_Diversion_Program) that participants had significantly fewer arrests and spent roughly 41 fewer days in jail per year while gaining access to housing and treatment.\\n\\nHowever, the pilot ended when [state grant funding expired](https://www.bscc.ca.gov/s_cppleadgrant/), and the city never made it permanent. The program could be revived and strengthened by allocating dedicated city funding, improving police training to increase [officer buy-in](https://journals.sagepub.com/doi/10.1177/08874034211033328), and integrating LEAD with existing resources like Drug Court and the [Restore shelter-to-treatment program](https://abc7news.com/post/san-francisco-expand-program-offers-shelter-beds-drug-addicts-accept-treatment/16188239/)."}, "31": {"text": "**Suggestion 1**: You could advocate for the elimination of parking minimums in Sunnyvale.\\n  \\n[Parking minimums](https://www.smartgrowthamerica.org/knowledge-hub/news/parking-minimums-are-a-barrier-to-housing-development/) mandate the creation of a specific number of parking spots per development, depending on the development type. In Sunnyvale, for instance, each [single family home built](https://ecode360.com/42731285) needs to create at least one new parking space and a restaurant must have 9 parking spaces per 1,000 square feet of space.\\n  \\nResearch on cities that have eliminated parking minimums shows developers build less parking when given the choice. Reducing land devoted to parking frees up space for housing, creates demand for public transportation, and makes more new homes legal; for instance, 68% of new homes permitted in Buffalo since the reform [would have been illegal](https://bipartisanpolicy.org/article/eliminating-parking-minimums-in-buffalo-ny/) under the previous zoning code."}, "35": {"text": "**Suggestion 1**: You could advocate for amendments to the Public Assistance Act that would assess homeless individuals' welfare eligibility based solely on their own income.\\n\\nTaiwan's current welfare eligibility rules [count estranged relatives' income](https://pubs.aip.org/aip/acp/article-abstract/2685/1/040014/2888833/Homeless-people-welfare-eligibility-and?redirectedFrom=PDF) and require a registered address. These rules both disqualify many homeless people with incomes far below the poverty line and prevent homeless people from receiving assistance precisely because they do not have a home. The government [recently expanded employment program](https://english.mol.gov.tw/21139/21192/79378/) access for homeless individuals, suggesting some political openness to reform."}, "36": {"text": "**Suggestion 1**: You could advocate for San Francisco to redirect resources from programs that seek to diminish visible homelessness, such as encampment sweeps, towards evidence-based programs that provide long-term treatment and housing solutions. In particular, you could comment on the fact that Mayor Lurie recently [passed legislation](https://www.sfchronicle.com/totalsf/article/lurie-s-new-rv-policy-promises-enforcement-sf-21097528.php) aiming to decrease the presence of RVs on the streets. This legislation does not appear to significantly increase total available housing options."}, "38": {"text": "**Suggestion 1**: You could advocate for San Francisco to redirect resources from programs that seek to diminish visible homelessness, such as encampment sweeps, towards evidence-based programs that provide long-term treatment and housing solutions. In particular, you could comment on the fact that Mayor Lurie recently [passed legislation](https://www.sfchronicle.com/totalsf/article/lurie-s-new-rv-policy-promises-enforcement-sf-21097528.php) aiming to decrease the presence of RVs on the streets. This legislation does not appear to significantly increase total available housing options."}, "42": {"text": "**Suggestion 1**: You could advocate for the restoration of participatory budgeting in Nashville. While its critics point to the low turnout of only 13,000 voters — a voter turnout of 2% — supporters argue that this was the first iteration and awareness takes time. The benefits of participatory budgeting, [including](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5287147) reductions in corruption, increases in democratic accountability, and empowering of marginalized communities could increase long-term trust in local government and offset initial costs."}, "44": {"text": "**Suggestion 1**: You could advocate for San Mateo to incentivize developers to convert single-family homes into multi-family units. Many [experts believe](https://cepr.org/voxeu/columns/housing-and-inequality-critical-link-economic-disparities) expensive housing exacerbates economic stratification; expensive housing, in turn, is related to housing supply. \\n  \\n[Housing stock](https://www.cityofsanmateo.org/1586/Housing) in San Mateo is about 55% multi-family units and 45% single-family homes. To create more housing, California [legalized](https://www.hcd.ca.gov/sites/default/files/docs/planning-and-community/sb-9-fact-sheet.pdf) converting single-family homes to multi-family homes with a limited approval process; however, municipalities can make this type of construction more attractive to developers via additional tax incentives and reduced fees."}, "49": {"text": "**Suggestion 1**: Right now, OneShoreline is [reviewing community feedback](https://oneshoreline.org/wp-content/uploads/2024/11/Revised-Draft-Alternatives-Public-Engagement-Presentation-%E2%80%93-Burlingame-Fall-2024.pdf) to identify a “Least Environmentally Damaging Practicable Alternative (LEDPA).” You could advocate for OneShoreline to explicitly evaluate an onshore alternative as part of its selection of a LEDPA. An onshore approach—using tools such as easements, selective property acquisition, setbacks, and elevation—could significantly reduce harm to Bay habitats by avoiding encroachment into the Bay. If cost or feasibility is a limiting factor, you could ask OneShoreline to be more transparent about those constraints rather than excluding onshore solutions from consideration."}, "51": {"text": "**Suggestion 1**: You could advocate for Arizona to incentivize vehicle owners to convert their cars to electric vehicles (EVs). Since Phoenix is [highly car-dependent](https://www.azfamily.com/2025/10/06/phoenix-metro-ranked-low-walkability-lawmaker-takes-transit-challenge/) and the city’s scorching summers make walkability impractical, one solution is to reduce the pollution by converting vehicles with combustion engines to those that are electric. Arizona [does not currently](https://qmerit.com/location/arizona/) have any incentive to adopt EVs, but [research has shown](https://www.sciencedirect.com/science/article/abs/pii/S0301421518302891) that for every $1,000 rebate on EVs offered, sales of EVs increase by 2.6%. "}, "54": {"text": "**Suggestion 1**: You could advocate for the Elephant Hill Open Space and Stormwater Infrastructure Feasibility Study.\\n\\nSave Elephant Hill submitted a $300,000 [Technical Resources Program](https://safecleanwaterla.org/content/uploads/2023/10/TRP-Elephant-Hill-Open-Space-and-Stormwater-Infrastructure.pdf) (TRP) application for fiscal year 2024-2025 to the Upper Los Angeles River Watershed Area Steering Committee (WASC).\\n\\nA formal study would quantify how many acre-feet of water Elephant Hill infiltrates annually, how much it saves in imported water costs, and what it would cost to replicate those services with built infrastructure. Preliminary estimates suggest the 110-acre hillside captures roughly 73 acre-feet of water per year, a service worth between $6–29 million over 30 years. Accounting for the cost of replacing Elephant Hill's green infrastructure services could justify a higher budget to secure the site."}, "55": {"text": "**Suggestion 1**: Straightforwardly, you could advocate for the city to end its deployment of Flock Safety cameras. You could cite the specific concern that it was [reported](https://www.paloaltoonline.com/investigative-story/2025/08/19/menlo-park-police-broke-state-law-shared-license-plate-data-out-of-state/) in August of 2025 that Menlo Park’s police allowed out-of-state police departments access to their Flock camera data, violating California law and suggesting a lack of command over the technology. Moreover, the [ACLU points out](https://www.aclu.org/news/privacy-technology/flock-roundup) that Flock’s security systems are a “dragnet” because they have been used for more than their stated purpose. For instance, they have allowed local law enforcement to cooperate with ICE and they have been used to identify people who illegally received abortions."}, "62": {"text": "**Suggestion 1**: You could submit a comment to the UC Board of Regents requesting that they require UC campuses to refuse disclosure of student, faculty, or staff personal information to federal investigators without a valid subpoena or court order.\\n\\nWritten comments received 48 hours before a meeting addressing specific agenda items will be distributed to Board members. The next Regents meeting is January 20-21, 2026 at UCLA. Regents policy would be binding on UC Berkeley and all other UC campuses, preventing future incidents similar to [the disclosure of 160 names](https://www.insidehighered.com/news/quick-takes/2025/09/16/berkeley-releases-160-names-complies-us-investigation) in September."}, "67": {"text": "**Suggestion 1**: You could advocate for San Jose to follow the recommendations of the auditor mentioned in [your referenced article](https://localnewsmatters.org/2025/11/02/san-jose-audit-reveals-homeless-programs-plagued-by-poor-oversight-and-accountability/). San Jose auditors’ reports are not law –  without citizens pushing for the adoption of auditors’ recommendations, the city is less likely to be held accountable to its own auditors."}, "68": {"text": "**Suggestion 1**: You could advocate for Boston to legalize the conversion of single-family homes into multifamily homes.\\n\\nOne of the [main causes](https://www.aei.org/housing-center/bostons-backward-housing-policy-more-demand-will-only-exacerbate-the-supply-crisis/) identified for the city’s unaffordable housing is the dominance of single-family homes, which are less efficient uses of space and less affordable than their multifamily counterparts. If Boston legalized this reform, which neighboring Cambridge did recently, it would add an additional 750 homes per year to the city’s housing stock."}, "71": {"text": "**Suggestion 1**: Housing is one of the largest costs for residents of Boston.\\n\\nYou could advocate for Boston to legalize the conversion of single-family homes into multi-family homes. One of the [main causes](https://www.aei.org/housing-center/bostons-backward-housing-policy-more-demand-will-only-exacerbate-the-supply-crisis/) identified for the city’s unaffordable housing is the dominance of single-family homes, which are less efficient uses of space and less affordable than multi-family homes. If Boston legalized conversion (as neighboring Cambridge [did recently](https://www.boston.com/news/politics/2025/02/11/cambridge-eliminates-single-family-zoning-in-historic-move/)), this could add an additional 750 homes per year to the city’s housing stock."}, "72": {"text": "**Suggestion 1**: An audit of San Jose’s homelessness outreach efforts revealed that some of the city’s nonprofits failed to meet targets or reporting requirements. In addition, the auditor “could not identify all of [San Jose’s] expenditures” of the more than $302 million spent to address the homelessness crisis since 2020.\\n\\nYou could advocate for the city to follow the recommendations of the auditor. San Jose auditors’ reports are not law – without citizens pushing for the adoption of auditors’ recommendations, the city is less likely to be held accountable to its own auditors."}, "76": {"text": "**Suggestion 1**: Advocate for Urbana-Champaign to plant species that will sequester herbicides and other harmful chemicals.\\n\\n[Phytoremediation](https://www.annualreviews.org/content/journals/10.1146/annurev.arplant.49.1.643) is the process of planting certain species of flora which can absorb heavy metals, pollutants, and herbicides. [Studies on phytoremediation](https://www.sciencedirect.com/science/article/abs/pii/S0045653523012109) have shown that certain plants can sequester about half of the herbicide present in soil, in addition to other pollutants. Urbana-Champain can incorporate this procedure into public land management strategies to mitigate the amount of damage caused by herbicides."}, "77": {"text": "**Suggestion 1**: You could advocate for Hialeah to develop its own tax credit system to attract development of “middle housing.”\\n\\nHialeah needs 12,000 new homes to address its housing gap. Middle housing—duplexes, triplexes, and townhouses—can supply many of them without transforming neighborhoods. Florida's [Live Local Act](https://www.floridahousing.org/live-local-act) already clears the path by letting developers build on underused commercial and industrial land.\\nProperty tax credits on qualifying parcels could draw builders to Hialeah. Middle housing projects can be finished [within a year](https://www.catrentalstore.com/en_US/blog/building-timelines.html), so the city could make progress on affordability in a short time frame."}, "79": {"text": "**Suggestion 1**: You could advocate for the creation of pedestrian-friendly infrastructure across the San Gabriel Valley during future development. Pedestrian-friendly infrastructure, such as wide sidewalks, safe crosswalks, and pedestrian-only areas, have been shown to improve safety and mobility as well as foster “interaction, mutual understanding, and a sense of belonging.”"}, "80": {"text": "**Suggestion 1**: You could advocate for New York City to better resource existing efforts that help SNAP recipients stay eligible and avoid procedural mistakes. For instance, New York’s Human Resources Administration is [rolling out programs](https://nysfocus.com/2025/12/12/whats-next-for-new-yorkers-on-snap) to connect recipients with work programs and health providers that help them stay eligible for SNAP in light of the new requirements.\\n\\nIncreasing staff capacity, expanding partnerships with community-based organizations, and improving digital communication tools could substantially reduce the number of eligible individuals losing coverage."}, "82": {"text": "**Suggestion 1**: You could request district guidelines that measure learning outcomes and decide if an AI tool harms learning.\\n\\nA recent review in [Educational Psychology Review](https://link.springer.com/article/10.1007/s10648-025-10020-8) documents \\"inversion effects\\" where use of AI learning tools lead to shallower processing and worse outcomes. For example, students using ChatGPT performed better during AI-assisted tasks but performed worse on post-task evaluations. Public information suggests Berkeley Unified School District (BUSD)’s AI working group is focused on privacy and academic honesty, but takes for granted the way that AI tools will help students learn. Your comment could help push the district to produce guidelines that measure learning outcomes and decide if an AI tool harms students.\\n\\nIt may be helpful to mention that you work on AI safety professionally."}, "83": {"text": "**Suggestion 1**: You could advocate for a “third spaces lab” in Berkeley. Boston, for instance, hosted a [“third spaces lab”](https://www.boston.gov/departments/new-urban-mechanics/third-spaces-lab) where the city developed different ideas for third spaces, such as a [play space for children](https://www.bostonglobe.com/2024/08/16/opinion/culturehouse-third-places-boston/) outside of city hall or a free summer lunch gathering weekly. Ideas came from collaboration among experts, stakeholders, and community members."}, "86": {"text": "**Suggestion 1**: You could advocate for a watchdog in Berkeley to report AB 325 violations.\\n\\nThe Biden Administration [investigated algorithmic rent-pricing](https://bidenwhitehouse.archives.gov/cea/written-materials/2024/12/17/the-cost-of-anticompetitive-pricing-algorithms-in-rental-housing/) and found it responsible for rent increases averaging $70 per month—a figure they described as \\"likely a lower bound.\\" In response, Governor Newsom signed [AB 325](https://www.wilmerhale.com/en/insights/client-alerts/20251114-california-zeroes-in-on-common-pricing-algorithms) into law, closing the loopholes that allowed landlords to share nonpublic rental data with third-party algorithms. The law takes effect in 2026.\\n\\nIf Berkeley cannot ban algorithmic rent-pricing outright, it can monitor the problem and pass information to the California Attorney General’s office."}}}, {"id": "block-1766550634822", "kind": "text", "text": "", "type": "display", "manualPerUser": true, "manualUserContent": {"11": {"text": "**Suggestion 2**: Advocate for the Berkeley City Council to give grants to public media. One of the problems identified by advocates appears to be the lack of readily-available information in their communities about things that are happening on the ground. This leaves the police scanner as one of the few sources of accurate information to improve the community. California has lost one-third of its newspapers since 2005. Local media is critical for keeping the public informed about local affairs and can make people more aware of the issues in their community. By using city financial resources to bolster existing public media organizations, the city council could address the core of the problem while maintaining police safety."}, "17": {"text": "**Suggestion 2**: You could advocate for San Francisco to develop or expand facilities and staffing that could accommodate more mental health treatment beds. In particular, you could comment that the controversy surrounding Mayor Lurie’s [recent plan](https://missionlocal.org/2025/05/sf-behavioral-health-center-add-remove-beds-department-public-health/) to add new treatment beds, resulting from the plan’s proposal to relocate existing residents, demonstrates a need for greater infrastructure.\\n\\nEvidence suggests that mental health beds reduce hospital readmissions and emergency visits, which are major drivers of homelessness costs and a general vicious cycle for unhoused people. San Francisco faces a major shortage of these beds. A comment supporting this approach could signal to city officials that residents prioritize evidence-based, cost-effective solutions, beyond immediate concerns such as crime or encampments that receive more day-to-day attention."}, "19": {"text": "**Suggestion 2**: You could advocate for the State Water Board to adopt Sacramento River flow requirements at the higher end of the proposed 45-65% range.  \\n\\nFreshwater diversion is a primary driver of poor health indicators in the California Delta; when too much water is pulled out for human uses, the ecosystem suffers. The State Water Board is [deciding what percentage](https://mavensnotebook.com/2025/12/12/bay-delta-plan-state-water-board-releases-new-analysis-to-advance-latest-proposed-bay-delta-plan-updates/) of the Sacramento River natural flow must be protected for fish and wildlife, with the current proposal ranging from 45-65%. Agricultural and municipal water interests typically push for lower percentages to maximize water available for human uses, while environmental advocates argue that decades of prioritizing diversions over ecosystem health have led to the current degraded conditions."}, "20": {"text": "**Suggestion 2**: You could advocate for Arcadia to expand rental assistance programs, such as the one it already has in partnership with Union Station Homeless Services. Expansion of these programs could prevent a future increase in homelessness by serving a greater number of households."}, "21": {"text": "**Suggestion 2**: Since California’s guidance will not be available until the 2026-2027 school year, you could advocate for Arcadia Unified School District to adopt a temporary policy concerning artificial intelligence in K-12 education based on guidance from other states. For instance, Massachusetts has published [comprehensive documents concerning the use of AI](https://www.doe.mass.edu/edtech/ai/ai-guidance.pdf) in educational settings."}, "23": {"text": "**Suggestion 2**: You could advocate for San Francisco to expand outreach and assistance for the California Earned Income Tax Credit (EITC) and federal EITC, which many eligible residents fail to claim.\\n  \\nThe EITC is an anti-poverty program in the United States that [lifts millions of families](https://taxpolicycenter.org/briefing-book/how-does-earned-income-tax-credit-affect-poor-families) out of poverty annually. However, a [2021 survey](https://www.healthaffairs.org/doi/10.1377/hlthaff.2022.00713) estimates more than 25% of eligible residents do not claim these credits—either because they don't know they qualify, distrust the tax system, or lack access to filing assistance. Expanding outreach through trusted community messengers or mobile tax prep sites could ensure more low-income San Francisco residents receive credits."}, "26": {"text": "**Suggestion 2**: You could advocate for the State Water Board to adopt Sacramento River flow requirements at the higher end of the proposed 45-65% range.  \\n\\nFreshwater diversion is a primary driver of poor health indicators in the California Delta; when too much water is pulled out for human uses, the ecosystem suffers. The State Water Board is [deciding what percentage](https://mavensnotebook.com/2025/12/12/bay-delta-plan-state-water-board-releases-new-analysis-to-advance-latest-proposed-bay-delta-plan-updates/) of the Sacramento River natural flow must be protected for fish and wildlife, with the current proposal ranging from 45-65%. Agricultural and municipal water interests typically push for lower percentages to maximize water available for human uses, while environmental advocates argue that decades of prioritizing diversions over ecosystem health have led to the current degraded conditions."}, "36": {"text": "**Suggestion 2**: You could advocate for San Francisco to develop or expand facilities and staffing that could accommodate more mental health treatment beds. In particular, you could comment that the controversy surrounding Mayor Lurie’s [recent plan](https://missionlocal.org/2025/05/sf-behavioral-health-center-add-remove-beds-department-public-health/) to add new treatment beds, resulting from the plan’s proposal to relocate existing residents, demonstrates a need for greater infrastructure.\\n\\nEvidence suggests that mental health beds reduce hospital readmissions and emergency visits, which are major drivers of homelessness costs and a general vicious cycle for unhoused people. San Francisco faces a major shortage of these beds. A comment supporting this approach could signal to city officials that residents prioritize evidence-based, cost-effective solutions, beyond immediate concerns such as crime or encampments that receive more day-to-day attention."}, "38": {"text": "**Suggestion 2**: You could advocate for San Francisco to develop or expand facilities and staffing that could accommodate more mental health treatment beds. In particular, you could comment that the controversy surrounding Mayor Lurie’s [recent plan](https://missionlocal.org/2025/05/sf-behavioral-health-center-add-remove-beds-department-public-health/) to add new treatment beds, resulting from the plan’s proposal to relocate existing residents, demonstrates a need for greater infrastructure.\\n\\nEvidence suggests that mental health beds reduce hospital readmissions and emergency visits, which are major drivers of homelessness costs and a general vicious cycle for unhoused people. San Francisco faces a major shortage of these beds. A comment supporting this approach could signal to city officials that residents prioritize evidence-based, cost-effective solutions, beyond immediate concerns such as crime or encampments that receive more day-to-day attention."}, "42": {"text": "**Suggestion 2**: You could advocate for an amendment to the Charter of Nashville and Davidson County that re-balances budgeting authority away from the mayor and toward the Metro Council. Under the current structure, the mayor appears to have been able to unilaterally terminate the participatory budgeting pilot. As a result, one possible solution is to put greater budgetary control into the hands of the Metro Council, giving the program a chance for its future to be dependent on democratic deliberation."}, "44": {"text": "**Suggestion 2**: You could advocate for San Mateo to expand outreach and assistance for the California Earned Income Tax Credit (EITC) and federal EITC, which many eligible residents fail to claim.\\n\\nThe EITC is an anti-poverty program in the United States that [lifts millions of families](https://taxpolicycenter.org/briefing-book/how-does-earned-income-tax-credit-affect-poor-families) out of poverty annually. However, a [2021 survey](https://www.healthaffairs.org/doi/10.1377/hlthaff.2022.00713) estimates more than 25% of eligible residents do not claim these credits—either because they don't know they qualify, distrust the tax system, or lack access to filing assistance. Expanding outreach through trusted community messengers or mobile tax prep sites could ensure more low-income San Mateo residents receive credits."}, "51": {"text": "**Suggestion 2**: You could advocate for Phoenix to adopt a goal of a zero-emission vehicle fleet. [Research shows](https://publicinterestnetwork.org/wp-content/uploads/2025/08/Fact-Sheet-EVs-and-Government-Fleets-8-12-2025.pdf) that if local governments in Arizona adopt electric vehicles for their municipally-owned fleet instead of sticking with combustion engines, they will save $100 million, in addition to improving air quality. Phoenix has [already adopted](https://www.phoenix.gov/content/dam/phoenix/publictransitsite/documents/en_route_october_2024_final.pdf) a goal of carbon-free buses by 2040. This is in-line with cities like Seattle, who have rapidly adopted zero-emission vehicles across their fleet, including for police and fire departments."}, "62": {"text": "**Suggestion 2**: You could advocate for state legislation limiting what California public universities can voluntarily disclose to federal agencies; that is, request legislation prohibiting voluntary disclosure of identifying information to federal agencies without a subpoena. Chair Senator Sasha Pérez (D-District 25) has already publicly urged CSU to \\"take all legal steps to resist divulging employee's private information\\" in response to Trump administration pressure—she may be receptive to sponsoring a bill codifying these protections. State law would have binding legal force and protect students and faculty at UC, CSU, and community colleges statewide."}, "67": {"text": "**Suggestion 2**: You could advocate for San Jose to increase funding for outreach and monitoring staff in the Housing Department. The auditor's report highlighted key gaps: the department lacks dedicated outreach workers and staff to monitor grant recipients. In 2024, the city only implemented low-cost recommendations—launching a homeless data dashboard and establishing more comprehensive annual goals. With proper financial investment in staffing, the city could achieve significant reductions in homelessness in future years."}, "68": {"text": "**Suggestion 2**: You could advocate for Governor Healey to open the State Transportation Building to homeless individuals during cold weather.\\n\\nCurrently, Boston opens [South Station](http://masslive.com/weather/2023/02/bostons-south-station-to-open-for-homeless-as-dangerous-arctic-blast-arrives-in-mass.html) to homeless individuals on a case-by-case basis when the weather is extremely cold. This use of public resources allows the city to efficiently and safely provide shelter for people who otherwise would not have any. The State Transportation Building at 10 Park Plaza—which was used as an overnight shelter for homeless families [in 2023](https://fortune.com/2023/11/20/massachusetts-homeless-boston-transportation-building-shelter-system-7500-families/)—offers another state-owned facility that could be activated during harsh winters under the same discretionary framework."}, "71": {"text": "**Suggestion 2**: An estimated one-in-three Boston residents are “food insecure,” driven by rising grocery prices and wages that have failed to keep pace with rising prices.\\n\\nYou could advocate for Boston to pilot public grocery stores, especially because the idea has already been proposed by [city councilors](https://www.cbsnews.com/boston/news/government-owned-grocery-stores-boston-proposal/). Public grocery stores have seen some success in other parts of the US and internationally, and can [pass on savings](https://cdn.vanderbilt.edu/vu-sub/wp-content/uploads/sites/281/2024/03/18104854/Public-Grocery-Stores.pdf) to consumers as the result of their non-profit model and reduced overhead."}, "72": {"text": "**Suggestion 2**: You could advocate for San Jose to increase funding for outreach and monitoring staff in the Housing Department. The auditor's report highlighted key gaps: the department lacks dedicated outreach workers and staff to monitor grant recipients. In 2024, the city only implemented low-cost recommendations—launching a homeless data dashboard and establishing more comprehensive annual goals. With proper financial investment in staffing, the city could achieve significant reductions in homelessness in future years."}, "76": {"text": "**Suggestion 2**: Advocate for a local prohibition on the use of herbicides.\\n\\nWhile most herbicides [appear to originate](https://prairierivers.org/front-page/2023/08/new-data-confirms-widespread-herbicide-pollution-in-champaign-urbana/) from industrial use in nearby farmland, a local prohibition on herbicide use would still reduce their presence in the environment. For instance, a [longitudinal study](https://journals.ashs.org/view/journals/horttech/35/3/article-p281.xml) of Connecticut schools after a ban on the use of herbicides on school grounds observed a decrease in exposure to herbicides among children."}, "77": {"text": "**Suggestion 2**: You could advocate for Florida to expand restrictions on foreign ownership of homes.\\n\\nCurrently, Florida restricts home ownership for individuals from certain countries.  About 20% of all home purchases in South Florida in 2022-2023 were from [foreign nationals](https://southfloridaagentmagazine.com/2023/12/08/south-florida-foreign-home-buyers/#:~:text=South%20Florida%20is%20a%20top%20choice%20for,foreign%20buyers%2C%20accounting%20for%2056%25%20of%20sales) who do not live in the area full-time. These individuals, many of whom are wealthy in their home countries, are able to outbid South Florida residents, which may drive up home prices and costs of living."}, "79": {"text": ""}, "80": {"text": "**Suggestion 2**: You could advocate for New York City to run a public information campaign to raise awareness about emergency food resources, including local food pantries, community fridges, and nonprofit food distribution networks. A coordinated campaign—potentially leveraging NYC 311, social media, and transit ads—could ensure affected residents are aware of where to find immediate assistance."}, "83": {"text": "**Suggestion 2**: You could advocate for the City of Berkeley to coordinate with community groups, such as the [Berkeley Neighborhoods Council](https://berkeleyneighborhoodscouncil.com/statement-purpose), to fund and promote innovative third spaces across the city. In New York City, for instance, Bryant Park is managed by the [Bryant Park Corporation](https://bryantpark.org/about-us), which is a public-private partnership with the New York City government. Once an unsafe area that was considered an example of New York’s decline, the park now sees [12 million visitors annually](https://bryantpark.org/) and is a hub of community programming and free events. This model of collaboration with groups and individuals who know the area well could serve as a model for Berkeley."}}}, {"id": "block-1766550795099", "kind": "header", "text": "Step 2", "type": "display", "level": 2}, {"id": "block-1766550922672", "kind": "text", "text": "Submit a public comment (about one paragraph) to your local government with:\\n1. Your issue of concern. Ideally, you would include any personal experiences you have had with the issue, and why you care about it.\\n2. A proposed solution to help your comment stand out.\\n\\nYour comment can be inspired by Eamon's suggestions, but it does not need to be.\\n\\nBelow is an example comment:", "type": "display"}, {"id": "block-1766642349621", "kind": "quote", "text": "To whom it may concern,\\n\\nI would like the city to explicitly evaluate onshore alternatives as part of its selection of a Least Environmentally Damaging Practicable Alternative (LEDPA) for sea level rise protection. I am deeply concerned about the existing near-shore proposals' potential to disturb eelgrass beds, which are important to me because they support biodiversity and quality fishing. I fish on the relevant shoreline regularly.\\n\\nAn onshore alternative supported by targeted easements, selective acquisition, and elevation could protect communities from flooding while avoiding damage to these habitats. If cost makes these options infeasible, I want know, and I think OneShoreline's website should be more transparent about this.", "type": "display"}, {"id": "block-1766551109689", "kind": "text", "text": "", "type": "display", "manualPerUser": true, "manualUserContent": {"11": {"text": "**How to submit your comment**: Email the Berkeley City Clerk at [council@berkeleyca.gov](mailto:council@berkeleyca.gov)."}, "12": {"text": "**How to submit your comment**: [https://saratogaca.form.transform.civicplus.com/50019](https://saratogaca.form.transform.civicplus.com/50019)"}, "17": {"text": "**How to submit your comment**: Email the San Francisco Board of Supervisors at [board.of.supervisors@sfgov.org](mailto:board.of.supervisors@sfgov.org)."}, "19": {"text": "**How to submit your comment**: For suggestion 1, you can email the Board of Supervisors: [bos@sfgov.org](mailto:bos@sfgov.org). For suggestion 2, you can email [SacDeltaComments@waterboards.ca.gov](SacDeltaComments@waterboards.ca.gov).\\n"}, "20": {"text": "**How to submit your comment**: Email the Arcadia City Council at [CityCouncil@ArcadiaCA.gov](mailto:CityCouncil@ArcadiaCA.gov)."}, "21": {"text": "**How to submit your comment**: the email addresses of Arcadia Unified School District Board of Education members can be found here: [https://www.ausd.net/apps/pages/Board](https://www.ausd.net/apps/pages/Board)"}, "23": {"text": "**How to submit your comment**: Email the San Francisco Board of Supervisors at [board.of.supervisors@sfgov.org](mailto:board.of.supervisors@sfgov.org)."}, "26": {"text": "**How to submit your comment**: For suggestion 1, you can email the Board of Supervisors: [bos@sfgov.org](mailto:bos@sfgov.org). For suggestion 2, you can email [SacDeltaComments@waterboards.ca.gov](SacDeltaComments@waterboards.ca.gov)."}, "29": {"text": "**How to submit your comment**: Email the San Francisco Board of Supervisors at [board.of.supervisors@sfgov.org](mailto:board.of.supervisors@sfgov.org)."}, "31": {"text": "**How to submit your comment**: Email the Sunnyvale City Council at [council@sunnyvale.ca.gov](mailto:council@sunnyvale.ca.gov)."}, "35": {"text": "**How to submit your comment**: Ministry of Health and Welfare at [https://www.email.mohw.gov.tw/enSendEmail](https://www.email.mohw.gov.tw/enSendEmail)."}, "36": {"text": "**How to submit your comment**: Email the San Francisco Board of Supervisors at [board.of.supervisors@sfgov.org](mailto:board.of.supervisors@sfgov.org)."}, "38": {"text": "**How to submit your comment**: Email the San Francisco Board of Supervisors at [board.of.supervisors@sfgov.org](mailto:board.of.supervisors@sfgov.org)."}, "42": {"text": "**How to submit your comment**: For suggestion 1, contact the Nashville Mayor’s Office [here](https://hub.nashville.gov/s/request-type/a0ut0000000IlH8AAK/contact-the-mayors-office?language=en_US). For suggestion 2, contact the Nashville Metro Council [here](https://www.nashville.gov/departments/council/webform/contact-council-members)."}, "44": {"text": "**How to submit your comment**: Email [citycouncil@cityofsanmateo.org](mailto:citycouncil@cityofsanmateo.org)."}, "49": {"text": "**How to submit your comment**: Email [info@oneshoreline.org](mailto:info@oneshoreline.org). OneShoreline is a government-created entity."}, "51": {"text": "**How to submit your comment**: If you are using suggestion 1, you can identify your state legislator [here](https://www.azleg.gov/findmylegislator/), then contact them. If you are using suggestion 2, you can identify your city council district [here](https://www.phoenix.gov/administration/mayorcouncil/find-my-council-district.html) and then contact your councilor [here](https://www.phoenix.gov/administration/mayorcouncil.html)."}, "54": {"text": "**How to submit your comment**: Email Supervisor Hilda Solis (District 1, which includes El Sereno) at  [FirstDistrict@bos.lacounty.gov](mailto:FirstDistrict@bos.lacounty.gov). She sits on the Board of Supervisors that gives final approval, and her office can put pressure on the WASC and Public Works to prioritize the application."}, "55": {"text": "**How to submit your comment**: Email the Menlo Park City Council at [city.council@menlopark.gov](mailto:city.council@menlopark.gov). "}, "62": {"text": "**How to submit your comment**: You can the UC Board of Regents Office of the Secretary and Chief of Staff at [regentsoffice@ucop.edu](regentsoffice@ucop.edu). You can email the Senate Education Committee at [SEDN.committee@senate.ca.gov](SEDN.committee@senate.ca.gov)."}, "67": {"text": "**How to submit your comment**: Email [city.clerk@sanjoseca.gov](mailto:city.clerk@sanjoseca.gov)."}, "68": {"text": "**How to submit your comment**: Email the Boston City Council at [city.council@boston.gov](mailto:city.council@boston.gov)."}, "71": {"text": "**How to submit your comment**: Email the Boston City Council at [city.council@boston.gov](mailto:city.council@boston.gov)."}, "72": {"text": "**How to submit your comment**: Email [city.clerk@sanjoseca.gov](mailto:city.clerk@sanjoseca.gov)."}, "76": {"text": "**How to submit your comment**: You can email the Champaign City Council at [council@champaignil.gov](council@champaignil.gov). You can email the Urbana City Council at [CityCouncil@UrbanaIL.gov](CityCouncil@UrbanaIL.gov).\\n"}, "77": {"text": "**How to submit your comment**: For a city-level comment (e.g. suggestion 1), you can email the Hialeah City Council President [here](https://www.hialeahfl.gov/964/Luis-Rodriguez).\\n\\nFor a state-level comment, you can identify your state representative [here](https://www.flhouse.gov/FindYourRepresentative) and identify your state senator [here](https://www.flsenate.gov/senators), then contact them."}, "79": {"text": "**How to submit your comment**: You can email John Wu, a San Gabriel City Council member, here: [https://www.sangabrielcity.com/1613/John-Wu](https://www.sangabrielcity.com/1613/John-Wu)"}, "80": {"text": "**How to submit your comment**: Find your New York City Council Member and their contact information [here](https://council.nyc.gov/districts/)."}, "82": {"text": "**How to submit your comment**: You can reach Superintendent Enikia Ford Morthel at [superintendent@berkeley.net](superintendent@berkeley.net). You can reach the School Board at [board@berkeley.net](board@berkeley.net)."}, "83": {"text": "**How to submit your comment**: Email the Berkeley City Clerk at [council@berkeleyca.gov](mailto:council@berkeleyca.gov)."}, "86": {"text": "**How to submit your comment**: Email the Berkeley City Clerk at [council@berkeleyca.gov](mailto:council@berkeleyca.gov)."}}}, {"id": "field-1766641911284", "kind": "checkbox", "type": "input", "label": "I submitted my comment.", "required": true}, {"id": "field-1766551610354", "kind": "textarea", "rows": 3, "type": "input", "label": "Paste the comment you submitted here.", "output": {"output": true}, "required": true}, {"id": "field-1766641762208", "kind": "textarea", "rows": 2, "type": "input", "label": "Do you have any thoughts about your experience writing and submitting the comment?", "required": false}, {"id": "block-1766640345930", "kind": "header", "text": "Step 3 (optional)", "type": "display", "level": 2}, {"id": "field-1766640468864", "kind": "checkbox", "type": "input", "label": "Read and reply to other members' comments for this action: [https://worldalliance.org/feed/54](https://worldalliance.org/feed/54).", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": [{"id": "output-view-1766551627622-ce", "type": "default", "title": "View 1", "blocks": [{"id": "output-field-1766551629489-bi9z", "format": "field", "fieldId": "field-1766551610354", "showLabel": true, "labelOverride": "My public comment:"}], "description": ""}]}	a7530470cc497efba6f259367bcb80ebba3f598d6acb2a943030f3932c7d00d3	2026-04-28 17:56:00.162943-07	\N
-4	{"pages": [{"id": "page-1", "title": "Page 1", "fields": []}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	f6f525304c3792c7a90dcce569f4b68aff51546d879c8dd240a57794bba996ec	2026-04-28 17:56:00.162943-07	\N
-7	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1767749166619", "kind": "text", "text": "In this action, you will gather e-waste from around your house and make a plan for its proper disposal. Next week, you will dispose of your e-waste.", "type": "display"}, {"id": "block-1767749266283", "kind": "header", "text": "Part 1: Reading", "type": "display", "level": 2}, {"id": "field-1767753842409", "kind": "checkbox", "type": "input", "label": "First, quickly scan the photos in this NPR article: [https://www.npr.org/sections/goats-and-soda/2024/10/05/g-s1-6411/electronics-public-health-waste-ghana-phones-computers](https://www.npr.org/sections/goats-and-soda/2024/10/05/g-s1-6411/electronics-public-health-waste-ghana-phones-computers)", "required": true}, {"id": "block-1767749191299", "kind": "text", "text": "Then, read the following information about e-waste we have compiled for you:\\n\\nElectronic waste (e-waste), such as old phones, batteries, and chargers, is usually thrown away with  normal trash. A widely cited report claims that e-waste is responsible for [about 70% of heavy metals in landfills](http://web.archive.org/web/20130930082652/https://infohouse.p2ric.org/ref/41/40164.htm), which subsequently leach into surrounding soil, air, and water over time or as a result of improper landfill management.\\n\\n[Most e-waste ends up in landfills](https://www.cnn.com/2024/03/20/climate/electronic-waste-recycling-climate-un) in developing countries such as Ghana and Nigeria; it is often exported to these countries illegally. People, including children, collect and dismantle e-waste in nearby landfills for short-term income. Toxic materials released from the e-waste cause severe health problems, including [reduced IQ, impaired lung function, and still births](https://www.greenpolicyplatform.org/sites/default/files/downloads/resource/9789240023901-eng.pdf). Continued deposition of e-waste [discourages investment](https://www.sciencedirect.com/topics/earth-and-planetary-sciences/waste-export) in longer-term, safer local industry.\\n\\nComprehensive reclamation of precious metals from e-waste would significantly reduce emissions-producing and exploitative mining activities. For instance, over 34,000 tons of [cobalt ended up in e-waste](https://www.cobaltinstitute.org/news/mining-cobalt-from-waste-capturing-lost-value-in-a-responsible-cobalt-value-chain/) in 2022, over one-sixth of the cobalt mined in the same time period.\\n\\nAs of 2022, [only about 22% of e-waste is properly recycled](http://web.archive.org/web/20240326015506/https://api.globalewaste.org/publications/file/297/Global-E-waste-Monitor-2024.pdf).\\n\\nE-waste recycling providers are effective at keeping materials out of landfills. For example, [Electronic Recyclers International](https://eridirect.com/) claims that [all materials sent to them are 100% recycled.](https://eridirect.com/sustainability/products-we-recycle/) Therefore, if all members expected to complete this action collect 1 lb of e-waste on average, **we could prevent 51 lbs of e-waste from ending up in landfills.**", "type": "display"}]}, {"id": "page-2", "title": "Page 2", "fields": [{"id": "block-1767749289821", "kind": "header", "text": "Part 2: Collection", "type": "display", "level": 2}, {"id": "block-1767749619021", "kind": "text", "text": "Before you collect e-waste, take a moment to research how you would dispose of it.\\n\\nMunicipal programs, non-profits, and various organizations such as [Goodwill](https://sfgoodwill.org/donate/donate-electronics/), [Staples](https://stores.staples.com/search) and [Best Buy](https://www.bestbuy.com/site/store-locator) offer free e-waste recycling. **You can Google “e-waste + [your city]” for help.**", "type": "display"}, {"id": "field-1767750625233", "kind": "textarea", "rows": 3, "type": "input", "label": "Describe how you would dispose of your e-waste, even if you think it will take more than 15 minutes. Take note of any items limits your drop-off location may have.", "required": true}, {"id": "block-1767749693950", "kind": "text", "text": "If you think you cannot dispose of your e-waste in 15 minutes, you are not required to (but are encouraged to) complete next week’s disposal action. **If you opt out of these actions, you will not receive a task to complete next week.**", "type": "display"}, {"id": "field-1767749663667", "kind": "radio", "type": "input", "label": "Will you complete next week's disposal action? If you don't have any e-waste yourself, you can still complete the task by collecting e-waste from friends and family. ", "options": [{"label": "Yes (will reveal follow-up steps)", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "field-1767929175252", "kind": "textarea", "rows": 2, "type": "input", "label": "Why won't you complete next week's disposal action?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "no"}}}}, {"id": "field-1767749747502", "kind": "textarea", "rows": 3, "type": "input", "label": "**Step 1**: Make a plan to ensure you will dispose of your e-waste. (For example, you could set a phone alarm to drop it off on the way to work.)", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}, {"id": "block-1767749827565", "kind": "text", "text": "**Step 2**: Collect as many old, unwanted electronic waste items as you can. Any product that has a plug or a battery is considered e-waste. Some common e-waste items are:\\n- Phones and laptops\\n- Light bulbs\\n- Chargers\\n- Batteries\\n- Headphones\\n\\nA longer list can be found [here](https://www.cleancreeks.org/DocumentCenter/View/206/Electronic-Waste-Items-List-PDF).", "type": "display", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}, {"id": "field-1767749913966", "kind": "radio", "type": "input", "label": "Did you collect any e-waste?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}, {"id": "block-1767750001221", "kind": "text", "text": "**Step 3 (optional):** Increase your impact by asking friends, family, or housemates to give you any e-waste they might have. A request could look like:\\n\\n*“I’m part of a group called the Alliance that takes weekly action to create positive change. This week, we’re collecting e-waste to recycle. I’m going to drop off e-waste next week at a recycling facility, so when I see you later today, it would be great if you could bring any e-waste you have.”*", "type": "display", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}, {"id": "field-1767750156706", "kind": "radio", "type": "input", "label": "Did you collect any e-waste from others?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}, {"id": "block-1767750324580", "kind": "text", "text": "**Step 4**: Take a photo of and measure your collected e-waste.", "type": "display", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}, {"id": "field-1767750395397", "kind": "file", "type": "input", "label": "Photo:", "output": {"output": true}, "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}, {"id": "field-1767750418558", "kind": "textarea", "rows": 1, "type": "input", "label": "Estimated weight:", "output": {"output": true}, "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1767749663667", "equals": "yes"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": [{"id": "output-view-1767750812727-fk", "type": "default", "title": "View 1", "blocks": [{"id": "output-field-1767750819972-8scs", "format": "field", "fieldId": "field-1767750395397", "showLabel": true}, {"id": "output-field-1767750823001-boeu", "format": "field", "fieldId": "field-1767750418558", "showLabel": true}], "description": ""}]}	d9427962f5093b8220203ac80311bc01b9b34fdd23cece1cb074463afd31ac22	2026-04-28 17:56:00.162943-07	\N
-8	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1768342624161", "kind": "text", "text": "The office has arranged for 4 experts to answer members’ questions about international cooperation:\\n\\n- [Fareed Yasseen](https://en.wikipedia.org/wiki/Fareed_Mustafa_Kamil_Yasseen), former Iraqi Ambassador to the United States; former Iraq Climate Envoy and adviser to the Prime Minister on climate change.\\n- [Janos Pasztor](https://en.wikipedia.org/wiki/Janos_Pasztor_(diplomat)), former UN Assistant Secretary-General for Climate Change.\\n- [Brice Lalonde](https://en.wikipedia.org/wiki/Brice_Lalonde), former French Minister of the Environment; Executive Coordinator of United Nations Conference on Sustainable Development.\\n- [Laurence Pollier](https://fr.linkedin.com/in/laurence-pollier-cc2024), former UNFCCC Subsidiary Body for Implementation Coordinator.\\n\\nOn January 7th, 2026, the U.S. decided to [withdraw from 66 international institutions](https://www.whitehouse.gov/presidential-actions/2026/01/withdrawing-the-united-states-from-international-organizations-conventions-and-treaties-that-are-contrary-to-the-interests-of-the-united-states/). Among these institutions are:\\n\\n- **The United Nations Framework Convention on Climate Change (UNFCCC)**, which is the treaty under which international negotiations on climate change occur. The UNFCCC has near-universal membership: prior to the US withdrawal, 198 countries were party to the agreement. It is responsible for the annual Conference of the Parties (COP) meetings that host international climate negotiations, including those that led to the 1997 Kyoto Protocol and 2015 Paris Agreement.\\n- **The Intergovernmental Panel on Climate Change (IPCC)**, which is the UN body in charge of producing scientific assessments and widely considered the leading scientific authority on climate change. IPCC reports are used by governments and by the UNFCCC for decision-making.\\n\\nThe U.S. has been a member of the IPCC since 1988 and ratified the UNFCCC in 1992. U.S. participation in these institutions is widely viewed as essential to the credibility, ambition, and implementation of global climate agreements.\\n\\nTo help members better understand the U.S. withdrawal, as well as the role of international cooperation in combating climate change and other issues, the above experts will aim to answer all questions that members ask in the next 7 days.\\n\\n**Forum post where the discussion will occur: [https://worldalliance.org/forum/post/15](https://worldalliance.org/forum/post/15)**\\n\\nAsk any questions on the forum post. Topics that may be of interest:\\n\\n- Consequences of the U.S. withdrawal (e.g. on agenda-setting, funding, scientific expertise, specific countries’ attitudes towards cooperation, global balance of power, biosphere)\\n- Contextualization of U.S. withdrawal (e.g. how it relates to the U.S.’s previous withdrawal from the Paris Agreement)\\n- What can be done next, and by whom\\n- Successes and limitations of international cooperation on climate change and other issues\\n- The experts’ general beliefs and experiences", "type": "display"}, {"id": "field-1768342749524", "kind": "checkbox", "type": "input", "label": "I have posted any questions I want to ask on the forum.", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	38368c1561046878b4e54b5e4be2acf4f9a35265af492add125cda91780bdd5b	2026-04-28 17:56:00.162943-07	\N
 43	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-1769641789516", "kind": "multiselect", "type": "input", "label": "These are some pages that are helpful to know about:", "options": [{"label": "Click **Information** in the menu to see Alliance resources and action updates in one place.", "value": "option1"}, {"label": "Go through the member directory (accessible on the **Information** page) and send friend requests to people you know.", "value": "option2"}, {"label": "Click **Actions** in the menu to see past Alliance actions.", "value": "option3"}, {"label": "Click **Messages** in the menu. Feel free to send staff members any questions, comments, or concerns.", "value": "option4"}], "required": false}, {"id": "field-1769641739257", "kind": "multiselect", "type": "input", "label": "To develop a sense for the kinds of actions the Alliance takes, you can review a few previous actions that members reported enjoying:", "options": [{"label": "Review [Report a pothole in your community](https://worldalliance.org/actions/50).", "value": "option1"}, {"label": "Review [Decide how to allocate $1,000 next week](https://worldalliance.org/actions/47).", "value": "option2"}, {"label": "Review [Read and discuss an article about global inequality](https://worldalliance.org/actions/26). Feel free to contribute to the associated discussion.", "value": "option3"}], "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	1557d8cd2a7c29344cc6966896ac5a0fb6221e6b94c1a2846513bd1d46105350	2026-04-28 17:56:00.162943-07	\N
-12	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1761685068051", "kind": "text", "text": "You are responsible for completing tasks on time. However, we offer a variety of systems to help. ", "type": "display"}, {"id": "field-1757527742080", "kind": "phone", "type": "input", "label": "By default, you will receive **text notifications** when you are assigned a task. Please enter your phone number below. ", "required": true, "placeholder": "(999) 999-9999"}, {"id": "field-1761685585408", "kind": "timezone", "type": "input", "label": "Automated notifications will occur at your preferred time. What’s your timezone?", "required": true}, {"id": "field-1761692184325", "kind": "time", "type": "input", "label": "What time of day would you prefer to be sent notifications?", "required": true}]}, {"id": "page-2", "title": "Page 2", "fields": [{"id": "block-1761692738480", "kind": "text", "text": "The office is testing a **community support program** in which you can receive task reminders from a fellow Alliance member. The goals of this program are to make task reminders more personal and effective and to increase community connection.\\n\\nUnder the program, you would be assigned a dedicated contact responsible for helping you complete tasks.\\n\\n1. By default, they will only reach out to you if a deadline is approaching.\\n2. However, if you have particular preferences, you can let them know. For example, you could ask them to call in the middle of the week, or to send you a text earlier than the deadline if you’re going to go on vacation.\\n3. You can message them with any questions you have about any task.\\n\\nThis program is optional; however, **participation is strongly recommended.**\\n\\nAt first, we’ll have the same designated contact available to everyone: [Bryan Xu](https://worldalliance.org/user/20), a member who has volunteered to start this program. Eventually, anyone who would like to take responsibility for a member group will be able to do so.", "type": "display"}, {"id": "field-1761692743909", "kind": "radio", "type": "input", "label": "Would you like a designated contact?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "field-1761692746444", "kind": "checkbox", "type": "input", "label": "Please add Bryan Xu to your contact list: 1-626-664-1534", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761692743909", "equals": "yes"}}}}, {"id": "field-1761692825870", "kind": "radio", "type": "input", "label": "Are you interested in becoming a designated contact for other members?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}]}, {"id": "page-3", "title": "Page 3", "fields": [{"id": "field-1761692883765", "kind": "multiselect", "type": "input", "label": "Below are other methods members employ for completing tasks on time. Would you like to try any of these other methods?", "options": [{"label": "Make a recurring calendar event", "value": "option1"}, {"label": "Set a recurring alarm on my phone", "value": "option2"}, {"label": "None", "value": "option3"}, {"label": "Other", "value": "option4"}], "required": true}, {"id": "field-1761692951031", "kind": "text", "type": "input", "label": "Please create a recurring calendar event now.", "required": true, "placeholder": "What time is the event? E.g., Mondays at 6pm.", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761692883765", "equals": "option1"}}}}, {"id": "field-1761692952880", "kind": "text", "type": "input", "label": "Please create a recurring alarm now.", "required": true, "placeholder": "What time is the alarm? E.g., Mondays at 6pm.", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761692883765", "equals": "option2"}}}}, {"id": "field-1761692953826", "kind": "text", "type": "input", "label": "When will you have time to complete the tasks? ", "required": true, "placeholder": "Please be as specific as you can. E.g., Mondays at 6pm.", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761692883765", "equals": "option3"}}}}, {"id": "field-1761692954610", "kind": "text", "type": "input", "label": "Explain your plan.", "required": true, "placeholder": "Please be as specific as you can.", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761692883765", "equals": "option4"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	0c6b65703b087da1e216597c7c7a05d6176bef7c6c7282eb763dabba55bbf89c	2026-04-28 17:56:00.162943-07	\N
-13	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1764647309603", "kind": "text", "text": "Artificial intelligence (AI) services, such as ChatGPT, have the potential to leak users’ personal information as a result of model training processes.\\n\\nFor instance, a model could memorize personal data during training and, once it is released, [surface the data to another user](https://arxiv.org/abs/2310.15469). Companies do not offer methods of erasing information from the “memories” of their released AI models.\\n\\nUsers are often opted into sharing their data for training and other purposes by default (opt-out policies). However, when other digital services are required to request permission proactively (opt-in policies), [a large majority of users deny them](https://www.flurry.com/blog/att-opt-in-rate-monthly-updates/). This suggests that services with opt-out policies may violate many of their users' expectations about the way their data is used.\\n\\nThis action will measure members’ awareness of and inclination to change major AI services’ privacy settings. **If members’ responses suggest that an opt-in policy would better serve users than an opt-out policy, we will use the data to kick-start a follow-up campaign** that:\\n1. Helps members’ friends and family take steps to protect their privacy.\\n2. Pushes the media to promote the adoption of AI data use opt-in policies.", "type": "display"}, {"id": "field-1764647399426", "kind": "textarea", "rows": 3, "type": "input", "label": "What do you currently know about the way your data is used by companies that deliver AI services – particularly OpenAI, Google, X/Twitter, and Meta?", "required": true}]}, {"id": "page-2", "title": "OAI", "fields": [{"id": "block-1764647433459", "kind": "header", "text": "OpenAI", "type": "display", "level": 2}, {"id": "block-1764647448616", "kind": "text", "text": "By default, OpenAI has permission to [use your conversations](https://openai.com/policies/row-privacy-policy/) with ChatGPT to train future AI models, including any files or images you upload and any personal information you share (such as names, locations, and private thoughts).", "type": "display"}, {"id": "field-1764647472849", "kind": "radio", "type": "input", "label": "Do you use ChatGPT?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764647518446", "kind": "radio", "type": "input", "label": "Do you want OpenAI to train AI models on your conversations?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}}}}, {"id": "block-1764647582721", "kind": "text", "text": "You can opt out by following these steps:\\n\\n1. Sign into your ChatGPT account\\n2. Go to [https://chatgpt.com/#settings/DataControls](https://chatgpt.com/#settings/DataControls) \\n3. Turn off “Improve the model for everyone”", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647518446", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}}}}, {"id": "field-1764647622352", "kind": "radio", "type": "input", "label": "Did you turn off “Improve the model for everyone”?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}, {"label": "I did this in the past", "value": "option3"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647518446", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}}}}]}, {"id": "page-3", "title": "Google", "fields": [{"id": "block-1764647711365", "kind": "header", "text": "Google", "type": "display", "level": 2}, {"id": "block-1764647727050", "kind": "text", "text": "By default, Google has permission to [use your conversations](https://myactivity.google.com/u/1/product/gemini) with its AI product, Gemini, to train future AI models. Some users load their personal data from other Google services into their conversations with Gemini, such as Gmail, Google Photos, and Google Calendar.", "type": "display"}, {"id": "field-1764647772042", "kind": "radio", "type": "input", "label": "Do you use Gemini?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764647853497", "kind": "radio", "type": "input", "label": "Do you want Google to train AI models on your conversations?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}}}}, {"id": "block-1764647906429", "kind": "text", "text": "You can opt out by following these steps:\\n\\n1. Sign into your Google account\\n2. Go to [https://myactivity.google.com/u/1/product/gemini](https://myactivity.google.com/u/1/product/gemini)\\n3. Turn off “Keep activity”", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647853497", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}}}}, {"id": "field-1764647953803", "kind": "radio", "type": "input", "label": "Did you turn off “Keep activity”?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}, {"label": "I did this in the past", "value": "option3"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647853497", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}}}}]}, {"id": "page-4", "title": "X/Twitter", "fields": [{"id": "block-1764648007710", "kind": "header", "text": "X/Twitter", "type": "display", "level": 2}, {"id": "block-1764648022496", "kind": "text", "text": "By default, X/Twitter has permission to [use your conversations](https://help.x.com/en/using-x/about-grok) with its AI product, Grok, along with your tweets, likes, comments, and profile information to train future AI models.", "type": "display"}, {"id": "field-1764648046304", "kind": "radio", "type": "input", "label": "Do you use X/Twitter?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764648072974", "kind": "radio", "type": "input", "label": "Do you want X/Twitter to train AI models on your information?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}}}}, {"id": "block-1764648109669", "kind": "text", "text": "You can opt out by following these steps:\\n\\n1. Sign into your X/Twitter account\\n2. Go to [https://x.com/settings/grok_settings](https://x.com/settings/grok_settings)\\n3. Uncheck “Allow your public data as well as your interactions, inputs, and results with Grok and xAI to be used for training and fine-tuning”", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648072974", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}}}}, {"id": "field-1764648160491", "kind": "radio", "type": "input", "label": "Did you uncheck the setting?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}, {"label": "I did this in the past", "value": "option3"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648072974", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}}}}]}, {"id": "page-5", "title": "Meta", "fields": [{"id": "block-1764648199373", "kind": "header", "text": "Meta", "type": "display", "level": 2}, {"id": "block-1764648204663", "kind": "text", "text": "By default, Meta has permission to [use your conversations](https://www.facebook.com/privacy/genai/) with its AI product, Meta AI, along with your public posts, likes, comments, and photos to train future AI models. ", "type": "display"}, {"id": "field-1764648235188", "kind": "radio", "type": "input", "label": "Do you use any Meta products (Facebook, Instagram, Whatsapp)?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764648255183", "kind": "radio", "type": "input", "label": "Do you want Meta to train AI models on your information?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764648235188", "equals": "option1"}}}}, {"id": "block-1764648283704", "kind": "text", "text": "Meta does not provide an option to prevent your data from being used to train future AI models.", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648255183", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648235188", "equals": "option1"}}}}, {"id": "field-1764648324095", "kind": "radio", "type": "input", "label": "Would you have opted out given the opportunity to do so?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648255183", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648235188", "equals": "option1"}}}}]}, {"id": "page-6", "title": "Page 6", "fields": [{"id": "block-1764648358364", "kind": "header", "text": "Conclusion", "type": "display", "level": 2}, {"id": "field-1764648364183", "kind": "textarea", "rows": 3, "type": "input", "label": "Did you know about the existence of any of the settings that we covered before you completed this action?", "required": true}, {"id": "field-1764648378954", "kind": "textarea", "rows": 3, "type": "input", "label": "Did you opt out of having your data used for any of the services? Why or why not?", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	6b1993f13367f1a54a62cf4900c4771f218e98ba5f6a4b24e336747f22c74d15	2026-04-28 17:56:00.162943-07	\N
-5	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-1758669782900", "kind": "checkbox", "type": "input", "label": "**Step 1**: Fill out the registration at [https://www.directmail.com/mail_preference/](https://www.directmail.com/mail_preference/).", "required": true}, {"id": "field-1758669783583", "kind": "checkbox", "type": "input", "label": "**Step 2**: After submitting your registration, click the confirmation email that is sent to you.", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	395f6e1d6d6f48dfc56ab46515ffb413634e36bf19da107723c817d5294c443b	2026-04-28 17:56:00.162943-07	\N
-6	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-1758667704623", "kind": "radio", "type": "input", "label": "Which of the following applies to you:", "options": [{"label": "I can easily find a catalog I wish to unsubscribe from.", "value": "option1"}, {"label": "I do not receive catalogs I wish to unsubscribe from.", "value": "option2"}, {"label": "I recieve catalogs I wish to unsubscribe from, but I must delay until I receive one in the mail.", "value": "option3"}], "required": true}, {"id": "field-1758666877824", "kind": "checkbox", "type": "input", "label": "**Step 1**: Find a catalog you wish to unsubscribe from.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1758667704623", "equals": "option1"}}}}, {"id": "field-1758666878538", "kind": "checkbox", "type": "input", "label": "**Step 2**: Make an account at [https://catalogchoice.org/](https://catalogchoice.org/) (a non-profit working to stop junk mail).", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1758667704623", "equals": "option1"}}}}, {"id": "field-1758666879024", "kind": "checkbox", "type": "input", "label": "**Step 3**: Search for the catalogue you wish to unsubscribe from and follow the listed instructions.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1758667704623", "equals": "option1"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	1aff66b4b27f34c13088b74f01260c67891cba461202c7b5e7ab59bcc97ef35c	2026-04-28 17:56:00.162943-07	\N
-10	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1761350176614", "kind": "text", "text": "The office is testing a **community support program** in which you can receive task reminders from a fellow Alliance member. The goals of this program are to make task reminders more personal and effective and to increase community connection.\\n\\nUnder the program, you would be assigned a dedicated contact responsible for helping you complete tasks.\\n\\n1. By default, they won’t reach out to you unless a deadline is approaching, in which case they may send you a text or give you a call. \\n2. However, if you have particular preferences, you can let them know. For example, you could ask them to call in the middle of the week, or to send you a text earlier than the deadline if you’re going to go on vacation.\\n3. You can message them with any questions you have about any task.\\n\\nThis program is optional; however, **participation is strongly recommended.**\\n\\nAt first, we’ll have the same designated contact available to everyone: [Bryan Xu](https://worldalliance.org/user/20), a member who has volunteered to start this program. Eventually, anyone who would like to take responsibility for a member group will be able to do so.", "type": "display"}, {"id": "field-1761350573202", "kind": "radio", "type": "input", "label": "Would you like a designated contact?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "field-1761428619777", "kind": "checkbox", "type": "input", "label": "Please add Bryan Xu to your contact list: 1-626-664-1534", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "yes"}}}}, {"id": "field-1761428648994", "kind": "phone", "type": "input", "label": "What is your phone number?", "required": true, "placeholder": "Enter phone number", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "yes"}, "condition2": {"kind": "validator", "validatorId": 18, "resultEquals": false}}}}, {"id": "field-1761428680673", "kind": "timezone", "type": "input", "label": "What's your timezone?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "yes"}}}}, {"id": "field-1761428690829", "kind": "time", "type": "input", "label": "What time of day would you prefer to be contacted?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "yes"}}}}, {"id": "field-1761428747272", "kind": "radio", "type": "input", "label": "Are you interested in becoming a designated contact for other members?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "yes"}}}}, {"id": "block-1761428782351", "kind": "text", "text": "We’re moving from email to text notifications as our default for reminders. You can still disable text notifications in your settings.", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "no"}, "condition2": {"kind": "validator", "validatorId": 18, "resultEquals": false}}}}, {"id": "field-1761428827376", "kind": "phone", "type": "input", "label": "What is your phone number?", "required": true, "placeholder": "Enter phone number", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "no"}, "condition2": {"kind": "validator", "validatorId": 18, "resultEquals": false}}}}, {"id": "field-1761428860142", "kind": "timezone", "type": "input", "label": "We're also planning to personalize notification times. What’s your timezone?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "no"}}}}, {"id": "field-1761428862322", "kind": "time", "type": "input", "label": "What time of day would you prefer to be sent reminders?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "no"}}}}, {"id": "field-1761428865451", "kind": "radio", "type": "input", "label": "Are you interested in becoming a designated contact for other members?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761350573202", "equals": "no"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	8a2b1d4c0e4ee180c2c5b695e30cbc328b6c352f672797fd167edbce2f95c802	2026-04-28 17:56:00.162943-07	\N
-9	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1761336676218", "kind": "text", "text": "The office has designed a series of questions whose responses could help three nonprofits increase donation rates. The questions vary in specificity so that we can learn which forms of feedback are most useful.", "type": "display"}, {"id": "field-1761437194294", "kind": "radio", "type": "input", "label": "Which device are you using?", "options": [{"label": "Computer or tablet", "value": "computer"}, {"label": "Phone", "value": "phone"}], "required": true}, {"id": "block-1761336685697", "kind": "header", "text": "GiveDirectly", "type": "display", "level": 4}, {"id": "block-1761336718366", "kind": "text", "text": "Go to [givedirectly.org](https://givedirectly.org) and explore the site for two minutes.", "type": "display"}, {"id": "field-1761336699662", "kind": "checkbox", "type": "input", "label": "Once you’re done, check this box to reveal the questions.", "required": true}, {"id": "field-1761336754218", "kind": "radio", "type": "input", "label": "**Question 1**: Have you been to GiveDirectly's website before?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}, {"id": "block-1761426500511", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://worldalliance.org/api/images/1761437242902.webp"}], "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}, "condition2": {"kind": "equals", "when": "field-1761437194294", "equals": "computer"}}}}, {"id": "field-1761336805914", "kind": "radio", "type": "input", "label": "**Question 2**: Did you click any of the text underneath \\"Giving cash is\\"?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}, "condition2": {"kind": "equals", "when": "field-1761437194294", "equals": "computer"}}}}, {"id": "block-1761437303345", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://worldalliance.org/api/images/1761437381229.webp"}], "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1761437194294", "equals": "phone"}, "condition2": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}, {"id": "field-1761437267761", "kind": "radio", "type": "input", "label": "**Question 2**: Did you tap the arrows underneath \\"Giving cash is\\"?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1761437194294", "equals": "phone"}, "condition2": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}, {"id": "field-1761336846409", "max": 6, "min": 0, "kind": "number", "type": "input", "label": "**Question 3**: How many recipient stories did you read on the home page? There were 6 total images that revealed stories if you hovered or tapped.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}, {"id": "field-1761336991077", "kind": "radio", "type": "input", "label": "**Question 4**: Did you leave the home page?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}, {"id": "field-1761337170071", "kind": "multiselect", "type": "input", "label": "**Question 5**: Which quotes reflect most positively on GiveDirectly? (max 3)", "options": [{"label": "I cannot stop thanking GiveDirectly. Thank you, thank you. - Victor in Kenya", "value": "option1"}, {"label": "[GiveDirectly’s] support allowed me to take my daughter, who was in critical condition, to the hospital and save her life. - Zawadi in Kenya", "value": "option2"}, {"label": "I plan to spend my recent transfer paying for my next term school fees, buying books and also livestock. - Lonely in Malawi", "value": "option3"}, {"label": "When I received the transfer, the first thing I bought was what I had dreamt of for many years; a sewing machine. Today, that dream has become a reality. I have set up a small but thriving tailoring shop in our market centre. - Naomi in Kenya", "value": "option4"}, {"label": "It’s hard to think of anything that should be changed, as they’ve approached this perfectly—letting us be in charge of our choices, believing in us, and providing us with resources we need. - Sabastian in Kenya", "value": "option5"}], "required": true, "maxSelections": 3, "randomizeOptions": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}, {"id": "field-1761337417897", "kind": "radio", "type": "input", "label": "**Question 6**: Would you prefer the home page display short recipient quotes (like the ones in question 5) or longer recipient stories?", "options": [{"label": "Short quotes", "value": "short"}, {"label": "Longer stories", "value": "long"}], "required": true, "randomizeOptions": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}, {"id": "field-1761440068192", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 7**: Any other comments about your experience?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761336699662", "equals": true}}}}]}, {"id": "page-2", "title": "Page 2", "fields": [{"id": "block-1761337616798", "kind": "header", "text": "New Incentives", "type": "display", "level": 4}, {"id": "block-1761337627097", "kind": "text", "text": "Go to [newincentives.org](https://newincentives.org) and explore the site for 2 minutes.", "type": "display"}, {"id": "field-1761347378494", "kind": "checkbox", "type": "input", "label": "Once you’re done, check this box to reveal the questions.", "required": true}, {"id": "field-1761347389211", "kind": "radio", "type": "input", "label": "**Question 1**: Have you been to New Incentives' website before?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347378494", "equals": true}}}}, {"id": "field-1761347396478", "kind": "radio", "type": "input", "label": "**Question 2**: Which tagline do you prefer:", "options": [{"label": "Guided by evidence, we provide cash incentives to increase childhood vaccination rates.", "value": "option1"}, {"label": "Paying caregivers to vaccinate their children is proven to prevent disease.", "value": "option2"}, {"label": "We pay caregivers to vaccinate their children. ", "value": "option3"}], "required": true, "randomizeOptions": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347378494", "equals": true}}}}, {"id": "field-1761439890672", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 3**: The “Our Reach” section claims 5.8 million “Infants Enrolled.” What do you think \\"infants enrolled\\" means?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347378494", "equals": true}}}}, {"id": "field-1761439912821", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 4**: The “Our Reach” section claims 25 million “Cash Transfers Disbursed.” What do you think \\"cash transfers disbursed\\" means?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347378494", "equals": true}}}}, {"id": "field-1761439934321", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 5**: The “Our Reach” section claims 87 million “Vaccinations Encouraged.” What do you think \\"vaccinations encouraged\\" means?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347378494", "equals": true}}}}, {"id": "field-1761439964054", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 6**: Any other comments about your experience?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347378494", "equals": true}}}}]}, {"id": "page-3", "title": "Page 3", "fields": [{"id": "block-1761347774744", "kind": "header", "text": "Learning Alliance", "type": "display", "level": 4}, {"id": "block-1761347782343", "kind": "text", "text": "Go to [learningalliance.net](https://learningalliance.net) and explore the site for 2 minutes.", "type": "display"}, {"id": "field-1761347970572", "kind": "checkbox", "type": "input", "label": "Once you’re done, check this box to reveal the questions.", "required": true}, {"id": "field-1761440109324", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 1**: Based on what you've seen, what does the Learning Alliance do? Please answer in 1-2 sentences.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347970572", "equals": true}}}}, {"id": "field-1761440130339", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 2**: What feedback do you have for the Learning Alliance website? How could it be improved?", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347970572", "equals": true}}}}, {"id": "field-1761440143959", "kind": "textarea", "rows": 1, "type": "input", "label": "**Question 3**: Any other comments about your experience?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1761347970572", "equals": true}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	336e94f93f5b78141e4bd0224c8c863972d4a3ad93e3b60ea7eddc68f4d7c38f	2026-04-28 17:56:00.162943-07	\N
-11	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1765858054922", "kind": "text", "text": "Two weeks ago, members completed a survey designed to measure awareness of AI data use practices. The survey revealed that:\\n1. Most members are uncomfortable with their data being used to train AI.\\n2. Most members were unaware of settings that allowed them to control whether their data was used to train AI.\\n\\nThis week, members will ask friends and family to fill out the same survey, which will:\\n1. Help your friends and family control their data.\\n2. Bolster a follow-up campaign with additional evidence. We plan to share our data with relevant researchers, journalists, non-profits, and contacts at OpenAI.\\n\\nWe’ve created unique survey links so that we can track which members bring in which survey respondents. After the action, we’ll share an update recognizing the members who brought in the most survey respondents (with permission) and tell you which respondents you brought in.\\n", "type": "display"}, {"id": "block-1765860849997", "kind": "header", "text": "Direct messages", "type": "display", "level": 3}, {"id": "block-1765858127272", "kind": "text", "text": "Send your unique survey link to at least 3 people, e.g. friends or family members.\\n", "type": "display"}, {"id": "field-1765858138855", "kind": "custom", "type": "input", "label": "Action share URL", "required": false, "componentId": "action-share-url", "componentConfig": {"actionId": 55}}, {"id": "block-1765858234605", "kind": "text", "text": "An example message:\\n\\n“Hi [name], I am part of an online group called the Alliance that takes weekly action to create positive change. This week, we’re running a survey to understand whether people want their data used to train AI models. Could you fill out this survey? It will tell you which settings to toggle if you want to keep your data private and only takes 5 minutes to complete. Thanks! [link]”", "type": "display"}, {"id": "field-1765858269188", "min": 3, "kind": "number", "type": "input", "label": "How many people did you send the survey to?", "output": {"output": true}, "required": true}, {"id": "block-1765864933850", "kind": "header", "text": "Flyer (optional)", "type": "display", "level": 3}, {"id": "block-1765864603905", "kind": "text", "text": "**We created [this page](https://worldalliance.org/flyerexport) to allow you to download a custom flyer** with a QR code that goes to your unique survey link.", "type": "display"}, {"id": "block-1765864634753", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://worldalliance.org/api/images/1765864640250.webp", "caption": "To test our flyer, we asked a member to display it at their farmers’ market booth."}]}, {"id": "field-1765864628370", "kind": "file", "type": "input", "label": "Optional: print out our flyer, post it in a public location (e.g. a telephone pole, a bulletin board at your workplace), and upload a photo.", "output": {"output": true}, "required": false}, {"id": "block-1765864944883", "kind": "header", "text": "Other channels (optional)", "type": "display", "level": 4}, {"id": "field-1765864656855", "kind": "multiselect", "type": "input", "label": "Optional: bring in additional respondents via other channels. Please select the channels you plan to use (this will reveal follow-up questions).", "options": [{"label": "**Share with a group** (e.g. Telegram channel, Discord server, mailing list)", "value": "social"}, {"label": "**Share on social media** (e.g. Instagram story, LinkedIn post)", "value": "group"}, {"label": "**Other**", "value": "other"}], "required": false}, {"id": "field-1765864748888", "kind": "number", "type": "input", "label": "How many people were in the group you shared the survey to?", "output": {"output": true}, "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1765864656855", "includesOption": "social"}}}}, {"id": "field-1765864771295", "kind": "file", "type": "input", "label": "Upload a screenshot of your post or story.", "output": {"output": true}, "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1765864656855", "includesOption": "group"}}}}, {"id": "field-1765864785932", "kind": "number", "type": "input", "label": "How many followers do you have?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1765864656855", "includesOption": "group"}}}}, {"id": "field-1765864800934", "kind": "textarea", "rows": 2, "type": "input", "label": "Other:", "output": {"output": true}, "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "includesOption", "when": "field-1765864656855", "includesOption": "other"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": [{"id": "output-view-1765858840821-rm", "type": "default", "title": "View 1", "blocks": [{"id": "output-field-1765858848053-jj9e", "format": "textonly", "fieldId": "field-1765858269188", "showLabel": true, "labelOverride": "Number of people I shared the survey with"}, {"id": "output-field-1765861724160-qbl2", "format": "textonly", "fieldId": "field-1765864628370", "showLabel": true, "labelOverride": "Flyer photo"}, {"id": "output-field-1765858873487-qr8h", "format": "textonly", "fieldId": "field-1765864748888", "showLabel": true, "labelOverride": "Number of people in the group that I shared to"}, {"id": "output-field-1765858920519-ytkl", "format": "textonly", "fieldId": "field-1765864771295", "showLabel": true, "labelOverride": "Social media post or story"}, {"id": "output-field-1765858922086-ey0i", "format": "textonly", "fieldId": "field-1765864800934", "showLabel": true, "labelOverride": "Other"}], "description": ""}]}	af8945bd24c2445d0bc178e614af7bfc45909afe69b714d116f673f6327351a5	2026-04-28 17:56:00.162943-07	\N
-34	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1764647309603", "kind": "text", "text": "AI services, such as ChatGPT, train AI models on user data by default. This **opt-out policy** means many users are not aware of the way that their data is used, exposing them to privacy risks.\\n\\nFor instance, an AI model can memorize personal data and [leak it to another user](https://arxiv.org/abs/2310.15469). AI services do not offer ways to erase information from the “memories” of their released AI models.\\n\\nBy contrast, an **opt-in policy** would prevent training by default and allow users who wish to share their data for training to do so.\\n\\nIn a pilot survey, **two-thirds of respondents did not want their conversations used to train ChatGPT**. Many respondents opted out of sharing their data during the survey. These results suggest users may prefer an opt-in policy over an opt-out policy.\\n\\n**If this follow-up survey replicates these findings, we will use them to run an advocacy campaign** that engages journalists, researchers, and advocacy organizations to promote opt-in data policies as an industry standard.", "type": "display"}, {"id": "field-1765411205105", "kind": "textarea", "rows": 1, "type": "input", "label": "What is your name?", "required": true}, {"id": "field-1764647399426", "kind": "textarea", "rows": 3, "type": "input", "label": "What do you currently know about the way your data is used by companies that deliver AI services – particularly OpenAI, Google, X/Twitter, and Meta?", "required": false}]}, {"id": "page-2", "title": "OAI", "fields": [{"id": "block-1764647433459", "kind": "header", "text": "OpenAI", "type": "display", "level": 2}, {"id": "block-1764647448616", "kind": "text", "text": "By default, OpenAI has permission to [use your conversations](https://openai.com/policies/row-privacy-policy/) with ChatGPT to train future AI models, including any files or images you upload and any personal information you share (such as names, locations, and private thoughts).", "type": "display"}, {"id": "field-1764647472849", "kind": "radio", "type": "input", "label": "Do you use ChatGPT?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764647518446", "kind": "radio", "type": "input", "label": "Do you want OpenAI to train AI models on your conversations?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}}}}, {"id": "block-1766171747015", "kind": "text", "text": "Because you said \\"Yes\\" to the above question, we will not reveal follow-up steps that explain how to opt out.", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}, "condition2": {"kind": "equals", "when": "field-1764647518446", "equals": "option1"}}}}, {"id": "block-1764647582721", "kind": "text", "text": "**You can opt out by following these steps:**\\n\\n1. Sign into your ChatGPT account\\n2. Go to [https://chatgpt.com/#settings/DataControls](https://chatgpt.com/#settings/DataControls) \\n3. Turn off “Improve the model for everyone”", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647518446", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}}}}, {"id": "block-1766083484628", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://worldalliance.org/api/images/1766176416769.webp"}], "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}, "condition2": {"kind": "equals", "when": "field-1764647518446", "equals": "option2"}}}}, {"id": "field-1764647622352", "kind": "radio", "type": "input", "label": "Did you turn off “Improve the model for everyone”?", "options": [{"label": "Yes, I just turned it off", "value": "option1"}, {"label": "No", "value": "option2"}, {"label": "I did this in the past", "value": "option3"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647518446", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}}}}, {"id": "field-1766164877436", "kind": "textarea", "rows": 2, "type": "input", "label": "Why did you not turn off \\"Improve the model for everyone\\" even though you don't want OpenAI to train AI models on your conversations?", "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": {"op": "AND", "left": "condition1", "right": "condition2"}, "right": "condition3"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647472849", "equals": "option1"}, "condition2": {"kind": "equals", "when": "field-1764647518446", "equals": "option2"}, "condition3": {"kind": "equals", "when": "field-1764647622352", "equals": "option2"}}}}]}, {"id": "page-3", "title": "Google", "fields": [{"id": "block-1764647711365", "kind": "header", "text": "Google", "type": "display", "level": 2}, {"id": "block-1764647727050", "kind": "text", "text": "By default, Google has permission to [use your conversations](https://myactivity.google.com/u/1/product/gemini) with its AI product, Gemini, to train future AI models. Some users load their personal data from other Google services into their conversations with Gemini, such as Gmail, Google Photos, and Google Calendar.", "type": "display"}, {"id": "field-1764647772042", "kind": "radio", "type": "input", "label": "Do you use Gemini?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764647853497", "kind": "radio", "type": "input", "label": "Do you want Google to train AI models on your conversations?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}}}}, {"id": "block-1766171831075", "kind": "text", "text": "Because you said \\"Yes\\" to the above question, we will not reveal follow-up steps that explain how to opt out.", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}, "condition2": {"kind": "equals", "when": "field-1764647853497", "equals": "option1"}}}}, {"id": "block-1764647906429", "kind": "text", "text": "**You can opt out by following these steps:**\\n\\n1. Sign into your Google account\\n2. Go to [https://myactivity.google.com/u/1/product/gemini](https://myactivity.google.com/u/1/product/gemini)\\n3. Turn off “Keep activity”", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647853497", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}}}}, {"id": "field-1764647953803", "kind": "radio", "type": "input", "label": "Did you turn off “Keep activity”?", "options": [{"label": "Yes, I just turned it off", "value": "option1"}, {"label": "No", "value": "option2"}, {"label": "I did this in the past", "value": "option3"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647853497", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}}}}, {"id": "field-1766165005502", "kind": "textarea", "rows": 2, "type": "input", "label": "Why did you not turn off \\"Keep Activity\\" even though you don't want Google to train AI models on your conversations?", "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": {"op": "AND", "left": "condition1", "right": "condition2"}, "right": "condition3"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764647772042", "equals": "option1"}, "condition2": {"kind": "equals", "when": "field-1764647853497", "equals": "option2"}, "condition3": {"kind": "equals", "when": "field-1764647953803", "equals": "option2"}}}}]}, {"id": "page-4", "title": "X/Twitter", "fields": [{"id": "block-1764648007710", "kind": "header", "text": "X/Twitter", "type": "display", "level": 2}, {"id": "block-1764648022496", "kind": "text", "text": "By default, X/Twitter has permission to [use your conversations](https://help.x.com/en/using-x/about-grok) with its AI product, Grok, along with your tweets, likes, comments, and profile information to train future AI models.", "type": "display"}, {"id": "field-1764648046304", "kind": "radio", "type": "input", "label": "Do you use X/Twitter?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764648072974", "kind": "radio", "type": "input", "label": "Do you want X/Twitter to train AI models on your information?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}}}}, {"id": "block-1766171847034", "kind": "text", "text": "Because you said \\"Yes\\" to the above question, we will not reveal follow-up steps that explain how to opt out.", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}, "condition2": {"kind": "equals", "when": "field-1764648072974", "equals": "option1"}}}}, {"id": "block-1764648109669", "kind": "text", "text": "**You can opt out by following these steps:**\\n\\n1. Sign into your X/Twitter account\\n2. Go to [https://x.com/settings/grok_settings](https://x.com/settings/grok_settings)\\n3. Uncheck “Allow your public data as well as your interactions, inputs, and results with Grok and xAI to be used for training and fine-tuning”", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648072974", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}}}}, {"id": "field-1764648160491", "kind": "radio", "type": "input", "label": "Did you uncheck the setting?", "options": [{"label": "Yes, I just turned it off", "value": "option1"}, {"label": "No", "value": "option2"}, {"label": "I did this in the past", "value": "option3"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648072974", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}}}}, {"id": "field-1766165083095", "kind": "textarea", "rows": 2, "type": "input", "label": "Why did you not uncheck the setting even though you don't want X/Twitter to train AI models on your conversations?", "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": {"op": "AND", "left": "condition1", "right": "condition2"}, "right": "condition3"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648046304", "equals": "option1"}, "condition2": {"kind": "equals", "when": "field-1764648072974", "equals": "option2"}, "condition3": {"kind": "equals", "when": "field-1764648160491", "equals": "option2"}}}}]}, {"id": "page-5", "title": "Meta", "fields": [{"id": "block-1764648199373", "kind": "header", "text": "Meta", "type": "display", "level": 2}, {"id": "block-1764648204663", "kind": "text", "text": "By default, Meta has permission to [use your conversations](https://www.facebook.com/privacy/genai/) with its AI product, Meta AI, along with your public posts, likes, comments, and photos to train future AI models. ", "type": "display"}, {"id": "field-1764648235188", "kind": "radio", "type": "input", "label": "Do you use any Meta products (Facebook, Instagram, Whatsapp)?", "options": [{"label": "Yes (will reveal a follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1764648255183", "kind": "radio", "type": "input", "label": "Do you want Meta to train AI models on your information?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No (will reveal a follow-up question)", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1764648235188", "equals": "option1"}}}}, {"id": "block-1764648283704", "kind": "text", "text": "Meta does not provide an option to prevent your data from being used to train future AI models.", "type": "display", "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648255183", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648235188", "equals": "option1"}}}}, {"id": "field-1764648324095", "kind": "radio", "type": "input", "label": "Would you have opted out given the opportunity to do so?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1764648255183", "equals": "option2"}, "condition2": {"kind": "equals", "when": "field-1764648235188", "equals": "option1"}}}}]}, {"id": "page-6", "title": "Conclusion", "fields": [{"id": "block-1764648358364", "kind": "header", "text": "Conclusion", "type": "display", "level": 2}, {"id": "field-1765413073951", "kind": "textarea", "rows": 3, "type": "input", "label": "Did you opt out of having your data used for any of the services? Why or why not?", "required": false}, {"id": "field-1765411272771", "kind": "textarea", "rows": 1, "type": "input", "label": "How did you hear about this survey?", "required": false}, {"id": "field-1765412890582", "kind": "textarea", "rows": 2, "type": "input", "label": "Anything else you want to add?", "required": false}, {"id": "block-1765412484502", "kind": "header", "text": "Follow-up", "type": "display", "level": 2}, {"id": "field-1765412692285", "kind": "email", "type": "input", "label": "Leave your email if you would like to receive updates about the follow-up campaign (we won't send you more than 3 emails).", "required": false}, {"id": "block-1765411661652", "kind": "text", "text": "This experiment is run by the Alliance, an online community that takes weekly action on issues such as environmental destruction, poverty, and unsafe technological development. Previously, members of the Alliance filled out this exact survey as their weekly action.\\n\\nYou can learn more about the Alliance by reading our [guide](https://worldalliance.org/guide/) and our [FAQ](https://worldalliance.org/faq/).", "type": "display"}, {"id": "field-1765411401186", "kind": "radio", "type": "input", "label": "Are you interested in joining the Alliance? Membership is currently invite-only and a 15 minute/week commitment.", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": false}, {"id": "field-1765411624819", "kind": "textarea", "rows": 2, "type": "input", "label": "Please share a bit about yourself and why you're interested.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1765411401186", "equals": "yes"}}}}, {"id": "field-1765412830668", "kind": "email", "type": "input", "label": "Please leave your email so we can be in touch. ", "required": true, "visibleIfFormula": {"formula": {"op": "AND", "left": "condition1", "right": "condition2"}, "conditions": {"condition1": {"kind": "equals", "when": "field-1765411401186", "equals": "yes"}, "condition2": {"kind": "hasValue", "when": "field-1765412692285", "hasValue": false}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	9a68b631f8e1e2a400d5a506ab201dc5a2ee3640a87b93e02762df8f8576fb7c	2026-04-28 17:56:00.162943-07	\N
-14	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1768346176031", "kind": "text", "text": "The office recently wrote a public progress update that describes the key learnings from the actions the Alliance has run so far. This update includes information about members’ reliability, members’ experience, action production, and other topics.\\n\\nYou can read the progress update [here](https://worldalliance.org/progress/early-action-learnings).", "type": "display"}, {"id": "field-1768346289629", "kind": "checkbox", "type": "input", "label": "I read the progress update.", "required": false}, {"id": "field-1768346325497", "kind": "textarea", "rows": 3, "type": "input", "label": "[Optional] If you have any questions, leave them here and the office will do our best to get back to you.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	78da20b6ed4031aa1ad7bbc3d5a5e468efcfb6c1fbc66cd586075c355f076ac4	2026-04-28 17:56:00.162943-07	\N
-16	{"pages": [{"id": "page-1", "title": "", "fields": [{"id": "field-1758065903021", "kind": "checkbox", "type": "input", "label": "Leave 1 response and upvote/comment on other ideas you find interesting [on this forum discussion](https://worldalliance.org/forum/post/6).", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	183ce9c846ed3f89e38f48186e3df8de0b760668ef427f2874745a39feaf939f	2026-04-28 17:56:00.162943-07	\N
-17	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-1758750281312", "kind": "radio", "type": "input", "label": "Do you have an Instagram account?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}], "required": true}, {"id": "field-1758750312741", "kind": "text", "type": "input", "label": "What is your handle?", "required": true, "placeholder": "@example_handle", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1758750281312", "equals": "option1"}}}}, {"id": "field-1758750519336", "kind": "text", "type": "input", "label": "Go to [instagram.com](https://instagram.com) and create an account. Then put your handle below.", "required": true, "placeholder": "@example_handle", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1758750281312", "equals": "option2"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	57ba41ef4647cdf0fce0bf7bc9f65e2db6a3782e53e62f44abeaa00377789213	2026-04-28 17:56:00.162943-07	\N
-18	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1759786915272", "kind": "text", "text": "In the near future, we will expand our team, collect endorsements from public figures, and solicit donations from philanthropists.\\n\\nIn outreach to these potential supporters, the office plans to feature quotes from members about their interest in the Alliance.\\n\\nSome examples taken from member profile descriptions:\\n* “I am very concerned about where the world is going, and I expect that the Alliance will be able to help to nudge all of us in better directions.”\\n* “I am very excited about the Alliance. Every small achievement towards its goals will produce lasting impacts on the wellbeing of our humanity.”", "type": "display"}, {"id": "field-1759787148637", "kind": "textarea", "rows": 3, "type": "input", "label": "What concerns you about the world, and what about the Alliance is interesting or exciting to you? Answers that are 2+ sentences are preferable.", "required": true}, {"id": "field-1759958254830", "kind": "checkbox", "type": "input", "label": "Make my quote anonymous to external supporters.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	bd1d712b37dc3e8b33cf783a4dd5ad152d4f898a5dba5186a917bb89b5caf247	2026-04-28 17:56:00.162943-07	\N
-21	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1761670048977", "kind": "text", "text": "Welcome to the Alliance. We’re a group of people learning to coordinate to address urgent problems: extreme poverty, environmental destruction, the breakdown of democratic institutions, and dangerous technological development. This is still an early experiment, but our goal is to build the capacity to create large-scale, global impact.\\n\\n**Reliability is our foundation.** We can only enact precise, complex plans if we can depend on each other. If someone fails to complete an action, then an entire chain of coordination may break and others’ efforts may go to waste.\\n\\nWe ask for a relatively small amount of time, and we work hard to make the best use of members’ contributions. In turn, we expect members to show up, even when doing so is tedious or inconvenient.\\n\\nAs a result, the first task that all members complete is to review and sign a contract to be reliable. We will treat your signature seriously: when you join us, you will expand the scope of what we can achieve, and we will plan actions trusting that you will participate.", "type": "display"}, {"id": "field-1761670134225", "kind": "checkbox", "type": "input", "label": "**Step 1**: Go to your contract page at [this link](/contract).", "required": true}, {"id": "field-1761670160835", "kind": "checkbox", "type": "input", "label": "**Step 2**: Sign the contract.", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	84ba699c9589d3163f6b323c4f49c0da1eea76bc29c79ba1c897c5d4f411d85d	2026-04-28 17:56:00.162943-07	\N
-22	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1758131272715", "kind": "text", "text": "This is a **task** that explains how to participate in a **collective action.**\\n\\nClicking \\"Details\\" will take you to a page that describes the purpose and stage of the collective action in full detail.\\n\\nPlease follow the below steps, checking off the boxes as you go.", "type": "display"}, {"id": "field-1757374138274", "kind": "checkbox", "type": "input", "label": "**Step 1**: If you haven't already, click the \\"Details\\" button to go to details page for this collective action.", "required": true}, {"id": "field-1757373158531", "kind": "checkbox", "type": "input", "label": "**Step 2**: You should now be on a page titled \\"Get to know the platform.\\" Read the description below this box to become familiar with the online platform. ", "required": true}, {"id": "field-1757375760212", "kind": "checkbox", "type": "input", "label": "**Step 3**: Go back to your \\"Tasks\\" page.", "required": true}, {"id": "block-1757526444482", "kind": "text", "text": "After you have completed all 3 steps and checked their corresponding boxes, click the \\"Complete\\" button below.", "type": "display"}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	1db0450d1e7d6ad08a1113be57625a2b2ebd21a13a51b8ef51fba5cf485a79a4	2026-04-28 17:56:00.162943-07	\N
-23	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1762128306086", "kind": "text", "text": "What is a problem you want the Alliance to address or an idea for an action we could take with **up to 1,000 members**?", "type": "display"}, {"id": "field-1762128332630", "kind": "textarea", "rows": 3, "type": "input", "label": "Your response can refer to a problem at any scale, from a sub-problem of one of our four priorities to a specific issue in your local community.", "required": true}, {"id": "field-1762128370328", "kind": "checkbox", "type": "input", "label": "I would like my suggestion to be anonymous.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	3ceccd8db46d84e6d2975ef894507beca7bbfa505da9cffa62d1eb4b94667d62	2026-04-28 17:56:00.162943-07	\N
-24	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1762126957436", "kind": "text", "text": "A donor has committed to give $1,000 to a specific proposal agreed upon by Alliance members. \\n\\nThis week, members will:\\n1. Submit proposals for how to use $1,000.\\n2. Decide on a voting process.", "type": "display"}, {"id": "block-1762127627610", "kind": "spacer", "size": "xs", "type": "display"}, {"id": "block-1762127192127", "kind": "text", "text": "### Step 1\\n\\nGive one proposal for how we should spend $1,000, along with a justification. Reminder that our priorities, in no particular order, are:\\n\\n1. Ending extreme poverty\\n2. Ending environmental destruction\\n3. Strengthening democratic institutions\\n4. Preventing unsafe technological development\\n5. Increasing the capacity of the Alliance\\n\\nExamples of proposals (please come up with your own):\\n- Donate to GiveDirectly, which addresses global poverty.\\n- Provide a small grant to a local school to create a native plant garden, which supports biodiversity.\\n- Offer a referral bonus for the next Alliance staff member, which could help the team grow.", "type": "display"}, {"id": "field-1762127183108", "kind": "textarea", "rows": 4, "type": "input", "label": "Your proposal:", "required": true}, {"id": "field-1762128498193", "kind": "checkbox", "type": "input", "label": "I would like my proposal to be anonymous.", "required": false}]}, {"id": "page-2", "title": "Page 2", "fields": [{"id": "block-1762127540883", "kind": "text", "text": "### Step 2\\n\\nNext week:\\n1. The office will curate 15 proposals from members’ suggestions.\\n2. Members will indicate whether or not they approve of each proposal.\\n3. The office will select a winning proposal. ", "type": "display"}, {"id": "field-1762127559764", "kind": "radio", "type": "input", "label": "Which proposals should the office pick the winner from?", "options": [{"label": "**The top 5 proposals**: Pick from the 5 proposals with the highest number of approving members.", "value": "option1"}, {"label": "**Proposals with 75% approval**: Pick from proposals that more than 30 members approve of. If no proposal reaches 75% approval, the $1,000 will not be spent.", "value": "option2"}, {"label": "**Proposals with 100% approval**: Pick from proposals that everybody approves of. If no proposal reaches 100% approval, the $1,000 will not be spent.", "value": "option3"}], "required": true}, {"id": "field-1762129222350", "kind": "textarea", "rows": 3, "type": "input", "label": "Briefly explain your choice.", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	93541dfac6e7c615f61458538bb74b4e14bf48b9d3c4d9daf13b1b050a57031e	2026-04-28 17:56:00.162943-07	\N
-25	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1762826818829", "kind": "text", "text": "Last week, a majority of members voted for the office to **pick from the 5 proposals that receive the most approval**. Information about last week’s action can be found at: [Decide how to allocate $1,000 next week](https://worldalliance.org/actions/47).\\n\\nA summary of members' explanations of their votes:\\n- Members who voted for “Top 5” (23 votes) mostly did so because they wanted to guarantee that the $1,000 was spent.\\n- Members who voted for “75% approval” (15 votes) mostly did so because they wanted a strong chance that the $1,000 would be spent, but also wanted to satisfy a majority of members.\\n- No members voted for “100% approval.” Many members suggested that we should prioritize taking action over full consensus.\\n\\nAccordingly, the office has curated 15 proposals from member suggestions. \\n", "type": "display"}, {"id": "field-1762826848242", "kind": "multiselect", "type": "input", "label": "Check all proposals that you approve of. Proposals are listed in random order.", "options": [{"label": "Donate $1,000 to [GiveDirectly](https://www.givedirectly.org/).", "value": "GiveDirectly"}, {"label": "Donate $1,000 to [Hurricane Melissa survivors in Jamaica](https://www.givedirectly.org/hurricanemelissa/?ref=home) (through GiveDirectly).", "value": "Melissa"}, {"label": "Donate $1,000 to [New Incentives](https://www.newincentives.org/).", "value": "New Incentives"}, {"label": "Donate $1,000 to the [Malala Fund](https://malala.org/).", "value": "Malala Fund"}, {"label": "Donate $1,000 to [Cool Earth](https://www.coolearth.org/).", "value": "Cool Earth"}, {"label": "Donate $1,000 to [Feeding America](https://www.feedingamerica.org/).", "value": "Feeding America"}, {"label": "Donate $1,000 to [Control AI](https://controlai.com/).", "value": "Control AI"}, {"label": "Donate $1,000 to the [Prairie Land Conservancy](https://www.prairielandconservancy.org/index.html).", "value": "Prairie Land Conservancy"}, {"label": "Donate $1,000 to [Habitat for Humanity](https://www.habitat.org/).", "value": "Habitat for Humanity"}, {"label": "Donate $1,000 to the [Eden Reforestation Projects](https://eden-plus.org/).", "value": "Eden Reforestation Projects"}, {"label": "Give each member $25 to purchase any products or services that will help them lead a more ethical lifestyle (for example, buying a compost bin or paying for a course).", "value": "ethical lifestyle"}, {"label": "Give the office full discretion on how to use the $1,000 to grow the team.", "value": "full discretion"}, {"label": "Give $1,000 to a school to create a native plant garden.", "value": "plant garden"}, {"label": "Use $1,000 to host a fundraiser for a non-profit that also advertises the Alliance.", "value": "fundraiser"}, {"label": "Pay a high school or college student $1,000 to develop an app for a future Alliance need.", "value": "develop an app"}], "required": true, "defaultValue": null, "randomizeOptions": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	18e35e3782a2506439974888c1c39ca4be011774969b67c30ae3550e4ae7249c	2026-04-28 17:56:00.162943-07	\N
-26	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1765858176072", "kind": "text", "text": "This is the last action of 2025. Thank you for honoring your commitment to the Alliance and for your efforts to improve the world.\\n\\nHere is our upcoming action schedule:\\n\\n- **12/15-12/22 (this week):** [AI survey](https://worldalliance.org/actions/56)\\n- **12/22-12/29:** Holiday break (no new actions)\\n- **12/29-1/5:** [Public comment action](https://worldalliance.org/actions/54)\\n- **1/5-1/12:** Optional electronic waste collection\\n", "type": "display"}, {"id": "block-1765862134092", "kind": "text", "text": "We've added an \\"away\\" feature to [Settings](https://worldalliance.org/settings). If you will be offline for an extended holiday vacation, please mark your absence now.", "type": "display"}, {"id": "field-1765862083574", "kind": "checkbox", "type": "input", "label": "I've marked myself as \\"away\\" for any vacation I am taking during the holidays.", "required": true}, {"id": "block-1765858681222", "kind": "text", "text": "After the holiday break, we'll run an optional action that involves the collection and drop-off of members' electronic waste. Find a non-exhaustive list of e-waste items [here](https://www.cleancreeks.org/DocumentCenter/View/206/Electronic-Waste-Items-List-PDF).\\n\\n1. If you produce any e-waste over the holidays (e.g., if you replace an old phone) it would be helpful if you could hold onto it until 1/5.\\n2. To multiply the impact of your e-waste drop-off, we encourage you to collect e-waste from friends and family you may be seeing over the holidays.\\n", "type": "display"}, {"id": "field-1765859140309", "kind": "textarea", "rows": 3, "type": "input", "label": "(Optional) If you plan to collect e-waste from friends and family over the holidays, please share how you plan to do so. For instance, you could ask for e-waste when you visit particular houses; or, if you have a get-together planned, you could ask guests to bring their e-waste to the get-together.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	518a622a5a758fe95e7b22d61c38b2097b78ee1eba28b4da17e2f9170de21fb9	2026-04-28 17:56:00.162943-07	\N
-28	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1762828080779", "kind": "text", "text": "If a pothole is reported to a local municipality in the US, they are generally required to fill it in “reasonable time,” often within 3 days.\\n\\nMost members live in the US, where there are an estimated 8 potholes for every mile of road. Therefore, it is likely that many members (though not all) will be able to quickly find a pothole.", "type": "display"}, {"id": "block-1762837593758", "kind": "header", "text": "Step 1", "type": "display", "level": 4}, {"id": "field-1762828105195", "kind": "checkbox", "type": "input", "label": "Spend 10 minutes looking for a pothole (a hole in the road surface). If you find one, take a photo of the pothole and note its address and size", "required": true}, {"id": "field-1762828146411", "kind": "radio", "type": "input", "label": "Did you find a pothole?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "block-1762837620595", "kind": "header", "text": "Step 2", "type": "display", "level": 4, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1762828146411", "equals": "yes"}}}}, {"id": "field-1762828245962", "kind": "file", "type": "input", "label": "Upload the photo of the pothole you took.", "output": {"output": true}, "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1762828146411", "equals": "yes"}}}}, {"id": "block-1762837632531", "kind": "header", "text": "Step 3", "type": "display", "level": 4, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1762828146411", "equals": "yes"}}}}, {"id": "field-1762837823371", "kind": "radio", "type": "input", "label": "Google your city + “report a pothole” (for example: “Berkeley report a pothole”) to find your municipality's pothole report form or phone number.", "options": [{"label": "I reported the pothole.", "value": "success"}, {"label": "I could not find a way to report a pothole to my municipality.", "value": "fail"}], "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1762828146411", "equals": "yes"}}}}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": [{"id": "output-view-1763517367507-4c", "type": "default", "title": "Default", "blocks": [{"id": "block-1763517421357-ec7h", "kind": "text", "text": "Pothole photo:", "type": "display"}, {"id": "output-field-1763517372276-x3t9", "format": "textonly", "fieldId": "field-1762828245962", "showLabel": false, "labelOverride": "eeee"}], "description": ""}]}	8e4c09a0e1f53c38f1084854315d13240426831e3fcd86f83db42d56d7e18621	2026-04-28 17:56:00.162943-07	\N
 29	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-1756502285865", "kind": "checkbox", "type": "input", "label": "**Step 1**: Go to your profile page by clicking your name in the left menu.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "deviceType", "deviceType": ["tablet", "desktop"]}}}}, {"id": "field-1763071739304", "kind": "checkbox", "type": "input", "label": "**Step 1**: Go to your profile page by tapping the default profile photo in the top right.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "deviceType", "deviceType": ["mobile"]}}}}, {"id": "field-1757526963938", "kind": "checkbox", "type": "input", "label": "**Step 2**: Upload a profile photo by clicking \\"Edit Profile\\" and clicking your profile picture.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "deviceType", "deviceType": ["tablet", "desktop"]}}}, "customValidatorId": 3}, {"id": "field-1763071833670", "kind": "checkbox", "type": "input", "label": "**Step 2**: Upload a profile photo by tapping \\"Edit Profile\\" and tapping your profile picture.", "required": true, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "deviceType", "deviceType": ["mobile"]}}}, "customValidatorId": 3}, {"id": "field-1756502321564", "kind": "checkbox", "type": "input", "label": "**Step 3**: Write a few sentences about yourself in your profile description.", "required": true, "customValidatorId": 2}, {"id": "block-1768431883854", "kind": "text", "text": "**Step 4**: Where do you spend most of your time?\\n\\nActions are often location-specific. If we do not know your location:\\n- We will be unable to assign certain tasks to you.\\n- Some tasks we assign will not include helpful, location-specific details.", "type": "display"}, {"id": "field-1768431586758", "kind": "city", "type": "input", "label": "In the future, you can change your location in [Settings](https://worldalliance.org/settings).", "required": false, "minLength": 1, "placeholder": "Search for a city"}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	20dfd4f8bb791551824fdd7ad11da86e37cc746341dc9f3108066d6299327efe	2026-04-28 17:56:00.162943-07	\N
-30	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1766641763839", "kind": "text", "text": "This week, most members will complete [Submit a public comment to your local government](https://worldalliance.org/actions/53) as a follow-up to [Prepare to submit a public comment to your local government](https://worldalliance.org/actions/53).\\n\\nSince you were not a member during the preparatory action, you will instead review three past actions to develop a better understanding of the Alliance. In a previous feedback survey, these three actions were among members' favorites.", "type": "display"}, {"id": "block-1766641774939", "kind": "header", "text": "Action 1: Report a pothole in your community", "type": "display", "level": 3}, {"id": "block-1766641780905", "kind": "text", "text": "**Step 1**: Review [Report a pothole in your community](https://worldalliance.org/actions/50). You can also view photos of the potholes members reported [here](https://worldalliance.org/feed/50).", "type": "display"}, {"id": "field-1766641784706", "kind": "textarea", "rows": 2, "type": "input", "label": "**Step 2**: Do you have thoughts or questions about this action?", "required": true}, {"id": "block-1766641787538", "kind": "header", "text": "Action 2: Decide how to allocate $1000", "type": "display", "level": 3}, {"id": "block-1766641788939", "kind": "text", "text": "**Step 1**: Review [Decide how to allocate $1,000 next week](https://worldalliance.org/actions/47).", "type": "display"}, {"id": "block-1766642019206", "kind": "text", "text": "**Step 2**: Review the follow-up action [Approve proposals for how to spend $1,000](https://worldalliance.org/actions/49).", "type": "display"}, {"id": "field-1766641790739", "kind": "textarea", "rows": 2, "type": "input", "label": "**Step 3**: Do you have thoughts or questions about this action?", "required": true}, {"id": "block-1766641791939", "kind": "header", "text": "Action 3: Read and discuss an article about global inequality", "type": "display", "level": 3}, {"id": "block-1766641792439", "kind": "text", "text": "**Step 1**: Review [Read and discuss an article about global inequality](https://worldalliance.org/actions/26).", "type": "display"}, {"id": "field-1766641793906", "kind": "textarea", "rows": 2, "type": "input", "label": "**Step 2**: Do you have thoughts or questions about this action?", "required": false}, {"id": "block-1766642110322", "kind": "text", "text": "**Step 3 (optional)**: Complete the action by reading the article and leaving a comment on the associated forum post.\\n", "type": "display"}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	ea209ed0449e7cefdb1b6a6437f63d669c6e7bc529e124cea428042cede858c7	2026-04-28 17:56:00.162943-07	\N
-31	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1768347827078", "kind": "text", "text": "Last week, members:\\n\\n- Read about the impacts of improper e-waste disposal on the environment and health of informal waste workers.\\n- Gathered a total of [X kg (Y lbs)] of e-waste.\\n\\nThis week, you will drop off the e-waste you collected (unless you dropped it off already).", "type": "display"}, {"id": "block-1768347842258", "kind": "text", "text": "**Step 1**: Please drop off your e-waste. You can review the plan you made on [last week’s action page](https://worldalliance.org/actions/60).", "type": "display"}, {"id": "field-1768347877179", "kind": "checkbox", "type": "input", "label": "I have dropped off my e-waste", "required": true}, {"id": "field-1768347929308", "kind": "textarea", "rows": 1, "type": "input", "label": "How did you drop off your e-waste?", "required": false}, {"id": "field-1768347902207", "kind": "textarea", "rows": 1, "type": "input", "label": "Roughly how long did it take you to drop off your e-waste?", "required": false}, {"id": "block-1768348002428", "kind": "text", "text": "**Step 2**: (Optional) Do you have any additional comments?", "type": "display"}, {"id": "field-1768347974166", "kind": "textarea", "rows": 2, "type": "input", "label": "For instance, please tell us if dropping off your e-waste was substantially better or worse than expected, or if you collected more e-waste since you completed the previous action.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	367d6471ee73e5eb06fbb3222491e616e03efc2587f2b04b4b88cecd1b8b4e66	2026-04-28 17:56:00.162943-07	\N
-32	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1768346176031", "kind": "text", "text": "The office recently wrote a public progress update that describes key learnings from the actions the Alliance has run so far. This update includes information about members’ reliability, members’ experience, action production, and other topics.\\n\\nYou can read the progress update [here](https://worldalliance.org/progress/early-action-learnings).", "type": "display"}, {"id": "field-1768346289629", "kind": "checkbox", "type": "input", "label": "I read the progress update.", "required": true}, {"id": "field-1768346325497", "kind": "textarea", "rows": 2, "type": "input", "label": "(Optional) If you have any questions, leave them here and we will do our best to get back to you.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	7da14c61a7ca313697df89af8b2a2861568bab04274161010ccb0ec30dd76f05	2026-04-28 17:56:00.162943-07	\N
-33	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1768347827078", "kind": "text", "text": "Last week, members:\\n\\n- Read about the impacts of improper e-waste disposal on the environment and health of informal waste workers.\\n- Gathered a total of 57 kg (126 lbs) of e-waste.\\n\\nThis week, you will drop off the e-waste you collected (unless you dropped it off already).", "type": "display"}, {"id": "block-1768347842258", "kind": "text", "text": "**Step 1**: Drop off your e-waste. You can review the plan you made on [last week’s action page](https://worldalliance.org/actions/60).", "type": "display"}, {"id": "field-1768347877179", "kind": "checkbox", "type": "input", "label": "I have dropped off my e-waste", "required": true}, {"id": "field-1768347929308", "kind": "textarea", "rows": 1, "type": "input", "label": "How did you drop off your e-waste?", "required": false}, {"id": "field-1768347902207", "kind": "textarea", "rows": 1, "type": "input", "label": "Roughly how long did it take you to drop off your e-waste?", "required": false}, {"id": "block-1768348002428", "kind": "text", "text": "**Step 2**: Do you have any additional comments?", "type": "display"}, {"id": "field-1768347974166", "kind": "textarea", "rows": 2, "type": "input", "label": "For instance, please share if dropping off your e-waste was substantially better or worse than expected, or if you collected more e-waste since you completed the previous action.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	862a34693b8020eda61231f0d27e8246867562caaa88bdff8ec9f49cb8134304	2026-04-28 17:56:00.162943-07	\N
-39	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1768346176031", "kind": "text", "text": "The office recently wrote a public progress update that describes the key learnings from the actions the Alliance has run so far. This update includes information about members’ reliability, members’ experience, action production, and other topics.\\n\\nYou can read the progress update [here](https://worldalliance.org/progress/early-action-learnings).", "type": "display"}, {"id": "field-1768346289629", "kind": "checkbox", "type": "input", "label": "I read the progress update.", "required": true}, {"id": "field-1768346325497", "kind": "textarea", "rows": 2, "type": "input", "label": "(Optional) If you have any questions, leave them here and the office will do our best to get back to you.", "required": false}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	c9de9f1ff89a57caa76ac4275a81fd31d0cc2215d2b0a807692f3453f01f8a3d	2026-04-28 17:56:00.162943-07	\N
-40	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1760464020063", "kind": "text", "text": "One of our stated goals is to create a world where everyone has the resources and freedom to achieve happiness and fulfillment. Achieving this goal will likely involve bolstering foreign aid.\\n\\nBefore we take related actions, we will establish a shared understanding of the magnitude of global income inequality. This foundation is especially important because people (typically in America) who are surveyed about global income inequality dramatically underestimate its scale.\\n\\nOur World in Data is a non-profit whose mission is to publish the ”research and data to make progress against the world’s largest problems.” They write articles to make raw data from sources like the World Bank accessible and understandable.", "type": "display"}, {"id": "field-1760466875904", "kind": "checkbox", "type": "input", "label": "**Step 1**: Read this article from Our World in Data: [Global inequality is huge](https://ourworldindata.org/global-inequality-opportunity-to-give).", "required": true}, {"id": "field-1760468927498", "kind": "checkbox", "type": "input", "label": "**Step 2**: Leave 1 response on [this associated forum discussion](https://worldalliance.org/forum/post/9).", "required": true, "customValidatorId": 28}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	df9fe4b538cd3571dee2223e0c6908bdf8dcffeeff0350f528a928a243d7f37a	2026-04-28 17:56:00.162943-07	\N
-54	{"blocks": [{"id": "block-1", "kind": "text", "text": "Krystal Scanlon, a reporter at Digiday (2 million monthly visits), featured our AI privacy survey in an article about ChatGPT ads. The article is currently displayed on Digiday's homepage. Link to article: https://digiday.com/marketing/as-chatgpts-growth-slows-ads-look-like-the-next-risky-move/", "type": "display"}, {"id": "block-2", "kind": "images", "type": "display", "images": [{"alt": "Paragraphs of article that reference our AI privacy survey", "src": "https://dj92mxbdjuclo.cloudfront.net/1769536044651.webp"}]}, {"id": "block-3", "kind": "text", "text": "The office's next step is to share the article and our data with relevant researchers and contacts at OpenAI.", "type": "display"}]}	a06be54cc13327c6718e2bad79f931db5694d4e5fa93c14c50963429ebb38716	2026-08-10 13:02:15.753698-07	\N
 41	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1757282221917", "kind": "text", "text": "Welcome to the Alliance. We’re a group of people coordinating to address global crises: extreme poverty, environmental destruction, the breakdown of democratic institutions, and dangerous technological development.\\n\\n**Membership in the Alliance means:**\\n1. You will receive tasks on this page. They will require no more than 15 minutes per week.\\n2. You are expected to complete every task you receive by its deadline.\\n\\nOur vision is that these tasks will someday enable millions of people worldwide to carry out expert-developed plans. Right now, we are running small experiments to prepare for future growth.\\n\\nWe take member reliability seriously because it is what allows us to make effective plans. Therefore, the first task that all members complete is to review and sign a contract that describes our exact expectations.", "type": "display"}, {"id": "field-1757281780973", "kind": "checkbox", "type": "input", "label": "**Step 1**: Go to your contract page at [this link](/contract).", "required": true}, {"id": "field-1757281816692", "kind": "checkbox", "type": "input", "label": "**Step 2**: Sign the contract.", "required": true, "customValidatorId": 1}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	d84a86e0ccf25514385f9259830779714fa51c47cb77d883de8b39defa434ab3	2026-04-28 17:56:00.162943-07	\N
-42	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1769636891588", "kind": "text", "text": "“Culture” refers to the shared values, norms, and behaviors that shape how a community interacts and evolves. For instance, our culture affects how members discuss topics with one another, as well as how thoughtfully members complete Alliance tasks.\\n\\nOur long-term culture will depend on the culture we establish while the Alliance is small. Future members will likely look at previous actions, discussions, and activities to understand how they are expected to behave.\\n\\nThe Alliance’s culture is important because it will determine (for example):\\n\\n- The long-term diversity of our membership.\\n- To what degree we are focused on our priorities or distracted by minor disagreements.\\n- How much we can rely on each other, and therefore how much we can accomplish.\\n\\nUltimately, the culture of the Alliance is up to members to create and uphold.\\n\\nWe are hosting an explicit, Alliance-wide discussion to help us develop our culture intentionally and collectively, rather than randomly and in isolation. We will use this discussion to write more extensively about our desired culture elsewhere, such as in our [guide](https://worldalliance.org/guide).", "type": "display"}, {"id": "block-1769650953894", "url": "https://worldalliance.org/forum/post/16", "kind": "biglink", "text": "Please read and respond to this forum post.", "type": "display"}, {"id": "field-1769636910271", "kind": "checkbox", "type": "input", "label": "I have contributed to the discussion.", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	2fe4a571082932f27e491f8db53d3076548446d246911cacb6fbe9b4bccb7155	2026-04-28 17:56:00.162943-07	\N
-45	{"blocks": [{"id": "block-1", "kind": "text", "text": "Voting results:\\n* 23 members voted for “Top 5.” They mostly did so because they wanted to guarantee that the $1,000 was spent.\\n* 15 members voted for “75% approval.” They mostly did so because they wanted a strong chance that the $1,000 would be spent, but also wanted to satisfy a majority of members.\\n* No members voted for “100% approval.” Many members suggested that we should prioritize taking action over full consensus.", "type": "display"}]}	e1697a14ff72a01b3c7457ee0134949ccfdbba531392e3c67e0da4a923b7bd05	2026-08-10 13:02:15.753698-07	\N
-47	{"blocks": [{"id": "block-1", "kind": "text", "text": "Collectively, members found and reported 19 potholes in the United States and 1 crumbling wall in Switzerland.", "type": "display"}, {"id": "block-2", "kind": "text", "text": "By our estimate below of a $50 annual cost per pothole, we have prevented over ~$1,000 in expected damages.", "type": "display"}, {"id": "block-3", "kind": "text", "text": "If you'd like to share updates on the status of your reported potholes, you can do so in the discussion section below or on your personal action activity, which you can find on your profile.", "type": "display"}]}	80c36ee53793bf769ba93e64c03ced9daf253992fdb70bcbfbd16429041e1833	2026-08-10 13:02:15.753698-07	\N
-57	{"blocks": [{"id": "block-1", "kind": "text", "text": "The 42 members who chose to share their profile information publicly are now displayed in our public member directory: [https://worldalliance.org/people](https://worldalliance.org/people)", "type": "display"}, {"id": "block-2", "kind": "images", "type": "display", "images": [{"alt": "Member directory", "src": "https://dj92mxbdjuclo.cloudfront.net/1770253183572.webp"}]}]}	637a0c219582e4593af27e92c762996b97f95a27631db87fe02e72e653792ba2	2026-08-10 13:02:15.753698-07	\N
-48	{"blocks": [{"id": "block-1", "kind": "header", "text": "Member oversight question", "type": "display", "level": 1}, {"id": "block-2", "kind": "text", "text": "**94% of members** expected more than 80% of their contributions to result in outcomes they approve of. Therefore, [we cleared our 75% threshold](https://worldalliance.org/governance) for this oversight process.", "type": "display"}, {"id": "block-3", "kind": "header", "text": "How we plan to address common feedback", "type": "display", "level": 1}, {"id": "block-4", "kind": "text", "text": "**54% of members wanted more interaction with other members.** In the short term, we plan to facilitate greater interaction in our new [Groups](https://worldalliance.org/groups) feature (see the new “Groups” tab in the menu on the left) by encouraging group leads to facilitate small-scale discussions and organize meetings. In addition, for every action we plan going forward, we will consider potential discussion opportunities.", "type": "display"}, {"id": "block-5", "kind": "text", "text": "**Many members wanted a single place to view important Alliance updates.** We will replace the Priorities page with a new [Information](https://worldalliance.org/information) page that describes our current priorities, relevant updates, and key resources (such as our upcoming FAQ).", "type": "display"}, {"id": "block-6", "kind": "text", "text": "**Some members could not complete actions while on vacation** due to a poor Internet connection. We added an “Away” feature to your [Settings](https://worldalliance.org/settings) page where you can schedule a period of time in which you are not expected to complete actions.", "type": "display"}, {"id": "block-7", "kind": "header", "text": "Member opinions on actions", "type": "display", "level": 1}, {"id": "block-8", "kind": "text", "text": "**We saw a large diversity of favorite and least favorite actions.** Clear favorites were [“Report a pothole in your community”](https://worldalliance.org/actions/50) (20 selections) and [“](https://worldalliance.org/actions/50)[Decide how to allocate $1,000 next week”](https://worldalliance.org/actions/47) (19 selections).", "type": "display"}, {"id": "block-9", "kind": "text", "text": "**There was a correlation between favorite and least favorite actions**; actions that were several members’ favorites were other members’ least favorites, such as [“Read and discuss an article about global inequality”](https://worldalliance.org/actions/26) (14 favorites, 5 least favorites) and [“Report a pothole in your community”](https://worldalliance.org/actions/50) (20 favorites, 6 least favorites).", "type": "display"}, {"id": "block-10", "kind": "header", "text": "Willingness to invite new members", "type": "display", "level": 1}, {"id": "block-11", "kind": "text", "text": "**The median willingness to invite new members was an 8/10.**", "type": "display"}, {"id": "block-12", "kind": "text", "text": "Soon, members will be able to invite new members through their [group](https://worldalliance.org/groups).", "type": "display"}]}	251947345badd126c26221d23863ec183690b410d74bf285425203b3c99d1e3d	2026-08-10 13:02:15.753698-07	\N
-51	{"blocks": [{"id": "block-1", "kind": "text", "text": "Overall, our survey revealed that:\\n1. Most members were uncomfortable with their data being used to train AI.\\n2. Most members were unaware of settings that allowed them to control whether their data was used to train AI.", "type": "display"}, {"id": "block-2", "kind": "text", "text": "28 of 34 respondents used ChatGPT. 19 of those 28 respondents did not want their data used for AI training. However, only half of those respondents had already switched off the relevant setting.", "type": "display"}, {"id": "block-3", "kind": "text", "text": "26 of 34 respondents used Meta products. 23 of those 26 respondents did not want Meta to use their data for training, including some members who were OK with OpenAI using their data for training.", "type": "display"}, {"id": "block-4", "kind": "text", "text": "Several members who did not want Gemini to be trained on their conversations did not toggle the relevant setting because the same setting controls whether Google erases chat histories.", "type": "display"}, {"id": "block-5", "kind": "text", "text": "Given these results, we are launching a [follow-up action](https://worldalliance.org/actions/56) to invite more people to complete our survey.", "type": "display"}]}	d8685de0f7dda91fc72aa4d490e7ce6622fa41f9045a57fc625f4c59476b0744	2026-08-10 13:02:15.753698-07	\N
-52	{"blocks": [{"id": "block-1", "kind": "text", "text": "Members brought in a total of 122 external respondents. The members who brought in the most respondents were:\\n1. [Xiuqin Wu](https://worldalliance.org/member/21) (18)\\n2. [Janos Pasztor](https://worldalliance.org/member/33) (16)\\n3. [Bryan Xu](https://worldalliance.org/member/20) (14)", "type": "display"}, {"id": "block-2", "kind": "text", "text": "Of the 88 respondents who use ChatGPT, 72% did not want OpenAI to train AI models on their conversations. 54% of those who did not want their data used for training turned off the setting immediately.", "type": "display"}, {"id": "block-3", "kind": "text", "text": "Most (78%) of respondents use Meta products and 94% of those individuals did not want Meta to train AI models on their information.", "type": "display"}, {"id": "block-4", "kind": "text", "text": "These results are consistent with our findings from the member-only survey.", "type": "display"}, {"id": "block-5", "kind": "text", "text": "The office’s next step is to share these results with journalists.", "type": "display"}]}	86fb52f2dc08659c5125f9c07884c24e49a078e83ca31346782a072647285b97	2026-08-10 13:02:15.753698-07	\N
-55	{"blocks": [{"id": "block-1", "kind": "text", "text": "Members have indicated that they plan to donate more money than we initially expected, so we are raising this action's donation goal from $500 to $1,000.", "type": "display"}]}	27729d734d0f652e1a9a0ba016bbe2e6a4e87b051e6eccf5cb27239a3f36f259	2026-08-10 13:02:15.753698-07	\N
-56	{"blocks": [{"id": "block-1", "kind": "text", "text": "The total amount members expect to donate is over $2,000, more than four times our initial goal of $500.", "type": "display"}, {"id": "block-2", "kind": "text", "text": "We do not know the exact amount because some members do not know exactly how much unclaimed property they have, and there may be duplicate claims among members from the same family.", "type": "display"}]}	c50bd1975cad69a93df2a873edc96068400749d4a251b12128592002d2c0b7e8	2026-08-10 13:02:15.753698-07	\N
-20	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1759788532407", "kind": "text", "text": "We're trialing a program in which we ask businesses to make policy changes and, in return, members do media outreach on behalf of the businesses.\\n\\nWe've successfully assembled a coalition of 5 cafes with 11 total locations that will now encourage customers to bring their own cups by posting flyers with information about the impact of disposable cup waste.", "type": "display"}, {"id": "block-1759974138020", "kind": "spacer", "size": "xs", "type": "display"}, {"id": "block-1759972867918", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://worldalliance.org/api/images/1759973522236.webp"}]}, {"id": "block-1759974143473", "kind": "spacer", "size": "xs", "type": "display"}, {"id": "block-1759973548099", "kind": "text", "text": "By signing this letter, you:\\n- Make it more likely that a reporter rewards the positive action of this coalition.\\n- Make it more likely that we can run larger-scale versions of this program in the future.\\n\\nPlease review:", "type": "display"}, {"id": "block-1759788761671", "html": "<p class=\\"bg-zinc-100 px-5 py-4\\">We are members of a citizens group writing to you about an initiative that might interest your readers: 5 cafes in Washington with 12 total locations have formed a coalition that will adopt and promote bring-your-own-cup policies using research-backed materials.<br/><br/>\\n\\nA feature of this coalition would bring attention to cafe owners who are taking action for the public good. It may also help readers discover cafes that align with their values and encourage other cafes to join the coalition.<br/><br/>\\n\\nWe respectfully urge you to share this story of local business leadership and impact.\\n</p>", "kind": "html", "type": "display"}, {"id": "field-1759971606001", "kind": "text", "type": "input", "label": "", "required": false, "placeholder": "Sign with your full name"}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	2cbe6bd99f19e19bae031e50656e8e94f20d2606386b9d44816a28efbb9f4e7e	2026-04-28 17:56:00.162943-07	\N
-27	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1762824176360", "kind": "text", "text": "In an upcoming task, members will:\\n1. Spend 10 minutes looking for a pothole (a hole in the road surface).\\n2. Report it to their municipalities.\\n\\nTo learn about the benefits of reporting potholes, refer to the description of the corresponding action [here](https://worldalliance.org/actions/50).\\n\\nTo test the upcoming task, the office asked a member ([Grant Hough](https://worldalliance.org/user/11)) to locate and report a pothole. He found one 300ft from his house and it was filled within 24 hours:", "type": "display"}, {"id": "block-1762827521852", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://worldalliance.org/api/images/1762827526660.webp"}]}, {"id": "block-1762836506629", "kind": "text", "text": "**Spending 10 minutes looking for a pothole may require advanced planning, so this task asks you to make a plan.** The upcoming task is due in 2 weeks, but you can complete it early.", "type": "display"}, {"id": "field-1762836581751", "kind": "textarea", "rows": 3, "type": "input", "label": "When are you going to spend 10 minutes between now and November 24th looking for a pothole? For instance, you could do so on a walk around your neighborhood or during your commute.", "required": true}, {"id": "block-1762826516396", "kind": "text", "text": "Now, take any actions you need in order to ensure you’ll look for a pothole, such as setting reminders or making a calendar event.", "type": "display"}, {"id": "field-1762829000450", "kind": "textarea", "rows": 3, "type": "input", "label": "What did you do to ensure you’ll look for a pothole?", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	6a0e445890515b99f04dea2d0f898df86eafe6ca18fbee2e3323346ed92fd2ce	2026-04-28 17:56:00.162943-07	\N
-35	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1767741144114", "kind": "text", "text": "Prospective members and supporters (such as experts and non-profits with whom we may collaborate for future actions) who visit the Alliance website commonly ask the office about current members. Therefore, we plan to add a public member directory to our [People page](https://worldalliance.org/people).", "type": "display"}, {"id": "block-1767741231042", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://dj92mxbdjuclo.cloudfront.net/1767741264579.webp", "caption": "A few members gathered in San Francisco, California to take a photo for our website."}]}, {"id": "block-1767741299625", "kind": "text", "text": "Decide whether you want your own **name, profile photo, and bio** to appear in the Alliance's public member directory. We encourage you to say \\"Yes\\" because it will help the Alliance improve its transparency.", "type": "display"}, {"id": "field-1767742035206", "kind": "custom", "type": "input", "label": "Custom Component", "required": false, "componentId": "share-info-publicly-toggle", "autoExtractUserData": {"target": "shareInfoPublicly"}}, {"id": "block-1767742069502", "kind": "text", "text": "In the future, you can change this setting on your [Settings page](https://worldalliance.org/settings).", "type": "display"}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	8770b39a89faa51f1814e2c93b61abf225c1d2fc31b047e20adc38a2ffe60032	2026-04-28 17:56:00.162943-07	\N
-38	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-1769022606338", "kind": "text", "text": "In this action, members will collect money owed to them in the form of “unclaimed property.” In a follow-up action, members will have the option to donate some of the money they received.\\n\\nUnclaimed property is money that is owed but could not be delivered to a person—perhaps because the person moved, or because a company lost their contact information. When this happens, the money is transferred to the government, which holds it until the owner claims it.\\n\\nRecent estimates found [1 in 7 Americans have unclaimed property](https://unclaimed.org/what-is-unclaimed-property/). To verify this, we searched the relevant state websites for the five members of our office along with each of our parents. On average, our families had $129 in unclaimed property.\\n\\nBecause this action will help members recover money that may have otherwise gone unclaimed, we suggest that members donate 50% of the money they find.\\n\\n**Our collective goal is to donate at least $1,000 to GiveDirectly, which is about $14 per member.** A large body of research supports GiveDirectly's effectiveness, and we hope the Alliance can continue to build a relationship with them. (We previously [donated $400](https://worldalliance.org/actions/49) to GiveDirectly and [shared website feedback](https://worldalliance.org/actions/32) with them.)\\n\\nThe next page will show you how to check if you have unclaimed property.", "type": "display"}]}, {"id": "page-2", "title": "Page 2", "fields": [{"id": "block-1768541564247", "kind": "text", "text": "**Step 1**: To check if you have unclaimed properties, search “<your state/country> unclaimed properties” on Google. For example, you might search “California unclaimed property” or “France unclaimed property.”\\n\\nLook for your official government website in the search results.", "type": "display"}, {"id": "block-1768541575329", "kind": "text", "text": "We were able to find unclaimed property websites for France and Australia. We were not able to find unclaimed property websites for Slovenia, Taiwan, Switzerland, and Austria.", "type": "display", "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "validator", "validatorId": 23, "resultEquals": true}}}}, {"id": "block-1768541616279", "kind": "images", "type": "display", "images": [{"alt": "Image", "src": "https://dj92mxbdjuclo.cloudfront.net/1768541659574.webp", "caption": "Image from the California unclaimed property website."}]}, {"id": "field-1768541700113", "kind": "radio", "type": "input", "label": "Do you have any unclaimed property?\\n\\nAdditional note: if you have lived in multiple places, you could check multiple government websites.", "options": [{"label": "Yes (will reveal follow-up question)", "value": "option1"}, {"label": "No", "value": "option2"}, {"label": "I ran into problems checking", "value": "option3"}], "required": true, "defaultValue": null}, {"id": "field-1768541961044", "kind": "textarea", "rows": 1, "type": "input", "label": "What problem(s) did you run into?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1768541700113", "equals": "option3"}}}}, {"id": "field-1768542048893", "kind": "textarea", "rows": 1, "type": "input", "label": "How much money did you find?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1768541700113", "equals": "option1"}}}}, {"id": "field-1768542078826", "kind": "radio", "type": "input", "label": "Did you claim your unclaimed property?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}], "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1768541700113", "equals": "option1"}}}}, {"id": "field-1768542411891", "kind": "textarea", "rows": 1, "type": "input", "label": "Why did you choose to not claim your unclaimed property?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1768542078826", "equals": "option2"}}}}, {"id": "block-1768542475190", "kind": "text", "text": "**Step 2 (Optional)**: We strongly recommend checking if your family members (e.g. parents, siblings, etc.) have unclaimed property; our parents had more than 100 times the unclaimed property we did.", "type": "display"}, {"id": "field-1768542566557", "kind": "radio", "type": "input", "label": "Did you check if any family members have unclaimed property?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}], "required": false}, {"id": "field-1768542589074", "kind": "textarea", "rows": 1, "type": "input", "label": "How much total money did you find for your family members?", "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1768542566557", "equals": "option1"}}}}, {"id": "field-1768542612057", "kind": "radio", "type": "input", "label": "Did you help your family members claim their unclaimed property?", "options": [{"label": "Yes", "value": "option1"}, {"label": "No", "value": "option2"}], "required": false, "visibleIfFormula": {"formula": "condition1", "conditions": {"condition1": {"kind": "equals", "when": "field-1768542566557", "equals": "option1"}}}}, {"id": "block-1768542630623", "kind": "text", "text": "**Step 3:** In a couple of weeks, we will run a follow-up action in which members may donate some of the property they claimed to GiveDirectly.", "type": "display"}, {"id": "field-1768542638474", "kind": "textarea", "rows": 1, "type": "input", "label": "During this follow-up action, how much do you expect to donate? Including any family members who received unclaimed property and may be willing to donate.", "required": true}]}], "submit": {"label": "Complete"}, "description": "", "outputViews": []}	3f55dabbe26c5a7434edf0e99f56edba6ee4902d58d5e9e9ee17cc177ef094f7	2026-04-28 17:56:00.162943-07	\N
-46	{"blocks": [{"id": "block-1", "kind": "text", "text": "The most-approved proposals were:\\n1. Donate $1,000 to [Hurricane Melissa survivors](https://www.givedirectly.org/hurricanemelissa/) in Jamaica via GiveDirectly (28 members)\\n2. Donate $1,000 to [GiveDirectly](https://www.givedirectly.org/) (25 members)\\n3. Donate $1,000 to [Cool Earth](https://www.coolearth.org/) (24 members)\\n4. Donate $1,000 to [Feeding America](https://www.feedingamerica.org/) (19 members)\\n5. Donate $1,000 to the [Malala Fund](https://malala.org/) (19 members)\\n6. Give the office full discretion on how to use the $1,000 to grow the team (19 members)", "type": "display"}, {"id": "block-2", "kind": "text", "text": "The office decided to split the $1,000 between two initiatives. \\n1. $600 was donated to [Cool Earth](https://www.coolearth.org/). This amount was calculated to offset a year of CO2 emissions for all current Alliance members.\\n2. $400 was donated to [GiveDirectly](https://www.givedirectly.org/). This amount will cover about 5 months of expenditure for a single household in Kenya, Malawi, Mozambique, Rwanda, or Uganda.", "type": "display"}, {"id": "block-3", "kind": "text", "text": "Donation receipts:\\n(Note: The donor chose to cover credit card fees so that Cool Earth and GiveDirectly would receive the full amounts.)", "type": "display"}, {"id": "block-4", "kind": "images", "type": "display", "images": [{"alt": "Cool Earth receipt", "src": "https://worldalliance.org/api/images/1763935520222.webp"}]}, {"id": "block-5", "kind": "images", "type": "display", "images": [{"alt": "GiveDirectly receipt", "src": "https://worldalliance.org/api/images/1763935553152.webp"}]}]}	1784a9e244579c154ad772566575c0f7ee94dfa6861abca3cb1b000086f02caf	2026-08-10 13:02:15.753698-07	\N
-49	{"blocks": [{"id": "block-1", "kind": "text", "text": "Bhavi Patel, a journalist at Barista Magazine (\\"a destination for coffee professionals\\" with \\"tens of thousands of readers\\"), published an article about the bring-your-own cup cafe coalition we created: [https://www.baristamagazine.com/washington-cafes-are-uniting-to-combat-disposable-cup-waste-and-they-want-you-to-join-them/](https://www.baristamagazine.com/washington-cafes-are-uniting-to-combat-disposable-cup-waste-and-they-want-you-to-join-them/)", "type": "display"}, {"id": "block-2", "kind": "text", "text": "**Recall that media coverage was not itself the desired outcome of this action. The desired outcome was the cafes' adoption of a sustainable policy**, which happened in advance because the cafes could count on Alliance members to help them achieve follow-up coverage. We have now fulfilled our promise to the cafes.", "type": "display"}, {"id": "block-3", "kind": "text", "text": "Recap of what happened:\\n1. The Alliance office created [https://byoc.cafe/](https://byoc.cafe/).\\n2. The Alliance office reached out to several cafes in the Renton, WA area, asking them to adopt and advertise a bring-your-own cup policy provided that Alliance members would help them attain media coverage.\\n3. The cafes agreed to adopt the policy and printed out flyers to advertise the policy to customers.\\n4. Alliance members signed a letter asking journalists to cover the coalition of cafes.\\n5. The Alliance office sent the letter to a few relevant journalists.\\n6. Bhavi interviewed some of the cafe owners and wrote the article.", "type": "display"}, {"id": "block-4", "kind": "images", "type": "display", "images": [{"alt": "Barista Magazine article", "src": "https://worldalliance.org/api/images/1765237298519.webp"}]}]}	e3b94cb749d4bdc71a5f020b4bcb5950fe432819300ef31d2a9172702964083c	2026-08-10 13:02:15.753698-07	\N
-50	{"blocks": [{"id": "block-1", "kind": "text", "text": "**GiveDirectly**", "type": "display"}, {"id": "block-2", "kind": "text", "text": "Survey responses suggested 3 ways to improve GiveDirectly’s website:\\n1. Remove the interactive elements from the “Giving cash is” section.\\n2. Display recipient stories by default instead of placing them behind portraits.\\n3. Replace longer stories with short quotes.", "type": "display"}, {"id": "block-3", "kind": "text", "text": "We sent this information to Olivia, a senior manager of growth at GiveDirectly. Her response:", "type": "display"}, {"id": "block-4", "kind": "quote", "text": "Thanks so much for putting this together and sharing! Really helpful insights — several of them touching on improvements we're currently making for the website, e.g. formatting for the recipient stories. We're planning to move towards this new card design — will look into shortening the quotes as well based on your feedback.", "type": "display"}, {"id": "block-5", "kind": "images", "type": "display", "images": [{"alt": "New GiveDirectly card design", "src": "https://worldalliance.org/api/images/1765308908685.webp"}]}, {"id": "block-6", "kind": "text", "text": "In a follow-up call, Olivia indicated interest in future collaboration with the Alliance, e.g. to test strategies for word-of-mouth donation recommendations.", "type": "display"}, {"id": "block-7", "kind": "text", "text": "**New Incentives**", "type": "display"}, {"id": "block-8", "kind": "text", "text": "Survey responses indicated “Vaccinations Encouraged” was very confusing. A majority of members (18/30) guessed “Vaccinations Encouraged” meant the number of people to whom New Incentives recommended vaccinations. The intended meaning of \\"Vaccinations encouraged\\" is the number of vaccinations incentivized by corresponding cash transfers.", "type": "display"}, {"id": "block-9", "kind": "text", "text": "We sent this information to New Incentives’ Communications Manager. She thanked us for the information and indicated she would talk to her team and brainstorm ideas for more effective communication.", "type": "display"}, {"id": "block-10", "kind": "text", "text": "**Learning Alliance**", "type": "display"}, {"id": "block-11", "kind": "text", "text": "Members understood the goal of the Learning Alliance, but did not understand what the Learning Alliance actually did. A majority of responses (17/30) expressed difficulty in locating or understanding information, often complaining that it was buried in dense paragraphs.", "type": "display"}, {"id": "block-12", "kind": "text", "text": "We sent this information to the founders of the Learning Alliance. They thanked us for the feedback, which supported their own beliefs on how to improve their website. They are currently prioritizing new programs and training staff, but hope to revise their website in the first half of 2026.", "type": "display"}]}	9dac88f8055f1d2fc341235d521bc720b4eaf4f05fbb4af765a585582ad1f2f1	2026-08-10 13:02:15.753698-07	\N
-53	{"blocks": [{"id": "block-1", "kind": "text", "text": "Members collected a total of 57 kg (126 lbs) of e-waste and plan to dispose of it this week.", "type": "display"}, {"id": "block-2", "kind": "images", "type": "display", "images": [{"alt": "Some photos of e-waste collected by members", "src": "https://dj92mxbdjuclo.cloudfront.net/1768418139810.webp"}]}]}	b4ac3ab51b76c83ec2ad4bd983aa65b327babba2d2bd30a12bad49d2b1719cd1	2026-08-10 13:02:15.753698-07	\N
+2000	{"blocks": [{"id": "block-update-100-0", "kind": "text", "text": "Across 29 streets and parks, members collected 64 bags of litter in a single week.", "type": "display"}, {"id": "block-update-100-1", "kind": "text", "text": "The strangest find was a full set of bowling pins, now living a second life in a community garden.", "type": "display"}]}	7f1d00ebfa7f9998ee872afa67618846cd995a3ccbe57247ffd8a836d721e3cb	2025-12-27 10:00:00-08	\N
+1000	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-100-0", "kind": "text", "text": "Wear gloves, and leave anything sharp or hazardous for your local council to collect.", "type": "display"}, {"id": "field-100-1", "kind": "checkbox", "type": "input", "label": "I spent 20 minutes picking up litter", "required": true}, {"id": "field-100-2", "kind": "number", "type": "input", "label": "How many bags did you fill?", "required": false}, {"id": "field-100-3", "kind": "textarea", "rows": 3, "type": "input", "label": "What was the strangest thing you found?", "required": false}]}], "outputViews": []}	3c7c5ec3c98e71410a4ead352a2b53446743d5d07221beb8806cf45418b5ab81	2025-12-27 10:00:00-08	\N
+1001	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-101-0", "kind": "radio", "type": "input", "label": "Did you already have a library card?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "field-101-1", "kind": "checkbox", "type": "input", "label": "I borrowed a book", "required": true}, {"id": "field-101-2", "kind": "textarea", "rows": 3, "type": "input", "label": "Which book did you borrow?", "required": false}]}], "outputViews": []}	e3bb92269b63b02c85036dab9a067b997c9a6524e3eaf4fc1b992bb55965a227	2025-12-27 10:00:00-08	\N
+2001	{"blocks": [{"id": "block-update-101-0", "kind": "text", "text": "18 members signed up for their first library card, and members borrowed 41 books in total.", "type": "display"}]}	70cadff013380fdcf1e7647a165d32f1b70665bf4ecf6ae598491f7a11bb6bd6	2025-12-27 10:00:00-08	\N
+1002	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-102-0", "kind": "textarea", "rows": 3, "type": "input", "label": "Which book do you recommend?", "required": false}, {"id": "field-102-1", "kind": "textarea", "rows": 3, "type": "input", "label": "Why should another member read it?", "required": false}]}], "outputViews": []}	3d526bfe6774edc1479cf4f84003766e8fe578dfc8f8e55fd21da28394e52ba1	2025-12-27 10:00:00-08	\N
+1003	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "block-103-0", "kind": "header", "text": "Step 1", "type": "display", "level": 4}, {"id": "field-103-1", "kind": "number", "type": "input", "label": "What temperature did your fridge read?", "required": false}, {"id": "block-103-2", "kind": "header", "text": "Step 2", "type": "display", "level": 4}, {"id": "field-103-3", "kind": "radio", "type": "input", "label": "Did the paper slide out easily?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "field-103-4", "kind": "checkbox", "type": "input", "label": "I adjusted my fridge's setting if needed", "required": true}]}], "outputViews": []}	00864f46116befc356a5b664b290f170aee0fbdd0c55d5e32f7a57eb96cdc54d	2025-12-27 10:00:00-08	\N
+2004	{"blocks": [{"id": "block-update-104-0", "kind": "text", "text": "Members in 22 areas found a rebate, averaging $45 per barrel.", "type": "display"}]}	d6915f1984e624e1abde564b184ca7b4360dd63c6045d92c063ea891b7a0a298	2025-12-27 10:00:00-08	\N
+2003	{"blocks": [{"id": "block-update-103-0", "kind": "text", "text": "One in three members found their fridge set colder than the recommended range, and most adjusted it on the spot.", "type": "display"}, {"id": "block-update-103-1", "kind": "text", "text": "Seven members found a worn door seal.", "type": "display"}]}	f6217d5d39dba77cfcca0e7f05bcd5ddecb807845d2d89c3b38fc98e3e8bc6d9	2025-12-27 10:00:00-08	\N
+1004	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-104-0", "kind": "radio", "type": "input", "label": "Does your area offer a rebate?", "options": [{"label": "Yes", "value": "yes"}, {"label": "No", "value": "no"}], "required": true}, {"id": "field-104-1", "kind": "number", "type": "input", "label": "If so, how much is it, in dollars?", "required": false}, {"id": "field-104-2", "kind": "textarea", "rows": 3, "type": "input", "label": "Any conditions worth knowing?", "required": false}]}], "outputViews": []}	b4a7dac842de6be1bdbe41787fd05e95c81d4ba989a1827d759582ff8c2ea7a1	2025-12-27 10:00:00-08	\N
+1005	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-105-0", "kind": "textarea", "rows": 3, "type": "input", "label": "Who did you thank?", "required": false}, {"id": "field-105-1", "kind": "checkbox", "type": "input", "label": "I delivered my note", "required": true}]}], "outputViews": []}	a96895985f1308cb8931b66a40c75c24326d02d03a0c0a83b1aec34405d85c10	2025-12-27 10:00:00-08	\N
+1006	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-106-0", "kind": "radio", "type": "input", "label": "Which project should we take on?", "options": [{"label": "Plant pollinator patches", "value": "plant-pollinator-patches"}, {"label": "Repair café weekend", "value": "repair-caf-weekend"}, {"label": "Coat drive", "value": "coat-drive"}], "required": true}, {"id": "field-106-1", "kind": "textarea", "rows": 3, "type": "input", "label": "Anything you'd add?", "required": false}]}], "outputViews": []}	cf0efa54e4a113a8751866b2ba359fade59efa2e03aadf3d1f60274137e50532	2025-12-27 10:00:00-08	\N
+1007	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-107-0", "kind": "textarea", "rows": 3, "type": "input", "label": "Which past project did you enjoy most?", "required": false}, {"id": "field-107-1", "kind": "textarea", "rows": 3, "type": "input", "label": "What would you change?", "required": false}]}], "outputViews": []}	b5367d0bf47f20d13eac75c04ad4335df00128bcdb91c79c05c4999e589a2c7c	2025-12-27 10:00:00-08	\N
+1008	{"pages": [{"id": "page-1", "title": "Page 1", "fields": [{"id": "field-108-0", "kind": "textarea", "rows": 3, "type": "input", "label": "Where will your patch go?", "required": false}, {"id": "field-108-1", "kind": "textarea", "rows": 3, "type": "input", "label": "Which three plants did you choose?", "required": false}]}], "outputViews": []}	4176bf09b09cc7beda745aefd110fdc333318e5a770e7a315b96a31422dbc5c2	2025-12-27 10:00:00-08	\N
 \.
 
 
@@ -581,49 +167,17 @@ COPY public.form (id, title, "createdAt", "updatedAt", "formSnapshotId", "delete
 3	Onboarding form	2025-08-27 11:54:11.161537-07	2026-02-04 14:14:53.762397-08	29	\N	v1
 5	Reliability form 25OCT28 update	2025-09-01 14:03:55.41553-07	2026-02-07 11:05:31.879747-08	1	\N	v1
 6	Contract form	2025-09-08 16:18:14.893824-07	2026-02-04 14:03:46.059357-08	41	\N	v1
-7	Platform learning form	2025-09-09 13:44:46.639269-07	2025-11-12 15:11:23.656577-08	22	\N	v1
-8	Habit change discussion form	2025-09-17 18:08:13.829348-07	2025-10-10 17:28:20.73367-07	16	\N	v1
-10	Sign BYOC Letter	2025-09-24 15:48:22.418045-07	2025-10-09 21:18:26.612126-07	20	\N	v1
-11	Unsubscribe catalog form	2025-09-24 17:20:29.129889-07	2025-09-24 17:48:09.386275-07	6	\N	v1
-12	Register on national do not mail list	2025-09-24 17:54:15.959421-07	2025-09-24 17:57:24.793762-07	5	\N	v1
-13	Instagram creation	2025-09-25 16:19:58.005803-07	2025-09-25 16:19:58.005803-07	17	\N	v1
-14	Member quotes form	2025-10-07 14:53:15.347667-07	2025-10-14 15:51:21.867641-07	18	\N	v1
-22	Inequality reading	2025-10-15 12:16:32.144892-07	2026-01-29 18:48:07.03461-08	40	\N	v1
-26	Nonprofit website feedback form	2025-10-25 14:40:01.854932-07	2025-11-01 00:56:22.032766-07	9	\N	v1
-28	Reminder personalization form	2025-10-25 18:23:47.5118-07	2025-10-29 15:16:05.965226-07	10	\N	v1
-41	action suggestion form	2025-11-03 17:32:45.436472-08	2025-11-03 17:42:40.927317-08	23	\N	v1
-40	1k voting form	2025-11-03 17:14:37.422294-08	2025-11-04 11:19:24.532613-08	24	\N	v1
-42	Make a plan for next week’s pothole-related task form	2025-11-11 18:50:32.510316-08	2025-11-12 10:41:26.604932-08	27	\N	v1
-43	Approve proposals for how to spend $1,000 form	2025-11-11 19:34:21.345188-08	2025-11-11 23:15:23.40218-08	25	\N	v1
-44	Notify your local government about a pothole in your community Form	2025-11-11 20:01:06.780106-08	2025-11-19 19:28:38.730704-08	28	\N	v1
-45	Conduct a member oversight review of the Alliance	2025-11-21 16:35:21.003213-08	2025-11-25 19:39:22.613284-08	2	\N	v1
-46	Untitled Form	2025-12-02 21:16:39.029666-08	2025-12-03 00:36:46.776485-08	13	\N	v1
-47		2025-12-09 16:38:11.750791-08	2025-12-11 16:55:19.745297-08	37	\N	v1
-51	Untitled Form	2025-12-24 21:52:14.715968-08	2026-01-01 17:24:05.685742-08	3	\N	v1
-48	Public AI data privacy survey	2025-12-11 15:18:03.925329-08	2025-12-23 10:51:32.419843-08	34	\N	v1
-50	Invite friends and family to fill out our AI privacy survey	2025-12-16 21:48:00.276456-08	2025-12-19 10:05:52.742438-08	11	\N	v1
-49	Untitled Form	2025-12-16 21:41:26.668186-08	2025-12-16 23:25:19.135234-08	26	\N	v1
-52	Review three previous Alliance actions	2025-12-25 23:23:47.290928-08	2026-01-05 12:27:53.735676-08	30	\N	v1
-53	Untitled Form	2026-01-07 16:41:21.454524-08	2026-01-08 10:07:29.764072-08	35	\N	v1
-54	Untitled Form	2026-01-07 18:54:07.385983-08	2026-01-09 20:55:48.043296-08	7	\N	v1
-55	Untitled Form	2026-01-14 15:44:55.705297-08	2026-01-14 15:55:59.759828-08	8	\N	v1
-57	Properly dispose of the e-waste you collected	2026-01-14 17:16:37.168334-08	2026-01-15 16:50:48.39163-08	33	\N	v1
-59	Untitled Form	2026-01-14 16:47:14.342213-08	2026-01-14 20:15:18.402055-08	32	\N	v1
-63	Collect unclaimed property for a potential future donation form	2026-01-16 23:12:56.271384-08	2026-01-28 12:27:22.683399-08	38	\N	v1
-64	Contribute to a discussion about Alliance culture form	2026-01-29 15:16:04.462161-08	2026-01-29 20:20:56.621282-08	42	\N	v1
 65	Explore the platform form	2026-01-29 16:15:40.807213-08	2026-02-04 14:19:56.573105-08	43	\N	v1
-66	Read about Alliance growth plans form	2026-02-05 16:31:35.903469-08	2026-02-06 20:57:12.858578-08	36	\N	v1
-67	Consider inviting new members to the Alliance form	2026-02-05 16:46:27.221622-08	2026-02-06 22:20:32.381495-08	19	\N	v1
 68	Test current action form	2026-02-11 12:07:55.737076-08	2026-02-11 12:07:55.737076-08	44	\N	v1
-38	Reliability plan form (2)	2025-10-29 15:21:57.700367-07	2025-10-29 15:22:35.10144-07	4	\N	12
-39	Reliability form 25OCT28 update	2025-10-29 15:22:17.812873-07	2025-10-29 17:46:15.698255-07	12	\N	13
-58	Untitled Form	2026-01-14 16:47:14.342213-08	2026-01-14 16:47:14.342213-08	14	\N	1m
-23	[DUMMY] Invite page form	2025-10-15 19:02:04.205146-07	2025-10-15 19:02:32.83513-07	15	\N	n
-37	Untitled Form	2025-10-29 11:15:19.830556-07	2025-10-29 14:59:46.697711-07	21	\N	11
-56	Untitled Form	2026-01-14 16:47:14.342213-08	2026-01-14 16:47:14.342213-08	14	\N	1k
-60	Properly dispose of the e-waste you collected	2026-01-14 17:16:37.168213-08	2026-01-14 17:43:12.533213-08	31	\N	1o
-61	Untitled Form	2026-01-14 16:47:14.342213-08	2026-01-14 18:16:44.424213-08	39	\N	1p
-62	Untitled Form	2026-01-14 15:44:55.705213-08	2026-01-14 15:55:59.759213-08	8	\N	1q
+1000	Spend 20 minutes picking up litter on your street	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1000	\N	v1
+1001	Get a library card and borrow one book	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1001	\N	v1
+1002	Recommend a book to other members	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1002	\N	v1
+1003	Check your fridge temperature and door seals	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1003	\N	v1
+1004	Find out whether your area offers rain barrel rebates	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1004	\N	v1
+1005	Write a thank-you note to a public worker	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1005	\N	v1
+1006	Vote on next month's group project	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1006	\N	v1
+1007	Discuss what makes a good group project	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1007	\N	v1
+1008	Plan a small pollinator patch	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	1008	\N	v1
 \.
 
 
@@ -636,24 +190,61 @@ COPY public.mail (id, "sentMessageId", "to", status, "emailType", cid, "clickedL
 
 
 --
--- Data for Name: mms; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.mms (id, "to", "from", body, status, "twilioSid", "errorMessage", "createdAt", "updatedAt", "errorCode", cid, "clickedLink", "deletedAt") FROM stdin;
-\.
-
-
---
 -- Data for Name: user; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public."user" (id, name, email, password, "createdAt", "updatedAt", admin, "profilePicture", "profileDescription", over18, "referredById", "cityId", "referralCode", anonymous, "phoneNumber", "emailVerified", "socialNotifsPreference", "turnedOffAllNotifs", "emailNotifsForActions", "textNotifsForActions", "pushNotifsForActions", staff, "welcomeMailId", "forumDigestPreference", "preferredReminderTime", "timeZone", "shareEmailWithCommunityLead", "sharePhoneNumberWithCommunityLead", "formDataPreference", "customCityString", "shareInfoPublicly", "pushesForLikes", "pushesForComments", "pushesForFriendRequests", "optInMmsId", "undergoingGroupAssignment", "remindAboutUncompletedGroupMembers", "referredByInviteId", "pendingCommunityId", "phoneNumberUnsubscribed", "receiveReplyNotifications", "pushesForMessages", "referralSource", "pushesForActionUpdates", "clusterId", "referredByCampaignId", ambassador, "referredByShareUrlId", "inviteAssignmentKind", "inviteAssignmentCommunityId", "staffTitle", "staffDisplayOrder", "staffLink", "switchedDomainAt", "pushesForNewGroupMembers", "textsForNewGroupMembers", "sessionGeneration", "deletedAt", "isTestUser", "contractReminderSentAt", "inAppByDefault", "pushByDefault", "textByDefault", "emailByDefault") FROM stdin;
-23	Shreshth Srivastava	user23@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-09-18 16:37:49.301944-07	2026-01-14 16:59:50.442335-08	f	\N	Trying to help others as much as I can :)	\N	7	\N	lsupo9yhyoo	f	\N	f	all	f	f	t	f	f	\N	off	14:00:00	America/Los_Angeles	t	f	private	\N	t	t	t	t	\N	f	t	\N	\N	f	t	t	referral_link	t	\N	\N	f	\N	\N	\N	\N	0	\N	\N	t	f	0	\N	f	\N	t	f	t	f
-24	Eamon OCearuil	user24@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-09-18 16:55:45.493649-07	2026-01-13 14:24:36.162317-08	f	\N	I believe that most of the challenges we face can be solved through coordinated, collective action.\n\n	\N	7	\N	lw1i4hq76hs	f	\N	f	all	f	f	t	f	f	\N	off	14:30:00	America/Bogota	t	t	public	\N	f	t	t	t	\N	f	t	\N	\N	f	t	t	referral_link	t	\N	\N	f	\N	\N	\N	\N	0	\N	\N	t	f	0	\N	f	\N	t	f	t	f
-10	Mark Xu	user10@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-07-19 16:28:41.545197-07	2026-01-30 16:00:18.769544-08	t	1763446793321.webp	I lead the Alliance with [Sidney Hough](https://worldalliance.org/member/7). I'm interested in the ways that trust facilitates coordination.\n\nI was previously a researcher at the [Alignment Research Center](https://alignment.org), where I worked to prevent AI deception. Before that, I studied mathematics and computer science at Caltech.\n\nI live in San Francisco, California, USA. I enjoy backpacking, birding, and cooking. My personal website is [markxu.com](https://markxu.com).	\N	\N	\N	xcqtspgf0gh	f	\N	f	all	f	f	t	f	t	\N	off	19:00:00	America/Los_Angeles	t	t	public	\N	t	t	t	t	\N	f	t	\N	\N	f	t	t	none	t	\N	\N	f	\N	\N	\N	\N	0	\N	\N	t	f	0	\N	f	\N	t	f	t	f
-7	Sidney Hough	user7@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-07-05 11:23:03.948484-07	2026-01-28 14:56:48.486266-08	t	\N	I lead the Alliance with [Mark Xu](https://worldalliance.org/member/10). I believe that if individual people around the world can rely on one another, we can make significant progress on our greatest shared problems. I am personally excited about how we can eventually conduct large-scale nature preservation and restoration.\n\nI live in San Francisco, California, USA. [sidney.com](https://sidney.com)	\N	\N	\N	09vjxetx3lwd	f	\N	f	all	f	f	t	f	t	\N	daily	20:00:00	America/Los_Angeles	t	t	public	\N	t	t	t	t	\N	f	t	\N	\N	f	t	t	none	t	\N	\N	f	\N	\N	\N	\N	0	\N	\N	t	f	0	\N	f	\N	t	f	t	f
-15	Casey Manning	user15@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-08-30 12:33:31.360133-07	2026-01-29 17:49:18.152935-08	t	\N	Tell me if you find any bugs.	\N	7	\N	0n8p16at3wh	f	\N	f	all	f	f	t	f	t	\N	off	16:00:00	America/Los_Angeles	t	t	public	\N	t	t	t	t	\N	f	t	\N	\N	f	t	t	referral_link	t	\N	\N	f	\N	\N	\N	\N	0	\N	\N	t	f	0	\N	f	\N	t	f	t	f
-11	Grant Hough	user11@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-08-25 18:54:57.805462-07	2026-01-30 15:41:31.63535-08	t	\N	I study EECS @ UC Berkeley. I like skiing, biking, hiking, and taking pictures.\n\n[granthough.com](https://granthough.com)	t	7	\N	wrpzq7q80jm	f	\N	f	all	f	f	t	f	f	\N	off	12:00:00	America/Los_Angeles	t	t	public	\N	t	t	t	t	\N	f	t	\N	\N	f	t	t	referral_link	t	\N	\N	f	\N	\N	\N	\N	0	\N	\N	t	f	0	\N	f	\N	t	f	t	f
+COPY public."user" (id, name, email, password, "createdAt", "updatedAt", admin, "profilePicture", "profileDescription", over18, "referredById", "cityId", "referralCode", anonymous, "phoneNumber", "emailVerified", "socialNotifsPreference", "turnedOffAllNotifs", "emailNotifsForActions", "textNotifsForActions", "pushNotifsForActions", staff, "welcomeMailId", "forumDigestPreference", "preferredReminderTime", "timeZone", "shareEmailWithCommunityLead", "sharePhoneNumberWithCommunityLead", "formDataPreference", "customCityString", "shareInfoPublicly", "pushesForLikes", "pushesForComments", "pushesForFriendRequests", "optInMmsId", "undergoingGroupAssignment", "remindAboutUncompletedGroupMembers", "referredByInviteId", "pendingCommunityId", "phoneNumberUnsubscribed", "receiveReplyNotifications", "pushesForMessages", "referralSource", "pushesForActionUpdates", "clusterId", "referredByCampaignId", ambassador, "referredByShareUrlId", "inviteAssignmentKind", "inviteAssignmentCommunityId", "staffTitle", "staffDisplayOrder", "staffLink", "switchedDomainAt", "pushesForNewGroupMembers", "textsForNewGroupMembers", "sessionGeneration", "deletedAt", "isTestUser", "contractReminderSentAt", "inAppByDefault", "pushByDefault", "textByDefault", "emailByDefault", "phoneNumberVerifiedAt", "phoneConfirmationRequired") FROM stdin;
+128	Member Percy Wobblestone	member128@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-25 23:00:00-08	2025-12-25 23:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed128	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+100	Admin Ana Ortiz	member100@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-12 19:00:00-08	2025-12-12 19:00:00-08	t	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed100	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+101	Admin Barnaby Quill	member101@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 20:00:00-08	2025-12-13 20:00:00-08	t	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed101	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+102	Admin Wren Fiddlesworth	member102@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 21:00:00-08	2025-12-14 21:00:00-08	t	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed102	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+103	Leader Pip Marigold	member103@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 22:00:00-08	2025-12-15 22:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed103	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+104	Leader Otto Bramblecrest	member104@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 23:00:00-08	2025-12-16 23:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed104	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+105	Leader Juniper Vale	member105@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-18 00:00:00-08	2025-12-18 00:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed105	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+106	Leader Rufus Tinkerton	member106@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-19 01:00:00-08	2025-12-19 01:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed106	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+107	Leader Mabel Sprocket	member107@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 02:00:00-08	2025-12-20 02:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed107	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+108	Member Gilbert Pebbleton	member108@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 19:00:00-08	2025-12-20 19:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed108	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+109	Member Lulu Fernwhistle	member109@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 20:00:00-08	2025-12-21 20:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	\N	\N	\N	seed109	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+110	Member Ziggy Cobblestone	member110@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 21:00:00-08	2025-12-22 21:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	\N	\N	\N	seed110	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+111	Member Hazel Nutley	member111@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 22:00:00-08	2025-12-23 22:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	\N	\N	\N	seed111	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+112	Member Milo Featherby	member112@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 23:00:00-08	2025-12-24 23:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	\N	\N	\N	seed112	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+113	Member Poppy Larkspur	member113@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-26 00:00:00-08	2025-12-26 00:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	\N	\N	\N	seed113	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+114	Member Fennel Brightwater	member114@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-27 01:00:00-08	2025-12-27 01:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed114	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+115	Member Tansy Tumbleweed	member115@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 02:00:00-08	2025-12-13 02:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed115	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+116	Member Rocco Puddlefoot	member116@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 19:00:00-08	2025-12-13 19:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed116	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+117	Member Esme Starling	member117@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 20:00:00-08	2025-12-14 20:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed117	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+118	Member Archie Bumblebrook	member118@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 21:00:00-08	2025-12-15 21:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed118	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+119	Member Clementine Ruff	member119@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 22:00:00-08	2025-12-16 22:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed119	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+120	Member Teddy Merriweather	member120@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 23:00:00-08	2025-12-17 23:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed120	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+121	Member Nell Copperpot	member121@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-19 00:00:00-08	2025-12-19 00:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed121	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+122	Member Bodhi Windlass	member122@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 01:00:00-08	2025-12-20 01:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed122	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+123	Member Ivy Thimble	member123@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 02:00:00-08	2025-12-21 02:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	\N	\N	\N	seed123	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+124	Member Oscar Grumbleton	member124@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 19:00:00-08	2025-12-21 19:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	\N	\N	\N	seed124	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+125	Member Daisy Lanternhill	member125@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 20:00:00-08	2025-12-22 20:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	\N	\N	\N	seed125	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+126	Member Ferris Wheelwright	member126@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 21:00:00-08	2025-12-23 21:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	\N	\N	\N	seed126	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+127	Member Margo Dumpling	member127@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 22:00:00-08	2025-12-24 22:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	\N	\N	\N	seed127	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+129	Member Lottie Saltmarsh	member129@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-27 00:00:00-08	2025-12-27 00:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed129	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+130	Member Basil Crumbsworth	member130@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 01:00:00-08	2025-12-13 01:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed130	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+131	Member Olive Pennywhistle	member131@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 02:00:00-08	2025-12-14 02:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed131	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+132	Member Hector Mudlark	member132@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 19:00:00-08	2025-12-14 19:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed132	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+133	Member Rosalind Kettle	member133@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 20:00:00-08	2025-12-15 20:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed133	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+134	Member Jasper Fizzwick	member134@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 21:00:00-08	2025-12-16 21:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed134	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+135	Member Maisie Haystack	member135@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 22:00:00-08	2025-12-17 22:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed135	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+136	Member Cosmo Driftwood	member136@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-18 23:00:00-08	2025-12-18 23:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed136	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+137	Member Dot Applegate	member137@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 00:00:00-08	2025-12-20 00:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	\N	\N	\N	seed137	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+138	Member Felix Grimsby	member138@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 01:00:00-08	2025-12-21 01:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	\N	\N	\N	seed138	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+139	Member Greta Honeycomb	member139@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 02:00:00-08	2025-12-22 02:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	\N	\N	\N	seed139	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+140	Member Monty Buttonwood	member140@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 19:00:00-08	2025-12-22 19:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	\N	\N	\N	seed140	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+141	Member Prue Weatherby	member141@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 20:00:00-08	2025-12-23 20:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	\N	\N	\N	seed141	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+142	Member Stanley Rumbleforth	member142@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 21:00:00-08	2025-12-24 21:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed142	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+143	Member Trixie Lamplighter	member143@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-25 22:00:00-08	2025-12-25 22:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed143	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+144	Member Augie Pickering	member144@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-26 23:00:00-08	2025-12-26 23:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed144	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+145	Member Beatrix Quillfeather	member145@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 00:00:00-08	2025-12-13 00:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed145	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+146	Member Cyrus Mossbottom	member146@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 01:00:00-08	2025-12-14 01:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed146	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+147	Member Delphine Spark	member147@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 02:00:00-08	2025-12-15 02:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed147	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+148	Member Edgar Plumtree	member148@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 19:00:00-08	2025-12-15 19:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed148	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+149	Member Frankie Cloudberry	member149@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 20:00:00-08	2025-12-16 20:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed149	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+150	Member Gwendolyn Bramble	member150@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 21:00:00-08	2025-12-17 21:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed150	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
 \.
 
 
@@ -677,24 +268,72 @@ COPY public.form_response (id, "formId", answers, "userId", "visibilityValidator
 -- Data for Name: action_activity; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.action_activity (id, "actionId", "userId", type, "editableContentId", "declineReason", "isMoral", "outOfTime", "taskFormResponseId", "likesCount", source, "createdAt", "deletedAt") FROM stdin;
-679	11	10	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 02:35:45.797213-07	\N
-678	10	10	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 02:35:45.797214-07	\N
-677	9	10	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 02:35:45.797215-07	\N
-676	11	7	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 02:34:45.797213-07	\N
-675	10	7	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 02:34:45.797214-07	\N
-674	9	7	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 02:34:45.797215-07	\N
-681	26	15	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 05:20:45.797213-07	\N
-687	13	10	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 06:02:45.797213-07	\N
-686	12	10	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 06:02:45.797214-07	\N
-685	13	7	user_completed	\N	\N	\N	\N	\N	0	user	2025-10-19 06:02:45.797215-07	\N
-201	12	7	user_completed	\N	\N	\N	\N	\N	1	user	2025-09-30 23:10:42.026928-07	\N
-660	10	11	user_completed	\N	\N	\N	\N	\N	1	user	2025-10-19 02:28:45.797213-07	\N
-1108	60	11	user_dismissed	\N	\N	\N	\N	\N	0	user	2026-01-13 23:36:25.529804-08	\N
-1220	66	24	user_dismissed	\N	\N	\N	\N	\N	0	user	2026-01-16 03:31:05.981852-08	\N
-1222	66	11	user_dismissed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:42:08.877048-08	\N
-1219	62	24	user_dismissed	\N	\N	\N	\N	\N	0	user	2026-01-16 03:31:04.234883-08	\N
-1337	70	15	user_dismissed	\N	\N	\N	\N	\N	0	user	2026-01-28 23:53:58.857424-08	\N
+COPY public.action_activity (id, "actionId", "userId", type, "editableContentId", "declineReason", "isMoral", "outOfTime", "taskFormResponseId", "likesCount", source, "createdAt", "deletedAt", "koraOutputPublic") FROM stdin;
+1	100	100	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 10:00:00-08	\N	\N
+2	101	101	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 11:00:00-08	\N	\N
+3	103	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 12:00:00-08	\N	\N
+4	107	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 12:00:00-08	\N	\N
+5	104	103	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 13:00:00-08	\N	\N
+6	103	104	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 14:00:00-08	\N	\N
+7	106	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 15:00:00-08	\N	\N
+8	103	106	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 16:00:00-08	\N	\N
+9	101	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 17:00:00-08	\N	\N
+10	101	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 18:00:00-08	\N	\N
+11	106	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 18:00:00-08	\N	\N
+12	102	109	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 19:00:00-08	\N	\N
+13	100	110	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 20:00:00-08	\N	\N
+14	103	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 21:00:00-08	\N	\N
+15	101	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 22:00:00-08	\N	\N
+16	101	113	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 23:00:00-08	\N	\N
+17	102	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 00:00:00-08	\N	\N
+18	106	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
+19	103	115	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 01:00:00-08	\N	\N
+20	104	116	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 02:00:00-08	\N	\N
+21	100	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 03:00:00-08	\N	\N
+22	104	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 03:00:00-08	\N	\N
+23	101	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:00:00-08	\N	\N
+24	105	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+25	102	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 05:00:00-08	\N	\N
+26	107	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 05:00:00-08	\N	\N
+27	105	120	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 10:00:00-08	\N	\N
+28	107	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 11:00:00-08	\N	\N
+29	103	122	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 12:00:00-08	\N	\N
+30	103	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 13:00:00-08	\N	\N
+31	103	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 14:00:00-08	\N	\N
+32	107	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 14:00:00-08	\N	\N
+33	103	125	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 15:00:00-08	\N	\N
+34	102	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 16:00:00-08	\N	\N
+35	107	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 16:00:00-08	\N	\N
+36	103	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 17:00:00-08	\N	\N
+37	104	128	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 18:00:00-08	\N	\N
+38	107	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 19:00:00-08	\N	\N
+39	104	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 20:00:00-08	\N	\N
+40	102	132	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 22:00:00-08	\N	\N
+41	100	133	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 23:00:00-08	\N	\N
+42	107	135	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+43	103	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 02:00:00-08	\N	\N
+44	104	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 03:00:00-08	\N	\N
+45	101	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:00:00-08	\N	\N
+46	105	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+47	102	139	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 05:00:00-08	\N	\N
+48	103	140	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 10:00:00-08	\N	\N
+49	100	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 11:00:00-08	\N	\N
+50	107	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 11:00:00-08	\N	\N
+51	103	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 12:00:00-08	\N	\N
+52	107	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 12:00:00-08	\N	\N
+53	103	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 13:00:00-08	\N	\N
+54	107	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 13:00:00-08	\N	\N
+55	103	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 14:00:00-08	\N	\N
+56	101	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 15:00:00-08	\N	\N
+57	105	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 15:00:00-08	\N	\N
+58	102	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 16:00:00-08	\N	\N
+59	106	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 16:00:00-08	\N	\N
+60	102	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 17:00:00-08	\N	\N
+61	106	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 17:00:00-08	\N	\N
+62	103	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 18:00:00-08	\N	\N
+63	103	149	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 19:00:00-08	\N	\N
+64	101	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 20:00:00-08	\N	\N
+65	105	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
 \.
 
 
@@ -719,8 +358,6 @@ COPY public.action_activity_comment_likes_user ("actionActivityCommentId", "user
 --
 
 COPY public.action_activity_likes_user ("actionActivityId", "userId") FROM stdin;
-201	10
-660	7
 \.
 
 
@@ -729,83 +366,20 @@ COPY public.action_activity_likes_user ("actionActivityId", "userId") FROM stdin
 --
 
 COPY public.action_authors_user ("actionId", "userId") FROM stdin;
-14	10
-14	7
-18	10
-18	7
-52	10
-52	7
-52	24
-54	10
-54	7
-54	24
-53	10
-53	7
-53	24
-51	10
-51	7
-51	24
-50	10
-50	7
-50	24
-48	10
-48	7
-48	24
-49	10
-49	7
-47	10
-47	7
-32	10
-32	7
-34	10
-34	7
-26	10
-26	7
-13	10
-13	7
-11	10
-11	7
-10	10
-10	7
-9	10
-9	7
-56	10
-56	7
-56	24
-55	10
-55	7
-57	10
-57	7
-57	24
-58	10
-58	7
-59	7
-59	10
-60	7
-60	24
-60	10
-60	23
-62	23
-62	10
-62	7
-64	23
-64	10
-64	24
-64	7
-66	23
-66	10
-66	7
-70	23
-70	10
-70	7
-71	10
-71	7
-72	10
-72	7
-73	10
-73	7
-74	10
-74	7
+9	100
+10	101
+11	102
+72	100
+75	101
+100	102
+101	100
+102	101
+103	102
+104	100
+105	101
+106	102
+107	100
+108	101
 \.
 
 
@@ -813,7 +387,7 @@ COPY public.action_authors_user ("actionId", "userId") FROM stdin;
 -- Data for Name: action_cohort_decision; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.action_cohort_decision (id, "actionId", "userId", included, reason, "resolvedAt", "deletedAt") FROM stdin;
+COPY public.action_cohort_decision (id, "actionId", "userId", included, reason, "resolvedAt", "deletedAt", optional) FROM stdin;
 \.
 
 
@@ -830,83 +404,40 @@ COPY public.action_cohort_decision_correction (id, "decisionId", "previousInclud
 --
 
 COPY public.action_event (id, title, description, date, "updatedAt", "actionId", "newStatus", "suiteManaged", "deletedAt") FROM stdin;
-38	Action completed		2025-10-14 19:26:36.801213-07	2025-10-14 19:26:36.977468-07	13	completed	f	\N
-34	Members taking action		2025-10-09 21:14:47.060213-07	2025-10-15 21:13:46.040093-07	14	member_action	f	\N
 14	Members taking action		2025-08-30 15:45:01.287213-07	2025-08-30 15:45:46.065333-07	9	member_action	f	\N
-36	Members taking action		2025-10-09 21:15:02.323213-07	2025-10-16 20:08:45.836279-07	18	member_action	f	\N
-18	Members taking action		2025-08-16 13:04:45.797213-07	2025-09-09 13:05:53.16618-07	12	member_action	f	\N
 16	Members taking action		2025-08-26 14:05:45.797213-07	2025-09-01 14:06:45.9363-07	10	member_action	f	\N
-19	Members taking action		2025-09-17 19:05:44.836213-07	2025-09-17 19:05:44.972715-07	13	member_action	f	\N
-35	Pending office action		2025-10-16 22:27:45.797213-07	2025-10-09 21:14:47.66354-07	14	office_action	f	\N
-37	Pending office action		2025-10-16 22:27:45.797213-07	2025-10-09 21:15:02.574874-07	18	office_action	f	\N
-88	Pending office action		2025-11-19 01:26:45.797213-08	2025-11-11 20:51:21.738056-08	49	office_action	t	\N
-45	Pending office action		2025-10-25 01:26:45.797213-07	2025-10-16 14:26:52.928069-07	26	office_action	f	\N
-44	Members taking action		2025-10-17 21:27:45.797213-07	2025-10-25 01:27:46.132514-07	26	member_action	f	\N
-92	Action completed		2025-11-19 11:09:13.041213-08	2025-11-19 11:09:13.133014-08	18	completed	f	\N
-93	Action completed		2025-11-19 11:09:22.502213-08	2025-11-19 11:09:22.593661-08	34	completed	f	\N
-94	Action completed		2025-11-19 11:09:34.921213-08	2025-11-19 11:09:34.994738-08	26	completed	f	\N
-90	Action completed	This action is no longer part of onboarding.	2025-11-12 15:15:01.496213-08	2025-11-12 15:15:01.645052-08	12	completed	f	\N
-62	Pending office action		2025-11-03 00:26:45.797213-08	2025-10-26 19:27:49.960201-07	32	office_action	f	\N
-87	Action completed		2025-11-19 01:26:45.797213-08	2025-11-11 20:51:21.718377-08	48	completed	t	\N
-60	Pending office action		2025-11-03 00:26:45.797213-08	2025-10-26 19:27:28.17576-07	34	office_action	f	\N
 17	Members taking action		2025-08-15 23:18:45.797213-07	2025-09-08 16:19:45.827871-07	11	member_action	f	\N
-61	Members taking action		2025-10-26 19:27:49.587213-07	2025-11-03 00:27:46.10166-08	32	member_action	f	\N
-59	Members taking action		2025-10-26 19:26:45.797213-07	2025-11-03 00:27:46.10166-08	34	member_action	f	\N
-71	Members taking action		2025-11-03 18:27:45.797213-08	2025-11-03 18:10:35.904518-08	47	member_action	t	\N
-72	Members taking action		2025-11-03 18:27:45.797213-08	2025-11-03 18:10:35.922193-08	46	member_action	t	\N
-73	Pending office action		2025-11-11 01:26:45.797213-08	2025-11-03 18:10:36.099193-08	47	office_action	t	\N
-74	Pending office action		2025-11-11 01:26:45.797213-08	2025-11-03 18:10:36.102865-08	46	office_action	t	\N
-80	Pending office action		2025-11-26 01:26:45.797213-08	2025-11-11 20:49:22.179065-08	50	office_action	t	\N
-85	Members taking action		2025-11-11 20:51:21.503213-08	2025-11-11 20:51:21.594172-08	48	member_action	t	\N
-86	Members taking action		2025-11-11 20:51:21.503213-08	2025-11-11 20:51:21.626573-08	49	member_action	t	\N
-96	Action completed		2025-11-24 15:21:23.614213-08	2025-11-24 15:21:23.734275-08	49	completed	f	\N
-95	Action completed		2025-11-12 15:19:45.797213-08	2025-11-24 15:20:18.751832-08	47	completed	f	\N
-99	Members taking action		2025-11-25 19:29:05.935213-08	2025-11-25 19:29:06.031243-08	51	member_action	t	\N
-100	Pending office action		2025-12-03 01:26:45.797213-08	2025-11-25 19:29:06.12217-08	51	office_action	t	\N
-79	Members taking action		2025-11-11 20:51:45.797213-08	2025-11-11 20:49:22.059383-08	50	member_action	t	\N
-101	Action completed		2025-11-27 13:10:00.508213-08	2025-11-27 13:10:00.617558-08	50	completed	f	\N
-104	Members taking action		2025-12-02 22:06:13.729213-08	2025-12-02 22:06:13.831605-08	52	member_action	t	\N
-105	Pending office action		2025-12-10 01:26:45.797213-08	2025-12-02 22:06:13.912126-08	52	office_action	t	\N
-106	Action completed		2025-12-04 11:24:45.158213-08	2025-12-04 11:24:45.285266-08	51	completed	f	\N
-107	Action completed		2025-12-09 17:15:17.216213-08	2025-12-09 17:15:17.303378-08	14	completed	f	\N
-110	Members taking action		2025-12-09 19:47:46.114213-08	2025-12-09 19:47:46.285965-08	53	member_action	t	\N
-113	Planned		2025-12-09 19:51:51.552213-08	2025-12-09 19:51:51.632964-08	54	planned	f	\N
-115	Action completed		2025-12-10 13:01:17.955213-08	2025-12-10 13:01:18.049725-08	32	completed	f	\N
-116	Members taking action		2025-12-11 18:19:37.834213-08	2025-12-11 18:19:37.958144-08	55	member_action	f	\N
-117	Members taking action		2025-12-16 22:46:41.389213-08	2025-12-16 22:46:41.511024-08	57	member_action	t	\N
-118	Members taking action		2025-12-16 22:46:41.389213-08	2025-12-16 22:46:41.57362-08	56	member_action	t	\N
-120	Pending office action		2025-12-24 01:26:45.797213-08	2025-12-16 22:46:41.725262-08	56	office_action	t	\N
-121	Action completed		2025-12-16 22:52:21.866213-08	2025-12-16 22:52:21.970889-08	52	completed	f	\N
-155	Members taking action		2026-01-29 20:27:45.797213-08	2026-01-29 19:31:12.105473-08	71	member_action	t	\N
-122	Members taking action		2025-12-30 22:27:45.797213-08	2025-12-25 23:36:55.224322-08	54	member_action	t	\N
-123	Pending office action		2026-01-07 01:26:45.797213-08	2025-12-25 23:36:55.344283-08	54	office_action	t	\N
-124	Members taking action		2025-12-30 22:27:45.797213-08	2025-12-25 23:41:19.811767-08	58	member_action	t	\N
-130	Members taking action		2026-01-07 20:24:13.745213-08	2026-01-07 20:24:14.022329-08	59	member_action	t	\N
-131	Members taking action		2026-01-07 20:24:13.745213-08	2026-01-07 20:24:14.055211-08	60	member_action	t	\N
-132	Pending office action		2026-01-15 01:26:45.797213-08	2026-01-07 20:24:14.153186-08	59	office_action	t	\N
-133	Pending office action		2026-01-15 01:26:45.797213-08	2026-01-07 20:24:14.182026-08	60	office_action	t	\N
-140	Members taking action		2026-01-15 01:26:45.797213-08	2026-01-14 18:09:37.461247-08	64	member_action	t	\N
-146	Members taking action		2026-01-14 20:10:18.415213-08	2026-01-14 20:10:18.482386-08	62	member_action	t	\N
-147	Members taking action		2026-01-14 20:10:18.415213-08	2026-01-14 20:10:18.52934-08	66	member_action	t	\N
-148	Pending office action		2026-01-22 01:26:45.797213-08	2026-01-14 20:10:18.623367-08	62	office_action	t	\N
-149	Pending office action		2026-01-22 01:26:45.797213-08	2026-01-14 20:10:18.656886-08	66	office_action	t	\N
-150	Action completed		2026-01-15 12:44:35.032213-08	2026-01-15 12:44:35.203635-08	60	completed	f	\N
-156	Pending office action		2026-02-06 01:26:45.797213-08	2026-01-29 19:31:12.234627-08	71	office_action	t	\N
-125	Action completed		2026-01-07 01:26:45.797213-08	2025-12-25 23:41:19.93396-08	58	completed	t	\N
 157	Members taking action		2026-02-04 14:23:40.556213-08	2026-02-04 14:23:40.657052-08	72	member_action	f	\N
-119	Action completed		2025-12-24 01:26:45.797213-08	2025-12-16 22:46:41.692674-08	57	completed	t	\N
-111	Action completed		2025-12-17 01:26:45.797213-08	2025-12-09 19:47:46.60531-08	53	completed	t	\N
-153	Members taking action		2026-01-22 19:27:45.797213-08	2026-01-22 14:17:01.369537-08	70	member_action	t	\N
-154	Pending office action		2026-01-30 01:26:45.797213-08	2026-01-22 19:29:15.869368-08	70	office_action	t	\N
-158	Action completed		2026-02-05 18:18:22.829213-08	2026-02-05 18:18:23.063724-08	54	completed	f	\N
-159	Action completed		2026-02-05 18:23:30.175213-08	2026-02-05 18:23:30.38412-08	59	completed	f	\N
-141	Action completed		2026-01-23 01:26:45.797213-08	2026-01-15 11:00:03.573819-08	64	completed	t	\N
-162	Pending office action		2026-02-14 01:26:45.797213-08	2026-02-06 20:45:36.984645-08	73	office_action	t	\N
-163	Pending office action		2026-02-14 01:26:45.797213-08	2026-02-06 20:45:37.030421-08	74	office_action	t	\N
-160	Members taking action		2026-02-06 20:47:45.797213-08	2026-02-06 20:49:59.797634-08	73	member_action	t	\N
-161	Members taking action		2026-02-06 20:47:45.797213-08	2026-02-06 20:45:36.8134-08	74	member_action	t	\N
 164	Members taking action		2026-02-11 12:08:05.174213-08	2026-02-11 12:08:05.193862-08	75	member_action	f	\N
 165	Pending office action		2026-02-18 12:07:58.209213-08	2026-02-11 12:08:05.21664-08	75	office_action	f	\N
+1000	Planned		2025-12-31 03:00:00-08	2025-12-27 10:00:00-08	100	planned	f	\N
+1001	Members taking action		2026-01-07 03:00:00-08	2025-12-27 10:00:00-08	100	member_action	f	\N
+1002	Pending office action		2026-01-14 03:00:00-08	2025-12-27 10:00:00-08	100	office_action	f	\N
+1003	Action completed		2026-01-16 03:00:00-08	2025-12-27 10:00:00-08	100	completed	f	\N
+1004	Planned		2026-01-07 03:00:00-08	2025-12-27 10:00:00-08	101	planned	f	\N
+1005	Members taking action		2026-01-14 03:00:00-08	2025-12-27 10:00:00-08	101	member_action	f	\N
+1006	Pending office action		2026-01-21 03:00:00-08	2025-12-27 10:00:00-08	101	office_action	f	\N
+1007	Action completed		2026-01-23 03:00:00-08	2025-12-27 10:00:00-08	101	completed	f	\N
+1008	Planned		2026-01-07 03:00:00-08	2025-12-27 10:00:00-08	102	planned	f	\N
+1009	Members taking action		2026-01-14 03:00:00-08	2025-12-27 10:00:00-08	102	member_action	f	\N
+1010	Pending office action		2026-01-21 03:00:00-08	2025-12-27 10:00:00-08	102	office_action	f	\N
+1011	Action completed		2026-01-23 03:00:00-08	2025-12-27 10:00:00-08	102	completed	f	\N
+1012	Planned		2026-01-14 03:00:00-08	2025-12-27 10:00:00-08	103	planned	f	\N
+1013	Members taking action		2026-01-21 03:00:00-08	2025-12-27 10:00:00-08	103	member_action	f	\N
+1014	Pending office action		2026-01-28 03:00:00-08	2025-12-27 10:00:00-08	103	office_action	f	\N
+1015	Action completed		2026-01-30 03:00:00-08	2025-12-27 10:00:00-08	103	completed	f	\N
+1016	Planned		2026-01-21 03:00:00-08	2025-12-27 10:00:00-08	104	planned	f	\N
+1017	Members taking action		2026-01-28 03:00:00-08	2025-12-27 10:00:00-08	104	member_action	f	\N
+1018	Pending office action		2026-02-04 03:00:00-08	2025-12-27 10:00:00-08	104	office_action	f	\N
+1019	Action completed		2026-02-06 03:00:00-08	2025-12-27 10:00:00-08	104	completed	f	\N
+1020	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	105	planned	f	\N
+1021	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	105	member_action	f	\N
+1022	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	106	planned	f	\N
+1023	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	106	member_action	f	\N
+1024	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	107	planned	f	\N
+1025	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	107	member_action	f	\N
+1026	Planned		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	108	planned	f	\N
+1027	Members taking action		2026-02-15 03:00:00-08	2025-12-27 10:00:00-08	108	member_action	f	\N
 \.
 
 
@@ -915,7 +446,6 @@ COPY public.action_event (id, title, description, date, "updatedAt", "actionId",
 --
 
 COPY public.tag (name, description, "publicDisplayName", "createdAt", "updatedAt", id, "deletedAt") FROM stdin;
-Mark	just Mark	\N	2025-10-26 15:17:43.266548-07	2025-10-26 15:17:43.266548-07	91ebbc8b-b416-49d2-bd70-d023acab72da	\N
 non-US	tag for non-US-based members	\N	2026-01-22 12:43:48.032414-08	2026-01-22 12:43:48.032414-08	17b76614-3266-4aa4-87c8-2f29516253c1	\N
 \.
 
@@ -924,20 +454,11 @@ non-US	tag for non-US-based members	\N	2026-01-22 12:43:48.032414-08	2026-01-22 
 -- Data for Name: action_update; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.action_update (id, title, date, "visibleAt", "notifyType", "actionId", "associatedEventId", "shortNotifString", "tagId", "schemaSnapshotId", "notifiedAt", "notificationMode", "recognitionPreparedAt", "notificationHeldReason", "deletedAt", "splitCollectiveResult", "nonCompleterResult", "uninvolvedResult") FROM stdin;
-1	The office will decide amongst the 5 proposals with the highest approval	2025-11-13 15:32:45.797213-08	2025-11-24 15:33:11.708213-08	none	47	95	NA	\N	45	\N	legacy	\N	\N	\N	f	\N	\N
-2	We allocated $1,000 to Cool Earth and GiveDirectly	2025-11-24 15:34:35.921213-08	2025-11-24 15:34:35.921213-08	all_members	49	96	We allocated $1,000 to Cool Earth and GiveDirectly	\N	46	2025-11-24 15:34:35.921213-08	legacy	\N	\N	\N	f	\N	\N
-3	We reported 19 potholes and 1 crumbling wall	2025-11-27 13:10:45.797213-08	2025-11-27 12:56:37.857213-08	all_members	50	101	We reported 19 potholes and 1 crumbling wall	\N	47	2025-11-27 12:56:37.857213-08	legacy	\N	\N	\N	f	\N	\N
-4	We processed the results of the member survey	2025-12-04 11:29:45.797213-08	2025-12-04 11:24:31.342213-08	all_members	51	106	We processed the results of the member survey	\N	48	2025-12-04 11:24:31.342213-08	legacy	\N	\N	\N	f	\N	\N
-5	Our bring-your-own-cup cafe coalition received media coverage	2025-12-09 17:19:45.797213-08	2025-12-09 17:15:04.919213-08	all_members	14	107	Our bring-your-own-cup cafe coalition received media coverage	\N	49	2025-12-09 17:15:04.919213-08	legacy	\N	\N	\N	f	\N	\N
-6	Nonprofits responded positively to our compiled website feedback	2025-12-10 13:03:21.763213-08	2025-12-10 13:03:21.763213-08	all_members	32	115	Nonprofits responded positively to our compiled website feedback	\N	50	2025-12-10 13:03:21.763213-08	legacy	\N	\N	\N	f	\N	\N
-7	Our survey found that most members do not want their data used for AI training	2025-12-16 22:51:45.797213-08	2025-12-16 22:51:23.342213-08	all_members	52	121	Our survey found that most members do not want their data used for AI training	\N	51	2025-12-16 22:51:23.342213-08	legacy	\N	\N	\N	f	\N	\N
-8	Our external survey found that most friends and family do not want their data used for AI training	2026-01-13 19:49:45.797213-08	2026-01-13 19:44:41.843213-08	none	56	120	Our external survey found that most friends and family do not want their data used for AI training	\N	52	2026-01-13 19:44:41.843213-08	legacy	\N	\N	\N	f	\N	\N
-9	Members collected 57 kg (126 lbs) of e-waste.	2026-01-15 12:44:45.253213-08	2026-01-15 12:44:45.253213-08	none	60	150	Members collected 55 kg (121 lbs) of e-waste.	\N	53	2026-01-15 12:44:45.253213-08	legacy	\N	\N	\N	f	\N	\N
-10	Our AI privacy survey was featured on the homepage of Digiday	2026-01-28 11:22:45.797213-08	2026-01-28 11:05:25.914213-08	all_members	56	120	Our AI privacy survey was featured on the homepage of Digiday	\N	54	2026-01-28 11:05:25.914213-08	legacy	\N	\N	\N	f	\N	\N
-11	We surpassed our $500 donation goal, so we're raising it to $1,000	2026-01-28 12:28:45.797213-08	2026-01-28 12:26:08.141213-08	all_members	70	153	We surpassed our $500 "unclaimed properties" donation goal, so we're raising it to $1,000	\N	55	2026-01-28 12:26:08.141213-08	legacy	\N	\N	\N	f	\N	\N
-12	Members expect to donate over $2,000 to GiveDirectly	2026-01-31 14:39:45.797213-08	2026-01-31 14:31:00.253213-08	none	70	154	Members expect to donate over $2,000 in unclaimed properties	\N	56	2026-01-31 14:31:00.253213-08	legacy	\N	\N	\N	f	\N	\N
-13	We added a public member directory to our "people" page	2026-02-05 18:23:45.797213-08	2026-02-05 18:17:51.447213-08	none	59	132	We added a public member directory to our "people" page	\N	57	2026-02-05 18:17:51.447213-08	legacy	\N	\N	\N	f	\N	\N
+COPY public.action_update (id, title, date, "visibleAt", "notifyType", "actionId", "associatedEventId", "shortNotifString", "tagId", "schemaSnapshotId", "notifiedAt", "notificationMode", "recognitionPreparedAt", "notificationHeldReason", "deletedAt", "splitCollectiveResult", "nonCompleterResult", "uninvolvedResult", "cardImage") FROM stdin;
+100	Members filled 64 bags of litter	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	all_members	100	1003	Members filled 64 bags of litter in one week.	\N	2000	2026-01-16 04:00:00-08	legacy	\N	\N	\N	f	\N	\N	\N
+101	Members signed up for 18 new library cards	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	all_members	101	1007	18 members got their first library card this week.	\N	2001	2026-01-23 04:00:00-08	legacy	\N	\N	\N	f	\N	\N	\N
+103	One in three fridges was set colder than needed	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	all_members	103	1015	One in three members' fridges was set colder than needed.	\N	2003	2026-01-30 04:00:00-08	legacy	\N	\N	\N	f	\N	\N	\N
+104	Most members' utilities offer a rain barrel rebate	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	all_members	104	1019	Members found rebates averaging $45.	\N	2004	2026-02-06 04:00:00-08	legacy	\N	\N	\N	f	\N	\N	\N
 \.
 
 
@@ -946,13 +467,11 @@ COPY public.action_update (id, title, date, "visibleAt", "notifyType", "actionId
 --
 
 COPY public.post (id, title, "authorId", "actionId", "createdAt", "updatedAt", deleted, pinned, "editableContentId", "visibleAt", "qaMode", "expertLabel", "notifyForReplies", "showClusterTags", "deletedAt") FROM stdin;
-5	Code of Conduct	10	\N	2025-08-30 18:10:28.182099-07	2025-10-11 15:30:29.196091-07	f	t	3	2025-08-30 18:10:28.182099-07	f	\N	f	f	\N
-9	Discussion on "Global inequality is huge”	10	\N	2025-10-16 13:22:13.260751-07	2025-10-29 23:19:20.495213-07	f	f	63	2025-10-24 11:20:22.844213-07	f	\N	f	f	\N
-6	Personal habit changes to be trialed by 100 members	7	\N	2025-09-17 18:40:45.084745-07	2026-01-01 18:40:14.694213-08	f	f	14	2025-09-17 18:40:45.084745-07	f	\N	f	f	\N
-16	Alliance culture discussion	10	\N	2026-01-29 19:14:00.523193-08	2026-02-09 17:56:45.514213-08	f	f	248	2026-02-05 22:06:19.057213-08	f	\N	f	f	\N
-15	Expert Q&A on U.S. withdrawal from international institutions	7	\N	2026-01-14 15:53:23.706317-08	2026-01-30 00:09:06.179213-08	f	f	153	2026-01-14 15:53:23.704213-08	t	\N	f	f	\N
-8	test post	15	\N	2025-10-16 12:47:09.675235-07	2025-10-16 12:48:18.687318-07	t	f	62	2025-10-19 03:46:45.797213-07	f	\N	f	f	2025-10-16 12:48:18.687318-07
-12	Public comment discussion	7	\N	2025-12-24 22:22:15.413688-08	2025-12-25 22:54:55.900417-08	t	f	137	2025-12-30 21:27:45.797213-08	f	\N	f	f	2025-12-25 22:54:55.900417-08
+100	Welcome, and how the forum works	100	\N	2026-01-02 01:00:00-08	2026-01-02 01:00:00-08	f	t	1000	2026-01-02 01:00:00-08	f	\N	f	f	\N
+101	Street sweep: share your strangest find	109	\N	2026-01-09 01:00:00-08	2026-01-09 01:00:00-08	f	f	1005	2026-01-09 01:00:00-08	f	\N	f	f	\N
+102	Book recommendations thread	116	\N	2026-01-16 01:00:00-08	2026-01-16 01:00:00-08	f	f	1011	2026-01-16 01:00:00-08	f	\N	f	f	\N
+103	Fridge results: colder isn't better	101	\N	2026-01-24 01:00:00-08	2026-01-24 01:00:00-08	f	f	1015	2026-01-24 01:00:00-08	f	\N	f	f	\N
+104	Ideas for next month's project	105	\N	2026-02-09 01:00:00-08	2026-02-09 01:00:00-08	f	f	1019	2026-02-09 01:00:00-08	f	\N	f	f	\N
 \.
 
 
@@ -969,55 +488,25 @@ COPY public.post_tag (id, "postId", name, "sortOrder", "deletedAt") FROM stdin;
 --
 
 COPY public.comment (id, "authorId", "parentObjectType", "parentObjectId", deleted, "updatedAt", "parentId", pinned, "editableContentId", "likesCount", "createdAt", "tagId", "deletedAt") FROM stdin;
-44	7	post	6	f	2025-09-17 20:02:02.731377-07	\N	f	15	2	2025-09-18 03:02:02.731377-07	\N	\N
-45	10	post	6	f	2025-09-17 20:17:07.761791-07	\N	f	16	2	2025-09-18 03:17:07.761791-07	\N	\N
-46	11	post	6	f	2025-09-17 21:49:20.120469-07	\N	f	17	2	2025-09-18 04:49:20.120469-07	\N	\N
-47	24	post	6	f	2025-09-18 17:03:20.595306-07	\N	f	18	3	2025-09-19 00:03:20.595306-07	\N	\N
-48	23	post	6	f	2025-09-18 17:47:56.866998-07	\N	f	19	2	2025-09-19 00:47:56.866998-07	\N	\N
-49	15	post	6	f	2025-09-18 18:05:10.863787-07	46	f	20	2	2025-09-19 01:05:10.863787-07	\N	\N
-50	11	post	6	f	2025-09-18 23:13:24.113104-07	49	f	21	3	2025-09-19 06:13:24.113104-07	\N	\N
-91	23	post	9	f	2025-10-17 22:07:45.794335-07	\N	f	66	3	2025-10-18 05:07:45.794335-07	\N	\N
-92	7	post	9	f	2025-10-17 23:21:26.237669-07	\N	f	67	1	2025-10-18 06:21:26.237669-07	\N	\N
-101	10	post	9	f	2025-10-21 12:31:39.988183-07	\N	f	76	1	2025-10-21 19:31:39.988183-07	\N	\N
-102	11	post	9	f	2025-10-21 21:51:55.950094-07	\N	f	77	2	2025-10-22 04:51:55.950094-07	\N	\N
-111	15	post	9	f	2025-10-24 19:44:57.635476-07	\N	f	86	2	2025-10-25 02:44:57.635476-07	\N	\N
-122	24	post	9	f	2025-10-25 11:14:10.970724-07	\N	f	97	1	2025-10-25 18:14:10.970724-07	\N	\N
-147	10	action	50	f	2025-12-04 19:13:44.102031-08	\N	f	127	1	2025-12-05 03:13:44.102031-08	\N	\N
-148	11	action	14	f	2025-12-09 17:25:23.73448-08	\N	f	129	2	2025-12-10 01:25:23.73448-08	\N	\N
-153	11	action	32	f	2025-12-11 20:45:13.25045-08	\N	f	135	2	2025-12-12 04:45:13.25045-08	\N	\N
-166	10	post	15	f	2026-01-14 17:01:07.879471-08	\N	f	154	1	2026-01-15 01:01:07.879471-08	\N	\N
-168	10	post	15	f	2026-01-14 19:58:08.144963-08	\N	f	156	1	2026-01-15 03:58:08.144963-08	\N	\N
-169	15	post	15	f	2026-01-14 20:02:48.747891-08	\N	f	157	2	2026-01-15 04:02:48.747891-08	\N	\N
-171	23	post	15	f	2026-01-14 20:07:40.634135-08	\N	f	159	1	2026-01-15 04:07:40.634135-08	\N	\N
-172	23	post	15	f	2026-01-14 20:09:31.638959-08	\N	f	160	1	2026-01-15 04:09:31.638959-08	\N	\N
-174	7	post	15	f	2026-01-14 20:28:15.964108-08	\N	f	162	1	2026-01-15 04:28:15.964108-08	\N	\N
-175	11	post	15	f	2026-01-14 21:00:21.857462-08	\N	f	163	2	2026-01-15 05:00:21.857462-08	\N	\N
-177	11	post	15	f	2026-01-14 21:08:02.195848-08	168	f	165	2	2026-01-15 05:08:02.195848-08	\N	\N
-268	11	post	16	f	2026-01-30 23:34:26.955405-08	\N	f	260	3	2026-01-31 07:34:26.955405-08	\N	\N
-316	24	post	16	f	2026-02-05 19:30:24.726771-08	\N	f	310	2	2026-02-06 03:30:24.726771-08	\N	\N
-41	7	post	5	t	2025-09-04 18:42:22.200122-07	\N	f	9	0	2025-09-05 01:25:22.677039-07	\N	2025-09-04 18:42:22.200122-07
-90	10	post	9	t	2025-10-16 13:34:21.301667-07	\N	f	64	0	2025-10-16 20:33:51.006566-07	\N	2025-10-16 13:34:21.301667-07
-106	24	post	9	t	2025-10-23 13:49:05.12542-07	\N	f	81	0	2025-10-23 19:28:23.543847-07	\N	2025-10-23 13:49:05.12542-07
-131	10	activity	600	t	2025-11-12 23:08:09.5236-08	\N	f	106	0	2025-11-13 07:06:45.122051-08	\N	2025-11-12 23:08:09.5236-08
-132	10	activity	600	t	2025-11-12 23:09:56.896-08	\N	f	107	0	2025-11-13 07:09:53.928813-08	\N	2025-11-12 23:09:56.896-08
-133	15	activity	600	t	2025-11-13 12:27:03.225116-08	\N	f	108	0	2025-11-13 20:26:42.446862-08	\N	2025-11-13 12:27:03.225116-08
-164	15	action	32	t	2026-01-13 17:07:14.026509-08	\N	f	150	0	2026-01-14 01:06:25.187374-08	\N	2026-01-13 17:07:14.026509-08
-42	10	activity	35	t	2025-09-06 13:10:22.824688-07	\N	f	10	0	2025-09-06 20:10:22.824688-07	\N	2025-09-06 13:10:22.824688-07
-43	10	activity	44	t	2025-09-08 17:17:33.66233-07	\N	f	13	0	2025-09-09 00:17:33.66233-07	\N	2025-09-08 17:17:33.66233-07
-134	10	activity	600	t	2025-11-13 22:53:35.845303-08	\N	f	109	0	2025-11-14 06:53:35.845303-08	\N	2025-11-13 22:53:35.845303-08
-138	7	activity	619	t	2025-11-14 13:56:49.148272-08	\N	f	113	0	2025-11-14 21:56:49.148272-08	\N	2025-11-14 13:56:49.148272-08
-252	7	activity	1351	t	2026-01-29 14:41:08.487708-08	\N	f	243	0	2026-01-29 22:41:08.487708-08	\N	2026-01-29 14:41:08.487708-08
-253	10	activity	1351	t	2026-01-29 14:41:46.412874-08	\N	f	244	0	2026-01-29 22:41:46.412874-08	\N	2026-01-29 14:41:46.412874-08
-256	10	activity	1356	t	2026-01-29 17:11:27.814878-08	\N	f	247	0	2026-01-30 01:11:27.814878-08	\N	2026-01-29 17:11:27.814878-08
-291	7	activity	1406	t	2026-02-04 16:21:55.58304-08	\N	f	284	0	2026-02-05 00:21:55.58304-08	\N	2026-02-04 16:21:55.58304-08
-344	10	activity	1453	t	2026-02-06 10:02:10.404907-08	\N	f	338	0	2026-02-06 18:02:10.404907-08	\N	2026-02-06 10:02:10.404907-08
-355	10	activity	1516	t	2026-02-07 18:16:06.819888-08	\N	f	349	0	2026-02-08 02:16:06.819888-08	\N	2026-02-07 18:16:06.819888-08
-141	7	post	11	t	2025-11-21 20:53:38.688621-08	\N	f	117	1	2025-11-22 04:53:38.688621-08	\N	2025-11-21 20:53:38.688621-08
-161	7	post	13	t	2026-01-11 00:01:12.339839-08	\N	f	146	1	2026-01-11 08:01:12.339839-08	\N	2026-01-11 00:01:12.339839-08
-292	7	activity	1410	t	2026-02-04 16:22:13.294395-08	\N	f	285	1	2026-02-05 00:22:13.294395-08	\N	2026-02-04 16:22:13.294395-08
-309	10	activity	1421	t	2026-02-05 11:29:05.892933-08	\N	f	302	1	2026-02-05 19:29:05.892933-08	\N	2026-02-05 11:29:05.892933-08
-351	7	activity	1488	t	2026-02-06 23:37:30.236087-08	\N	f	345	1	2026-02-07 07:37:30.236087-08	\N	2026-02-06 23:37:30.236087-08
-353	7	activity	1508	t	2026-02-07 13:03:03.956429-08	\N	f	347	1	2026-02-07 21:03:03.956429-08	\N	2026-02-07 13:03:03.956429-08
+1000	108	post	100	f	2026-01-02 20:00:00-08	\N	f	1001	5	2026-01-02 20:00:00-08	\N	\N
+1001	112	post	100	f	2026-01-03 08:00:00-08	\N	f	1002	4	2026-01-03 08:00:00-08	\N	\N
+1002	100	post	100	f	2026-01-03 20:00:00-08	1001	f	1003	5	2026-01-03 20:00:00-08	\N	\N
+1003	120	post	100	f	2026-01-04 08:00:00-08	\N	f	1004	5	2026-01-04 08:00:00-08	\N	\N
+1004	114	post	101	f	2026-01-09 20:00:00-08	\N	f	1006	4	2026-01-09 20:00:00-08	\N	\N
+1005	122	post	101	f	2026-01-10 08:00:00-08	\N	f	1007	5	2026-01-10 08:00:00-08	\N	\N
+1006	109	post	101	f	2026-01-10 20:00:00-08	1004	f	1008	5	2026-01-10 20:00:00-08	\N	\N
+1007	131	post	101	f	2026-01-11 08:00:00-08	\N	f	1009	4	2026-01-11 08:00:00-08	\N	\N
+1008	103	post	101	f	2026-01-11 20:00:00-08	1007	f	1010	5	2026-01-11 20:00:00-08	\N	\N
+1009	125	post	102	f	2026-01-16 20:00:00-08	\N	f	1012	5	2026-01-16 20:00:00-08	\N	\N
+1010	140	post	102	f	2026-01-17 08:00:00-08	\N	f	1013	3	2026-01-17 08:00:00-08	\N	\N
+1011	118	post	102	f	2026-01-17 20:00:00-08	1009	f	1014	5	2026-01-17 20:00:00-08	\N	\N
+1012	111	post	103	f	2026-01-24 20:00:00-08	\N	f	1016	4	2026-01-24 20:00:00-08	\N	\N
+1013	127	post	103	f	2026-01-25 08:00:00-08	\N	f	1017	5	2026-01-25 08:00:00-08	\N	\N
+1014	104	post	103	f	2026-01-25 20:00:00-08	1013	f	1018	5	2026-01-25 20:00:00-08	\N	\N
+1015	130	post	104	f	2026-02-09 20:00:00-08	\N	f	1020	4	2026-02-09 20:00:00-08	\N	\N
+1016	144	post	104	f	2026-02-10 08:00:00-08	\N	f	1021	5	2026-02-10 08:00:00-08	\N	\N
+1017	107	post	104	f	2026-02-10 20:00:00-08	1016	f	1022	5	2026-02-10 20:00:00-08	\N	\N
+1018	136	post	104	f	2026-02-11 08:00:00-08	\N	f	1023	4	2026-02-11 08:00:00-08	\N	\N
 \.
 
 
@@ -1034,13 +523,65 @@ COPY public.community_invite (id, status, "createdAt", "updatedAt", "invitingUse
 --
 
 COPY public.contract_event (id, type, date, "updatedAt", automatic, "userId", "autoSuspendKey", "signedName", "contractId", "viaTaskForm", "deletedAt") FROM stdin;
-3	signed	2025-09-17 21:40:27.190213-07	2025-12-09 12:37:46.379183-08	f	11	\N	\N	1	f	\N
-14	signed	2025-09-18 17:37:42.493213-07	2025-12-09 12:37:46.379183-08	f	23	\N	\N	1	f	\N
-30	signed	2025-09-22 13:37:55.171213-07	2025-12-09 12:37:46.379183-08	f	15	\N	\N	1	f	\N
-36	signed	2025-09-18 16:56:53.119213-07	2025-12-09 12:37:46.379183-08	f	24	\N	\N	1	f	\N
-37	signed	2025-10-09 19:31:09.587213-07	2025-12-09 12:37:46.379183-08	f	10	\N	\N	1	f	\N
-38	signed	2025-10-05 19:18:14.192213-07	2025-12-09 12:37:46.379183-08	f	7	\N	\N	1	f	\N
-98	suspended	2026-01-23 17:59:40.056213-08	2026-01-23 17:59:40.056435-08	f	23	\N	\N	\N	f	\N
+1	signed	2025-12-13 10:00:00-08	2025-12-27 10:00:00-08	f	100	\N	\N	1	f	\N
+2	signed	2025-12-14 10:00:00-08	2025-12-27 10:00:00-08	f	101	\N	\N	1	f	\N
+3	signed	2025-12-15 10:00:00-08	2025-12-27 10:00:00-08	f	102	\N	\N	1	f	\N
+4	signed	2025-12-16 10:00:00-08	2025-12-27 10:00:00-08	f	103	\N	\N	1	f	\N
+5	signed	2025-12-17 10:00:00-08	2025-12-27 10:00:00-08	f	104	\N	\N	1	f	\N
+6	signed	2025-12-18 10:00:00-08	2025-12-27 10:00:00-08	f	105	\N	\N	1	f	\N
+7	signed	2025-12-19 10:00:00-08	2025-12-27 10:00:00-08	f	106	\N	\N	1	f	\N
+8	signed	2025-12-20 10:00:00-08	2025-12-27 10:00:00-08	f	107	\N	\N	1	f	\N
+9	signed	2025-12-21 10:00:00-08	2025-12-27 10:00:00-08	f	108	\N	\N	1	f	\N
+10	signed	2025-12-22 10:00:00-08	2025-12-27 10:00:00-08	f	109	\N	\N	1	f	\N
+11	signed	2025-12-23 10:00:00-08	2025-12-27 10:00:00-08	f	110	\N	\N	1	f	\N
+12	signed	2025-12-24 10:00:00-08	2025-12-27 10:00:00-08	f	111	\N	\N	1	f	\N
+13	signed	2025-12-25 10:00:00-08	2025-12-27 10:00:00-08	f	112	\N	\N	1	f	\N
+14	signed	2025-12-26 10:00:00-08	2025-12-27 10:00:00-08	f	113	\N	\N	1	f	\N
+15	signed	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	114	\N	\N	1	f	\N
+16	signed	2025-12-13 10:00:00-08	2025-12-27 10:00:00-08	f	115	\N	\N	1	f	\N
+17	signed	2025-12-14 10:00:00-08	2025-12-27 10:00:00-08	f	116	\N	\N	1	f	\N
+18	signed	2025-12-15 10:00:00-08	2025-12-27 10:00:00-08	f	117	\N	\N	1	f	\N
+19	signed	2025-12-16 10:00:00-08	2025-12-27 10:00:00-08	f	118	\N	\N	1	f	\N
+20	signed	2025-12-17 10:00:00-08	2025-12-27 10:00:00-08	f	119	\N	\N	1	f	\N
+21	signed	2025-12-18 10:00:00-08	2025-12-27 10:00:00-08	f	120	\N	\N	1	f	\N
+22	signed	2025-12-19 10:00:00-08	2025-12-27 10:00:00-08	f	121	\N	\N	1	f	\N
+23	signed	2025-12-20 10:00:00-08	2025-12-27 10:00:00-08	f	122	\N	\N	1	f	\N
+24	signed	2025-12-21 10:00:00-08	2025-12-27 10:00:00-08	f	123	\N	\N	1	f	\N
+25	signed	2025-12-22 10:00:00-08	2025-12-27 10:00:00-08	f	124	\N	\N	1	f	\N
+26	signed	2025-12-23 10:00:00-08	2025-12-27 10:00:00-08	f	125	\N	\N	1	f	\N
+27	signed	2025-12-24 10:00:00-08	2025-12-27 10:00:00-08	f	126	\N	\N	1	f	\N
+28	signed	2025-12-25 10:00:00-08	2025-12-27 10:00:00-08	f	127	\N	\N	1	f	\N
+29	signed	2025-12-26 10:00:00-08	2025-12-27 10:00:00-08	f	128	\N	\N	1	f	\N
+30	signed	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	129	\N	\N	1	f	\N
+31	signed	2025-12-13 10:00:00-08	2025-12-27 10:00:00-08	f	130	\N	\N	1	f	\N
+32	signed	2025-12-14 10:00:00-08	2025-12-27 10:00:00-08	f	131	\N	\N	1	f	\N
+33	signed	2025-12-15 10:00:00-08	2025-12-27 10:00:00-08	f	132	\N	\N	1	f	\N
+34	signed	2025-12-16 10:00:00-08	2025-12-27 10:00:00-08	f	133	\N	\N	1	f	\N
+35	signed	2025-12-17 10:00:00-08	2025-12-27 10:00:00-08	f	134	\N	\N	1	f	\N
+36	signed	2025-12-18 10:00:00-08	2025-12-27 10:00:00-08	f	135	\N	\N	1	f	\N
+37	signed	2025-12-19 10:00:00-08	2025-12-27 10:00:00-08	f	136	\N	\N	1	f	\N
+38	signed	2025-12-20 10:00:00-08	2025-12-27 10:00:00-08	f	137	\N	\N	1	f	\N
+39	signed	2025-12-21 10:00:00-08	2025-12-27 10:00:00-08	f	138	\N	\N	1	f	\N
+40	signed	2025-12-22 10:00:00-08	2025-12-27 10:00:00-08	f	139	\N	\N	1	f	\N
+41	signed	2025-12-23 10:00:00-08	2025-12-27 10:00:00-08	f	140	\N	\N	1	f	\N
+42	signed	2025-12-24 10:00:00-08	2025-12-27 10:00:00-08	f	141	\N	\N	1	f	\N
+43	signed	2025-12-25 10:00:00-08	2025-12-27 10:00:00-08	f	142	\N	\N	1	f	\N
+44	signed	2025-12-26 10:00:00-08	2025-12-27 10:00:00-08	f	143	\N	\N	1	f	\N
+45	signed	2025-12-27 10:00:00-08	2025-12-27 10:00:00-08	f	144	\N	\N	1	f	\N
+46	signed	2025-12-13 10:00:00-08	2025-12-27 10:00:00-08	f	145	\N	\N	1	f	\N
+47	signed	2025-12-14 10:00:00-08	2025-12-27 10:00:00-08	f	146	\N	\N	1	f	\N
+48	signed	2025-12-15 10:00:00-08	2025-12-27 10:00:00-08	f	147	\N	\N	1	f	\N
+49	signed	2025-12-16 10:00:00-08	2025-12-27 10:00:00-08	f	148	\N	\N	1	f	\N
+50	signed	2025-12-17 10:00:00-08	2025-12-27 10:00:00-08	f	149	\N	\N	1	f	\N
+51	signed	2025-12-18 10:00:00-08	2025-12-27 10:00:00-08	f	150	\N	\N	1	f	\N
+\.
+
+
+--
+-- Data for Name: mms; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.mms (id, "to", "from", body, status, "twilioSid", "errorMessage", "createdAt", "updatedAt", "errorCode", cid, "clickedLink", "deletedAt", direction, keyword, "sentById", "handledEventId") FROM stdin;
 \.
 
 
@@ -1073,307 +614,275 @@ COPY public.onetime_invite (id, invitee, code, "invitingUserId", "createdAt", "c
 --
 
 COPY public.notification (id, category, message, "webAppLocation", "mobileAppLocation", "createdAt", "updatedAt", "userId", "actionUpdateId", "groupingKey", "groupingCount", "commentId", "sendTime", "targetContent", "onetimeInviteId", "readAt", "shouldPush", "pushDispatchedAt", "pushClaimedBy", "pushClaimedAt", priority, "communityInviteId", cid, format, content, "deletedAt", visible, "reinstatedSuspensionId") FROM stdin;
-307	friend_request_accepted	Bryan Xu accepted your friend request	/profile	\N	2025-11-11 01:29:04.67288-08	2025-11-11 01:29:04.67288-08	11	\N	\N	\N	\N	2025-11-11 01:29:04.67288-08	\N	\N	\N	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-90	friend_request_accepted	Mark Xu accepted your friend request	/profile	\N	2025-09-18 17:20:14.551037-07	2025-12-05 19:53:22.085102-08	24	\N	\N	\N	\N	2025-09-18 17:20:14.551037-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-259	forum_reply	New reply from Dulce Celeste Martinez	/forum/post/9?replyId=114	\N	2025-10-24 23:28:01.530918-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 23:28:01.530918-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-560	action_update	We processed the results of the member survey	/actions/51	/actions/51	2025-12-04 11:29:49.982379-08	2025-12-04 11:29:49.982379-08	11	4	\N	\N	\N	2025-12-04 11:29:45.797213-08	\N	\N	\N	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-648	action_update	Our bring-your-own-cup cafe coalition received media coverage	/actions/14	/actions/14	2025-12-09 17:20:20.605669-08	2025-12-09 17:20:20.605669-08	11	5	\N	\N	\N	2025-12-09 17:19:45.797213-08	\N	\N	\N	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-883	action_update	Our survey found that most members do not want their data used for AI training	/actions/52	/actions/52	2025-12-16 22:52:47.242568-08	2025-12-16 22:52:47.242568-08	11	7	\N	\N	\N	2025-12-16 22:51:45.797213-08	\N	\N	\N	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-128	forum_reply	Liam Rosenfeld replied to your comment	/forum/post/6?replyId=59	/forum/post/6?replyId=59	2025-09-20 21:39:15.578998-07	2025-11-11 18:37:36.3995-08	24	\N	\N	\N	\N	2025-09-20 21:39:15.578998-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-813	friend_request_accepted	Ruby Chen accepted your friend request	/member/86	\N	2025-12-14 04:18:29.401947-08	2025-12-22 23:43:03.264181-08	7	\N	\N	\N	\N	2025-12-14 04:18:29.401947-08	\N	\N	2025-12-23 07:43:03.263213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-793	friend_request	Jakob Shackleton wants to be friends	/member/85	\N	2025-12-12 08:49:49.767227-08	2025-12-12 12:48:45.435646-08	10	\N	\N	\N	\N	2025-12-12 08:49:49.767227-08	\N	\N	2025-12-12 20:48:45.417213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1030	friend_request_accepted	Amy Xiong accepted your friend request	/member/88	\N	2025-12-23 01:22:48.808598-08	2025-12-23 10:25:24.69622-08	7	\N	\N	\N	\N	2025-12-23 01:22:48.808598-08	\N	\N	2025-12-23 18:25:24.695213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-998	friend_request_accepted	Leo Zhang accepted your friend request	/member/77	\N	2025-12-21 18:28:21.846829-08	2025-12-25 22:39:40.297951-08	10	\N	\N	\N	\N	2025-12-21 18:28:21.846829-08	\N	\N	2025-12-26 06:39:40.298213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-50	friend_request	Geoff Hough wants to be friends	/profile	\N	2025-08-26 16:34:18.628892-07	2025-09-18 18:35:52.488531-07	11	\N	\N	\N	\N	2025-08-26 16:34:18.628892-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-296	friend_request_accepted	Rishi Vaidya accepted your friend request	/profile	\N	2025-11-03 18:29:20.86597-08	2025-11-11 22:25:22.954637-08	7	\N	\N	\N	\N	2025-11-03 18:29:20.86597-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-26	forum_reply	casey manning replied to your comment	/actions/4/activity/7?replyId=6	/actions/4/activity/7?replyId=6	2025-08-15 17:05:11.340607-07	2025-11-11 22:25:44.656009-08	10	\N	\N	\N	\N	2025-08-15 17:05:11.340607-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-49	friend_request	Mark Xu wants to be friends	/profile	\N	2025-08-26 10:29:17.855482-07	2025-09-18 18:35:52.488531-07	11	\N	\N	\N	\N	2025-08-26 10:29:17.855482-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-86	friend_request	Casey Manning wants to be friends	/profile	\N	2025-09-17 22:16:50.954687-07	2025-09-18 18:35:52.488531-07	11	\N	\N	\N	\N	2025-09-17 22:16:50.954687-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-97	friend_request_accepted	Grant Hough accepted your friend request	/profile	\N	2025-09-18 18:15:07.445059-07	2025-10-10 17:17:42.977434-07	15	\N	\N	\N	\N	2025-09-18 18:15:07.445059-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-106	friend_request	Keller Strother  wants to be friends	/profile	\N	2025-09-19 14:48:15.623652-07	2025-10-29 21:09:32.028191-07	11	\N	\N	\N	\N	2025-09-19 14:48:15.623652-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-65	friend_request	Bob Grand wants to be friends	/profile	\N	2025-09-01 14:57:30.529685-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-01 14:57:30.529685-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-254	forum_reply	New reply from aurin liu	/forum/post/9?replyId=110	\N	2025-10-24 17:53:28.705868-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 17:53:28.705868-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1192	friend_request_accepted	Laura Lenkic accepted your friend request	/member/103	\N	2026-01-09 00:08:56.488526-08	2026-01-09 02:16:13.22677-08	10	\N	\N	\N	\N	2026-01-09 00:08:56.488526-08	\N	\N	2026-01-09 10:16:13.226213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-250	forum_reply	New reply from Xiuqin Wu	/forum/post/9?replyId=107	\N	2025-10-23 14:51:44.556861-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-23 14:51:44.556861-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-815	friend_request	Amy Xiong wants to be friends	/member/88	\N	2025-12-14 11:54:20.29498-08	2025-12-14 19:19:06.396177-08	10	\N	\N	\N	\N	2025-12-14 11:54:20.29498-08	\N	\N	2025-12-15 03:19:06.393213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1037	friend_request_accepted	Owen Belamaric accepted your friend request	/member/92	\N	2025-12-23 14:32:27.863669-08	2025-12-23 19:27:41.909165-08	7	\N	\N	\N	\N	2025-12-23 14:32:27.863669-08	\N	\N	2025-12-24 03:27:41.908213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1145	friend_request_accepted	Caden Mikkelsen accepted your friend request	/member/80	\N	2026-01-06 21:11:35.378358-08	2026-01-07 15:19:58.750194-08	10	\N	\N	\N	\N	2026-01-06 21:11:35.378358-08	\N	\N	2026-01-07 23:19:58.750213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-794	friend_request	Jakob Shackleton wants to be friends	/member/85	\N	2025-12-12 08:52:57.417721-08	2026-01-07 15:45:40.766431-08	23	\N	\N	\N	\N	2025-12-12 08:52:57.417721-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-857	friend_request_accepted	Ruby Chen accepted your friend request	/member/86	\N	2025-12-16 22:48:22.184865-08	2026-01-07 15:20:03.418354-08	10	\N	\N	\N	\N	2025-12-16 22:48:22.184865-08	\N	\N	2026-01-07 23:20:03.418213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1123	friend_request_accepted	Wendy M Denham accepted your friend request	/member/93	\N	2026-01-05 15:22:45.915975-08	2026-01-07 15:18:31.732901-08	10	\N	\N	\N	\N	2026-01-05 15:22:45.915975-08	\N	\N	2026-01-07 23:18:31.733213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1149	friend_request_accepted	Linda Tong accepted your friend request	/member/29	\N	2026-01-07 00:00:32.251703-08	2026-01-07 14:56:03.171969-08	10	\N	\N	\N	\N	2026-01-07 00:00:32.251703-08	\N	\N	2026-01-07 22:56:03.171213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-976	friend_request	Aileen Zhang wants to be friends	/member/90	\N	2025-12-19 14:43:00.118056-08	2026-01-07 15:45:40.766431-08	23	\N	\N	\N	\N	2025-12-19 14:43:00.118056-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-247	forum_reply	New reply from Sidney Hough	/forum/post/9?replyId=104	\N	2025-10-22 11:42:27.770366-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-22 11:42:27.770366-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1085	friend_request_accepted	Luka Waland accepted your friend request	/member/100	\N	2025-12-31 12:45:33.563967-08	2025-12-31 13:41:13.293542-08	7	\N	\N	\N	\N	2025-12-31 12:45:33.563967-08	\N	\N	2025-12-31 21:41:13.292213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-245	forum_reply	New reply from Katherine Elwood Hashimoto	/forum/post/9?replyId=103	\N	2025-10-21 22:26:21.088657-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-21 22:26:21.088657-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-244	friend_request_accepted	Alex Hodges accepted your friend request	/profile	\N	2025-10-21 22:12:50.427979-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-21 22:12:50.427979-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-784	friend_request	Elizabeth Barnes wants to be friends	/member/82	\N	2025-12-10 13:09:34.142257-08	2025-12-10 13:11:50.109549-08	7	\N	\N	\N	\N	2025-12-10 13:09:34.142257-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-100	forum_reply	Grant Hough replied to your comment	/forum/post/6?replyId=50	/forum/post/6?replyId=50	2025-09-18 23:13:24.141515-07	2025-09-24 11:16:59.796636-07	15	\N	\N	\N	\N	2025-09-18 23:13:24.141515-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-238	forum_reply	New reply from Geoff Hough	/forum/post/9?replyId=97	\N	2025-10-19 10:48:07.600305-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-19 10:48:07.600305-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-239	forum_reply	New reply from Connor Cremers	/forum/post/9?replyId=98	\N	2025-10-19 19:58:10.787594-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-19 19:58:10.787594-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-241	forum_reply	New reply from Sidney Hough	/forum/post/9?replyId=99	\N	2025-10-19 21:47:57.875419-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-19 21:47:57.875419-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-242	forum_reply	New reply from James Valencia	/forum/post/9?replyId=100	\N	2025-10-20 22:00:30.319058-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-20 22:00:30.319058-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-249	forum_reply	New reply from Eamon OCearuil	/forum/post/9?replyId=106	\N	2025-10-23 12:28:23.567211-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-23 12:28:23.567211-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-243	forum_reply	New reply from Grant Hough	/forum/post/9?replyId=102	\N	2025-10-21 21:51:55.972438-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-21 21:51:55.972438-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-3	friend_request	casey manning wants to be friends	/profile	\N	2025-07-17 17:30:35.053164-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-07-17 17:30:35.053164-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-18	forum_reply	casey manning replied to your comment	/forum/post/1?replyId=10	/forum/post/1?replyId=10	2025-07-22 18:19:07.664086-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-07-22 18:19:07.664086-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-12	friend_request_accepted	Sidney Hough accepted your friend request	/profile	\N	2025-07-21 12:37:39.682181-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-07-21 12:37:39.682181-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-19	forum_reply	casey manning replied to your comment	/forum/post/1?replyId=13	/forum/post/1?replyId=13	2025-07-22 18:52:57.908942-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-07-22 18:52:57.908942-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-11	friend_request_accepted	Admin accepted your friend request	/profile	\N	2025-07-19 16:33:38.615417-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-07-19 16:33:38.615417-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-22	forum_reply	casey manning replied to your comment	/forum/post/1?replyId=18	/forum/post/1?replyId=18	2025-07-24 15:29:51.077597-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-07-24 15:29:51.077597-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-34	forum_reply	Admin replied to your comment	/forum/post/4?replyId=14	/forum/post/4?replyId=14	2025-08-21 22:54:28.05596-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-21 22:54:28.05596-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-37	forum_reply	Admin replied to your comment	/forum/post/4?replyId=17	/forum/post/4?replyId=17	2025-08-21 23:10:58.731044-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-21 23:10:58.731044-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-54	friend_request_accepted	Geoff Hough accepted your friend request	/user/12	\N	2025-08-27 12:29:31.030384-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-27 12:29:31.030384-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-39	forum_reply	Sidney Hough replied to your action activity	/actions/6/activity/13?replyId=20	/actions/6/activity/13?replyId=20	2025-08-21 23:54:21.17024-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-21 23:54:21.17024-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-38	forum_reply	Sidney Hough replied to your action activity	/actions/6/activity/13?replyId=19	/actions/6/activity/13?replyId=19	2025-08-21 23:54:10.166097-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-21 23:54:10.166097-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-136	friend_request	Dulce Celeste Martinez wants to be friends	/profile	\N	2025-09-23 22:32:06.708931-07	2025-09-24 11:16:58.88292-07	15	\N	\N	\N	\N	2025-09-23 22:32:06.708931-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-10	friend_request	Mark Xu wants to be friends	/profile	\N	2025-07-19 16:33:22.166589-07	2025-12-22 10:55:31.697649-08	7	\N	\N	\N	\N	2025-07-19 16:33:22.166589-07	\N	\N	2025-12-22 18:55:31.697213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-112	forum_reply	Keller Strother  replied to your comment	/forum/post/6?replyId=53	/forum/post/6?replyId=53	2025-09-19 14:51:12.989913-07	2026-01-07 15:45:40.766431-08	23	\N	\N	\N	\N	2025-09-19 14:51:12.989913-07	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-107	friend_request	Keller Strother  wants to be friends	/profile	\N	2025-09-19 14:48:24.624605-07	2026-01-07 15:45:40.766431-08	23	\N	\N	\N	\N	2025-09-19 14:48:24.624605-07	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-29	forum_reply	casey manning replied to your comment	/forum/post/1?replyId=10	/forum/post/1?replyId=10	2025-08-15 22:48:56.84259-07	2025-11-11 22:25:44.309349-08	7	\N	\N	\N	\N	2025-08-15 22:48:56.84259-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-87	friend_request	Eamon OCearuil wants to be friends	/profile	\N	2025-09-18 17:00:00.896589-07	2025-09-18 17:33:27.116476-07	15	\N	\N	\N	\N	2025-09-18 17:00:00.896589-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-96	forum_reply	Casey Manning replied to your comment	/forum/post/6?replyId=49	/forum/post/6?replyId=49	2025-09-18 18:05:10.893698-07	2025-09-18 18:35:52.488531-07	11	\N	\N	\N	\N	2025-09-18 18:05:10.893698-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-110	friend_request	Keller Strother  wants to be friends	/profile	\N	2025-09-19 14:49:12.797722-07	2025-09-24 11:17:01.510103-07	15	\N	\N	\N	\N	2025-09-19 14:49:12.797722-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-63	friend_request_accepted	Mark Xu accepted your friend request	/profile	\N	2025-08-30 18:11:34.365864-07	2025-09-24 11:16:49.633492-07	15	\N	\N	\N	\N	2025-08-30 18:11:34.365864-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-105	forum_reply	Bryan Xu replied to your forum post	/forum/post/6?replyId=52	/forum/post/6?replyId=52	2025-09-19 04:00:17.655648-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-19 04:00:17.655648-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-113	forum_reply	Keller Strother  replied to your forum post	/forum/post/6?replyId=54	/forum/post/6?replyId=54	2025-09-19 14:51:34.623591-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-19 14:51:34.623591-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-85	forum_reply	Grant Hough replied to your forum post	/forum/post/6?replyId=46	/forum/post/6?replyId=46	2025-09-17 21:49:20.13533-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-17 21:49:20.13533-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-91	friend_request_accepted	Casey Manning accepted your friend request	/profile	\N	2025-09-18 17:33:29.991225-07	2025-11-11 18:37:44.163519-08	24	\N	\N	\N	\N	2025-09-18 17:33:29.991225-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-46	forum_reply	casey manning replied to your action activity	/actions/6/activity/13?replyId=27	/actions/6/activity/13?replyId=27	2025-08-22 18:54:03.163833-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-22 18:54:03.163833-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-48	forum_reply	Grant Hough replied to your comment	/forum/post/4?replyId=32	/forum/post/4?replyId=32	2025-08-25 19:36:15.033875-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-25 19:36:15.033875-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-69	forum_reply	Sidney Hough replied to your forum post	/forum/post/5?replyId=41	/forum/post/5?replyId=41	2025-09-04 18:25:22.69352-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-04 18:25:22.69352-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-83	friend_request_accepted	Grant Hough accepted your friend request	/profile	\N	2025-09-17 21:44:03.672897-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-17 21:44:03.672897-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-179	friend_request	Alex Hodges wants to be friends	/user/48	\N	2025-10-01 23:59:50.595575-07	2025-10-02 00:27:56.117846-07	15	\N	\N	\N	\N	2025-10-01 23:59:50.595575-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-189	friend_request	Hong Vo wants to be friends	/user/51	\N	2025-10-06 12:42:17.630148-07	2025-10-07 11:01:49.617709-07	15	\N	\N	\N	\N	2025-10-06 12:42:17.630148-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-208	friend_request	Linda Tong wants to be friends	/user/29	\N	2025-10-09 11:30:58.154416-07	2025-10-09 11:31:41.481749-07	15	\N	\N	\N	\N	2025-10-09 11:30:58.154416-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-169	forum_reply	New reply from Sidney Hough	/forum/post/6?replyId=74	\N	2025-09-29 22:29:21.826194-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-29 22:29:21.826194-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-191	friend_request	Lang Hua wants to be friends	/user/50	\N	2025-10-06 22:25:00.128954-07	2025-10-29 21:09:32.028191-07	11	\N	\N	\N	\N	2025-10-06 22:25:00.128954-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-93	friend_request_accepted	Mark Xu accepted your friend request	/profile	\N	2025-09-18 17:42:56.320671-07	2026-01-07 15:45:40.766431-08	23	\N	\N	\N	\N	2025-09-18 17:42:56.320671-07	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-149	friend_request	Solomon Kim wants to be friends	/user/39	\N	2025-09-25 13:20:58.85412-07	2026-01-07 15:45:40.766431-08	23	\N	\N	\N	\N	2025-09-25 13:20:58.85412-07	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-168	forum_reply	New reply from Sidney Hough	/forum/post/6?replyId=73	\N	2025-09-29 22:24:47.826548-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-29 22:24:47.826548-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-226	friend_request_accepted	Linda Tong accepted your friend request	/profile	\N	2025-10-16 18:00:41.418859-07	2025-10-29 21:09:32.028191-07	11	\N	\N	\N	\N	2025-10-16 18:00:41.418859-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-88	friend_request	Eamon OCearuil wants to be friends	/profile	\N	2025-09-18 17:00:11.001911-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-18 17:00:11.001911-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-121	forum_reply	Geoff Hough replied to your comment	/forum/post/6?replyId=56	/forum/post/6?replyId=56	2025-09-20 15:13:50.396749-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-20 15:13:50.396749-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-92	friend_request	Shreshth Srivastava wants to be friends	/profile	\N	2025-09-18 17:40:29.600867-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-18 17:40:29.600867-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-135	friend_request_accepted	David Kim accepted your friend request	/profile	\N	2025-09-23 18:36:54.473269-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-23 18:36:54.473269-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-62	friend_request	Casey Manning wants to be friends	/profile	\N	2025-08-30 17:49:34.71136-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-08-30 17:49:34.71136-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-64	forum_reply	Bob Grand replied to your action activity	/actions/9/activity/27?replyId=39	/actions/9/activity/27?replyId=39	2025-09-01 14:57:26.381215-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-01 14:57:26.381215-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-66	forum_reply	Bob Grand replied to your forum post	/forum/post/5?replyId=40	/forum/post/5?replyId=40	2025-09-01 14:59:44.042466-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-01 14:59:44.042466-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-68	friend_request_accepted	Eamon OCearuil accepted your friend request	/profile	\N	2025-09-03 21:05:39.425128-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-03 21:05:39.425128-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-70	friend_request	Audrey Xu wants to be friends	/profile	\N	2025-09-06 13:07:21.78602-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-06 13:07:21.78602-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-7	forum_reply	Admin replied to your comment	/forum/post/1?replyId=4	/forum/post/1?replyId=4	2025-07-19 16:12:06.290453-07	2025-11-11 22:25:42.214944-08	7	\N	\N	\N	\N	2025-07-19 16:12:06.290453-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-293	friend_request	Charles Lien wants to be friends	/user/64	\N	2025-11-03 13:50:15.011232-08	2025-11-12 13:03:16.591813-08	15	\N	\N	\N	\N	2025-11-03 13:50:15.011232-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-280	friend_request_accepted	Bowen Jiang accepted your friend request	/profile	\N	2025-10-30 19:48:05.378201-07	2025-11-03 12:44:43.776051-08	11	\N	\N	\N	\N	2025-10-30 19:48:05.378201-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-279	friend_request	Bowen Jiang wants to be friends	/user/49	\N	2025-10-30 19:47:56.47589-07	2025-10-31 00:01:45.314941-07	15	\N	\N	\N	\N	2025-10-30 19:47:56.47589-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-257	forum_reply	New reply from Bowen Jiang	/forum/post/9?replyId=112	\N	2025-10-24 22:44:18.483082-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 22:44:18.483082-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-258	forum_reply	New reply from Bryan Xu	/forum/post/9?replyId=113	\N	2025-10-24 22:59:29.493407-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 22:59:29.493407-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-260	forum_reply	New reply from Danny Leung	/forum/post/9?replyId=115	\N	2025-10-24 23:39:26.528279-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 23:39:26.528279-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-261	forum_reply	New reply from Audrey Xu	/forum/post/9?replyId=116	\N	2025-10-24 23:43:02.043608-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 23:43:02.043608-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-274	forum_reply	New reply from Stefan Murphy	/forum/post/6?replyId=127	\N	2025-10-29 23:33:21.402648-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-29 23:33:21.402648-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-13	forum_reply	casey manning replied to your comment	/forum/post/1?replyId=5	/forum/post/1?replyId=5	2025-07-22 00:20:42.384182-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-07-22 00:20:42.384182-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-288	friend_request_accepted	Kate Hough accepted your friend request	/profile	\N	2025-11-01 19:23:24.932927-07	2025-11-18 22:34:23.192476-08	11	\N	\N	\N	\N	2025-11-01 19:23:24.932927-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-24	forum_reply	casey manning replied to your action activity	/actions/4/activity/7?replyId=5	/actions/4/activity/7?replyId=5	2025-08-15 17:05:02.354228-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-08-15 17:05:02.354228-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-30	forum_reply	Mark Xu replied to your action activity	/actions/4/activity/7?replyId=11	/actions/4/activity/7?replyId=11	2025-08-16 13:28:01.331799-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-08-16 13:28:01.331799-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-25	forum_reply	casey manning replied to your action activity	/actions/4/activity/7?replyId=6	/actions/4/activity/7?replyId=6	2025-08-15 17:05:11.340607-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-08-15 17:05:11.340607-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-28	forum_reply	casey manning replied to your comment	/forum/post/1?replyId=9	/forum/post/1?replyId=9	2025-08-15 22:48:44.504131-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-08-15 22:48:44.504131-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-127	forum_reply	Liam Rosenfeld replied to your forum post	/forum/post/6?replyId=59	/forum/post/6?replyId=59	2025-09-20 21:39:15.578998-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-20 21:39:15.578998-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-80	forum_reply	Mark Xu replied to your forum post	/forum/post/6?replyId=45	/forum/post/6?replyId=45	2025-09-17 20:17:07.782317-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-17 20:17:07.782317-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-94	forum_reply	Shreshth Srivastava replied to your forum post	/forum/post/6?replyId=48	/forum/post/6?replyId=48	2025-09-18 17:47:56.88911-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-18 17:47:56.88911-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-45	forum_reply	Mark Xu replied to your comment	/forum/post/4?replyId=26	/forum/post/4?replyId=26	2025-08-22 17:23:40.226831-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-08-22 17:23:40.226831-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-99	forum_reply	Grant Hough replied to your forum post	/forum/post/6?replyId=50	/forum/post/6?replyId=50	2025-09-18 23:13:24.141515-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-18 23:13:24.141515-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-109	friend_request	Keller Strother  wants to be friends	/profile	\N	2025-09-19 14:48:48.431714-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-19 14:48:48.431714-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-111	forum_reply	Keller Strother  replied to your forum post	/forum/post/6?replyId=53	/forum/post/6?replyId=53	2025-09-19 14:51:12.989913-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-19 14:51:12.989913-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-119	forum_reply	Geoff Hough replied to your forum post	/forum/post/6?replyId=55	/forum/post/6?replyId=55	2025-09-20 14:50:36.581774-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-20 14:50:36.581774-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-122	forum_reply	Mark Xu replied to your forum post	/forum/post/6?replyId=57	/forum/post/6?replyId=57	2025-09-20 16:44:07.138656-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-20 16:44:07.138656-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-132	forum_reply	Bob Grand replied to your forum post	/forum/post/6?replyId=61	/forum/post/6?replyId=61	2025-09-23 12:14:47.45888-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-23 12:14:47.45888-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-89	forum_reply	Eamon OCearuil replied to your forum post	/forum/post/6?replyId=47	/forum/post/6?replyId=47	2025-09-18 17:03:20.614265-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-18 17:03:20.614265-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-95	forum_reply	Casey Manning replied to your forum post	/forum/post/6?replyId=49	/forum/post/6?replyId=49	2025-09-18 18:05:10.893698-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-18 18:05:10.893698-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-103	forum_reply	Audrey Xu replied to your forum post	/forum/post/6?replyId=51	/forum/post/6?replyId=51	2025-09-18 23:47:19.955537-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-18 23:47:19.955537-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-120	forum_reply	Geoff Hough replied to your forum post	/forum/post/6?replyId=56	/forum/post/6?replyId=56	2025-09-20 15:13:50.396749-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-20 15:13:50.396749-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-124	forum_reply	David Kim replied to your forum post	/forum/post/6?replyId=58	/forum/post/6?replyId=58	2025-09-20 17:56:12.264339-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-20 17:56:12.264339-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-133	forum_reply	Bob Grand replied to your forum post	/forum/post/6?replyId=62	/forum/post/6?replyId=62	2025-09-23 12:18:42.486479-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-23 12:18:42.486479-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-138	forum_reply	Dulce Celeste Martinez replied to your forum post	/forum/post/6?replyId=63	/forum/post/6?replyId=63	2025-09-23 22:47:09.238782-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-23 22:47:09.238782-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-143	friend_request	Danny Leung wants to be friends	/user/26	\N	2025-09-24 21:56:20.380632-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-24 21:56:20.380632-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-365	friend_request_accepted	Solomon Kim accepted your friend request	/profile	\N	2025-11-18 10:25:28.972638-08	2025-11-18 11:07:01.829129-08	10	\N	\N	\N	\N	2025-11-18 10:25:28.972638-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-144	forum_reply	Danny Leung replied to your forum post	/forum/post/6?replyId=64	/forum/post/6?replyId=64	2025-09-24 21:59:45.554873-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-24 21:59:45.554873-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-151	forum_reply	Kyle Scott replied to your forum post	/forum/post/6?replyId=66	/forum/post/6?replyId=66	2025-09-25 22:45:46.64895-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-25 22:45:46.64895-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-152	forum_reply	Kyle Scott replied to your forum post	/forum/post/6?replyId=67	/forum/post/6?replyId=67	2025-09-25 23:09:23.633711-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-25 23:09:23.633711-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-156	forum_reply	Xiuqin Wu replied to your forum post	/forum/post/6?replyId=69	/forum/post/6?replyId=69	2025-09-26 05:44:08.403122-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-26 05:44:08.403122-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-163	friend_request	James Valencia wants to be friends	/user/42	\N	2025-09-29 21:40:00.634654-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-29 21:40:00.634654-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-165	forum_reply	New reply from Sidney Hough	/forum/post/6?replyId=72	\N	2025-09-29 21:42:04.283015-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-09-29 21:42:04.283015-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-171	forum_reply	New reply from Akash Borde	/forum/post/6?replyId=75	\N	2025-10-01 02:26:48.210988-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-01 02:26:48.210988-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-172	forum_reply	New reply from Akash Borde	/forum/post/6?replyId=76	\N	2025-10-01 02:31:29.782809-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-01 02:31:29.782809-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-173	forum_reply	New reply from Akash Borde	/forum/post/6?replyId=77	\N	2025-10-01 02:35:22.144259-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-01 02:35:22.144259-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-174	friend_request	Akash Borde wants to be friends	/user/38	\N	2025-10-01 02:35:35.915811-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-01 02:35:35.915811-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-176	forum_reply	New reply from Akash Borde	/forum/post/6?replyId=78	\N	2025-10-01 02:38:11.59058-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-01 02:38:11.59058-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-177	forum_reply	New reply from aurin liu	/forum/post/6?replyId=79	\N	2025-10-01 16:01:49.552659-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-01 16:01:49.552659-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-180	forum_reply	New reply from Alex Hodges	/forum/post/6?replyId=80	\N	2025-10-02 00:13:20.454463-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-02 00:13:20.454463-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-185	forum_reply	New reply from Bowen Jiang	/forum/post/6?replyId=82	\N	2025-10-04 20:13:03.045861-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-04 20:13:03.045861-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-205	forum_reply	New reply from Connor Cremers	/forum/post/6?replyId=87	\N	2025-10-08 21:10:48.158922-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-08 21:10:48.158922-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-200	friend_request	Katherine Elwood Hashimoto wants to be friends	/user/54	\N	2025-10-08 20:26:38.735003-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-08 20:26:38.735003-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-201	forum_reply	New reply from Katherine Elwood Hashimoto	/forum/post/6?replyId=86	\N	2025-10-08 20:30:11.250836-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-08 20:30:11.250836-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-210	forum_reply	New reply from Linda Tong	/forum/post/6?replyId=88	\N	2025-10-09 11:38:05.9761-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-09 11:38:05.9761-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-222	friend_request_accepted	aurin liu accepted your friend request	/profile	\N	2025-10-15 17:17:51.88552-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-10-15 17:17:51.88552-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-283	friend_request_accepted	Charles Lien accepted your friend request	/profile	\N	2025-11-01 09:32:18.577891-07	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-11-01 09:32:18.577891-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-301	friend_request_accepted	Stefan Murphy accepted your friend request	/profile	\N	2025-11-04 19:15:22.60281-08	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-11-04 19:15:22.60281-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-297	friend_request_accepted	Justin Peck accepted your friend request	/profile	\N	2025-11-03 20:26:52.314506-08	2025-11-11 18:31:32.548911-08	7	\N	\N	\N	\N	2025-11-03 20:26:52.314506-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-78	friend_request	Xiuqin Wu wants to be friends	/profile	\N	2025-09-08 17:03:32.239107-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-08 17:03:32.239107-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-108	friend_request	Keller Strother  wants to be friends	/profile	\N	2025-09-19 14:48:37.826599-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-19 14:48:37.826599-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-126	friend_request	Liam Rosenfeld wants to be friends	/profile	\N	2025-09-20 21:31:26.033362-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-20 21:31:26.033362-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-166	friend_request	Sam Spinner wants to be friends	/user/44	\N	2025-09-29 22:22:25.292598-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-09-29 22:22:25.292598-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-184	friend_request	Bowen Jiang wants to be friends	/user/49	\N	2025-10-04 20:11:03.146022-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-04 20:11:03.146022-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-193	friend_request	Lang Hua wants to be friends	/user/50	\N	2025-10-06 22:27:15.244403-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-06 22:27:15.244403-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-221	friend_request_accepted	Connor Cremers accepted your friend request	/profile	\N	2025-10-12 11:56:04.010558-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-12 11:56:04.010558-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-231	forum_reply	New reply from Shreshth Srivastava	/forum/post/9?replyId=91	\N	2025-10-17 22:07:46.114287-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-17 22:07:46.114287-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-194	forum_reply	New reply from Lang Hua	/forum/post/6?replyId=83	\N	2025-10-06 22:40:06.983858-07	2025-11-11 23:58:27.348477-08	7	\N	\N	\N	\N	2025-10-06 22:40:06.983858-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-232	forum_reply	New reply from Sidney Hough	/forum/post/9?replyId=92	\N	2025-10-17 23:21:26.258266-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-17 23:21:26.258266-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-233	forum_reply	New reply from Akash Borde	/forum/post/9?replyId=93	\N	2025-10-18 00:09:37.113045-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-18 00:09:37.113045-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-234	forum_reply	New reply from Kyle Scott	/forum/post/9?replyId=94	\N	2025-10-18 11:17:03.770804-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-18 11:17:03.770804-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-236	forum_reply	New reply from Sidney Hough	/forum/post/9?replyId=95	\N	2025-10-18 16:59:52.193478-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-18 16:59:52.193478-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-237	forum_reply	New reply from Janos Pasztor	/forum/post/9?replyId=96	\N	2025-10-18 20:45:25.537334-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-18 20:45:25.537334-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-252	forum_reply	New reply from Hong Vo	/forum/post/9?replyId=108	\N	2025-10-24 10:56:20.236795-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 10:56:20.236795-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-253	forum_reply	New reply from Bob Grand	/forum/post/9?replyId=109	\N	2025-10-24 12:56:07.449568-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 12:56:07.449568-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-256	forum_reply	New reply from Casey Manning	/forum/post/9?replyId=111	\N	2025-10-24 19:44:57.661546-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-24 19:44:57.661546-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-264	forum_reply	New reply from Justin Peck	/forum/post/9?replyId=117	\N	2025-10-25 00:31:43.60932-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-25 00:31:43.60932-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-267	forum_reply	New reply from Nicholas Mullins	/forum/post/9?replyId=120	\N	2025-10-25 01:05:29.775553-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-25 01:05:29.775553-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-268	forum_reply	New reply from Sam Spinner	/forum/post/9?replyId=121	\N	2025-10-25 01:25:03.764637-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-25 01:25:03.764637-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-266	forum_reply	New reply from Linda Tong	/forum/post/9?replyId=119	\N	2025-10-25 01:03:14.00743-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-25 01:03:14.00743-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-269	forum_reply	New reply from Eamon OCearuil	/forum/post/9?replyId=122	\N	2025-10-25 11:14:10.990145-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-25 11:14:10.990145-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-270	forum_reply	New reply from Keller Strother	/forum/post/9?replyId=123	\N	2025-10-25 12:35:45.998366-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-25 12:35:45.998366-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-273	forum_reply	New reply from Stefan Murphy	/forum/post/9?replyId=126	\N	2025-10-29 23:19:20.521828-07	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-10-29 23:19:20.521828-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-298	friend_request_accepted	Janos Pasztor accepted your friend request	/profile	\N	2025-11-04 00:12:14.265944-08	2025-11-11 21:52:35.466828-08	10	\N	\N	\N	\N	2025-11-04 00:12:14.265944-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-73	friend_request	Bryan Xu wants to be friends	/profile	\N	2025-09-06 13:36:53.315661-07	2025-11-11 21:52:57.460988-08	10	\N	\N	\N	\N	2025-09-06 13:36:53.315661-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-290	friend_request_accepted	Kate Hough accepted your friend request	/profile	\N	2025-11-01 19:23:29.260415-07	2025-11-12 21:35:07.520906-08	10	\N	\N	\N	\N	2025-11-01 19:23:29.260415-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-302	friend_request_accepted	Dulce Celeste Martinez accepted your friend request	/profile	\N	2025-11-10 15:27:08.747545-08	2025-11-13 22:52:50.513507-08	10	\N	\N	\N	\N	2025-11-10 15:27:08.747545-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-309	forum_reply	New reply from Casey Manning	/actions/50/activity/600?replyId=133	\N	2025-11-13 12:26:42.474185-08	2025-11-15 18:45:19.967339-08	10	\N	\N	\N	\N	2025-11-13 12:26:42.474185-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-350	friend_request_accepted	Ruairi OCearuil accepted your friend request	/profile	\N	2025-11-17 20:05:00.125654-08	2025-11-17 20:24:27.7683-08	10	\N	\N	\N	\N	2025-11-17 20:05:00.125654-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-351	friend_request_accepted	Ruairi OCearuil accepted your friend request	/profile	\N	2025-11-17 20:05:06.407098-08	2025-11-18 11:08:15.390204-08	7	\N	\N	\N	\N	2025-11-17 20:05:06.407098-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-51	forum_reply	Admin replied to your comment	/forum/post/4?replyId=33	/forum/post/4?replyId=33	2025-08-26 16:45:37.784137-07	2025-11-18 22:38:51.518605-08	11	\N	\N	\N	\N	2025-08-26 16:45:37.784137-07	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-312	forum_reply	New reply from Olivia C	/forum/post/6?replyId=135	\N	2025-11-14 07:21:32.415153-08	2025-12-12 00:46:06.021851-08	7	\N	\N	\N	\N	2025-11-14 07:21:32.415153-08	\N	\N	2025-12-12 08:46:06.020213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-603	action_update	We processed the results of the member survey	/actions/51	/actions/51	2025-12-04 11:29:50.171126-08	2025-12-23 12:51:59.162796-08	7	4	\N	\N	\N	2025-12-04 11:29:45.797213-08	\N	\N	2025-12-23 20:51:59.163213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-1186	friend_request_accepted	Kylen Fleishman accepted your friend request	/member/101	\N	2026-01-08 16:52:15.898983-08	2026-01-08 17:14:47.512396-08	10	\N	\N	\N	\N	2026-01-08 16:52:15.898983-08	\N	\N	2026-01-09 01:14:47.512213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-281	friend_request	Bowen Jiang wants to be friends	/user/49	\N	2025-10-30 19:48:21.423577-07	2026-01-07 15:45:40.766431-08	23	\N	\N	\N	\N	2025-10-30 19:48:21.423577-07	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-495	action_update	We reported 19 potholes and 1 crumbling wall	/actions/50	/actions/50	2025-11-27 13:10:47.839074-08	2025-12-05 19:53:08.0217-08	24	3	\N	\N	\N	2025-11-27 13:10:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-690	action_update	Our bring-your-own-cup cafe coalition received media coverage	/actions/14	/actions/14	2025-12-09 17:20:20.756943-08	2025-12-09 19:14:17.34516-08	10	5	\N	\N	\N	2025-12-09 17:19:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-488	action_update	We reported 19 potholes and 1 crumbling wall	/actions/50	/actions/50	2025-11-27 13:10:47.79003-08	2025-12-01 00:08:52.758139-08	10	3	\N	\N	\N	2025-11-27 13:10:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-683	action_update	Our bring-your-own-cup cafe coalition received media coverage	/actions/14	/actions/14	2025-12-09 17:20:20.734483-08	2025-12-10 11:03:12.455324-08	15	5	\N	\N	\N	2025-12-09 17:19:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-730	action_update	Nonprofits responded positively to our compiled website feedback	/actions/32	/actions/32	2025-12-10 13:04:29.977787-08	2025-12-11 20:44:36.681428-08	11	6	\N	\N	\N	2025-12-10 13:03:21.763213-08	\N	\N	2025-12-12 04:44:36.661213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-602	action_update	We processed the results of the member survey	/actions/51	/actions/51	2025-12-04 11:29:50.168462-08	2025-12-04 12:23:57.878964-08	10	4	\N	\N	\N	2025-12-04 11:29:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-510	action_update	We reported 19 potholes and 1 crumbling wall	/actions/50	/actions/50	2025-11-27 13:10:47.900699-08	2026-01-07 15:45:40.766431-08	23	3	\N	\N	\N	2025-11-27 13:10:45.797213-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-578	action_update	We processed the results of the member survey	/actions/51	/actions/51	2025-12-04 11:29:50.03579-08	2026-01-07 15:45:40.766431-08	23	4	\N	\N	\N	2025-12-04 11:29:45.797213-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-666	action_update	Our bring-your-own-cup cafe coalition received media coverage	/actions/14	/actions/14	2025-12-09 17:20:20.671215-08	2026-01-07 15:45:40.766431-08	23	5	\N	\N	\N	2025-12-09 17:19:45.797213-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-771	action_update	Nonprofits responded positively to our compiled website feedback	/actions/32	/actions/32	2025-12-10 13:04:30.125707-08	2026-01-10 11:00:45.366643-08	24	6	\N	\N	\N	2025-12-10 13:03:21.763213-08	\N	\N	2026-01-10 19:00:45.365213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-762	action_update	Nonprofits responded positively to our compiled website feedback	/actions/32	/actions/32	2025-12-10 13:04:30.095264-08	2025-12-10 17:40:44.71103-08	15	6	\N	\N	\N	2025-12-10 13:03:21.763213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-772	action_update	Nonprofits responded positively to our compiled website feedback	/actions/32	/actions/32	2025-12-10 13:04:30.130983-08	2025-12-10 13:04:41.840661-08	10	6	\N	\N	\N	2025-12-10 13:03:21.763213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-492	action_update	We reported 19 potholes and 1 crumbling wall	/actions/50	/actions/50	2025-11-27 13:10:47.811217-08	2025-12-03 12:44:01.156378-08	15	3	\N	\N	\N	2025-11-27 13:10:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-481	action_update	We reported 19 potholes and 1 crumbling wall	/actions/50	/actions/50	2025-11-27 13:10:47.711466-08	2025-12-09 17:33:38.768378-08	11	3	\N	\N	\N	2025-11-27 13:10:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-444	action_update	We allocated $1,000 to Cool Earth and GiveDirectly	/actions/49	/actions/49	2025-11-24 15:40:13.554028-08	2026-01-07 15:45:40.766431-08	23	2	\N	\N	\N	2025-11-24 15:34:35.921213-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-515	action_update	We reported 19 potholes and 1 crumbling wall	/actions/50	/actions/50	2025-11-27 13:10:47.923654-08	2025-12-08 12:42:49.175095-08	7	3	\N	\N	\N	2025-11-27 13:10:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-449	action_update	We allocated $1,000 to Cool Earth and GiveDirectly	/actions/49	/actions/49	2025-11-24 15:40:13.571903-08	2025-12-05 14:55:29.279688-08	7	2	\N	\N	\N	2025-11-24 15:34:35.921213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-595	action_update	We processed the results of the member survey	/actions/51	/actions/51	2025-12-04 11:29:50.147644-08	2025-12-05 14:53:31.027188-08	15	4	\N	\N	\N	2025-12-04 11:29:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-601	action_update	We processed the results of the member survey	/actions/51	/actions/51	2025-12-04 11:29:50.165848-08	2025-12-05 19:52:15.149972-08	24	4	\N	\N	\N	2025-12-04 11:29:45.797213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-691	action_update	Our bring-your-own-cup cafe coalition received media coverage	/actions/14	/actions/14	2025-12-09 17:20:20.760784-08	2025-12-16 17:27:01.779163-08	7	5	\N	\N	\N	2025-12-09 17:19:45.797213-08	\N	\N	2025-12-17 01:27:01.778213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-689	action_update	Our bring-your-own-cup cafe coalition received media coverage	/actions/14	/actions/14	2025-12-09 17:20:20.753353-08	2026-01-10 11:00:45.366643-08	24	5	\N	\N	\N	2025-12-09 17:19:45.797213-08	\N	\N	2026-01-10 19:00:45.365213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-773	action_update	Nonprofits responded positively to our compiled website feedback	/actions/32	/actions/32	2025-12-10 13:04:30.134235-08	2025-12-23 12:51:54.375117-08	7	6	\N	\N	\N	2025-12-10 13:03:21.763213-08	\N	\N	2025-12-23 20:51:54.375213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-748	action_update	Nonprofits responded positively to our compiled website feedback	/actions/32	/actions/32	2025-12-10 13:04:30.043855-08	2026-01-07 15:45:40.766431-08	23	6	\N	\N	\N	2025-12-10 13:03:21.763213-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-882	action_update	Our survey found that most members do not want their data used for AI training	/actions/52	/actions/52	2025-12-16 22:52:47.23941-08	2026-01-07 15:45:40.766431-08	23	7	\N	\N	\N	2025-12-16 22:51:45.797213-08	\N	\N	2026-01-07 23:45:39.522213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-413	action_update	We allocated $1,000 to Cool Earth and GiveDirectly	/actions/49	/actions/49	2025-11-24 15:40:13.414362-08	2025-12-09 17:33:25.050754-08	11	2	\N	\N	\N	2025-11-24 15:34:35.921213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-428	action_update	We allocated $1,000 to Cool Earth and GiveDirectly	/actions/49	/actions/49	2025-11-24 15:40:13.490367-08	2025-11-25 18:42:59.40976-08	24	2	\N	\N	\N	2025-11-24 15:34:35.921213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-420	action_update	We allocated $1,000 to Cool Earth and GiveDirectly	/actions/49	/actions/49	2025-11-24 15:40:13.456925-08	2025-12-02 16:31:57.750885-08	10	2	\N	\N	\N	2025-11-24 15:34:35.921213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-424	action_update	We allocated $1,000 to Cool Earth and GiveDirectly	/actions/49	/actions/49	2025-11-24 15:40:13.473917-08	2025-12-03 12:44:27.8431-08	15	2	\N	\N	\N	2025-11-24 15:34:35.921213-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-907	action_update	Our survey found that most members do not want their data used for AI training	/actions/52	/actions/52	2025-12-16 22:52:47.52753-08	2025-12-23 12:51:48.694933-08	7	7	\N	\N	\N	2025-12-16 22:51:45.797213-08	\N	\N	2025-12-23 20:51:48.694213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-906	action_update	Our survey found that most members do not want their data used for AI training	/actions/52	/actions/52	2025-12-16 22:52:47.516208-08	2026-01-07 15:39:18.930217-08	10	7	\N	\N	\N	2025-12-16 22:51:45.797213-08	\N	\N	2026-01-07 23:39:18.930213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-896	action_update	Our survey found that most members do not want their data used for AI training	/actions/52	/actions/52	2025-12-16 22:52:47.343092-08	2025-12-18 17:37:05.992338-08	15	7	\N	\N	\N	2025-12-16 22:51:45.797213-08	\N	\N	2025-12-19 01:37:05.990213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-915	action_update	Our survey found that most members do not want their data used for AI training	/actions/52	/actions/52	2025-12-16 22:52:47.616014-08	2026-01-10 11:00:45.366643-08	24	7	\N	\N	\N	2025-12-16 22:51:45.797213-08	\N	\N	2026-01-10 19:00:45.365213-08	f	\N	\N	\N	high	\N	\N	legacy	\N	\N	t	\N
-1599	action_update	Members collected 57 kg (126 lbs) of e-waste.	/actions/60	/actions/60	2026-01-15 12:45:08.467503-08	2026-01-15 12:45:14.287781-08	10	9	\N	\N	\N	2026-01-15 12:44:45.253213-08	\N	\N	2026-01-15 20:45:14.287213-08	t	\N	dcf389da6b2f4469a72c01766fa363d9	2026-01-15 20:45:45.919288-08	high	\N	\N	legacy	\N	\N	t	\N
-2641	forum_reply	New reply from Eamon OCearuil	/forum/post/16?replyId=316	\N	2026-02-05 19:30:24.78422-08	2026-02-05 20:30:29.273731-08	7	\N	\N	\N	316	2026-02-05 19:30:24.78422-08	\N	\N	2026-02-06 04:30:29.274213-08	t	\N	0c064871190941929931e8f2b21d3e04	2026-02-06 03:30:45.941503-08	low	\N	\N	legacy	\N	\N	t	\N
-2208	friend_request	Alex Hockett wants to be friends	/member/127	\N	2026-01-30 18:23:07.186736-08	2026-01-30 18:23:07.186736-08	11	\N	\N	\N	\N	2026-01-30 18:23:07.186736-08	\N	\N	\N	t	\N	c4ccd66163ab41049f994111e7de507c	2026-01-31 02:23:45.82408-08	high	\N	\N	legacy	\N	\N	t	\N
-1916	action_update	Our AI privacy survey was featured on the homepage of Digiday	/actions/56	/actions/56	2026-01-28 11:25:06.221333-08	2026-01-28 11:25:06.221333-08	23	10	\N	\N	\N	2026-01-28 11:22:45.797213-08	\N	\N	\N	t	\N	c01b08e52f7648efbc99172809551086	2026-01-28 19:25:45.932625-08	high	\N	\N	legacy	\N	\N	t	\N
-1574	action_update	Members collected 57 kg (126 lbs) of e-waste.	/actions/60	/actions/60	2026-01-15 12:45:08.386247-08	2026-01-15 12:45:08.386247-08	11	9	\N	\N	\N	2026-01-15 12:44:45.253213-08	\N	\N	\N	t	\N	dcf389da6b2f4469a72c01766fa363d9	2026-01-15 20:45:45.919288-08	high	\N	\N	legacy	\N	\N	t	\N
-2019	action_update	We surpassed our $500 "unclaimed properties" donation goal, so we're raising it to $1,000	/actions/70	/actions/70	2026-01-28 12:29:41.249505-08	2026-01-28 12:29:41.249505-08	23	11	\N	\N	\N	2026-01-28 12:28:45.797213-08	\N	\N	\N	t	\N	8f526304636c46acb96de431d3e4cad8	2026-01-28 20:29:45.913967-08	high	\N	\N	legacy	\N	\N	t	\N
-2030	action_update	We surpassed our $500 "unclaimed properties" donation goal, so we're raising it to $1,000	/actions/70	/actions/70	2026-01-28 12:29:41.284252-08	2026-01-28 12:29:41.284252-08	24	11	\N	\N	\N	2026-01-28 12:28:45.797213-08	\N	\N	\N	t	\N	8f526304636c46acb96de431d3e4cad8	2026-01-28 20:29:45.913967-08	high	\N	\N	legacy	\N	\N	t	\N
-1927	action_update	Our AI privacy survey was featured on the homepage of Digiday	/actions/56	/actions/56	2026-01-28 11:25:06.256087-08	2026-01-28 11:25:06.256087-08	24	10	\N	\N	\N	2026-01-28 11:22:45.797213-08	\N	\N	\N	t	\N	c01b08e52f7648efbc99172809551086	2026-01-28 19:25:45.932625-08	high	\N	\N	legacy	\N	\N	t	\N
-1941	action_update	Our AI privacy survey was featured on the homepage of Digiday	/actions/56	/actions/56	2026-01-28 11:25:06.310447-08	2026-01-28 11:25:06.310447-08	11	10	\N	\N	\N	2026-01-28 11:22:45.797213-08	\N	\N	\N	t	\N	c01b08e52f7648efbc99172809551086	2026-01-28 19:25:45.932625-08	high	\N	\N	legacy	\N	\N	t	\N
-2241	action_update	Members expect to donate over $2,000 in unclaimed properties	/actions/70	/actions/70	2026-01-31 14:39:52.317666-08	2026-01-31 14:39:52.317666-08	23	12	\N	\N	\N	2026-01-31 14:39:45.797213-08	\N	\N	\N	t	\N	f8e02136418c4b5da9737221e4dca0c4	2026-01-31 22:40:45.93727-08	high	\N	\N	legacy	\N	\N	t	\N
-2535	action_update	We added a public member directory to our "people" page	/actions/59	/actions/59	2026-02-05 18:23:24.045657-08	2026-02-05 18:23:24.045657-08	23	13	\N	\N	\N	2026-02-05 18:23:45.797213-08	\N	\N	\N	t	\N	5f638107b90745459a2d6341fbb703d4	2026-02-06 02:23:45.826062-08	high	\N	\N	legacy	\N	\N	t	\N
-2555	action_update	We added a public member directory to our "people" page	/actions/59	/actions/59	2026-02-05 18:23:24.107258-08	2026-02-05 18:23:24.107258-08	24	13	\N	\N	\N	2026-02-05 18:23:45.797213-08	\N	\N	\N	t	\N	5f638107b90745459a2d6341fbb703d4	2026-02-06 02:23:45.826062-08	high	\N	\N	legacy	\N	\N	t	\N
-2877	friend_request_accepted	Lucas Zheng accepted your friend request	/member/134	\N	2026-02-07 13:44:05.316222-08	2026-02-07 13:44:05.316222-08	11	\N	\N	\N	\N	2026-02-07 13:44:05.316222-08	\N	\N	\N	t	\N	ad0679f7e8784b3cbf2b686f60ee006d	2026-02-07 21:44:45.801172-08	low	\N	\N	legacy	\N	\N	t	\N
-1415	forum_reply	New reply from Mark Xu	/forum/post/15?replyId=168	\N	2026-01-14 19:58:08.170725-08	2026-01-14 19:58:45.513401-08	7	\N	\N	\N	168	2026-01-14 19:58:08.170725-08	\N	\N	2026-01-15 03:58:45.513213-08	t	\N	e0ad0c8f34104d72beefedf36c5de7fb	2026-01-15 03:58:45.811134-08	low	\N	\N	legacy	\N	\N	t	\N
-2845	friend_request	Leo Chun wants to be friends	/member/140	\N	2026-02-07 00:18:41.40131-08	2026-02-07 00:18:41.40131-08	11	\N	\N	\N	\N	2026-02-07 00:18:41.40131-08	\N	\N	\N	t	\N	1d38c54e1f9e40e8983fdf04ee1768d6	2026-02-07 08:18:45.804268-08	high	\N	\N	legacy	\N	\N	t	\N
-2909	friend_request_accepted	Nathan Tang accepted your friend request	/member/130	\N	2026-02-08 22:14:29.214828-08	2026-02-08 22:14:29.214828-08	11	\N	\N	\N	\N	2026-02-08 22:14:29.214828-08	\N	\N	\N	t	\N	e69c8b2b4ed646a09356068167f9c755	2026-02-09 06:14:45.815075-08	low	\N	\N	legacy	\N	\N	t	\N
-1209	friend_request	Charles Lien wants to be friends	/member/64	\N	2026-01-10 09:10:10.200493-08	2026-01-10 10:54:37.938836-08	23	\N	\N	\N	\N	2026-01-10 09:10:10.200493-08	\N	\N	2026-01-10 18:54:37.938213-08	t	\N	32a1a64752e744a7baf2d18227ff1eaa	2026-01-10 19:52:46.008409-08	low	\N	\N	legacy	\N	\N	t	\N
-1404	forum_reply	New reply from Mark Xu	/forum/post/15?replyId=166	\N	2026-01-14 17:01:07.906075-08	2026-01-14 17:01:37.459795-08	7	\N	\N	\N	166	2026-01-14 17:01:07.906075-08	\N	\N	2026-01-15 01:01:37.459213-08	t	\N	9a5ede7c052840e2bcb110b0808ede74	2026-01-15 01:01:45.823448-08	low	\N	\N	legacy	\N	\N	t	\N
-2280	action_update	Members expect to donate over $2,000 in unclaimed properties	/actions/70	/actions/70	2026-01-31 14:39:52.441895-08	2026-02-05 17:13:41.061685-08	11	12	\N	\N	\N	2026-01-31 14:39:45.797213-08	\N	\N	2026-02-06 01:13:41.061213-08	t	\N	f8e02136418c4b5da9737221e4dca0c4	2026-01-31 22:40:45.93727-08	high	\N	\N	legacy	\N	\N	t	\N
-1199	friend_request	Kuhan Jeyapragasan wants to be friends	/member/104	\N	2026-01-09 19:39:51.515137-08	2026-01-09 20:50:47.519603-08	7	\N	\N	\N	\N	2026-01-09 19:39:51.515137-08	\N	\N	2026-01-10 04:50:47.519213-08	t	\N	32a1a64752e744a7baf2d18227ff1eaa	2026-01-10 19:52:46.008409-08	low	\N	\N	legacy	\N	\N	t	\N
-1417	forum_reply	New reply from Casey Manning	/forum/post/15?replyId=169	\N	2026-01-14 20:02:48.776122-08	2026-01-14 20:03:18.354991-08	7	\N	\N	\N	169	2026-01-14 20:02:48.776122-08	\N	\N	2026-01-15 04:03:18.355213-08	t	\N	6ea30f9819f94b52b15ccb5789de9e15	2026-01-15 04:03:45.952737-08	low	\N	\N	legacy	\N	\N	t	\N
-1420	forum_reply	New reply from Shreshth Srivastava	/forum/post/15?replyId=171	\N	2026-01-14 20:07:40.658353-08	2026-01-14 20:10:50.829069-08	7	\N	\N	\N	171	2026-01-14 20:07:40.658353-08	\N	\N	2026-01-15 04:10:50.829213-08	t	\N	b56c92fab44a47d487f3d9f6c52431f1	2026-01-15 04:07:46.00233-08	low	\N	\N	legacy	\N	\N	t	\N
-1247	friend_request_accepted	Laura Lenkic accepted your friend request	/member/103	\N	2026-01-12 11:21:59.883802-08	2026-01-12 11:54:12.250879-08	7	\N	\N	\N	\N	2026-01-12 11:21:59.883802-08	\N	\N	2026-01-12 19:54:12.250213-08	t	\N	277556d704a54f74a6c05ac6204122d9	2026-01-12 19:22:45.806098-08	low	\N	\N	legacy	\N	\N	t	\N
-1244	friend_request_accepted	Rongsheng Luo accepted your friend request	/member/87	\N	2026-01-12 10:59:46.024508-08	2026-01-12 12:04:38.05094-08	10	\N	\N	\N	\N	2026-01-12 10:59:46.024508-08	\N	\N	2026-01-12 20:04:38.051213-08	t	\N	7ab35304a0744488bf76d51d78cd276e	2026-01-12 19:00:45.914437-08	low	\N	\N	legacy	\N	\N	t	\N
-1421	forum_reply	New reply from Shreshth Srivastava	/forum/post/15?replyId=172	\N	2026-01-14 20:09:31.66273-08	2026-01-14 20:09:58.969481-08	7	\N	\N	\N	172	2026-01-14 20:09:31.66273-08	\N	\N	2026-01-15 04:09:58.969213-08	t	\N	01ed89a676b54f2ab15056af21bb5bd5	2026-01-15 04:09:45.819097-08	low	\N	\N	legacy	\N	\N	t	\N
-2442	friend_request_accepted	Rachel Zhou accepted your friend request	/member/135	\N	2026-02-04 16:28:09.652567-08	2026-02-04 16:29:39.508373-08	11	\N	\N	\N	\N	2026-02-04 16:28:09.652567-08	\N	\N	2026-02-05 00:29:39.507213-08	t	\N	893835e31fc84889bc4dbb895377090f	2026-02-05 00:28:45.857026-08	low	\N	\N	legacy	\N	\N	t	\N
-1496	friend_request_accepted	brice Lalonde accepted your friend request	/member/108	\N	2026-01-15 07:16:40.057424-08	2026-01-15 10:58:43.138926-08	10	\N	\N	\N	\N	2026-01-15 07:16:40.057424-08	\N	\N	2026-01-15 18:58:43.138213-08	t	\N	9f798a392ce14821a5c4302634a47923	2026-01-15 15:16:45.917039-08	low	\N	\N	legacy	\N	\N	t	\N
-1439	forum_reply	New reply from Grant Hough	/forum/post/15?replyId=175	\N	2026-01-14 21:00:21.881823-08	2026-01-14 22:27:46.585504-08	7	\N	\N	\N	175	2026-01-14 21:00:21.881823-08	\N	\N	2026-01-15 06:27:46.585213-08	t	\N	c2e239d616514943a76e1c0466070fa5	2026-01-15 05:00:45.926019-08	low	\N	\N	legacy	\N	\N	t	\N
-1441	forum_reply	New reply from Grant Hough	/forum/post/15?replyId=177	\N	2026-01-14 21:08:02.222971-08	2026-01-14 21:12:47.795048-08	10	\N	\N	\N	177	2026-01-14 21:08:02.222971-08	\N	\N	2026-01-15 05:12:47.794213-08	t	\N	b4442ea7188f4fc3b23dead59ba8fa28	2026-01-15 05:08:45.810145-08	low	\N	\N	legacy	\N	\N	t	\N
-1442	forum_reply	New reply from Grant Hough	/forum/post/15?replyId=177	\N	2026-01-14 21:08:02.222971-08	2026-01-14 22:27:46.585504-08	7	\N	\N	\N	177	2026-01-14 21:08:02.222971-08	\N	\N	2026-01-15 06:27:46.585213-08	t	\N	b4442ea7188f4fc3b23dead59ba8fa28	2026-01-15 05:08:45.810145-08	low	\N	\N	legacy	\N	\N	t	\N
-1881	friend_request	Alex Hockett wants to be friends	/member/127	\N	2026-01-25 18:32:59.788315-08	2026-01-25 22:52:00.030006-08	7	\N	\N	\N	\N	2026-01-25 18:32:59.788315-08	\N	\N	2026-01-26 06:52:00.028213-08	t	\N	b9f7909348c644b991168f1e65dee77d	2026-01-26 02:33:45.83489-08	low	\N	\N	legacy	\N	\N	t	\N
-1552	friend_request_accepted	Luka Waland accepted your friend request	/member/100	\N	2026-01-15 11:55:50.612167-08	2026-01-15 16:54:30.732043-08	15	\N	\N	\N	\N	2026-01-15 11:55:50.612167-08	\N	\N	2026-01-16 00:54:30.731213-08	t	\N	ca764cc9836d4f0c95150b556da9b77f	2026-01-15 19:56:45.905156-08	low	\N	\N	legacy	\N	\N	t	\N
-1901	friend_request_accepted	Alex Hockett accepted your friend request	/member/127	\N	2026-01-27 22:21:57.739403-08	2026-01-27 22:22:49.459235-08	10	\N	\N	\N	\N	2026-01-27 22:21:57.739403-08	\N	\N	2026-01-28 06:22:49.458213-08	t	\N	309aed8920e6453daadec39943685036	2026-01-28 06:22:46.030801-08	low	\N	\N	legacy	\N	\N	t	\N
-1678	friend_request_accepted	Laurence POLLIER accepted your friend request	/member/118	\N	2026-01-16 01:53:40.502953-08	2026-01-16 10:20:34.064715-08	10	\N	\N	\N	\N	2026-01-16 01:53:40.502953-08	\N	\N	2026-01-16 18:20:34.064213-08	t	\N	d2aedfdb201a487bb52db652e1a9e27d	2026-01-16 09:53:45.801315-08	low	\N	\N	legacy	\N	\N	t	\N
-2166	friend_request	Tegan Fleishman wants to be friends	/member/132	\N	2026-01-29 22:14:03.691946-08	2026-01-29 23:48:40.180336-08	7	\N	\N	\N	\N	2026-01-29 22:14:03.691946-08	\N	\N	2026-01-30 07:48:40.180213-08	t	\N	ee598e5081054cf3ae060629361fb4c5	2026-01-30 06:14:45.932808-08	high	\N	\N	legacy	\N	\N	t	\N
-2168	friend_request_accepted	Selina Kim accepted your friend request	/member/124	\N	2026-01-29 22:17:53.460363-08	2026-01-29 23:27:22.632834-08	10	\N	\N	\N	\N	2026-01-29 22:17:53.460363-08	\N	\N	2026-01-30 07:27:22.632213-08	t	\N	83166275f6d94386a027e8c647379c14	2026-01-30 06:18:45.943239-08	low	\N	\N	legacy	\N	\N	t	\N
-2114	friend_request_accepted	Logan Gecils accepted your friend request	/member/95	\N	2026-01-28 14:15:45.608947-08	2026-01-28 14:56:18.777146-08	7	\N	\N	\N	\N	2026-01-28 14:15:45.608947-08	\N	\N	2026-01-28 22:56:18.777213-08	t	\N	d7d387c316644016b11dd4aaa8d2269b	2026-01-28 22:15:45.798775-08	low	\N	\N	legacy	\N	\N	t	\N
-1958	action_update	Our AI privacy survey was featured on the homepage of Digiday	/actions/56	/actions/56	2026-01-28 11:25:06.362123-08	2026-01-28 11:25:13.640735-08	7	10	\N	\N	\N	2026-01-28 11:22:45.797213-08	\N	\N	2026-01-28 19:25:13.641213-08	t	\N	c01b08e52f7648efbc99172809551086	2026-01-28 19:25:45.932625-08	high	\N	\N	legacy	\N	\N	t	\N
-2153	likes	15 people liked your post: Alliance culture discussion	/forum/post/16	\N	2026-01-29 20:33:47.364986-08	2026-02-06 23:38:14.879373-08	10	\N	like:post:16	15	\N	2026-01-29 20:33:47.364986-08	Alliance culture discussion	\N	2026-01-30 04:41:13.465213-08	t	\N	a2af0d166ce24ce990be670487768a4b	2026-01-30 04:34:45.835252-08	low	\N	\N	legacy	\N	\N	t	\N
-2205	friend_request	Alex Hockett wants to be friends	/member/127	\N	2026-01-30 15:26:17.906387-08	2026-01-30 17:18:05.295399-08	15	\N	\N	\N	\N	2026-01-30 15:26:17.906387-08	\N	\N	2026-01-31 01:18:05.294213-08	t	\N	7cc7e8e9653a46a38af5bb6af4391ebc	2026-01-30 23:26:45.835081-08	high	\N	\N	legacy	\N	\N	t	\N
-2221	forum_reply	New reply from Grant Hough	/forum/post/16?replyId=268	\N	2026-01-30 23:34:26.994273-08	2026-01-30 23:35:05.959692-08	7	\N	\N	\N	268	2026-01-30 23:34:26.994273-08	\N	\N	2026-01-31 07:35:05.959213-08	t	\N	344b5985a70c4ecdad8dc3bbf08c2db5	2026-01-31 07:34:45.915381-08	low	\N	\N	legacy	\N	\N	t	\N
-2220	forum_reply	New reply from Grant Hough	/forum/post/16?replyId=268	\N	2026-01-30 23:34:26.994273-08	2026-01-30 23:35:07.148098-08	10	\N	\N	\N	268	2026-01-30 23:34:26.994273-08	\N	\N	2026-01-31 07:35:07.148213-08	t	\N	344b5985a70c4ecdad8dc3bbf08c2db5	2026-01-31 07:34:45.915381-08	low	\N	\N	legacy	\N	\N	t	\N
-2421	friend_request_accepted	Diane Tchuindjo accepted your friend request	/member/128	\N	2026-02-03 17:36:06.552116-08	2026-02-03 17:45:06.566608-08	7	\N	\N	\N	\N	2026-02-03 17:36:06.552116-08	\N	\N	2026-02-04 01:45:06.566213-08	t	\N	0e85bc5db9d74786b78ec2185d10d2e4	2026-02-04 01:36:45.928558-08	low	\N	\N	legacy	\N	\N	t	\N
-2253	action_update	Members expect to donate over $2,000 in unclaimed properties	/actions/70	/actions/70	2026-01-31 14:39:52.358383-08	2026-01-31 14:39:57.85149-08	10	12	\N	\N	\N	2026-01-31 14:39:45.797213-08	\N	\N	2026-01-31 22:39:57.852213-08	t	\N	f8e02136418c4b5da9737221e4dca0c4	2026-01-31 22:40:45.93727-08	high	\N	\N	legacy	\N	\N	t	\N
-1334	action_update	Our external survey found that most friends and family do not want their data used for AI training	/actions/56	/actions/56	2026-01-13 19:50:10.15876-08	2026-01-13 20:04:25.748657-08	24	8	\N	\N	\N	2026-01-13 19:49:45.797213-08	\N	\N	2026-01-14 04:04:25.744213-08	t	\N	01d6c3dc55f245b0ac453900903d05cb	2026-01-14 03:50:45.957129-08	high	\N	\N	legacy	\N	\N	t	\N
-1294	action_update	Our external survey found that most friends and family do not want their data used for AI training	/actions/56	/actions/56	2026-01-13 19:50:10.012852-08	2026-01-13 20:38:59.579722-08	11	8	\N	\N	\N	2026-01-13 19:49:45.797213-08	\N	\N	2026-01-14 04:38:59.578213-08	t	\N	01d6c3dc55f245b0ac453900903d05cb	2026-01-14 03:50:45.957129-08	high	\N	\N	legacy	\N	\N	t	\N
-1301	action_update	Our external survey found that most friends and family do not want their data used for AI training	/actions/56	/actions/56	2026-01-13 19:50:10.035661-08	2026-01-14 13:08:55.31955-08	23	8	\N	\N	\N	2026-01-13 19:49:45.797213-08	\N	\N	2026-01-14 21:08:55.319213-08	t	\N	01d6c3dc55f245b0ac453900903d05cb	2026-01-14 03:50:45.957129-08	high	\N	\N	legacy	\N	\N	t	\N
-1305	action_update	Our external survey found that most friends and family do not want their data used for AI training	/actions/56	/actions/56	2026-01-13 19:50:10.048663-08	2026-01-19 20:46:20.390248-08	15	8	\N	\N	\N	2026-01-13 19:49:45.797213-08	\N	\N	2026-01-20 04:46:20.390213-08	t	\N	01d6c3dc55f245b0ac453900903d05cb	2026-01-14 03:50:45.957129-08	high	\N	\N	legacy	\N	\N	t	\N
-1320	action_update	Our external survey found that most friends and family do not want their data used for AI training	/actions/56	/actions/56	2026-01-13 19:50:10.103387-08	2026-01-13 20:35:36.24504-08	10	8	\N	\N	\N	2026-01-13 19:49:45.797213-08	\N	\N	2026-01-14 04:35:36.243213-08	t	\N	01d6c3dc55f245b0ac453900903d05cb	2026-01-14 03:50:45.957129-08	high	\N	\N	legacy	\N	\N	t	\N
-1333	action_update	Our external survey found that most friends and family do not want their data used for AI training	/actions/56	/actions/56	2026-01-13 19:50:10.155737-08	2026-01-13 19:50:21.53278-08	7	8	\N	\N	\N	2026-01-13 19:49:45.797213-08	\N	\N	2026-01-14 03:50:21.531213-08	t	\N	01d6c3dc55f245b0ac453900903d05cb	2026-01-14 03:50:45.957129-08	high	\N	\N	legacy	\N	\N	t	\N
-1603	action_update	Members collected 57 kg (126 lbs) of e-waste.	/actions/60	/actions/60	2026-01-15 12:45:08.481998-08	2026-01-15 19:30:34.262173-08	24	9	\N	\N	\N	2026-01-15 12:44:45.253213-08	\N	\N	2026-01-16 03:30:34.261213-08	t	\N	dcf389da6b2f4469a72c01766fa363d9	2026-01-15 20:45:45.919288-08	high	\N	\N	legacy	\N	\N	t	\N
-1580	action_update	Members collected 57 kg (126 lbs) of e-waste.	/actions/60	/actions/60	2026-01-15 12:45:08.409976-08	2026-01-15 18:21:12.719174-08	23	9	\N	\N	\N	2026-01-15 12:44:45.253213-08	\N	\N	2026-01-16 02:21:12.718213-08	t	\N	dcf389da6b2f4469a72c01766fa363d9	2026-01-15 20:45:45.919288-08	high	\N	\N	legacy	\N	\N	t	\N
-1586	action_update	Members collected 57 kg (126 lbs) of e-waste.	/actions/60	/actions/60	2026-01-15 12:45:08.428703-08	2026-01-16 12:51:43.406812-08	15	9	\N	\N	\N	2026-01-15 12:44:45.253213-08	\N	\N	2026-01-16 20:51:43.406213-08	t	\N	dcf389da6b2f4469a72c01766fa363d9	2026-01-15 20:45:45.919288-08	high	\N	\N	legacy	\N	\N	t	\N
-1649	action_update	Members collected 57 kg (126 lbs) of e-waste.	/actions/60	/actions/60	2026-01-15 12:45:08.626043-08	2026-01-15 12:46:57.282853-08	7	9	\N	\N	\N	2026-01-15 12:44:45.253213-08	\N	\N	2026-01-15 20:46:57.283213-08	t	\N	dcf389da6b2f4469a72c01766fa363d9	2026-01-15 20:45:45.919288-08	high	\N	\N	legacy	\N	\N	t	\N
-2046	action_update	We surpassed our $500 "unclaimed properties" donation goal, so we're raising it to $1,000	/actions/70	/actions/70	2026-01-28 12:29:41.356532-08	2026-01-28 15:50:06.842941-08	15	11	\N	\N	\N	2026-01-28 12:28:45.797213-08	\N	\N	2026-01-28 23:50:06.843213-08	t	\N	8f526304636c46acb96de431d3e4cad8	2026-01-28 20:29:45.913967-08	high	\N	\N	legacy	\N	\N	t	\N
-2044	action_update	We surpassed our $500 "unclaimed properties" donation goal, so we're raising it to $1,000	/actions/70	/actions/70	2026-01-28 12:29:41.348025-08	2026-01-28 19:37:31.352036-08	11	11	\N	\N	\N	2026-01-28 12:28:45.797213-08	\N	\N	2026-01-29 03:37:31.350213-08	t	\N	8f526304636c46acb96de431d3e4cad8	2026-01-28 20:29:45.913967-08	high	\N	\N	legacy	\N	\N	t	\N
-2061	action_update	We surpassed our $500 "unclaimed properties" donation goal, so we're raising it to $1,000	/actions/70	/actions/70	2026-01-28 12:29:41.407223-08	2026-01-28 12:30:01.516984-08	7	11	\N	\N	\N	2026-01-28 12:28:45.797213-08	\N	\N	2026-01-28 20:30:01.517213-08	t	\N	8f526304636c46acb96de431d3e4cad8	2026-01-28 20:29:45.913967-08	high	\N	\N	legacy	\N	\N	t	\N
-2029	action_update	We surpassed our $500 "unclaimed properties" donation goal, so we're raising it to $1,000	/actions/70	/actions/70	2026-01-28 12:29:41.281331-08	2026-01-28 12:57:02.415124-08	10	11	\N	\N	\N	2026-01-28 12:28:45.797213-08	\N	\N	2026-01-28 20:57:02.415213-08	t	\N	8f526304636c46acb96de431d3e4cad8	2026-01-28 20:29:45.913967-08	high	\N	\N	legacy	\N	\N	t	\N
-1943	action_update	Our AI privacy survey was featured on the homepage of Digiday	/actions/56	/actions/56	2026-01-28 11:25:06.316137-08	2026-01-28 15:50:44.39013-08	15	10	\N	\N	\N	2026-01-28 11:22:45.797213-08	\N	\N	2026-01-28 23:50:44.389213-08	t	\N	c01b08e52f7648efbc99172809551086	2026-01-28 19:25:45.932625-08	high	\N	\N	legacy	\N	\N	t	\N
-1926	action_update	Our AI privacy survey was featured on the homepage of Digiday	/actions/56	/actions/56	2026-01-28 11:25:06.253062-08	2026-01-28 11:25:15.909001-08	10	10	\N	\N	\N	2026-01-28 11:22:45.797213-08	\N	\N	2026-01-28 19:25:15.910213-08	t	\N	c01b08e52f7648efbc99172809551086	2026-01-28 19:25:45.932625-08	high	\N	\N	legacy	\N	\N	t	\N
-2271	action_update	Members expect to donate over $2,000 in unclaimed properties	/actions/70	/actions/70	2026-01-31 14:39:52.413754-08	2026-01-31 17:16:08.439142-08	15	12	\N	\N	\N	2026-01-31 14:39:45.797213-08	\N	\N	2026-02-01 01:16:08.431213-08	t	\N	f8e02136418c4b5da9737221e4dca0c4	2026-01-31 22:40:45.93727-08	high	\N	\N	legacy	\N	\N	t	\N
-2297	action_update	Members expect to donate over $2,000 in unclaimed properties	/actions/70	/actions/70	2026-01-31 14:39:52.496714-08	2026-01-31 14:39:56.302217-08	7	12	\N	\N	\N	2026-01-31 14:39:45.797213-08	\N	\N	2026-01-31 22:39:56.302213-08	t	\N	f8e02136418c4b5da9737221e4dca0c4	2026-01-31 22:40:45.93727-08	high	\N	\N	legacy	\N	\N	t	\N
-2566	action_update	We added a public member directory to our "people" page	/actions/59	/actions/59	2026-02-05 18:23:24.14116-08	2026-02-06 11:35:44.423745-08	15	13	\N	\N	\N	2026-02-05 18:23:45.797213-08	\N	\N	2026-02-06 19:35:44.423213-08	t	\N	5f638107b90745459a2d6341fbb703d4	2026-02-06 02:23:45.826062-08	high	\N	\N	legacy	\N	\N	t	\N
-2576	action_update	We added a public member directory to our "people" page	/actions/59	/actions/59	2026-02-05 18:23:24.178714-08	2026-02-06 00:24:00.064634-08	11	13	\N	\N	\N	2026-02-05 18:23:45.797213-08	\N	\N	2026-02-06 08:24:00.064213-08	t	\N	5f638107b90745459a2d6341fbb703d4	2026-02-06 02:23:45.826062-08	high	\N	\N	legacy	\N	\N	t	\N
-2548	action_update	We added a public member directory to our "people" page	/actions/59	/actions/59	2026-02-05 18:23:24.086507-08	2026-02-05 18:24:01.519313-08	10	13	\N	\N	\N	2026-02-05 18:23:45.797213-08	\N	\N	2026-02-06 02:24:01.519213-08	t	\N	5f638107b90745459a2d6341fbb703d4	2026-02-06 02:23:45.826062-08	high	\N	\N	legacy	\N	\N	t	\N
-2592	action_update	We added a public member directory to our "people" page	/actions/59	/actions/59	2026-02-05 18:23:24.228808-08	2026-02-05 18:29:24.301325-08	7	13	\N	\N	\N	2026-02-05 18:23:45.797213-08	\N	\N	2026-02-06 02:29:24.301213-08	t	\N	5f638107b90745459a2d6341fbb703d4	2026-02-06 02:23:45.826062-08	high	\N	\N	legacy	\N	\N	t	\N
-2192	likes	Julian Lang liked your post: Expert Q&A on U.S. withdrawal from international institutions	/forum/post/15	\N	2026-01-30 05:54:26.493416-08	2026-01-30 08:52:12.210232-08	7	\N	like:post:15	1	\N	2026-01-30 05:54:26.493416-08	Expert Q&A on U.S. withdrawal from international institutions	\N	2026-01-30 16:52:12.209213-08	t	\N	fe0b432d756c450997a7b9ca34d0e6a9	2026-01-30 13:54:45.922193-08	low	\N	\N	legacy	\N	\N	t	\N
-1088	likes	Luka Waland liked your post: Personal habit changes to be trialed by 100 members	/forum/post/6	\N	2025-12-31 12:58:52.773066-08	2025-12-31 13:41:03.572861-08	7	\N	like:post:6	1	\N	2025-12-31 12:58:52.773066-08	Personal habit changes to be trialed by 100 members	\N	2025-12-31 21:41:03.572213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1086	likes	Luka Waland liked your post: Code of Conduct	/forum/post/5	\N	2025-12-31 12:56:01.660008-08	2025-12-31 13:30:35.799404-08	10	\N	like:post:5	1	\N	2025-12-31 12:56:01.660008-08	Code of Conduct	\N	2025-12-31 21:30:35.798213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-2260	action_update	Members expect to donate over $2,000 in unclaimed properties	/actions/70	/actions/70	2026-01-31 14:39:52.379029-08	2026-02-05 19:31:43.612506-08	24	12	\N	\N	\N	2026-01-31 14:39:45.797213-08	\N	\N	2026-02-06 03:31:43.612213-08	t	\N	f8e02136418c4b5da9737221e4dca0c4	2026-01-31 22:40:45.93727-08	high	\N	\N	legacy	\N	\N	t	\N
-2640	forum_reply	New reply from Eamon OCearuil	/forum/post/16?replyId=316	\N	2026-02-05 19:30:24.78422-08	2026-02-05 20:52:47.250756-08	10	\N	\N	\N	316	2026-02-05 19:30:24.78422-08	\N	\N	2026-02-06 04:52:47.251213-08	t	\N	0c064871190941929931e8f2b21d3e04	2026-02-06 03:30:45.941503-08	low	\N	\N	legacy	\N	\N	t	\N
-1401	likes	6 people liked your post: Expert Q&A on U.S. withdrawal from international institutions	/forum/post/15	\N	2026-01-14 16:05:44.833949-08	2026-01-16 11:36:35.500753-08	7	\N	like:post:15	6	\N	2026-01-14 16:05:44.833949-08	Expert Q&A on U.S. withdrawal from international institutions	\N	2026-01-15 00:08:17.776213-08	t	\N	08069a71b8da406eb2d956a3b4560550	2026-01-15 00:05:45.814304-08	low	\N	\N	legacy	\N	\N	t	\N
-2154	likes	15 people liked your post: Alliance culture discussion	/forum/post/16	\N	2026-01-29 20:33:47.384338-08	2026-02-06 23:38:14.892897-08	7	\N	like:post:16	15	\N	2026-01-29 20:33:47.384338-08	Alliance culture discussion	\N	2026-01-30 04:34:40.164213-08	t	\N	a2af0d166ce24ce990be670487768a4b	2026-01-30 04:34:45.835252-08	low	\N	\N	legacy	\N	\N	t	\N
-703	likes	2 people liked your comment	/actions/14?replyId=148	\N	2025-12-09 18:05:30.993995-08	2025-12-09 21:51:05.998968-08	11	\N	like:comment:148	2	\N	2025-12-09 18:05:30.993995-08	\N	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-806	likes	2 people liked your comment: Yay	/actions/32?replyId=153	\N	2025-12-13 14:51:38.413416-08	2026-01-01 12:12:17.647599-08	11	\N	like:comment:153	2	\N	2025-12-13 14:51:38.413416-08	Yay	\N	2025-12-15 01:06:10.706213-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-610	likes	2 people liked your comment: According to SF 311 tracker, my pothole was repaired ~2 days after I reported it. Haven't checked it out yet though.	/actions/50?replyId=147	\N	2025-12-04 20:01:26.485543-08	2026-01-01 13:47:46.38315-08	10	\N	like:comment:147	2	\N	2025-12-04 20:01:26.485543-08	According to SF 311 tracker, my pothole was repaired ~2 days after I reported it. Haven't checked it out yet though.	\N	2025-12-12 04:40:17.14154-08	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-1463	likes	4 people liked your comment: To add to this: if there have been any similar historical events to the US withdrawals, have you ever seen any of them lead to a stronger system afterward?	/forum/post/15?replyId=177	\N	2026-01-14 22:39:13.20352-08	2026-01-15 12:44:31.883598-08	11	\N	like:comment:177	4	\N	2026-01-14 22:39:13.20352-08	To add to this: if there have been any similar historical events to the US withdrawals, have you ever seen any of them lead to a stronger system afterward?	\N	\N	t	\N	db65900ff2c94890b1931b417fefd9b0	2026-01-15 06:39:45.9067-08	low	\N	\N	legacy	\N	\N	t	\N
-2899	friend_request_accepted	Clare Hao accepted your friend request	/member/139	\N	2026-02-07 20:44:30.46645-08	2026-02-08 13:05:58.954437-08	10	\N	\N	\N	\N	2026-02-07 20:44:30.46645-08	\N	\N	2026-02-08 21:05:58.950213-08	t	\N	0d7c1936c2b44901ad36b5cc99c79f9c	2026-02-08 04:44:45.973962-08	low	\N	\N	legacy	\N	\N	t	\N
-2866	member_joined_community	Jaden Peck joined your group (Grant's Group)	/groups?tab=members&communityId=1	\N	2026-02-07 13:00:20.488193-08	2026-02-07 21:12:05.414699-08	11	\N	\N	\N	\N	2026-02-07 13:00:20.488193-08	\N	\N	2026-02-08 05:12:05.414213-08	t	\N	db374e51235d4d84b4ee5a300cee82ef	2026-02-07 21:00:45.953963-08	high	\N	\N	legacy	\N	\N	t	\N
-2653	likes	5 people liked your comment: A common thread between the theme of being outcome-focused and being  cooperative is the idea of humility (as @Bob Grand so nicely put it). Humility means, as members, being willing to recognize that we do not know everything the office is doing and to trust their hard work. Thus, we are not overly critical and are instead curious and patient. Humility also means that the office is willing to recognize their solutions might need improvement to become the best possible action; or, that the action may not work despite the best possible research, implementation, and intention, due to outside factors. For an endeavor as big and hopeful as this one, humility seems like a critical foundation for learning and eventual success.	/forum/post/16?replyId=316	\N	2026-02-05 20:30:45.993801-08	2026-02-06 19:06:43.66589-08	24	\N	like:comment:316	5	\N	2026-02-05 20:30:45.993801-08	A common thread between the theme of being outcome-focused and being  cooperative is the idea of humility (as @Bob Grand so nicely put it). Humility means, as members, being willing to recognize that we do not know everything the office is doing and to trust their hard work. Thus, we are not overly critical and are instead curious and patient. Humility also means that the office is willing to recognize their solutions might need improvement to become the best possible action; or, that the action may not work despite the best possible research, implementation, and intention, due to outside factors. For an endeavor as big and hopeful as this one, humility seems like a critical foundation for learning and eventual success.	\N	2026-02-07 03:06:43.665213-08	t	\N	ec9382b352674e70bb3ec52498890f54	2026-02-06 04:31:45.932665-08	low	\N	\N	legacy	\N	\N	t	\N
-1450	likes	3 people liked your comment: How do you think the US withdrawals will impact the attitudes and contributions of other countries, especially those who emit significantly less carbon than the US?	/forum/post/15?replyId=175	\N	2026-01-14 21:13:04.325196-08	2026-01-15 12:47:20.166062-08	11	\N	like:comment:175	3	\N	2026-01-14 21:13:04.325196-08	How do you think the US withdrawals will impact the attitudes and contributions of other countries, especially those who emit significantly less carbon than the US?	\N	\N	t	\N	fcccadb29fdb448bae9abb9b15c5f929	2026-01-15 05:13:45.908185-08	low	\N	\N	legacy	\N	\N	t	\N
-2222	likes	10 people liked your comment: A principle I weigh heavily is **optimism**---the shared belief that coordinated action can change outcomes.\n\nI believe in the promise of the Alliance, and I don't think the Alliance can succeed without that belief being broadly held. The model asks people to reliably show up week after week, making small but meaningful contributions whose impact may not always be immediately visible. That only makes sense if Alliance members are optimistic that such actions compound and that collective effort pointed in the right direction can make nontrivial dents in big problems.\n\nTo uphold an optimistic culture, we can:\n\n- Frequently share evidence of progress, even when it's incremental\n- Frame uncertainty as reassurance that the Alliance is tackling real problems, not as discouragement\n- Remind ourselves that we're participating in the Alliance because change is possible, not because it's guaranteed\n\nHere, optimism isn't about certainty. It's about choosing to believe that trust, coordination, and consistent steps can stack up against admittedly daunting issues. Without this belief, the Alliance cannot exist.	/forum/post/16?replyId=268	\N	2026-01-30 23:35:25.534756-08	2026-02-08 22:18:29.759754-08	11	\N	like:comment:268	10	\N	2026-01-30 23:35:25.534756-08	A principle I weigh heavily is **optimism**---the shared belief that coordinated action can change outcomes.\n\nI believe in the promise of the Alliance, and I don't think the Alliance can succeed without that belief being broadly held. The model asks people to reliably show up week after week, making small but meaningful contributions whose impact may not always be immediately visible. That only makes sense if Alliance members are optimistic that such actions compound and that collective effort pointed in the right direction can make nontrivial dents in big problems.\n\nTo uphold an optimistic culture, we can:\n\n- Frequently share evidence of progress, even when it's incremental\n- Frame uncertainty as reassurance that the Alliance is tackling real problems, not as discouragement\n- Remind ourselves that we're participating in the Alliance because change is possible, not because it's guaranteed\n\nHere, optimism isn't about certainty. It's about choosing to believe that trust, coordination, and consistent steps can stack up against admittedly daunting issues. Without this belief, the Alliance cannot exist.	\N	\N	t	\N	eee8d73c260c4a23ba8a44096b602d37	2026-01-31 07:35:45.818914-08	low	\N	\N	legacy	\N	\N	t	\N
-1408	likes	3 people liked your comment: In your experience(s), how familiar are various world leaders and other officials with the details of UNFCCC conference proceedings/recommendations/outcomes?	/forum/post/15?replyId=166	\N	2026-01-14 17:49:27.050968-08	2026-01-15 12:43:41.193743-08	10	\N	like:comment:166	3	\N	2026-01-14 17:49:27.050968-08	In your experience(s), how familiar are various world leaders and other officials with the details of UNFCCC conference proceedings/recommendations/outcomes?	\N	2026-01-15 02:17:09.614213-08	t	\N	c22a8385041e474da059a1e2ba16dbf7	2026-01-15 01:49:45.913608-08	low	\N	\N	legacy	\N	\N	t	\N
-1438	likes	3 people liked your comment: Are there ways that people in the US (scientists, funders, city/state governments, etc.) could still contribute meaningfully to international cooperation on climate change?	/forum/post/15?replyId=174	\N	2026-01-14 20:29:42.147488-08	2026-01-15 12:46:21.209164-08	7	\N	like:comment:174	3	\N	2026-01-14 20:29:42.147488-08	Are there ways that people in the US (scientists, funders, city/state governments, etc.) could still contribute meaningfully to international cooperation on climate change?	\N	2026-01-15 06:38:34.550213-08	t	\N	31cc20b8f20a4516b5404aa5a5e7bf12	2026-01-15 04:29:45.804684-08	low	\N	\N	legacy	\N	\N	t	\N
-1416	likes	2 people liked your comment: In your mind(s), are there any historical events similar to this mass withdraw?	/forum/post/15?replyId=168	\N	2026-01-14 19:58:56.117061-08	2026-01-15 08:24:44.208308-08	10	\N	like:comment:168	2	\N	2026-01-14 19:58:56.117061-08	In your mind(s), are there any historical events similar to this mass withdraw?	\N	2026-01-15 04:01:00.853213-08	t	\N	4ddfd847a999424089842112ea4528a6	2026-01-15 03:59:45.933763-08	low	\N	\N	legacy	\N	\N	t	\N
-1418	likes	4 people liked your comment: To what extent has the U.S. souring on international climate cooperation over the last few years contributed to a general tide of other countries expending less effort addressing climate issues, or has the U.S. mainly acted alone with international cooperation otherwise remaining strong?	/forum/post/15?replyId=169	\N	2026-01-14 20:03:16.805988-08	2026-01-19 20:46:25.73237-08	15	\N	like:comment:169	4	\N	2026-01-14 20:03:16.805988-08	To what extent has the U.S. souring on international climate cooperation over the last few years contributed to a general tide of other countries expending less effort addressing climate issues, or has the U.S. mainly acted alone with international cooperation otherwise remaining strong?	\N	2026-01-20 04:46:25.732213-08	t	\N	6ea30f9819f94b52b15ccb5789de9e15	2026-01-15 04:03:45.952737-08	low	\N	\N	legacy	\N	\N	t	\N
-1427	likes	2 people liked your comment: I am curious to better understand the discourse that happened on the Iraqi side during and after the US invasion of Iraq in 2003. What sorts of decisions was the Iraqi government contemplating? What did negotiations with the US look like? What were some of the priorities the Iraqi govenrment was trying to balance?	/forum/post/15?replyId=171	\N	2026-01-14 20:15:59.147141-08	2026-01-17 23:16:48.803429-08	23	\N	like:comment:171	2	\N	2026-01-14 20:15:59.147141-08	I am curious to better understand the discourse that happened on the Iraqi side during and after the US invasion of Iraq in 2003. What sorts of decisions was the Iraqi government contemplating? What did negotiations with the US look like? What were some of the priorities the Iraqi govenrment was trying to balance?	\N	2026-01-16 02:21:34.770213-08	t	\N	d9855de6f5f644bdb36a33f4913fd3cb	2026-01-15 04:16:45.931617-08	low	\N	\N	legacy	\N	\N	t	\N
-1426	likes	2 people liked your comment: What is the general attitude that Iraqis have (and had at the time) to the US invasion? I imagine they have been quite negative, but it would be nice to put more color to that description in my head.\n\nI would also be interested to better understand how the general attitude towards the US invasion has changed over time.	/forum/post/15?replyId=172	\N	2026-01-14 20:15:58.555053-08	2026-01-17 23:16:49.816449-08	23	\N	like:comment:172	2	\N	2026-01-14 20:15:58.555053-08	What is the general attitude that Iraqis have (and had at the time) to the US invasion? I imagine they have been quite negative, but it would be nice to put more color to that description in my head.\n\nI would also be interested to better understand how the general attitude towards the US invasion has changed over time.	\N	2026-01-16 05:49:16.147213-08	t	\N	d9855de6f5f644bdb36a33f4913fd3cb	2026-01-15 04:16:45.931617-08	low	\N	\N	legacy	\N	\N	t	\N
-403	likes	Sidney Hough liked your action activity	/actions/10/activity/660	\N	2025-11-21 20:58:24.277995-08	2025-11-21 20:58:24.277995-08	11	\N	like:activity:user_completed:660	1	\N	2025-11-21 20:58:24.277995-08	\N	\N	\N	f	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+1	forum_reply	New reply from Member Gilbert Pebbleton	/forum/post/100?replyId=1000	/forum/post/100?replyId=1000	2026-01-02 20:00:00-08	2026-01-02 20:00:00-08	100	\N	\N	\N	1000	2026-01-02 20:00:00-08	\N	\N	2026-01-02 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+2	forum_reply	New reply from Member Milo Featherby	/forum/post/100?replyId=1001	/forum/post/100?replyId=1001	2026-01-03 08:00:00-08	2026-01-03 08:00:00-08	100	\N	\N	\N	1001	2026-01-03 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+3	forum_reply	New reply from Admin Ana Ortiz	/forum/post/100?replyId=1002	/forum/post/100?replyId=1002	2026-01-03 20:00:00-08	2026-01-03 20:00:00-08	112	\N	\N	\N	1002	2026-01-03 20:00:00-08	\N	\N	2026-01-03 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+4	forum_reply	New reply from Member Teddy Merriweather	/forum/post/100?replyId=1003	/forum/post/100?replyId=1003	2026-01-04 08:00:00-08	2026-01-04 08:00:00-08	100	\N	\N	\N	1003	2026-01-04 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+5	forum_reply	New reply from Member Fennel Brightwater	/forum/post/101?replyId=1004	/forum/post/101?replyId=1004	2026-01-09 20:00:00-08	2026-01-09 20:00:00-08	109	\N	\N	\N	1004	2026-01-09 20:00:00-08	\N	\N	2026-01-09 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+6	forum_reply	New reply from Member Bodhi Windlass	/forum/post/101?replyId=1005	/forum/post/101?replyId=1005	2026-01-10 08:00:00-08	2026-01-10 08:00:00-08	109	\N	\N	\N	1005	2026-01-10 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+7	forum_reply	New reply from Member Lulu Fernwhistle	/forum/post/101?replyId=1006	/forum/post/101?replyId=1006	2026-01-10 20:00:00-08	2026-01-10 20:00:00-08	114	\N	\N	\N	1006	2026-01-10 20:00:00-08	\N	\N	2026-01-10 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+8	forum_reply	New reply from Member Olive Pennywhistle	/forum/post/101?replyId=1007	/forum/post/101?replyId=1007	2026-01-11 08:00:00-08	2026-01-11 08:00:00-08	109	\N	\N	\N	1007	2026-01-11 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+9	forum_reply	New reply from Leader Pip Marigold	/forum/post/101?replyId=1008	/forum/post/101?replyId=1008	2026-01-11 20:00:00-08	2026-01-11 20:00:00-08	131	\N	\N	\N	1008	2026-01-11 20:00:00-08	\N	\N	2026-01-11 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+10	forum_reply	New reply from Member Daisy Lanternhill	/forum/post/102?replyId=1009	/forum/post/102?replyId=1009	2026-01-16 20:00:00-08	2026-01-16 20:00:00-08	116	\N	\N	\N	1009	2026-01-16 20:00:00-08	\N	\N	2026-01-16 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+11	forum_reply	New reply from Member Monty Buttonwood	/forum/post/102?replyId=1010	/forum/post/102?replyId=1010	2026-01-17 08:00:00-08	2026-01-17 08:00:00-08	116	\N	\N	\N	1010	2026-01-17 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+12	forum_reply	New reply from Member Archie Bumblebrook	/forum/post/102?replyId=1011	/forum/post/102?replyId=1011	2026-01-17 20:00:00-08	2026-01-17 20:00:00-08	125	\N	\N	\N	1011	2026-01-17 20:00:00-08	\N	\N	2026-01-17 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+13	forum_reply	New reply from Member Hazel Nutley	/forum/post/103?replyId=1012	/forum/post/103?replyId=1012	2026-01-24 20:00:00-08	2026-01-24 20:00:00-08	101	\N	\N	\N	1012	2026-01-24 20:00:00-08	\N	\N	2026-01-24 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+14	forum_reply	New reply from Member Margo Dumpling	/forum/post/103?replyId=1013	/forum/post/103?replyId=1013	2026-01-25 08:00:00-08	2026-01-25 08:00:00-08	101	\N	\N	\N	1013	2026-01-25 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+15	forum_reply	New reply from Leader Otto Bramblecrest	/forum/post/103?replyId=1014	/forum/post/103?replyId=1014	2026-01-25 20:00:00-08	2026-01-25 20:00:00-08	127	\N	\N	\N	1014	2026-01-25 20:00:00-08	\N	\N	2026-01-25 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+16	forum_reply	New reply from Member Basil Crumbsworth	/forum/post/104?replyId=1015	/forum/post/104?replyId=1015	2026-02-09 20:00:00-08	2026-02-09 20:00:00-08	105	\N	\N	\N	1015	2026-02-09 20:00:00-08	\N	\N	2026-02-09 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+17	forum_reply	New reply from Member Augie Pickering	/forum/post/104?replyId=1016	/forum/post/104?replyId=1016	2026-02-10 08:00:00-08	2026-02-10 08:00:00-08	105	\N	\N	\N	1016	2026-02-10 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+18	forum_reply	New reply from Leader Mabel Sprocket	/forum/post/104?replyId=1017	/forum/post/104?replyId=1017	2026-02-10 20:00:00-08	2026-02-10 20:00:00-08	144	\N	\N	\N	1017	2026-02-10 20:00:00-08	\N	\N	2026-02-10 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+19	forum_reply	New reply from Member Cosmo Driftwood	/forum/post/104?replyId=1018	/forum/post/104?replyId=1018	2026-02-11 08:00:00-08	2026-02-11 08:00:00-08	105	\N	\N	\N	1018	2026-02-11 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+20	friend_request	Admin Ana Ortiz wants to be friends	/member/100	\N	2026-01-02 06:00:00-08	2026-01-02 06:00:00-08	103	\N	\N	\N	\N	2026-01-02 06:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+21	friend_request	Member Frankie Cloudberry wants to be friends	/member/149	\N	2026-01-03 01:12:00-08	2026-01-03 01:12:00-08	135	\N	\N	\N	\N	2026-01-03 01:12:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+22	friend_request	Member Ferris Wheelwright wants to be friends	/member/126	\N	2026-01-03 20:24:00-08	2026-01-03 20:24:00-08	120	\N	\N	\N	\N	2026-01-03 20:24:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+23	friend_request	Member Ivy Thimble wants to be friends	/member/123	\N	2026-01-04 15:36:00-08	2026-01-04 15:36:00-08	112	\N	\N	\N	\N	2026-01-04 15:36:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+24	friend_request	Member Percy Wobblestone wants to be friends	/member/128	\N	2026-01-05 10:48:00-08	2026-01-05 10:48:00-08	137	\N	\N	\N	\N	2026-01-05 10:48:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+25	friend_request	Member Poppy Larkspur wants to be friends	/member/113	\N	2026-01-06 06:00:00-08	2026-01-06 06:00:00-08	107	\N	\N	\N	\N	2026-01-06 06:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+26	friend_request_accepted	Member Ferris Wheelwright accepted your friend request	/member/126	\N	2026-01-07 01:12:00-08	2026-01-07 01:12:00-08	138	\N	\N	\N	\N	2026-01-07 01:12:00-08	\N	\N	2026-01-07 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+27	friend_request_accepted	Member Archie Bumblebrook accepted your friend request	/member/118	\N	2026-01-07 20:24:00-08	2026-01-07 20:24:00-08	110	\N	\N	\N	\N	2026-01-07 20:24:00-08	\N	\N	2026-01-07 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+28	friend_request_accepted	Member Margo Dumpling accepted your friend request	/member/127	\N	2026-01-08 15:36:00-08	2026-01-08 15:36:00-08	114	\N	\N	\N	\N	2026-01-08 15:36:00-08	\N	\N	2026-01-08 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+29	friend_request_accepted	Member Frankie Cloudberry accepted your friend request	/member/149	\N	2026-01-09 10:48:00-08	2026-01-09 10:48:00-08	115	\N	\N	\N	\N	2026-01-09 10:48:00-08	\N	\N	2026-01-09 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+30	friend_request_accepted	Member Augie Pickering accepted your friend request	/member/144	\N	2026-01-10 06:00:00-08	2026-01-10 06:00:00-08	112	\N	\N	\N	\N	2026-01-10 06:00:00-08	\N	\N	2026-01-10 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+31	friend_request_accepted	Leader Mabel Sprocket accepted your friend request	/member/107	\N	2026-01-11 01:12:00-08	2026-01-11 01:12:00-08	109	\N	\N	\N	\N	2026-01-11 01:12:00-08	\N	\N	2026-01-11 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+32	friend_request_accepted	Member Fennel Brightwater accepted your friend request	/member/114	\N	2026-01-11 20:24:00-08	2026-01-11 20:24:00-08	107	\N	\N	\N	\N	2026-01-11 20:24:00-08	\N	\N	2026-01-11 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+33	friend_request_accepted	Member Felix Grimsby accepted your friend request	/member/138	\N	2026-01-12 15:36:00-08	2026-01-12 15:36:00-08	127	\N	\N	\N	\N	2026-01-12 15:36:00-08	\N	\N	2026-01-12 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+34	friend_request_accepted	Member Cyrus Mossbottom accepted your friend request	/member/146	\N	2026-01-13 10:48:00-08	2026-01-13 10:48:00-08	103	\N	\N	\N	\N	2026-01-13 10:48:00-08	\N	\N	2026-01-13 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+35	friend_request_accepted	Member Olive Pennywhistle accepted your friend request	/member/131	\N	2026-01-14 06:00:00-08	2026-01-14 06:00:00-08	128	\N	\N	\N	\N	2026-01-14 06:00:00-08	\N	\N	2026-01-14 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+36	friend_request_accepted	Member Frankie Cloudberry accepted your friend request	/member/149	\N	2026-01-15 01:12:00-08	2026-01-15 01:12:00-08	134	\N	\N	\N	\N	2026-01-15 01:12:00-08	\N	\N	2026-01-15 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+37	friend_request_accepted	Member Cyrus Mossbottom accepted your friend request	/member/146	\N	2026-01-15 20:24:00-08	2026-01-15 20:24:00-08	131	\N	\N	\N	\N	2026-01-15 20:24:00-08	\N	\N	2026-01-15 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+38	friend_request_accepted	Admin Wren Fiddlesworth accepted your friend request	/member/102	\N	2026-01-16 15:36:00-08	2026-01-16 15:36:00-08	142	\N	\N	\N	\N	2026-01-16 15:36:00-08	\N	\N	2026-01-16 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+39	friend_request_accepted	Member Archie Bumblebrook accepted your friend request	/member/118	\N	2026-01-17 10:48:00-08	2026-01-17 10:48:00-08	108	\N	\N	\N	\N	2026-01-17 10:48:00-08	\N	\N	2026-01-17 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+40	friend_request_accepted	Admin Barnaby Quill accepted your friend request	/member/101	\N	2026-01-18 06:00:00-08	2026-01-18 06:00:00-08	121	\N	\N	\N	\N	2026-01-18 06:00:00-08	\N	\N	2026-01-18 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+41	friend_request_accepted	Member Greta Honeycomb accepted your friend request	/member/139	\N	2026-01-19 01:12:00-08	2026-01-19 01:12:00-08	104	\N	\N	\N	\N	2026-01-19 01:12:00-08	\N	\N	2026-01-19 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+42	friend_request_accepted	Member Nell Copperpot accepted your friend request	/member/121	\N	2026-01-19 20:24:00-08	2026-01-19 20:24:00-08	118	\N	\N	\N	\N	2026-01-19 20:24:00-08	\N	\N	2026-01-19 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+43	friend_request_accepted	Member Edgar Plumtree accepted your friend request	/member/148	\N	2026-01-20 15:36:00-08	2026-01-20 15:36:00-08	123	\N	\N	\N	\N	2026-01-20 15:36:00-08	\N	\N	2026-01-20 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+44	friend_request_accepted	Member Archie Bumblebrook accepted your friend request	/member/118	\N	2026-01-21 10:48:00-08	2026-01-21 10:48:00-08	116	\N	\N	\N	\N	2026-01-21 10:48:00-08	\N	\N	2026-01-21 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+45	friend_request_accepted	Leader Rufus Tinkerton accepted your friend request	/member/106	\N	2026-01-22 06:00:00-08	2026-01-22 06:00:00-08	107	\N	\N	\N	\N	2026-01-22 06:00:00-08	\N	\N	2026-01-22 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+46	friend_request_accepted	Member Rocco Puddlefoot accepted your friend request	/member/116	\N	2026-01-23 01:12:00-08	2026-01-23 01:12:00-08	146	\N	\N	\N	\N	2026-01-23 01:12:00-08	\N	\N	2026-01-23 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+47	friend_request_accepted	Member Hector Mudlark accepted your friend request	/member/132	\N	2026-01-23 20:24:00-08	2026-01-23 20:24:00-08	109	\N	\N	\N	\N	2026-01-23 20:24:00-08	\N	\N	2026-01-23 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+48	friend_request_accepted	Admin Wren Fiddlesworth accepted your friend request	/member/102	\N	2026-01-24 15:36:00-08	2026-01-24 15:36:00-08	117	\N	\N	\N	\N	2026-01-24 15:36:00-08	\N	\N	2026-01-24 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+49	friend_request_accepted	Member Cyrus Mossbottom accepted your friend request	/member/146	\N	2026-01-25 10:48:00-08	2026-01-25 10:48:00-08	134	\N	\N	\N	\N	2026-01-25 10:48:00-08	\N	\N	2026-01-25 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+50	friend_request_accepted	Member Stanley Rumbleforth accepted your friend request	/member/142	\N	2026-01-26 06:00:00-08	2026-01-26 06:00:00-08	127	\N	\N	\N	\N	2026-01-26 06:00:00-08	\N	\N	2026-01-26 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+51	friend_request_accepted	Member Cyrus Mossbottom accepted your friend request	/member/146	\N	2026-01-27 01:12:00-08	2026-01-27 01:12:00-08	133	\N	\N	\N	\N	2026-01-27 01:12:00-08	\N	\N	2026-01-27 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+52	friend_request_accepted	Member Margo Dumpling accepted your friend request	/member/127	\N	2026-01-27 20:24:00-08	2026-01-27 20:24:00-08	105	\N	\N	\N	\N	2026-01-27 20:24:00-08	\N	\N	2026-01-27 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+53	friend_request_accepted	Member Beatrix Quillfeather accepted your friend request	/member/145	\N	2026-01-28 15:36:00-08	2026-01-28 15:36:00-08	133	\N	\N	\N	\N	2026-01-28 15:36:00-08	\N	\N	2026-01-28 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+54	friend_request_accepted	Member Stanley Rumbleforth accepted your friend request	/member/142	\N	2026-01-29 10:48:00-08	2026-01-29 10:48:00-08	148	\N	\N	\N	\N	2026-01-29 10:48:00-08	\N	\N	2026-01-29 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+55	friend_request_accepted	Member Frankie Cloudberry accepted your friend request	/member/149	\N	2026-01-30 06:00:00-08	2026-01-30 06:00:00-08	130	\N	\N	\N	\N	2026-01-30 06:00:00-08	\N	\N	2026-01-30 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+56	friend_request_accepted	Member Margo Dumpling accepted your friend request	/member/127	\N	2026-01-31 01:12:00-08	2026-01-31 01:12:00-08	149	\N	\N	\N	\N	2026-01-31 01:12:00-08	\N	\N	2026-01-31 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+57	friend_request_accepted	Admin Ana Ortiz accepted your friend request	/member/100	\N	2026-01-31 20:24:00-08	2026-01-31 20:24:00-08	141	\N	\N	\N	\N	2026-01-31 20:24:00-08	\N	\N	2026-01-31 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+58	friend_request_accepted	Member Rocco Puddlefoot accepted your friend request	/member/116	\N	2026-02-01 15:36:00-08	2026-02-01 15:36:00-08	126	\N	\N	\N	\N	2026-02-01 15:36:00-08	\N	\N	2026-02-01 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+59	friend_request_accepted	Member Percy Wobblestone accepted your friend request	/member/128	\N	2026-02-02 10:48:00-08	2026-02-02 10:48:00-08	136	\N	\N	\N	\N	2026-02-02 10:48:00-08	\N	\N	2026-02-02 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+60	friend_request_accepted	Member Frankie Cloudberry accepted your friend request	/member/149	\N	2026-02-03 06:00:00-08	2026-02-03 06:00:00-08	138	\N	\N	\N	\N	2026-02-03 06:00:00-08	\N	\N	2026-02-03 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+61	friend_request_accepted	Member Prue Weatherby accepted your friend request	/member/141	\N	2026-02-04 01:12:00-08	2026-02-04 01:12:00-08	128	\N	\N	\N	\N	2026-02-04 01:12:00-08	\N	\N	2026-02-04 01:12:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+62	friend_request_accepted	Member Hector Mudlark accepted your friend request	/member/132	\N	2026-02-04 20:24:00-08	2026-02-04 20:24:00-08	121	\N	\N	\N	\N	2026-02-04 20:24:00-08	\N	\N	2026-02-04 20:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+63	friend_request_accepted	Member Milo Featherby accepted your friend request	/member/112	\N	2026-02-05 15:36:00-08	2026-02-05 15:36:00-08	115	\N	\N	\N	\N	2026-02-05 15:36:00-08	\N	\N	2026-02-05 15:36:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+64	friend_request_accepted	Admin Barnaby Quill accepted your friend request	/member/101	\N	2026-02-06 10:48:00-08	2026-02-06 10:48:00-08	100	\N	\N	\N	\N	2026-02-06 10:48:00-08	\N	\N	2026-02-06 10:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+65	friend_request_accepted	Admin Ana Ortiz accepted your friend request	/member/100	\N	2026-02-07 06:00:00-08	2026-02-07 06:00:00-08	132	\N	\N	\N	\N	2026-02-07 06:00:00-08	\N	\N	2026-02-07 06:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+66	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	100	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+67	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	101	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+68	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	102	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+69	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	103	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+70	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	104	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+71	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	105	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+72	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	106	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+73	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	107	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+74	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	108	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+75	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	109	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+76	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	110	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+77	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	111	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+78	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	112	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+79	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	113	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+80	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	114	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+81	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	115	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+82	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	116	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+83	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	117	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+84	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	118	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+85	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	119	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+86	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	120	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+87	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	121	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+88	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	122	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+89	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	123	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+90	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	124	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+91	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	125	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+92	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	126	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+93	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	127	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+94	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	128	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+95	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	129	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+96	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	130	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+97	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	131	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+98	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	132	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+99	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	133	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+100	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	134	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+101	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	135	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+102	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	136	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+103	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	137	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+104	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	138	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+105	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	139	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+106	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	140	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+107	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	141	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+108	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	142	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+109	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	143	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+110	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	144	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+111	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	145	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+112	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	146	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+113	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	147	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+114	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	148	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+115	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	149	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	2026-01-16 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+116	action_update	Members filled 64 bags of litter	/actions/100	/actions/100	2026-01-16 04:00:00-08	2026-01-16 04:00:00-08	150	100	\N	\N	\N	2026-01-16 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+117	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	100	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+118	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	101	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+119	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	102	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+120	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	103	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+121	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	104	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+122	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	105	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+123	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	106	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+124	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	107	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+125	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	108	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+126	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	109	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+127	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	110	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+128	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	111	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+129	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	112	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+130	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	113	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+131	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	114	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+132	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	115	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+133	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	116	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+134	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	117	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+135	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	118	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+136	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	119	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+137	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	120	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+138	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	121	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+139	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	122	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+140	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	123	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+141	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	124	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+142	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	125	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+143	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	126	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+144	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	127	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+145	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	128	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+146	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	129	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+147	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	130	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+148	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	131	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+149	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	132	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+150	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	133	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+151	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	134	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+152	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	135	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+153	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	136	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+154	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	137	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+155	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	138	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+156	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	139	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+157	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	140	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+158	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	141	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+159	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	142	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+160	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	143	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+161	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	144	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+162	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	145	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+163	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	146	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+164	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	147	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+165	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	148	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+166	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	149	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	2026-01-23 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+167	action_update	Members signed up for 18 new library cards	/actions/101	/actions/101	2026-01-23 04:00:00-08	2026-01-23 04:00:00-08	150	101	\N	\N	\N	2026-01-23 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+168	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	100	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+169	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	101	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+170	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	102	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+171	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	103	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+172	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	104	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+173	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	105	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+174	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	106	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+175	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	107	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+176	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	108	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+177	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	109	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+178	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	110	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+179	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	111	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+180	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	112	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+181	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	113	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+182	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	114	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+183	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	115	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+184	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	116	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+185	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	117	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+186	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	118	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+187	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	119	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+188	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	120	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+189	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	121	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+190	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	122	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+191	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	123	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+192	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	124	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+193	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	125	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+194	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	126	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+195	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	127	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+196	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	128	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+197	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	129	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+198	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	130	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+199	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	131	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+200	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	132	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+201	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	133	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+202	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	134	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+203	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	135	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+204	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	136	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+205	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	137	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+206	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	138	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+207	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	139	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+208	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	140	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+209	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	141	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+210	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	142	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+211	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	143	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+212	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	144	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+213	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	145	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+214	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	146	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+215	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	147	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+216	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	148	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+217	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	149	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	2026-01-30 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+218	action_update	One in three fridges was set colder than needed	/actions/103	/actions/103	2026-01-30 04:00:00-08	2026-01-30 04:00:00-08	150	103	\N	\N	\N	2026-01-30 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+219	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	100	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+220	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	101	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+221	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	102	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+222	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	103	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+223	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	104	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+224	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	105	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+225	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	106	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+226	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	107	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+227	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	108	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+228	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	109	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+229	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	110	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+230	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	111	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+231	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	112	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+232	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	113	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+233	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	114	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+234	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	115	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+235	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	116	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+236	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	117	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+237	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	118	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+238	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	119	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+239	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	120	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+240	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	121	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+241	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	122	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+242	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	123	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+243	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	124	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+244	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	125	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+245	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	126	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+246	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	127	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+247	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	128	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+248	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	129	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+249	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	130	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+250	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	131	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+251	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	132	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+252	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	133	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+253	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	134	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+254	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	135	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+255	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	136	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+256	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	137	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+257	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	138	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+258	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	139	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+259	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	140	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+260	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	141	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+261	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	142	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+262	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	143	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+263	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	144	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+264	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	145	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+265	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	146	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+266	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	147	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+267	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	148	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+268	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	149	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	2026-02-06 04:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+269	action_update	Most members' utilities offer a rain barrel rebate	/actions/104	/actions/104	2026-02-06 04:00:00-08	2026-02-06 04:00:00-08	150	104	\N	\N	\N	2026-02-06 04:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
 \.
 
 
@@ -1389,7 +898,7 @@ COPY public.reminder_group (id, name, "emailMessage", "emailSubject", "textMessa
 -- Data for Name: action_event_notif; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.action_event_notif (id, sent, "mailId", "userId", "mmsId", type, idempotency_key, "reminderGroupId", "createdAt", "notifiedActionIds", "memberActionEventId", "missNumber", "missedSuiteCopy", "actionSuiteId", "notificationId", "deletedAt", "socialProofOutcome", "socialProofUserIds", "socialProofActionIds") FROM stdin;
+COPY public.action_event_notif (id, sent, "mailId", "userId", "mmsId", type, idempotency_key, "reminderGroupId", "createdAt", "notifiedActionIds", "memberActionEventId", "missNumber", "missedSuiteCopy", "actionSuiteId", "notificationId", "deletedAt", "socialProofOutcome", "socialProofUserIds", "socialProofActionIds", "deliveryPending") FROM stdin;
 \.
 
 
@@ -1414,12 +923,6 @@ COPY public.action_form_assignment (id, "actionId", "userId", "variantId", "assi
 --
 
 COPY public.action_manual_cohort_users_user ("actionId", "userId") FROM stdin;
-54	11
-54	23
-54	7
-54	10
-54	24
-54	15
 \.
 
 
@@ -1430,8 +933,7 @@ COPY public.action_manual_cohort_users_user ("actionId", "userId") FROM stdin;
 COPY public."group" (id, name, description, "publicDisplayName", "createdAt", "updatedAt") FROM stdin;
 1	Staff	alliance strategic office staff	\N	2025-09-25 23:20:47.732697-07	2025-09-25 23:20:47.732697-07
 2	Action testing	testing	\N	2025-10-08 19:33:31.817534-07	2025-10-09 20:51:24.373276-07
-3	All Members	every alliance member	\N	2025-10-22 11:52:00.087999-07	2025-10-22 11:52:00.087999-07
-4	Mark	just Mark	\N	2025-10-26 15:17:43.266548-07	2025-10-26 15:17:43.266548-07
+3	All Members	Every member	\N	2025-10-22 11:52:00.087999-07	2025-10-22 11:52:00.087999-07
 \.
 
 
@@ -1440,23 +942,6 @@ COPY public."group" (id, name, description, "publicDisplayName", "createdAt", "u
 --
 
 COPY public.action_participating_groups_group ("actionId", "groupId") FROM stdin;
-26	3
-14	3
-18	3
-10	3
-11	3
-9	3
-12	3
-13	3
-32	3
-34	3
-47	3
-46	3
-50	3
-48	3
-49	3
-51	3
-52	3
 \.
 
 
@@ -1481,27 +966,6 @@ COPY public.action_partnership_note (id, "noteDate", body, "createdAt", "updated
 --
 
 COPY public.action_reminder (id, "emailMessage", "textMessage", "sendAtAbsolute", "sentAt", "memberActionEventId", "createdAt", "emailSubject", "cohortType", "timingMode", "sendAtSecondsFromDeadline") FROM stdin;
-17	Hi,\nAn action needs your completion: "#{action}"\n\nYou have #{days} left to complete it. Please do so at the below link.\n#{link}	You have #{days} left to complete #{action}. #{link}	\N	2025-10-30 19:27:52.523213-07	61	2025-10-26 19:27:50.168793-07	You have #{days} left to complete #{action}	all_uncompleted	from_deadline	280740
-15	Hi,\nAn action needs your completion: "#{action}"\n\nYou have #{days} left to complete it. Please do so at the below link.\n#{link}	You have #{days} left to complete #{action}. #{link}	\N	2025-10-30 19:27:56.829213-07	59	2025-10-26 19:27:28.416394-07	You have #{days} left to complete #{action}	all_uncompleted	from_deadline	280740
-8	test	test	2025-10-24 00:31:45.797213-07	2025-10-24 00:31:46.124213-07	44	2025-10-24 00:31:29.605079-07	Action Reminder	\N	absolute	\N
-21	Hi,\n\nYou have 4.5 hours left to complete "#{action}."  Please do so: #{link}	Reminder: you have 4.5 hours left to complete #{action}. #{link}	\N	2025-11-02 19:57:56.993213-08	59	2025-11-02 19:47:52.364418-08	Reminder: you have 4.5 hours left to complete #{action}	all_uncompleted	from_deadline	16200
-18	Hi,\n\nAn action needs your completion: "#{action}"\n\nYou have #{days} left to complete it. Please do so at the below link.\n#{link}	Reminder: you have #{days} left to complete #{action}. #{link}	\N	2025-11-01 19:27:52.435213-07	61	2025-10-26 19:27:50.373563-07	Reminder: you have #{days} left to complete #{action}	all_uncompleted	from_deadline	107940
-16	Hi,\n\nAn action needs your completion: "#{action}"\n\nYou have #{days} left to complete it. Please do so at the below link.\n#{link}	Reminder: you have #{days} left to complete #{action}. #{link}	\N	2025-11-01 19:27:59.042213-07	59	2025-10-26 19:27:28.563103-07	Reminder: you have #{days} left to complete #{action}	all_uncompleted	from_deadline	107940
-20	Hi #{firstname},\n\nYou have 12 hours left to complete "#{action}". Please do so at #{link}	Reminder: you have 12 hours left to complete #{action} at #{link}	\N	2025-11-02 12:27:53.743213-08	61	2025-11-01 19:37:02.879119-07	Reminder: you have 12 hours left to complete #{action}	all_uncompleted	from_deadline	43200
-19	Hi #{firstname},\n\nYou have 12 hours left to complete "#{action}". Please do so at #{link}	Reminder: you have 12 left to complete #{action} at #{link}	\N	2025-11-02 12:28:00.451213-08	59	2025-11-01 19:34:56.795606-07	Reminder: you have 12 hours left to complete #{action}	all_uncompleted	from_deadline	43200
-22	Hi,\n\nYou have 4.5 hours left to complete "#{action}." Please do so: #{link}	Reminder: you have 4.5 hours left to complete #{action}. #{link}	\N	2025-11-02 19:57:52.277213-08	61	2025-11-02 19:48:41.149339-08	Reminder: you have 4.5 hours left to complete #{action}	all_uncompleted	from_deadline	16200
-23	Hi #{firstname},\n\nYou have 120 minutes left to complete #{action}. Please do so: #{link}	Reminder: you have 120 minutes left to complete #{action}. #{link}	\N	2025-11-02 22:27:50.534213-08	59	2025-11-02 22:22:48.972741-08	Reminder: you have 120 minutes left to complete #{action}	all_uncompleted	from_deadline	7200
-24	Hi #{firstname},\n\nYou have 120 minutes left to complete #{action}. Please do so: #{link}	Reminder: you have 120 minutes left to complete #{action}. #{link}	\N	2025-11-02 22:27:48.367213-08	61	2025-11-02 22:23:40.044029-08	Reminder: you have 120 minutes left to complete #{action}	all_uncompleted	from_deadline	7200
-26	Hi #{firstname},\n\nYou have 30 minutes left to complete "#{action}." Please do so: #{link}	Alert: you have 30 minutes left to complete #{action}. #{link}	\N	2025-11-02 23:57:49.986213-08	61	2025-11-02 22:27:22.587185-08	Alert: you have 30 minutes left to complete #{action}	all_uncompleted	from_deadline	1800
-25	Hi #{firstname},\n\nYou have 30 minutes left to complete "#{action}." Please do so: #{link}	Alert: you have 30 minutes left to complete #{action}. #{link}	\N	2025-11-02 23:57:53.154213-08	59	2025-11-02 22:25:55.242883-08	Alert: you have 30 minutes left to complete #{action}	all_uncompleted	from_deadline	1800
-11	Hi #{name},\n\nYou have 11.5 hours to complete your Alliance action: "Read and discuss an article about global inequality."\n\nPlease complete the action at this link: https://worldalliance.org/actions/26	You have 11.5 hours to complete your Alliance action: https://worldalliance.org/actions/26	2025-10-24 13:57:45.797213-07	2025-10-24 13:57:56.433213-07	44	2025-10-24 13:53:36.748571-07	11.5 hours until action deadline	\N	absolute	\N
-14	Hi #{name},\n\nYou have 6 hours to complete your Alliance action: "Read and discuss an article about global inequality."\n\nPlease complete the action at this link: https://worldalliance.org/actions/26	You have 6 hours to complete your Alliance action: https://worldalliance.org/actions/26	2025-10-24 19:27:45.797213-07	2025-10-24 19:27:56.247213-07	44	2025-10-24 18:48:18.323783-07	6 hours until action deadline	\N	absolute	\N
-9	test	test	2025-10-24 09:27:45.797213-07	2025-10-24 09:27:46.263213-07	44	2025-10-24 00:53:15.962375-07	Action Reminder	\N	absolute	\N
-2	no message	no message	2025-10-18 21:27:45.797213-07	2025-10-18 21:27:48.795213-07	44	2025-10-17 23:17:34.587456-07	Action Reminder	\N	absolute	\N
-3	no message	no message	2025-10-19 21:27:45.797213-07	2025-10-19 21:27:48.693213-07	44	2025-10-19 17:04:14.977432-07	Action Reminder	\N	absolute	\N
-6	no message	no message	2025-10-20 21:27:45.797213-07	2025-10-20 21:27:48.809213-07	44	2025-10-19 17:08:09.130342-07	Action Reminder	\N	absolute	\N
-7	no message	no message	2025-10-22 21:27:45.797213-07	2025-10-22 21:27:48.511213-07	44	2025-10-19 17:08:46.356944-07	Action Reminder	\N	absolute	\N
-13	Hi #{name},\n\nYou have 2 hours to complete your Alliance action: "Read and discuss an article about global inequality."\n\nPlease complete the action at this link: #{link}	You have 2 hours to complete your Alliance action: #{link}	2025-10-24 23:27:45.797213-07	2025-10-24 23:27:51.005213-07	44	2025-10-24 18:43:19.770897-07	2 hours until action deadline	all_uncompleted	absolute	\N
 \.
 
 
@@ -1510,19 +974,6 @@ COPY public.action_reminder (id, "emailMessage", "textMessage", "sendAtAbsolute"
 --
 
 COPY public.action_reminder_users_user ("actionReminderId", "userId") FROM stdin;
-2	24
-3	24
-3	10
-6	24
-6	10
-7	24
-7	10
-8	7
-8	10
-9	7
-9	10
-11	15
-14	15
 \.
 
 
@@ -1538,40 +989,7 @@ COPY public.action_reviewer (id, "actionId", name, url, icon, "position", "delet
 -- Data for Name: action_stats_record; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.action_stats_record (id, "actionId", "actionName", "usersCompleted", "usersJoined", "completionRate", "lastCalculatedAt", "actionCompletedAt", "showInChart", "memberActionStartDate", "memberActionEndDate", "usersWithdrawn", "usersDismissed", "deletedAt") FROM stdin;
-3	9	Set up your account	94	118	0.7966101694915254	2026-02-11 02:27:45.800213-08	\N	f	2025-08-30 15:45:01.287213-07	\N	0	0	\N
-6	10	Make a reliability plan	101	119	0.8487394957983193	2026-02-11 02:27:45.800213-08	\N	f	2025-08-26 14:05:45.797213-07	\N	0	0	\N
-12	11	Sign your membership contract	102	119	0.8571428571428571	2026-02-11 02:27:45.800213-08	\N	f	2025-08-15 23:18:45.797213-07	\N	0	0	\N
-20	55	Participate in a survey on ethical AI privacy settings	0	1	0	2026-02-11 02:27:45.800213-08	\N	f	2025-12-11 18:19:37.834213-08	\N	0	0	\N
-31	72	Explore the platform	9	32	0.28125	2026-02-11 02:27:45.800213-08	\N	f	2026-02-04 14:23:40.556213-08	\N	0	0	\N
-14	46	Suggest a problem that could be addressed by a future Alliance action	37	39	0.9487179487179487	2026-02-11 02:27:45.800213-08	\N	t	2025-11-03 18:27:45.797213-08	2025-11-11 01:26:45.797213-08	1	0	\N
-22	56	Invite friends and family to fill out our AI privacy survey	42	43	0.9767441860465116	2026-02-11 02:27:45.800213-08	\N	t	2025-12-16 22:46:41.389213-08	2025-12-24 01:26:45.797213-08	2	0	\N
-30	71	Contribute to a discussion about Alliance culture	59	67	0.8805970149253731	2026-02-11 02:27:45.800213-08	\N	t	2026-01-29 20:27:45.797213-08	2026-02-06 01:26:45.797213-08	1	0	\N
-27	62	Ask experts questions about the recent US withdrawal from international institutions	25	67	0.373134328358209	2026-02-11 02:27:45.800213-08	\N	f	2026-01-14 20:10:18.415213-08	2026-01-22 01:26:45.797213-08	0	0	\N
-28	66	Read the Alliance’s recent progress update	38	67	0.5671641791044776	2026-02-11 02:27:45.800213-08	\N	f	2026-01-14 20:10:18.415213-08	2026-01-22 01:26:45.797213-08	0	0	\N
-29	70	Collect unclaimed property for a potential future donation	65	67	0.9701492537313433	2026-02-11 02:27:45.800213-08	\N	t	2026-01-22 19:27:45.797213-08	2026-01-30 01:26:45.797213-08	0	0	\N
-32	73	Read about Alliance growth plans	40	77	0.5194805194805194	2026-02-11 02:27:45.800213-08	\N	t	2026-02-06 20:47:45.797213-08	2026-02-14 01:26:45.797213-08	0	0	\N
-33	74	Consider inviting new members to the Alliance	23	76	0.3026315789473684	2026-02-11 02:27:45.800213-08	\N	t	2026-02-06 20:47:45.797213-08	2026-02-14 01:26:45.797213-08	0	0	\N
-1	13	Participate in a discussion about potential habit changes	33	33	1	2026-02-11 02:27:45.800213-08	2025-10-14 19:26:36.801213-07	t	2025-09-17 19:05:44.836213-07	2025-10-14 19:26:36.801213-07	0	0	\N
-2	14	Sign a letter requesting news coverage of a bring-your-own-cup cafe coalition	33	33	1	2026-02-11 02:27:45.800213-08	2025-12-09 17:15:17.216213-08	t	2025-10-09 21:14:47.060213-07	2025-10-16 22:27:45.797213-07	0	0	\N
-4	18	Provide a quote about Alliance participation	33	33	1	2026-02-11 02:27:45.800213-08	2025-11-19 11:09:13.041213-08	t	2025-10-09 21:15:02.323213-07	2025-10-16 22:27:45.797213-07	0	0	\N
-5	12	Get to know the platform	43	43	1	2026-02-11 02:27:45.800213-08	2025-11-12 15:15:01.496213-08	f	2025-08-16 13:04:45.797213-07	2025-11-12 15:15:01.496213-08	0	0	\N
-7	49	Approve proposals for how to spend $1,000	37	38	0.9736842105263158	2026-02-11 02:27:45.800213-08	2025-11-24 15:21:23.614213-08	t	2025-11-11 20:51:21.503213-08	2025-11-19 01:26:45.797213-08	0	0	\N
-8	26	Read and discuss an article about global inequality	29	31	0.9354838709677419	2026-02-11 02:27:45.800213-08	2025-11-19 11:09:34.921213-08	t	2025-10-17 21:27:45.797213-07	2025-10-25 01:26:45.797213-07	1	0	\N
-9	34	Personalize your task reminders	32	34	0.9411764705882353	2026-02-11 02:27:45.800213-08	2025-11-19 11:09:22.502213-08	t	2025-10-26 19:26:45.797213-07	2025-11-03 00:26:45.797213-08	0	0	\N
-10	32	Answer questions about nonprofit website copy and design	30	33	0.9090909090909091	2026-02-11 02:27:45.800213-08	2025-12-10 13:01:17.955213-08	t	2025-10-26 19:27:49.587213-07	2025-11-03 00:26:45.797213-08	0	0	\N
-11	48	Plan for next week’s pothole-related task	36	37	0.972972972972973	2026-02-11 02:27:45.800213-08	2025-11-19 01:26:45.797213-08	t	2025-11-11 20:51:21.503213-08	2025-11-19 01:26:45.797213-08	0	0	\N
-13	47	Decide how to allocate $1,000 next week	38	39	0.9743589743589743	2026-02-11 02:27:45.800213-08	2025-11-12 15:19:45.797213-08	t	2025-11-03 18:27:45.797213-08	2025-11-11 01:26:45.797213-08	0	0	\N
-15	50	Report a pothole in your community	32	36	0.8888888888888888	2026-02-11 02:27:45.800213-08	2025-11-27 13:10:00.508213-08	t	2025-11-11 20:51:45.797213-08	2025-11-26 01:26:45.797213-08	0	0	\N
-16	51	Provide feedback to the office	35	35	1	2026-02-11 02:27:45.800213-08	2025-12-04 11:24:45.158213-08	t	2025-11-25 19:29:05.935213-08	2025-12-03 01:26:45.797213-08	0	0	\N
-17	52	Participate in an experiment to measure awareness of AI data use practices	35	36	0.9722222222222222	2026-02-11 02:27:45.800213-08	2025-12-16 22:52:21.866213-08	t	2025-12-02 22:06:13.729213-08	2025-12-10 01:26:45.797213-08	0	0	\N
-18	53	Prepare to submit a public comment to your local government	38	40	0.95	2026-02-11 02:27:45.800213-08	2025-12-17 01:26:45.797213-08	t	2025-12-09 19:47:46.114213-08	2025-12-17 01:26:45.797213-08	0	0	\N
-19	54	Submit a public comment to your local government	27	30	0.9	2026-02-11 02:27:45.800213-08	2026-02-05 18:18:22.829213-08	t	2025-12-30 22:27:45.797213-08	2026-01-07 01:26:45.797213-08	1	0	\N
-21	57	Read a few general updates	45	45	1	2026-02-11 02:27:45.800213-08	2025-12-24 01:26:45.797213-08	t	2025-12-16 22:46:41.389213-08	2025-12-24 01:26:45.797213-08	0	0	\N
-23	58	Review three previous Alliance actions	12	14	0.8571428571428571	2026-02-11 02:27:45.800213-08	2026-01-07 01:26:45.797213-08	t	2025-12-30 22:27:45.797213-08	2026-01-07 01:26:45.797213-08	0	0	\N
-24	59	Decide whether to make basic profile information public	55	57	0.9649122807017544	2026-02-11 02:27:45.800213-08	2026-02-05 18:23:30.175213-08	t	2026-01-07 20:24:13.745213-08	2026-01-15 01:26:45.797213-08	0	0	\N
-25	60	Collect e-waste for proper disposal	48	50	0.96	2026-02-11 02:27:45.800213-08	2026-01-15 12:44:35.032213-08	t	2026-01-07 20:24:13.745213-08	2026-01-15 01:26:45.797213-08	0	0	\N
-26	64	Properly dispose of the e-waste you collected	21	23	0.9130434782608695	2026-02-11 02:27:45.800213-08	2026-01-23 01:26:45.797213-08	t	2026-01-15 01:26:45.797213-08	2026-01-23 01:26:45.797213-08	0	0	\N
+COPY public.action_stats_record (id, "actionId", "actionName", "usersCompleted", "usersJoined", "completionRate", "lastCalculatedAt", "actionCompletedAt", "showInChart", "memberActionStartDate", "memberActionEndDate", "usersWithdrawn", "usersDismissed", "deletedAt", computation) FROM stdin;
 \.
 
 
@@ -1587,7 +1005,7 @@ COPY public.unread_content (id, "contentType", "contentId", "groupingKey", "crea
 -- Data for Name: action_update_exposure; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.action_update_exposure (id, "actionUpdateId", "userId", completed, copy, cid, "preparedAt", "unreadContentId", "deliveryClaimedAt", "deliveredAt", "hiddenAt", "emailFailedAt", "textFailedAt", "createdAt", "mailId", "mmsId", "deletedAt") FROM stdin;
+COPY public.action_update_exposure (id, "actionUpdateId", "userId", completed, copy, cid, "preparedAt", "unreadContentId", "deliveryClaimedAt", "deliveredAt", "hiddenAt", "emailFailedAt", "textFailedAt", "createdAt", "mailId", "mmsId", "deletedAt", "emailStartedAt", "textStartedAt") FROM stdin;
 \.
 
 
@@ -1596,19 +1014,10 @@ COPY public.action_update_exposure (id, "actionUpdateId", "userId", completed, c
 --
 
 COPY public.action_update_snapshot_history ("actionUpdateId", "schemaSnapshotId") FROM stdin;
-1	45
-2	46
-3	47
-4	48
-5	49
-6	50
-7	51
-8	52
-9	53
-10	54
-11	55
-12	56
-13	57
+100	2000
+101	2001
+103	2003
+104	2004
 \.
 
 
@@ -1649,59 +1058,93 @@ COPY public.ambassador_program_interaction (id, text, "interactionDate", "create
 --
 
 COPY public.comment_likes_user ("commentId", "userId") FROM stdin;
-44	15
-45	24
-47	7
-47	10
-44	10
-47	15
-48	10
-49	10
-46	10
-49	7
-50	7
-50	15
-45	7
-48	7
-46	7
-50	10
-91	7
-91	10
-92	10
-101	7
-102	10
-102	7
-91	24
-111	10
-111	7
-122	10
-141	10
-147	7
-148	7
-148	10
-153	7
-153	10
-161	10
-166	7
-168	7
-169	7
-169	10
-172	10
-171	10
-174	10
-175	10
-177	7
-177	10
-175	7
-268	7
-268	10
-268	11
-292	11
-309	7
-316	7
-316	10
-351	10
-353	10
+1000	103
+1000	114
+1000	125
+1000	136
+1000	147
+1001	110
+1001	121
+1001	132
+1001	143
+1002	106
+1002	117
+1002	128
+1002	139
+1002	150
+1003	102
+1003	113
+1003	124
+1003	135
+1003	146
+1004	109
+1004	120
+1004	131
+1004	142
+1005	105
+1005	116
+1005	127
+1005	138
+1005	149
+1006	101
+1006	112
+1006	123
+1006	134
+1006	145
+1007	108
+1007	119
+1007	130
+1007	141
+1008	104
+1008	115
+1008	126
+1008	137
+1008	148
+1009	100
+1009	111
+1009	122
+1009	133
+1009	144
+1010	107
+1010	118
+1010	129
+1011	103
+1011	114
+1011	125
+1011	136
+1011	147
+1012	110
+1012	121
+1012	132
+1012	143
+1013	106
+1013	117
+1013	128
+1013	139
+1013	150
+1014	102
+1014	113
+1014	124
+1014	135
+1014	146
+1015	109
+1015	120
+1015	131
+1015	142
+1016	105
+1016	116
+1016	127
+1016	138
+1016	149
+1017	101
+1017	112
+1017	123
+1017	134
+1017	145
+1018	108
+1018	119
+1018	130
+1018	141
 \.
 
 
@@ -1726,10 +1169,11 @@ COPY public.communique_users_read ("communiqueId", "userId") FROM stdin;
 --
 
 COPY public.community_leaders_user ("communityId", "userId") FROM stdin;
-1	11
-4	24
-7	7
-7	10
+1	103
+2	104
+3	105
+4	106
+5	107
 \.
 
 
@@ -1738,11 +1182,54 @@ COPY public.community_leaders_user ("communityId", "userId") FROM stdin;
 --
 
 COPY public.community_users_user ("communityId", "userId") FROM stdin;
-1	11
-4	24
-4	15
-7	7
-7	10
+1	103
+1	110
+1	115
+1	120
+1	125
+1	130
+1	135
+1	140
+1	145
+1	150
+2	104
+2	111
+2	116
+2	121
+2	126
+2	131
+2	136
+2	141
+2	146
+3	105
+3	112
+3	117
+3	122
+3	127
+3	132
+3	137
+3	142
+3	147
+4	106
+4	108
+4	113
+4	118
+4	123
+4	128
+4	133
+4	138
+4	143
+4	148
+5	107
+5	109
+5	114
+5	119
+5	124
+5	129
+5	134
+5	139
+5	144
+5	149
 \.
 
 
@@ -1751,7 +1238,6 @@ COPY public.community_users_user ("communityId", "userId") FROM stdin;
 --
 
 COPY public.conversation (id, "createdAt", "updatedAt", type, title, photo, "communityId", "deletedAt") FROM stdin;
-84	2026-02-11 11:28:15.04873-08	2026-02-11 11:28:15.04873-08	community	Eamon's group	\N	4	\N
 \.
 
 
@@ -1804,68 +1290,6 @@ COPY public.custom_validator (id, type, "idArgument", expression, "deletedAt") F
 --
 
 COPY public.daily_stats_record (id, "dayId", date, "signedMembers", "suspendedMembers", "actionsCompleted", "invitesCreated", "invitesAccepted", "anonFormSubmissions", "deletedAt") FROM stdin;
-4	2025-12-08	2025-12-09 09:27:45.804213	39	5	611	39	9	0	\N
-10	2025-12-20	2025-12-21 09:27:45.814213	53	4	728	59	22	73	\N
-6	2025-12-10	2025-12-11 09:27:45.805213	41	5	633	41	12	0	\N
-13	2025-12-23	2025-12-24 09:27:45.802213	55	4	787	63	25	103	\N
-2	2025-12-06	2025-12-07 09:27:45.826213	38	5	599	32	8	0	\N
-11	2025-12-21	2025-12-22 09:27:45.810213	54	4	735	61	24	78	\N
-9	2025-12-19	2025-12-20 09:27:45.814213	51	4	723	57	19	56	\N
-3	2025-12-07	2025-12-08 09:27:45.803213	38	5	603	32	8	0	\N
-12	2025-12-22	2025-12-23 09:27:45.831213	55	4	757	63	25	86	\N
-5	2025-12-09	2025-12-10 09:27:45.815213	41	5	632	40	12	0	\N
-7	2025-12-17	2025-12-18 21:27:45.831213	49	4	707	50	18	33	\N
-1	2025-12-05	2025-12-06 09:27:45.811213	37	5	597	28	7	0	\N
-8	2025-12-18	2025-12-19 09:27:45.834213	50	4	712	52	18	35	\N
-14	2025-12-24	2025-12-25 09:27:45.801213	56	4	792	63	26	113	\N
-15	2025-12-25	2025-12-26 09:27:45.800213	56	4	792	63	26	116	\N
-16	2025-12-26	2025-12-27 09:27:45.800213	57	4	794	63	26	118	\N
-17	2025-12-27	2025-12-28 09:27:45.817213	58	4	797	63	27	118	\N
-18	2025-12-28	2025-12-29 09:27:45.802213	58	4	797	63	27	119	\N
-19	2025-12-29	2025-12-30 09:27:45.800213	58	4	797	63	27	119	\N
-20	2025-12-30	2025-12-31 09:27:45.802213	58	4	799	63	27	119	\N
-21	2025-12-31	2026-01-01 09:27:45.803213	59	4	803	63	28	120	\N
-22	2026-01-01	2026-01-02 09:27:45.823213	59	4	805	64	28	121	\N
-23	2026-01-02	2026-01-03 09:27:45.807213	60	4	808	65	29	121	\N
-24	2026-01-03	2026-01-04 09:27:45.817213	61	4	814	66	30	122	\N
-25	2026-01-04	2026-01-05 09:27:45.813213	61	4	816	66	30	122	\N
-26	2026-01-05	2026-01-06 09:27:45.807213	61	4	832	66	30	122	\N
-27	2026-01-06	2026-01-07 09:27:45.804213	61	4	842	66	30	122	\N
-28	2026-01-07	2026-01-08 09:27:45.802213	61	4	858	66	31	122	\N
-29	2026-01-08	2026-01-09 09:27:45.806213	62	4	875	66	31	122	\N
-30	2026-01-09	2026-01-10 09:27:45.812213	63	4	883	67	32	122	\N
-31	2026-01-10	2026-01-11 09:27:45.803213	65	4	894	72	34	122	\N
-32	2026-01-11	2026-01-12 09:27:45.806213	66	4	902	73	35	122	\N
-33	2026-01-12	2026-01-13 09:27:45.806213	67	4	921	73	36	122	\N
-34	2026-01-13	2026-01-14 09:27:45.800213	71	5	954	84	42	122	\N
-35	2026-01-14	2026-01-15 09:27:45.801213	73	5	998	87	45	122	\N
-36	2026-01-15	2026-01-16 09:27:45.818213	73	5	1021	88	46	122	\N
-37	2026-01-16	2026-01-17 09:27:45.800213	72	6	1030	88	47	122	\N
-38	2026-01-17	2026-01-18 09:27:45.820213	73	6	1038	96	50	122	\N
-39	2026-01-18	2026-01-19 09:27:45.800213	73	6	1044	96	51	122	\N
-40	2026-01-19	2026-01-20 09:27:45.805213	74	6	1059	97	53	122	\N
-41	2026-01-20	2026-01-21 09:27:45.805213	74	6	1065	97	53	122	\N
-42	2026-01-21	2026-01-22 09:27:45.801213	74	6	1070	97	53	122	\N
-43	2026-01-22	2026-01-23 09:27:45.804213	73	7	1090	97	53	122	\N
-44	2026-01-23	2026-01-24 09:27:45.816213	72	9	1097	98	54	122	\N
-45	2026-01-24	2026-01-25 09:27:45.820213	72	9	1103	98	54	122	\N
-46	2026-01-25	2026-01-26 09:27:45.805213	72	10	1107	99	55	122	\N
-47	2026-01-26	2026-01-27 09:27:45.802213	72	10	1108	100	55	122	\N
-48	2026-01-27	2026-01-28 09:27:45.803213	72	10	1114	103	55	122	\N
-49	2026-01-28	2026-01-29 09:27:45.835213	73	10	1129	104	56	122	\N
-50	2026-01-29	2026-01-30 09:27:45.806213	75	12	1161	108	60	122	\N
-51	2026-01-30	2026-01-31 09:27:45.831213	74	13	1166	108	60	122	\N
-52	2026-01-31	2026-02-01 09:27:45.800213	74	13	1170	108	60	122	\N
-53	2026-02-01	2026-02-02 09:27:45.807213	74	13	1172	109	60	122	\N
-54	2026-02-02	2026-02-03 09:27:45.800213	74	13	1179	109	60	122	\N
-55	2026-02-03	2026-02-04 09:27:45.801213	74	13	1182	111	60	122	\N
-56	2026-02-04	2026-02-05 09:27:45.802213	76	13	1193	113	62	122	\N
-57	2026-02-05	2026-02-06 09:27:45.822213	77	13	1230	114	62	122	\N
-58	2026-02-06	2026-02-07 09:27:45.802213	81	13	1277	124	66	122	\N
-59	2026-02-07	2026-02-08 09:27:45.801213	84	13	1302	131	69	122	\N
-60	2026-02-08	2026-02-09 09:27:45.803213	85	13	1314	132	70	122	\N
-61	2026-02-09	2026-02-10 09:27:45.804213	86	13	1325	138	71	122	\N
-62	2026-02-10	2026-02-11 09:27:45.810213	86	13	1325	138	71	122	\N
 \.
 
 
@@ -1922,52 +1346,36 @@ COPY public.form_row_assignment (id, "formId", "userId", "rowKey", "assignedAt")
 --
 
 COPY public.form_snapshot_history ("formId", "formSnapshotId") FROM stdin;
-40	24
-63	38
-66	36
-37	21
-43	25
-61	39
-12	5
 68	44
-48	34
-7	22
-41	23
-26	9
-47	37
-22	40
-54	7
-38	4
-49	26
-67	19
-51	3
-45	2
-59	32
-64	42
 6	41
 65	43
-60	31
-50	11
-14	18
-52	30
-55	8
-8	16
-57	33
-58	14
-44	28
-56	14
-39	12
 5	1
-10	20
-11	6
-53	35
-62	8
 3	29
-23	15
-13	17
-46	13
-28	10
-42	27
+1000	1000
+1001	1001
+1002	1002
+1003	1003
+1004	1004
+1005	1005
+1006	1006
+1007	1007
+1008	1008
+\.
+
+
+--
+-- Data for Name: formula; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.formula (id, name, "createdAt", "updatedAt", "deletedAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: formula_version; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.formula_version (id, "formulaId", name, tree, notes, "savedById", "createdAt") FROM stdin;
 \.
 
 
@@ -1976,17 +1384,52 @@ COPY public.form_snapshot_history ("formId", "formSnapshotId") FROM stdin;
 --
 
 COPY public.friend (id, status, "createdAt", "acceptedAt", "updatedAt", "requesterId", "addresseeId", "sentNotifId", "acceptedNotifId", "deletedAt") FROM stdin;
-8	accepted	2025-08-25 18:54:57.912542-07	\N	2025-08-25 18:54:57.912542-07	7	11	\N	\N	\N
-17	accepted	2025-08-30 12:33:31.488664-07	\N	2025-08-30 12:33:31.488664-07	7	15	\N	\N	\N
-34	accepted	2025-09-18 16:37:49.40802-07	\N	2025-09-18 16:37:49.40802-07	7	23	\N	\N	\N
-35	accepted	2025-09-18 16:55:45.581225-07	\N	2025-09-18 16:55:45.581225-07	7	24	\N	\N	\N
-7	accepted	2025-07-19 16:33:22.166589-07	2025-07-21 19:37:39.679213	2025-07-21 12:37:39.682181-07	10	7	10	12	\N
-18	accepted	2025-08-30 17:49:34.71136-07	2025-08-31 01:11:34.360213	2025-08-30 18:11:34.365864-07	15	10	62	63	\N
-9	accepted	2025-08-26 10:29:17.855482-07	2025-09-18 04:44:03.667213	2025-09-17 21:44:03.672897-07	10	11	49	83	\N
-37	accepted	2025-09-18 17:00:11.001911-07	2025-09-19 00:20:14.549213	2025-09-18 17:20:14.551037-07	24	10	88	90	\N
-36	accepted	2025-09-18 17:00:00.896589-07	2025-09-19 00:33:29.989213	2025-09-18 17:33:29.991225-07	24	15	87	91	\N
-40	accepted	2025-09-18 17:40:29.600867-07	2025-09-19 00:42:56.311213	2025-09-18 17:42:56.320671-07	23	10	92	93	\N
-32	accepted	2025-09-17 22:16:50.954687-07	2025-09-19 01:15:07.441213	2025-09-18 18:15:07.445059-07	15	11	86	97	\N
+100	pending	2026-01-02 06:00:00-08	\N	2026-01-02 06:00:00-08	100	103	\N	\N	\N
+101	pending	2026-01-03 01:12:00-08	\N	2026-01-03 01:12:00-08	149	135	\N	\N	\N
+102	pending	2026-01-03 20:24:00-08	\N	2026-01-03 20:24:00-08	126	120	\N	\N	\N
+103	pending	2026-01-04 15:36:00-08	\N	2026-01-04 15:36:00-08	123	112	\N	\N	\N
+104	pending	2026-01-05 10:48:00-08	\N	2026-01-05 10:48:00-08	128	137	\N	\N	\N
+105	pending	2026-01-06 06:00:00-08	\N	2026-01-06 06:00:00-08	113	107	\N	\N	\N
+106	accepted	2026-01-07 01:12:00-08	2026-01-07 09:12:00	2026-01-07 01:12:00-08	138	126	\N	\N	\N
+107	accepted	2026-01-07 20:24:00-08	2026-01-08 04:24:00	2026-01-07 20:24:00-08	110	118	\N	\N	\N
+108	accepted	2026-01-08 15:36:00-08	2026-01-08 23:36:00	2026-01-08 15:36:00-08	114	127	\N	\N	\N
+109	accepted	2026-01-09 10:48:00-08	2026-01-09 18:48:00	2026-01-09 10:48:00-08	115	149	\N	\N	\N
+110	accepted	2026-01-10 06:00:00-08	2026-01-10 14:00:00	2026-01-10 06:00:00-08	112	144	\N	\N	\N
+111	accepted	2026-01-11 01:12:00-08	2026-01-11 09:12:00	2026-01-11 01:12:00-08	109	107	\N	\N	\N
+112	accepted	2026-01-11 20:24:00-08	2026-01-12 04:24:00	2026-01-11 20:24:00-08	107	114	\N	\N	\N
+113	accepted	2026-01-12 15:36:00-08	2026-01-12 23:36:00	2026-01-12 15:36:00-08	127	138	\N	\N	\N
+114	accepted	2026-01-13 10:48:00-08	2026-01-13 18:48:00	2026-01-13 10:48:00-08	103	146	\N	\N	\N
+115	accepted	2026-01-14 06:00:00-08	2026-01-14 14:00:00	2026-01-14 06:00:00-08	128	131	\N	\N	\N
+116	accepted	2026-01-15 01:12:00-08	2026-01-15 09:12:00	2026-01-15 01:12:00-08	134	149	\N	\N	\N
+117	accepted	2026-01-15 20:24:00-08	2026-01-16 04:24:00	2026-01-15 20:24:00-08	131	146	\N	\N	\N
+118	accepted	2026-01-16 15:36:00-08	2026-01-16 23:36:00	2026-01-16 15:36:00-08	142	102	\N	\N	\N
+119	accepted	2026-01-17 10:48:00-08	2026-01-17 18:48:00	2026-01-17 10:48:00-08	108	118	\N	\N	\N
+120	accepted	2026-01-18 06:00:00-08	2026-01-18 14:00:00	2026-01-18 06:00:00-08	121	101	\N	\N	\N
+121	accepted	2026-01-19 01:12:00-08	2026-01-19 09:12:00	2026-01-19 01:12:00-08	104	139	\N	\N	\N
+122	accepted	2026-01-19 20:24:00-08	2026-01-20 04:24:00	2026-01-19 20:24:00-08	118	121	\N	\N	\N
+123	accepted	2026-01-20 15:36:00-08	2026-01-20 23:36:00	2026-01-20 15:36:00-08	123	148	\N	\N	\N
+124	accepted	2026-01-21 10:48:00-08	2026-01-21 18:48:00	2026-01-21 10:48:00-08	116	118	\N	\N	\N
+125	accepted	2026-01-22 06:00:00-08	2026-01-22 14:00:00	2026-01-22 06:00:00-08	107	106	\N	\N	\N
+126	accepted	2026-01-23 01:12:00-08	2026-01-23 09:12:00	2026-01-23 01:12:00-08	146	116	\N	\N	\N
+127	accepted	2026-01-23 20:24:00-08	2026-01-24 04:24:00	2026-01-23 20:24:00-08	109	132	\N	\N	\N
+128	accepted	2026-01-24 15:36:00-08	2026-01-24 23:36:00	2026-01-24 15:36:00-08	117	102	\N	\N	\N
+129	accepted	2026-01-25 10:48:00-08	2026-01-25 18:48:00	2026-01-25 10:48:00-08	134	146	\N	\N	\N
+130	accepted	2026-01-26 06:00:00-08	2026-01-26 14:00:00	2026-01-26 06:00:00-08	127	142	\N	\N	\N
+131	accepted	2026-01-27 01:12:00-08	2026-01-27 09:12:00	2026-01-27 01:12:00-08	133	146	\N	\N	\N
+132	accepted	2026-01-27 20:24:00-08	2026-01-28 04:24:00	2026-01-27 20:24:00-08	105	127	\N	\N	\N
+133	accepted	2026-01-28 15:36:00-08	2026-01-28 23:36:00	2026-01-28 15:36:00-08	133	145	\N	\N	\N
+134	accepted	2026-01-29 10:48:00-08	2026-01-29 18:48:00	2026-01-29 10:48:00-08	148	142	\N	\N	\N
+135	accepted	2026-01-30 06:00:00-08	2026-01-30 14:00:00	2026-01-30 06:00:00-08	130	149	\N	\N	\N
+136	accepted	2026-01-31 01:12:00-08	2026-01-31 09:12:00	2026-01-31 01:12:00-08	149	127	\N	\N	\N
+137	accepted	2026-01-31 20:24:00-08	2026-02-01 04:24:00	2026-01-31 20:24:00-08	141	100	\N	\N	\N
+138	accepted	2026-02-01 15:36:00-08	2026-02-01 23:36:00	2026-02-01 15:36:00-08	126	116	\N	\N	\N
+139	accepted	2026-02-02 10:48:00-08	2026-02-02 18:48:00	2026-02-02 10:48:00-08	136	128	\N	\N	\N
+140	accepted	2026-02-03 06:00:00-08	2026-02-03 14:00:00	2026-02-03 06:00:00-08	138	149	\N	\N	\N
+141	accepted	2026-02-04 01:12:00-08	2026-02-04 09:12:00	2026-02-04 01:12:00-08	128	141	\N	\N	\N
+142	accepted	2026-02-04 20:24:00-08	2026-02-05 04:24:00	2026-02-04 20:24:00-08	121	132	\N	\N	\N
+143	accepted	2026-02-05 15:36:00-08	2026-02-05 23:36:00	2026-02-05 15:36:00-08	115	112	\N	\N	\N
+144	accepted	2026-02-06 10:48:00-08	2026-02-06 18:48:00	2026-02-06 10:48:00-08	100	101	\N	\N	\N
+145	accepted	2026-02-07 06:00:00-08	2026-02-07 14:00:00	2026-02-07 06:00:00-08	132	100	\N	\N	\N
 \.
 
 
@@ -2043,20 +1486,68 @@ COPY public.group_participating_in_action ("groupId", "actionId") FROM stdin;
 --
 
 COPY public.group_users_user ("groupId", "userId") FROM stdin;
-1	7
-1	10
-1	15
-2	10
-2	7
-2	15
-1	24
-3	7
-3	10
-3	15
-3	23
-3	11
-3	24
-4	10
+1	100
+1	101
+1	102
+2	100
+2	101
+2	102
+2	103
+2	104
+2	105
+2	106
+2	107
+3	100
+3	101
+3	102
+3	103
+3	104
+3	105
+3	106
+3	107
+3	108
+3	109
+3	110
+3	111
+3	112
+3	113
+3	114
+3	115
+3	116
+3	117
+3	118
+3	119
+3	120
+3	121
+3	122
+3	123
+3	124
+3	125
+3	126
+3	127
+3	128
+3	129
+3	130
+3	131
+3	132
+3	133
+3	134
+3	135
+3	136
+3	137
+3	138
+3	139
+3	140
+3	141
+3	142
+3	143
+3	144
+3	145
+3	146
+3	147
+3	148
+3	149
+3	150
 \.
 
 
@@ -2077,10 +1568,66 @@ COPY public.invite_message_template (id, template, "deletedAt") FROM stdin;
 
 
 --
+-- Data for Name: kora_abandoned_signup; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.kora_abandoned_signup (id, channel, destination, provider, "verifiedAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: kora_batch; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.kora_batch (id, "transcriptsPerAssignment", "reviewsPerTranscript", "createdAt", "retiredAt", "closesAt") FROM stdin;
+\.
+
+
+--
 -- Data for Name: kora_participant; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.kora_participant (id, name, email, "phoneNumber", "timeZone", "contactVerifiedAt", "createdAt") FROM stdin;
+COPY public.kora_participant (id, name, email, "phoneNumber", "timeZone", "contactVerifiedAt", "createdAt", "launchNotifiedAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: kora_reviewer; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.kora_reviewer (id, "participantId", "userId", "profileAnsweredAt", "createdAt", "deletedAt", "moreNotifiedAt", "optOutCategories") FROM stdin;
+\.
+
+
+--
+-- Data for Name: kora_assignment; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.kora_assignment (id, "reviewerId", extra, "schemaBatchId", export, "lastActivityAt", "completedAt", "createdAt", "deletedAt", "closesAt", "actionId", "activeSeconds", "activeReportedAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: kora_transcript; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.kora_transcript (id, "batchId", "position", category, content, "contentHash", "estimatedSeconds", "wordCount") FROM stdin;
+\.
+
+
+--
+-- Data for Name: kora_assignment_transcript; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.kora_assignment_transcript ("assignmentId", "transcriptId", "position", status, "lastActivityAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: kora_batch_event; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.kora_batch_event (id, kind, "batchId", "batchUploadedAt", "transcriptCount", "ratingCount", "assignmentCount", "assignmentId", "reviewerId", "adminId", "adminName", "createdAt") FROM stdin;
 \.
 
 
@@ -2109,6 +1656,14 @@ COPY public.kora_participant_signup ("tokenHash", channel, destination, "expires
 
 
 --
+-- Data for Name: lease; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.lease (key, owner, "fencingToken", "expiresAt") FROM stdin;
+\.
+
+
+--
 -- Data for Name: message_tracking; Type: TABLE DATA; Schema: public; Owner: -
 --
 
@@ -2125,10 +1680,42 @@ COPY public.link_opening (id, "openingId", "messageTrackingId", destination, pla
 
 
 --
+-- Data for Name: member_list; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.member_list (id, name, "createdAt", "updatedAt", "deletedAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: member_list_version; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.member_list_version (id, "listId", "savedById", "createdAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: member_list_member; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.member_list_member ("versionId", "userId") FROM stdin;
+\.
+
+
+--
 -- Data for Name: message; Type: TABLE DATA; Schema: public; Owner: -
 --
 
 COPY public.message (id, body, "createdAt", "updatedAt", "authorId", "conversationId", "replyToId", "deletedAt", attachments) FROM stdin;
+\.
+
+
+--
+-- Data for Name: mms_media; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.mms_media (id, "mmsId", "contentType", "twilioUrl", "twilioDeletedAt", "twilioDeleteAttempts", "lastTwilioDeleteAttemptAt", "s3Key", "copyAttempts", "lastCopyAttemptAt", "createdAt", "deletedAt") FROM stdin;
 \.
 
 
@@ -2141,79 +1728,26 @@ COPY public.mms_optout (id, "phoneNumber", reason, "createdAt", "updatedAt", "ra
 
 
 --
+-- Data for Name: mms_thread; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.mms_thread (id, "phoneNumber", "optedOut", "createdAt", "updatedAt", "launchCutoffId") FROM stdin;
+\.
+
+
+--
+-- Data for Name: mms_thread_event; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.mms_thread_event (id, kind, "afterMmsId", "markedById", "createdAt") FROM stdin;
+\.
+
+
+--
 -- Data for Name: notification_associated_users; Type: TABLE DATA; Schema: public; Owner: -
 --
 
 COPY public.notification_associated_users ("notificationId", "userId") FROM stdin;
-100	11
-86	15
-97	11
-90	10
-87	24
-93	10
-96	15
-85	11
-91	15
-83	11
-309	15
-88	24
-92	23
-80	10
-94	23
-99	11
-122	10
-89	24
-95	15
-231	23
-232	7
-236	7
-241	7
-249	24
-243	11
-247	7
-256	15
-269	24
-403	7
-610	7
-703	7
-703	10
-806	7
-806	10
-1401	10
-1404	10
-1408	7
-1415	10
-1416	7
-1417	15
-1418	7
-1418	10
-1420	23
-1421	23
-1426	10
-1427	10
-1438	10
-1401	11
-1439	11
-1441	11
-1442	11
-1450	10
-1463	7
-1463	10
-1450	7
-2153	7
-2154	10
-2153	11
-2154	11
-2220	11
-2221	11
-2222	7
-2222	10
-2153	24
-2154	24
-2640	24
-2641	24
-2653	7
-2653	10
 \.
 
 
@@ -2222,156 +1756,1281 @@ COPY public.notification_associated_users ("notificationId", "userId") FROM stdi
 --
 
 COPY public.notification_preference ("userId", kind, channel, enabled, source) FROM stdin;
-23	action_updates	push	t	migrated
-23	comments_and_replies	push	t	migrated
-23	messages	push	t	migrated
-23	friend_requests	push	t	migrated
-23	friend_request_accepted	push	t	migrated
-23	likes	push	t	migrated
-23	group_member_joined	push	t	migrated
-23	group_member_joined	text	f	migrated
-23	member_joined_community	push	t	migrated
-23	community_assigned	push	t	migrated
-23	removed_from_community	push	t	migrated
-23	removed_from_community_for_leader	push	t	migrated
-23	member_left_community	push	t	migrated
-23	member_suspended_removed_from_community	push	t	migrated
-23	new_member_referred	push	t	migrated
-23	recruiting_goals	push	t	migrated
-23	community_invite_created	push	t	migrated
-23	community_invite_accepted	push	t	migrated
-23	community_invite_rejected	push	t	migrated
-23	community_invite_request_created	push	t	migrated
-23	community_invite_request_approved	push	t	migrated
-23	community_invite_request_rejected	push	t	migrated
-23	onetime_invite_request_created	push	t	migrated
-23	onetime_invite_request_approved	push	t	migrated
-23	onetime_invite_request_rejected	push	t	migrated
-24	action_updates	push	t	migrated
-24	comments_and_replies	push	t	migrated
-24	messages	push	t	migrated
-24	friend_requests	push	t	migrated
-24	friend_request_accepted	push	t	migrated
-24	likes	push	t	migrated
-24	group_member_joined	push	t	migrated
-24	group_member_joined	text	f	migrated
-24	member_joined_community	push	t	migrated
-24	community_assigned	push	t	migrated
-24	removed_from_community	push	t	migrated
-24	removed_from_community_for_leader	push	t	migrated
-24	member_left_community	push	t	migrated
-24	member_suspended_removed_from_community	push	t	migrated
-24	new_member_referred	push	t	migrated
-24	recruiting_goals	push	t	migrated
-24	community_invite_created	push	t	migrated
-24	community_invite_accepted	push	t	migrated
-24	community_invite_rejected	push	t	migrated
-24	community_invite_request_created	push	t	migrated
-24	community_invite_request_approved	push	t	migrated
-24	community_invite_request_rejected	push	t	migrated
-24	onetime_invite_request_created	push	t	migrated
-24	onetime_invite_request_approved	push	t	migrated
-24	onetime_invite_request_rejected	push	t	migrated
-10	action_updates	push	t	migrated
-10	comments_and_replies	push	t	migrated
-10	messages	push	t	migrated
-10	friend_requests	push	t	migrated
-10	friend_request_accepted	push	t	migrated
-10	likes	push	t	migrated
-10	group_member_joined	push	t	migrated
-10	group_member_joined	text	f	migrated
-10	member_joined_community	push	t	migrated
-10	community_assigned	push	t	migrated
-10	removed_from_community	push	t	migrated
-10	removed_from_community_for_leader	push	t	migrated
-10	member_left_community	push	t	migrated
-10	member_suspended_removed_from_community	push	t	migrated
-10	new_member_referred	push	t	migrated
-10	recruiting_goals	push	t	migrated
-10	community_invite_created	push	t	migrated
-10	community_invite_accepted	push	t	migrated
-10	community_invite_rejected	push	t	migrated
-10	community_invite_request_created	push	t	migrated
-10	community_invite_request_approved	push	t	migrated
-10	community_invite_request_rejected	push	t	migrated
-10	onetime_invite_request_created	push	t	migrated
-10	onetime_invite_request_approved	push	t	migrated
-10	onetime_invite_request_rejected	push	t	migrated
-7	action_updates	push	t	migrated
-7	comments_and_replies	push	t	migrated
-7	messages	push	t	migrated
-7	friend_requests	push	t	migrated
-7	friend_request_accepted	push	t	migrated
-7	likes	push	t	migrated
-7	group_member_joined	push	t	migrated
-7	group_member_joined	text	f	migrated
-7	member_joined_community	push	t	migrated
-7	community_assigned	push	t	migrated
-7	removed_from_community	push	t	migrated
-7	removed_from_community_for_leader	push	t	migrated
-7	member_left_community	push	t	migrated
-7	member_suspended_removed_from_community	push	t	migrated
-7	new_member_referred	push	t	migrated
-7	recruiting_goals	push	t	migrated
-7	community_invite_created	push	t	migrated
-7	community_invite_accepted	push	t	migrated
-7	community_invite_rejected	push	t	migrated
-7	community_invite_request_created	push	t	migrated
-7	community_invite_request_approved	push	t	migrated
-7	community_invite_request_rejected	push	t	migrated
-7	onetime_invite_request_created	push	t	migrated
-7	onetime_invite_request_approved	push	t	migrated
-7	onetime_invite_request_rejected	push	t	migrated
-15	action_updates	push	t	migrated
-15	comments_and_replies	push	t	migrated
-15	messages	push	t	migrated
-15	friend_requests	push	t	migrated
-15	friend_request_accepted	push	t	migrated
-15	likes	push	t	migrated
-15	group_member_joined	push	t	migrated
-15	group_member_joined	text	f	migrated
-15	member_joined_community	push	t	migrated
-15	community_assigned	push	t	migrated
-15	removed_from_community	push	t	migrated
-15	removed_from_community_for_leader	push	t	migrated
-15	member_left_community	push	t	migrated
-15	member_suspended_removed_from_community	push	t	migrated
-15	new_member_referred	push	t	migrated
-15	recruiting_goals	push	t	migrated
-15	community_invite_created	push	t	migrated
-15	community_invite_accepted	push	t	migrated
-15	community_invite_rejected	push	t	migrated
-15	community_invite_request_created	push	t	migrated
-15	community_invite_request_approved	push	t	migrated
-15	community_invite_request_rejected	push	t	migrated
-15	onetime_invite_request_created	push	t	migrated
-15	onetime_invite_request_approved	push	t	migrated
-15	onetime_invite_request_rejected	push	t	migrated
-11	action_updates	push	t	migrated
-11	comments_and_replies	push	t	migrated
-11	messages	push	t	migrated
-11	friend_requests	push	t	migrated
-11	friend_request_accepted	push	t	migrated
-11	likes	push	t	migrated
-11	group_member_joined	push	t	migrated
-11	group_member_joined	text	f	migrated
-11	member_joined_community	push	t	migrated
-11	community_assigned	push	t	migrated
-11	removed_from_community	push	t	migrated
-11	removed_from_community_for_leader	push	t	migrated
-11	member_left_community	push	t	migrated
-11	member_suspended_removed_from_community	push	t	migrated
-11	new_member_referred	push	t	migrated
-11	recruiting_goals	push	t	migrated
-11	community_invite_created	push	t	migrated
-11	community_invite_accepted	push	t	migrated
-11	community_invite_rejected	push	t	migrated
-11	community_invite_request_created	push	t	migrated
-11	community_invite_request_approved	push	t	migrated
-11	community_invite_request_rejected	push	t	migrated
-11	onetime_invite_request_created	push	t	migrated
-11	onetime_invite_request_approved	push	t	migrated
-11	onetime_invite_request_rejected	push	t	migrated
+128	action_updates	push	t	migrated
+100	action_updates	push	t	migrated
+101	action_updates	push	t	migrated
+102	action_updates	push	t	migrated
+103	action_updates	push	t	migrated
+104	action_updates	push	t	migrated
+105	action_updates	push	t	migrated
+106	action_updates	push	t	migrated
+107	action_updates	push	t	migrated
+108	action_updates	push	t	migrated
+109	action_updates	push	t	migrated
+110	action_updates	push	t	migrated
+111	action_updates	push	t	migrated
+112	action_updates	push	t	migrated
+113	action_updates	push	t	migrated
+114	action_updates	push	t	migrated
+115	action_updates	push	t	migrated
+116	action_updates	push	t	migrated
+117	action_updates	push	t	migrated
+118	action_updates	push	t	migrated
+119	action_updates	push	t	migrated
+120	action_updates	push	t	migrated
+121	action_updates	push	t	migrated
+122	action_updates	push	t	migrated
+123	action_updates	push	t	migrated
+124	action_updates	push	t	migrated
+125	action_updates	push	t	migrated
+126	action_updates	push	t	migrated
+127	action_updates	push	t	migrated
+129	action_updates	push	t	migrated
+130	action_updates	push	t	migrated
+131	action_updates	push	t	migrated
+132	action_updates	push	t	migrated
+133	action_updates	push	t	migrated
+134	action_updates	push	t	migrated
+135	action_updates	push	t	migrated
+136	action_updates	push	t	migrated
+137	action_updates	push	t	migrated
+138	action_updates	push	t	migrated
+139	action_updates	push	t	migrated
+140	action_updates	push	t	migrated
+141	action_updates	push	t	migrated
+142	action_updates	push	t	migrated
+143	action_updates	push	t	migrated
+144	action_updates	push	t	migrated
+145	action_updates	push	t	migrated
+146	action_updates	push	t	migrated
+147	action_updates	push	t	migrated
+148	action_updates	push	t	migrated
+149	action_updates	push	t	migrated
+150	action_updates	push	t	migrated
+128	comments_and_replies	push	t	migrated
+100	comments_and_replies	push	t	migrated
+101	comments_and_replies	push	t	migrated
+102	comments_and_replies	push	t	migrated
+103	comments_and_replies	push	t	migrated
+104	comments_and_replies	push	t	migrated
+105	comments_and_replies	push	t	migrated
+106	comments_and_replies	push	t	migrated
+107	comments_and_replies	push	t	migrated
+108	comments_and_replies	push	t	migrated
+109	comments_and_replies	push	t	migrated
+110	comments_and_replies	push	t	migrated
+111	comments_and_replies	push	t	migrated
+112	comments_and_replies	push	t	migrated
+113	comments_and_replies	push	t	migrated
+114	comments_and_replies	push	t	migrated
+115	comments_and_replies	push	t	migrated
+116	comments_and_replies	push	t	migrated
+117	comments_and_replies	push	t	migrated
+118	comments_and_replies	push	t	migrated
+119	comments_and_replies	push	t	migrated
+120	comments_and_replies	push	t	migrated
+121	comments_and_replies	push	t	migrated
+122	comments_and_replies	push	t	migrated
+123	comments_and_replies	push	t	migrated
+124	comments_and_replies	push	t	migrated
+125	comments_and_replies	push	t	migrated
+126	comments_and_replies	push	t	migrated
+127	comments_and_replies	push	t	migrated
+129	comments_and_replies	push	t	migrated
+130	comments_and_replies	push	t	migrated
+131	comments_and_replies	push	t	migrated
+132	comments_and_replies	push	t	migrated
+133	comments_and_replies	push	t	migrated
+134	comments_and_replies	push	t	migrated
+135	comments_and_replies	push	t	migrated
+136	comments_and_replies	push	t	migrated
+137	comments_and_replies	push	t	migrated
+138	comments_and_replies	push	t	migrated
+139	comments_and_replies	push	t	migrated
+140	comments_and_replies	push	t	migrated
+141	comments_and_replies	push	t	migrated
+142	comments_and_replies	push	t	migrated
+143	comments_and_replies	push	t	migrated
+144	comments_and_replies	push	t	migrated
+145	comments_and_replies	push	t	migrated
+146	comments_and_replies	push	t	migrated
+147	comments_and_replies	push	t	migrated
+148	comments_and_replies	push	t	migrated
+149	comments_and_replies	push	t	migrated
+150	comments_and_replies	push	t	migrated
+128	messages	push	t	migrated
+100	messages	push	t	migrated
+101	messages	push	t	migrated
+102	messages	push	t	migrated
+103	messages	push	t	migrated
+104	messages	push	t	migrated
+105	messages	push	t	migrated
+106	messages	push	t	migrated
+107	messages	push	t	migrated
+108	messages	push	t	migrated
+109	messages	push	t	migrated
+110	messages	push	t	migrated
+111	messages	push	t	migrated
+112	messages	push	t	migrated
+113	messages	push	t	migrated
+114	messages	push	t	migrated
+115	messages	push	t	migrated
+116	messages	push	t	migrated
+117	messages	push	t	migrated
+118	messages	push	t	migrated
+119	messages	push	t	migrated
+120	messages	push	t	migrated
+121	messages	push	t	migrated
+122	messages	push	t	migrated
+123	messages	push	t	migrated
+124	messages	push	t	migrated
+125	messages	push	t	migrated
+126	messages	push	t	migrated
+127	messages	push	t	migrated
+129	messages	push	t	migrated
+130	messages	push	t	migrated
+131	messages	push	t	migrated
+132	messages	push	t	migrated
+133	messages	push	t	migrated
+134	messages	push	t	migrated
+135	messages	push	t	migrated
+136	messages	push	t	migrated
+137	messages	push	t	migrated
+138	messages	push	t	migrated
+139	messages	push	t	migrated
+140	messages	push	t	migrated
+141	messages	push	t	migrated
+142	messages	push	t	migrated
+143	messages	push	t	migrated
+144	messages	push	t	migrated
+145	messages	push	t	migrated
+146	messages	push	t	migrated
+147	messages	push	t	migrated
+148	messages	push	t	migrated
+149	messages	push	t	migrated
+150	messages	push	t	migrated
+128	friend_requests	push	t	migrated
+100	friend_requests	push	t	migrated
+101	friend_requests	push	t	migrated
+102	friend_requests	push	t	migrated
+103	friend_requests	push	t	migrated
+104	friend_requests	push	t	migrated
+105	friend_requests	push	t	migrated
+106	friend_requests	push	t	migrated
+107	friend_requests	push	t	migrated
+108	friend_requests	push	t	migrated
+109	friend_requests	push	t	migrated
+110	friend_requests	push	t	migrated
+111	friend_requests	push	t	migrated
+112	friend_requests	push	t	migrated
+113	friend_requests	push	t	migrated
+114	friend_requests	push	t	migrated
+115	friend_requests	push	t	migrated
+116	friend_requests	push	t	migrated
+117	friend_requests	push	t	migrated
+118	friend_requests	push	t	migrated
+119	friend_requests	push	t	migrated
+120	friend_requests	push	t	migrated
+121	friend_requests	push	t	migrated
+122	friend_requests	push	t	migrated
+123	friend_requests	push	t	migrated
+124	friend_requests	push	t	migrated
+125	friend_requests	push	t	migrated
+126	friend_requests	push	t	migrated
+127	friend_requests	push	t	migrated
+129	friend_requests	push	t	migrated
+130	friend_requests	push	t	migrated
+131	friend_requests	push	t	migrated
+132	friend_requests	push	t	migrated
+133	friend_requests	push	t	migrated
+134	friend_requests	push	t	migrated
+135	friend_requests	push	t	migrated
+136	friend_requests	push	t	migrated
+137	friend_requests	push	t	migrated
+138	friend_requests	push	t	migrated
+139	friend_requests	push	t	migrated
+140	friend_requests	push	t	migrated
+141	friend_requests	push	t	migrated
+142	friend_requests	push	t	migrated
+143	friend_requests	push	t	migrated
+144	friend_requests	push	t	migrated
+145	friend_requests	push	t	migrated
+146	friend_requests	push	t	migrated
+147	friend_requests	push	t	migrated
+148	friend_requests	push	t	migrated
+149	friend_requests	push	t	migrated
+150	friend_requests	push	t	migrated
+128	friend_request_accepted	push	t	migrated
+100	friend_request_accepted	push	t	migrated
+101	friend_request_accepted	push	t	migrated
+102	friend_request_accepted	push	t	migrated
+103	friend_request_accepted	push	t	migrated
+104	friend_request_accepted	push	t	migrated
+105	friend_request_accepted	push	t	migrated
+106	friend_request_accepted	push	t	migrated
+107	friend_request_accepted	push	t	migrated
+108	friend_request_accepted	push	t	migrated
+109	friend_request_accepted	push	t	migrated
+110	friend_request_accepted	push	t	migrated
+111	friend_request_accepted	push	t	migrated
+112	friend_request_accepted	push	t	migrated
+113	friend_request_accepted	push	t	migrated
+114	friend_request_accepted	push	t	migrated
+115	friend_request_accepted	push	t	migrated
+116	friend_request_accepted	push	t	migrated
+117	friend_request_accepted	push	t	migrated
+118	friend_request_accepted	push	t	migrated
+119	friend_request_accepted	push	t	migrated
+120	friend_request_accepted	push	t	migrated
+121	friend_request_accepted	push	t	migrated
+122	friend_request_accepted	push	t	migrated
+123	friend_request_accepted	push	t	migrated
+124	friend_request_accepted	push	t	migrated
+125	friend_request_accepted	push	t	migrated
+126	friend_request_accepted	push	t	migrated
+127	friend_request_accepted	push	t	migrated
+129	friend_request_accepted	push	t	migrated
+130	friend_request_accepted	push	t	migrated
+131	friend_request_accepted	push	t	migrated
+132	friend_request_accepted	push	t	migrated
+133	friend_request_accepted	push	t	migrated
+134	friend_request_accepted	push	t	migrated
+135	friend_request_accepted	push	t	migrated
+136	friend_request_accepted	push	t	migrated
+137	friend_request_accepted	push	t	migrated
+138	friend_request_accepted	push	t	migrated
+139	friend_request_accepted	push	t	migrated
+140	friend_request_accepted	push	t	migrated
+141	friend_request_accepted	push	t	migrated
+142	friend_request_accepted	push	t	migrated
+143	friend_request_accepted	push	t	migrated
+144	friend_request_accepted	push	t	migrated
+145	friend_request_accepted	push	t	migrated
+146	friend_request_accepted	push	t	migrated
+147	friend_request_accepted	push	t	migrated
+148	friend_request_accepted	push	t	migrated
+149	friend_request_accepted	push	t	migrated
+150	friend_request_accepted	push	t	migrated
+128	likes	push	t	migrated
+100	likes	push	t	migrated
+101	likes	push	t	migrated
+102	likes	push	t	migrated
+103	likes	push	t	migrated
+104	likes	push	t	migrated
+105	likes	push	t	migrated
+106	likes	push	t	migrated
+107	likes	push	t	migrated
+108	likes	push	t	migrated
+109	likes	push	t	migrated
+110	likes	push	t	migrated
+111	likes	push	t	migrated
+112	likes	push	t	migrated
+113	likes	push	t	migrated
+114	likes	push	t	migrated
+115	likes	push	t	migrated
+116	likes	push	t	migrated
+117	likes	push	t	migrated
+118	likes	push	t	migrated
+119	likes	push	t	migrated
+120	likes	push	t	migrated
+121	likes	push	t	migrated
+122	likes	push	t	migrated
+123	likes	push	t	migrated
+124	likes	push	t	migrated
+125	likes	push	t	migrated
+126	likes	push	t	migrated
+127	likes	push	t	migrated
+129	likes	push	t	migrated
+130	likes	push	t	migrated
+131	likes	push	t	migrated
+132	likes	push	t	migrated
+133	likes	push	t	migrated
+134	likes	push	t	migrated
+135	likes	push	t	migrated
+136	likes	push	t	migrated
+137	likes	push	t	migrated
+138	likes	push	t	migrated
+139	likes	push	t	migrated
+140	likes	push	t	migrated
+141	likes	push	t	migrated
+142	likes	push	t	migrated
+143	likes	push	t	migrated
+144	likes	push	t	migrated
+145	likes	push	t	migrated
+146	likes	push	t	migrated
+147	likes	push	t	migrated
+148	likes	push	t	migrated
+149	likes	push	t	migrated
+150	likes	push	t	migrated
+128	group_member_joined	text	f	migrated
+100	group_member_joined	text	f	migrated
+101	group_member_joined	text	f	migrated
+102	group_member_joined	text	f	migrated
+103	group_member_joined	text	f	migrated
+104	group_member_joined	text	f	migrated
+105	group_member_joined	text	f	migrated
+106	group_member_joined	text	f	migrated
+107	group_member_joined	text	f	migrated
+108	group_member_joined	text	f	migrated
+109	group_member_joined	text	f	migrated
+110	group_member_joined	text	f	migrated
+111	group_member_joined	text	f	migrated
+112	group_member_joined	text	f	migrated
+113	group_member_joined	text	f	migrated
+114	group_member_joined	text	f	migrated
+115	group_member_joined	text	f	migrated
+116	group_member_joined	text	f	migrated
+117	group_member_joined	text	f	migrated
+118	group_member_joined	text	f	migrated
+119	group_member_joined	text	f	migrated
+120	group_member_joined	text	f	migrated
+121	group_member_joined	text	f	migrated
+122	group_member_joined	text	f	migrated
+123	group_member_joined	text	f	migrated
+124	group_member_joined	text	f	migrated
+125	group_member_joined	text	f	migrated
+126	group_member_joined	text	f	migrated
+127	group_member_joined	text	f	migrated
+129	group_member_joined	text	f	migrated
+130	group_member_joined	text	f	migrated
+131	group_member_joined	text	f	migrated
+132	group_member_joined	text	f	migrated
+133	group_member_joined	text	f	migrated
+134	group_member_joined	text	f	migrated
+135	group_member_joined	text	f	migrated
+136	group_member_joined	text	f	migrated
+137	group_member_joined	text	f	migrated
+138	group_member_joined	text	f	migrated
+139	group_member_joined	text	f	migrated
+140	group_member_joined	text	f	migrated
+141	group_member_joined	text	f	migrated
+142	group_member_joined	text	f	migrated
+143	group_member_joined	text	f	migrated
+144	group_member_joined	text	f	migrated
+145	group_member_joined	text	f	migrated
+146	group_member_joined	text	f	migrated
+147	group_member_joined	text	f	migrated
+148	group_member_joined	text	f	migrated
+149	group_member_joined	text	f	migrated
+150	group_member_joined	text	f	migrated
+128	group_member_joined	push	t	migrated
+100	group_member_joined	push	t	migrated
+101	group_member_joined	push	t	migrated
+102	group_member_joined	push	t	migrated
+103	group_member_joined	push	t	migrated
+104	group_member_joined	push	t	migrated
+105	group_member_joined	push	t	migrated
+106	group_member_joined	push	t	migrated
+107	group_member_joined	push	t	migrated
+108	group_member_joined	push	t	migrated
+109	group_member_joined	push	t	migrated
+110	group_member_joined	push	t	migrated
+111	group_member_joined	push	t	migrated
+112	group_member_joined	push	t	migrated
+113	group_member_joined	push	t	migrated
+114	group_member_joined	push	t	migrated
+115	group_member_joined	push	t	migrated
+116	group_member_joined	push	t	migrated
+117	group_member_joined	push	t	migrated
+118	group_member_joined	push	t	migrated
+119	group_member_joined	push	t	migrated
+120	group_member_joined	push	t	migrated
+121	group_member_joined	push	t	migrated
+122	group_member_joined	push	t	migrated
+123	group_member_joined	push	t	migrated
+124	group_member_joined	push	t	migrated
+125	group_member_joined	push	t	migrated
+126	group_member_joined	push	t	migrated
+127	group_member_joined	push	t	migrated
+129	group_member_joined	push	t	migrated
+130	group_member_joined	push	t	migrated
+131	group_member_joined	push	t	migrated
+132	group_member_joined	push	t	migrated
+133	group_member_joined	push	t	migrated
+134	group_member_joined	push	t	migrated
+135	group_member_joined	push	t	migrated
+136	group_member_joined	push	t	migrated
+137	group_member_joined	push	t	migrated
+138	group_member_joined	push	t	migrated
+139	group_member_joined	push	t	migrated
+140	group_member_joined	push	t	migrated
+141	group_member_joined	push	t	migrated
+142	group_member_joined	push	t	migrated
+143	group_member_joined	push	t	migrated
+144	group_member_joined	push	t	migrated
+145	group_member_joined	push	t	migrated
+146	group_member_joined	push	t	migrated
+147	group_member_joined	push	t	migrated
+148	group_member_joined	push	t	migrated
+149	group_member_joined	push	t	migrated
+150	group_member_joined	push	t	migrated
+128	member_joined_community	push	t	migrated
+100	member_joined_community	push	t	migrated
+101	member_joined_community	push	t	migrated
+102	member_joined_community	push	t	migrated
+103	member_joined_community	push	t	migrated
+104	member_joined_community	push	t	migrated
+105	member_joined_community	push	t	migrated
+106	member_joined_community	push	t	migrated
+107	member_joined_community	push	t	migrated
+108	member_joined_community	push	t	migrated
+109	member_joined_community	push	t	migrated
+110	member_joined_community	push	t	migrated
+111	member_joined_community	push	t	migrated
+112	member_joined_community	push	t	migrated
+113	member_joined_community	push	t	migrated
+114	member_joined_community	push	t	migrated
+115	member_joined_community	push	t	migrated
+116	member_joined_community	push	t	migrated
+117	member_joined_community	push	t	migrated
+118	member_joined_community	push	t	migrated
+119	member_joined_community	push	t	migrated
+120	member_joined_community	push	t	migrated
+121	member_joined_community	push	t	migrated
+122	member_joined_community	push	t	migrated
+123	member_joined_community	push	t	migrated
+124	member_joined_community	push	t	migrated
+125	member_joined_community	push	t	migrated
+126	member_joined_community	push	t	migrated
+127	member_joined_community	push	t	migrated
+129	member_joined_community	push	t	migrated
+130	member_joined_community	push	t	migrated
+131	member_joined_community	push	t	migrated
+132	member_joined_community	push	t	migrated
+133	member_joined_community	push	t	migrated
+134	member_joined_community	push	t	migrated
+135	member_joined_community	push	t	migrated
+136	member_joined_community	push	t	migrated
+137	member_joined_community	push	t	migrated
+138	member_joined_community	push	t	migrated
+139	member_joined_community	push	t	migrated
+140	member_joined_community	push	t	migrated
+141	member_joined_community	push	t	migrated
+142	member_joined_community	push	t	migrated
+143	member_joined_community	push	t	migrated
+144	member_joined_community	push	t	migrated
+145	member_joined_community	push	t	migrated
+146	member_joined_community	push	t	migrated
+147	member_joined_community	push	t	migrated
+148	member_joined_community	push	t	migrated
+149	member_joined_community	push	t	migrated
+150	member_joined_community	push	t	migrated
+128	community_assigned	push	t	migrated
+100	community_assigned	push	t	migrated
+101	community_assigned	push	t	migrated
+102	community_assigned	push	t	migrated
+103	community_assigned	push	t	migrated
+104	community_assigned	push	t	migrated
+105	community_assigned	push	t	migrated
+106	community_assigned	push	t	migrated
+107	community_assigned	push	t	migrated
+108	community_assigned	push	t	migrated
+109	community_assigned	push	t	migrated
+110	community_assigned	push	t	migrated
+111	community_assigned	push	t	migrated
+112	community_assigned	push	t	migrated
+113	community_assigned	push	t	migrated
+114	community_assigned	push	t	migrated
+115	community_assigned	push	t	migrated
+116	community_assigned	push	t	migrated
+117	community_assigned	push	t	migrated
+118	community_assigned	push	t	migrated
+119	community_assigned	push	t	migrated
+120	community_assigned	push	t	migrated
+121	community_assigned	push	t	migrated
+122	community_assigned	push	t	migrated
+123	community_assigned	push	t	migrated
+124	community_assigned	push	t	migrated
+125	community_assigned	push	t	migrated
+126	community_assigned	push	t	migrated
+127	community_assigned	push	t	migrated
+129	community_assigned	push	t	migrated
+130	community_assigned	push	t	migrated
+131	community_assigned	push	t	migrated
+132	community_assigned	push	t	migrated
+133	community_assigned	push	t	migrated
+134	community_assigned	push	t	migrated
+135	community_assigned	push	t	migrated
+136	community_assigned	push	t	migrated
+137	community_assigned	push	t	migrated
+138	community_assigned	push	t	migrated
+139	community_assigned	push	t	migrated
+140	community_assigned	push	t	migrated
+141	community_assigned	push	t	migrated
+142	community_assigned	push	t	migrated
+143	community_assigned	push	t	migrated
+144	community_assigned	push	t	migrated
+145	community_assigned	push	t	migrated
+146	community_assigned	push	t	migrated
+147	community_assigned	push	t	migrated
+148	community_assigned	push	t	migrated
+149	community_assigned	push	t	migrated
+150	community_assigned	push	t	migrated
+128	removed_from_community	push	t	migrated
+100	removed_from_community	push	t	migrated
+101	removed_from_community	push	t	migrated
+102	removed_from_community	push	t	migrated
+103	removed_from_community	push	t	migrated
+104	removed_from_community	push	t	migrated
+105	removed_from_community	push	t	migrated
+106	removed_from_community	push	t	migrated
+107	removed_from_community	push	t	migrated
+108	removed_from_community	push	t	migrated
+109	removed_from_community	push	t	migrated
+110	removed_from_community	push	t	migrated
+111	removed_from_community	push	t	migrated
+112	removed_from_community	push	t	migrated
+113	removed_from_community	push	t	migrated
+114	removed_from_community	push	t	migrated
+115	removed_from_community	push	t	migrated
+116	removed_from_community	push	t	migrated
+117	removed_from_community	push	t	migrated
+118	removed_from_community	push	t	migrated
+119	removed_from_community	push	t	migrated
+120	removed_from_community	push	t	migrated
+121	removed_from_community	push	t	migrated
+122	removed_from_community	push	t	migrated
+123	removed_from_community	push	t	migrated
+124	removed_from_community	push	t	migrated
+125	removed_from_community	push	t	migrated
+126	removed_from_community	push	t	migrated
+127	removed_from_community	push	t	migrated
+129	removed_from_community	push	t	migrated
+130	removed_from_community	push	t	migrated
+131	removed_from_community	push	t	migrated
+132	removed_from_community	push	t	migrated
+133	removed_from_community	push	t	migrated
+134	removed_from_community	push	t	migrated
+135	removed_from_community	push	t	migrated
+136	removed_from_community	push	t	migrated
+137	removed_from_community	push	t	migrated
+138	removed_from_community	push	t	migrated
+139	removed_from_community	push	t	migrated
+140	removed_from_community	push	t	migrated
+141	removed_from_community	push	t	migrated
+142	removed_from_community	push	t	migrated
+143	removed_from_community	push	t	migrated
+144	removed_from_community	push	t	migrated
+145	removed_from_community	push	t	migrated
+146	removed_from_community	push	t	migrated
+147	removed_from_community	push	t	migrated
+148	removed_from_community	push	t	migrated
+149	removed_from_community	push	t	migrated
+150	removed_from_community	push	t	migrated
+128	removed_from_community_for_leader	push	t	migrated
+100	removed_from_community_for_leader	push	t	migrated
+101	removed_from_community_for_leader	push	t	migrated
+102	removed_from_community_for_leader	push	t	migrated
+103	removed_from_community_for_leader	push	t	migrated
+104	removed_from_community_for_leader	push	t	migrated
+105	removed_from_community_for_leader	push	t	migrated
+106	removed_from_community_for_leader	push	t	migrated
+107	removed_from_community_for_leader	push	t	migrated
+108	removed_from_community_for_leader	push	t	migrated
+109	removed_from_community_for_leader	push	t	migrated
+110	removed_from_community_for_leader	push	t	migrated
+111	removed_from_community_for_leader	push	t	migrated
+112	removed_from_community_for_leader	push	t	migrated
+113	removed_from_community_for_leader	push	t	migrated
+114	removed_from_community_for_leader	push	t	migrated
+115	removed_from_community_for_leader	push	t	migrated
+116	removed_from_community_for_leader	push	t	migrated
+117	removed_from_community_for_leader	push	t	migrated
+118	removed_from_community_for_leader	push	t	migrated
+119	removed_from_community_for_leader	push	t	migrated
+120	removed_from_community_for_leader	push	t	migrated
+121	removed_from_community_for_leader	push	t	migrated
+122	removed_from_community_for_leader	push	t	migrated
+123	removed_from_community_for_leader	push	t	migrated
+124	removed_from_community_for_leader	push	t	migrated
+125	removed_from_community_for_leader	push	t	migrated
+126	removed_from_community_for_leader	push	t	migrated
+127	removed_from_community_for_leader	push	t	migrated
+129	removed_from_community_for_leader	push	t	migrated
+130	removed_from_community_for_leader	push	t	migrated
+131	removed_from_community_for_leader	push	t	migrated
+132	removed_from_community_for_leader	push	t	migrated
+133	removed_from_community_for_leader	push	t	migrated
+134	removed_from_community_for_leader	push	t	migrated
+135	removed_from_community_for_leader	push	t	migrated
+136	removed_from_community_for_leader	push	t	migrated
+137	removed_from_community_for_leader	push	t	migrated
+138	removed_from_community_for_leader	push	t	migrated
+139	removed_from_community_for_leader	push	t	migrated
+140	removed_from_community_for_leader	push	t	migrated
+141	removed_from_community_for_leader	push	t	migrated
+142	removed_from_community_for_leader	push	t	migrated
+143	removed_from_community_for_leader	push	t	migrated
+144	removed_from_community_for_leader	push	t	migrated
+145	removed_from_community_for_leader	push	t	migrated
+146	removed_from_community_for_leader	push	t	migrated
+147	removed_from_community_for_leader	push	t	migrated
+148	removed_from_community_for_leader	push	t	migrated
+149	removed_from_community_for_leader	push	t	migrated
+150	removed_from_community_for_leader	push	t	migrated
+128	member_left_community	push	t	migrated
+100	member_left_community	push	t	migrated
+101	member_left_community	push	t	migrated
+102	member_left_community	push	t	migrated
+103	member_left_community	push	t	migrated
+104	member_left_community	push	t	migrated
+105	member_left_community	push	t	migrated
+106	member_left_community	push	t	migrated
+107	member_left_community	push	t	migrated
+108	member_left_community	push	t	migrated
+109	member_left_community	push	t	migrated
+110	member_left_community	push	t	migrated
+111	member_left_community	push	t	migrated
+112	member_left_community	push	t	migrated
+113	member_left_community	push	t	migrated
+114	member_left_community	push	t	migrated
+115	member_left_community	push	t	migrated
+116	member_left_community	push	t	migrated
+117	member_left_community	push	t	migrated
+118	member_left_community	push	t	migrated
+119	member_left_community	push	t	migrated
+120	member_left_community	push	t	migrated
+121	member_left_community	push	t	migrated
+122	member_left_community	push	t	migrated
+123	member_left_community	push	t	migrated
+124	member_left_community	push	t	migrated
+125	member_left_community	push	t	migrated
+126	member_left_community	push	t	migrated
+127	member_left_community	push	t	migrated
+129	member_left_community	push	t	migrated
+130	member_left_community	push	t	migrated
+131	member_left_community	push	t	migrated
+132	member_left_community	push	t	migrated
+133	member_left_community	push	t	migrated
+134	member_left_community	push	t	migrated
+135	member_left_community	push	t	migrated
+136	member_left_community	push	t	migrated
+137	member_left_community	push	t	migrated
+138	member_left_community	push	t	migrated
+139	member_left_community	push	t	migrated
+140	member_left_community	push	t	migrated
+141	member_left_community	push	t	migrated
+142	member_left_community	push	t	migrated
+143	member_left_community	push	t	migrated
+144	member_left_community	push	t	migrated
+145	member_left_community	push	t	migrated
+146	member_left_community	push	t	migrated
+147	member_left_community	push	t	migrated
+148	member_left_community	push	t	migrated
+149	member_left_community	push	t	migrated
+150	member_left_community	push	t	migrated
+128	member_suspended_removed_from_community	push	t	migrated
+100	member_suspended_removed_from_community	push	t	migrated
+101	member_suspended_removed_from_community	push	t	migrated
+102	member_suspended_removed_from_community	push	t	migrated
+103	member_suspended_removed_from_community	push	t	migrated
+104	member_suspended_removed_from_community	push	t	migrated
+105	member_suspended_removed_from_community	push	t	migrated
+106	member_suspended_removed_from_community	push	t	migrated
+107	member_suspended_removed_from_community	push	t	migrated
+108	member_suspended_removed_from_community	push	t	migrated
+109	member_suspended_removed_from_community	push	t	migrated
+110	member_suspended_removed_from_community	push	t	migrated
+111	member_suspended_removed_from_community	push	t	migrated
+112	member_suspended_removed_from_community	push	t	migrated
+113	member_suspended_removed_from_community	push	t	migrated
+114	member_suspended_removed_from_community	push	t	migrated
+115	member_suspended_removed_from_community	push	t	migrated
+116	member_suspended_removed_from_community	push	t	migrated
+117	member_suspended_removed_from_community	push	t	migrated
+118	member_suspended_removed_from_community	push	t	migrated
+119	member_suspended_removed_from_community	push	t	migrated
+120	member_suspended_removed_from_community	push	t	migrated
+121	member_suspended_removed_from_community	push	t	migrated
+122	member_suspended_removed_from_community	push	t	migrated
+123	member_suspended_removed_from_community	push	t	migrated
+124	member_suspended_removed_from_community	push	t	migrated
+125	member_suspended_removed_from_community	push	t	migrated
+126	member_suspended_removed_from_community	push	t	migrated
+127	member_suspended_removed_from_community	push	t	migrated
+129	member_suspended_removed_from_community	push	t	migrated
+130	member_suspended_removed_from_community	push	t	migrated
+131	member_suspended_removed_from_community	push	t	migrated
+132	member_suspended_removed_from_community	push	t	migrated
+133	member_suspended_removed_from_community	push	t	migrated
+134	member_suspended_removed_from_community	push	t	migrated
+135	member_suspended_removed_from_community	push	t	migrated
+136	member_suspended_removed_from_community	push	t	migrated
+137	member_suspended_removed_from_community	push	t	migrated
+138	member_suspended_removed_from_community	push	t	migrated
+139	member_suspended_removed_from_community	push	t	migrated
+140	member_suspended_removed_from_community	push	t	migrated
+141	member_suspended_removed_from_community	push	t	migrated
+142	member_suspended_removed_from_community	push	t	migrated
+143	member_suspended_removed_from_community	push	t	migrated
+144	member_suspended_removed_from_community	push	t	migrated
+145	member_suspended_removed_from_community	push	t	migrated
+146	member_suspended_removed_from_community	push	t	migrated
+147	member_suspended_removed_from_community	push	t	migrated
+148	member_suspended_removed_from_community	push	t	migrated
+149	member_suspended_removed_from_community	push	t	migrated
+150	member_suspended_removed_from_community	push	t	migrated
+128	new_member_referred	push	t	migrated
+100	new_member_referred	push	t	migrated
+101	new_member_referred	push	t	migrated
+102	new_member_referred	push	t	migrated
+103	new_member_referred	push	t	migrated
+104	new_member_referred	push	t	migrated
+105	new_member_referred	push	t	migrated
+106	new_member_referred	push	t	migrated
+107	new_member_referred	push	t	migrated
+108	new_member_referred	push	t	migrated
+109	new_member_referred	push	t	migrated
+110	new_member_referred	push	t	migrated
+111	new_member_referred	push	t	migrated
+112	new_member_referred	push	t	migrated
+113	new_member_referred	push	t	migrated
+114	new_member_referred	push	t	migrated
+115	new_member_referred	push	t	migrated
+116	new_member_referred	push	t	migrated
+117	new_member_referred	push	t	migrated
+118	new_member_referred	push	t	migrated
+119	new_member_referred	push	t	migrated
+120	new_member_referred	push	t	migrated
+121	new_member_referred	push	t	migrated
+122	new_member_referred	push	t	migrated
+123	new_member_referred	push	t	migrated
+124	new_member_referred	push	t	migrated
+125	new_member_referred	push	t	migrated
+126	new_member_referred	push	t	migrated
+127	new_member_referred	push	t	migrated
+129	new_member_referred	push	t	migrated
+130	new_member_referred	push	t	migrated
+131	new_member_referred	push	t	migrated
+132	new_member_referred	push	t	migrated
+133	new_member_referred	push	t	migrated
+134	new_member_referred	push	t	migrated
+135	new_member_referred	push	t	migrated
+136	new_member_referred	push	t	migrated
+137	new_member_referred	push	t	migrated
+138	new_member_referred	push	t	migrated
+139	new_member_referred	push	t	migrated
+140	new_member_referred	push	t	migrated
+141	new_member_referred	push	t	migrated
+142	new_member_referred	push	t	migrated
+143	new_member_referred	push	t	migrated
+144	new_member_referred	push	t	migrated
+145	new_member_referred	push	t	migrated
+146	new_member_referred	push	t	migrated
+147	new_member_referred	push	t	migrated
+148	new_member_referred	push	t	migrated
+149	new_member_referred	push	t	migrated
+150	new_member_referred	push	t	migrated
+128	recruiting_goals	push	t	migrated
+100	recruiting_goals	push	t	migrated
+101	recruiting_goals	push	t	migrated
+102	recruiting_goals	push	t	migrated
+103	recruiting_goals	push	t	migrated
+104	recruiting_goals	push	t	migrated
+105	recruiting_goals	push	t	migrated
+106	recruiting_goals	push	t	migrated
+107	recruiting_goals	push	t	migrated
+108	recruiting_goals	push	t	migrated
+109	recruiting_goals	push	t	migrated
+110	recruiting_goals	push	t	migrated
+111	recruiting_goals	push	t	migrated
+112	recruiting_goals	push	t	migrated
+113	recruiting_goals	push	t	migrated
+114	recruiting_goals	push	t	migrated
+115	recruiting_goals	push	t	migrated
+116	recruiting_goals	push	t	migrated
+117	recruiting_goals	push	t	migrated
+118	recruiting_goals	push	t	migrated
+119	recruiting_goals	push	t	migrated
+120	recruiting_goals	push	t	migrated
+121	recruiting_goals	push	t	migrated
+122	recruiting_goals	push	t	migrated
+123	recruiting_goals	push	t	migrated
+124	recruiting_goals	push	t	migrated
+125	recruiting_goals	push	t	migrated
+126	recruiting_goals	push	t	migrated
+127	recruiting_goals	push	t	migrated
+129	recruiting_goals	push	t	migrated
+130	recruiting_goals	push	t	migrated
+131	recruiting_goals	push	t	migrated
+132	recruiting_goals	push	t	migrated
+133	recruiting_goals	push	t	migrated
+134	recruiting_goals	push	t	migrated
+135	recruiting_goals	push	t	migrated
+136	recruiting_goals	push	t	migrated
+137	recruiting_goals	push	t	migrated
+138	recruiting_goals	push	t	migrated
+139	recruiting_goals	push	t	migrated
+140	recruiting_goals	push	t	migrated
+141	recruiting_goals	push	t	migrated
+142	recruiting_goals	push	t	migrated
+143	recruiting_goals	push	t	migrated
+144	recruiting_goals	push	t	migrated
+145	recruiting_goals	push	t	migrated
+146	recruiting_goals	push	t	migrated
+147	recruiting_goals	push	t	migrated
+148	recruiting_goals	push	t	migrated
+149	recruiting_goals	push	t	migrated
+150	recruiting_goals	push	t	migrated
+128	community_invite_created	push	t	migrated
+100	community_invite_created	push	t	migrated
+101	community_invite_created	push	t	migrated
+102	community_invite_created	push	t	migrated
+103	community_invite_created	push	t	migrated
+104	community_invite_created	push	t	migrated
+105	community_invite_created	push	t	migrated
+106	community_invite_created	push	t	migrated
+107	community_invite_created	push	t	migrated
+108	community_invite_created	push	t	migrated
+109	community_invite_created	push	t	migrated
+110	community_invite_created	push	t	migrated
+111	community_invite_created	push	t	migrated
+112	community_invite_created	push	t	migrated
+113	community_invite_created	push	t	migrated
+114	community_invite_created	push	t	migrated
+115	community_invite_created	push	t	migrated
+116	community_invite_created	push	t	migrated
+117	community_invite_created	push	t	migrated
+118	community_invite_created	push	t	migrated
+119	community_invite_created	push	t	migrated
+120	community_invite_created	push	t	migrated
+121	community_invite_created	push	t	migrated
+122	community_invite_created	push	t	migrated
+123	community_invite_created	push	t	migrated
+124	community_invite_created	push	t	migrated
+125	community_invite_created	push	t	migrated
+126	community_invite_created	push	t	migrated
+127	community_invite_created	push	t	migrated
+129	community_invite_created	push	t	migrated
+130	community_invite_created	push	t	migrated
+131	community_invite_created	push	t	migrated
+132	community_invite_created	push	t	migrated
+133	community_invite_created	push	t	migrated
+134	community_invite_created	push	t	migrated
+135	community_invite_created	push	t	migrated
+136	community_invite_created	push	t	migrated
+137	community_invite_created	push	t	migrated
+138	community_invite_created	push	t	migrated
+139	community_invite_created	push	t	migrated
+140	community_invite_created	push	t	migrated
+141	community_invite_created	push	t	migrated
+142	community_invite_created	push	t	migrated
+143	community_invite_created	push	t	migrated
+144	community_invite_created	push	t	migrated
+145	community_invite_created	push	t	migrated
+146	community_invite_created	push	t	migrated
+147	community_invite_created	push	t	migrated
+148	community_invite_created	push	t	migrated
+149	community_invite_created	push	t	migrated
+150	community_invite_created	push	t	migrated
+128	community_invite_accepted	push	t	migrated
+100	community_invite_accepted	push	t	migrated
+101	community_invite_accepted	push	t	migrated
+102	community_invite_accepted	push	t	migrated
+103	community_invite_accepted	push	t	migrated
+104	community_invite_accepted	push	t	migrated
+105	community_invite_accepted	push	t	migrated
+106	community_invite_accepted	push	t	migrated
+107	community_invite_accepted	push	t	migrated
+108	community_invite_accepted	push	t	migrated
+109	community_invite_accepted	push	t	migrated
+110	community_invite_accepted	push	t	migrated
+111	community_invite_accepted	push	t	migrated
+112	community_invite_accepted	push	t	migrated
+113	community_invite_accepted	push	t	migrated
+114	community_invite_accepted	push	t	migrated
+115	community_invite_accepted	push	t	migrated
+116	community_invite_accepted	push	t	migrated
+117	community_invite_accepted	push	t	migrated
+118	community_invite_accepted	push	t	migrated
+119	community_invite_accepted	push	t	migrated
+120	community_invite_accepted	push	t	migrated
+121	community_invite_accepted	push	t	migrated
+122	community_invite_accepted	push	t	migrated
+123	community_invite_accepted	push	t	migrated
+124	community_invite_accepted	push	t	migrated
+125	community_invite_accepted	push	t	migrated
+126	community_invite_accepted	push	t	migrated
+127	community_invite_accepted	push	t	migrated
+129	community_invite_accepted	push	t	migrated
+130	community_invite_accepted	push	t	migrated
+131	community_invite_accepted	push	t	migrated
+132	community_invite_accepted	push	t	migrated
+133	community_invite_accepted	push	t	migrated
+134	community_invite_accepted	push	t	migrated
+135	community_invite_accepted	push	t	migrated
+136	community_invite_accepted	push	t	migrated
+137	community_invite_accepted	push	t	migrated
+138	community_invite_accepted	push	t	migrated
+139	community_invite_accepted	push	t	migrated
+140	community_invite_accepted	push	t	migrated
+141	community_invite_accepted	push	t	migrated
+142	community_invite_accepted	push	t	migrated
+143	community_invite_accepted	push	t	migrated
+144	community_invite_accepted	push	t	migrated
+145	community_invite_accepted	push	t	migrated
+146	community_invite_accepted	push	t	migrated
+147	community_invite_accepted	push	t	migrated
+148	community_invite_accepted	push	t	migrated
+149	community_invite_accepted	push	t	migrated
+150	community_invite_accepted	push	t	migrated
+128	community_invite_rejected	push	t	migrated
+100	community_invite_rejected	push	t	migrated
+101	community_invite_rejected	push	t	migrated
+102	community_invite_rejected	push	t	migrated
+103	community_invite_rejected	push	t	migrated
+104	community_invite_rejected	push	t	migrated
+105	community_invite_rejected	push	t	migrated
+106	community_invite_rejected	push	t	migrated
+107	community_invite_rejected	push	t	migrated
+108	community_invite_rejected	push	t	migrated
+109	community_invite_rejected	push	t	migrated
+110	community_invite_rejected	push	t	migrated
+111	community_invite_rejected	push	t	migrated
+112	community_invite_rejected	push	t	migrated
+113	community_invite_rejected	push	t	migrated
+114	community_invite_rejected	push	t	migrated
+115	community_invite_rejected	push	t	migrated
+116	community_invite_rejected	push	t	migrated
+117	community_invite_rejected	push	t	migrated
+118	community_invite_rejected	push	t	migrated
+119	community_invite_rejected	push	t	migrated
+120	community_invite_rejected	push	t	migrated
+121	community_invite_rejected	push	t	migrated
+122	community_invite_rejected	push	t	migrated
+123	community_invite_rejected	push	t	migrated
+124	community_invite_rejected	push	t	migrated
+125	community_invite_rejected	push	t	migrated
+126	community_invite_rejected	push	t	migrated
+127	community_invite_rejected	push	t	migrated
+129	community_invite_rejected	push	t	migrated
+130	community_invite_rejected	push	t	migrated
+131	community_invite_rejected	push	t	migrated
+132	community_invite_rejected	push	t	migrated
+133	community_invite_rejected	push	t	migrated
+134	community_invite_rejected	push	t	migrated
+135	community_invite_rejected	push	t	migrated
+136	community_invite_rejected	push	t	migrated
+137	community_invite_rejected	push	t	migrated
+138	community_invite_rejected	push	t	migrated
+139	community_invite_rejected	push	t	migrated
+140	community_invite_rejected	push	t	migrated
+141	community_invite_rejected	push	t	migrated
+142	community_invite_rejected	push	t	migrated
+143	community_invite_rejected	push	t	migrated
+144	community_invite_rejected	push	t	migrated
+145	community_invite_rejected	push	t	migrated
+146	community_invite_rejected	push	t	migrated
+147	community_invite_rejected	push	t	migrated
+148	community_invite_rejected	push	t	migrated
+149	community_invite_rejected	push	t	migrated
+150	community_invite_rejected	push	t	migrated
+128	community_invite_request_created	push	t	migrated
+100	community_invite_request_created	push	t	migrated
+101	community_invite_request_created	push	t	migrated
+102	community_invite_request_created	push	t	migrated
+103	community_invite_request_created	push	t	migrated
+104	community_invite_request_created	push	t	migrated
+105	community_invite_request_created	push	t	migrated
+106	community_invite_request_created	push	t	migrated
+107	community_invite_request_created	push	t	migrated
+108	community_invite_request_created	push	t	migrated
+109	community_invite_request_created	push	t	migrated
+110	community_invite_request_created	push	t	migrated
+111	community_invite_request_created	push	t	migrated
+112	community_invite_request_created	push	t	migrated
+113	community_invite_request_created	push	t	migrated
+114	community_invite_request_created	push	t	migrated
+115	community_invite_request_created	push	t	migrated
+116	community_invite_request_created	push	t	migrated
+117	community_invite_request_created	push	t	migrated
+118	community_invite_request_created	push	t	migrated
+119	community_invite_request_created	push	t	migrated
+120	community_invite_request_created	push	t	migrated
+121	community_invite_request_created	push	t	migrated
+122	community_invite_request_created	push	t	migrated
+123	community_invite_request_created	push	t	migrated
+124	community_invite_request_created	push	t	migrated
+125	community_invite_request_created	push	t	migrated
+126	community_invite_request_created	push	t	migrated
+127	community_invite_request_created	push	t	migrated
+129	community_invite_request_created	push	t	migrated
+130	community_invite_request_created	push	t	migrated
+131	community_invite_request_created	push	t	migrated
+132	community_invite_request_created	push	t	migrated
+133	community_invite_request_created	push	t	migrated
+134	community_invite_request_created	push	t	migrated
+135	community_invite_request_created	push	t	migrated
+136	community_invite_request_created	push	t	migrated
+137	community_invite_request_created	push	t	migrated
+138	community_invite_request_created	push	t	migrated
+139	community_invite_request_created	push	t	migrated
+140	community_invite_request_created	push	t	migrated
+141	community_invite_request_created	push	t	migrated
+142	community_invite_request_created	push	t	migrated
+143	community_invite_request_created	push	t	migrated
+144	community_invite_request_created	push	t	migrated
+145	community_invite_request_created	push	t	migrated
+146	community_invite_request_created	push	t	migrated
+147	community_invite_request_created	push	t	migrated
+148	community_invite_request_created	push	t	migrated
+149	community_invite_request_created	push	t	migrated
+150	community_invite_request_created	push	t	migrated
+128	community_invite_request_approved	push	t	migrated
+100	community_invite_request_approved	push	t	migrated
+101	community_invite_request_approved	push	t	migrated
+102	community_invite_request_approved	push	t	migrated
+103	community_invite_request_approved	push	t	migrated
+104	community_invite_request_approved	push	t	migrated
+105	community_invite_request_approved	push	t	migrated
+106	community_invite_request_approved	push	t	migrated
+107	community_invite_request_approved	push	t	migrated
+108	community_invite_request_approved	push	t	migrated
+109	community_invite_request_approved	push	t	migrated
+110	community_invite_request_approved	push	t	migrated
+111	community_invite_request_approved	push	t	migrated
+112	community_invite_request_approved	push	t	migrated
+113	community_invite_request_approved	push	t	migrated
+114	community_invite_request_approved	push	t	migrated
+115	community_invite_request_approved	push	t	migrated
+116	community_invite_request_approved	push	t	migrated
+117	community_invite_request_approved	push	t	migrated
+118	community_invite_request_approved	push	t	migrated
+119	community_invite_request_approved	push	t	migrated
+120	community_invite_request_approved	push	t	migrated
+121	community_invite_request_approved	push	t	migrated
+122	community_invite_request_approved	push	t	migrated
+123	community_invite_request_approved	push	t	migrated
+124	community_invite_request_approved	push	t	migrated
+125	community_invite_request_approved	push	t	migrated
+126	community_invite_request_approved	push	t	migrated
+127	community_invite_request_approved	push	t	migrated
+129	community_invite_request_approved	push	t	migrated
+130	community_invite_request_approved	push	t	migrated
+131	community_invite_request_approved	push	t	migrated
+132	community_invite_request_approved	push	t	migrated
+133	community_invite_request_approved	push	t	migrated
+134	community_invite_request_approved	push	t	migrated
+135	community_invite_request_approved	push	t	migrated
+136	community_invite_request_approved	push	t	migrated
+137	community_invite_request_approved	push	t	migrated
+138	community_invite_request_approved	push	t	migrated
+139	community_invite_request_approved	push	t	migrated
+140	community_invite_request_approved	push	t	migrated
+141	community_invite_request_approved	push	t	migrated
+142	community_invite_request_approved	push	t	migrated
+143	community_invite_request_approved	push	t	migrated
+144	community_invite_request_approved	push	t	migrated
+145	community_invite_request_approved	push	t	migrated
+146	community_invite_request_approved	push	t	migrated
+147	community_invite_request_approved	push	t	migrated
+148	community_invite_request_approved	push	t	migrated
+149	community_invite_request_approved	push	t	migrated
+150	community_invite_request_approved	push	t	migrated
+128	community_invite_request_rejected	push	t	migrated
+100	community_invite_request_rejected	push	t	migrated
+101	community_invite_request_rejected	push	t	migrated
+102	community_invite_request_rejected	push	t	migrated
+103	community_invite_request_rejected	push	t	migrated
+104	community_invite_request_rejected	push	t	migrated
+105	community_invite_request_rejected	push	t	migrated
+106	community_invite_request_rejected	push	t	migrated
+107	community_invite_request_rejected	push	t	migrated
+108	community_invite_request_rejected	push	t	migrated
+109	community_invite_request_rejected	push	t	migrated
+110	community_invite_request_rejected	push	t	migrated
+111	community_invite_request_rejected	push	t	migrated
+112	community_invite_request_rejected	push	t	migrated
+113	community_invite_request_rejected	push	t	migrated
+114	community_invite_request_rejected	push	t	migrated
+115	community_invite_request_rejected	push	t	migrated
+116	community_invite_request_rejected	push	t	migrated
+117	community_invite_request_rejected	push	t	migrated
+118	community_invite_request_rejected	push	t	migrated
+119	community_invite_request_rejected	push	t	migrated
+120	community_invite_request_rejected	push	t	migrated
+121	community_invite_request_rejected	push	t	migrated
+122	community_invite_request_rejected	push	t	migrated
+123	community_invite_request_rejected	push	t	migrated
+124	community_invite_request_rejected	push	t	migrated
+125	community_invite_request_rejected	push	t	migrated
+126	community_invite_request_rejected	push	t	migrated
+127	community_invite_request_rejected	push	t	migrated
+129	community_invite_request_rejected	push	t	migrated
+130	community_invite_request_rejected	push	t	migrated
+131	community_invite_request_rejected	push	t	migrated
+132	community_invite_request_rejected	push	t	migrated
+133	community_invite_request_rejected	push	t	migrated
+134	community_invite_request_rejected	push	t	migrated
+135	community_invite_request_rejected	push	t	migrated
+136	community_invite_request_rejected	push	t	migrated
+137	community_invite_request_rejected	push	t	migrated
+138	community_invite_request_rejected	push	t	migrated
+139	community_invite_request_rejected	push	t	migrated
+140	community_invite_request_rejected	push	t	migrated
+141	community_invite_request_rejected	push	t	migrated
+142	community_invite_request_rejected	push	t	migrated
+143	community_invite_request_rejected	push	t	migrated
+144	community_invite_request_rejected	push	t	migrated
+145	community_invite_request_rejected	push	t	migrated
+146	community_invite_request_rejected	push	t	migrated
+147	community_invite_request_rejected	push	t	migrated
+148	community_invite_request_rejected	push	t	migrated
+149	community_invite_request_rejected	push	t	migrated
+150	community_invite_request_rejected	push	t	migrated
+128	onetime_invite_request_created	push	t	migrated
+100	onetime_invite_request_created	push	t	migrated
+101	onetime_invite_request_created	push	t	migrated
+102	onetime_invite_request_created	push	t	migrated
+103	onetime_invite_request_created	push	t	migrated
+104	onetime_invite_request_created	push	t	migrated
+105	onetime_invite_request_created	push	t	migrated
+106	onetime_invite_request_created	push	t	migrated
+107	onetime_invite_request_created	push	t	migrated
+108	onetime_invite_request_created	push	t	migrated
+109	onetime_invite_request_created	push	t	migrated
+110	onetime_invite_request_created	push	t	migrated
+111	onetime_invite_request_created	push	t	migrated
+112	onetime_invite_request_created	push	t	migrated
+113	onetime_invite_request_created	push	t	migrated
+114	onetime_invite_request_created	push	t	migrated
+115	onetime_invite_request_created	push	t	migrated
+116	onetime_invite_request_created	push	t	migrated
+117	onetime_invite_request_created	push	t	migrated
+118	onetime_invite_request_created	push	t	migrated
+119	onetime_invite_request_created	push	t	migrated
+120	onetime_invite_request_created	push	t	migrated
+121	onetime_invite_request_created	push	t	migrated
+122	onetime_invite_request_created	push	t	migrated
+123	onetime_invite_request_created	push	t	migrated
+124	onetime_invite_request_created	push	t	migrated
+125	onetime_invite_request_created	push	t	migrated
+126	onetime_invite_request_created	push	t	migrated
+127	onetime_invite_request_created	push	t	migrated
+129	onetime_invite_request_created	push	t	migrated
+130	onetime_invite_request_created	push	t	migrated
+131	onetime_invite_request_created	push	t	migrated
+132	onetime_invite_request_created	push	t	migrated
+133	onetime_invite_request_created	push	t	migrated
+134	onetime_invite_request_created	push	t	migrated
+135	onetime_invite_request_created	push	t	migrated
+136	onetime_invite_request_created	push	t	migrated
+137	onetime_invite_request_created	push	t	migrated
+138	onetime_invite_request_created	push	t	migrated
+139	onetime_invite_request_created	push	t	migrated
+140	onetime_invite_request_created	push	t	migrated
+141	onetime_invite_request_created	push	t	migrated
+142	onetime_invite_request_created	push	t	migrated
+143	onetime_invite_request_created	push	t	migrated
+144	onetime_invite_request_created	push	t	migrated
+145	onetime_invite_request_created	push	t	migrated
+146	onetime_invite_request_created	push	t	migrated
+147	onetime_invite_request_created	push	t	migrated
+148	onetime_invite_request_created	push	t	migrated
+149	onetime_invite_request_created	push	t	migrated
+150	onetime_invite_request_created	push	t	migrated
+128	onetime_invite_request_approved	push	t	migrated
+100	onetime_invite_request_approved	push	t	migrated
+101	onetime_invite_request_approved	push	t	migrated
+102	onetime_invite_request_approved	push	t	migrated
+103	onetime_invite_request_approved	push	t	migrated
+104	onetime_invite_request_approved	push	t	migrated
+105	onetime_invite_request_approved	push	t	migrated
+106	onetime_invite_request_approved	push	t	migrated
+107	onetime_invite_request_approved	push	t	migrated
+108	onetime_invite_request_approved	push	t	migrated
+109	onetime_invite_request_approved	push	t	migrated
+110	onetime_invite_request_approved	push	t	migrated
+111	onetime_invite_request_approved	push	t	migrated
+112	onetime_invite_request_approved	push	t	migrated
+113	onetime_invite_request_approved	push	t	migrated
+114	onetime_invite_request_approved	push	t	migrated
+115	onetime_invite_request_approved	push	t	migrated
+116	onetime_invite_request_approved	push	t	migrated
+117	onetime_invite_request_approved	push	t	migrated
+118	onetime_invite_request_approved	push	t	migrated
+119	onetime_invite_request_approved	push	t	migrated
+120	onetime_invite_request_approved	push	t	migrated
+121	onetime_invite_request_approved	push	t	migrated
+122	onetime_invite_request_approved	push	t	migrated
+123	onetime_invite_request_approved	push	t	migrated
+124	onetime_invite_request_approved	push	t	migrated
+125	onetime_invite_request_approved	push	t	migrated
+126	onetime_invite_request_approved	push	t	migrated
+127	onetime_invite_request_approved	push	t	migrated
+129	onetime_invite_request_approved	push	t	migrated
+130	onetime_invite_request_approved	push	t	migrated
+131	onetime_invite_request_approved	push	t	migrated
+132	onetime_invite_request_approved	push	t	migrated
+133	onetime_invite_request_approved	push	t	migrated
+134	onetime_invite_request_approved	push	t	migrated
+135	onetime_invite_request_approved	push	t	migrated
+136	onetime_invite_request_approved	push	t	migrated
+137	onetime_invite_request_approved	push	t	migrated
+138	onetime_invite_request_approved	push	t	migrated
+139	onetime_invite_request_approved	push	t	migrated
+140	onetime_invite_request_approved	push	t	migrated
+141	onetime_invite_request_approved	push	t	migrated
+142	onetime_invite_request_approved	push	t	migrated
+143	onetime_invite_request_approved	push	t	migrated
+144	onetime_invite_request_approved	push	t	migrated
+145	onetime_invite_request_approved	push	t	migrated
+146	onetime_invite_request_approved	push	t	migrated
+147	onetime_invite_request_approved	push	t	migrated
+148	onetime_invite_request_approved	push	t	migrated
+149	onetime_invite_request_approved	push	t	migrated
+150	onetime_invite_request_approved	push	t	migrated
+128	onetime_invite_request_rejected	push	t	migrated
+100	onetime_invite_request_rejected	push	t	migrated
+101	onetime_invite_request_rejected	push	t	migrated
+102	onetime_invite_request_rejected	push	t	migrated
+103	onetime_invite_request_rejected	push	t	migrated
+104	onetime_invite_request_rejected	push	t	migrated
+105	onetime_invite_request_rejected	push	t	migrated
+106	onetime_invite_request_rejected	push	t	migrated
+107	onetime_invite_request_rejected	push	t	migrated
+108	onetime_invite_request_rejected	push	t	migrated
+109	onetime_invite_request_rejected	push	t	migrated
+110	onetime_invite_request_rejected	push	t	migrated
+111	onetime_invite_request_rejected	push	t	migrated
+112	onetime_invite_request_rejected	push	t	migrated
+113	onetime_invite_request_rejected	push	t	migrated
+114	onetime_invite_request_rejected	push	t	migrated
+115	onetime_invite_request_rejected	push	t	migrated
+116	onetime_invite_request_rejected	push	t	migrated
+117	onetime_invite_request_rejected	push	t	migrated
+118	onetime_invite_request_rejected	push	t	migrated
+119	onetime_invite_request_rejected	push	t	migrated
+120	onetime_invite_request_rejected	push	t	migrated
+121	onetime_invite_request_rejected	push	t	migrated
+122	onetime_invite_request_rejected	push	t	migrated
+123	onetime_invite_request_rejected	push	t	migrated
+124	onetime_invite_request_rejected	push	t	migrated
+125	onetime_invite_request_rejected	push	t	migrated
+126	onetime_invite_request_rejected	push	t	migrated
+127	onetime_invite_request_rejected	push	t	migrated
+129	onetime_invite_request_rejected	push	t	migrated
+130	onetime_invite_request_rejected	push	t	migrated
+131	onetime_invite_request_rejected	push	t	migrated
+132	onetime_invite_request_rejected	push	t	migrated
+133	onetime_invite_request_rejected	push	t	migrated
+134	onetime_invite_request_rejected	push	t	migrated
+135	onetime_invite_request_rejected	push	t	migrated
+136	onetime_invite_request_rejected	push	t	migrated
+137	onetime_invite_request_rejected	push	t	migrated
+138	onetime_invite_request_rejected	push	t	migrated
+139	onetime_invite_request_rejected	push	t	migrated
+140	onetime_invite_request_rejected	push	t	migrated
+141	onetime_invite_request_rejected	push	t	migrated
+142	onetime_invite_request_rejected	push	t	migrated
+143	onetime_invite_request_rejected	push	t	migrated
+144	onetime_invite_request_rejected	push	t	migrated
+145	onetime_invite_request_rejected	push	t	migrated
+146	onetime_invite_request_rejected	push	t	migrated
+147	onetime_invite_request_rejected	push	t	migrated
+148	onetime_invite_request_rejected	push	t	migrated
+149	onetime_invite_request_rejected	push	t	migrated
+150	onetime_invite_request_rejected	push	t	migrated
 \.
 
 
@@ -2395,7 +3054,7 @@ COPY public.onetime_invite_request (id, invitee, "inviteeDescription", "createdA
 -- Data for Name: otp_challenge; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.otp_challenge (id, purpose, channel, destination, "browserTokenHash", "codeDigest", "wrongAttempts", "expiresAt", "createdAt") FROM stdin;
+COPY public.otp_challenge (id, purpose, channel, destination, "browserTokenHash", "codeDigest", "wrongAttempts", "expiresAt", "createdAt", "userId") FROM stdin;
 \.
 
 
@@ -2412,8 +3071,6 @@ COPY public.otp_rate_event (id, bucket, "createdAt") FROM stdin;
 --
 
 COPY public.participant (id, role, state, "joinedAt", "createdAt", "updatedAt", "conversationId", "userId", "lastReadMessageId", "deletedAt") FROM stdin;
-270	member	joined	2026-02-11 11:28:15.061-08	2026-02-11 11:28:15.061672-08	2026-02-11 11:28:15.061672-08	84	15	\N	\N
-271	admin	joined	2026-02-11 11:28:15.061-08	2026-02-11 11:28:15.064959-08	2026-02-11 11:28:15.064959-08	84	24	\N	\N
 \.
 
 
@@ -2430,14 +3087,11 @@ COPY public.personal_action_reminder (id, "sentAt", "createdAt", "memberActionEv
 --
 
 COPY public.post_authors_user ("postId", "userId") FROM stdin;
-5	10
-8	15
-9	10
-12	7
-6	7
-15	7
-16	10
-16	7
+100	100
+101	109
+102	116
+103	101
+104	105
 \.
 
 
@@ -2454,20 +3108,49 @@ COPY public.post_experts_user ("postId", "userId") FROM stdin;
 --
 
 COPY public.post_likes_user ("postId", "userId") FROM stdin;
-5	7
-6	15
-5	15
-6	10
-9	7
-9	15
-9	11
-9	24
-15	10
-15	11
-16	7
-16	10
-16	11
-16	24
+100	104
+100	110
+100	116
+100	122
+100	128
+100	134
+100	140
+100	146
+101	103
+101	109
+101	115
+101	121
+101	127
+101	133
+101	139
+101	145
+102	102
+102	108
+102	114
+102	120
+102	126
+102	132
+102	138
+102	144
+102	150
+103	101
+103	107
+103	113
+103	119
+103	125
+103	131
+103	137
+103	143
+103	149
+104	100
+104	106
+104	112
+104	118
+104	124
+104	130
+104	136
+104	142
+104	148
 \.
 
 
@@ -2508,12 +3191,6 @@ COPY public.reminder_group_users ("reminderGroupId", "userId") FROM stdin;
 --
 
 COPY public.share_url (id, url, "createdAt", "updatedAt", "userId", "actionId", sid, "externalTargetId", duplicate, label, "campaignId", kind, "inviteAssignmentKind", "inviteAssignmentCommunityId", "deletedAt") FROM stdin;
-7ba997f4-7f69-41d1-8b11-6ee94506c172	https://worldalliance.org/actions/55?sid=share-13592774af	2025-12-16 21:00:51.259354-08	2025-12-16 21:00:51.259354-08	10	55	share-13592774af	\N	f	\N	\N	action	\N	\N	\N
-925266a7-d937-426d-b499-d0315a4b9641	https://worldalliance.org/actions/55?sid=share-c4e8d495af	2025-12-16 23:05:16.895035-08	2025-12-16 23:05:16.895035-08	15	55	share-c4e8d495af	\N	f	\N	\N	action	\N	\N	\N
-ffca3736-f581-49a4-8c58-c43b8e2fc723	https://worldalliance.org/actions/55?sid=share-4f026733e9	2025-12-11 18:33:44.400888-08	2025-12-11 18:33:44.400888-08	7	55	share-4f026733e9	\N	f	\N	\N	action	\N	\N	\N
-5bad5e4f-1767-45d8-b826-893185d45da8	https://worldalliance.org/actions/55?sid=share-0c0a07d27e	2025-12-11 19:10:06.42049-08	2025-12-11 19:10:06.42049-08	24	55	share-0c0a07d27e	\N	f	\N	\N	action	\N	\N	\N
-bc65f342-9eac-4bcd-9d3c-7d6cb29de2a5	https://worldalliance.org/actions/55?sid=share-ac6731adf1	2025-12-11 20:05:16.202338-08	2025-12-11 20:05:16.202338-08	11	55	share-ac6731adf1	\N	f	\N	\N	action	\N	\N	\N
-9b7c2798-8a10-427f-8929-01c2472033cc	https://worldalliance.org/actions/55?sid=share-466ef08cae	2025-12-19 12:58:10.584147-08	2025-12-19 12:58:10.584147-08	23	55	share-466ef08cae	\N	f	\N	\N	action	\N	\N	\N
 \.
 
 
@@ -2522,6 +3199,38 @@ bc65f342-9eac-4bcd-9d3c-7d6cb29de2a5	https://worldalliance.org/actions/55?sid=sh
 --
 
 COPY public.spent_token (hash, "expiresAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: suite_partition; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.suite_partition ("suiteId", "createdById", "createdAt", "launchFailedAt", "launchFailure") FROM stdin;
+\.
+
+
+--
+-- Data for Name: suite_partition_version; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.suite_partition_version (id, "suiteId", parts, "savedById", "createdAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: suite_partition_pin; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.suite_partition_pin (id, "suiteId", "partitionVersionId", "formulaVersionIds", "listVersionIds", "pinnedAt", "createdAt") FROM stdin;
+\.
+
+
+--
+-- Data for Name: suite_partition_placement; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.suite_partition_placement (id, "suiteId", "userId", "partId", "pinId", trace, "placedAt") FROM stdin;
 \.
 
 
@@ -2546,7 +3255,9 @@ COPY public.tag_participating_in_action ("actionId", "tagId") FROM stdin;
 --
 
 COPY public.tag_users_user ("userId", "tagId") FROM stdin;
-10	91ebbc8b-b416-49d2-bd70-d023acab72da
+120	17b76614-3266-4aa4-87c8-2f29516253c1
+133	17b76614-3266-4aa4-87c8-2f29516253c1
+141	17b76614-3266-4aa4-87c8-2f29516253c1
 \.
 
 
@@ -2555,6 +3266,553 @@ COPY public.tag_users_user ("userId", "tagId") FROM stdin;
 --
 
 COPY public.user_action (id, status, "createdAt", "updatedAt", "dateCommitted", "dateCompleted", deadline, "userId", "actionId") FROM stdin;
+1	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	9
+2	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	10
+3	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	11
+4	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	72
+5	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-08 06:00:00	\N	100	100
+6	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-15 06:00:00	\N	100	101
+7	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-22 06:00:00	\N	100	103
+8	joined	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	\N	\N	100	104
+9	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	100	105
+10	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-09 06:00:00	\N	100	106
+11	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	100	107
+12	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	9
+13	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	10
+14	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	11
+15	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	72
+16	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-09 06:00:00	\N	101	100
+17	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-16 06:00:00	\N	101	101
+18	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-16 06:00:00	\N	101	102
+19	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-23 06:00:00	\N	101	103
+20	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-30 06:00:00	\N	101	104
+21	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	101	105
+22	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	101	106
+23	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	9
+24	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	10
+25	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	11
+26	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	72
+27	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-10 06:00:00	\N	102	100
+28	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-17 06:00:00	\N	102	102
+29	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-24 06:00:00	\N	102	103
+30	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-31 06:00:00	\N	102	104
+31	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	102	105
+32	joined	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	102	106
+33	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	102	107
+34	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	9
+35	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	10
+36	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	11
+37	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	72
+38	joined	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	\N	\N	103	100
+39	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-18 06:00:00	\N	103	101
+40	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-25 06:00:00	\N	103	103
+41	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-02-01 06:00:00	\N	103	104
+42	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	9
+43	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	10
+44	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	11
+45	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	72
+46	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-08 06:00:00	\N	104	100
+47	joined	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	104	101
+48	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-15 06:00:00	\N	104	102
+49	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-22 06:00:00	\N	104	103
+50	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-09 06:00:00	\N	104	105
+51	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	9
+52	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	10
+53	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	11
+54	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	72
+55	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-09 06:00:00	\N	105	100
+56	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-16 06:00:00	\N	105	101
+57	declined	2026-01-14 10:00:00	2026-01-14 10:00:00	\N	\N	\N	105	102
+58	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-23 06:00:00	\N	105	103
+59	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-30 06:00:00	\N	105	104
+60	declined	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	\N	105	105
+61	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	105	106
+62	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	105	107
+63	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	9
+64	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	10
+65	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	11
+66	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	72
+67	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-10 06:00:00	\N	106	100
+68	joined	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	\N	\N	106	101
+69	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-24 06:00:00	\N	106	103
+70	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	106	105
+71	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	106	107
+72	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	9
+73	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	10
+74	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	11
+75	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	72
+76	completed	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-11 06:00:00	\N	107	100
+77	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-18 06:00:00	\N	107	101
+78	joined	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	\N	\N	107	102
+79	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-25 06:00:00	\N	107	103
+80	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-02-01 06:00:00	\N	107	104
+81	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	107	105
+82	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	107	106
+83	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	107	107
+84	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	9
+85	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	10
+86	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	11
+87	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	72
+88	joined	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	\N	\N	108	100
+89	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	108	101
+90	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	108	102
+91	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-22 06:00:00	\N	108	103
+92	joined	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	\N	\N	108	104
+93	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-09 06:00:00	\N	108	106
+94	joined	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	\N	\N	108	107
+95	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	9
+96	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	10
+97	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	11
+98	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	72
+99	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-09 06:00:00	\N	109	100
+100	declined	2026-01-14 05:00:00	2026-01-14 05:00:00	\N	\N	\N	109	101
+101	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-16 06:00:00	\N	109	102
+102	joined	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	\N	\N	109	103
+103	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-30 06:00:00	\N	109	104
+104	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	109	107
+105	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	9
+106	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	10
+107	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	11
+108	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	72
+109	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-10 06:00:00	\N	110	100
+110	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-17 06:00:00	\N	110	101
+111	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	110	105
+112	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	110	106
+113	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	110	107
+114	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	9
+115	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	10
+116	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	11
+117	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	72
+118	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-11 06:00:00	\N	111	100
+119	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	111	101
+120	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	111	102
+121	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-25 06:00:00	\N	111	103
+122	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	111	105
+123	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	111	107
+124	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	9
+125	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	10
+126	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	11
+127	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	72
+128	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-08 06:00:00	\N	112	100
+129	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-15 06:00:00	\N	112	101
+130	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-15 06:00:00	\N	112	102
+131	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-22 06:00:00	\N	112	103
+132	joined	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	\N	\N	112	104
+133	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	112	105
+134	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-09 06:00:00	\N	112	106
+135	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	112	107
+136	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	9
+137	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	10
+138	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	11
+139	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	72
+140	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-09 06:00:00	\N	113	100
+141	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-16 06:00:00	\N	113	101
+142	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-23 06:00:00	\N	113	103
+143	declined	2026-01-28 09:00:00	2026-01-28 09:00:00	\N	\N	\N	113	104
+144	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	113	105
+145	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	113	106
+146	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	113	107
+147	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	9
+148	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	10
+149	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	11
+150	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	72
+151	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-10 06:00:00	\N	114	100
+152	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	114	101
+153	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	114	102
+154	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-24 06:00:00	\N	114	103
+155	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-31 06:00:00	\N	114	104
+156	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	114	105
+157	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	114	106
+158	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	114	107
+159	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	9
+160	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	10
+161	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	11
+162	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	72
+163	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-11 06:00:00	\N	115	100
+164	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-18 06:00:00	\N	115	101
+165	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-25 06:00:00	\N	115	103
+166	completed	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-02-01 06:00:00	\N	115	104
+167	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	115	105
+168	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	115	107
+169	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	9
+170	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	10
+171	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	11
+172	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	72
+173	declined	2026-01-07 12:00:00	2026-01-07 12:00:00	\N	\N	\N	116	100
+174	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-15 06:00:00	\N	116	101
+175	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-15 06:00:00	\N	116	102
+176	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-22 06:00:00	\N	116	103
+177	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-29 06:00:00	\N	116	104
+178	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	116	105
+179	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	116	106
+180	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	116	107
+181	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	9
+182	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	10
+183	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	11
+184	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	72
+185	completed	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-09 06:00:00	\N	117	100
+186	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-16 06:00:00	\N	117	101
+187	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-16 06:00:00	\N	117	102
+188	joined	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	\N	\N	117	103
+189	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-30 06:00:00	\N	117	104
+190	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	117	106
+191	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	117	107
+192	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	9
+193	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	10
+194	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	11
+195	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	72
+196	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-10 06:00:00	\N	118	100
+197	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-17 06:00:00	\N	118	101
+198	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-17 06:00:00	\N	118	102
+199	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-24 06:00:00	\N	118	103
+200	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-31 06:00:00	\N	118	104
+201	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	118	105
+202	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	118	106
+203	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	118	107
+204	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	9
+205	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	10
+206	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	11
+207	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	72
+208	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-18 06:00:00	\N	119	101
+209	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-18 06:00:00	\N	119	102
+210	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-25 06:00:00	\N	119	103
+211	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-02-01 06:00:00	\N	119	104
+212	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	119	106
+213	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	119	107
+214	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	9
+215	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	10
+216	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	11
+217	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	72
+218	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-08 06:00:00	\N	120	100
+219	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-22 06:00:00	\N	120	103
+220	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-29 06:00:00	\N	120	104
+221	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-09 06:00:00	\N	120	105
+222	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-09 06:00:00	\N	120	106
+223	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	9
+224	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	10
+225	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	11
+226	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	72
+227	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-09 06:00:00	\N	121	100
+228	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-16 06:00:00	\N	121	102
+229	joined	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	\N	\N	121	103
+230	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-30 06:00:00	\N	121	104
+231	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	121	105
+232	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	121	106
+233	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	121	107
+234	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	9
+235	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	10
+236	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	11
+237	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	72
+238	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-10 06:00:00	\N	122	100
+239	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-17 06:00:00	\N	122	101
+240	joined	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	122	102
+241	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-24 06:00:00	\N	122	103
+242	declined	2026-01-28 09:00:00	2026-01-28 09:00:00	\N	\N	\N	122	104
+243	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	122	105
+244	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	122	106
+245	declined	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	\N	122	107
+246	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	9
+247	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	10
+248	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	11
+249	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	72
+250	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-11 06:00:00	\N	123	100
+251	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-18 06:00:00	\N	123	101
+252	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-18 06:00:00	\N	123	102
+253	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-25 06:00:00	\N	123	103
+254	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-02-01 06:00:00	\N	123	104
+255	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	123	105
+256	joined	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	123	106
+257	joined	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	123	107
+258	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	9
+259	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	10
+260	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	11
+261	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	72
+262	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-08 06:00:00	\N	124	100
+263	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-15 06:00:00	\N	124	101
+264	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-15 06:00:00	\N	124	102
+265	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-22 06:00:00	\N	124	103
+266	completed	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-29 06:00:00	\N	124	104
+267	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-09 06:00:00	\N	124	105
+268	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-09 06:00:00	\N	124	106
+269	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-09 06:00:00	\N	124	107
+270	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	9
+271	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	10
+272	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	11
+273	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	72
+274	completed	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-09 06:00:00	\N	125	100
+275	declined	2026-01-14 12:00:00	2026-01-14 12:00:00	\N	\N	\N	125	101
+276	joined	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	\N	\N	125	102
+277	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-23 06:00:00	\N	125	103
+278	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-30 06:00:00	\N	125	104
+279	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	125	106
+280	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	9
+281	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	10
+282	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	11
+283	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	72
+284	completed	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-10 06:00:00	\N	126	100
+285	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-17 06:00:00	\N	126	102
+286	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-24 06:00:00	\N	126	103
+287	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-31 06:00:00	\N	126	104
+288	joined	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	\N	\N	126	105
+289	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	126	107
+290	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	9
+291	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	10
+292	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	11
+293	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	72
+294	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-11 06:00:00	\N	127	100
+295	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-18 06:00:00	\N	127	101
+296	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-18 06:00:00	\N	127	102
+297	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-25 06:00:00	\N	127	103
+298	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-02-01 06:00:00	\N	127	104
+299	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	127	105
+300	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	127	106
+301	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	127	107
+302	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	9
+303	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	10
+304	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	11
+305	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	72
+306	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-08 06:00:00	\N	128	100
+307	joined	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	\N	\N	128	102
+308	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-22 06:00:00	\N	128	103
+309	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-29 06:00:00	\N	128	104
+310	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	128	106
+311	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	128	107
+312	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	9
+313	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	10
+314	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	11
+315	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	72
+316	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-09 06:00:00	\N	129	100
+317	declined	2026-01-14 07:00:00	2026-01-14 07:00:00	\N	\N	\N	129	101
+318	joined	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	\N	\N	129	102
+319	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-30 06:00:00	\N	129	104
+320	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	129	106
+321	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	129	107
+322	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	9
+323	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	10
+324	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	11
+325	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	72
+326	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-10 06:00:00	\N	130	100
+327	declined	2026-01-14 08:00:00	2026-01-14 08:00:00	\N	\N	\N	130	101
+328	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-24 06:00:00	\N	130	103
+329	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-31 06:00:00	\N	130	104
+330	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	130	105
+331	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	130	106
+332	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	9
+333	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	10
+334	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	11
+335	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	72
+336	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-11 06:00:00	\N	131	100
+337	joined	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	131	101
+338	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-18 06:00:00	\N	131	102
+339	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-25 06:00:00	\N	131	103
+340	completed	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-02-01 06:00:00	\N	131	104
+341	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	131	105
+342	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	131	106
+343	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	131	107
+344	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	9
+345	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	10
+346	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	11
+347	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	72
+348	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-15 06:00:00	\N	132	101
+349	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-15 06:00:00	\N	132	102
+350	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-22 06:00:00	\N	132	103
+351	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-29 06:00:00	\N	132	104
+352	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-09 06:00:00	\N	132	107
+353	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	9
+354	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	10
+355	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	11
+356	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	72
+357	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-09 06:00:00	\N	133	100
+358	declined	2026-01-14 11:00:00	2026-01-14 11:00:00	\N	\N	\N	133	101
+359	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-16 06:00:00	\N	133	102
+360	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-23 06:00:00	\N	133	103
+361	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	133	106
+362	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	133	107
+363	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	9
+364	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	10
+365	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	11
+366	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	72
+367	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-17 06:00:00	\N	134	101
+368	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-31 06:00:00	\N	134	104
+369	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	134	105
+370	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	134	106
+371	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	134	107
+372	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	9
+373	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	10
+374	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	11
+375	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	72
+376	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-18 06:00:00	\N	135	101
+377	joined	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	\N	\N	135	102
+378	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-25 06:00:00	\N	135	103
+379	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-02-01 06:00:00	\N	135	104
+380	joined	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	\N	\N	135	106
+381	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	135	107
+382	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	9
+383	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	10
+384	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	11
+385	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	72
+386	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-08 06:00:00	\N	136	100
+387	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-15 06:00:00	\N	136	101
+388	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-15 06:00:00	\N	136	102
+389	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-22 06:00:00	\N	136	103
+390	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-29 06:00:00	\N	136	104
+391	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-09 06:00:00	\N	136	105
+392	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	136	106
+393	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	136	107
+394	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	9
+395	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	10
+396	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	11
+397	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	72
+398	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-09 06:00:00	\N	137	100
+399	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-16 06:00:00	\N	137	102
+400	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-23 06:00:00	\N	137	103
+401	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-30 06:00:00	\N	137	104
+402	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	137	106
+403	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	137	107
+404	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	9
+405	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	10
+406	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	11
+407	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	72
+408	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-10 06:00:00	\N	138	100
+409	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-17 06:00:00	\N	138	101
+410	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-17 06:00:00	\N	138	102
+411	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-24 06:00:00	\N	138	103
+412	joined	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	\N	\N	138	104
+413	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	138	105
+414	joined	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	138	106
+415	declined	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	\N	138	107
+416	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	9
+417	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	10
+418	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	11
+419	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	72
+420	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-11 06:00:00	\N	139	100
+421	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-18 06:00:00	\N	139	102
+422	joined	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	\N	\N	139	103
+423	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-02-01 06:00:00	\N	139	104
+424	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	139	106
+425	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	139	107
+426	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	9
+427	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	10
+428	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	11
+429	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	72
+430	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-08 06:00:00	\N	140	100
+431	declined	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	\N	140	101
+432	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-15 06:00:00	\N	140	102
+433	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-22 06:00:00	\N	140	103
+434	completed	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-29 06:00:00	\N	140	104
+435	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	140	105
+436	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	140	106
+437	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	9
+438	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	10
+439	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	11
+440	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	72
+441	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-09 06:00:00	\N	141	100
+442	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-16 06:00:00	\N	141	101
+443	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-16 06:00:00	\N	141	102
+444	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	141	105
+445	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	141	107
+446	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	9
+447	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	10
+448	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	11
+449	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	72
+450	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-10 06:00:00	\N	142	100
+451	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-17 06:00:00	\N	142	101
+452	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-17 06:00:00	\N	142	102
+453	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-24 06:00:00	\N	142	103
+454	completed	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-31 06:00:00	\N	142	104
+455	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	142	105
+456	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	142	106
+457	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	142	107
+458	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	9
+459	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	10
+460	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	11
+461	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	72
+462	completed	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-11 06:00:00	\N	143	100
+463	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-18 06:00:00	\N	143	101
+464	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-18 06:00:00	\N	143	102
+465	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-25 06:00:00	\N	143	103
+466	declined	2026-01-28 12:00:00	2026-01-28 12:00:00	\N	\N	\N	143	104
+467	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	143	105
+468	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	143	106
+469	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	143	107
+470	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	9
+471	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	10
+472	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	11
+473	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	72
+474	completed	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-08 06:00:00	\N	144	100
+475	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	144	101
+476	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	144	102
+477	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-22 06:00:00	\N	144	103
+478	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-29 06:00:00	\N	144	104
+479	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-09 06:00:00	\N	144	106
+480	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	9
+481	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	10
+482	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	11
+483	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	72
+484	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-09 06:00:00	\N	145	100
+485	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-16 06:00:00	\N	145	101
+486	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-16 06:00:00	\N	145	102
+487	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-23 06:00:00	\N	145	103
+488	joined	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	\N	\N	145	104
+489	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	145	105
+490	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	145	107
+491	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	9
+492	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	10
+493	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	11
+494	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	72
+495	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-10 06:00:00	\N	146	100
+496	joined	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	\N	\N	146	101
+497	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-17 06:00:00	\N	146	102
+498	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-24 06:00:00	\N	146	103
+499	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-31 06:00:00	\N	146	104
+500	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	146	105
+501	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	146	106
+502	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	146	107
+503	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	9
+504	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	10
+505	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	11
+506	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	72
+507	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-11 06:00:00	\N	147	100
+508	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	147	101
+509	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	147	102
+510	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-25 06:00:00	\N	147	103
+511	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-02-01 06:00:00	\N	147	104
+512	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	147	105
+513	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	147	106
+514	declined	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	\N	147	107
+515	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	9
+516	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	10
+517	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	11
+518	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	72
+519	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-08 06:00:00	\N	148	100
+520	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-15 06:00:00	\N	148	102
+521	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-22 06:00:00	\N	148	103
+522	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-29 06:00:00	\N	148	104
+523	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-09 06:00:00	\N	148	105
+524	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-09 06:00:00	\N	148	106
+525	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	148	107
+526	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	9
+527	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	10
+528	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	11
+529	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	72
+530	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-09 06:00:00	\N	149	100
+531	declined	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	\N	149	101
+532	declined	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	\N	149	102
+533	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-23 06:00:00	\N	149	103
+534	completed	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-30 06:00:00	\N	149	104
+535	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	149	106
+536	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	149	107
+537	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	9
+538	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	10
+539	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	11
+540	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	72
+541	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	150	101
+542	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	150	102
+543	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-24 06:00:00	\N	150	103
+544	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-31 06:00:00	\N	150	104
+545	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	150	105
+546	declined	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	\N	150	106
+547	declined	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	\N	150	107
 \.
 
 
@@ -2563,9 +3821,6 @@ COPY public.user_action (id, status, "createdAt", "updatedAt", "dateCommitted", 
 --
 
 COPY public.user_away_range (id, "userId", "startDate", "endDate", note, reason, "updatedAt", "createdAt", "deletedAt") FROM stdin;
-6	24	2025-12-22 22:27:45.797213-08	2026-01-04 22:26:45.797213-08	Christmas travel	vacation	2025-12-12 16:11:00.863383-08	2025-12-12 16:11:00.863383-08	\N
-31	15	2026-01-17 01:27:45.797213-08	2026-02-01 01:26:45.797213-08	\N	vacation	2026-01-10 14:29:09.598252-08	2026-01-10 14:29:09.598252-08	\N
-32	11	2026-01-10 01:27:45.797213-08	2026-01-18 01:26:45.797213-08	Skiing	vacation	2026-01-10 20:55:21.875663-08	2026-01-10 20:55:21.875663-08	\N
 \.
 
 
@@ -2613,7 +3868,7 @@ COPY public.waitlist_email_batch (id, "requestId", subject, body, mobilize, "inc
 -- Data for Name: waitlist_email_recipient; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.waitlist_email_recipient (id, "batchId", "entryId", status, "skipReason", "inviteId", "renderedSubject", "renderedHtml", error, "attemptedAt", "acceptedAt", "updatedAt", "deletedAt") FROM stdin;
+COPY public.waitlist_email_recipient (id, "batchId", "entryId", status, "skipReason", "inviteId", "renderedSubject", "renderedHtml", error, "attemptedAt", "acceptedAt", "updatedAt", "deletedAt", "attemptId") FROM stdin;
 \.
 
 
@@ -2658,6 +3913,14 @@ COPY public.waitlist_mail_allowance (email, "claimedAt", "deletedAt") FROM stdin
 
 
 --
+-- Data for Name: web_handoff; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.web_handoff ("codeHash", "userId", "expiresAt") FROM stdin;
+\.
+
+
+--
 -- Name: action_activity_comment_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
@@ -2668,7 +3931,7 @@ SELECT pg_catalog.setval('public.action_activity_comment_id_seq', 1, false);
 -- Name: action_activity_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_activity_id_seq', 1547, true);
+SELECT pg_catalog.setval('public.action_activity_id_seq', 66, false);
 
 
 --
@@ -2689,14 +3952,14 @@ SELECT pg_catalog.setval('public.action_cohort_decision_id_seq', 1, false);
 -- Name: action_event_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_event_id_seq', 165, true);
+SELECT pg_catalog.setval('public.action_event_id_seq', 1028, false);
 
 
 --
 -- Name: action_event_notif_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_event_notif_id_seq', 4418, true);
+SELECT pg_catalog.setval('public.action_event_notif_id_seq', 1, false);
 
 
 --
@@ -2717,7 +3980,7 @@ SELECT pg_catalog.setval('public.action_form_variant_id_seq', 1, false);
 -- Name: action_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_id_seq', 75, true);
+SELECT pg_catalog.setval('public.action_id_seq', 109, false);
 
 
 --
@@ -2738,7 +4001,7 @@ SELECT pg_catalog.setval('public.action_partnership_response_id_seq', 1, false);
 -- Name: action_reminder_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_reminder_id_seq', 26, true);
+SELECT pg_catalog.setval('public.action_reminder_id_seq', 1, false);
 
 
 --
@@ -2749,17 +4012,24 @@ SELECT pg_catalog.setval('public.action_reviewer_id_seq', 1, false);
 
 
 --
+-- Name: action_stats_record_computation_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.action_stats_record_computation_seq', 1, false);
+
+
+--
 -- Name: action_stats_record_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_stats_record_id_seq', 33, true);
+SELECT pg_catalog.setval('public.action_stats_record_id_seq', 1, false);
 
 
 --
 -- Name: action_suite_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_suite_id_seq', 21, true);
+SELECT pg_catalog.setval('public.action_suite_id_seq', 106, false);
 
 
 --
@@ -2773,7 +4043,14 @@ SELECT pg_catalog.setval('public.action_update_exposure_id_seq', 1, false);
 -- Name: action_update_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_update_id_seq', 13, true);
+SELECT pg_catalog.setval('public.action_update_id_seq', 105, false);
+
+
+--
+-- Name: action_usersJoinedComputation_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public."action_usersJoinedComputation_seq"', 45, false);
 
 
 --
@@ -2822,7 +4099,7 @@ SELECT pg_catalog.setval('public.cluster_id_seq', 1, false);
 -- Name: comment_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.comment_id_seq', 361, true);
+SELECT pg_catalog.setval('public.comment_id_seq', 1019, false);
 
 
 --
@@ -2836,35 +4113,35 @@ SELECT pg_catalog.setval('public.communique_id_seq', 1, false);
 -- Name: community_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.community_id_seq', 17, true);
+SELECT pg_catalog.setval('public.community_id_seq', 6, false);
 
 
 --
 -- Name: community_invite_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.community_invite_id_seq', 2, true);
+SELECT pg_catalog.setval('public.community_invite_id_seq', 1, false);
 
 
 --
 -- Name: contract_event_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.contract_event_id_seq', 123, true);
+SELECT pg_catalog.setval('public.contract_event_id_seq', 52, false);
 
 
 --
 -- Name: contract_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.contract_id_seq', 1, true);
+SELECT pg_catalog.setval('public.contract_id_seq', 2, false);
 
 
 --
 -- Name: conversation_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.conversation_id_seq', 84, true);
+SELECT pg_catalog.setval('public.conversation_id_seq', 1, false);
 
 
 --
@@ -2878,21 +4155,21 @@ SELECT pg_catalog.setval('public.custom_link_id_seq', 1, false);
 -- Name: custom_validator_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.custom_validator_id_seq', 31, true);
+SELECT pg_catalog.setval('public.custom_validator_id_seq', 29, false);
 
 
 --
 -- Name: daily_stats_record_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.daily_stats_record_id_seq', 62, true);
+SELECT pg_catalog.setval('public.daily_stats_record_id_seq', 1, false);
 
 
 --
 -- Name: editable_content_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.editable_content_id_seq', 355, true);
+SELECT pg_catalog.setval('public.editable_content_id_seq', 1024, false);
 
 
 --
@@ -2920,7 +4197,7 @@ SELECT pg_catalog.setval('public.follow_up_form_id_seq', 1, false);
 -- Name: form_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.form_id_seq', 68, true);
+SELECT pg_catalog.setval('public.form_id_seq', 1009, false);
 
 
 --
@@ -2934,7 +4211,7 @@ SELECT pg_catalog.setval('public.form_response_draft_id_seq', 1, false);
 -- Name: form_response_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.form_response_id_seq', 1570, true);
+SELECT pg_catalog.setval('public.form_response_id_seq', 1, false);
 
 
 --
@@ -2948,14 +4225,21 @@ SELECT pg_catalog.setval('public.form_row_assignment_id_seq', 1, false);
 -- Name: form_snapshot_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.form_snapshot_id_seq', 57, true);
+SELECT pg_catalog.setval('public.form_snapshot_id_seq', 2005, false);
+
+
+--
+-- Name: formula_version_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.formula_version_id_seq', 1, false);
 
 
 --
 -- Name: friend_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.friend_id_seq', 354, true);
+SELECT pg_catalog.setval('public.friend_id_seq', 146, false);
 
 
 --
@@ -2976,7 +4260,7 @@ SELECT pg_catalog.setval('public.general_update_id_seq', 1, false);
 -- Name: group_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.group_id_seq', 4, true);
+SELECT pg_catalog.setval('public.group_id_seq', 4, false);
 
 
 --
@@ -2997,7 +4281,14 @@ SELECT pg_catalog.setval('public.link_opening_id_seq', 1, false);
 -- Name: mail_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.mail_id_seq', 752, true);
+SELECT pg_catalog.setval('public.mail_id_seq', 1, false);
+
+
+--
+-- Name: member_list_version_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.member_list_version_id_seq', 1, false);
 
 
 --
@@ -3011,21 +4302,35 @@ SELECT pg_catalog.setval('public.message_tracking_id_seq', 1, false);
 -- Name: migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.migrations_id_seq', 465, true);
+SELECT pg_catalog.setval('public.migrations_id_seq', 512, false);
 
 
 --
 -- Name: mms_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.mms_id_seq', 1386, true);
+SELECT pg_catalog.setval('public.mms_id_seq', 1, false);
+
+
+--
+-- Name: mms_media_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.mms_media_id_seq', 1, false);
+
+
+--
+-- Name: mms_thread_event_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.mms_thread_event_id_seq', 1, false);
 
 
 --
 -- Name: notification_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.notification_id_seq', 2939, true);
+SELECT pg_catalog.setval('public.notification_id_seq', 270, false);
 
 
 --
@@ -3039,7 +4344,7 @@ SELECT pg_catalog.setval('public.oauth_account_id_seq', 1, false);
 -- Name: onetime_invite_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.onetime_invite_id_seq', 149, true);
+SELECT pg_catalog.setval('public.onetime_invite_id_seq', 1, false);
 
 
 --
@@ -3060,7 +4365,7 @@ SELECT pg_catalog.setval('public.otp_rate_event_id_seq', 1, false);
 -- Name: participant_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.participant_id_seq', 271, true);
+SELECT pg_catalog.setval('public.participant_id_seq', 1, false);
 
 
 --
@@ -3074,7 +4379,7 @@ SELECT pg_catalog.setval('public.personal_action_reminder_id_seq', 1, false);
 -- Name: post_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.post_id_seq', 16, true);
+SELECT pg_catalog.setval('public.post_id_seq', 105, false);
 
 
 --
@@ -3109,14 +4414,35 @@ SELECT pg_catalog.setval('public.push_id_seq', 1, false);
 -- Name: recent_search_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.recent_search_id_seq', 526, true);
+SELECT pg_catalog.setval('public.recent_search_id_seq', 1, false);
 
 
 --
 -- Name: reminder_group_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.reminder_group_id_seq', 97, true);
+SELECT pg_catalog.setval('public.reminder_group_id_seq', 1, false);
+
+
+--
+-- Name: suite_partition_pin_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.suite_partition_pin_id_seq', 1, false);
+
+
+--
+-- Name: suite_partition_placement_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.suite_partition_placement_id_seq', 1, false);
+
+
+--
+-- Name: suite_partition_version_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.suite_partition_version_id_seq', 1, false);
 
 
 --
@@ -3130,21 +4456,21 @@ SELECT pg_catalog.setval('public.unread_content_id_seq', 1, false);
 -- Name: user_action_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.user_action_id_seq', 29, true);
+SELECT pg_catalog.setval('public.user_action_id_seq', 548, false);
 
 
 --
 -- Name: user_away_range_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.user_away_range_id_seq', 38, true);
+SELECT pg_catalog.setval('public.user_away_range_id_seq', 1, false);
 
 
 --
 -- Name: user_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.user_id_seq', 145, true);
+SELECT pg_catalog.setval('public.user_id_seq', 151, false);
 
 
 --
@@ -3214,5 +4540,5 @@ SELECT pg_catalog.setval('public.waitlist_tag_id_seq', 1, false);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict pB23TOszRgOTrOMaADAupV1pHTB8F15v1BjwSCL44rMPPVJhpbva8rLtGO2FbEq
+\unrestrict 22HQiESc1HiaThuu6paBDHLsjbgLdIB5V0Kwl0fSlMfDTLSyobsLqSp4IbVLW7m
 

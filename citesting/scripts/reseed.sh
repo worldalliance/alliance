@@ -91,7 +91,7 @@ PSQL_BASE=(psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME")
 
 # Tables populated by migrations, not seed data. Their rows would conflict
 # with or duplicate the ones a freshly-migrated DB already has.
-EXCLUDE_TABLE_DATA=(migrations contract typeorm_metadata)
+EXCLUDE_TABLE_DATA=(migrations contract kora_project typeorm_metadata)
 
 run_migration() {
   local cmd="$1" # run | revert
