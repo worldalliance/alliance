@@ -179,6 +179,39 @@ test("lets a member the platform sent to the phone step in without a number for 
   expect(isPhoneStepDeferred(testAuthUser.id)).toBe(true);
 });
 
+test("lets a member who just registered in without a number for the visit once theirs is refused", async () => {
+  stub.contract = agreement;
+  stub.sendRefusal = {
+    status: 503,
+    error: "otp_delivery_failed",
+    message: "We couldn’t send a code to this number.",
+  };
+  localStorage.setItem(
+    "alliance:onboarding-draft",
+    JSON.stringify({
+      email: "new@example.com",
+      password: "s3cret-pass",
+      step: OnboardingStep.Agreement,
+      referralCode: null,
+      savedAt: Date.now(),
+    }),
+  );
+  visit(`/onboarding?step=${OnboardingStep.Agreement}`);
+  fireEvent.change(await screen.findByLabelText("Sign your full name"), {
+    target: { value: "Sam Member" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  fireEvent.change(await screen.findByLabelText("Phone number"), {
+    target: { value: "4155552671" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: new RegExp(PHONE_SKIP_LABEL) }),
+  );
+
+  await waitFor(() => expect(isPhoneStepDeferred(testAuthUser.id)).toBe(true));
+});
+
 test("keeps a member the platform sent to the phone step there over a stale signup draft", async () => {
   localStorage.setItem(
     "alliance:onboarding-draft",
