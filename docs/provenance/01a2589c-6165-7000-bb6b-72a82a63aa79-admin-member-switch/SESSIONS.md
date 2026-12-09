@@ -1,0 +1,7 @@
+- claude:1baf4072-343a-4c0d-9be3-eeb11677cc69
+- claude:29663187-efcf-4896-b719-fe4a62d2e362 (subagent)
+- claude:d27e60f5-7bb4-4a89-88bd-d9a8e02c849e (subagent)
+- claude:28a77929-8a4f-47e6-9f7a-cc344e041e9c (subagent)
+- claude:c9c0fb23-a323-4ca8-99d6-0d79da42d82b (subagent)
+- claude:078899dc-f19a-4efb-8b26-eeb085463286 (subagent)
+- claude:337f9337-0289-499d-ba08-1fe3c95e81e8 (subagent)

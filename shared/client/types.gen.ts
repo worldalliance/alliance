@@ -1552,16 +1552,6 @@ export type UploadImageResponseDto = {
     key: string;
 };
 
-export type LinkOpeningPlatform = 'web' | 'mobile';
-
-export type RecordLinkOpeningDto = {
-    openingId: string;
-    trackingId: string;
-    destination: string;
-    platform: LinkOpeningPlatform;
-    observedAt: string;
-};
-
 export type ThreadMemberDto = {
     id: number;
     name: string;
@@ -1765,6 +1755,16 @@ export type EventLogListDto = {
     page: number;
     limit: number;
     totalPages: number;
+};
+
+export type LinkOpeningPlatform = 'web' | 'mobile';
+
+export type RecordLinkOpeningDto = {
+    openingId: string;
+    trackingId: string;
+    destination: string;
+    platform: LinkOpeningPlatform;
+    observedAt: string;
 };
 
 export type GetShareLinkDto = {
@@ -6613,7 +6613,7 @@ export type AuthResetPasswordResponses = {
 
 export type AuthResetPasswordResponse = AuthResetPasswordResponses[keyof AuthResetPasswordResponses];
 
-export type AuthImpersonateAdminData = {
+export type ImpersonationStartData = {
     body?: never;
     path: {
         userId: number;
@@ -6622,23 +6622,23 @@ export type AuthImpersonateAdminData = {
     url: '/auth/impersonate/{userId}';
 };
 
-export type AuthImpersonateAdminErrors = {
+export type ImpersonationStartErrors = {
     /**
      * Default error response for hey-api
      */
     default: HeyApiError;
 };
 
-export type AuthImpersonateAdminError = AuthImpersonateAdminErrors[keyof AuthImpersonateAdminErrors];
+export type ImpersonationStartError = ImpersonationStartErrors[keyof ImpersonationStartErrors];
 
-export type AuthImpersonateAdminResponses = {
+export type ImpersonationStartResponses = {
     /**
      * Default error response for hey-api
      */
     default: HeyApiError;
 };
 
-export type AuthImpersonateAdminResponse = AuthImpersonateAdminResponses[keyof AuthImpersonateAdminResponses];
+export type ImpersonationStartResponse = ImpersonationStartResponses[keyof ImpersonationStartResponses];
 
 export type OAuthRedirectToProviderData = {
     body?: never;
@@ -8901,54 +8901,6 @@ export type ImagesUploadImageResponses = {
 
 export type ImagesUploadImageResponse = ImagesUploadImageResponses[keyof ImagesUploadImageResponses];
 
-export type MailgunWebhookHandleData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/mailgun/handle-event';
-};
-
-export type MailgunWebhookHandleErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type MailgunWebhookHandleError = MailgunWebhookHandleErrors[keyof MailgunWebhookHandleErrors];
-
-export type MailgunWebhookHandleResponses = {
-    200: {
-        [key: string]: never;
-    };
-};
-
-export type MailgunWebhookHandleResponse = MailgunWebhookHandleResponses[keyof MailgunWebhookHandleResponses];
-
-export type LinkOpeningRecordData = {
-    body: RecordLinkOpeningDto;
-    path?: never;
-    query?: never;
-    url: '/link-openings';
-};
-
-export type LinkOpeningRecordErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type LinkOpeningRecordError = LinkOpeningRecordErrors[keyof LinkOpeningRecordErrors];
-
-export type LinkOpeningRecordResponses = {
-    204: {
-        [key: string]: never;
-    };
-};
-
-export type LinkOpeningRecordResponse = LinkOpeningRecordResponses[keyof LinkOpeningRecordResponses];
-
 export type MmsHandleInboundMmsData = {
     body?: never;
     path?: never;
@@ -9331,6 +9283,54 @@ export type EventLogFindOneAdminResponses = {
 };
 
 export type EventLogFindOneAdminResponse = EventLogFindOneAdminResponses[keyof EventLogFindOneAdminResponses];
+
+export type MailgunWebhookHandleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/mailgun/handle-event';
+};
+
+export type MailgunWebhookHandleErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type MailgunWebhookHandleError = MailgunWebhookHandleErrors[keyof MailgunWebhookHandleErrors];
+
+export type MailgunWebhookHandleResponses = {
+    200: {
+        [key: string]: never;
+    };
+};
+
+export type MailgunWebhookHandleResponse = MailgunWebhookHandleResponses[keyof MailgunWebhookHandleResponses];
+
+export type LinkOpeningRecordData = {
+    body: RecordLinkOpeningDto;
+    path?: never;
+    query?: never;
+    url: '/link-openings';
+};
+
+export type LinkOpeningRecordErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type LinkOpeningRecordError = LinkOpeningRecordErrors[keyof LinkOpeningRecordErrors];
+
+export type LinkOpeningRecordResponses = {
+    204: {
+        [key: string]: never;
+    };
+};
+
+export type LinkOpeningRecordResponse = LinkOpeningRecordResponses[keyof LinkOpeningRecordResponses];
 
 export type ShareUrlsGetShareLinkData = {
     body: GetShareLinkDto;

@@ -528,18 +528,4 @@ export class AuthService {
 
     await this.usersService.setPassword(user.id, password);
   }
-
-  async generateImpersonationTokens(userId: number): Promise<SessionTokens> {
-    const user = await this.usersService.findOne(userId);
-    if (!user) {
-      throw new BadRequestException("User not found");
-    }
-    if (isRefusedReviewAccount(user)) {
-      throw new ForbiddenException(
-        "Review accounts can't be impersonated in production",
-      );
-    }
-
-    return this.sessionTokens(user, { isImpersonation: true });
-  }
 }

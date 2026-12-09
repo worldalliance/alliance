@@ -13,8 +13,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
-  ParseIntPipe,
   Post,
   Query,
   Request,
@@ -52,7 +50,6 @@ import {
   SignInResponseDto,
   TokenMode,
 } from "./dto/signin.dto";
-import { AdminGuard } from "./guards/admin.guard";
 import { AuthGuard } from "./guards/auth.guard";
 import { RefreshTokenGuard } from "./guards/refresh.guard";
 import { Public } from "./public.decorator";
@@ -385,24 +382,5 @@ export class AuthController {
   @ApiOkResponse()
   async resetPassword(@Body() body: ResetPasswordDto): Promise<void> {
     await this.authService.resetPassword(body.token, body.password);
-  }
-
-  @Get("impersonate/:userId")
-  @UseGuards(AdminGuard)
-  @ApiResponse({
-    status: 302,
-    description: "Redirects to frontend as the specified user",
-  })
-  async impersonateAdmin(
-    @Param("userId", ParseIntPipe) userId: number,
-    @Request() req: ExpressRequest,
-    @Res() res: Response,
-  ): Promise<void> {
-    const { access_token, refresh_token } =
-      await this.authService.generateImpersonationTokens(userId);
-
-    this.authService.setAuthCookies(res, access_token, refresh_token);
-
-    res.redirect(siteUrlForRequest(req) + "/tasks");
   }
 }
