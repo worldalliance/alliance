@@ -1,6 +1,6 @@
-import { ActionVisibilityModule } from "src/actions/action-visibility.module";
 import { Module, forwardRef } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { ActionVisibilityModule } from "src/actions/action-visibility.module";
 import { Action } from "src/actions/entities/action.entity";
 import { AiDetectionModule } from "src/ai-detection/ai-detection.module";
 import { EventLogModule } from "src/eventlog/eventlog.module";

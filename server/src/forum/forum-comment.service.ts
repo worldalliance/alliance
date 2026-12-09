@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { ActionVisibilityService } from "src/actions/action-visibility.service";
 import {
   ActionActivity,
   loadedActionActivityUser,
@@ -34,7 +35,6 @@ import { IsNull, type EntityManager, type Repository } from "typeorm";
 import { env } from "../config/env";
 import { Notification } from "../notifs/entities/notification.entity";
 import { User } from "../user/entities/user.entity";
-import { ActionVisibilityService } from "src/actions/action-visibility.service";
 import { assertCommentParentNotInPreview } from "./comment-staff-preview";
 import { CreateCommentDto, UpdateCommentDto } from "./dto/comment.dto";
 import {
