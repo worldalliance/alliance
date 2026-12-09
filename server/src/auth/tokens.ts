@@ -185,6 +185,11 @@ export async function verifyMailedToken(
     : R.failure(new Error(`not a ${params.tokenType} token`));
 }
 
+export type SessionTokens = {
+  access_token: string;
+  refresh_token: string;
+};
+
 export function sessionTokenPayload({
   user,
   tokenType,

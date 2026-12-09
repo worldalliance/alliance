@@ -15,7 +15,6 @@ import { AuthService } from "./auth.service";
 import { WebHandoffDto } from "./dto/web-handoff.dto";
 import { AuthGuard } from "./guards/auth.guard";
 import { NotImpersonatingGuard } from "./guards/not-impersonating.guard";
-import { OAuthSessionService } from "./oauth/oauth-session.service";
 import { siteUrlForRequest } from "./site-url";
 import type { JwtRequest } from "./tokens";
 import { sitePath, WebHandoffService } from "./web-handoff.service";
@@ -25,7 +24,6 @@ import { sitePath, WebHandoffService } from "./web-handoff.service";
 export class WebHandoffController {
   constructor(
     private readonly handoffs: WebHandoffService,
-    private readonly sessions: OAuthSessionService,
     private readonly authService: AuthService,
   ) {}
 
@@ -56,9 +54,8 @@ export class WebHandoffController {
   ): Promise<void> {
     const user = await this.handoffs.redeem(String(code ?? ""));
     if (user.ok) {
-      const { access_token, refresh_token } = await this.sessions.issueTokens(
-        user.value,
-      );
+      const { access_token, refresh_token } =
+        await this.authService.sessionTokens(user.value);
       this.authService.setAuthCookies(res, access_token, refresh_token);
     }
     res.redirect(siteUrlForRequest(req) + sitePath(next, "/"));

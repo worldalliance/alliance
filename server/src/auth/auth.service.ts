@@ -52,6 +52,7 @@ import {
   type GuestJwtPayload,
   type JwtPayload,
   type MailedJwtPayload,
+  type SessionTokens,
 } from "./tokens";
 
 export type ReferredUser = {
@@ -64,9 +65,7 @@ export type ReferredUser = {
   oauth?: OAuthProfile;
 };
 
-type PasswordSession = {
-  access_token: string;
-  refresh_token: string;
+type PasswordSession = SessionTokens & {
   isAdmin: boolean;
   userId: number;
   switchedDomainAt: Date | null;
@@ -414,17 +413,26 @@ export class AuthService {
 
   private async passwordSession(user: User): Promise<PasswordSession> {
     return {
-      access_token: await this.generateAccessToken(user),
-      refresh_token: await this.generateRefreshToken(user),
+      ...(await this.sessionTokens(user)),
       isAdmin: user.admin,
       userId: user.id,
       switchedDomainAt: user.switchedDomainAt,
     };
   }
 
-  async generateRefreshToken(
+  async sessionTokens(
     user: User,
-    isImpersonation = false,
+    { isImpersonation = false }: { isImpersonation?: boolean } = {},
+  ): Promise<SessionTokens> {
+    return {
+      access_token: await this.generateAccessToken(user, isImpersonation),
+      refresh_token: await this.generateRefreshToken(user, isImpersonation),
+    };
+  }
+
+  private async generateRefreshToken(
+    user: User,
+    isImpersonation: boolean,
   ): Promise<string> {
     const payload = sessionTokenPayload({
       user,
@@ -438,9 +446,9 @@ export class AuthService {
     return token;
   }
 
-  async generateAccessToken(
+  private async generateAccessToken(
     user: User,
-    isImpersonation = false,
+    isImpersonation: boolean,
   ): Promise<string> {
     const payload = sessionTokenPayload({
       user,
@@ -453,15 +461,12 @@ export class AuthService {
   async refreshTokens(
     userId: number,
     isImpersonation = false,
-  ): Promise<{ access_token: string; refresh_token: string }> {
+  ): Promise<SessionTokens> {
     const user = await this.usersService.findOne(userId);
     if (!user) {
       throw new UnauthorizedException("Invalid user id");
     }
-    return {
-      access_token: await this.generateAccessToken(user, isImpersonation),
-      refresh_token: await this.generateRefreshToken(user, isImpersonation),
-    };
+    return this.sessionTokens(user, { isImpersonation });
   }
 
   async getProfile(userId: number): Promise<User> {
@@ -524,9 +529,7 @@ export class AuthService {
     await this.usersService.setPassword(user.id, password);
   }
 
-  async generateImpersonationTokens(
-    userId: number,
-  ): Promise<{ access_token: string; refresh_token: string }> {
+  async generateImpersonationTokens(userId: number): Promise<SessionTokens> {
     const user = await this.usersService.findOne(userId);
     if (!user) {
       throw new BadRequestException("User not found");
@@ -537,9 +540,6 @@ export class AuthService {
       );
     }
 
-    return {
-      access_token: await this.generateAccessToken(user, true),
-      refresh_token: await this.generateRefreshToken(user, true),
-    };
+    return this.sessionTokens(user, { isImpersonation: true });
   }
 }
