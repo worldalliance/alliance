@@ -1,9 +1,11 @@
 import { OtpError } from "@alliance/common/otp";
+import { R } from "@alliance/common/result";
 import { EventLog, EventType } from "src/eventlog/event-log.entity";
 import { MmsThread } from "src/mms/mms-thread.entity";
 import { MmsUnsubService } from "src/mms/mms-unsub.service";
 import { OptOutSource } from "src/mms/opt-out-source";
 import { welcomeMessage } from "src/notifs/textnotifcontents";
+import { OtpService } from "src/otp/otp.service";
 import { User } from "src/user/entities/user.entity";
 import request from "supertest";
 import { EntityManager, type Repository } from "typeorm";
@@ -295,6 +297,40 @@ describe("Phone verification (e2e)", () => {
     const member = await createMember();
     expect((await verify(member, phoneNumber)).status).toBe(204);
     expect((await reload(member)).phoneNumberUnsubscribed).toBe(true);
+  });
+
+  it("stops asking a member for a number once a code can't reach it", async () => {
+    const member = await createMember();
+    codes.failDelivery();
+    const refused = await sendCode(member, uniquePhone()).expect(503);
+    expect(refused.body.error).toBe(OtpError.DeliveryFailed);
+    expect((await reload(member)).phoneConfirmationRequired).toBe(false);
+  });
+
+  it("stops asking a member for a number once their guesses are throttled", async () => {
+    const member = await createMember();
+    const sent = await sendCode(member, uniquePhone()).expect(200);
+    jest
+      .spyOn(ctx.app.get(OtpService), "verify")
+      .mockResolvedValueOnce(
+        R.failure({ error: OtpError.Throttled, retryAt: new Date() }),
+      );
+
+    await post(member, "/user/phone/code/verify", {
+      challengeToken: sent.body.challengeToken,
+      code: codes.lastCode(),
+    }).expect(429);
+    expect((await reload(member)).phoneConfirmationRequired).toBe(false);
+  });
+
+  it("keeps asking a member whose wrong code isn't throttled", async () => {
+    const member = await createMember();
+    const sent = await sendCode(member, uniquePhone()).expect(200);
+    await post(member, "/user/phone/code/verify", {
+      challengeToken: sent.body.challengeToken,
+      code: wrongCode(codes.lastCode()),
+    }).expect(400);
+    expect((await reload(member)).phoneConfirmationRequired).toBe(true);
   });
 
   describe("a profile update without a code", () => {

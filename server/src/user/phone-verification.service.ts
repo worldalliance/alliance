@@ -1,3 +1,4 @@
+import { OtpError } from "@alliance/common/otp";
 import type { Result } from "@alliance/common/result";
 import { R } from "@alliance/common/result";
 import { Injectable } from "@nestjs/common";
@@ -38,13 +39,25 @@ export class PhoneVerificationService {
       select: { id: true },
     });
     const holdsContact = holder?.id === userId;
-    return this.otpService.start({
+    const started = await this.otpService.start({
       purpose: PHONE_PURPOSE,
       contact: { channel: OtpChannel.Sms, destination: phoneNumber },
       requester: { userId, holdsContact },
       ip,
       webOtpHost,
     });
+    if (!started.ok) await this.releaseFromConfirmation(userId);
+    return started;
+  }
+
+  /**
+   * A member whose number can't be confirmed goes on without one and isn't
+   * sent back to the phone step; they can still add a number in Settings.
+   */
+  private async releaseFromConfirmation(userId: number) {
+    await this.dataSource
+      .getRepository(User)
+      .update({ id: userId }, { phoneConfirmationRequired: false });
   }
 
   /**
@@ -65,7 +78,12 @@ export class PhoneVerificationService {
       code,
       ip,
     });
-    if (!verified.ok) return verified;
+    if (!verified.ok) {
+      if (verified.error.error === OtpError.Throttled) {
+        await this.releaseFromConfirmation(userId);
+      }
+      return verified;
+    }
     const phoneNumber = verified.value.destination;
 
     const announceMoves = await this.dataSource.transaction(async (manager) => {

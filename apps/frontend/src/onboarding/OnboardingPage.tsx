@@ -489,7 +489,8 @@ const OnboardingPage = () => {
             verify: phoneConfirmation.verify,
             busy: phoneConfirmation.busy || awaitingJoin,
             skip: () => {
-              if (user) deferPhoneStep(user.id);
+              const memberId = user?.id ?? joinedIdRef.current;
+              if (memberId !== undefined) deferPhoneStep(memberId);
               void enterPlatform();
             },
             logOut: continueParam !== null ? () => void logout() : undefined,
