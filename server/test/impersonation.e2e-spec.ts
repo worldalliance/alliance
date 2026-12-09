@@ -1,6 +1,8 @@
+import { NodeEnv } from "@alliance/common/node-env";
 import { setEnv } from "@alliance/common/set-env";
 import { AuthService } from "src/auth/auth.service";
 import { TokenMode } from "src/auth/dto/signin.dto";
+import { SessionService } from "src/auth/session.service";
 import {
   ACCESS_COOKIE,
   type JwtPayload,
@@ -13,6 +15,8 @@ import {
   closeTestApp,
   createTestApp,
   sessionCookies,
+  signAccessToken,
+  signImpersonationToken,
   type TestContext,
 } from "./e2e-test-utils";
 
@@ -23,6 +27,7 @@ describe("Impersonation (e2e)", () => {
   let userRepo: Repository<User>;
   let emails = 0;
   const appUrl = process.env.APP_URL;
+  const nodeEnv = process.env.NODE_ENV;
 
   const server = () => ctx.app.getHttpServer();
 
@@ -73,6 +78,10 @@ describe("Impersonation (e2e)", () => {
     ctx = await createTestApp([]);
     userRepo = ctx.dataSource.getRepository(User);
   }, 50000);
+
+  afterEach(() => {
+    setEnv("NODE_ENV", nodeEnv);
+  });
 
   afterAll(async () => {
     setEnv("APP_URL", appUrl);
@@ -215,5 +224,50 @@ describe("Impersonation (e2e)", () => {
       expect(claims(token).isImpersonation).toBe(true);
       expect(claims(token).impersonator).toBeUndefined();
     }
+  });
+
+  describe("the admin behind a session", () => {
+    const currentImpersonator = (token: string) =>
+      ctx.app.get(SessionService).currentImpersonator(claims(token));
+
+    it("is the one who started it", async () => {
+      const admin = await createUser({ admin: true, sessionGeneration: 3 });
+      const member = await createUser();
+      const { access } = await asAdmin(admin, member);
+      expect((await currentImpersonator(access))?.id).toBe(admin.id);
+    });
+
+    it.each([
+      ["is no longer an admin", { admin: false }],
+      ["has had their sessions revoked", { sessionGeneration: 1 }],
+      ["was deleted", { deletedAt: new Date() }],
+    ])("is nobody once that admin %s", async (_, change) => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const { access } = await asAdmin(admin, member);
+      await userRepo.update(admin.id, change);
+      expect(await currentImpersonator(access)).toBeNull();
+    });
+
+    it("is the same in production, unless that admin is a review account", async () => {
+      const admin = await createUser({ admin: true });
+      const { access } = await asAdmin(admin, await createUser());
+      setEnv("NODE_ENV", NodeEnv.Production);
+      expect((await currentImpersonator(access))?.id).toBe(admin.id);
+      await userRepo.update(admin.id, { isTestUser: true });
+      expect(await currentImpersonator(access)).toBeNull();
+    });
+
+    it("is nobody for a session begun before the admin was recorded", async () => {
+      const member = await createUser();
+      const legacy = signImpersonationToken(ctx.jwtService, member);
+      expect(await currentImpersonator(legacy)).toBeNull();
+    });
+
+    it("is nobody for a session that isn't impersonating", async () => {
+      const admin = await createUser({ admin: true });
+      const own = signAccessToken(ctx.jwtService, admin);
+      expect(await currentImpersonator(own)).toBeNull();
+    });
   });
 });

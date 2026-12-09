@@ -44,6 +44,24 @@ export class SessionService {
     }
   }
 
+  /** The admin who started an impersonation session, or null unless they are
+   * still an admin and {@link currentUser} would still accept the session they
+   * started it from. */
+  async currentImpersonator(session: JwtPayload): Promise<User | null> {
+    if (!session.isImpersonation || !session.impersonator) {
+      return null;
+    }
+    return this.userRepository.findOne({
+      where: {
+        ...sessionAccount({
+          userId: session.impersonator.id,
+          sessionGeneration: session.impersonator.sessionGeneration,
+        }),
+        admin: true,
+      },
+    });
+  }
+
   private accountOf(session: JwtPayload): FindOptionsWhere<User> {
     return sessionAccount({
       userId: session.sub,
