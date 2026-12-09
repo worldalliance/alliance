@@ -61,8 +61,8 @@ describe("koraHome", () => {
         offer: null,
         assignments: [assignment({ actionId: 7, reviewedSeconds })],
       }).userBatches[0].remainingMinutes;
-    expect(remaining(0)).toBe(15);
-    expect(remaining(10 * 60 + 1)).toBe(5);
+    expect(remaining(0)).toBe(12);
+    expect(remaining(7 * 60 + 1)).toBe(5);
     expect(remaining(20 * 60)).toBe(0);
   });
 
@@ -72,7 +72,7 @@ describe("koraHome", () => {
         now,
         offer: null,
         assignments: [
-          assignment({ actionId: 7, reviewedSeconds: 600, ...overrides }),
+          assignment({ actionId: 7, reviewedSeconds: 420, ...overrides }),
         ],
       }).userBatches[0].remainingMinutes;
     expect(remaining({})).toBe(5);

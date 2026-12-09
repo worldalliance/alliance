@@ -89,7 +89,7 @@ describe("Kora review action output (e2e)", () => {
     await upload({
       prefix: "O",
       count: 2,
-      seconds: 450,
+      seconds: 360,
       riskIds: [KoraCategory.Privacy, KoraCategory.SexualGrooming],
     });
     const kora = await liveAction(

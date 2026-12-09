@@ -74,9 +74,9 @@ export function koraActionFixtures(context: () => TestContext) {
     if (!uploaded.ok) throw new Error(JSON.stringify(uploaded.error));
     return uploaded.value.batch;
   };
-  /** Two conversations of 7½ estimated minutes, which an action's 15 minutes holds exactly. */
+  /** Two conversations of 6 estimated minutes, which an action's 12 minutes holds exactly. */
   const uploadTwo = (prefix = "A") =>
-    upload({ prefix, count: 2, seconds: 450 });
+    upload({ prefix, count: 2, seconds: 360 });
   const member = () =>
     request
       .agent(context().app.getHttpServer())
