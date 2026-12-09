@@ -8,6 +8,7 @@ import {
 } from "src/user/entities/contract-event.entity";
 import { OnetimeInvite } from "src/user/entities/onetime-invite.entity";
 import { inviteClaimableSql, inviteClaimedSql } from "src/user/invite-claim";
+import { escapeLike } from "src/utils/escape-like";
 import type { Repository } from "src/utils/Repository";
 import { Brackets, In, type SelectQueryBuilder } from "typeorm";
 import {
@@ -47,8 +48,6 @@ const CONTACT_METHOD_SQL: Record<WaitlistContactMethod, string> = {
   [WaitlistContactMethod.Email]: "entry.email IS NOT NULL",
   [WaitlistContactMethod.Phone]: "entry.phoneNumber IS NOT NULL",
 };
-
-const escapeLike = (text: string): string => text.replace(/[\\%_]/g, "\\$&");
 
 @Injectable()
 export class WaitlistEntryAdminService {
