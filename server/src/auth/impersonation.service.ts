@@ -8,6 +8,11 @@ import { AuthService } from "./auth.service";
 import { isRefusedReviewAccount } from "./review-account";
 import type { SessionTokens } from "./tokens";
 
+// Postgres fails a query for an id past its int range rather than matching
+// nothing.
+const isPossibleMemberId = (id: number): boolean =>
+  id > 0 && id <= 2_147_483_647;
+
 @Injectable()
 export class ImpersonationService {
   constructor(
@@ -16,7 +21,9 @@ export class ImpersonationService {
   ) {}
 
   async start(memberId: number): Promise<SessionTokens> {
-    const user = await this.usersService.findOne(memberId);
+    const user = isPossibleMemberId(memberId)
+      ? await this.usersService.findOne(memberId)
+      : null;
     if (!user) {
       throw new BadRequestException("User not found");
     }

@@ -82,4 +82,11 @@ describe("Impersonation (e2e)", () => {
     const refreshed = await returning.get("/auth/me").expect(200);
     expect(refreshed.body).toMatchObject(viewing);
   });
+
+  it("answers 400 for a member number past the id range", async () => {
+    await request(server())
+      .get("/auth/impersonate/2147483648")
+      .set(bearer(ctx.adminAccessToken))
+      .expect(400);
+  });
 });
