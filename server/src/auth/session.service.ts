@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "src/user/entities/user.entity";
 import type { FindOptionsWhere, Repository } from "typeorm";
@@ -60,6 +64,12 @@ export class SessionService {
         admin: true,
       },
     });
+  }
+
+  async assertImpersonator(session: JwtPayload): Promise<void> {
+    if (!(await this.currentImpersonator(session))) {
+      throw new ForbiddenException("Not impersonating as a current admin.");
+    }
   }
 
   private accountOf(session: JwtPayload): FindOptionsWhere<User> {
