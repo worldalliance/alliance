@@ -8,3 +8,4 @@
 - claude:f97fb51f-9372-44a3-b501-57a16d0a6cf7 (subagent)
 - claude:dc52cf91-5202-45d1-a41c-7dd6c5fd918d (subagent)
 - claude:e6303788-d281-4a57-9120-d292eeda8dbf (subagent)
+- claude:2d04eae2-3206-4d44-a851-db49ac3fd3f6 (subagent)

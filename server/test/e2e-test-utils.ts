@@ -214,7 +214,7 @@ export function signImpersonationToken(
     sessionTokenPayload({
       user: withDefaultGeneration(user),
       tokenType: JWTTokenType.access,
-      isImpersonation: true,
+      impersonation: { impersonator: undefined },
     }),
     {
       secret: process.env.JWT_SECRET,

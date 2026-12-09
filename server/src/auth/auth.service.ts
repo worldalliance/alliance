@@ -50,6 +50,7 @@ import {
   sessionTokenPayload,
   verifyMailedToken,
   type GuestJwtPayload,
+  type Impersonation,
   type JwtPayload,
   type MailedJwtPayload,
   type SessionTokens,
@@ -422,22 +423,22 @@ export class AuthService {
 
   async sessionTokens(
     user: User,
-    { isImpersonation = false }: { isImpersonation?: boolean } = {},
+    impersonation?: Impersonation,
   ): Promise<SessionTokens> {
     return {
-      access_token: await this.generateAccessToken(user, isImpersonation),
-      refresh_token: await this.generateRefreshToken(user, isImpersonation),
+      access_token: await this.generateAccessToken(user, impersonation),
+      refresh_token: await this.generateRefreshToken(user, impersonation),
     };
   }
 
   private async generateRefreshToken(
     user: User,
-    isImpersonation: boolean,
+    impersonation: Impersonation | undefined,
   ): Promise<string> {
     const payload = sessionTokenPayload({
       user,
       tokenType: JWTTokenType.refresh,
-      isImpersonation,
+      impersonation,
     });
     const token = await this.jwtService.signAsync(payload, {
       expiresIn: "14d",
@@ -448,25 +449,25 @@ export class AuthService {
 
   private async generateAccessToken(
     user: User,
-    isImpersonation: boolean,
+    impersonation: Impersonation | undefined,
   ): Promise<string> {
     const payload = sessionTokenPayload({
       user,
       tokenType: JWTTokenType.access,
-      isImpersonation,
+      impersonation,
     });
     return this.jwtService.signAsync(payload, { expiresIn: "1d" });
   }
 
   async refreshTokens(
     userId: number,
-    isImpersonation = false,
+    impersonation?: Impersonation,
   ): Promise<SessionTokens> {
     const user = await this.usersService.findOne(userId);
     if (!user) {
       throw new UnauthorizedException("Invalid user id");
     }
-    return this.sessionTokens(user, { isImpersonation });
+    return this.sessionTokens(user, impersonation);
   }
 
   async getProfile(userId: number): Promise<User> {

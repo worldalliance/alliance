@@ -58,6 +58,7 @@ import { siteUrlForRequest } from "./site-url";
 import {
   extractGuestTokenFromCookie,
   extractRefreshTokenFromCookie,
+  impersonationOf,
   type JwtRequest,
   sessionFromRequest,
 } from "./tokens";
@@ -327,9 +328,8 @@ export class AuthController {
         : TokenMode.Header);
     this.clearHeaderModeCookies(res, mode);
     const userId: number = req.user.sub;
-    const isImpersonation = req.user.isImpersonation ?? false;
     const { access_token, refresh_token } =
-      await this.authService.refreshTokens(userId, isImpersonation);
+      await this.authService.refreshTokens(userId, impersonationOf(req.user));
     return new RefreshTokensResponseDto(
       this.deliverTokens({ res, mode, access_token, refresh_token }),
     );

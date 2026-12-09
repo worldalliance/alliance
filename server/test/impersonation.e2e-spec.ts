@@ -1,5 +1,11 @@
 import { setEnv } from "@alliance/common/set-env";
-import { REFRESH_COOKIE } from "src/auth/tokens";
+import { AuthService } from "src/auth/auth.service";
+import { TokenMode } from "src/auth/dto/signin.dto";
+import {
+  ACCESS_COOKIE,
+  type JwtPayload,
+  REFRESH_COOKIE,
+} from "src/auth/tokens";
 import { User } from "src/user/entities/user.entity";
 import request from "supertest";
 import type { Repository } from "typeorm";
@@ -20,12 +26,13 @@ describe("Impersonation (e2e)", () => {
 
   const server = () => ctx.app.getHttpServer();
 
-  const createUser = (): Promise<User> =>
+  const createUser = (overrides: Partial<User> = {}): Promise<User> =>
     userRepo.save(
       userRepo.create({
         name: "Member Lulu Fernwhistle",
         email: `impersonation-${emails++}@example.com`,
         password: "pass",
+        ...overrides,
       }),
     );
 
@@ -37,6 +44,29 @@ describe("Impersonation (e2e)", () => {
       ?.split(";")[0]
       .slice(name.length + 1);
   };
+
+  const claims = (token: string | undefined): JwtPayload => {
+    expect(token).toBeTruthy();
+    return ctx.jwtService.decode(token ?? "");
+  };
+
+  const start = async (refreshToken: string, member: User) => {
+    const res = await request(server())
+      .get(`/auth/impersonate/${member.id}`)
+      .set("Cookie", `${REFRESH_COOKIE}=${refreshToken}`)
+      .expect(302);
+    return {
+      access: cookie(res, ACCESS_COOKIE) ?? "",
+      refresh: cookie(res, REFRESH_COOKIE) ?? "",
+    };
+  };
+
+  const asAdmin = async (admin: User, member: User) => {
+    const own = await ctx.app.get(AuthService).sessionTokens(admin);
+    return start(own.refresh_token, member);
+  };
+
+  const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
   beforeAll(async () => {
     process.env.APP_URL = APP_URL;
@@ -113,5 +143,77 @@ describe("Impersonation (e2e)", () => {
       .get("/auth/impersonate/2147483648")
       .set("Cookie", await sessionCookies(ctx.app, ctx.adminUserId))
       .expect(400);
+  });
+
+  it("records the admin who started it, through refresh", async () => {
+    const admin = await createUser({ admin: true, sessionGeneration: 3 });
+    const member = await createUser();
+
+    const { access, refresh } = await asAdmin(admin, member);
+    const recorded = {
+      sub: member.id,
+      isImpersonation: true,
+      impersonator: { id: admin.id, sessionGeneration: 3 },
+    };
+    expect(claims(access)).toMatchObject(recorded);
+
+    await userRepo.increment({ id: admin.id }, "sessionGeneration", 1);
+    const refreshed = await request(server())
+      .post("/auth/refresh")
+      .set("Cookie", `${REFRESH_COOKIE}=${refresh}`)
+      .expect(200);
+    for (const name of [ACCESS_COOKIE, REFRESH_COOKIE]) {
+      expect(claims(cookie(refreshed, name))).toMatchObject(recorded);
+    }
+  });
+
+  it("keeps the original admin when an impersonated admin impersonates again", async () => {
+    const admin = await createUser({ admin: true, sessionGeneration: 3 });
+    const otherAdmin = await createUser({ admin: true, sessionGeneration: 5 });
+    const member = await createUser();
+    const { refresh } = await asAdmin(admin, otherAdmin);
+
+    const again = await start(refresh, member);
+    expect(claims(again.access)).toMatchObject({
+      sub: member.id,
+      impersonator: { id: admin.id, sessionGeneration: 3 },
+    });
+  });
+
+  // Recording the impersonated admin would hand their session to whoever was
+  // impersonating them.
+  it("records nobody when an impersonated admin impersonates again in a session begun before the admin was recorded", async () => {
+    const otherAdmin = await createUser({ admin: true });
+    const member = await createUser();
+    const legacy = await ctx.app
+      .get(AuthService)
+      .sessionTokens(otherAdmin, { impersonator: undefined });
+    const started = claims((await start(legacy.refresh_token, member)).access);
+    expect(started).toMatchObject({ sub: member.id, isImpersonation: true });
+    expect(started.impersonator).toBeUndefined();
+  });
+
+  // Losing the mark on refresh would make it an ordinary member session.
+  it("stays an impersonation through refresh when begun before the admin was recorded", async () => {
+    const member = await createUser();
+    const legacy = ctx.jwtService.sign(
+      {
+        sub: member.id,
+        email: member.email,
+        sessionGeneration: 0,
+        tokenType: "refresh",
+        isImpersonation: true,
+      },
+      { secret: process.env.JWT_REFRESH_SECRET },
+    );
+
+    const { body } = await request(server())
+      .post(`/auth/refresh?mode=${TokenMode.Header}`)
+      .set(bearer(legacy))
+      .expect(200);
+    for (const token of [body.access_token, body.refresh_token]) {
+      expect(claims(token).isImpersonation).toBe(true);
+      expect(claims(token).impersonator).toBeUndefined();
+    }
   });
 });

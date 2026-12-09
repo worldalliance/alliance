@@ -6,7 +6,12 @@ import {
 import { UserService } from "src/user/user.service";
 import { AuthService } from "./auth.service";
 import { isRefusedReviewAccount } from "./review-account";
-import type { SessionTokens } from "./tokens";
+import {
+  generationOf,
+  impersonationOf,
+  type JwtPayload,
+  type SessionTokens,
+} from "./tokens";
 
 // Postgres fails a query for an id past its int range rather than matching
 // nothing.
@@ -20,7 +25,11 @@ export class ImpersonationService {
     private usersService: UserService,
   ) {}
 
-  async start(memberId: number): Promise<SessionTokens> {
+  async start(params: {
+    memberId: number;
+    session: JwtPayload;
+  }): Promise<SessionTokens> {
+    const { memberId, session } = params;
     const user = isPossibleMemberId(memberId)
       ? await this.usersService.findOne(memberId)
       : null;
@@ -32,6 +41,14 @@ export class ImpersonationService {
         "Review accounts can't be impersonated in production",
       );
     }
-    return this.authService.sessionTokens(user, { isImpersonation: true });
+    return this.authService.sessionTokens(
+      user,
+      impersonationOf(session) ?? {
+        impersonator: {
+          id: session.sub,
+          sessionGeneration: generationOf(session),
+        },
+      },
+    );
   }
 }

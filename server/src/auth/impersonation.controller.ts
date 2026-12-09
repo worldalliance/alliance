@@ -13,12 +13,13 @@ import {
   ApiOperation,
   ApiResponse,
 } from "@nestjs/swagger";
-import type { Request as ExpressRequest, Response } from "express";
+import type { Response } from "express";
 import { AuthService } from "./auth.service";
 import { RefreshTokenGuard } from "./guards/refresh.guard";
 import { SessionAdminGuard } from "./guards/session-admin.guard";
 import { ImpersonationService } from "./impersonation.service";
 import { siteUrlForRequest } from "./site-url";
+import type { JwtRequest } from "./tokens";
 
 @ApiBearerAuth()
 @ApiCookieAuth()
@@ -41,11 +42,14 @@ export class ImpersonationController {
   })
   async start(
     @Param("userId", ParseIntPipe) userId: number,
-    @Request() req: ExpressRequest,
+    @Request() req: JwtRequest,
     @Res() res: Response,
   ): Promise<void> {
     const { access_token, refresh_token } =
-      await this.impersonationService.start(userId);
+      await this.impersonationService.start({
+        memberId: userId,
+        session: req.user,
+      });
     this.authService.setAuthCookies(res, access_token, refresh_token);
     res.redirect(siteUrlForRequest(req) + "/tasks");
   }
