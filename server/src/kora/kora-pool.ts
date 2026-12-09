@@ -10,7 +10,7 @@ import { WORDS_PER_MINUTE } from "./kora-upload";
 export const KORA_RELEASE_AFTER_HOURS = 24;
 
 /** An assignment started from a Kora review action holds this much estimated review time. */
-export const KORA_ACTION_BUDGET_SECONDS = 15 * 60;
+export const KORA_ACTION_BUDGET_SECONDS = 12 * 60;
 
 /** A transcript with more words than this takes longer than an action's budget to read. */
 const KORA_LONG_WORDS = (KORA_ACTION_BUDGET_SECONDS / 60) * WORDS_PER_MINUTE;

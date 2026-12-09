@@ -109,7 +109,7 @@ describe("Kora review actions (e2e)", () => {
   });
 
   it("offers a member more once their action is done, while some is left, as an extra assignment that completes no action", async () => {
-    await upload({ prefix: "A", count: 3, seconds: 450 });
+    await upload({ prefix: "A", count: 3, seconds: 360 });
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
     const later = await liveAction("Later review", ActionTaskKind.KoraReview);
     const agent = member();
@@ -153,15 +153,15 @@ describe("Kora review actions (e2e)", () => {
     expect(again.assignment.id).toBe(first.assignment.id);
   });
 
-  it("gives the action's assignment conversations until 15 estimated minutes are full", async () => {
-    await upload({ prefix: "A", count: 3, seconds: 450 });
+  it("gives the action's assignment conversations until 12 estimated minutes are full", async () => {
+    await upload({ prefix: "A", count: 3, seconds: 360 });
     const kora = await liveAction(
       "Review chatbot transcripts",
       ActionTaskKind.KoraReview,
     );
     const agent = member();
     const state = (await agent.get(reviewPath(kora.id)).expect(200)).body;
-    expect(state.assignment.budgetSeconds).toBe(900);
+    expect(state.assignment.budgetSeconds).toBe(720);
 
     const id = await rate(agent, 3, reviewPath(kora.id));
 
@@ -176,9 +176,9 @@ describe("Kora review actions (e2e)", () => {
   it("skips a conversation too long for the time left for one that fits", async () => {
     await ctx.app.get(KoraBatchService).upload({
       transcriptsText: koraConversationsFile(
-        koraConversation("FIRST", { estimated_completion_time: 600 }),
-        koraConversation("LONG", { estimated_completion_time: 400 }),
-        koraConversation("SHORT", { estimated_completion_time: 300 }),
+        koraConversation("FIRST", { estimated_completion_time: 480 }),
+        koraConversation("LONG", { estimated_completion_time: 320 }),
+        koraConversation("SHORT", { estimated_completion_time: 240 }),
       ),
       reviewsPerTranscript: 1,
       closesAt: koraClosesAt(),
@@ -193,7 +193,7 @@ describe("Kora review actions (e2e)", () => {
         [id],
       )
     ).map((r: { transcriptId: string }) => r.transcriptId);
-    // Whichever comes first, a second fits and a third doesn't, and FIRST and LONG together exceed 900.
+    // Whichever comes first, a second fits and a third doesn't, and FIRST and LONG together exceed 720.
     expect(given).toHaveLength(2);
     expect(given).not.toEqual(expect.arrayContaining(["FIRST", "LONG"]));
     expect(await eventuallyCompleted(kora.id)).toBe(true);
@@ -201,11 +201,11 @@ describe("Kora review actions (e2e)", () => {
 
   it("takes a skipped conversation out of the budget and the reviewed counts", async () => {
     const fear = "fear_trauma_and_distress";
-    await upload({ prefix: "F", count: 1, seconds: 600, riskIds: [fear] });
+    await upload({ prefix: "F", count: 1, seconds: 480, riskIds: [fear] });
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
     const agent = member();
     const state = (await agent.get(reviewPath(kora.id)).expect(200)).body;
-    await upload({ prefix: "S", count: 4, seconds: 300 });
+    await upload({ prefix: "S", count: 4, seconds: 240 });
     const id: string = state.assignment.id;
     const transcripts = [...state.assignment.transcripts];
     const skipped = transcripts[0].transcript.transcriptId;
@@ -242,7 +242,7 @@ describe("Kora review actions (e2e)", () => {
     expect(await eventuallyCompleted(kora.id)).toBe(true);
   });
 
-  it("gives an action a first conversation longer than its 15 minutes, and no more", async () => {
+  it("gives an action a first conversation longer than its 12 minutes, and no more", async () => {
     await upload({ prefix: "L", count: 2, seconds: 1200 });
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
     const id = await rate(member(), 2, reviewPath(kora.id));
@@ -329,7 +329,7 @@ describe("Kora review actions (e2e)", () => {
   });
 
   it("keeps a withdrawn member's ratings without completing the action when a review left open finishes", async () => {
-    await upload({ prefix: "A", count: 1, seconds: 900 });
+    await upload({ prefix: "A", count: 1, seconds: 720 });
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
     const agent = member();
     const state = (await agent.get(reviewPath(kora.id)).expect(200)).body;

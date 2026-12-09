@@ -69,8 +69,8 @@ describe("Kora long transcripts (e2e)", () => {
     state: ReviewState,
   ) => (await review.finish(browser, state)).given.sort();
 
-  it("gives a member a conversation over 3750 words only once they review more after finishing their action", async () => {
-    await upload({ AT_LIMIT: 3750, OVER: 3751 });
+  it("gives a member a conversation over 3000 words only once they review more after finishing their action", async () => {
+    await upload({ AT_LIMIT: 3000, OVER: 3001 });
     const action = await liveAction("Review", ActionTaskKind.KoraReview);
     const agent = member();
     const inAction: ReviewState = (
@@ -106,7 +106,7 @@ describe("Kora long transcripts (e2e)", () => {
     ]);
   });
 
-  it("gives external reviewers conversations over 3750 words", async () => {
+  it("gives external reviewers conversations over 3000 words", async () => {
     await upload({ SHORT: 100, LONG: 5000 });
     const browser = await review.participant();
 
