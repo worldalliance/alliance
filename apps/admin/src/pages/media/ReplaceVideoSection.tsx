@@ -21,7 +21,7 @@ import { useToast } from "../../ui/ToastProvider";
 import { replacementFilesError } from "./mediaRules";
 
 const FFMPEG_COMMAND =
-  "ffmpeg -i input.mp4 -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M -vf scale=-2:720 -c:a aac -b:a 128k -f hls -hls_time 6 -hls_list_size 0 -hls_flags independent_segments -master_pl_name playlist.m3u8 -profile:v high -pix_fmt yuv420p output.m3u8";
+  'ffmpeg -i input.mp4 -map 0:v:0 -map "0:a:0?" -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M -vf scale=-2:720 -c:a aac -b:a 128k -f hls -hls_time 6 -hls_list_size 0 -hls_flags independent_segments -master_pl_name playlist.m3u8 -profile:v high -pix_fmt yuv420p output.m3u8';
 
 const STATE_TEXT = {
   [SaveState.Saving]: "Replacing…",

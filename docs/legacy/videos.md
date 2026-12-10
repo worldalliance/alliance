@@ -40,6 +40,7 @@ ffmpeg \
   -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M \
   -vf scale=-2:720 \
   -c:a aac -b:a 128k \
+  -profile:v high -pix_fmt yuv420p \
   -c:s webvtt \
   -metadata:s:s:0 language=eng \
   -f hls \
@@ -53,13 +54,14 @@ ffmpeg \
 
 For a video with no sound, leave out `-map 0:a:0` and `a:0,`.
 
-b) For videos that **already have** subtitles:
+b) For videos that **already have** subtitles in the picture:
 
 Run:
 
 ```
 ffmpeg \
   -i alliance_video.mp4 \
+  -map 0:v:0 -map "0:a:0?" \
   -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M \
   -vf scale=-2:720 \
   -c:a aac -b:a 128k \
@@ -73,7 +75,7 @@ ffmpeg \
   output.m3u8
 ```
 
-change any settings as desired, but importantly we hardcode playlist.m3u8 as the master playlist output name for playback in `VideoPlayer.tsx`, so don't change that.
+change any settings as desired, but importantly we hardcode playlist.m3u8 as the master playlist output name for playback in `shared/lib/useVideoSource.ts`, so don't change that.
 
 **4. Upload**
 

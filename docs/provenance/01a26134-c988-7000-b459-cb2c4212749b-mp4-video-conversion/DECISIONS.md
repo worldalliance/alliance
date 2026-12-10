@@ -18,3 +18,5 @@
 - **The form follows its own conversion, then fills the block.** The finished video lands on the user whose content was shown when the upload began, unless the admin has given them another video since, which the form then says. After leaving the editor, staff pick the video from the library, where running and failed conversions also show.
 - **`XMLHttpRequest` for the upload**, since `fetch` reports no upload progress and a 1 GB upload needs it.
 - **SDK versions differ.** `@aws-sdk/s3-presigned-post` is pinned to the installed S3 client's version, since a newer one brings a second client whose types clash. `@aws-sdk/client-mediaconvert` is newer, for the probe fields the job needs.
+- **Hand-made files must include `playlist.m3u8`**, checked by the form and the server. The player asks for nothing else, so a replacement without it deleted the working playlist and broke the video everywhere.
+- **The later of two uploads to a block wins**, whichever finishes first. A video an earlier upload put there doesn't count as the admin choosing another.

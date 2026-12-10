@@ -1,4 +1,5 @@
 import { refusalMessage } from "@alliance/common/errorMessage";
+import { masterPlaylistProblem } from "@alliance/common/video-src";
 // eslint-disable-next-line api-client/named-hooks-only -- file upload; its result is used once, not cached
 import { videosUploadVideoAdmin } from "@alliance/shared/client";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
@@ -26,8 +27,9 @@ export function VideoFilesField({
     if (files.length === 0) return;
     setPicked(files);
 
-    if (!files.some((file) => file.name.endsWith(".m3u8"))) {
-      setUploadError("At least one .m3u8 playlist file is required");
+    const problem = masterPlaylistProblem(files.map((file) => file.name));
+    if (problem) {
+      setUploadError(problem);
       setPicked(NO_FILES);
       return;
     }
@@ -66,7 +68,7 @@ export function VideoFilesField({
     <div className="flex flex-col gap-2">
       <Field
         label="Video files"
-        help="Choose the .m3u8 playlist with its .ts segments and any .vtt files."
+        help="Choose playlist.m3u8 with the other playlists, .ts segments and any .vtt files."
         error={uploadError}
       >
         {(control) => (

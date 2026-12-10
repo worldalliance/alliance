@@ -105,14 +105,12 @@ it("refreshes the video only once the server accepts the replacement", async () 
   expect(detailInvalidated()).toBe(true);
 });
 
-it("sends nothing without a playlist", async () => {
+it("sends nothing without playlist.m3u8", async () => {
   renderForm();
-  choose(["segment_000.ts"]);
+  choose(["output.m3u8", "segment_000.ts"]);
   press();
 
-  expect(
-    await screen.findByText("At least one .m3u8 playlist file is required"),
-  ).toBeTruthy();
+  expect(await screen.findByText(/Include playlist\.m3u8/)).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(requests).toBe(0);
 });

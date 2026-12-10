@@ -18,14 +18,14 @@ it("asks for files when none are chosen", () => {
   );
 });
 
-it("asks for a playlist when only segments are chosen", () => {
-  expect(replacementFilesError(files(["segment_000.ts"]))).toBe(
-    "At least one .m3u8 playlist file is required",
-  );
+it("asks for playlist.m3u8 when only other files are chosen", () => {
+  expect(
+    replacementFilesError(files(["output.m3u8", "segment_000.ts"])),
+  ).toContain("Include playlist.m3u8");
 });
 
 it("accepts a playlist with its segments", () => {
   expect(
-    replacementFilesError(files(["output.m3u8", "segment_000.ts"])),
+    replacementFilesError(files(["playlist.m3u8", "segment_000.ts"])),
   ).toBeNull();
 });

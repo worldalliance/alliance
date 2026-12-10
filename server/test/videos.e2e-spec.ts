@@ -51,9 +51,9 @@ describe("Videos (e2e)", () => {
     const response = await request(ctx.app.getHttpServer())
       .post("/videos/upload")
       .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
-      .attach("files", Buffer.from("fake-video-data"), {
-        filename: "test.mp4",
-        contentType: "video/mp4",
+      .attach("files", Buffer.from("fake-m3u8"), {
+        filename: "playlist.m3u8",
+        contentType: "application/vnd.apple.mpegurl",
       })
       .expect(201);
 
@@ -308,6 +308,25 @@ describe("Videos (e2e)", () => {
     expect(replaced.dateUpdated.getTime()).toBeGreaterThan(
       video.dateUpdated.getTime(),
     );
+  });
+
+  it("refuses a replacement without playlist.m3u8, and deletes nothing", async () => {
+    const video = await videoRepo.save(
+      videoRepo.create({
+        key: "videos/test-replace-no-master",
+        originalFilename: "replace.mp4",
+        mime: "video/mp4",
+        size: 3000,
+      }),
+    );
+    mockSend.mockClear();
+    const response = await request(ctx.app.getHttpServer())
+      .post(`/videos/${video.id}/replace`)
+      .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+      .attach("files", Buffer.from("fake-m3u8"), "output.m3u8")
+      .expect(400);
+    expect(response.body.message).toContain("Include playlist.m3u8");
+    expect(mockSend).not.toHaveBeenCalled();
   });
 
   it("answers 404 for a video deleted while its content is replaced", async () => {

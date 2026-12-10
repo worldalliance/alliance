@@ -1,7 +1,10 @@
-import { VIDEO_POSTER_FILENAME } from "@alliance/common/video-src";
+import {
+  MASTER_PLAYLIST,
+  VIDEO_POSTER_FILENAME,
+} from "@alliance/common/video-src";
 import type { Video } from "./entities/video.entity";
 
-export const MASTER_PLAYLIST = "playlist.m3u8";
+export { MASTER_PLAYLIST };
 
 /** The folder holding what the video plays now. */
 export const currentFolder = (

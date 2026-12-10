@@ -156,7 +156,7 @@ it("shows the new segments and reloads the player after a replace", async () => 
   const player = document.querySelector("video");
   const firstSource = player?.src;
   expect(firstSource).toContain("/videos/7/playlist.m3u8");
-  await replaceWith(["output.m3u8", "segment_new.ts"]);
+  await replaceWith(["playlist.m3u8", "segment_new.ts"]);
 
   expect(await screen.findByText("segment_new.ts")).toBeTruthy();
   expect(screen.queryByText("segment_000.ts")).toBeNull();
@@ -166,7 +166,7 @@ it("shows the new segments and reloads the player after a replace", async () => 
   // A cache can still hold the old playlist under the plain URL.
   expect(reloaded?.src).not.toBe(firstSource);
   canPlay.mockRestore();
-  expect(replacedWith).toEqual([["output.m3u8", "segment_new.ts"]]);
+  expect(replacedWith).toEqual([["playlist.m3u8", "segment_new.ts"]]);
 });
 
 it("says a video with a malformed id is not found", async () => {

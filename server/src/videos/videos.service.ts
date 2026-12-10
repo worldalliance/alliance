@@ -1,5 +1,8 @@
 import { VideoConversionStatus } from "@alliance/common/video-conversion";
-import { VIDEO_POSTER_FILENAME } from "@alliance/common/video-src";
+import {
+  masterPlaylistProblem,
+  VIDEO_POSTER_FILENAME,
+} from "@alliance/common/video-src";
 import {
   DeleteObjectCommand,
   ListObjectsV2Command,
@@ -44,6 +47,8 @@ export class VideosService {
   ) {}
 
   private assertBroadlyPlayable(files: Express.Multer.File[]): void {
+    const problem = masterPlaylistProblem(files.map((f) => f.originalname));
+    if (problem) throw new BadRequestException(problem);
     const unsupported = findUnsupportedVideoCodec(files);
     if (unsupported) {
       throw new BadRequestException(
