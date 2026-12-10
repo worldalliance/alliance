@@ -14,6 +14,7 @@ import {
   useNavigate,
   useNavigation,
 } from "react-router";
+import { ImpersonationBar } from "./components/impersonation/ImpersonationBar";
 import { useAuth } from "./lib/AuthContext";
 import { isPhoneStepDeferred, phoneStepHref } from "./onboarding/flow";
 
@@ -126,6 +127,7 @@ export default function AppLayout() {
 
   return (
     <TaskFlowReturnProvider>
+      {isImpersonation && user && <ImpersonationBar user={user} />}
       <TaskFlowCompletionProvider>
         <Outlet />
       </TaskFlowCompletionProvider>
@@ -139,20 +141,6 @@ export default function AppLayout() {
           {[...Array(100)].map((_, index) => (
             <span key={index} className="text-white text-sm !font-mono">
               staging
-            </span>
-          ))}
-        </div>
-      )}
-      {isImpersonation && (
-        <div
-          className={cn(
-            zIndex.nav,
-            "fixed top-0 left-0 right-0 h-6 bg-amber-500 flex flex-row gap-1",
-          )}
-        >
-          {[...Array(100)].map((_, index) => (
-            <span key={index} className="text-white text-sm !font-mono">
-              impersonation
             </span>
           ))}
         </div>

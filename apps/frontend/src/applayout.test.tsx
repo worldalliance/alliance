@@ -68,6 +68,19 @@ const openAs = (
   return screen.getByTestId("where").textContent;
 };
 
+it.each([
+  ["shows", true],
+  ["doesn't show", false],
+])(
+  "%s the impersonation bar when isImpersonation is %p",
+  (_, isImpersonation) => {
+    openAs("/tasks", { user: testAuthUser, isImpersonation });
+    expect(
+      screen.queryAllByRole("region", { name: "Impersonation" }),
+    ).toHaveLength(isImpersonation ? 1 : 0);
+  },
+);
+
 const signed = {
   ...testAuthUser,
   hasActiveContract: true,
@@ -104,6 +117,15 @@ it.each([
   ["the app's KORA review", koraActionReviewPath(7), { user: signed }],
 ])("lets %s through", (_who, path, as) => {
   expect(openAs(path, as)).toBe(path);
+});
+
+it("puts the way back to admin ahead of the page", () => {
+  openAs("/tasks", { user: testAuthUser, isImpersonation: true });
+  const back = screen.getByRole("button", { name: "Back to admin" });
+  expect(
+    back.compareDocumentPosition(screen.getByTestId("where")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });
 
 afterEach(() => sessionStorage.clear());

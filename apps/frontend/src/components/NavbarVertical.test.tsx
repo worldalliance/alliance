@@ -34,7 +34,7 @@ function renderNav({
   path?: string;
 }) {
   const { wrapper: Queries } = queryWrapper();
-  render(
+  return render(
     <Queries>
       <MemoryRouter initialEntries={[path]}>
         <AuthContext.Provider value={authValue({ user })}>
@@ -102,4 +102,13 @@ it("shows members no admin panel link", () => {
   expect(
     screen.queryByRole("link", { name: "Open in admin panel" }),
   ).toBeNull();
+});
+
+it("leaves no width behind for a page without the side nav", () => {
+  const width = () =>
+    document.documentElement.style.getPropertyValue("--nav-width");
+  const { unmount } = renderNav({ immersive: false });
+  expect(width()).not.toBe("");
+  unmount();
+  expect(width()).toBe("");
 });

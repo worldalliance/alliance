@@ -6,7 +6,6 @@ import { cn } from "@alliance/shared/styles/util";
 import { useOutsideClick } from "@alliance/sharedweb/lib/useOutsideClick";
 import { Menu, Search, X } from "lucide-react";
 import {
-  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -46,49 +45,21 @@ export function NavbarTopBar({
   const searchContainerRef = useOutsideClick(() => setSearchExpanded(false));
   const navbarTopBarRef = useRef<HTMLDivElement | null>(null);
 
-  const updateNavbarTopBarHeight = useCallback(() => {
-    if (navbarTopBarRef.current) {
-      document.documentElement.style.setProperty(
-        "--navbar-top-bar-height",
-        `${navbarTopBarRef.current.offsetHeight}px`,
-      );
-    }
-  }, []);
-
   useLayoutEffect(() => {
-    updateNavbarTopBarHeight();
-
-    const handleResize = () => {
-      updateNavbarTopBarHeight();
-    };
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [updateNavbarTopBarHeight, searchExpanded]);
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    if (!isAuthenticated) {
+    const header = navbarTopBarRef.current;
+    const publish = () =>
       document.documentElement.style.setProperty(
         "--navbar-top-bar-height",
-        "0px",
+        `${header?.offsetHeight ?? 0}px`,
       );
-      return;
-    }
-
-    if (
-      document.documentElement.style.getPropertyValue(
-        "--navbar-top-bar-height",
-      ) === "0px"
-    ) {
-      requestAnimationFrame(() => {
-        updateNavbarTopBarHeight();
-      });
-    }
-  }, [isAuthenticated, updateNavbarTopBarHeight]);
+    publish();
+    if (!header) return;
+    const observer = new ResizeObserver(publish);
+    // The impersonation bar changes only the header's padding, which the
+    // default content box leaves out.
+    observer.observe(header, { box: "border-box" });
+    return () => observer.disconnect();
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (immersive) {
@@ -112,7 +83,7 @@ export function NavbarTopBar({
   return (
     <header
       className={cn(
-        "z-20 flex items-center justify-between gap-2.5 px-3 py-2 md:px-4",
+        "z-20 flex items-center justify-between gap-2.5 px-3 pt-[calc(0.5rem+var(--impersonation-bar-height))] pb-2 md:px-4",
         // From md the flow panel (zIndex.drawer) sits below the bar, not over
         // it; the bar's menus drop over the panel only if the bar outranks it.
         // It stays under the collapsed rail (md:z-36), whose logo overhangs
