@@ -96,7 +96,12 @@ export default function VideoPage() {
             }
           >
             <Panel title="Player">
-              <VideoPlayer src="" videoId={video.id} />
+              <VideoPlayer
+                key={video.dateUpdated}
+                src=""
+                videoId={video.id}
+                version={video.dateUpdated}
+              />
               <VideoPosterStatus videoId={video.id} />
             </Panel>
             <Panel
