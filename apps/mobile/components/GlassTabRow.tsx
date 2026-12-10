@@ -23,6 +23,8 @@ export default function GlassTabRow({
   return (
     <GlassView
       isInteractive
+      // The app has no dark mode, so the bar stays light whatever the system's.
+      colorScheme="light"
       accessibilityRole="tablist"
       style={{
         flexDirection: "row",
