@@ -35,6 +35,11 @@ import { ImpersonationService } from "./impersonation.service";
 import { siteUrlForRequest } from "./site-url";
 import { extractRefreshToken, type JwtRequest } from "./tokens";
 
+const SWAPS_SESSION = {
+  description:
+    "Takes the refresh token, not an access token, from one of our own sites. Answers 409, changing nothing, when the session isn't an impersonation of `viewedId`.",
+};
+
 @ApiBearerAuth()
 @ApiCookieAuth()
 @Controller("auth/impersonate")
@@ -81,13 +86,30 @@ export class ImpersonationController {
     res.redirect(siteUrlForRequest(req) + "/tasks");
   }
 
+  @Post("switch/:userId")
+  @UseGuards(AllowedOriginGuard, RefreshTokenGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation(SWAPS_SESSION)
+  @ApiOkResponse()
+  async switchTo(
+    @Param("userId", ParseIntPipe) userId: number,
+    @Body() { viewedId }: ViewedMemberDto,
+    @Request() req: JwtRequest,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const { access_token, refresh_token } =
+      await this.impersonationService.switchTo({
+        memberId: userId,
+        session: req.user,
+        viewedId,
+      });
+    this.authService.setAuthCookies(res, access_token, refresh_token);
+  }
+
   @Post("stop")
   @UseGuards(AllowedOriginGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    description:
-      "Takes the refresh token, not an access token, from one of our own sites. Answers 409, changing nothing, when the session isn't an impersonation of `viewedId`.",
-  })
+  @ApiOperation(SWAPS_SESSION)
   @ApiOkResponse({ type: StopImpersonatingResponseDto })
   async stop(
     @Body() { viewedId }: ViewedMemberDto,

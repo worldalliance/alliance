@@ -6692,6 +6692,32 @@ export type ImpersonationStartResponses = {
 
 export type ImpersonationStartResponse = ImpersonationStartResponses[keyof ImpersonationStartResponses];
 
+export type ImpersonationSwitchToData = {
+    body: ViewedMemberDto;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/auth/impersonate/switch/{userId}';
+};
+
+export type ImpersonationSwitchToErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ImpersonationSwitchToError = ImpersonationSwitchToErrors[keyof ImpersonationSwitchToErrors];
+
+export type ImpersonationSwitchToResponses = {
+    200: {
+        [key: string]: never;
+    };
+};
+
+export type ImpersonationSwitchToResponse = ImpersonationSwitchToResponses[keyof ImpersonationSwitchToResponses];
+
 export type ImpersonationStopData = {
     body: ViewedMemberDto;
     path?: never;

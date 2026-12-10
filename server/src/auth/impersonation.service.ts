@@ -86,6 +86,19 @@ export class ImpersonationService {
     );
   }
 
+  async switchTo(params: {
+    memberId: number;
+    session: JwtPayload;
+    viewedId: number;
+  }): Promise<SessionTokens> {
+    const { memberId, session, viewedId } = params;
+    // Before the admin is checked: the session that another tab went back to
+    // has no impersonator, and refusing it would hide that it changed.
+    assertViewing(session, viewedId);
+    await this.sessionService.assertImpersonator(session);
+    return this.start({ memberId, session });
+  }
+
   /** The admin's own session, or null when there is no current admin to give
    * one to. Doesn't ask for the viewed member to be current: deleting them
    * leaves the admin entitled to their own session. */

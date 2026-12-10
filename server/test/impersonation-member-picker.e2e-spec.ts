@@ -4,7 +4,8 @@ import {
 } from "@alliance/common/impersonation";
 import { NodeEnv } from "@alliance/common/node-env";
 import { setEnv } from "@alliance/common/set-env";
-import { ACCESS_COOKIE } from "src/auth/tokens";
+import { AuthService } from "src/auth/auth.service";
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "src/auth/tokens";
 import { User } from "src/user/entities/user.entity";
 import request from "supertest";
 import type { Repository } from "typeorm";
@@ -22,7 +23,9 @@ describe("Impersonation member picker (e2e)", () => {
   const appUrl = process.env.APP_URL;
   const nodeEnv = process.env.NODE_ENV;
 
-  const { server, createUser, asAdmin } = impersonationFixtures(() => ctx);
+  const { server, createUser, cookie, claims, asAdmin } = impersonationFixtures(
+    () => ctx,
+  );
 
   beforeAll(async () => {
     process.env.APP_URL = APP_URL;
@@ -37,6 +40,106 @@ describe("Impersonation member picker (e2e)", () => {
   afterAll(async () => {
     setEnv("APP_URL", appUrl);
     await closeTestApp(ctx.app);
+  });
+
+  describe("switch", () => {
+    const switchTo = (params: { refresh: string; from: User; to: User }) =>
+      request(server())
+        .post(`/auth/impersonate/switch/${params.to.id}`)
+        .send({ viewedId: params.from.id })
+        .set("Origin", APP_URL)
+        .set("Cookie", `${REFRESH_COOKIE}=${params.refresh}`);
+
+    it("moves to another member as the same admin", async () => {
+      const admin = await createUser({ admin: true, sessionGeneration: 3 });
+      const member = await createUser();
+      const next = await createUser();
+      const { refresh } = await asAdmin(admin, member);
+
+      const res = await switchTo({ refresh, from: member, to: next }).expect(
+        200,
+      );
+      for (const name of [ACCESS_COOKIE, REFRESH_COOKIE]) {
+        expect(claims(cookie(res, name))).toMatchObject({
+          sub: next.id,
+          isImpersonation: true,
+          impersonator: { id: admin.id, sessionGeneration: 3 },
+        });
+      }
+    });
+
+    it.each([
+      [
+        "switched to another member",
+        async (admin: User) =>
+          (await asAdmin(admin, await createUser())).refresh,
+      ],
+      [
+        "gone back to admin",
+        async (admin: User) =>
+          (await ctx.app.get(AuthService).sessionTokens(admin)).refresh_token,
+      ],
+    ])(
+      "refuses a page once another tab has %s, leaving that session as it is",
+      async (_, changedBy) => {
+        const refresh = await changedBy(await createUser({ admin: true }));
+        const [from, to] = [await createUser(), await createUser()];
+        const res = await switchTo({ refresh, from, to }).expect(409);
+        expect(res.headers["set-cookie"]).toBeUndefined();
+      },
+    );
+
+    it("refuses once the admin is no longer an admin", async () => {
+      const admin = await createUser({ admin: true });
+      const [from, to] = [await createUser(), await createUser()];
+      const { refresh } = await asAdmin(admin, from);
+      await userRepo.update(admin.id, { admin: false });
+
+      await switchTo({ refresh, from, to }).expect(403);
+    });
+
+    it("refuses once the member's sessions are revoked", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const next = await createUser();
+      const { refresh } = await asAdmin(admin, member);
+      await userRepo.increment({ id: member.id }, "sessionGeneration", 1);
+
+      await switchTo({ refresh, from: member, to: next }).expect(401);
+    });
+
+    it("refuses a review account in production", async () => {
+      const admin = await createUser({ admin: true });
+      const reviewer = await createUser({ isTestUser: true });
+      const from = await createUser();
+      const { refresh } = await asAdmin(admin, from);
+      setEnv("NODE_ENV", NodeEnv.Production);
+
+      const res = await switchTo({ refresh, from, to: reviewer }).expect(403);
+      expect(res.body.message).toMatch(/^Review accounts/);
+    });
+
+    it("refuses an access token, which the new refresh token would outlive", async () => {
+      const admin = await createUser({ admin: true });
+      const next = await createUser();
+      const member = await createUser();
+      const { access } = await asAdmin(admin, member);
+      await request(server())
+        .post(`/auth/impersonate/switch/${next.id}`)
+        .send({ viewedId: member.id })
+        .set("Origin", APP_URL)
+        .set("Authorization", `Bearer ${access}`)
+        .expect(401);
+    });
+
+    it("refuses a page on another origin", async () => {
+      const admin = await createUser({ admin: true });
+      const [from, to] = [await createUser(), await createUser()];
+      const { refresh } = await asAdmin(admin, from);
+      await switchTo({ refresh, from, to })
+        .set("Origin", "https://thurs.alliance.test")
+        .expect(403);
+    });
   });
 
   describe("member search", () => {
