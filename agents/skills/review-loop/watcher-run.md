@@ -4,11 +4,11 @@ The watcher (`agents/review-watcher/`) runs this loop on a Mac mini for a PR som
 
 Your prompt names the level, the PR, its branch on origin, and why you were started. Read this skill's files from the checkout the prompt names, since the PR's branch may carry older ones. Follow **The loop**, with these differences:
 
-- **Git and GitHub.** Commit and fetch, but never push, comment, edit the PR or log in to anything. Skip **Push and open the PR**, **CI** and **`main` moved on**.
+- **Git and GitHub.** Commit and fetch, but never push, comment, edit the PR or log in to anything. Skip **Push and CI** and the `open-pr` skill.
 - **The author may push while you work.** Record origin's head of the PR branch in `state.md`. At the start of each round, and again before you finish, `git fetch origin` the branch. If it moved, put the loop's own fix commits on top of it with `git rebase --onto <new head> <recorded head>`, which also covers a force-push, and review the author's new commits in the next round: at level 3 as commits due a review, below it by reviewing the whole branch again. That round does not count toward the level's limit. On a conflict, `git rebase --abort` and finish with `conflict`.
 - **Anything this skill takes to the user** ends the run: `questions` when an answer would let the loop continue, otherwise `stuck`. Fix everything that doesn't depend on the answer first, as the fixer's brief says. The worktree and `state.md` are kept while questions wait, and a later run continues from them with the answers.
 - **Progress.** As each round starts, overwrite `.scratch/review-loop/progress.txt` with one short line, such as `Round 2: 3 reviews`. The watcher shows it on the PR.
-- **Started for a CI failure.** The prompt names the log. If the loop's fix commits caused it, fix it as **CI** says and continue the loop. If not, finish with `ci-not-ours`.
+- **Started for a CI failure.** The prompt names the log. If the loop's fix commits caused it, fix it in a new commit, run the `implement` skill's **Checks** it touches, and continue the loop from that commit. If not, finish with `ci-not-ours`.
 
 ## Finishing
 
