@@ -42,11 +42,11 @@ import { MemberTasksTab } from "./MemberTasksTab";
 import { MemberTextsTab } from "./MemberTextsTab";
 
 const TABS = [
-  "texts",
-  "tasks",
-  "membership",
-  "notifications",
   "profile",
+  "membership",
+  "tasks",
+  "notifications",
+  "texts",
 ] as const;
 type Tab = (typeof TABS)[number];
 

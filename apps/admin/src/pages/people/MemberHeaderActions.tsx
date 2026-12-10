@@ -1,15 +1,13 @@
 import type { UserAdminDetailDto } from "@alliance/shared/client/types.gen";
-import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
-import { getApiUrl } from "../../lib/config";
 import { useConfirmOnPage } from "../../lib/useConfirmOnPage";
 import type { useUserDetailAdmin } from "../../lib/useUserDetailAdmin";
 import { PlaceId, placeById } from "../../places";
-import Button, { ButtonVariant } from "../../ui/Button";
 import { MoreMenu } from "../../ui/MoreMenu";
 import { useToast } from "../../ui/ToastProvider";
+import { LogInAsButton } from "./LogInAsButton";
 import { MemberDeleteDialog } from "./MemberDeleteDialog";
 import type { MemberErrorReporting } from "./memberRules";
 
@@ -52,16 +50,11 @@ export function MemberHeaderActions({
 
   return (
     <>
-      <Button
-        variant={ButtonVariant.Default}
-        title={`Opens the member app in a new tab, signed in as ${user.name}`}
-        onClick={() =>
-          window.open(`${getApiUrl()}/auth/impersonate/${user.id}`, "_blank")
-        }
-      >
-        Log in as member
-        <ExternalLink aria-hidden="true" className="size-4 text-fg-muted" />
-      </Button>
+      <LogInAsButton
+        userId={user.id}
+        name={user.name}
+        label="Log in as member"
+      />
       <MoreMenu
         busy={suspension.isPending}
         items={[

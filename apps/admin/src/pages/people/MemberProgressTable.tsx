@@ -37,6 +37,7 @@ import UserProgressPills, {
   PILL_STATUS_DATA,
 } from "../../ui/UserProgressPills";
 import { formatAwayRange } from "./awayRange";
+import { LogInAsButton } from "./LogInAsButton";
 import type { MemberProgress } from "./progressRules";
 
 export type MemberProgressRow = {
@@ -67,7 +68,7 @@ const RELATION_TONE: Record<UserActionRelationPillStatus, BadgeTone> = {
   optional_task: BadgeTone.Neutral,
 };
 
-const COLUMNS = 5;
+const COLUMNS = 6;
 
 /**
  * Members with their record on each task, when to reach them and what is due
@@ -80,7 +81,6 @@ export function MemberProgressTable<T extends MemberProgressRow>({
   memberContactInfo,
   detailFacts,
   bleed = false,
-  onOpenMember,
 }: {
   members: readonly T[];
   /** From `useMemberProgress`. */
@@ -90,8 +90,6 @@ export function MemberProgressTable<T extends MemberProgressRow>({
   /** More `Fact`s for an open row, after the contact details. */
   detailFacts?: (member: T) => ReactNode;
   bleed?: boolean;
-  /** A plain click on a member's name calls this instead of opening their record. */
-  onOpenMember?: (userId: number) => void;
 }) {
   return (
     <Table bleed={bleed}>
@@ -102,6 +100,7 @@ export function MemberProgressTable<T extends MemberProgressRow>({
           <TableHead>Contact time (PT)</TableHead>
           <TableHead>Next task due</TableHead>
           <TableHead actions>Details</TableHead>
+          <TableHead actions>Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -113,7 +112,6 @@ export function MemberProgressTable<T extends MemberProgressRow>({
             contactInfo={memberContactInfo?.[member.id]}
             contactKnown={memberContactInfo !== undefined}
             detailFacts={detailFacts}
-            onOpenMember={onOpenMember}
           />
         ))}
       </TableBody>
@@ -127,14 +125,12 @@ function ProgressRow<T extends MemberProgressRow>({
   contactInfo,
   contactKnown,
   detailFacts,
-  onOpenMember,
 }: {
   member: T;
   progress: MemberProgress;
   contactInfo: CommunityMemberContactInfoDto | undefined;
   contactKnown: boolean;
   detailFacts?: (member: T) => ReactNode;
-  onOpenMember?: (userId: number) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const detailId = `member-progress-${member.id}`;
@@ -156,7 +152,6 @@ function ProgressRow<T extends MemberProgressRow>({
           name={member.name}
           profilePicture={member.profilePicture}
           firstColumn
-          onOpen={onOpenMember}
           badge={<MemberRoles member={member} />}
         />
         <TableCell>
@@ -203,6 +198,14 @@ function ProgressRow<T extends MemberProgressRow>({
           >
             Details
           </ExpandToggle>
+        </TableCell>
+        <TableCell actions>
+          <LogInAsButton
+            userId={member.id}
+            name={name}
+            label="Log in as"
+            size="small"
+          />
         </TableCell>
       </TableRow>
       {expanded && (

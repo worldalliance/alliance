@@ -394,3 +394,19 @@ it("shows roles as badges beside the name, with no role or tags column", async (
   expect(headers).not.toContain("Role");
   expect(headers).not.toContain("Tags");
 });
+
+it("logs in as a member from their row, in a new tab", async () => {
+  const open = jest.spyOn(window, "open").mockReturnValue(null);
+  renderPage();
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Log in as: Sam" }),
+  );
+
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(open).toHaveBeenCalledWith(
+    expect.stringMatching(/\/auth\/impersonate\/2$/),
+    "_blank",
+  );
+  open.mockRestore();
+});
