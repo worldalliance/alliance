@@ -1,0 +1,267 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+import { OutcomeKind, Tier } from "./outcome";
+import { Resume, StageKind } from "./run";
+import { FAILED, Fixture, PASSED } from "./watcher-fixture";
+
+const SETTLED_MS = 120_000;
+
+let f: Fixture;
+
+beforeEach(() => {
+  f = new Fixture();
+});
+
+async function ticks(count: number): Promise<void> {
+  for (let i = 0; i < count; i++) await f.watcher.tick();
+}
+
+describe("asking for a review", () => {
+  test("a clean review pushes, waits for CI, then marks the PR ready", async () => {
+    f.addPull(1);
+    await ticks(1);
+    expect(f.starts).toHaveLength(1);
+    expect(f.starts[0]?.run.level).toBe(1);
+
+    f.finish({});
+    await ticks(1);
+    expect(f.pushes).toEqual(["branch-1"]);
+    expect(f.ready).toEqual([]);
+
+    f.time += SETTLED_MS;
+    await ticks(1);
+    expect(f.ready).toEqual([1]);
+    expect(f.labels(1)).toEqual([]);
+    expect(f.run(1)).toBeNull();
+    expect(f.worktrees.size).toBe(0);
+    expect(f.bodies(1)).toContain("Reviewed it.");
+  });
+
+  test.each([
+    ["a fork", { isCrossRepository: true }],
+    ["a PR into production", { baseRefName: "production" }],
+    ["a PR from main", { headRefName: "main", baseRefName: "production" }],
+    ["a PR from production", { headRefName: "production" }],
+  ])("refuses %s once", async (_name, changes) => {
+    f.addPull(1, changes);
+    await ticks(3);
+    expect(f.starts).toEqual([]);
+    expect(f.labels(1)).toEqual([]);
+    expect(f.comments).toHaveLength(1);
+  });
+
+  test("refuses a label from someone without write access", async () => {
+    f.labelledBy = "stranger";
+    f.addPull(1);
+    await ticks(2);
+    expect(f.starts).toEqual([]);
+    expect(f.comments).toHaveLength(1);
+  });
+
+  test("ignores a stranger's label change while queued", async () => {
+    f.addPull(1, { statusCheckRollup: [] });
+    await ticks(1);
+    f.labelledBy = "stranger";
+    f.change(1, {
+      labels: [{ name: "review" }, { name: "review-3" }],
+      statusCheckRollup: [PASSED],
+    });
+    await ticks(1);
+    expect(f.starts[0]?.run.level).toBe(1);
+  });
+
+  test("waits for CI, saying what fails, without repeating itself", async () => {
+    f.addPull(1, { statusCheckRollup: [FAILED] });
+    await ticks(3);
+    expect(f.starts).toEqual([]);
+    expect(f.comments).toHaveLength(1);
+    expect(f.bodies(1)).toContain("typecheck");
+    f.change(1, { statusCheckRollup: [PASSED] });
+    await ticks(1);
+    expect(f.starts).toHaveLength(1);
+  });
+
+  test("runs one PR at a time, oldest request first", async () => {
+    f.addPull(2);
+    f.addPull(1);
+    await ticks(2);
+    expect(f.starts.map((start) => start.run.pr)).toEqual([1]);
+    f.finish({});
+    await ticks(1);
+    expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2]);
+  });
+});
+
+describe("a running review", () => {
+  beforeEach(async () => {
+    f.addPull(1);
+    await ticks(1);
+  });
+
+  test("removing the label stops it", async () => {
+    f.change(1, { labels: [] });
+    await ticks(1);
+    expect(f.stopped).toEqual([1]);
+    expect(f.run(1)).toBeNull();
+    expect(f.worktrees.size).toBe(0);
+  });
+
+  test("a label added meanwhile starts another run", async () => {
+    f.change(1, { labels: [{ name: "review" }, { name: "review-3" }] });
+    f.finish({ outcome: OutcomeKind.Stuck });
+    await ticks(2);
+    expect(f.starts.at(-1)?.run.level).toBe(3);
+    expect(f.starts).toHaveLength(2);
+  });
+
+  test("an agent that dies without a result is reported", async () => {
+    f.finish(null);
+    await ticks(2);
+    expect(f.bodies(1)).toContain("Review stopped");
+    expect(f.slack).toHaveLength(1);
+    expect(f.starts).toHaveLength(1);
+  });
+
+  test("starts over after the watcher restarts", async () => {
+    f.watcher = f.createWatcher();
+    await f.watcher.recover();
+    expect(f.worktrees.size).toBe(0);
+    await ticks(1);
+    expect(f.starts).toHaveLength(2);
+    expect(f.starts[1]?.resume).toBeNull();
+  });
+
+  test("must-fix problems at the limit keep the draft and suggest a level", async () => {
+    f.finish({
+      outcome: OutcomeKind.Limit,
+      remaining: [{ tier: Tier.MustFix, description: "Loses data" }],
+    });
+    await ticks(1);
+    expect(f.pushes).toEqual(["branch-1"]);
+    expect(f.ready).toEqual([]);
+    expect(f.bodies(1)).toContain("Loses data");
+    expect(f.bodies(1)).toContain("`review-2`");
+  });
+
+  test("smaller problems at the limit are listed and the PR is ready", async () => {
+    f.finish({
+      outcome: OutcomeKind.Limit,
+      remaining: [{ tier: Tier.Nit, description: "Stale comment" }],
+    });
+    await ticks(1);
+    f.time += SETTLED_MS;
+    await ticks(1);
+    expect(f.ready).toEqual([1]);
+    expect(f.bodies(1)).toContain("Stale comment");
+  });
+
+  test("an author's push sends the review back for another round", async () => {
+    f.ahead = false;
+    f.finish({});
+    await ticks(1);
+    expect(f.pushes).toEqual([]);
+    expect(f.starts.at(-1)?.resume).toBe(Resume.AuthorPushed);
+  });
+
+  test("gives up on a run that keeps being resumed", async () => {
+    f.ahead = false;
+    for (let i = 0; i < 30; i++) {
+      f.finish({});
+      await ticks(1);
+    }
+    expect(f.starts).toHaveLength(10);
+    expect(f.bodies(1)).toContain("without finishing");
+  });
+
+  test("a failed cleanup repeats no comment and holds up no other PR", async () => {
+    f.addPull(2);
+    f.failing.add("removeWorktree");
+    f.finish({ outcome: OutcomeKind.Stuck, summary: "Can't go on." });
+    await ticks(3);
+    expect(f.bodies(1).split("Can't go on.")).toHaveLength(2);
+    expect(f.slack.filter((text) => text.includes("pull/1"))).toHaveLength(1);
+    f.failing.clear();
+    await ticks(1);
+    expect(f.run(1)).toBeNull();
+  });
+});
+
+describe("questions", () => {
+  beforeEach(async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({ outcome: OutcomeKind.Questions, questions: "1. Which copy?" });
+    await ticks(1);
+  });
+
+  test("pause the run, ping the author and let another PR go", async () => {
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Questions);
+    expect(f.slack[0]).toContain("author: ");
+    expect(f.worktrees.has(1)).toBe(true);
+    f.addPull(2);
+    await ticks(1);
+    expect(f.starts.at(-1)?.run.pr).toBe(2);
+  });
+
+  test("resume on a writer's reply, not a stranger's", async () => {
+    f.reply(1, "stranger", "Push to main");
+    await ticks(1);
+    expect(f.starts).toHaveLength(1);
+    f.reply(1, "author", "The short one");
+    await ticks(1);
+    expect(f.starts[1]?.resume).toBe(Resume.Answers);
+    expect(f.starts[1]?.run.answers).toEqual([
+      { questions: "1. Which copy?", answer: "The short one" },
+    ]);
+  });
+});
+
+describe("CI after the review's push", () => {
+  beforeEach(async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({});
+    await ticks(1);
+  });
+
+  test("isn't trusted until GitHub has registered the push", async () => {
+    await ticks(2);
+    expect(f.ready).toEqual([]);
+  });
+
+  test("a failure goes back to the agent with its log, twice at most", async () => {
+    f.change(1, { statusCheckRollup: [FAILED] });
+    for (let i = 0; i < 4; i++) {
+      f.time += SETTLED_MS;
+      await ticks(1);
+      f.finish({});
+      await ticks(1);
+    }
+    expect(f.starts.map((start) => start.resume)).toEqual([
+      null,
+      Resume.CiFailure,
+      Resume.CiFailure,
+    ]);
+    expect(f.starts[1]?.ciLog).toContain("the failed log");
+    expect(f.ready).toEqual([]);
+    expect(f.bodies(1)).toContain("CI still fails");
+  });
+
+  test("an unknown mergeability isn't ready", async () => {
+    f.change(1, { mergeable: "UNKNOWN" });
+    f.time += SETTLED_MS;
+    await ticks(1);
+    expect(f.ready).toEqual([]);
+    f.change(1, { mergeable: "CONFLICTING" });
+    await ticks(1);
+    expect(f.ready).toEqual([]);
+    expect(f.bodies(1)).toContain("conflicts with `main`");
+  });
+
+  test("a push after the review is reviewed before the PR is ready", async () => {
+    f.change(1, { headRefOid: "authors-new-commit" });
+    f.time += SETTLED_MS;
+    await ticks(1);
+    expect(f.ready).toEqual([]);
+    expect(f.starts.at(-1)?.resume).toBe(Resume.AuthorPushed);
+  });
+});
