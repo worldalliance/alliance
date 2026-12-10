@@ -26,6 +26,7 @@ export function VideoSources({
     userId: landing.activeUserId,
     src: block.src,
     videoId: block.videoId,
+    at: performance.now(),
   };
   return (
     <>

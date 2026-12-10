@@ -129,6 +129,7 @@ describe("FormBuilder hands a display block the addressed write", () => {
     await act(async () => {
       finish({ key: "videos/one", id: 7 });
     });
+    expect(screen.getByText(/^Added the video for/)).toBeTruthy();
 
     expect(
       screen.getByPlaceholderText<HTMLInputElement>("Page title").value,
