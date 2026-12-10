@@ -1,0 +1,5 @@
+- claude:e842ff29-099c-484f-a129-1e383620d906
+- claude:f93b784b-a08e-43bc-8519-1a5a9c5622bc (fixer)
+- claude:189a518f-867f-419c-aa76-542e871e8629 (fixer)
+- claude:05c0d6da-9607-4c85-8a94-8a3227f96373 (fixer)
+- claude:e9c08a39-87c8-4691-ab50-886407f844eb (fixer)
