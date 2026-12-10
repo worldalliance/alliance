@@ -80,9 +80,13 @@ const updatesFor = <T extends DisplayBlock>({
 }: {
   current: T;
   userId: string | null;
-  update: (current: T) => Partial<T>;
+  update: (current: T) => Partial<T> | null;
 }): Partial<T> => {
-  if (!current.manualPerUser || !userId) return update(current);
+  if (!current.manualPerUser || !userId) return update(current) ?? {};
+
+  const updates = update(resolveDisplayBlockForUser(current, userId));
+  // Writing nothing must not give the user content of their own.
+  if (updates === null) return {};
 
   const existingManualContent = current.manualUserContent ?? {};
   const existingContent =
@@ -92,9 +96,7 @@ const updatesFor = <T extends DisplayBlock>({
     ...existingManualContent,
     [userId]: stripIdentityFields({
       ...existingContent,
-      ...(stripManualFields(
-        update(resolveDisplayBlockForUser(current, userId)),
-      ) as Record<string, unknown>),
+      ...(stripManualFields(updates) as Record<string, unknown>),
     }) as ManualDisplayBlockContent,
   };
 
@@ -105,7 +107,7 @@ const updatesFor = <T extends DisplayBlock>({
  * Writes `update` to `userId`'s content, or to the default content for null
  * or a block without per-user content, through `updateCurrent` where the form
  * can address the block, else `onUpdate`. `update` gets that target's block
- * as the write finds it.
+ * as the write finds it, and returns null to leave it as it is.
  */
 export function writeBlockFor<T extends DisplayBlock>({
   block,
@@ -116,7 +118,7 @@ export function writeBlockFor<T extends DisplayBlock>({
 }: {
   block: T;
   userId: string | null;
-  update: (current: T) => Partial<T>;
+  update: (current: T) => Partial<T> | null;
   updateCurrent: AddressedWrite | undefined;
   onUpdate: ((updates: Partial<T>) => void) | undefined;
 }): BlockWriteLanding {
