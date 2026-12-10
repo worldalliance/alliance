@@ -10,8 +10,10 @@ import LoadFailed from "../../components/LoadFailed";
 import { SimplePageTitle } from "../../components/system/SimplePageTitle";
 import Text from "../../components/system/Text";
 import { colors } from "../../lib/style/colors";
+import { useTabBarInset } from "../../lib/tabBarInset";
 
 export default function ActionUpdatesScreen() {
+  const tabBarInset = useTabBarInset();
   const updatesQuery = useAllActionUpdates();
   const { data, isPending, isFetching, isRefetching, refetch } = updatesQuery;
   const { isNew, markOpened } = useActionUpdateNewState(data);
@@ -31,6 +33,7 @@ export default function ActionUpdatesScreen() {
         </View>
       ) : (
         <LegendList
+          contentContainerStyle={{ paddingBottom: tabBarInset }}
           data={data ?? []}
           keyExtractor={(update) => String(update.id)}
           extraData={isNew}

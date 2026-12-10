@@ -21,12 +21,14 @@ import Text, { FontWeight } from "../../../../components/system/Text";
 import UserDisplayName from "../../../../components/UserDisplayName";
 import { useAuth } from "../../../../lib/AuthContext";
 import { colors } from "../../../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../../../lib/tabBarInset";
 
 const renderAvatar = (author: PostDto["author"]) => {
   return <ProfileImage pfp={author.profilePicture} size="small" />;
 };
 
 export default function PostDetailScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { id, replyId } = useLocalSearchParams<{
     id: string;
     replyId?: string | string[];
@@ -98,6 +100,7 @@ export default function PostDetailScreen() {
 
   return (
     <KeyboardAwareScrollView
+      {...tabBarScrollInsets}
       ref={scrollViewRef}
       className="bg-white"
       testID="vr-forum-post-ready"

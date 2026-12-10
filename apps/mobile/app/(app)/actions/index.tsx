@@ -21,8 +21,10 @@ import LoadFailed from "../../../components/LoadFailed";
 import { SimplePageTitle } from "../../../components/system/SimplePageTitle";
 import Text, { FontFamily } from "../../../components/system/Text";
 import { colors } from "../../../lib/style/colors";
+import { useTabBarInset } from "../../../lib/tabBarInset";
 
 export default function ActionsScreen() {
+  const tabBarInset = useTabBarInset();
   const [filterMode, setFilterMode] = useState<FilterMode>(FilterMode.All);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -121,6 +123,7 @@ export default function ActionsScreen() {
             contentContainerStyle={{
               backgroundColor: "white",
               minHeight: "80%",
+              paddingBottom: tabBarInset,
             }}
             data={filteredActions}
             keyExtractor={(item) => item.id.toString()}

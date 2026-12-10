@@ -30,8 +30,10 @@ import Text from "../../components/system/Text";
 import { useAuth } from "../../lib/AuthContext";
 import { notificationRoute } from "../../lib/notificationRoute";
 import { colors } from "../../lib/style/colors";
+import { useTabBarInset } from "../../lib/tabBarInset";
 
 export default function NotificationsScreen() {
+  const tabBarInset = useTabBarInset();
   const { user } = useAuth();
 
   const [overflowOpen, setOverflowOpen] = useState(false);
@@ -276,7 +278,7 @@ export default function NotificationsScreen() {
           </View>
         )}
         contentContainerStyle={{
-          paddingBottom: 40,
+          paddingBottom: 40 + tabBarInset,
           backgroundColor: "white",
         }}
       />

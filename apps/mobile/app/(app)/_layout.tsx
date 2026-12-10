@@ -1,4 +1,5 @@
 import { Redirect, Stack } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -18,7 +19,7 @@ import Text from "../../components/system/Text";
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
 import Sidebar from "../../components/Sidebar";
-import TabBar from "../../components/TabBar";
+import TabBar, { floatingGlassTabBar } from "../../components/TabBar";
 import {
   APP_DRAWER_OPEN_DISTANCE_MAX,
   APP_DRAWER_OPEN_DISTANCE_RATIO,
@@ -31,8 +32,18 @@ import { AppDrawerProvider, useAppDrawer } from "../../lib/AppDrawerContext";
 import { useAuth } from "../../lib/AuthContext";
 import { WalkthroughAnchorProvider } from "../../lib/onboarding/walkthrough";
 import { colors } from "../../lib/style/colors";
+import { TabBarInsetContext } from "../../lib/tabBarInset";
 import { useInterruptedLinkRedirect } from "../../lib/useInterruptedLinkRedirect";
 import { isVisualTestMode } from "../../lib/visualTest";
+
+// These screens move their inputs with the keyboard by measuring their own
+// frame, which assumes the frame ends above the tab bar.
+const routesReservingTabBarSpace = new Set([
+  "feed",
+  "actions/[id]/activity/[activityId]",
+  "messages/[conversationId]/index",
+  "messages/new",
+]);
 
 function AppContent() {
   const insets = useSafeAreaInsets();
@@ -41,6 +52,7 @@ function AppContent() {
   const sidebarWidth = Math.round(screenWidth * APP_DRAWER_SIDEBAR_RATIO);
   useInterruptedLinkRedirect();
   const drawerTranslateX = useSharedValue(-sidebarWidth);
+  const [floatingTabBarHeight, setFloatingTabBarHeight] = useState(0);
 
   const canGoBack = useNavigationState((state) => {
     const appRoute = state.routes[0];
@@ -79,8 +91,12 @@ function AppContent() {
     });
 
   /** Status bar / notch band behind Stack padding — default white; override per route below. */
-  const notchContentStyle = (backgroundColor: string) => ({
+  const notchContentStyle = (
+    backgroundColor: string,
+    reservesTabBarSpace = false,
+  ) => ({
     paddingTop: insets.top,
+    paddingBottom: reservesTabBarSpace ? floatingTabBarHeight : 0,
     backgroundColor,
   });
 
@@ -99,45 +115,57 @@ function AppContent() {
       )}
       <GestureDetector gesture={openDrawerGesture}>
         <View style={{ flex: 1 }}>
-          <Stack
-            screenOptions={({ navigation }) => ({
-              headerShown: false,
-              contentStyle: notchContentStyle(colors.white),
-              ...(navigation.canGoBack()
-                ? { animation: "default" as const, gestureEnabled: true }
-                : { animation: "none" as const, gestureEnabled: false }),
-            })}
-          >
-            <Stack.Screen
-              name="membership"
-              options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
-            />
-            <Stack.Screen
-              name="contract"
-              options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
-            />
-            <Stack.Screen
-              name="invites"
-              options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
-            />
-            <Stack.Screen
-              name="index"
-              options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
-            />
-            <Stack.Screen
-              name="settings"
-              options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
-            />
-            <Stack.Screen
-              name="notification-settings/[section]"
-              options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
-            />
-            <Stack.Screen
-              name="groups/manage"
-              options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
-            />
-          </Stack>
-          <TabBar />
+          <TabBarInsetContext.Provider value={floatingTabBarHeight}>
+            <Stack
+              screenOptions={({ navigation, route }) => ({
+                headerShown: false,
+                contentStyle: notchContentStyle(
+                  colors.white,
+                  routesReservingTabBarSpace.has(route.name),
+                ),
+                ...(navigation.canGoBack()
+                  ? { animation: "default" as const, gestureEnabled: true }
+                  : { animation: "none" as const, gestureEnabled: false }),
+              })}
+            >
+              <Stack.Screen
+                name="membership"
+                options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
+              />
+              <Stack.Screen
+                name="contract"
+                options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
+              />
+              <Stack.Screen
+                name="invites"
+                options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
+              />
+              <Stack.Screen
+                name="index"
+                options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
+              />
+              <Stack.Screen
+                name="settings"
+                options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
+              />
+              <Stack.Screen
+                name="notification-settings/[section]"
+                options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
+              />
+              <Stack.Screen
+                name="groups/manage"
+                options={{ contentStyle: notchContentStyle(colors.grey[0]) }}
+              />
+            </Stack>
+          </TabBarInsetContext.Provider>
+          <TabBar
+            onLayout={
+              floatingGlassTabBar
+                ? (event) =>
+                    setFloatingTabBarHeight(event.nativeEvent.layout.height)
+                : undefined
+            }
+          />
         </View>
       </GestureDetector>
       {!isPermanent && (

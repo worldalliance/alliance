@@ -13,8 +13,10 @@ import NotificationSettingsPending from "../../../components/settings/Notificati
 import Card, { CardStyle } from "../../../components/system/Card";
 import { SimplePageTitle } from "../../../components/system/SimplePageTitle";
 import Text from "../../../components/system/Text";
+import { useTabBarScrollInsets } from "../../../lib/tabBarInset";
 
 export default function NotificationSectionScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const params = useLocalSearchParams<{ section: string }>();
   const section = parseSection(params.section);
   const {
@@ -66,7 +68,7 @@ export default function NotificationSectionScreen() {
         backButton
         fallbackRoute="/settings"
       />
-      <ScrollView className="flex-1">
+      <ScrollView {...tabBarScrollInsets} className="flex-1">
         <View className="px-2 pb-8 pt-2">
           <Card cardStyle={CardStyle.White}>{body()}</Card>
         </View>

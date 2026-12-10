@@ -21,6 +21,10 @@ export function parseValue(input: RawValueDto): ParsedValue {
 
 Any functionality added to the frontend should also be added to the mobile version (and vice versa). The UI/UX may be different; it should fit each platform separately.
 
+## Mobile tab bar
+
+On iOS 26 and later, `apps/mobile`'s tab bar is a Liquid Glass bar floating over the bottom of screens, with content scrolling beneath it (`lib/tabBarInset.ts`). Android and earlier iOS keep the old bar below the screen, so test screen changes on an iOS 26+ simulator too.
+
 ## Design documents
 
 Which file owns what, and which wins a clash, is **Which document** in `agents/skills/ux-guidelines/SKILL.md`. The lines below say when to open each file. They use that section's words.

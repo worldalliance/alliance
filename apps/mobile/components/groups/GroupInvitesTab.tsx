@@ -15,6 +15,7 @@ import {
 import { useAuth } from "../../lib/AuthContext";
 import { onAppActive } from "../../lib/onAppActive";
 import { colors } from "../../lib/style/colors";
+import { useTabBarInset } from "../../lib/tabBarInset";
 import { useOnetimeInviteAlerts } from "../../lib/useOnetimeInviteAlerts";
 import { useSharedInviteFeedback } from "../../lib/useSharedInviteFeedback";
 import LoadFailed from "../LoadFailed";
@@ -35,6 +36,7 @@ export function GroupInvitesTab({
   onRefresh: () => void;
   refreshing: boolean;
 }) {
+  const tabBarInset = useTabBarInset();
   const {
     invites: communityInvites,
     isLoading: communityInvitesLoading,
@@ -165,7 +167,10 @@ export function GroupInvitesTab({
         </View>
       }
       recycleItems
-      contentContainerStyle={{ paddingBottom: 40, backgroundColor: "white" }}
+      contentContainerStyle={{
+        paddingBottom: 40 + tabBarInset,
+        backgroundColor: "white",
+      }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
       }

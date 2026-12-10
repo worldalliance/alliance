@@ -21,6 +21,7 @@ import { Alert, TouchableOpacity, View } from "react-native";
 import { pickImageDataUri } from "../../lib/pickImageDataUri";
 import { useBlockResumeRestart } from "../../lib/resumeRestarts";
 import { colors } from "../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 import KeyboardAwareScrollView from "../KeyboardAwareScrollView";
 import ProfileImage from "../ProfileImage";
 import Button, { ButtonColor, ButtonSize } from "../system/Button";
@@ -47,6 +48,7 @@ export function GroupSettingsTab({
   community: CommunityDto;
   amLeader: boolean;
 }) {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { saveCommunity } = useMyCommunities({});
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState<CreateCommunityDto>(() =>
@@ -158,7 +160,7 @@ export function GroupSettingsTab({
   }
 
   return (
-    <KeyboardAwareScrollView>
+    <KeyboardAwareScrollView {...tabBarScrollInsets}>
       <View className="px-4 gap-4">
         <View className="flex-row flex-wrap justify-end gap-2">
           {isEditing ? (

@@ -20,8 +20,10 @@ import PinnedIcon from "../../../components/system/PinnedIcon";
 import { SimplePageTitle } from "../../../components/system/SimplePageTitle";
 import Text, { FontWeight } from "../../../components/system/Text";
 import { colors } from "../../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../../lib/tabBarInset";
 
 export default function ForumScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { posts, isLoading, isError, refetch } = useForumPosts();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -43,6 +45,7 @@ export default function ForumScreen() {
     <View className="flex-1 bg-white">
       <SimplePageTitle title="Forum" />
       <ScrollView
+        {...tabBarScrollInsets}
         testID="vr-forum-ready"
         className="flex-1"
         refreshControl={

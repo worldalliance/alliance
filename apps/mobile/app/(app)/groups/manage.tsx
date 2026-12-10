@@ -45,6 +45,7 @@ import Text, { FontFamily, FontWeight } from "../../../components/system/Text";
 import { useAuth } from "../../../lib/AuthContext";
 import { useBlockResumeRestart } from "../../../lib/resumeRestarts";
 import { colors } from "../../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../../lib/tabBarInset";
 
 const sortByName = (a: CommunityDto, b: CommunityDto) =>
   a.name
@@ -58,6 +59,7 @@ const INITIAL_COMMUNITY: CreateCommunityDto = {
 };
 
 export default function GroupManageScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { user, refreshUser } = useAuth();
   const {
     communities,
@@ -255,6 +257,7 @@ export default function GroupManageScreen() {
             </TouchableOpacity>
           </SimplePageTitle>
           <KeyboardAwareScrollView
+            {...tabBarScrollInsets}
             className="flex-1"
             contentContainerStyle={{ paddingBottom: 40 }}
             refreshControl={
