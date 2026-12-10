@@ -4,15 +4,20 @@ import { createHash } from "crypto";
 import stableStringify from "json-stable-stringify";
 import { displayOnlySchema } from "../../../common/src/forms/display-only-schema";
 import { formSchema } from "../../../common/src/forms/form-schema";
+import { SEED_REFERENCE_DATE } from "../../src/seed-database";
 import { actions, type Field, Phase, type SeedAction } from "./actions";
 import { posts } from "./forum";
-import { members, Role, type SeedMember } from "./members";
+import { FIRST_MEMBER_ID, members, Role, type SeedMember } from "./members";
 
-export const REFERENCE = new Date("2026-02-10T18:00:00Z");
+export const REFERENCE = new Date(SEED_REFERENCE_DATE);
 export const ONBOARDING_ACTION_IDS = [9, 10, 11, 72];
 
 export const day = (offset: number, hour = 0) =>
   new Date(REFERENCE.getTime() + (offset * 24 + hour) * 3_600_000);
+
+/** Day the member signed their contract, spread over two weeks. */
+export const signedDay = (member: SeedMember) =>
+  -59 + ((member.id - FIRST_MEMBER_ID) % 15);
 
 // mulberry32
 export function rng(seed: number) {

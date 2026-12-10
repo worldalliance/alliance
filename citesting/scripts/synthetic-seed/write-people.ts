@@ -1,5 +1,5 @@
 import type { SQL } from "bun";
-import { communities, day, members } from "./build";
+import { communities, day, members, signedDay } from "./build";
 import { insert } from "./database";
 import { byRole, Role } from "./members";
 
@@ -39,9 +39,9 @@ export async function writePeople(tx: SQL) {
   await insert(
     tx,
     "contract_event",
-    members.map((m, i) => ({
+    members.map((m) => ({
       type: "signed",
-      date: day(-59 + (i % 15)),
+      date: day(signedDay(m)),
       userId: m.id,
       contractId: 1,
       automatic: false,

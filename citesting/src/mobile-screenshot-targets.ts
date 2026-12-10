@@ -15,7 +15,7 @@ export const mobileScreenshotTargets: MobileScreenshotTarget[] = [
   },
   {
     name: "action",
-    deepLink: "alliance://actions/74",
+    deepLink: "alliance://actions/105",
     readyTestId: "vr-action-detail-ready",
   },
   { name: "feed", deepLink: "alliance://feed", readyTestId: "vr-feed-ready" },
@@ -26,7 +26,7 @@ export const mobileScreenshotTargets: MobileScreenshotTarget[] = [
   },
   {
     name: "post",
-    deepLink: "alliance://forum/post/5",
+    deepLink: "alliance://forum/post/100",
     readyTestId: "vr-forum-post-ready",
   },
   {

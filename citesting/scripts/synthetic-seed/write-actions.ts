@@ -6,12 +6,13 @@ import {
   ONBOARDING_ACTION_IDS,
   Outcome,
   outcomes,
+  signedDay,
   slugify,
   taskForm,
   updateSchema,
 } from "./build";
 import { insert, KEPT_ACTION_IDS, type Row } from "./database";
-import { byRole, FIRST_MEMBER_ID, members, Role } from "./members";
+import { byRole, members, Role } from "./members";
 
 export type WrittenUpdate = {
   id: number;
@@ -133,8 +134,7 @@ async function writeParticipation(tx: SQL) {
     tx,
     "action_activity",
     outcomes().map(({ member, actionId, outcome }) => {
-      const signedDay = -59 + ((member.id - FIRST_MEMBER_ID) % 15);
-      const start = startOf.get(actionId) ?? signedDay;
+      const start = startOf.get(actionId) ?? signedDay(member);
       const withdrawn = outcome === Outcome.Withdrawn;
       return {
         actionId,

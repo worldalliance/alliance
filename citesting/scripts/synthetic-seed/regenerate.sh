@@ -24,8 +24,8 @@ bun "$REPO_ROOT/citesting/scripts/synthetic-seed/generate.ts" "$DB_NAME"
 pg_dump -d "$DB_NAME" --data-only --no-owner --no-privileges \
   --exclude-table-data=migrations --exclude-table-data=contract \
   --exclude-table-data=kora_project --exclude-table-data=typeorm_metadata \
-  2>/dev/null >"$SEED_FILE.tmp"
+  >"$SEED_FILE.tmp"
 mv "$SEED_FILE.tmp" "$SEED_FILE"
-ls "$REPO_ROOT/server/migrations" | grep -E '^[0-9]+-' | sort -n | tail -1 | sed -E 's/^([0-9]+)-.*/\1/' \
+psql -d "$DB_NAME" -tAc 'SELECT max(timestamp) FROM migrations' \
   >"$REPO_ROOT/citesting/fixtures/seed_migration_timestamp.txt"
 echo "Wrote $SEED_FILE"

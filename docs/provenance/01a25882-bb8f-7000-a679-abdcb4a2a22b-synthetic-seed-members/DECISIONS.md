@@ -10,7 +10,7 @@
 ## Content
 
 - The 37 real actions are replaced by 9 original ones in 6 weekly suites: five finished, with an update on four; three open; one upcoming. Rewriting the real actions' 57 form snapshots would have kept real Alliance content in a public fixture, while a small set the generator controls stays valid against the current form schema.
-- The onboarding actions (9, 10, 11, 72) and the CI test action (75) are kept with their forms, since the app's onboarding and the CI checks look them up by id. Every member has completed onboarding.
+- The onboarding actions (9, 10, 11, 72) and the CI test action (75) are kept with their forms, since the onboarding ones hold the contract-signing and account-setup tasks and the other is there for CI's tasks screenshot. Every member has completed onboarding.
 - Activity: every action's cohort is all members, and each member's outcome on it is an `action_activity` row, completed or withdrawn, drawn from fixed odds by a seeded random generator. A member with no row is still in progress on an open action and missed a finished one. The `user_action` table stays empty, as it was in the old seed, because the server doesn't read it.
 - Forum threads, friendships and their notifications are written out by hand or generated from member indexes.
 - Old notifications are dropped rather than rewritten, because their messages and copied comment text name more real people than the six users.
