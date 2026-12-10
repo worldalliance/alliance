@@ -44,6 +44,13 @@ export function ImpersonationBar({ user }: { user: UserDto }) {
     return () => window.removeEventListener("pageshow", restored);
   }, []);
 
+  // Deleting the member ends the session, but not the admin's own.
+  useEffect(() => {
+    const ended = () => void backToAdmin();
+    window.addEventListener("auth:unauthorized", ended);
+    return () => window.removeEventListener("auth:unauthorized", ended);
+  });
+
   return (
     <div
       role="region"

@@ -67,6 +67,9 @@ export default function AppLayout() {
 
     const handleUnauthorized = () => {
       if (
+        // ImpersonationBar answers: logging out would clear the cookies that
+        // give the admin their own session back.
+        !isImpersonation &&
         !window.location.pathname.includes("/login") &&
         !isNavigating &&
         (isAuthOnly() || wasLoggedIn) &&
@@ -84,7 +87,14 @@ export default function AppLayout() {
     return () => {
       window.removeEventListener("auth:unauthorized", handleUnauthorized);
     };
-  }, [isAuthenticated, authLoading, navigate, isNavigating, logout]);
+  }, [
+    isAuthenticated,
+    authLoading,
+    navigate,
+    isNavigating,
+    logout,
+    isImpersonation,
+  ]);
 
   const [settledMemberId, setSettledMemberId] = useState<number | null>(null);
 

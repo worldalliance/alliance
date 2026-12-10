@@ -1,13 +1,25 @@
 import { koraActionReviewPath } from "@alliance/common/kora";
 import type { UserDto } from "@alliance/shared/client";
-import { act, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, jest } from "bun:test";
+import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, jest, onTestFinished, spyOn } from "bun:test";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import AppLayout from "./applayout";
 import { AuthContext } from "./lib/AuthContext";
 import { deferPhoneStep, phoneStepHref } from "./onboarding/flow";
 import { testAuthUser } from "./stories/testData";
 import { authValue } from "./testing/authValue";
+
+let stops = 0;
+
+serveApi(
+  routes({
+    "POST /auth/impersonate/stop": () => {
+      stops += 1;
+      return Response.json({ restored: false });
+    },
+  }),
+);
 
 it("logs out once when the session is reported ended more than once", () => {
   const logout = jest.fn(() => Promise.resolve());
@@ -44,7 +56,12 @@ const openAs = (
   {
     user,
     isImpersonation = false,
-  }: { user: UserDto; isImpersonation?: boolean },
+    logout = () => Promise.resolve(),
+  }: {
+    user: UserDto;
+    isImpersonation?: boolean;
+    logout?: () => Promise<void>;
+  },
 ) => {
   const router = createMemoryRouter(
     [
@@ -61,7 +78,7 @@ const openAs = (
     { initialEntries: [path] },
   );
   render(
-    <AuthContext.Provider value={authValue({ user, isImpersonation })}>
+    <AuthContext.Provider value={authValue({ user, isImpersonation, logout })}>
       <RouterProvider router={router} />
     </AuthContext.Provider>,
   );
@@ -80,6 +97,20 @@ it.each([
     ).toHaveLength(isImpersonation ? 1 : 0);
   },
 );
+
+it("leaves an impersonated member's ended session to the bar, without logging out", async () => {
+  stops = 0;
+  const assign = spyOn(window.location, "assign").mockImplementation(() => {});
+  onTestFinished(() => assign.mockRestore());
+  const logout = jest.fn(() => Promise.resolve());
+  openAs("/tasks", { user: testAuthUser, isImpersonation: true, logout });
+  act(() => {
+    window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+  });
+  await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+  expect(stops).toBe(1);
+  expect(logout).not.toHaveBeenCalled();
+});
 
 const signed = {
   ...testAuthUser,

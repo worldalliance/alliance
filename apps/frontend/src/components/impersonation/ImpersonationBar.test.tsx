@@ -70,6 +70,9 @@ afterEach(() => {
   happyDOM.setURL("http://localhost:3000/");
 });
 
+const endSession = () =>
+  fireEvent(window, new CustomEvent("auth:unauthorized"));
+
 const show = () => {
   const { wrapper } = queryWrapper();
   return render(<ImpersonationBar user={viewing} />, { wrapper });
@@ -209,4 +212,39 @@ it("reloads when Back restores the page it left for admin", async () => {
   expect(reload).not.toHaveBeenCalled();
   restoreFromBfcache();
   expect(reload).toHaveBeenCalledTimes(1);
+});
+
+it("goes back to admin once when several requests find the member's session ended", async () => {
+  show();
+  act(() => {
+    endSession();
+    endSession();
+  });
+  await waitFor(() =>
+    expect(assign).toHaveBeenCalledWith(`${ADMIN}/members/104`),
+  );
+  expect(stops).toBe(1);
+});
+
+it("says so when it can't go back once the member's session ends, and tries again", async () => {
+  stopStatus = 503;
+  show();
+  endSession();
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Couldn't go back to admin.",
+  );
+  expect(assign).not.toHaveBeenCalled();
+  stopStatus = 200;
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() =>
+    expect(assign).toHaveBeenCalledWith(`${ADMIN}/members/104`),
+  );
+});
+
+it("reloads when the session that ended is one another tab has changed", async () => {
+  session = { userId: 121, isImpersonation: true };
+  show();
+  endSession();
+  await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  expect(assign).not.toHaveBeenCalled();
 });
