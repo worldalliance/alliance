@@ -42,7 +42,7 @@ const renderChart = (
 };
 
 describe("TaskCompletionBarsPanel", () => {
-  it("counts withdrawals toward each charted task's expected total", async () => {
+  it("labels each charted task's bar with completed over joined", async () => {
     renderChart([
       actionStat({
         actionId: 1,
@@ -55,8 +55,31 @@ describe("TaskCompletionBarsPanel", () => {
     ]);
 
     expect(await screen.findByText("Call a rep")).toBeTruthy();
-    expect(screen.getByText(/3\/5/).textContent).toContain("(60%)");
+    expect(screen.getByText(/3\/4/).textContent).toContain("(75%)");
     expect(screen.queryByText("Hidden")).toBeNull();
+  });
+
+  it("starts a bar's withdrawn part where its joined part ends", async () => {
+    renderChart([
+      actionStat({ usersCompleted: 1, usersJoined: 4, usersWithdrawn: 1 }),
+    ]);
+
+    const row = (await screen.findByText("Call a rep")).closest("g");
+    const [track, , withdrawn] = row?.querySelectorAll("rect[rx]") ?? [];
+    const at = (bar: Element, attribute: string) =>
+      Number(bar.getAttribute(attribute));
+    expect(at(withdrawn, "x")).toBeCloseTo(
+      at(track, "x") + (at(track, "width") * 4) / 5,
+    );
+  });
+
+  it("gives no rate when nobody is still in a task", async () => {
+    renderChart([
+      actionStat({ usersCompleted: 0, usersJoined: 0, usersWithdrawn: 1 }),
+    ]);
+
+    const label = await screen.findByText(/0\/0/);
+    expect(label.textContent).not.toContain("%");
   });
 
   it("shows a task's counts while hovering its row", async () => {

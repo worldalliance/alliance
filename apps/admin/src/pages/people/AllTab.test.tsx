@@ -394,3 +394,21 @@ it("shows roles as badges beside the name, with no role or tags column", async (
   expect(headers).not.toContain("Role");
   expect(headers).not.toContain("Tags");
 });
+
+it("keys the task history bars' colours on their column", async () => {
+  renderPage();
+
+  const about = await screen.findByRole("button", {
+    name: "About Task history",
+  });
+  for (const status of [
+    "Member away",
+    "Completed",
+    "Missed deadline",
+    "Not yet completed",
+    "Won't complete",
+    "Optional",
+  ]) {
+    expect(within(about).getByText(status)).toBeTruthy();
+  }
+});

@@ -10,7 +10,7 @@ import { OverviewGrid, Section } from "../../ui/templates/Overview";
 import { Page, PageBody } from "../../ui/templates/Page";
 import { CohortCompletionPanel } from "./CohortCompletionPanel";
 import { CompletionRatePanel } from "./CompletionRatePanel";
-import type { ParsedContractStatusPoint } from "./contractStatusHistory";
+import { parseContractStatusHistory } from "./contractStatusHistory";
 import { DailyStatsPanel } from "./DailyStatsPanel";
 import { lastMonths } from "./homeRules";
 import { InviteFunnelPanel } from "./InviteFunnelPanel";
@@ -41,12 +41,8 @@ export default function HomePage() {
   const { stats, recalculate } = useActionStats();
   const [membersRange, setMembersRange] = useState(() => lastMonths(6));
   const contractStatus = useContractStatusHistoryAdmin(membersRange);
-  const history = useMemo<ParsedContractStatusPoint[]>(
-    () =>
-      (contractStatus.data ?? []).map((point) => ({
-        ...point,
-        parsedDate: new Date(point.date),
-      })),
+  const history = useMemo(
+    () => parseContractStatusHistory(contractStatus.data ?? []),
     [contractStatus.data],
   );
 
