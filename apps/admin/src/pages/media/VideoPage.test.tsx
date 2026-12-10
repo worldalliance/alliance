@@ -4,6 +4,7 @@ import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { sessionExpiredMessage } from "../../lib/sessionExpired";
+import { videoRoutes } from "../../lib/testing/videoRoutes";
 import { LOAD_FAILED_FALLBACK } from "../../ui/templates/States";
 import { ToastProvider } from "../../ui/ToastProvider";
 import VideoPage from "./VideoPage";
@@ -27,6 +28,7 @@ const replacedWith: string[][] = [];
 
 serveApi(
   routes({
+    ...videoRoutes,
     "GET /videos/:id/details": ({ params }) => {
       requestedIds.push(params.id);
       if (loadStatus !== 200) {

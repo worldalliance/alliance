@@ -25,6 +25,8 @@ let finishUpload = () => {};
 serveApi(
   routes({
     "GET /videos": () => Response.json({ videos: library }),
+    "GET /video-conversions": () =>
+      Response.json({ available: false, conversions: [] }),
     "POST /videos/upload": () =>
       new Promise<Response>((resolve) => {
         finishUpload = () => {

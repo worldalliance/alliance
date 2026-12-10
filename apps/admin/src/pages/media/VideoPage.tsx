@@ -1,6 +1,8 @@
 import { thrownStatus } from "@alliance/shared/lib/hey-api";
 import VideoPlayer from "@alliance/sharedweb/forms/VideoPlayer";
+import { useRef } from "react";
 import { useParams } from "react-router";
+import { VideoConversionNotices } from "../../components/VideoConversionNotices";
 import { VideoPosterStatus } from "../../components/VideoPosterStatus";
 import { adminRefusalMessage } from "../../lib/adminRefusal";
 import { formatDateTime } from "../../lib/formatDate";
@@ -40,6 +42,7 @@ export default function VideoPage() {
   const validId = Number.isInteger(id);
   const detail = useVideoAdmin(id, { enabled: validId });
   const video = detail.data;
+  const replaceRef = useRef<HTMLDivElement>(null);
   const notFound =
     !validId || (detail.isError && thrownStatus(detail.error) === 404);
 
@@ -95,6 +98,11 @@ export default function VideoPage() {
               </SidePanelSection>
             }
           >
+            <VideoConversionNotices
+              videoId={video.id}
+              inline
+              focusFallback={replaceRef}
+            />
             <Panel title="Player">
               <VideoPlayer
                 key={video.dateUpdated}
@@ -137,10 +145,16 @@ export default function VideoPage() {
                 </Table>
               )}
             </Panel>
-            <ReplaceVideoSection
-              videoId={video.id}
-              filename={video.originalFilename}
-            />
+            <div
+              ref={replaceRef}
+              tabIndex={-1}
+              className="flex flex-col gap-section outline-none"
+            >
+              <ReplaceVideoSection
+                videoId={video.id}
+                filename={video.originalFilename}
+              />
+            </div>
           </RecordBody>
         )}
       </ContentState>

@@ -62,8 +62,10 @@ export function FormSection({
  * error, once they render. Errors set on blur never
  * move focus.
  */
-export function useFocusFirstInvalid() {
-  const formRef = useRef<HTMLFormElement>(null);
+export function useFocusFirstInvalid<
+  Root extends HTMLElement = HTMLFormElement,
+>() {
+  const formRef = useRef<Root>(null);
   const [failedSubmits, setFailedSubmits] = useState(0);
   useEffect(() => {
     if (failedSubmits === 0) return;

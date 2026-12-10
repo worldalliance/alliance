@@ -1,4 +1,6 @@
 import type { VideoBlock } from "@alliance/common/forms/display-blocks";
+import { VideoUploadForm } from "../../../../components/VideoUploadForm";
+import { VideoUploadOptions } from "../../../../components/VideoUploadOptions";
 import { formatDate } from "../../../../lib/formatDate";
 import { useVideosAdmin } from "../../../../lib/useVideosAdmin";
 import { Combobox } from "../../../../ui/Combobox";
@@ -50,7 +52,26 @@ export function VideoSources({
           />
         )}
       </Field>
-      <VideoFilesField onUploaded={(video) => landVideo(target, video)} />
+      <VideoUploadOptions
+        convert={
+          <>
+            <VideoUploadForm
+              submitLabel="Upload video"
+              target={target}
+              onReady={(video, uploadedFor) =>
+                landVideo(uploadedFor, { src: video.key, videoId: video.id })
+              }
+            />
+            <p className="text-caption text-fg-muted">
+              The video joins this block once it&apos;s converted. If you leave
+              before then, choose it from the library.
+            </p>
+          </>
+        }
+        manual={
+          <VideoFilesField onUploaded={(video) => landVideo(target, video)} />
+        }
+      />
     </>
   );
 }

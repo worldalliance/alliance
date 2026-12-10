@@ -1,6 +1,8 @@
 ## Upload process for action videos
 
-Assuming we have some e.g. `mp4` video file, recommended steps are:
+Upload the `.mp4` or `.mov` (up to 1 GB and 10 minutes) in a form's video block in the admin panel, or on a video's page under Content, Media to replace it. AWS MediaConvert turns it into the files the player uses, which takes a few minutes. The form asks for captions: step 1 makes an `.srt` to attach, and step 2 is optional.
+
+Step 3 is only for files you convert yourself: on Thursday, where converting is not available, or when you need settings the admin panel doesn't offer. Upload the result under "Upload files you converted yourself", which is already open on Thursday.
 
 **1. Subtitle Generation**
 
@@ -75,11 +77,10 @@ change any settings as desired, but importantly we hardcode playlist.m3u8 as the
 
 **4. Upload**
 
-Make a video block in a form and upload all the generated files into it (`.m3u8`, `.ts`, and `.vtt`)
+In a form's video block, open "Upload files you converted yourself" and choose all the generated files (`.m3u8`, `.ts`, and `.vtt`)
 
 ---
 
 ### Todo items
 
 - whisper v2 is from 2022, there must be something better by now?
-- At some point we must make a more automated process for this, but doing it on the server is complex as video manipulation requires a decent amount of memory (more memory than our servers have).

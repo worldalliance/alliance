@@ -27,11 +27,15 @@ export function extensionIn<T extends string>(
   return extensions.find((extension) => lower.endsWith(extension));
 }
 
+export const captionsSizeProblem = (bytes: number): string | null =>
+  bytes > VIDEO_CAPTIONS_MAX_BYTES
+    ? "The caption file is larger than 1 MB"
+    : null;
+
 /** What is wrong with a caption file's text, if anything. */
 export function captionsProblem(text: string): string | null {
-  if (new TextEncoder().encode(text).length > VIDEO_CAPTIONS_MAX_BYTES) {
-    return "The caption file is larger than 1 MB";
-  }
+  const tooLarge = captionsSizeProblem(new TextEncoder().encode(text).length);
+  if (tooLarge) return tooLarge;
   return /\d{2}:\d{2}[,.]\d{3}\s+-->\s+(\d{2}:)?\d{2}:\d{2}[,.]\d{3}/.test(text)
     ? null
     : "The caption file has no timed captions";

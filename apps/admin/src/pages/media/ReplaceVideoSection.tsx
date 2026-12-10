@@ -1,8 +1,11 @@
 import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
 import { useState } from "react";
+import { VideoUploadForm } from "../../components/VideoUploadForm";
+import { VideoUploadOptions } from "../../components/VideoUploadOptions";
 import { countOf } from "../../lib/formatNumber";
 import { uploadSessionExpiredMessage } from "../../lib/sessionExpired";
 import { useConfirmOnPage } from "../../lib/useConfirmOnPage";
+import { useVideoConversionsAdmin } from "../../lib/useVideoConversions";
 import { useReplaceVideoAdmin } from "../../lib/useVideosAdmin";
 import { CodeBlock } from "../../ui/CodeBlock";
 import { FileInput } from "../../ui/FileInput";
@@ -26,13 +29,48 @@ const STATE_TEXT = {
   [SaveState.Failed]: "Couldn't replace",
 };
 
-export function ReplaceVideoSection({
-  videoId,
-  filename,
-}: {
-  videoId: number;
-  filename: string;
-}) {
+type Replaced = { videoId: number; filename: string };
+
+export function ReplaceVideoSection({ videoId, filename }: Replaced) {
+  const { success } = useToast();
+  const confirm = useConfirmOnPage();
+  const converting = useVideoConversionsAdmin().data?.conversions.some(
+    (conversion) =>
+      conversion.videoId === videoId && conversion.status === "processing",
+  );
+  return (
+    <VideoUploadOptions
+      convert={
+        <FormSection
+          title="Replace with a new video"
+          description="Everyone who plays this video gets the new one once it's ready. The current one plays until then."
+        >
+          <VideoUploadForm
+            videoId={videoId}
+            submitLabel="Upload and replace"
+            confirmUpload={(file) =>
+              confirm({
+                title: `Replace “${filename}”?`,
+                message: `Once “${file.name}” is converted, it plays everywhere video ${videoId} is used, including past responses.`,
+                confirmLabel: "Upload and replace",
+              })
+            }
+            blockedReason={
+              converting
+                ? "A new version is converting. You can replace it again once that one is ready."
+                : null
+            }
+            target={null}
+            onReady={() => success("Video replaced", filename)}
+          />
+        </FormSection>
+      }
+      manual={<ReplaceWithFiles videoId={videoId} filename={filename} />}
+    />
+  );
+}
+
+function ReplaceWithFiles({ videoId, filename }: Replaced) {
   const { success } = useToast();
   const confirm = useConfirmOnPage();
   const [files, setFiles] = useState<File[]>([]);
