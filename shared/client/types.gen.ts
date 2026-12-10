@@ -855,6 +855,20 @@ export type ResetPasswordDto = {
     password: string;
 };
 
+export type ViewedMemberDto = {
+    /**
+     * The member the page asking was loaded to impersonate
+     */
+    viewedId: number;
+};
+
+export type StopImpersonatingResponseDto = {
+    /**
+     * Whether the admin has their own session back; otherwise the browser is signed out
+     */
+    restored: boolean;
+};
+
 export type OAuthIntent = 'authenticate' | 'link';
 
 export type MobileIdentityTokenDto = {
@@ -6639,6 +6653,28 @@ export type ImpersonationStartResponses = {
 };
 
 export type ImpersonationStartResponse = ImpersonationStartResponses[keyof ImpersonationStartResponses];
+
+export type ImpersonationStopData = {
+    body: ViewedMemberDto;
+    path?: never;
+    query?: never;
+    url: '/auth/impersonate/stop';
+};
+
+export type ImpersonationStopErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ImpersonationStopError = ImpersonationStopErrors[keyof ImpersonationStopErrors];
+
+export type ImpersonationStopResponses = {
+    200: StopImpersonatingResponseDto;
+};
+
+export type ImpersonationStopResponse = ImpersonationStopResponses[keyof ImpersonationStopResponses];
 
 export type OAuthRedirectToProviderData = {
     body?: never;

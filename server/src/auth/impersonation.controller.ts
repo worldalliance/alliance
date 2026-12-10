@@ -1,8 +1,12 @@
 import {
+  Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
+  Post,
   Request,
   Res,
   UseGuards,
@@ -10,16 +14,22 @@ import {
 import {
   ApiBearerAuth,
   ApiCookieAuth,
+  ApiOkResponse,
   ApiOperation,
   ApiResponse,
 } from "@nestjs/swagger";
-import type { Response } from "express";
+import type { Request as ExpressRequest, Response } from "express";
 import { AuthService } from "./auth.service";
+import {
+  StopImpersonatingResponseDto,
+  ViewedMemberDto,
+} from "./dto/impersonation.dto";
+import { AllowedOriginGuard } from "./guards/allowed-origin.guard";
 import { RefreshTokenGuard } from "./guards/refresh.guard";
 import { SessionAdminGuard } from "./guards/session-admin.guard";
 import { ImpersonationService } from "./impersonation.service";
 import { siteUrlForRequest } from "./site-url";
-import type { JwtRequest } from "./tokens";
+import { extractRefreshToken, type JwtRequest } from "./tokens";
 
 @ApiBearerAuth()
 @ApiCookieAuth()
@@ -52,5 +62,30 @@ export class ImpersonationController {
       });
     this.authService.setAuthCookies(res, access_token, refresh_token);
     res.redirect(siteUrlForRequest(req) + "/tasks");
+  }
+
+  @Post("stop")
+  @UseGuards(AllowedOriginGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    description:
+      "Takes the refresh token, not an access token, from one of our own sites. Answers 409, changing nothing, when the session isn't an impersonation of `viewedId`.",
+  })
+  @ApiOkResponse({ type: StopImpersonatingResponseDto })
+  async stop(
+    @Body() { viewedId }: ViewedMemberDto,
+    @Request() req: ExpressRequest,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StopImpersonatingResponseDto> {
+    const own = await this.impersonationService.stop({
+      refreshToken: extractRefreshToken(req),
+      viewedId,
+    });
+    if (own) {
+      this.authService.setAuthCookies(res, own.access_token, own.refresh_token);
+    } else {
+      this.authService.clearAuthCookies(res);
+    }
+    return new StopImpersonatingResponseDto(own !== null);
   }
 }

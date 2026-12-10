@@ -1,5 +1,6 @@
 import { NodeEnv } from "@alliance/common/node-env";
 import { setEnv } from "@alliance/common/set-env";
+import { JwtService } from "@nestjs/jwt";
 import { AuthService } from "src/auth/auth.service";
 import { TokenMode } from "src/auth/dto/signin.dto";
 import { SessionService } from "src/auth/session.service";
@@ -268,6 +269,132 @@ describe("Impersonation (e2e)", () => {
       const admin = await createUser({ admin: true });
       const own = signAccessToken(ctx.jwtService, admin);
       expect(await currentImpersonator(own)).toBeNull();
+    });
+  });
+
+  describe("stop", () => {
+    const stop = (refresh: string, viewed: User) =>
+      request(server())
+        .post("/auth/impersonate/stop")
+        .send({ viewedId: viewed.id })
+        .set("Origin", APP_URL)
+        .set("Cookie", `${REFRESH_COOKIE}=${refresh}`);
+
+    it("signs the admin back in as themselves", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const { refresh } = await asAdmin(admin, member);
+
+      const res = await stop(refresh, member).expect(200);
+      expect(res.body).toEqual({ restored: true });
+
+      const [access, renewal] = [ACCESS_COOKIE, REFRESH_COOKIE].map(
+        (name) => `${name}=${cookie(res, name)}`,
+      );
+      const refreshed = await request(server())
+        .post("/auth/refresh")
+        .set("Cookie", renewal)
+        .expect(200);
+      for (const signedIn of [
+        access,
+        `${ACCESS_COOKIE}=${cookie(refreshed, ACCESS_COOKIE)}`,
+      ]) {
+        const me = await request(server())
+          .get("/auth/me")
+          .set("Cookie", signedIn)
+          .expect(200);
+        expect(me.body.user.id).toBe(admin.id);
+        expect(me.body.isImpersonation).toBeUndefined();
+      }
+    });
+
+    it("signs the admin back in after the member they viewed was deleted", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const { refresh } = await asAdmin(admin, member);
+      await userRepo.update(member.id, {
+        deletedAt: new Date(),
+        sessionGeneration: 1,
+      });
+
+      const res = await stop(refresh, member).expect(200);
+      expect(res.body).toEqual({ restored: true });
+      expect(claims(cookie(res, ACCESS_COOKIE)).sub).toBe(admin.id);
+    });
+
+    it("signs out when the admin is no longer a current admin", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const { refresh } = await asAdmin(admin, member);
+      await userRepo.update(admin.id, { admin: false });
+
+      const res = await stop(refresh, member).expect(200);
+      expect(res.body).toEqual({ restored: false });
+      expect(cookie(res, ACCESS_COOKIE)).toBe("");
+      expect(cookie(res, REFRESH_COOKIE)).toBe("");
+    });
+
+    it("signs out of a session begun before the admin was recorded", async () => {
+      const member = await createUser();
+      const legacy = await ctx.app
+        .get(AuthService)
+        .sessionTokens(member, { impersonator: undefined });
+      const res = await stop(legacy.refresh_token, member).expect(200);
+      expect(res.body).toEqual({ restored: false });
+      expect(cookie(res, ACCESS_COOKIE)).toBe("");
+      expect(cookie(res, REFRESH_COOKIE)).toBe("");
+    });
+
+    it("refuses a page whose session another tab has changed, leaving that one as it is", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const other = await asAdmin(admin, await createUser());
+      const { refresh_token: own } = await ctx.app
+        .get(AuthService)
+        .sessionTokens(member);
+      for (const held of [other.refresh, own]) {
+        const res = await stop(held, member).expect(409);
+        expect(res.headers["set-cookie"]).toBeUndefined();
+      }
+    });
+
+    it("signs out on an access token alone, which the admin's new session would outlive", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const { access } = await asAdmin(admin, member);
+      const res = await request(server())
+        .post("/auth/impersonate/stop")
+        .send({ viewedId: member.id })
+        .set("Origin", APP_URL)
+        .set("Cookie", `${ACCESS_COOKIE}=${access}`)
+        .expect(200);
+      expect(res.body).toEqual({ restored: false });
+      expect(cookie(res, ACCESS_COOKIE)).toBe("");
+    });
+
+    it("signs out on an expired refresh token, or an access token in its place", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const { access, refresh } = await asAdmin(admin, member);
+      const expired = new JwtService().sign(
+        { ...claims(refresh), exp: 1 },
+        { secret: process.env.JWT_REFRESH_SECRET },
+      );
+      for (const token of [expired, access]) {
+        const res = await stop(token, member).expect(200);
+        expect(res.body).toEqual({ restored: false });
+        expect(cookie(res, ACCESS_COOKIE)).toBe("");
+        expect(cookie(res, REFRESH_COOKIE)).toBe("");
+      }
+    });
+
+    it("refuses a page on another origin", async () => {
+      const admin = await createUser({ admin: true });
+      const member = await createUser();
+      const { refresh } = await asAdmin(admin, member);
+      await stop(refresh, member)
+        .set("Origin", "https://thurs.alliance.test")
+        .expect(403);
     });
   });
 });
