@@ -48,7 +48,7 @@ export const refreshSession = (): Promise<Result<boolean, Error>> => {
 const viewedMemberSchema = z.object({
   viewedId: z.number(),
 }) satisfies z.ZodType<ViewedMemberDto>;
-const sessionHolderSchema = z.object({
+export const sessionHolderSchema = z.object({
   userId: z.number(),
   isImpersonation: z.boolean(),
 }) satisfies z.ZodType<SessionHolderDto>;

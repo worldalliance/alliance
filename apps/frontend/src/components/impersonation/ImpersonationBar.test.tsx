@@ -8,11 +8,22 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, type Mock, spyOn } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  onTestFinished,
+  spyOn,
+} from "bun:test";
 import { ImpersonationBar } from "./ImpersonationBar";
+import { useImpersonatedPage, ViewedSession } from "./useImpersonation";
 
 declare const happyDOM: { setURL: (url: string) => void };
 
@@ -21,18 +32,27 @@ const ADMIN = "https://admin.staging.alliance.test";
 
 const viewing = makeUser({ id: 104, name: "Member Lulu Fernwhistle" });
 
-let session: { userId: number; isImpersonation: boolean };
 let restored: boolean;
 let stopBody: BodyInit | null;
 let stopStatus: number;
 let stopGate: Promise<void>;
+let session: { userId: number; isImpersonation: boolean };
+let sessionStatus: number;
+let sessionGate: Promise<void>;
+let sessionReads: number;
 let stops: number;
 let assign: Mock<(url: string | URL) => void>;
 let reload: Mock<() => void>;
 
 const api = serveApi(
   routes({
-    "GET /auth/session": () => Response.json(session),
+    "GET /auth/session": async () => {
+      sessionReads += 1;
+      const answer = session;
+      const status = sessionStatus;
+      await sessionGate;
+      return Response.json(answer, { status });
+    },
     "POST /auth/impersonate/stop": async ({ request }) => {
       stops += 1;
       const { viewedId } = await request.json();
@@ -53,12 +73,15 @@ const api = serveApi(
 
 beforeEach(() => {
   happyDOM.setURL(APP);
-  session = { userId: viewing.id, isImpersonation: true };
   restored = true;
   stopBody = null;
   stopStatus = 200;
   stopGate = Promise.resolve();
   stops = 0;
+  session = { userId: 104, isImpersonation: true };
+  sessionStatus = 200;
+  sessionGate = Promise.resolve();
+  sessionReads = 0;
   assign = spyOn(window.location, "assign").mockImplementation(() => {});
   reload = spyOn(window.location, "reload").mockImplementation(() => {});
 });
@@ -73,10 +96,14 @@ afterEach(() => {
 const endSession = () =>
   fireEvent(window, new CustomEvent("auth:unauthorized"));
 
-const show = () => {
-  const { wrapper } = queryWrapper();
-  return render(<ImpersonationBar user={viewing} />, { wrapper });
+const me = { user: viewing, isImpersonation: true };
+
+const Page = () => {
+  const page = useImpersonatedPage(me);
+  return page && <ImpersonationBar user={page.member} session={page.session} />;
 };
+
+const show = () => render(<Page />, { wrapper: queryWrapper().wrapper });
 
 const restoreFromBfcache = () => {
   const restoredPage = new Event("pageshow");
@@ -187,7 +214,7 @@ it("reloads, saving nothing, when another tab has changed the session", async ()
   await settled();
   expect(saves.count).toBe(0);
   expect(assign).not.toHaveBeenCalled();
-  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByText(/^Couldn't/)).toBeNull();
 });
 
 it("keeps a page Back restores that it didn't leave for admin", () => {
@@ -247,4 +274,192 @@ it("reloads when the session that ended is one another tab has changed", async (
   endSession();
   await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   expect(assign).not.toHaveBeenCalled();
+});
+
+const MOVED = "Session changed in another tab.";
+
+const notice = () => screen.queryByRole("alert")?.textContent ?? null;
+
+const showChecked = async () => {
+  show();
+  await waitFor(() => expect(sessionReads).toBe(1));
+  await settled();
+};
+
+describe.each([
+  ["focus", () => fireEvent.focus(window)],
+  [
+    "becoming visible",
+    () => fireEvent(document, new Event("visibilitychange", { bubbles: true })),
+  ],
+])("on %s", (_, returnToTab) => {
+  it("goes on naming the member while the session is still theirs", async () => {
+    await showChecked();
+    returnToTab();
+    await waitFor(() => expect(sessionReads).toBe(2));
+    await settled();
+    expect(screen.getByText("Member Lulu Fernwhistle")).toBeTruthy();
+    expect(notice()).toBeNull();
+  });
+
+  it.each([
+    ["switched to another member", { userId: 121, isImpersonation: true }],
+    ["gone back to admin", { userId: 7, isImpersonation: false }],
+    ["gone back to the same account", { userId: 104, isImpersonation: false }],
+  ])(
+    "says so, and offers only a reload, once another tab has %s",
+    async (_, moved) => {
+      await showChecked();
+      const back = screen.getByRole("button", { name: "Back to admin" });
+      back.focus();
+      session = moved;
+      returnToTab();
+      await waitFor(() => expect(notice()).toBe(MOVED));
+      expect(screen.queryByText("Member Lulu Fernwhistle")).toBeNull();
+      expect(document.activeElement).toBe(back);
+      expect(back.textContent).toBe("Reload");
+      fireEvent.click(back);
+      expect(reload).toHaveBeenCalledTimes(1);
+      await settled();
+      expect(stops).toBe(0);
+    },
+  );
+
+  it("says so once another tab has signed out, and still goes back", async () => {
+    await showChecked();
+    sessionStatus = 401;
+    returnToTab();
+    await waitFor(() => expect(notice()).toBe("Session ended."));
+    fireEvent.click(screen.getByRole("button", { name: "Back to admin" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+  });
+
+  it("goes by the answer asked for last, not one still under way", async () => {
+    let release = () => {};
+    sessionGate = new Promise((resolve) => (release = resolve));
+    show();
+    await waitFor(() => expect(sessionReads).toBe(1));
+    session = { userId: 121, isImpersonation: true };
+    sessionGate = Promise.resolve();
+    returnToTab();
+    await waitFor(() => expect(notice()).toBe(MOVED));
+    release();
+    await settled();
+    expect(notice()).toBe(MOVED);
+  });
+});
+
+it("goes on saying the session changed, without asking again, and only reloads", async () => {
+  await showChecked();
+  const theirs = session;
+  session = { userId: 121, isImpersonation: true };
+  fireEvent.focus(window);
+  await waitFor(() => expect(notice()).toBe(MOVED));
+  session = theirs;
+  fireEvent.focus(window);
+  await settled();
+  expect(sessionReads).toBe(2);
+  expect(notice()).toBe(MOVED);
+  endSession();
+  expect(reload).toHaveBeenCalledTimes(1);
+  await settled();
+  expect(stops).toBe(0);
+});
+
+it("offers the reload even while going back waits for an answer", async () => {
+  await showChecked();
+  let answerCheck = () => {};
+  sessionGate = new Promise((resolve) => (answerCheck = resolve));
+  let answerStop = () => {};
+  stopGate = new Promise((resolve) => (answerStop = resolve));
+  session = { userId: 121, isImpersonation: true };
+  fireEvent.focus(window);
+  await waitFor(() => expect(sessionReads).toBe(2));
+  fireEvent.click(screen.getByRole("button", { name: "Back to admin" }));
+  answerCheck();
+  const button = await screen.findByRole("button", { name: "Reload" });
+  expect(button.getAttribute("aria-disabled")).toBe("false");
+  fireEvent.click(button);
+  expect(reload).toHaveBeenCalledTimes(1);
+  answerStop();
+  await settled();
+});
+
+it("asks nothing when the admin leaves the tab", async () => {
+  await showChecked();
+  Object.defineProperty(document, "visibilityState", {
+    value: "hidden",
+    configurable: true,
+  });
+  onTestFinished(
+    () => void Reflect.deleteProperty(document, "visibilityState"),
+  );
+  fireEvent(document, new Event("visibilitychange"));
+  await settled();
+  expect(sessionReads).toBe(1);
+});
+
+it("drops a failure to go back once another tab has changed the session", async () => {
+  stopStatus = 500;
+  await showChecked();
+  fireEvent.click(screen.getByRole("button", { name: "Back to admin" }));
+  await screen.findByRole("button", { name: "Try again" });
+  session = { userId: 121, isImpersonation: true };
+  fireEvent.focus(window);
+  await screen.findByRole("button", { name: "Reload" });
+  expect(notice()).toBe(MOVED);
+});
+
+it("offers only a reload on a page loaded as the admin once the app loads the member", () => {
+  const own = { user: makeUser({ id: 7 }), isImpersonation: false };
+  const { result, rerender } = renderHook(useImpersonatedPage, {
+    initialProps: own,
+    wrapper: queryWrapper().wrapper,
+  });
+  expect(result.current).toBeNull();
+  rerender(me);
+  expect(result.current).toEqual({
+    member: viewing,
+    session: ViewedSession.Moved,
+  });
+});
+
+it("doesn't take the app signing out for another tab's change", async () => {
+  const { result, rerender } = renderHook(
+    (loaded: typeof me | undefined) => useImpersonatedPage(loaded),
+    { initialProps: me, wrapper: queryWrapper().wrapper },
+  );
+  rerender(undefined);
+  await settled();
+  expect(result.current?.session).toBe(ViewedSession.Open);
+});
+
+it("goes on saying the session ended while it asks again, and when that fails", async () => {
+  const logged = spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => logged.mockRestore());
+  sessionStatus = 401;
+  show();
+  await waitFor(() => expect(notice()).toBe("Session ended."));
+  let release = () => {};
+  sessionGate = new Promise((resolve) => (release = resolve));
+  sessionStatus = 502;
+  fireEvent.focus(window);
+  await waitFor(() => expect(sessionReads).toBe(2));
+  expect(notice()).toBe("Session ended.");
+  release();
+  await waitFor(() => expect(logged).toHaveBeenCalledTimes(1));
+  expect(notice()).toBe("Session ended.");
+});
+
+it.each([
+  ["fails", () => Response.json({ message: "Failed" }, { status: 502 })],
+  ["names no session", () => Response.json({})],
+])("logs a check that %s, and leaves the bar as it was", async (_, answer) => {
+  const logged = spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => logged.mockRestore());
+  api.alsoServing({ "GET /auth/session": answer });
+  show();
+  await waitFor(() => expect(logged).toHaveBeenCalledTimes(1));
+  expect(notice()).toBeNull();
+  expect(screen.getByText("Member Lulu Fernwhistle")).toBeTruthy();
 });

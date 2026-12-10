@@ -207,6 +207,8 @@ export const queryKeys = {
   taskFormAggregateViews: (formId: number | null) =>
     ["tasksGetFormAggregateViews", formId] as const,
   taskFormDraft: (formId: number) => ["tasksGetFormDraft", formId] as const,
+  viewedSession: (memberId: number | null) =>
+    ["authSession", memberId] as const,
   waitlistBrowser: () => ["waitlistBrowser"] as const,
   waitlistCount: () => ["waitlistCount"] as const,
   waitlistMailConfig: () => ["waitlistMailConfig"] as const,

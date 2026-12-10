@@ -103,6 +103,7 @@ const authValue: AuthContextType = {
   isAuthenticated: false,
   user: undefined,
   isImpersonation: false,
+  impersonatedPage: null,
   refreshUser: noop,
   login: noop,
   onLogin,

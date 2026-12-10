@@ -5,6 +5,7 @@ import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { useMe } from "@alliance/shared/lib/useMe";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { ViewedSession } from "../components/impersonation/useImpersonation";
 import { AuthProvider, useAuth } from "./AuthContext";
 
 let signedIn: UserDto | null;
@@ -20,6 +21,8 @@ serveApi(
         ? Response.json({ user: signedIn, isImpersonation: impersonating })
         : Response.json({ message: "Unauthorized" }, { status: 401 });
     },
+    "GET /auth/session": () =>
+      Response.json({ userId: signedIn?.id, isImpersonation: impersonating }),
     "POST /auth/refresh": () => {
       refreshes += 1;
       return Response.json({ message: "Unauthorized" }, { status: 401 });
@@ -54,6 +57,37 @@ it("signs in the member the server has a session for", async () => {
   expect(result.current.auth.user).toEqual(signedIn);
   expect(result.current.auth.isImpersonation).toBe(true);
 });
+
+it.each([
+  ["the admin's own account", false],
+  ["another impersonated member", true],
+])(
+  "goes on naming the member the page was loaded for once the app loads %s",
+  async (_, stillImpersonating) => {
+    impersonating = true;
+    const { result } = await launched();
+    const refreshUser = () => act(() => result.current.auth.refreshUser());
+
+    const member = { ...signedIn!, name: "Renamed" };
+    signedIn = member;
+    await refreshUser();
+    await waitFor(() =>
+      expect(result.current.auth.impersonatedPage).toEqual({
+        member,
+        session: ViewedSession.Open,
+      }),
+    );
+
+    signedIn = makeUser({ id: member.id + 1, timeZone: "Europe/London" });
+    impersonating = stillImpersonating;
+    await refreshUser();
+    await waitFor(() => expect(result.current.auth.user).toEqual(signedIn!));
+    expect(result.current.auth.impersonatedPage).toEqual({
+      member,
+      session: ViewedSession.Moved,
+    });
+  },
+);
 
 it("tries a token refresh before treating the visitor as signed out", async () => {
   signedIn = null;
