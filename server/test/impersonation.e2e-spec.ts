@@ -4,11 +4,7 @@ import { JwtService } from "@nestjs/jwt";
 import { AuthService } from "src/auth/auth.service";
 import { TokenMode } from "src/auth/dto/signin.dto";
 import { SessionService } from "src/auth/session.service";
-import {
-  ACCESS_COOKIE,
-  type JwtPayload,
-  REFRESH_COOKIE,
-} from "src/auth/tokens";
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "src/auth/tokens";
 import { User } from "src/user/entities/user.entity";
 import request from "supertest";
 import type { Repository } from "typeorm";
@@ -20,57 +16,16 @@ import {
   signImpersonationToken,
   type TestContext,
 } from "./e2e-test-utils";
-
-const APP_URL = "https://app.example.org";
+import { APP_URL, impersonationFixtures } from "./impersonation-fixtures";
 
 describe("Impersonation (e2e)", () => {
   let ctx: TestContext;
   let userRepo: Repository<User>;
-  let emails = 0;
   const appUrl = process.env.APP_URL;
   const nodeEnv = process.env.NODE_ENV;
 
-  const server = () => ctx.app.getHttpServer();
-
-  const createUser = (overrides: Partial<User> = {}): Promise<User> =>
-    userRepo.save(
-      userRepo.create({
-        name: "Member Lulu Fernwhistle",
-        email: `impersonation-${emails++}@example.com`,
-        password: "pass",
-        ...overrides,
-      }),
-    );
-
-  const cookie = (res: request.Response, name: string): string | undefined => {
-    const header = res.headers["set-cookie"];
-    const cookies: string[] = Array.isArray(header) ? header : [];
-    return cookies
-      .find((c) => c.startsWith(`${name}=`))
-      ?.split(";")[0]
-      .slice(name.length + 1);
-  };
-
-  const claims = (token: string | undefined): JwtPayload => {
-    expect(token).toBeTruthy();
-    return ctx.jwtService.decode(token ?? "");
-  };
-
-  const start = async (refreshToken: string, member: User) => {
-    const res = await request(server())
-      .get(`/auth/impersonate/${member.id}`)
-      .set("Cookie", `${REFRESH_COOKIE}=${refreshToken}`)
-      .expect(302);
-    return {
-      access: cookie(res, ACCESS_COOKIE) ?? "",
-      refresh: cookie(res, REFRESH_COOKIE) ?? "",
-    };
-  };
-
-  const asAdmin = async (admin: User, member: User) => {
-    const own = await ctx.app.get(AuthService).sessionTokens(admin);
-    return start(own.refresh_token, member);
-  };
+  const { server, createUser, cookie, claims, start, asAdmin } =
+    impersonationFixtures(() => ctx);
 
   const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
