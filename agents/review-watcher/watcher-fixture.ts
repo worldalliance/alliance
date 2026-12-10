@@ -1,0 +1,212 @@
+import { R, type Result } from "../../common/src/result";
+import type { AgentStart, Agents } from "./agent";
+import type { Check } from "./checks";
+import type { Answer, GitHub, PullRequest } from "./github";
+import type { Outcome } from "./outcome";
+import type { Run, RunStore } from "./run";
+import { Watcher } from "./watcher";
+
+export const PASSED: Check = {
+  __typename: "CheckRun",
+  name: "typecheck",
+  status: "COMPLETED",
+  conclusion: "SUCCESS",
+};
+export const FAILED: Check = { ...PASSED, conclusion: "FAILURE" };
+
+const HEAD = "head-after-review";
+
+/** A watcher over in-memory GitHub, agents, Slack and store. */
+export class Fixture {
+  pulls = new Map<number, PullRequest>();
+  labelledBy = "writer";
+  writers = new Set(["writer", "author"]);
+  comments: { id: number; pr: number; by: string; body: string }[] = [];
+  slack: string[] = [];
+  logs: string[] = [];
+  starts: AgentStart[] = [];
+  stopped: number[] = [];
+  worktrees = new Set<number>();
+  pushes: string[] = [];
+  ready: number[] = [];
+  runs = new Map<number, string>();
+  ahead = true;
+  time = 1_000_000;
+  failing = new Set<string>();
+  files = [{ path: "a.ts", lines: 10 }];
+  private finished = false;
+  private result: Result<Outcome, string> = R.failure("no result");
+
+  watcher = this.createWatcher();
+
+  addPull(number: number, changes: Partial<PullRequest> = {}): void {
+    this.pulls.set(number, {
+      number,
+      url: `https://example.com/pull/${number}`,
+      state: "OPEN",
+      isDraft: true,
+      isCrossRepository: false,
+      mergeable: "MERGEABLE",
+      baseRefName: "main",
+      headRefName: `branch-${number}`,
+      headRefOid: "head",
+      author: { login: "author" },
+      labels: [{ name: "review" }],
+      statusCheckRollup: [PASSED],
+      ...changes,
+    });
+  }
+
+  change(number: number, changes: Partial<PullRequest>): void {
+    this.pulls.set(number, { ...this.pull(number), ...changes });
+  }
+
+  labels(number: number): string[] {
+    return this.pull(number).labels.map((label) => label.name);
+  }
+
+  run(number: number): Run | null {
+    return this.store.list().find((run) => run.pr === number) ?? null;
+  }
+
+  bodies(number: number): string {
+    return this.comments
+      .filter((comment) => comment.pr === number)
+      .map((comment) => comment.body)
+      .join("\n---\n");
+  }
+
+  finish(outcome: Partial<Outcome> | null): void {
+    this.finished = true;
+    this.result =
+      outcome === null
+        ? R.failure("the agent ended without a result")
+        : R.success({
+            outcome: "clean" as Outcome["outcome"],
+            summary: "Reviewed it.",
+            remaining: [],
+            questions: "",
+            ...outcome,
+          });
+  }
+
+  reply(pr: number, by: string, body: string): void {
+    this.comments.push({ id: this.comments.length + 1, pr, by, body });
+  }
+
+  createWatcher(): Watcher {
+    return new Watcher({
+      github: this.github,
+      agents: this.agents,
+      slack: {
+        notify: async (login, text) => {
+          this.slack.push(`${login}: ${text}`);
+          return R.success(undefined);
+        },
+      },
+      store: this.store,
+      log: (message) => this.logs.push(message),
+      now: () => this.time,
+    });
+  }
+
+  private pull(number: number): PullRequest {
+    const pull = this.pulls.get(number);
+    if (!pull) throw new Error(`no PR ${number}`);
+    return pull;
+  }
+
+  private check(call: string): void {
+    if (this.failing.has(call)) throw new Error(`${call} failed`);
+  }
+
+  private get store(): RunStore {
+    return {
+      list: () => [...this.runs.values()].map((run): Run => JSON.parse(run)),
+      save: (run) => this.runs.set(run.pr, JSON.stringify(run)),
+      remove: (pr) => this.runs.delete(pr),
+    };
+  }
+
+  private get github(): GitHub {
+    return {
+      openPullRequests: async () =>
+        [...this.pulls.values()]
+          .filter((pull) => pull.state === "OPEN")
+          .map((pull) => ({
+            number: pull.number,
+            labels: pull.labels.map((label) => label.name),
+          })),
+      pullRequest: async (pr) => structuredClone(this.pull(pr)),
+      labelRequest: async (pr) => ({
+        by: this.labelledBy,
+        at: `2026-12-10T00:00:${String(pr).padStart(2, "0")}Z`,
+      }),
+      canWrite: async (login) => this.writers.has(login),
+      changedFiles: async () => this.files,
+      comment: async (pr, body) => {
+        this.check("comment");
+        this.reply(pr, "watcher", body);
+        return this.comments.length;
+      },
+      editComment: async (id, body) => {
+        const comment = this.comments.find((each) => each.id === id);
+        if (comment) comment.body = body;
+      },
+      repliesAfter: async (pr, id): Promise<Answer[]> =>
+        this.comments.filter(
+          (each) => each.pr === pr && each.id > id && each.by !== "watcher",
+        ),
+      removeLabel: async (pr, label) => {
+        const labels = this.pull(pr).labels.filter(
+          ({ name }) => name !== label,
+        );
+        this.change(pr, { labels });
+      },
+      markReady: async (pr) => {
+        this.ready.push(pr);
+        this.change(pr, { isDraft: false });
+      },
+      failedLog: async () => "the failed log",
+      push: async (_dir, branch) => {
+        if (this.failing.has("push")) return R.failure(new Error("denied"));
+        this.pushes.push(branch);
+        const pull = [...this.pulls.values()].find(
+          (each) => each.headRefName === branch,
+        );
+        if (pull) this.change(pull.number, { headRefOid: HEAD });
+        return R.success(undefined);
+      },
+    };
+  }
+
+  private get agents(): Agents {
+    return {
+      createWorktree: async (run) => {
+        this.check("createWorktree");
+        this.worktrees.add(run.pr);
+      },
+      removeWorktree: async (pr) => {
+        this.check("removeWorktree");
+        this.worktrees.delete(pr);
+      },
+      worktree: (pr) => `/worktrees/${pr}`,
+      head: async () => HEAD,
+      isAhead: async () => this.ahead,
+      start: (input) => {
+        this.starts.push(structuredClone(input));
+        this.finished = false;
+        return {
+          pr: input.run.pr,
+          finished: () => this.finished,
+          stop: async () => {
+            this.stopped.push(input.run.pr);
+            this.finished = true;
+          },
+        };
+      },
+      progress: () => "Round 1: 2 reviews",
+      outcome: () => this.result,
+    };
+  }
+}
