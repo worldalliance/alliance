@@ -182,6 +182,28 @@ describe("Impersonation (e2e)", () => {
     }
   });
 
+  it("says whose session a refresh token holds, leaving the cookies as they are", async () => {
+    const admin = await createUser({ admin: true });
+    const member = await createUser();
+    const { access, refresh } = await asAdmin(admin, member);
+    const own = await ctx.app.get(AuthService).sessionTokens(admin);
+
+    const ask = (token: string) =>
+      request(server())
+        .get("/auth/session")
+        .set("Cookie", [
+          `${ACCESS_COOKIE}=${own.access_token}`,
+          `${REFRESH_COOKIE}=${token}`,
+        ]);
+
+    const viewing = await ask(refresh).expect(200);
+    expect(viewing.body).toEqual({ userId: member.id, isImpersonation: true });
+    expect(viewing.headers["set-cookie"]).toBeUndefined();
+    const returned = await ask(own.refresh_token).expect(200);
+    expect(returned.body).toEqual({ userId: admin.id, isImpersonation: false });
+    await ask(access).expect(401);
+  });
+
   describe("the admin behind a session", () => {
     const currentImpersonator = (token: string) =>
       ctx.app.get(SessionService).currentImpersonator(claims(token));

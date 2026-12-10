@@ -49,6 +49,11 @@ export type RefreshTokensResponseDto = {
     refresh_token?: string;
 };
 
+export type SessionHolderDto = {
+    userId: number;
+    isImpersonation: boolean;
+};
+
 export type PublicFormResponseDefault = 'public' | 'private';
 
 export type ReferralSource = 'referral_link' | 'onetime_invite' | 'action_share_link' | 'external_share_link' | 'invite_share_link' | 'campaign' | 'none';
@@ -6548,6 +6553,28 @@ export type AuthRefreshTokensResponses = {
 };
 
 export type AuthRefreshTokensResponse = AuthRefreshTokensResponses[keyof AuthRefreshTokensResponses];
+
+export type AuthSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/auth/session';
+};
+
+export type AuthSessionErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type AuthSessionError = AuthSessionErrors[keyof AuthSessionErrors];
+
+export type AuthSessionResponses = {
+    200: SessionHolderDto;
+};
+
+export type AuthSessionResponse = AuthSessionResponses[keyof AuthSessionResponses];
 
 export type AuthMeData = {
     body?: never;

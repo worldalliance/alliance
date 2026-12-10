@@ -27,6 +27,7 @@ import {
   ApiCookieAuth,
   ApiForbiddenResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiPropertyOptional,
   ApiResponse,
   ApiUnauthorizedResponse,
@@ -41,6 +42,7 @@ import {
   AuthMeResponseDto,
   type RefreshTokensResponse,
   RefreshTokensResponseDto,
+  SessionHolderDto,
 } from "./dto/authtokens.dto";
 import ForgotPasswordDto, { ResetPasswordDto } from "./dto/forgotpassword.dto";
 import { SignUpDto } from "./dto/sign-up.dto";
@@ -333,6 +335,20 @@ export class AuthController {
     return new RefreshTokensResponseDto(
       this.deliverTokens({ res, mode, access_token, refresh_token }),
     );
+  }
+
+  @Get("session")
+  @UseGuards(RefreshTokenGuard)
+  @ApiOperation({
+    description:
+      "Whose session a refresh token holds, without renewing it. Takes the refresh token, not an access token.",
+  })
+  @ApiOkResponse({ type: SessionHolderDto })
+  async session(@Request() req: JwtRequest): Promise<SessionHolderDto> {
+    return new SessionHolderDto({
+      userId: req.user.sub,
+      isImpersonation: req.user.isImpersonation ?? false,
+    });
   }
 
   @Get("/me")

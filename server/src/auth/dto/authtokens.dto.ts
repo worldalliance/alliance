@@ -42,3 +42,18 @@ export class AuthMeResponseDto {
     this.isImpersonation = input.isImpersonation;
   }
 }
+
+export type SessionHolder = { userId: number; isImpersonation: boolean };
+
+export class SessionHolderDto {
+  @ApiProperty()
+  userId: number;
+
+  @ApiProperty()
+  isImpersonation: boolean;
+
+  constructor(input: SessionHolder) {
+    this.userId = input.userId;
+    this.isImpersonation = input.isImpersonation;
+  }
+}

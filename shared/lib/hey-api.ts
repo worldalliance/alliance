@@ -60,6 +60,9 @@ export const createClientConfig: CreateClientConfig = (config) => {
     if (
       res.status !== 401 ||
       req.url.includes("auth/refresh") ||
+      // It only asks whose session this is: a refresh would renew that session
+      // or announce that it has ended.
+      req.url.includes("auth/session") ||
       window?.location?.pathname?.includes("/login") ||
       window?.location?.pathname?.includes("/signup")
     ) {
