@@ -31,6 +31,7 @@ import { ScreenWithLoading } from "../../../components/system/ScreenWithLoading"
 import { SegmentedTabs } from "../../../components/system/SegmentedTabs";
 import Text, { FontWeight } from "../../../components/system/Text";
 import { useAuth } from "../../../lib/AuthContext";
+import { useTabBarScrollInsets } from "../../../lib/tabBarInset";
 
 enum ProfileTab {
   Activity = "activity",
@@ -53,6 +54,7 @@ const PROFILE_TAB_LABELS: Record<ProfileTab, string> = {
 };
 
 export default function UserProfileScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const userId = Number.parseInt(rawId!, 10);
@@ -414,6 +416,7 @@ export default function UserProfileScreen() {
 
   return (
     <FlatList
+      {...tabBarScrollInsets}
       data={listData}
       keyExtractor={listKeyExtractor}
       renderItem={listRenderItem}

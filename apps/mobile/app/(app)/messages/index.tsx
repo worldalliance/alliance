@@ -21,8 +21,10 @@ import {
   getPendingInvites,
   useConversations,
 } from "../../../lib/messages";
+import { useTabBarScrollInsets } from "../../../lib/tabBarInset";
 
 export default function MessagesScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { user } = useAuth();
   const { conversations, loading, reloadFailed, refreshConversations } =
     useConversations(null);
@@ -83,6 +85,7 @@ export default function MessagesScreen() {
         </TouchableOpacity>
       </SimplePageTitle>
       <ScrollView
+        {...tabBarScrollInsets}
         className="flex-1"
         testID="vr-messages-ready"
         refreshControl={

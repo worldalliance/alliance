@@ -31,6 +31,7 @@ import Text, { FontWeight } from "../../components/system/Text";
 import { useAuth } from "../../lib/AuthContext";
 import { useBlockResumeRestart } from "../../lib/resumeRestarts";
 import { colors } from "../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 
 const BUILD_INFO_TAPS = 5;
 
@@ -74,6 +75,7 @@ function SettingsToggleRow({
 }
 
 export default function SettingsPage() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { user, logout } = useAuth();
   const { data: location } = useMyLocation(user?.id);
 
@@ -163,7 +165,11 @@ export default function SettingsPage() {
           </Text>
         </Pressable>
       </SimplePageTitle>
-      <KeyboardAwareScrollView ref={scrollViewRef} className="flex-1">
+      <KeyboardAwareScrollView
+        {...tabBarScrollInsets}
+        ref={scrollViewRef}
+        className="flex-1"
+      >
         <View className=" px-2 pb-8 pt-2 flex flex-col gap-2">
           {saveError && (
             <View className="flex-row items-center justify-between gap-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3">

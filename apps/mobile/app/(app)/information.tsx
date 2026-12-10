@@ -27,6 +27,7 @@ import { SimplePageTitle } from "../../components/system/SimplePageTitle";
 import Text, { FontWeight } from "../../components/system/Text";
 import { getSitePageUrl, releaseTarget } from "../../lib/config";
 import { colors } from "../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 
 type ResourceIcon = ComponentType<{
   color?: string;
@@ -93,6 +94,7 @@ function ResourceCard({
 }
 
 export default function InformationScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const resources: InformationResource[] = visibleInfoResources((feature) =>
     isEnabled(feature, __DEV__ ? NodeEnv.Development : releaseTarget().env),
   ).map(({ id, title, description, path }) => ({
@@ -112,7 +114,7 @@ export default function InformationScreen() {
   return (
     <View className="flex-1 bg-white">
       <SimplePageTitle title="Information" />
-      <ScrollView className="flex-1">
+      <ScrollView {...tabBarScrollInsets} className="flex-1">
         <View className="px-4 pb-8 pt-2 gap-y-6">
           <View className="gap-y-3">
             <Text

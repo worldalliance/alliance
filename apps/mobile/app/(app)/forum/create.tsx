@@ -8,8 +8,10 @@ import Card, { CardStyle } from "../../../components/system/Card";
 import Input from "../../../components/system/Input";
 import Text, { FontWeight } from "../../../components/system/Text";
 import { useBlockResumeRestart } from "../../../lib/resumeRestarts";
+import { useTabBarScrollInsets } from "../../../lib/tabBarInset";
 
 export default function CreatePostScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -101,7 +103,7 @@ export default function CreatePostScreen() {
         />
       </View>
 
-      <KeyboardAwareScrollView className="px-4">
+      <KeyboardAwareScrollView {...tabBarScrollInsets} className="px-4">
         <Card cardStyle={CardStyle.White} className="gap-4">
           <Input
             label="Title"

@@ -28,6 +28,7 @@ import Text from "../../components/system/Text";
 import { useAuth } from "../../lib/AuthContext";
 import { getSiteUrl } from "../../lib/config";
 import { colors } from "../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 import { useOnetimeInviteAlerts } from "../../lib/useOnetimeInviteAlerts";
 import { useReferralLink } from "../../lib/useReferralLink";
 import { useSharedInviteFeedback } from "../../lib/useSharedInviteFeedback";
@@ -56,6 +57,7 @@ const INVITES_TABS_ORDER: InvitesTab[] = [
 const INVITES_EMPTY_MESSAGE = "Your invites will appear here.";
 
 export default function InvitesScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { user } = useAuth();
   const {
     invites,
@@ -239,6 +241,7 @@ export default function InvitesScreen() {
     <View className="flex-1" style={{ backgroundColor: colors.grey[0] }}>
       <SimplePageTitle title="Invites" />
       <KeyboardAwareScrollView
+        {...tabBarScrollInsets}
         contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

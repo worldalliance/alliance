@@ -34,11 +34,13 @@ import { useConversations } from "../../../../lib/messages";
 import { pickImageDataUri } from "../../../../lib/pickImageDataUri";
 import { useBlockResumeRestart } from "../../../../lib/resumeRestarts";
 import { colors } from "../../../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../../../lib/tabBarInset";
 
 const explain = ({ title, message }: Explanation) =>
   Alert.alert(title, message);
 
 export default function ConversationInfoScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { conversationId } = useLocalSearchParams<{
     conversationId?: string | string[];
   }>();
@@ -220,7 +222,7 @@ export default function ConversationInfoScreen() {
         </Text>
       </View>
 
-      <KeyboardAwareScrollView>
+      <KeyboardAwareScrollView {...tabBarScrollInsets}>
         <View className="items-center px-4 pt-6">
           <TouchableOpacity onPress={handlePickPhoto} disabled={!canPickPhoto}>
             <ProfileImage
