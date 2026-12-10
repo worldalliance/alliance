@@ -6,6 +6,7 @@ import type { Repository } from "typeorm";
 import {
   closeTestApp,
   createTestApp,
+  sessionCookies,
   type TestContext,
 } from "./e2e-test-utils";
 
@@ -37,8 +38,6 @@ describe("Impersonation (e2e)", () => {
       .slice(name.length + 1);
   };
 
-  const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
-
   beforeAll(async () => {
     process.env.APP_URL = APP_URL;
     ctx = await createTestApp([]);
@@ -54,7 +53,7 @@ describe("Impersonation (e2e)", () => {
     const member = await createUser();
     await request(server())
       .get(`/auth/impersonate/${member.id}`)
-      .set(bearer(ctx.accessToken))
+      .set("Cookie", await sessionCookies(ctx.app, ctx.testUserId))
       .expect(401);
   });
 
@@ -83,10 +82,36 @@ describe("Impersonation (e2e)", () => {
     expect(refreshed.body).toMatchObject(viewing);
   });
 
+  it("takes the refresh token alone, and not the access token, which the session it starts would outlive", async () => {
+    const member = await createUser();
+    const [access, refresh] = await sessionCookies(ctx.app, ctx.adminUserId);
+    const startWith = (token: string) =>
+      request(server())
+        .get(`/auth/impersonate/${member.id}`)
+        .set("Cookie", token);
+    await startWith(refresh).expect(302);
+    await startWith(access).expect(401);
+    await request(server())
+      .get(`/auth/impersonate/${member.id}`)
+      .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+      .expect(401);
+  });
+
+  it("refuses an admin's access token with another account's refresh token", async () => {
+    const member = await createUser();
+    const [access] = await sessionCookies(ctx.app, ctx.adminUserId);
+    const [, refresh] = await sessionCookies(ctx.app, ctx.testUserId);
+    const res = await request(server())
+      .get(`/auth/impersonate/${member.id}`)
+      .set("Cookie", [access, refresh])
+      .expect(401);
+    expect(res.headers["set-cookie"]).toBeUndefined();
+  });
+
   it("answers 400 for a member number past the id range", async () => {
     await request(server())
       .get("/auth/impersonate/2147483648")
-      .set(bearer(ctx.adminAccessToken))
+      .set("Cookie", await sessionCookies(ctx.app, ctx.adminUserId))
       .expect(400);
   });
 });

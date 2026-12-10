@@ -15,6 +15,7 @@ import type { Repository } from "typeorm";
 import {
   closeTestApp,
   createTestApp,
+  sessionCookies,
   TestContext,
   waitForLockWait,
 } from "./e2e-test-utils";
@@ -135,7 +136,7 @@ describe("Account soft deletion (e2e)", () => {
 
     await request(server())
       .get(`/auth/impersonate/${member.id}`)
-      .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+      .set("Cookie", await sessionCookies(ctx.app, ctx.adminUserId))
       .expect(400);
   });
 

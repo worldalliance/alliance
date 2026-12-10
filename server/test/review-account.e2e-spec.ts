@@ -27,6 +27,7 @@ import type { Repository } from "typeorm";
 import {
   closeTestApp,
   createTestApp,
+  sessionCookies,
   signAccessToken,
   TestContext,
 } from "./e2e-test-utils";
@@ -246,7 +247,7 @@ describe("Review accounts (e2e)", () => {
 
       const res = await request(server())
         .get(`/auth/impersonate/${reviewer.id}`)
-        .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+        .set("Cookie", await sessionCookies(ctx.app, ctx.adminUserId))
         .expect(403);
 
       expect(res.headers["set-cookie"]).toBeUndefined();

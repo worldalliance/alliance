@@ -5,3 +5,6 @@
 - claude:c9c0fb23-a323-4ca8-99d6-0d79da42d82b (subagent)
 - claude:078899dc-f19a-4efb-8b26-eeb085463286 (subagent)
 - claude:337f9337-0289-499d-ba08-1fe3c95e81e8 (subagent)
+- claude:f97fb51f-9372-44a3-b501-57a16d0a6cf7 (subagent)
+- claude:dc52cf91-5202-45d1-a41c-7dd6c5fd918d (subagent)
+- claude:e6303788-d281-4a57-9120-d292eeda8dbf (subagent)

@@ -180,6 +180,9 @@ export const authResetPassword = <ThrowOnError extends boolean = false>(options:
     });
 };
 
+/**
+ * Takes an admin's refresh token, not an access token.
+ */
 export const impersonationStart = <ThrowOnError extends boolean = false>(options: Options<ImpersonationStartData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<ImpersonationStartResponse, ImpersonationStartError, ThrowOnError>({
         security: [

@@ -7,10 +7,16 @@ import {
   Res,
   UseGuards,
 } from "@nestjs/common";
-import { ApiBearerAuth, ApiCookieAuth, ApiResponse } from "@nestjs/swagger";
+import {
+  ApiBearerAuth,
+  ApiCookieAuth,
+  ApiOperation,
+  ApiResponse,
+} from "@nestjs/swagger";
 import type { Request as ExpressRequest, Response } from "express";
 import { AuthService } from "./auth.service";
-import { AdminGuard } from "./guards/admin.guard";
+import { RefreshTokenGuard } from "./guards/refresh.guard";
+import { SessionAdminGuard } from "./guards/session-admin.guard";
 import { ImpersonationService } from "./impersonation.service";
 import { siteUrlForRequest } from "./site-url";
 
@@ -24,7 +30,11 @@ export class ImpersonationController {
   ) {}
 
   @Get(":userId")
-  @UseGuards(AdminGuard)
+  // The answer holds a refresh token, which would outlive an access token.
+  @UseGuards(RefreshTokenGuard, SessionAdminGuard)
+  @ApiOperation({
+    description: "Takes an admin's refresh token, not an access token.",
+  })
   @ApiResponse({
     status: 302,
     description: "Redirects to frontend as the specified user",

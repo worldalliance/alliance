@@ -1,3 +1,4 @@
 # Decisions
 
+- **Starting an impersonation takes an admin's refresh token, not an access token.** It answers with a renewable session, and ending that session gives the admin back a renewable one of their own, so this route gives neither for an access token. Related work outside this route is [ALL-2805](https://linear.app/worldalliance/issue/ALL-2805). Admin is checked on the account the refresh token names: asking for both tokens would let an admin's access token through beside anyone's refresh token. The admin panel opens the endpoint as a page, which sends the cookie. (agent decision)
 - **The impersonation endpoints moved into `ImpersonationController` and `ImpersonationService`.** `auth.service.ts` was past the 500-line threshold, and the endpoints are one cohesive unit. The move renames the generated client's `authImpersonateAdmin` to `impersonationStart`; no app called it (the admin links to the URL). (agent decision)
