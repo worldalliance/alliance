@@ -122,43 +122,35 @@ export function updateSchema(paragraphs: string[], actionId: number) {
   return { schema, hash: hashSchema(schema) };
 }
 
-export enum Status {
-  Completed = "completed",
-  Joined = "joined",
-  Declined = "declined",
+export enum Outcome {
+  Completed = "user_completed",
+  Withdrawn = "user_wont_complete",
 }
 
-/** Each member's status on each action; no entry means they never joined. */
-export function participation(): {
+/** How each member's assigned actions ended; no entry means not done yet, or missed once the action has closed. */
+export function outcomes(): {
   member: SeedMember;
   actionId: number;
-  status: Status;
+  outcome: Outcome;
 }[] {
   const random = rng(20260210);
-  const odds: Record<Phase, [number, number, number]> = {
-    // completed, joined, declined; the rest never joined
-    [Phase.Done]: [0.72, 0.1, 0.05],
-    [Phase.Open]: [0.38, 0.3, 0.05],
-    [Phase.Upcoming]: [0, 0, 0],
+  const odds: Record<Phase, { completed: number; withdrawn: number }> = {
+    [Phase.Done]: { completed: 0.85, withdrawn: 0.06 },
+    [Phase.Open]: { completed: 0.4, withdrawn: 0.05 },
+    [Phase.Upcoming]: { completed: 0, withdrawn: 0 },
   };
   return members.flatMap((member) => [
     ...ONBOARDING_ACTION_IDS.map((actionId) => ({
       member,
       actionId,
-      status: Status.Completed,
+      outcome: Outcome.Completed,
     })),
     ...actions.flatMap((action) => {
-      const [completed, joined, declined] = odds[action.phase];
+      const { completed, withdrawn } = odds[action.phase];
       const roll = random();
-      const status =
-        roll < completed
-          ? Status.Completed
-          : roll < completed + joined
-            ? Status.Joined
-            : roll < completed + joined + declined
-              ? Status.Declined
-              : undefined;
-      return status ? [{ member, actionId: action.id, status }] : [];
+      if (roll >= completed + withdrawn) return [];
+      const outcome = roll < completed ? Outcome.Completed : Outcome.Withdrawn;
+      return [{ member, actionId: action.id, outcome }];
     }),
   ]);
 }

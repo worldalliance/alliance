@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 22HQiESc1HiaThuu6paBDHLsjbgLdIB5V0Kwl0fSlMfDTLSyobsLqSp4IbVLW7m
+\restrict Nr6a8BS6xVPe8NTo8fVkV83FwcBoPyWJwraKyiX68T3sKveoQ2nZqX1O1AiaY7X
 
 -- Dumped from database version 17.10 (Homebrew)
 -- Dumped by pg_dump version 17.10 (Homebrew)
@@ -48,19 +48,19 @@ COPY public.project (id, name, "createdAt", "updatedAt", category, "deletedAt", 
 
 COPY public.action (id, name, image, body, "shortDescription", "updatedAt", "taskFormId", "timeEstimate", archived, "suiteId", priority, "usersJoined", "preventCompletion", "publicOnly", "squareThumbnailImage", "squareThumbnailImageAlt", "usersCompleted", "shouldCompleteAfterDeadline", "visibilityMode", optional, onboarding, "isContractSigningAction", "isForumParticipationAction", "computedAutocompleteAt", "customStatType", "customStatLabel", "customStatValue", "customStatGoal", "cohortExpression", "createdAt", "forumParticipationPostId", "forumParticipationIncludeChildren", reviewers, "staffPreview", "projectId", category, "prerequisiteActionIds", "deletedAt", slug, "taskKind", "usersJoinedComputation") FROM stdin;
 75	Test current action	\N		This is an action that will show in the tasks page for CI testing.	2026-02-11 12:17:46.16237-08	68	0	f	\N	0	0	f	f	\N	\N	0	f	all_members	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-02-11 20:07:39.574563-08	\N	f	[]	f	\N	{}	{}	\N	test-current-action	form	12
+100	Spend 20 minutes picking up litter on your street	\N	Grab a bag and a pair of gloves and spend 20 minutes collecting litter on your street or a nearby park path.\n\nCount the bags you fill so we can add up the total across members.	A short sweep by many members adds up to a visibly cleaner neighborhood.	2025-12-29 10:00:00-08	1000	25	f	100	0	51	f	f	\N	\N	46	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-12-29 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	spend-20-minutes-picking-up-litter-on-your-street	form	36
+101	Get a library card and borrow one book	\N	Visit your local library, sign up for a card if you don't have one, and borrow any book.\n\nBranches report usage to their councils, so every new card is a small vote for keeping them open.	Library usage numbers help keep branch hours and budgets in place.	2026-01-05 10:00:00-08	1001	30	f	101	0	51	f	f	\N	\N	41	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-05 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	get-a-library-card-and-borrow-one-book	form	37
+102	Recommend a book to other members	\N	Tell other members about a book you'd recommend, and why. We'll collect the answers into a reading list.	A shared reading list for members who want one.	2026-01-05 10:00:00-08	1002	10	f	101	0	51	f	f	\N	\N	40	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-05 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	recommend-a-book-to-other-members	form	38
+103	Check your fridge temperature and door seals	\N	Put a thermometer in your fridge for an hour, then check the door seals by closing the door on a sheet of paper. If the paper slides out easily, the seal may need replacing.	A fridge set a few degrees too cold wastes energy every hour of the day.	2026-01-12 10:00:00-08	1003	15	f	102	0	51	f	f	\N	\N	47	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-12 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	check-your-fridge-temperature-and-door-seals	form	39
+104	Find out whether your area offers rain barrel rebates	\N	Search your water utility's website, or call them, to find out whether they offer a rebate on rain barrels. Note the amount and any conditions.	Many water utilities pay part of the cost of a rain barrel, but few people know.	2026-01-19 10:00:00-08	1004	20	f	103	0	51	f	f	\N	\N	44	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-19 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	find-out-whether-your-area-offers-rain-barrel-rebates	form	40
+105	Write a thank-you note to a public worker	\N	Write a short note thanking a public worker in your area: a librarian, a bus driver, a park crew, or anyone else whose work you rely on. Hand it over or post it.	Librarians, bus drivers and park crews rarely hear that their work is noticed.	2026-01-30 10:00:00-08	1005	15	f	104	0	51	f	f	\N	\N	21	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	write-a-thank-you-note-to-a-public-worker	form	41
+106	Vote on next month's group project	\N	Pick the project you'd most like members to take on next month. The option with the most votes wins.	Members choose what we work on together next month.	2026-01-30 10:00:00-08	1006	5	f	104	0	51	f	f	\N	\N	22	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	vote-on-next-month-s-group-project	form	42
+107	Discuss what makes a good group project	\N	Tell other members which past project you enjoyed most, and what you'd change about how we run them.	Share what you've liked, and not liked, about past projects.	2026-01-30 10:00:00-08	1007	10	f	104	0	51	f	f	\N	\N	26	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	discuss-what-makes-a-good-group-project	form	43
+108	Plan a small pollinator patch	\N	Pick a sunny spot, even a window box, and choose three native plants that flower at different times of year.	A square meter of native flowers feeds bees and butterflies all summer.	2026-02-06 10:00:00-08	1008	20	f	105	0	0	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-02-06 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	plan-a-small-pollinator-patch	form	44
 10	Make a reliability plan	\N	This action is to help the office understand how members plan to complete tasks.	This action is to help the office understand how members plan to complete tasks.	2026-02-11 12:17:45.950697-08	5	3	f	1	-1	51	f	f	\N	\N	51	f	public	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-01 21:05:18.67719-07	\N	f	[]	f	\N	{meta}	{}	\N	make-a-reliability-plan	form	23
 11	Sign your membership contract	\N	The reliability of members allows us to make effective plans. This action requests an initial commitment from new members.	The reliability of members allows us to make effective plans.	2026-02-11 12:17:46.039005-08	6	2	f	1	10	51	f	f	\N	\N	51	f	public	f	t	t	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-09-08 23:17:05.473179-07	\N	f	[]	f	\N	{meta}	{}	\N	sign-your-membership-contract	form	24
 9	Set up your account	\N	This action is to ensure members can easily learn about one another.	Profile pictures and descriptions help members learn about one another.	2026-02-11 12:17:45.972658-08	3	3	f	1	-2	51	f	f	1765925205045.webp	Members	51	f	public	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2025-08-30 22:34:46.781779-07	\N	f	[]	f	\N	{meta}	{}	\N	set-up-your-account	form	35
 72	Explore the platform	\N	This action is to help familiarize new members with the platform.	This action is to help familiarize new members with the platform.	2026-02-11 12:17:45.929046-08	65	3	f	1	-3	51	f	f	\N	\N	51	f	all_members	f	t	f	f	\N	none	\N	\N	\N	{"type": "AllMembers"}	2026-01-30 00:15:04.848213-08	\N	f	[]	f	\N	{}	{}	\N	explore-the-platform	form	13
-100	Spend 20 minutes picking up litter on your street	\N	Grab a bag and a pair of gloves and spend 20 minutes collecting litter on your street or a nearby park path.\n\nCount the bags you fill so we can add up the total across members.	A short sweep by many members adds up to a visibly cleaner neighborhood.	2025-12-29 10:00:00-08	1000	25	f	100	0	45	f	f	\N	\N	43	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2025-12-29 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	spend-20-minutes-picking-up-litter-on-your-street	form	36
-101	Get a library card and borrow one book	\N	Visit your local library, sign up for a card if you don't have one, and borrow any book.\n\nBranches report usage to their councils, so every new card is a small vote for keeping them open.	Library usage numbers help keep branch hours and budgets in place.	2026-01-05 10:00:00-08	1001	30	f	101	0	36	f	f	\N	\N	32	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-05 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	get-a-library-card-and-borrow-one-book	form	37
-102	Recommend a book to other members	\N	Tell other members about a book you'd recommend, and why. We'll collect the answers into a reading list.	A shared reading list for members who want one.	2026-01-05 10:00:00-08	1002	10	f	101	0	40	f	f	\N	\N	34	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-05 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	recommend-a-book-to-other-members	form	38
-103	Check your fridge temperature and door seals	\N	Put a thermometer in your fridge for an hour, then check the door seals by closing the door on a sheet of paper. If the paper slides out easily, the seal may need replacing.	A fridge set a few degrees too cold wastes energy every hour of the day.	2026-01-12 10:00:00-08	1003	15	f	102	0	47	f	f	\N	\N	43	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-12 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	check-your-fridge-temperature-and-door-seals	form	39
-104	Find out whether your area offers rain barrel rebates	\N	Search your water utility's website, or call them, to find out whether they offer a rebate on rain barrels. Note the amount and any conditions.	Many water utilities pay part of the cost of a rain barrel, but few people know.	2026-01-19 10:00:00-08	1004	20	f	103	0	42	f	f	\N	\N	37	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-19 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	find-out-whether-your-area-offers-rain-barrel-rebates	form	40
-105	Write a thank-you note to a public worker	\N	Write a short note thanking a public worker in your area: a librarian, a bus driver, a park crew, or anyone else whose work you rely on. Hand it over or post it.	Librarians, bus drivers and park crews rarely hear that their work is noticed.	2026-01-30 10:00:00-08	1005	15	f	104	0	35	f	f	\N	\N	21	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	write-a-thank-you-note-to-a-public-worker	form	41
-106	Vote on next month's group project	\N	Pick the project you'd most like members to take on next month. The option with the most votes wins.	Members choose what we work on together next month.	2026-01-30 10:00:00-08	1006	5	f	104	0	40	f	f	\N	\N	22	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	vote-on-next-month-s-group-project	form	42
-107	Discuss what makes a good group project	\N	Tell other members which past project you enjoyed most, and what you'd change about how we run them.	Share what you've liked, and not liked, about past projects.	2026-01-30 10:00:00-08	1007	10	f	104	0	39	f	f	\N	\N	24	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-01-30 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	discuss-what-makes-a-good-group-project	form	43
-108	Plan a small pollinator patch	\N	Pick a sunny spot, even a window box, and choose three native plants that flower at different times of year.	A square meter of native flowers feeds bees and butterflies all summer.	2026-02-06 10:00:00-08	1008	20	f	105	0	0	f	f	\N	\N	0	f	public	f	f	f	f	\N	none	\N	\N	\N	\N	2026-02-06 10:00:00-08	\N	f	[]	f	\N	{}	{}	\N	plan-a-small-pollinator-patch	form	44
 \.
 
 
@@ -107,29 +107,29 @@ COPY public.cluster (id, "displayName", "createdAt", "updatedAt") FROM stdin;
 
 COPY public.editable_content (id, body, attachments, "createdAt", "updatedAt") FROM stdin;
 1000	Welcome to the forum! This is the place to share what you've done, ask questions about an action, and swap ideas for future projects.\n\nPlease be kind: everyone here gives up some of their week to help.	[]	2026-01-02 01:00:00-08	2026-01-02 01:00:00-08
-1001	Thanks for setting this up! Excited to get started.	[]	2026-01-02 20:00:00-08	2026-01-02 20:00:00-08
-1002	Is there a way to see past actions?	[]	2026-01-03 08:00:00-08	2026-01-03 08:00:00-08
-1003	Yes, they're on your profile and on each action's page.	[]	2026-01-03 20:00:00-08	2026-01-03 20:00:00-08
-1004	Hello from the lake, where it is very cold.	[]	2026-01-04 08:00:00-08	2026-01-04 08:00:00-08
+1001	Thanks for setting this up! Excited to get started.	[]	2026-01-02 13:00:00-08	2026-01-02 13:00:00-08
+1002	Is there a way to see past actions?	[]	2026-01-03 01:00:00-08	2026-01-03 01:00:00-08
+1003	Yes, they're on your profile and on each action's page.	[]	2026-01-03 13:00:00-08	2026-01-03 13:00:00-08
+1004	Hello from the lake, where it is very cold.	[]	2026-01-04 01:00:00-08	2026-01-04 01:00:00-08
 1005	I found a single roller skate and a garden gnome. What did everyone else find?	[]	2026-01-09 01:00:00-08	2026-01-09 01:00:00-08
-1006	A full set of bowling pins. Truly baffling.	[]	2026-01-09 20:00:00-08	2026-01-09 20:00:00-08
-1007	Three umbrellas, all inside out.	[]	2026-01-10 08:00:00-08	2026-01-10 08:00:00-08
-1008	Bowling pins! There must be a story there.	[]	2026-01-10 20:00:00-08	2026-01-10 20:00:00-08
-1009	Mostly bottle caps, but a lot of them.	[]	2026-01-11 08:00:00-08	2026-01-11 08:00:00-08
-1010	Bottle caps add up fast. Nice work.	[]	2026-01-11 20:00:00-08	2026-01-11 20:00:00-08
+1006	A full set of bowling pins. Truly baffling.	[]	2026-01-09 13:00:00-08	2026-01-09 13:00:00-08
+1007	Three umbrellas, all inside out.	[]	2026-01-10 01:00:00-08	2026-01-10 01:00:00-08
+1008	Bowling pins! There must be a story there.	[]	2026-01-10 13:00:00-08	2026-01-10 13:00:00-08
+1009	Mostly bottle caps, but a lot of them.	[]	2026-01-11 01:00:00-08	2026-01-11 01:00:00-08
+1010	Bottle caps add up fast. Nice work.	[]	2026-01-11 13:00:00-08	2026-01-11 13:00:00-08
 1011	Post the book you recommended for the library action here too, so we can all see the list in one place.	[]	2026-01-16 01:00:00-08	2026-01-16 01:00:00-08
-1012	A field guide to the birds of my region. It changed my morning walks.	[]	2026-01-16 20:00:00-08	2026-01-16 20:00:00-08
-1013	Anything about the history of bicycles.	[]	2026-01-17 08:00:00-08	2026-01-17 08:00:00-08
-1014	Seconded. Bird guides are underrated.	[]	2026-01-17 20:00:00-08	2026-01-17 20:00:00-08
+1012	A field guide to the birds of my region. It changed my morning walks.	[]	2026-01-16 13:00:00-08	2026-01-16 13:00:00-08
+1013	Anything about the history of bicycles.	[]	2026-01-17 01:00:00-08	2026-01-17 01:00:00-08
+1014	Seconded. Bird guides are underrated.	[]	2026-01-17 13:00:00-08	2026-01-17 13:00:00-08
 1015	A lot of you found your fridge set colder than it needs to be. Around 4°C (39°F) keeps food safe without wasting energy.	[]	2026-01-24 01:00:00-08	2026-01-24 01:00:00-08
-1016	Mine was at 1°C. Fixed it, and the lettuce is happier.	[]	2026-01-24 20:00:00-08	2026-01-24 20:00:00-08
-1017	The paper test showed my seal is worn. Ordering a new one.	[]	2026-01-25 08:00:00-08	2026-01-25 08:00:00-08
-1018	Good catch. A worn seal is an easy fix.	[]	2026-01-25 20:00:00-08	2026-01-25 20:00:00-08
+1016	Mine was at 1°C. Fixed it, and the lettuce is happier.	[]	2026-01-24 13:00:00-08	2026-01-24 13:00:00-08
+1017	The paper test showed my seal is worn. Ordering a new one.	[]	2026-01-25 01:00:00-08	2026-01-25 01:00:00-08
+1018	Good catch. A worn seal is an easy fix.	[]	2026-01-25 13:00:00-08	2026-01-25 13:00:00-08
 1019	The vote is open on next month's project. If you have an idea that isn't on the list, share it here.	[]	2026-02-09 01:00:00-08	2026-02-09 01:00:00-08
-1020	A seed swap would be fun in the spring.	[]	2026-02-09 20:00:00-08	2026-02-09 20:00:00-08
-1021	Repair café, please! I have three toasters to fix.	[]	2026-02-10 08:00:00-08	2026-02-10 08:00:00-08
-1022	Only three? Bring them all.	[]	2026-02-10 20:00:00-08	2026-02-10 20:00:00-08
-1023	Could we do a coat drive before winter ends?	[]	2026-02-11 08:00:00-08	2026-02-11 08:00:00-08
+1020	A seed swap would be fun in the spring.	[]	2026-02-09 08:48:00-08	2026-02-09 08:48:00-08
+1021	Repair café, please! I have three toasters to fix.	[]	2026-02-09 16:36:00-08	2026-02-09 16:36:00-08
+1022	Only three? Bring them all.	[]	2026-02-10 00:24:00-08	2026-02-10 00:24:00-08
+1023	Could we do a coat drive before winter ends?	[]	2026-02-10 08:12:00-08	2026-02-10 08:12:00-08
 \.
 
 
@@ -194,57 +194,57 @@ COPY public.mail (id, "sentMessageId", "to", status, "emailType", cid, "clickedL
 --
 
 COPY public."user" (id, name, email, password, "createdAt", "updatedAt", admin, "profilePicture", "profileDescription", over18, "referredById", "cityId", "referralCode", anonymous, "phoneNumber", "emailVerified", "socialNotifsPreference", "turnedOffAllNotifs", "emailNotifsForActions", "textNotifsForActions", "pushNotifsForActions", staff, "welcomeMailId", "forumDigestPreference", "preferredReminderTime", "timeZone", "shareEmailWithCommunityLead", "sharePhoneNumberWithCommunityLead", "formDataPreference", "customCityString", "shareInfoPublicly", "pushesForLikes", "pushesForComments", "pushesForFriendRequests", "optInMmsId", "undergoingGroupAssignment", "remindAboutUncompletedGroupMembers", "referredByInviteId", "pendingCommunityId", "phoneNumberUnsubscribed", "receiveReplyNotifications", "pushesForMessages", "referralSource", "pushesForActionUpdates", "clusterId", "referredByCampaignId", ambassador, "referredByShareUrlId", "inviteAssignmentKind", "inviteAssignmentCommunityId", "staffTitle", "staffDisplayOrder", "staffLink", "switchedDomainAt", "pushesForNewGroupMembers", "textsForNewGroupMembers", "sessionGeneration", "deletedAt", "isTestUser", "contractReminderSentAt", "inAppByDefault", "pushByDefault", "textByDefault", "emailByDefault", "phoneNumberVerifiedAt", "phoneConfirmationRequired") FROM stdin;
-128	Member Percy Wobblestone	member128@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-25 23:00:00-08	2025-12-25 23:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed128	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-100	Admin Ana Ortiz	member100@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-12 19:00:00-08	2025-12-12 19:00:00-08	t	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed100	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-101	Admin Barnaby Quill	member101@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 20:00:00-08	2025-12-13 20:00:00-08	t	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed101	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-102	Admin Wren Fiddlesworth	member102@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 21:00:00-08	2025-12-14 21:00:00-08	t	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed102	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-103	Leader Pip Marigold	member103@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 22:00:00-08	2025-12-15 22:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed103	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-104	Leader Otto Bramblecrest	member104@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 23:00:00-08	2025-12-16 23:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed104	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-105	Leader Juniper Vale	member105@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-18 00:00:00-08	2025-12-18 00:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed105	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-106	Leader Rufus Tinkerton	member106@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-19 01:00:00-08	2025-12-19 01:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed106	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-107	Leader Mabel Sprocket	member107@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 02:00:00-08	2025-12-20 02:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed107	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-108	Member Gilbert Pebbleton	member108@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 19:00:00-08	2025-12-20 19:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed108	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-109	Member Lulu Fernwhistle	member109@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 20:00:00-08	2025-12-21 20:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	\N	\N	\N	seed109	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-110	Member Ziggy Cobblestone	member110@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 21:00:00-08	2025-12-22 21:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	\N	\N	\N	seed110	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-111	Member Hazel Nutley	member111@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 22:00:00-08	2025-12-23 22:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	\N	\N	\N	seed111	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-112	Member Milo Featherby	member112@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 23:00:00-08	2025-12-24 23:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	\N	\N	\N	seed112	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-113	Member Poppy Larkspur	member113@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-26 00:00:00-08	2025-12-26 00:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	\N	\N	\N	seed113	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-114	Member Fennel Brightwater	member114@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-27 01:00:00-08	2025-12-27 01:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed114	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-115	Member Tansy Tumbleweed	member115@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 02:00:00-08	2025-12-13 02:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed115	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-116	Member Rocco Puddlefoot	member116@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 19:00:00-08	2025-12-13 19:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed116	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-117	Member Esme Starling	member117@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 20:00:00-08	2025-12-14 20:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed117	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-118	Member Archie Bumblebrook	member118@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 21:00:00-08	2025-12-15 21:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed118	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-119	Member Clementine Ruff	member119@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 22:00:00-08	2025-12-16 22:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed119	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-120	Member Teddy Merriweather	member120@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 23:00:00-08	2025-12-17 23:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed120	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-121	Member Nell Copperpot	member121@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-19 00:00:00-08	2025-12-19 00:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed121	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-122	Member Bodhi Windlass	member122@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 01:00:00-08	2025-12-20 01:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed122	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-123	Member Ivy Thimble	member123@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 02:00:00-08	2025-12-21 02:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	\N	\N	\N	seed123	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-124	Member Oscar Grumbleton	member124@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 19:00:00-08	2025-12-21 19:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	\N	\N	\N	seed124	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-125	Member Daisy Lanternhill	member125@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 20:00:00-08	2025-12-22 20:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	\N	\N	\N	seed125	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-126	Member Ferris Wheelwright	member126@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 21:00:00-08	2025-12-23 21:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	\N	\N	\N	seed126	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-127	Member Margo Dumpling	member127@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 22:00:00-08	2025-12-24 22:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	\N	\N	\N	seed127	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-129	Member Lottie Saltmarsh	member129@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-27 00:00:00-08	2025-12-27 00:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed129	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-130	Member Basil Crumbsworth	member130@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 01:00:00-08	2025-12-13 01:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed130	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-131	Member Olive Pennywhistle	member131@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 02:00:00-08	2025-12-14 02:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed131	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-132	Member Hector Mudlark	member132@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 19:00:00-08	2025-12-14 19:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed132	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-133	Member Rosalind Kettle	member133@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 20:00:00-08	2025-12-15 20:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed133	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-134	Member Jasper Fizzwick	member134@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 21:00:00-08	2025-12-16 21:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed134	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-135	Member Maisie Haystack	member135@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 22:00:00-08	2025-12-17 22:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed135	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-136	Member Cosmo Driftwood	member136@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-18 23:00:00-08	2025-12-18 23:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed136	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-137	Member Dot Applegate	member137@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 00:00:00-08	2025-12-20 00:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	\N	\N	\N	seed137	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-138	Member Felix Grimsby	member138@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 01:00:00-08	2025-12-21 01:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	\N	\N	\N	seed138	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-139	Member Greta Honeycomb	member139@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 02:00:00-08	2025-12-22 02:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	\N	\N	\N	seed139	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-140	Member Monty Buttonwood	member140@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 19:00:00-08	2025-12-22 19:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	\N	\N	\N	seed140	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-141	Member Prue Weatherby	member141@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 20:00:00-08	2025-12-23 20:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	\N	\N	\N	seed141	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-142	Member Stanley Rumbleforth	member142@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 21:00:00-08	2025-12-24 21:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	\N	\N	\N	seed142	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-143	Member Trixie Lamplighter	member143@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-25 22:00:00-08	2025-12-25 22:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	\N	\N	\N	seed143	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-144	Member Augie Pickering	member144@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-26 23:00:00-08	2025-12-26 23:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	\N	\N	\N	seed144	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-145	Member Beatrix Quillfeather	member145@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 00:00:00-08	2025-12-13 00:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	\N	\N	\N	seed145	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-146	Member Cyrus Mossbottom	member146@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 01:00:00-08	2025-12-14 01:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	\N	\N	\N	seed146	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-147	Member Delphine Spark	member147@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 02:00:00-08	2025-12-15 02:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	\N	\N	\N	seed147	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-148	Member Edgar Plumtree	member148@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 19:00:00-08	2025-12-15 19:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	\N	\N	\N	seed148	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-149	Member Frankie Cloudberry	member149@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 20:00:00-08	2025-12-16 20:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	\N	\N	\N	seed149	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
-150	Member Gwendolyn Bramble	member150@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 21:00:00-08	2025-12-17 21:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	\N	\N	\N	seed150	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	\N	\N	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	t	t	t	\N	t
+100	Admin Ana Ortiz	member100@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-12 19:00:00-08	2025-12-12 19:00:00-08	t	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	t	\N	\N	seed100	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+101	Admin Barnaby Quill	member101@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 20:00:00-08	2025-12-13 20:00:00-08	t	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	t	\N	\N	seed101	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+102	Admin Wren Fiddlesworth	member102@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 21:00:00-08	2025-12-14 21:00:00-08	t	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	t	\N	\N	seed102	f	\N	t	\N	\N	\N	\N	\N	t	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+103	Leader Pip Marigold	member103@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 22:00:00-08	2025-12-15 22:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	t	\N	\N	seed103	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+104	Leader Otto Bramblecrest	member104@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 23:00:00-08	2025-12-16 23:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	t	\N	\N	seed104	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+105	Leader Juniper Vale	member105@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-18 00:00:00-08	2025-12-18 00:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	t	\N	\N	seed105	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+106	Leader Rufus Tinkerton	member106@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-19 01:00:00-08	2025-12-19 01:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	t	\N	\N	seed106	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+107	Leader Mabel Sprocket	member107@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 02:00:00-08	2025-12-20 02:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	t	\N	\N	seed107	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+108	Member Gilbert Pebbleton	member108@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 19:00:00-08	2025-12-20 19:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	t	\N	\N	seed108	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+109	Member Lulu Fernwhistle	member109@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 20:00:00-08	2025-12-21 20:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	t	\N	\N	seed109	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+110	Member Ziggy Cobblestone	member110@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 21:00:00-08	2025-12-22 21:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	t	\N	\N	seed110	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+111	Member Hazel Nutley	member111@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 22:00:00-08	2025-12-23 22:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	t	\N	\N	seed111	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+112	Member Milo Featherby	member112@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 23:00:00-08	2025-12-24 23:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	t	\N	\N	seed112	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+113	Member Poppy Larkspur	member113@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-26 00:00:00-08	2025-12-26 00:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	t	\N	\N	seed113	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+114	Member Fennel Brightwater	member114@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-27 01:00:00-08	2025-12-27 01:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	t	\N	\N	seed114	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+115	Member Tansy Tumbleweed	member115@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 02:00:00-08	2025-12-13 02:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	t	\N	\N	seed115	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+116	Member Rocco Puddlefoot	member116@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 19:00:00-08	2025-12-13 19:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	t	\N	\N	seed116	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+117	Member Esme Starling	member117@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 20:00:00-08	2025-12-14 20:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	t	\N	\N	seed117	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+118	Member Archie Bumblebrook	member118@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 21:00:00-08	2025-12-15 21:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	t	\N	\N	seed118	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+119	Member Clementine Ruff	member119@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 22:00:00-08	2025-12-16 22:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	t	\N	\N	seed119	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+120	Member Teddy Merriweather	member120@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 23:00:00-08	2025-12-17 23:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	t	\N	\N	seed120	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+121	Member Nell Copperpot	member121@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-19 00:00:00-08	2025-12-19 00:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	t	\N	\N	seed121	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+122	Member Bodhi Windlass	member122@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 01:00:00-08	2025-12-20 01:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	t	\N	\N	seed122	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+123	Member Ivy Thimble	member123@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 02:00:00-08	2025-12-21 02:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	t	\N	\N	seed123	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+124	Member Oscar Grumbleton	member124@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 19:00:00-08	2025-12-21 19:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	t	\N	\N	seed124	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+125	Member Daisy Lanternhill	member125@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 20:00:00-08	2025-12-22 20:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	t	\N	\N	seed125	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+126	Member Ferris Wheelwright	member126@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 21:00:00-08	2025-12-23 21:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	t	\N	\N	seed126	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+127	Member Margo Dumpling	member127@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 22:00:00-08	2025-12-24 22:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	t	\N	\N	seed127	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+128	Member Percy Wobblestone	member128@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-25 23:00:00-08	2025-12-25 23:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	t	\N	\N	seed128	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+129	Member Lottie Saltmarsh	member129@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-27 00:00:00-08	2025-12-27 00:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	t	\N	\N	seed129	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+130	Member Basil Crumbsworth	member130@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 01:00:00-08	2025-12-13 01:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	t	\N	\N	seed130	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+131	Member Olive Pennywhistle	member131@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 02:00:00-08	2025-12-14 02:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	t	\N	\N	seed131	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+132	Member Hector Mudlark	member132@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 19:00:00-08	2025-12-14 19:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	t	\N	\N	seed132	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+133	Member Rosalind Kettle	member133@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 20:00:00-08	2025-12-15 20:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	t	\N	\N	seed133	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+134	Member Jasper Fizzwick	member134@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 21:00:00-08	2025-12-16 21:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	t	\N	\N	seed134	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+135	Member Maisie Haystack	member135@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 22:00:00-08	2025-12-17 22:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	t	\N	\N	seed135	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+136	Member Cosmo Driftwood	member136@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-18 23:00:00-08	2025-12-18 23:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	t	\N	\N	seed136	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+137	Member Dot Applegate	member137@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-20 00:00:00-08	2025-12-20 00:00:00-08	f	\N	Collects maps of places not yet visited. Wants to leave the town tidier than it was found.	t	\N	\N	seed137	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+138	Member Felix Grimsby	member138@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-21 01:00:00-08	2025-12-21 01:00:00-08	f	\N	Bakes bread for the neighbors on Sundays. Believes a little time each week goes a long way.	t	\N	\N	seed138	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+139	Member Greta Honeycomb	member139@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 02:00:00-08	2025-12-22 02:00:00-08	f	\N	Repairs toasters nobody else will touch. Curious how far a group of strangers can get.	t	\N	\N	seed139	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+140	Member Monty Buttonwood	member140@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-22 19:00:00-08	2025-12-22 19:00:00-08	f	\N	Swims in the lake every month of the year. Likes a plan with a clear finish line.	t	\N	\N	seed140	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+141	Member Prue Weatherby	member141@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-23 20:00:00-08	2025-12-23 20:00:00-08	f	\N	Teaches chess at the community center. Here to learn by doing.	t	\N	\N	seed141	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+142	Member Stanley Rumbleforth	member142@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-24 21:00:00-08	2025-12-24 21:00:00-08	f	\N	Fixes old bicycles in the garage. Joined to help small efforts add up.	t	\N	\N	seed142	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+143	Member Trixie Lamplighter	member143@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-25 22:00:00-08	2025-12-25 22:00:00-08	f	\N	Keeps a very opinionated sourdough starter. Here because neighbors can do more together.	t	\N	\N	seed143	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+144	Member Augie Pickering	member144@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-26 23:00:00-08	2025-12-26 23:00:00-08	f	\N	Counts birds on the morning walk. Wants to leave the town tidier than it was found.	t	\N	\N	seed144	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+145	Member Beatrix Quillfeather	member145@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-13 00:00:00-08	2025-12-13 00:00:00-08	f	\N	Builds birdhouses out of scrap wood. Believes a little time each week goes a long way.	t	\N	\N	seed145	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+146	Member Cyrus Mossbottom	member146@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-14 01:00:00-08	2025-12-14 01:00:00-08	f	\N	Plays the tuba in a community band. Curious how far a group of strangers can get.	t	\N	\N	seed146	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+147	Member Delphine Spark	member147@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 02:00:00-08	2025-12-15 02:00:00-08	f	\N	Grows far too many tomatoes. Likes a plan with a clear finish line.	t	\N	\N	seed147	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+148	Member Edgar Plumtree	member148@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-15 19:00:00-08	2025-12-15 19:00:00-08	f	\N	Knits scarves for the whole street. Here to learn by doing.	t	\N	\N	seed148	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+149	Member Frankie Cloudberry	member149@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-16 20:00:00-08	2025-12-16 20:00:00-08	f	\N	Runs a tiny free library on the corner. Joined to help small efforts add up.	t	\N	\N	seed149	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
+150	Member Gwendolyn Bramble	member150@example.com	$2b$10$xmfGrvkaIvhgzruAUoRwguo3dCVj1L1Umya1m77gN/qFDsgNcVB0O	2025-12-17 21:00:00-08	2025-12-17 21:00:00-08	f	\N	Paints murals on fences, with permission. Here because neighbors can do more together.	t	\N	\N	seed150	f	\N	t	\N	\N	\N	\N	\N	f	\N	\N	12:00:00	America/Los_Angeles	t	t	public	\N	f	\N	\N	\N	\N	f	\N	\N	\N	f	\N	\N	none	\N	\N	\N	f	\N	\N	\N	\N	0	\N	\N	\N	\N	0	\N	f	\N	t	f	t	f	\N	f
 \.
 
 
@@ -269,71 +269,518 @@ COPY public.form_response (id, "formId", answers, "userId", "visibilityValidator
 --
 
 COPY public.action_activity (id, "actionId", "userId", type, "editableContentId", "declineReason", "isMoral", "outOfTime", "taskFormResponseId", "likesCount", source, "createdAt", "deletedAt", "koraOutputPublic") FROM stdin;
-1	100	100	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 10:00:00-08	\N	\N
-2	101	101	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 11:00:00-08	\N	\N
-3	103	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 12:00:00-08	\N	\N
-4	107	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 12:00:00-08	\N	\N
-5	104	103	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 13:00:00-08	\N	\N
-6	103	104	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 14:00:00-08	\N	\N
-7	106	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 15:00:00-08	\N	\N
-8	103	106	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 16:00:00-08	\N	\N
-9	101	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 17:00:00-08	\N	\N
-10	101	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 18:00:00-08	\N	\N
-11	106	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 18:00:00-08	\N	\N
-12	102	109	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 19:00:00-08	\N	\N
-13	100	110	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 20:00:00-08	\N	\N
-14	103	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 21:00:00-08	\N	\N
-15	101	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 22:00:00-08	\N	\N
-16	101	113	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 23:00:00-08	\N	\N
-17	102	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 00:00:00-08	\N	\N
-18	106	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
-19	103	115	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 01:00:00-08	\N	\N
-20	104	116	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 02:00:00-08	\N	\N
-21	100	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 03:00:00-08	\N	\N
-22	104	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 03:00:00-08	\N	\N
-23	101	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:00:00-08	\N	\N
-24	105	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
-25	102	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 05:00:00-08	\N	\N
-26	107	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 05:00:00-08	\N	\N
-27	105	120	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 10:00:00-08	\N	\N
-28	107	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 11:00:00-08	\N	\N
-29	103	122	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 12:00:00-08	\N	\N
-30	103	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 13:00:00-08	\N	\N
-31	103	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 14:00:00-08	\N	\N
-32	107	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 14:00:00-08	\N	\N
-33	103	125	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 15:00:00-08	\N	\N
-34	102	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 16:00:00-08	\N	\N
-35	107	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 16:00:00-08	\N	\N
-36	103	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 17:00:00-08	\N	\N
-37	104	128	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 18:00:00-08	\N	\N
-38	107	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 19:00:00-08	\N	\N
-39	104	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 20:00:00-08	\N	\N
-40	102	132	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 22:00:00-08	\N	\N
-41	100	133	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 23:00:00-08	\N	\N
-42	107	135	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
-43	103	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 02:00:00-08	\N	\N
-44	104	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 03:00:00-08	\N	\N
-45	101	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:00:00-08	\N	\N
-46	105	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
-47	102	139	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 05:00:00-08	\N	\N
-48	103	140	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 10:00:00-08	\N	\N
-49	100	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 11:00:00-08	\N	\N
-50	107	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 11:00:00-08	\N	\N
-51	103	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 12:00:00-08	\N	\N
-52	107	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 12:00:00-08	\N	\N
-53	103	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 13:00:00-08	\N	\N
-54	107	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 13:00:00-08	\N	\N
-55	103	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 14:00:00-08	\N	\N
-56	101	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 15:00:00-08	\N	\N
-57	105	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 15:00:00-08	\N	\N
-58	102	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 16:00:00-08	\N	\N
-59	106	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 16:00:00-08	\N	\N
-60	102	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 17:00:00-08	\N	\N
-61	106	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 17:00:00-08	\N	\N
-62	103	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 18:00:00-08	\N	\N
-63	103	149	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 19:00:00-08	\N	\N
-64	101	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 20:00:00-08	\N	\N
-65	105	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
+1	9	100	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 03:00:00-08	\N	\N
+2	10	100	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 04:00:00-08	\N	\N
+3	11	100	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-14 20:00:00-08	\N	\N
+4	72	100	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 03:00:00-08	\N	\N
+5	100	100	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 04:00:00-08	\N	\N
+6	101	100	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 20:00:00-08	\N	\N
+7	102	100	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-14 21:00:00-08	\N	\N
+8	103	100	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-21 22:00:00-08	\N	\N
+9	104	100	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-28 23:00:00-08	\N	\N
+10	106	100	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 01:00:00-08	\N	\N
+11	9	101	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 01:00:00-08	\N	\N
+12	10	101	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 02:00:00-08	\N	\N
+13	11	101	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 03:00:00-08	\N	\N
+14	72	101	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 01:00:00-08	\N	\N
+15	100	101	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 02:00:00-08	\N	\N
+16	101	101	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 03:00:00-08	\N	\N
+17	102	101	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:00:00-08	\N	\N
+18	103	101	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 20:00:00-08	\N	\N
+19	104	101	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 21:00:00-08	\N	\N
+20	9	102	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 23:00:00-08	\N	\N
+21	10	102	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 00:00:00-08	\N	\N
+22	11	102	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 01:00:00-08	\N	\N
+23	72	102	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 23:00:00-08	\N	\N
+24	100	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 00:00:00-08	\N	\N
+25	102	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 02:00:00-08	\N	\N
+26	103	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 03:00:00-08	\N	\N
+27	104	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 04:00:00-08	\N	\N
+28	105	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
+29	107	102	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 22:00:00-08	\N	\N
+30	9	103	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 21:00:00-08	\N	\N
+31	10	103	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 22:00:00-08	\N	\N
+32	11	103	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 23:00:00-08	\N	\N
+33	72	103	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 21:00:00-08	\N	\N
+34	100	103	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 22:00:00-08	\N	\N
+35	101	103	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 23:00:00-08	\N	\N
+36	103	103	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 01:00:00-08	\N	\N
+37	104	103	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 02:00:00-08	\N	\N
+38	9	104	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 04:00:00-08	\N	\N
+39	10	104	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 20:00:00-08	\N	\N
+40	11	104	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 21:00:00-08	\N	\N
+41	72	104	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 04:00:00-08	\N	\N
+42	100	104	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 20:00:00-08	\N	\N
+43	101	104	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 21:00:00-08	\N	\N
+44	102	104	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 22:00:00-08	\N	\N
+45	103	104	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 23:00:00-08	\N	\N
+46	104	104	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-02 00:00:00-08	\N	\N
+47	105	104	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+48	9	105	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 02:00:00-08	\N	\N
+49	10	105	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 03:00:00-08	\N	\N
+50	11	105	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 04:00:00-08	\N	\N
+51	72	105	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 02:00:00-08	\N	\N
+52	100	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 03:00:00-08	\N	\N
+53	101	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 04:00:00-08	\N	\N
+54	102	105	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-14 20:00:00-08	\N	\N
+55	103	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-21 21:00:00-08	\N	\N
+56	104	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-28 22:00:00-08	\N	\N
+57	106	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 00:00:00-08	\N	\N
+58	107	105	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 01:00:00-08	\N	\N
+59	9	106	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 00:00:00-08	\N	\N
+60	10	106	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 01:00:00-08	\N	\N
+61	11	106	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 02:00:00-08	\N	\N
+62	72	106	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 00:00:00-08	\N	\N
+63	100	106	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 01:00:00-08	\N	\N
+64	101	106	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 02:00:00-08	\N	\N
+65	103	106	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 04:00:00-08	\N	\N
+66	107	106	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+67	9	107	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 22:00:00-08	\N	\N
+68	10	107	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 23:00:00-08	\N	\N
+69	11	107	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 00:00:00-08	\N	\N
+70	72	107	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 22:00:00-08	\N	\N
+71	100	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 23:00:00-08	\N	\N
+72	101	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 00:00:00-08	\N	\N
+73	102	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 01:00:00-08	\N	\N
+74	103	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 02:00:00-08	\N	\N
+75	104	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 03:00:00-08	\N	\N
+76	106	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
+77	107	107	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 21:00:00-08	\N	\N
+78	9	108	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 20:00:00-08	\N	\N
+79	10	108	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 21:00:00-08	\N	\N
+80	11	108	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 22:00:00-08	\N	\N
+81	72	108	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 20:00:00-08	\N	\N
+82	100	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 21:00:00-08	\N	\N
+83	101	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 22:00:00-08	\N	\N
+84	102	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 23:00:00-08	\N	\N
+85	103	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 00:00:00-08	\N	\N
+86	104	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 01:00:00-08	\N	\N
+87	106	108	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+88	9	109	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 03:00:00-08	\N	\N
+89	10	109	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 04:00:00-08	\N	\N
+90	11	109	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 20:00:00-08	\N	\N
+91	72	109	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 03:00:00-08	\N	\N
+92	100	109	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-12 04:00:00-08	\N	\N
+93	101	109	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-18 20:00:00-08	\N	\N
+94	102	109	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 21:00:00-08	\N	\N
+95	103	109	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 22:00:00-08	\N	\N
+96	104	109	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 23:00:00-08	\N	\N
+97	107	109	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-10 02:00:00-08	\N	\N
+98	9	110	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 01:00:00-08	\N	\N
+99	10	110	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 02:00:00-08	\N	\N
+100	11	110	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 03:00:00-08	\N	\N
+101	72	110	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 01:00:00-08	\N	\N
+102	100	110	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 02:00:00-08	\N	\N
+103	101	110	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 03:00:00-08	\N	\N
+104	102	110	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-15 04:00:00-08	\N	\N
+105	104	110	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-28 21:00:00-08	\N	\N
+106	105	110	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-08 22:00:00-08	\N	\N
+107	107	110	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 00:00:00-08	\N	\N
+108	9	111	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 23:00:00-08	\N	\N
+109	10	111	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 00:00:00-08	\N	\N
+110	11	111	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 01:00:00-08	\N	\N
+111	72	111	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 23:00:00-08	\N	\N
+112	100	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 00:00:00-08	\N	\N
+113	101	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 01:00:00-08	\N	\N
+114	102	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 02:00:00-08	\N	\N
+115	103	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 03:00:00-08	\N	\N
+116	105	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
+117	107	111	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 22:00:00-08	\N	\N
+118	9	112	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 21:00:00-08	\N	\N
+119	10	112	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 22:00:00-08	\N	\N
+120	11	112	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 23:00:00-08	\N	\N
+121	72	112	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 21:00:00-08	\N	\N
+122	100	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 22:00:00-08	\N	\N
+123	101	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 23:00:00-08	\N	\N
+124	102	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 00:00:00-08	\N	\N
+125	103	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 01:00:00-08	\N	\N
+126	104	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 02:00:00-08	\N	\N
+127	106	112	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+128	9	113	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-31 04:00:00-08	\N	\N
+129	10	113	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-30 20:00:00-08	\N	\N
+130	11	113	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-30 21:00:00-08	\N	\N
+131	72	113	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-31 04:00:00-08	\N	\N
+132	100	113	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 20:00:00-08	\N	\N
+133	101	113	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 21:00:00-08	\N	\N
+134	103	113	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 23:00:00-08	\N	\N
+135	104	113	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-01 00:00:00-08	\N	\N
+136	105	113	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+137	107	113	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+138	9	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-02 02:00:00-08	\N	\N
+139	10	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-02 03:00:00-08	\N	\N
+140	11	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-02 04:00:00-08	\N	\N
+141	72	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-02 02:00:00-08	\N	\N
+142	100	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-12 03:00:00-08	\N	\N
+143	101	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 04:00:00-08	\N	\N
+144	102	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 20:00:00-08	\N	\N
+145	103	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 21:00:00-08	\N	\N
+146	104	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 22:00:00-08	\N	\N
+147	105	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+148	106	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
+149	107	114	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+150	9	115	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 00:00:00-08	\N	\N
+151	10	115	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 01:00:00-08	\N	\N
+152	11	115	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 02:00:00-08	\N	\N
+153	72	115	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 00:00:00-08	\N	\N
+154	100	115	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 01:00:00-08	\N	\N
+155	101	115	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 02:00:00-08	\N	\N
+156	103	115	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 04:00:00-08	\N	\N
+157	104	115	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-28 20:00:00-08	\N	\N
+158	105	115	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-08 21:00:00-08	\N	\N
+159	9	116	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-16 22:00:00-08	\N	\N
+160	10	116	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-16 23:00:00-08	\N	\N
+161	11	116	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 00:00:00-08	\N	\N
+162	72	116	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-16 22:00:00-08	\N	\N
+163	100	116	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 23:00:00-08	\N	\N
+164	101	116	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 00:00:00-08	\N	\N
+165	102	116	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 01:00:00-08	\N	\N
+166	103	116	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 02:00:00-08	\N	\N
+167	104	116	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 03:00:00-08	\N	\N
+168	9	117	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 20:00:00-08	\N	\N
+169	10	117	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 21:00:00-08	\N	\N
+170	11	117	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 22:00:00-08	\N	\N
+171	72	117	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 20:00:00-08	\N	\N
+172	100	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 21:00:00-08	\N	\N
+173	101	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 22:00:00-08	\N	\N
+174	102	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 23:00:00-08	\N	\N
+175	103	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 00:00:00-08	\N	\N
+176	104	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 01:00:00-08	\N	\N
+177	106	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+178	107	117	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+179	9	118	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 03:00:00-08	\N	\N
+180	10	118	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 04:00:00-08	\N	\N
+181	11	118	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 20:00:00-08	\N	\N
+182	72	118	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 03:00:00-08	\N	\N
+183	100	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 04:00:00-08	\N	\N
+184	101	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 20:00:00-08	\N	\N
+185	102	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 21:00:00-08	\N	\N
+186	103	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 22:00:00-08	\N	\N
+187	104	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 23:00:00-08	\N	\N
+188	105	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
+189	106	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+190	107	118	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 02:00:00-08	\N	\N
+191	9	119	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 01:00:00-08	\N	\N
+192	10	119	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 02:00:00-08	\N	\N
+193	11	119	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 03:00:00-08	\N	\N
+194	72	119	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 01:00:00-08	\N	\N
+195	101	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 03:00:00-08	\N	\N
+196	102	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 04:00:00-08	\N	\N
+197	103	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 20:00:00-08	\N	\N
+198	104	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 21:00:00-08	\N	\N
+199	107	119	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
+200	9	120	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 23:00:00-08	\N	\N
+201	10	120	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 00:00:00-08	\N	\N
+202	11	120	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 01:00:00-08	\N	\N
+203	72	120	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 23:00:00-08	\N	\N
+204	100	120	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 00:00:00-08	\N	\N
+205	103	120	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 03:00:00-08	\N	\N
+206	104	120	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 04:00:00-08	\N	\N
+207	105	120	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-08 20:00:00-08	\N	\N
+208	106	120	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-08 21:00:00-08	\N	\N
+209	9	121	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 21:00:00-08	\N	\N
+210	10	121	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 22:00:00-08	\N	\N
+211	11	121	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 23:00:00-08	\N	\N
+212	72	121	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 21:00:00-08	\N	\N
+213	100	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 22:00:00-08	\N	\N
+214	102	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 00:00:00-08	\N	\N
+215	103	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 01:00:00-08	\N	\N
+216	104	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 02:00:00-08	\N	\N
+217	105	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+218	106	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+219	107	121	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
+220	9	122	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 04:00:00-08	\N	\N
+221	10	122	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 20:00:00-08	\N	\N
+222	11	122	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 21:00:00-08	\N	\N
+223	72	122	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 04:00:00-08	\N	\N
+224	100	122	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 20:00:00-08	\N	\N
+225	101	122	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 21:00:00-08	\N	\N
+226	102	122	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 22:00:00-08	\N	\N
+227	103	122	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 23:00:00-08	\N	\N
+228	104	122	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 00:00:00-08	\N	\N
+229	105	122	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+230	9	123	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 02:00:00-08	\N	\N
+231	10	123	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 03:00:00-08	\N	\N
+232	11	123	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 04:00:00-08	\N	\N
+233	72	123	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 02:00:00-08	\N	\N
+234	100	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 03:00:00-08	\N	\N
+235	101	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 04:00:00-08	\N	\N
+236	102	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 20:00:00-08	\N	\N
+237	103	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 21:00:00-08	\N	\N
+238	104	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 22:00:00-08	\N	\N
+239	105	123	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+240	107	123	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+241	9	124	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 00:00:00-08	\N	\N
+242	10	124	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 01:00:00-08	\N	\N
+243	11	124	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 02:00:00-08	\N	\N
+244	72	124	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 00:00:00-08	\N	\N
+245	100	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-12 01:00:00-08	\N	\N
+246	101	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 02:00:00-08	\N	\N
+247	102	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 03:00:00-08	\N	\N
+248	103	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-26 04:00:00-08	\N	\N
+249	104	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 20:00:00-08	\N	\N
+250	105	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 21:00:00-08	\N	\N
+251	106	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 22:00:00-08	\N	\N
+252	107	124	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+253	9	125	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 22:00:00-08	\N	\N
+254	10	125	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 23:00:00-08	\N	\N
+255	11	125	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 00:00:00-08	\N	\N
+256	72	125	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 22:00:00-08	\N	\N
+257	100	125	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-07 23:00:00-08	\N	\N
+258	101	125	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-15 00:00:00-08	\N	\N
+259	102	125	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 01:00:00-08	\N	\N
+260	103	125	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 02:00:00-08	\N	\N
+261	104	125	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 03:00:00-08	\N	\N
+262	106	125	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-08 20:00:00-08	\N	\N
+263	9	126	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 20:00:00-08	\N	\N
+264	10	126	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 21:00:00-08	\N	\N
+265	11	126	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 22:00:00-08	\N	\N
+266	72	126	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 20:00:00-08	\N	\N
+267	100	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 21:00:00-08	\N	\N
+268	101	126	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-15 22:00:00-08	\N	\N
+269	102	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 23:00:00-08	\N	\N
+270	103	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 00:00:00-08	\N	\N
+271	104	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 01:00:00-08	\N	\N
+272	107	126	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+273	9	127	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-29 03:00:00-08	\N	\N
+274	10	127	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-29 04:00:00-08	\N	\N
+275	11	127	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-28 20:00:00-08	\N	\N
+276	72	127	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-29 03:00:00-08	\N	\N
+277	100	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 04:00:00-08	\N	\N
+278	101	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 20:00:00-08	\N	\N
+279	102	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 21:00:00-08	\N	\N
+280	103	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 22:00:00-08	\N	\N
+281	104	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 23:00:00-08	\N	\N
+282	106	127	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+283	9	128	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-31 01:00:00-08	\N	\N
+284	10	128	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-31 02:00:00-08	\N	\N
+285	11	128	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-31 03:00:00-08	\N	\N
+286	72	128	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-31 01:00:00-08	\N	\N
+287	100	128	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 02:00:00-08	\N	\N
+288	101	128	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-18 03:00:00-08	\N	\N
+289	102	128	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 04:00:00-08	\N	\N
+290	103	128	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 20:00:00-08	\N	\N
+291	104	128	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 21:00:00-08	\N	\N
+292	9	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-01 23:00:00-08	\N	\N
+293	10	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-02 00:00:00-08	\N	\N
+294	11	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-02 01:00:00-08	\N	\N
+295	72	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-01 23:00:00-08	\N	\N
+296	100	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-12 00:00:00-08	\N	\N
+297	101	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 01:00:00-08	\N	\N
+298	102	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 02:00:00-08	\N	\N
+299	104	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-02 04:00:00-08	\N	\N
+300	106	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 21:00:00-08	\N	\N
+301	107	129	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 22:00:00-08	\N	\N
+302	9	130	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-14 21:00:00-08	\N	\N
+303	10	130	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-14 22:00:00-08	\N	\N
+304	11	130	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-14 23:00:00-08	\N	\N
+305	72	130	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-14 21:00:00-08	\N	\N
+306	100	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-07 22:00:00-08	\N	\N
+307	101	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 23:00:00-08	\N	\N
+308	103	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 01:00:00-08	\N	\N
+309	104	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 02:00:00-08	\N	\N
+310	105	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 03:00:00-08	\N	\N
+311	106	130	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 04:00:00-08	\N	\N
+312	9	131	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 04:00:00-08	\N	\N
+313	10	131	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-16 20:00:00-08	\N	\N
+314	11	131	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-16 21:00:00-08	\N	\N
+315	72	131	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 04:00:00-08	\N	\N
+316	100	131	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 20:00:00-08	\N	\N
+317	101	131	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 21:00:00-08	\N	\N
+318	102	131	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 22:00:00-08	\N	\N
+319	103	131	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 23:00:00-08	\N	\N
+320	104	131	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 00:00:00-08	\N	\N
+321	107	131	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+322	9	132	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 02:00:00-08	\N	\N
+323	10	132	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 03:00:00-08	\N	\N
+324	11	132	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 04:00:00-08	\N	\N
+325	72	132	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 02:00:00-08	\N	\N
+326	101	132	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 04:00:00-08	\N	\N
+327	102	132	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 20:00:00-08	\N	\N
+328	103	132	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 21:00:00-08	\N	\N
+329	104	132	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 22:00:00-08	\N	\N
+330	107	132	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+331	9	133	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 00:00:00-08	\N	\N
+332	10	133	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 01:00:00-08	\N	\N
+333	11	133	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 02:00:00-08	\N	\N
+334	72	133	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 00:00:00-08	\N	\N
+335	100	133	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 01:00:00-08	\N	\N
+336	101	133	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 02:00:00-08	\N	\N
+337	102	133	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 03:00:00-08	\N	\N
+338	103	133	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 04:00:00-08	\N	\N
+339	107	133	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+340	9	134	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 22:00:00-08	\N	\N
+341	10	134	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 23:00:00-08	\N	\N
+342	11	134	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 00:00:00-08	\N	\N
+343	72	134	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 22:00:00-08	\N	\N
+344	101	134	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 00:00:00-08	\N	\N
+345	104	134	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-02 03:00:00-08	\N	\N
+346	107	134	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-09 21:00:00-08	\N	\N
+347	9	135	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 20:00:00-08	\N	\N
+348	10	135	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 21:00:00-08	\N	\N
+349	11	135	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 22:00:00-08	\N	\N
+350	72	135	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 20:00:00-08	\N	\N
+351	101	135	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 22:00:00-08	\N	\N
+352	102	135	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 23:00:00-08	\N	\N
+353	103	135	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 00:00:00-08	\N	\N
+354	104	135	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 01:00:00-08	\N	\N
+355	106	135	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-09 03:00:00-08	\N	\N
+356	107	135	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 04:00:00-08	\N	\N
+357	9	136	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 03:00:00-08	\N	\N
+358	10	136	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 04:00:00-08	\N	\N
+359	11	136	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-21 20:00:00-08	\N	\N
+360	72	136	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 03:00:00-08	\N	\N
+361	100	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 04:00:00-08	\N	\N
+362	101	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 20:00:00-08	\N	\N
+363	102	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 21:00:00-08	\N	\N
+364	103	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 22:00:00-08	\N	\N
+365	104	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 23:00:00-08	\N	\N
+366	105	136	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
+367	9	137	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 01:00:00-08	\N	\N
+368	10	137	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 02:00:00-08	\N	\N
+369	11	137	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 03:00:00-08	\N	\N
+370	72	137	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 01:00:00-08	\N	\N
+371	100	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 02:00:00-08	\N	\N
+372	101	137	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-17 03:00:00-08	\N	\N
+373	102	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 04:00:00-08	\N	\N
+374	103	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-23 20:00:00-08	\N	\N
+375	104	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 21:00:00-08	\N	\N
+376	106	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+377	107	137	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
+378	9	138	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 23:00:00-08	\N	\N
+379	10	138	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 00:00:00-08	\N	\N
+380	11	138	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-26 01:00:00-08	\N	\N
+381	72	138	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 23:00:00-08	\N	\N
+382	100	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 00:00:00-08	\N	\N
+383	101	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 01:00:00-08	\N	\N
+384	102	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 02:00:00-08	\N	\N
+385	103	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 03:00:00-08	\N	\N
+386	104	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 04:00:00-08	\N	\N
+387	105	138	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
+388	9	139	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 21:00:00-08	\N	\N
+389	10	139	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 22:00:00-08	\N	\N
+390	11	139	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 23:00:00-08	\N	\N
+391	72	139	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 21:00:00-08	\N	\N
+392	100	139	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 22:00:00-08	\N	\N
+393	102	139	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-19 00:00:00-08	\N	\N
+394	103	139	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-26 01:00:00-08	\N	\N
+395	104	139	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-02 02:00:00-08	\N	\N
+396	106	139	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+397	9	140	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 04:00:00-08	\N	\N
+398	10	140	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 20:00:00-08	\N	\N
+399	11	140	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-24 21:00:00-08	\N	\N
+400	72	140	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-25 04:00:00-08	\N	\N
+401	100	140	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-07 20:00:00-08	\N	\N
+402	101	140	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 21:00:00-08	\N	\N
+403	102	140	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 22:00:00-08	\N	\N
+404	103	140	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-21 23:00:00-08	\N	\N
+405	104	140	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 00:00:00-08	\N	\N
+406	9	141	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 02:00:00-08	\N	\N
+407	10	141	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 03:00:00-08	\N	\N
+408	11	141	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 04:00:00-08	\N	\N
+409	72	141	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-27 02:00:00-08	\N	\N
+410	100	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 03:00:00-08	\N	\N
+411	101	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:00:00-08	\N	\N
+412	102	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 20:00:00-08	\N	\N
+413	103	141	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-22 21:00:00-08	\N	\N
+414	105	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+415	107	141	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 01:00:00-08	\N	\N
+416	9	142	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-29 00:00:00-08	\N	\N
+417	10	142	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-29 01:00:00-08	\N	\N
+418	11	142	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-29 02:00:00-08	\N	\N
+419	72	142	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-29 00:00:00-08	\N	\N
+420	100	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 01:00:00-08	\N	\N
+421	101	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 02:00:00-08	\N	\N
+422	102	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 03:00:00-08	\N	\N
+423	103	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 04:00:00-08	\N	\N
+424	104	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-30 20:00:00-08	\N	\N
+425	105	142	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-09 21:00:00-08	\N	\N
+426	106	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 22:00:00-08	\N	\N
+427	107	142	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+428	9	143	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-30 22:00:00-08	\N	\N
+429	10	143	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-30 23:00:00-08	\N	\N
+430	11	143	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-31 00:00:00-08	\N	\N
+431	72	143	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-30 22:00:00-08	\N	\N
+432	100	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 23:00:00-08	\N	\N
+433	101	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 00:00:00-08	\N	\N
+434	102	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 01:00:00-08	\N	\N
+435	103	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 02:00:00-08	\N	\N
+436	104	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 03:00:00-08	\N	\N
+437	105	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+438	107	143	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 21:00:00-08	\N	\N
+439	9	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-01 20:00:00-08	\N	\N
+440	10	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-01 21:00:00-08	\N	\N
+441	11	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-01 22:00:00-08	\N	\N
+442	72	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-01 20:00:00-08	\N	\N
+443	100	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 21:00:00-08	\N	\N
+444	101	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 22:00:00-08	\N	\N
+445	102	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 23:00:00-08	\N	\N
+446	103	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-26 00:00:00-08	\N	\N
+447	104	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-02 01:00:00-08	\N	\N
+448	106	144	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+449	9	145	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 03:00:00-08	\N	\N
+450	10	145	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 04:00:00-08	\N	\N
+451	11	145	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-14 20:00:00-08	\N	\N
+452	72	145	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-15 03:00:00-08	\N	\N
+453	100	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-08 04:00:00-08	\N	\N
+454	101	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 20:00:00-08	\N	\N
+455	102	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 21:00:00-08	\N	\N
+456	103	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-21 22:00:00-08	\N	\N
+457	104	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-28 23:00:00-08	\N	\N
+458	105	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 00:00:00-08	\N	\N
+459	107	145	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 02:00:00-08	\N	\N
+460	9	146	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 01:00:00-08	\N	\N
+461	10	146	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 02:00:00-08	\N	\N
+462	11	146	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 03:00:00-08	\N	\N
+463	72	146	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-17 01:00:00-08	\N	\N
+464	100	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-09 02:00:00-08	\N	\N
+465	101	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 03:00:00-08	\N	\N
+466	102	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-16 04:00:00-08	\N	\N
+467	103	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-22 20:00:00-08	\N	\N
+468	104	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-29 21:00:00-08	\N	\N
+469	105	146	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-09 22:00:00-08	\N	\N
+470	106	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 23:00:00-08	\N	\N
+471	107	146	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 00:00:00-08	\N	\N
+472	9	147	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 23:00:00-08	\N	\N
+473	10	147	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 00:00:00-08	\N	\N
+474	11	147	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-19 01:00:00-08	\N	\N
+475	72	147	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-18 23:00:00-08	\N	\N
+476	100	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 00:00:00-08	\N	\N
+477	101	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 01:00:00-08	\N	\N
+478	102	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-17 02:00:00-08	\N	\N
+479	103	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-24 03:00:00-08	\N	\N
+480	104	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-31 04:00:00-08	\N	\N
+481	105	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 20:00:00-08	\N	\N
+482	106	147	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-09 21:00:00-08	\N	\N
+483	9	148	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 21:00:00-08	\N	\N
+484	10	148	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 22:00:00-08	\N	\N
+485	11	148	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 23:00:00-08	\N	\N
+486	72	148	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 21:00:00-08	\N	\N
+487	100	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-10 22:00:00-08	\N	\N
+488	102	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 00:00:00-08	\N	\N
+489	103	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 01:00:00-08	\N	\N
+490	104	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-01 02:00:00-08	\N	\N
+491	105	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+492	106	148	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 04:00:00-08	\N	\N
+493	9	149	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 04:00:00-08	\N	\N
+494	10	149	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 20:00:00-08	\N	\N
+495	11	149	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-22 21:00:00-08	\N	\N
+496	72	149	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-23 04:00:00-08	\N	\N
+497	100	149	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-11 20:00:00-08	\N	\N
+498	101	149	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-18 21:00:00-08	\N	\N
+499	102	149	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-01-18 22:00:00-08	\N	\N
+500	103	149	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-25 23:00:00-08	\N	\N
+501	104	149	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-02 00:00:00-08	\N	\N
+502	106	149	user_wont_complete	\N	Away for most of this week.	f	t	\N	0	user	2026-02-10 02:00:00-08	\N	\N
+503	107	149	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-10 03:00:00-08	\N	\N
+504	9	150	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 02:00:00-08	\N	\N
+505	10	150	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 03:00:00-08	\N	\N
+506	11	150	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 04:00:00-08	\N	\N
+507	72	150	user_completed	\N	\N	\N	\N	\N	0	user	2025-12-20 02:00:00-08	\N	\N
+508	101	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-15 04:00:00-08	\N	\N
+509	102	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-14 20:00:00-08	\N	\N
+510	103	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-21 21:00:00-08	\N	\N
+511	104	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-01-28 22:00:00-08	\N	\N
+512	105	150	user_completed	\N	\N	\N	\N	\N	0	user	2026-02-08 23:00:00-08	\N	\N
 \.
 
 
@@ -432,12 +879,16 @@ COPY public.action_event (id, title, description, date, "updatedAt", "actionId",
 1019	Action completed		2026-02-06 03:00:00-08	2025-12-27 10:00:00-08	104	completed	f	\N
 1020	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	105	planned	f	\N
 1021	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	105	member_action	f	\N
-1022	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	106	planned	f	\N
-1023	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	106	member_action	f	\N
-1024	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	107	planned	f	\N
-1025	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	107	member_action	f	\N
-1026	Planned		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	108	planned	f	\N
-1027	Members taking action		2026-02-15 03:00:00-08	2025-12-27 10:00:00-08	108	member_action	f	\N
+1022	Pending office action		2026-02-15 03:00:00-08	2025-12-27 10:00:00-08	105	office_action	f	\N
+1023	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	106	planned	f	\N
+1024	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	106	member_action	f	\N
+1025	Pending office action		2026-02-15 03:00:00-08	2025-12-27 10:00:00-08	106	office_action	f	\N
+1026	Planned		2026-02-01 03:00:00-08	2025-12-27 10:00:00-08	107	planned	f	\N
+1027	Members taking action		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	107	member_action	f	\N
+1028	Pending office action		2026-02-15 03:00:00-08	2025-12-27 10:00:00-08	107	office_action	f	\N
+1029	Planned		2026-02-08 03:00:00-08	2025-12-27 10:00:00-08	108	planned	f	\N
+1030	Members taking action		2026-02-15 03:00:00-08	2025-12-27 10:00:00-08	108	member_action	f	\N
+1031	Pending office action		2026-02-22 03:00:00-08	2025-12-27 10:00:00-08	108	office_action	f	\N
 \.
 
 
@@ -488,25 +939,25 @@ COPY public.post_tag (id, "postId", name, "sortOrder", "deletedAt") FROM stdin;
 --
 
 COPY public.comment (id, "authorId", "parentObjectType", "parentObjectId", deleted, "updatedAt", "parentId", pinned, "editableContentId", "likesCount", "createdAt", "tagId", "deletedAt") FROM stdin;
-1000	108	post	100	f	2026-01-02 20:00:00-08	\N	f	1001	5	2026-01-02 20:00:00-08	\N	\N
-1001	112	post	100	f	2026-01-03 08:00:00-08	\N	f	1002	4	2026-01-03 08:00:00-08	\N	\N
-1002	100	post	100	f	2026-01-03 20:00:00-08	1001	f	1003	5	2026-01-03 20:00:00-08	\N	\N
-1003	120	post	100	f	2026-01-04 08:00:00-08	\N	f	1004	5	2026-01-04 08:00:00-08	\N	\N
-1004	114	post	101	f	2026-01-09 20:00:00-08	\N	f	1006	4	2026-01-09 20:00:00-08	\N	\N
-1005	122	post	101	f	2026-01-10 08:00:00-08	\N	f	1007	5	2026-01-10 08:00:00-08	\N	\N
-1006	109	post	101	f	2026-01-10 20:00:00-08	1004	f	1008	5	2026-01-10 20:00:00-08	\N	\N
-1007	131	post	101	f	2026-01-11 08:00:00-08	\N	f	1009	4	2026-01-11 08:00:00-08	\N	\N
-1008	103	post	101	f	2026-01-11 20:00:00-08	1007	f	1010	5	2026-01-11 20:00:00-08	\N	\N
-1009	125	post	102	f	2026-01-16 20:00:00-08	\N	f	1012	5	2026-01-16 20:00:00-08	\N	\N
-1010	140	post	102	f	2026-01-17 08:00:00-08	\N	f	1013	3	2026-01-17 08:00:00-08	\N	\N
-1011	118	post	102	f	2026-01-17 20:00:00-08	1009	f	1014	5	2026-01-17 20:00:00-08	\N	\N
-1012	111	post	103	f	2026-01-24 20:00:00-08	\N	f	1016	4	2026-01-24 20:00:00-08	\N	\N
-1013	127	post	103	f	2026-01-25 08:00:00-08	\N	f	1017	5	2026-01-25 08:00:00-08	\N	\N
-1014	104	post	103	f	2026-01-25 20:00:00-08	1013	f	1018	5	2026-01-25 20:00:00-08	\N	\N
-1015	130	post	104	f	2026-02-09 20:00:00-08	\N	f	1020	4	2026-02-09 20:00:00-08	\N	\N
-1016	144	post	104	f	2026-02-10 08:00:00-08	\N	f	1021	5	2026-02-10 08:00:00-08	\N	\N
-1017	107	post	104	f	2026-02-10 20:00:00-08	1016	f	1022	5	2026-02-10 20:00:00-08	\N	\N
-1018	136	post	104	f	2026-02-11 08:00:00-08	\N	f	1023	4	2026-02-11 08:00:00-08	\N	\N
+1000	108	post	100	f	2026-01-02 13:00:00-08	\N	f	1001	5	2026-01-02 13:00:00-08	\N	\N
+1001	112	post	100	f	2026-01-03 01:00:00-08	\N	f	1002	4	2026-01-03 01:00:00-08	\N	\N
+1002	100	post	100	f	2026-01-03 13:00:00-08	1001	f	1003	5	2026-01-03 13:00:00-08	\N	\N
+1003	120	post	100	f	2026-01-04 01:00:00-08	\N	f	1004	5	2026-01-04 01:00:00-08	\N	\N
+1004	114	post	101	f	2026-01-09 13:00:00-08	\N	f	1006	4	2026-01-09 13:00:00-08	\N	\N
+1005	122	post	101	f	2026-01-10 01:00:00-08	\N	f	1007	5	2026-01-10 01:00:00-08	\N	\N
+1006	109	post	101	f	2026-01-10 13:00:00-08	1004	f	1008	5	2026-01-10 13:00:00-08	\N	\N
+1007	131	post	101	f	2026-01-11 01:00:00-08	\N	f	1009	4	2026-01-11 01:00:00-08	\N	\N
+1008	103	post	101	f	2026-01-11 13:00:00-08	1007	f	1010	5	2026-01-11 13:00:00-08	\N	\N
+1009	125	post	102	f	2026-01-16 13:00:00-08	\N	f	1012	5	2026-01-16 13:00:00-08	\N	\N
+1010	140	post	102	f	2026-01-17 01:00:00-08	\N	f	1013	3	2026-01-17 01:00:00-08	\N	\N
+1011	118	post	102	f	2026-01-17 13:00:00-08	1009	f	1014	5	2026-01-17 13:00:00-08	\N	\N
+1012	111	post	103	f	2026-01-24 13:00:00-08	\N	f	1016	4	2026-01-24 13:00:00-08	\N	\N
+1013	127	post	103	f	2026-01-25 01:00:00-08	\N	f	1017	5	2026-01-25 01:00:00-08	\N	\N
+1014	104	post	103	f	2026-01-25 13:00:00-08	1013	f	1018	5	2026-01-25 13:00:00-08	\N	\N
+1015	130	post	104	f	2026-02-09 08:48:00-08	\N	f	1020	4	2026-02-09 08:48:00-08	\N	\N
+1016	144	post	104	f	2026-02-09 16:36:00-08	\N	f	1021	5	2026-02-09 16:36:00-08	\N	\N
+1017	107	post	104	f	2026-02-10 00:24:00-08	1016	f	1022	5	2026-02-10 00:24:00-08	\N	\N
+1018	136	post	104	f	2026-02-10 08:12:00-08	\N	f	1023	4	2026-02-10 08:12:00-08	\N	\N
 \.
 
 
@@ -614,25 +1065,25 @@ COPY public.onetime_invite (id, invitee, code, "invitingUserId", "createdAt", "c
 --
 
 COPY public.notification (id, category, message, "webAppLocation", "mobileAppLocation", "createdAt", "updatedAt", "userId", "actionUpdateId", "groupingKey", "groupingCount", "commentId", "sendTime", "targetContent", "onetimeInviteId", "readAt", "shouldPush", "pushDispatchedAt", "pushClaimedBy", "pushClaimedAt", priority, "communityInviteId", cid, format, content, "deletedAt", visible, "reinstatedSuspensionId") FROM stdin;
-1	forum_reply	New reply from Member Gilbert Pebbleton	/forum/post/100?replyId=1000	/forum/post/100?replyId=1000	2026-01-02 20:00:00-08	2026-01-02 20:00:00-08	100	\N	\N	\N	1000	2026-01-02 20:00:00-08	\N	\N	2026-01-02 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-2	forum_reply	New reply from Member Milo Featherby	/forum/post/100?replyId=1001	/forum/post/100?replyId=1001	2026-01-03 08:00:00-08	2026-01-03 08:00:00-08	100	\N	\N	\N	1001	2026-01-03 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-3	forum_reply	New reply from Admin Ana Ortiz	/forum/post/100?replyId=1002	/forum/post/100?replyId=1002	2026-01-03 20:00:00-08	2026-01-03 20:00:00-08	112	\N	\N	\N	1002	2026-01-03 20:00:00-08	\N	\N	2026-01-03 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-4	forum_reply	New reply from Member Teddy Merriweather	/forum/post/100?replyId=1003	/forum/post/100?replyId=1003	2026-01-04 08:00:00-08	2026-01-04 08:00:00-08	100	\N	\N	\N	1003	2026-01-04 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-5	forum_reply	New reply from Member Fennel Brightwater	/forum/post/101?replyId=1004	/forum/post/101?replyId=1004	2026-01-09 20:00:00-08	2026-01-09 20:00:00-08	109	\N	\N	\N	1004	2026-01-09 20:00:00-08	\N	\N	2026-01-09 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-6	forum_reply	New reply from Member Bodhi Windlass	/forum/post/101?replyId=1005	/forum/post/101?replyId=1005	2026-01-10 08:00:00-08	2026-01-10 08:00:00-08	109	\N	\N	\N	1005	2026-01-10 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-7	forum_reply	New reply from Member Lulu Fernwhistle	/forum/post/101?replyId=1006	/forum/post/101?replyId=1006	2026-01-10 20:00:00-08	2026-01-10 20:00:00-08	114	\N	\N	\N	1006	2026-01-10 20:00:00-08	\N	\N	2026-01-10 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-8	forum_reply	New reply from Member Olive Pennywhistle	/forum/post/101?replyId=1007	/forum/post/101?replyId=1007	2026-01-11 08:00:00-08	2026-01-11 08:00:00-08	109	\N	\N	\N	1007	2026-01-11 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-9	forum_reply	New reply from Leader Pip Marigold	/forum/post/101?replyId=1008	/forum/post/101?replyId=1008	2026-01-11 20:00:00-08	2026-01-11 20:00:00-08	131	\N	\N	\N	1008	2026-01-11 20:00:00-08	\N	\N	2026-01-11 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-10	forum_reply	New reply from Member Daisy Lanternhill	/forum/post/102?replyId=1009	/forum/post/102?replyId=1009	2026-01-16 20:00:00-08	2026-01-16 20:00:00-08	116	\N	\N	\N	1009	2026-01-16 20:00:00-08	\N	\N	2026-01-16 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-11	forum_reply	New reply from Member Monty Buttonwood	/forum/post/102?replyId=1010	/forum/post/102?replyId=1010	2026-01-17 08:00:00-08	2026-01-17 08:00:00-08	116	\N	\N	\N	1010	2026-01-17 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-12	forum_reply	New reply from Member Archie Bumblebrook	/forum/post/102?replyId=1011	/forum/post/102?replyId=1011	2026-01-17 20:00:00-08	2026-01-17 20:00:00-08	125	\N	\N	\N	1011	2026-01-17 20:00:00-08	\N	\N	2026-01-17 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-13	forum_reply	New reply from Member Hazel Nutley	/forum/post/103?replyId=1012	/forum/post/103?replyId=1012	2026-01-24 20:00:00-08	2026-01-24 20:00:00-08	101	\N	\N	\N	1012	2026-01-24 20:00:00-08	\N	\N	2026-01-24 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-14	forum_reply	New reply from Member Margo Dumpling	/forum/post/103?replyId=1013	/forum/post/103?replyId=1013	2026-01-25 08:00:00-08	2026-01-25 08:00:00-08	101	\N	\N	\N	1013	2026-01-25 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-15	forum_reply	New reply from Leader Otto Bramblecrest	/forum/post/103?replyId=1014	/forum/post/103?replyId=1014	2026-01-25 20:00:00-08	2026-01-25 20:00:00-08	127	\N	\N	\N	1014	2026-01-25 20:00:00-08	\N	\N	2026-01-25 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-16	forum_reply	New reply from Member Basil Crumbsworth	/forum/post/104?replyId=1015	/forum/post/104?replyId=1015	2026-02-09 20:00:00-08	2026-02-09 20:00:00-08	105	\N	\N	\N	1015	2026-02-09 20:00:00-08	\N	\N	2026-02-09 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-17	forum_reply	New reply from Member Augie Pickering	/forum/post/104?replyId=1016	/forum/post/104?replyId=1016	2026-02-10 08:00:00-08	2026-02-10 08:00:00-08	105	\N	\N	\N	1016	2026-02-10 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-18	forum_reply	New reply from Leader Mabel Sprocket	/forum/post/104?replyId=1017	/forum/post/104?replyId=1017	2026-02-10 20:00:00-08	2026-02-10 20:00:00-08	144	\N	\N	\N	1017	2026-02-10 20:00:00-08	\N	\N	2026-02-10 20:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
-19	forum_reply	New reply from Member Cosmo Driftwood	/forum/post/104?replyId=1018	/forum/post/104?replyId=1018	2026-02-11 08:00:00-08	2026-02-11 08:00:00-08	105	\N	\N	\N	1018	2026-02-11 08:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+1	forum_reply	New reply from Member Gilbert Pebbleton	/forum/post/100?replyId=1000	/forum/post/100?replyId=1000	2026-01-02 13:00:00-08	2026-01-02 13:00:00-08	100	\N	\N	\N	1000	2026-01-02 13:00:00-08	\N	\N	2026-01-02 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+2	forum_reply	New reply from Member Milo Featherby	/forum/post/100?replyId=1001	/forum/post/100?replyId=1001	2026-01-03 01:00:00-08	2026-01-03 01:00:00-08	100	\N	\N	\N	1001	2026-01-03 01:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+3	forum_reply	New reply from Admin Ana Ortiz	/forum/post/100?replyId=1002	/forum/post/100?replyId=1002	2026-01-03 13:00:00-08	2026-01-03 13:00:00-08	112	\N	\N	\N	1002	2026-01-03 13:00:00-08	\N	\N	2026-01-03 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+4	forum_reply	New reply from Member Teddy Merriweather	/forum/post/100?replyId=1003	/forum/post/100?replyId=1003	2026-01-04 01:00:00-08	2026-01-04 01:00:00-08	100	\N	\N	\N	1003	2026-01-04 01:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+5	forum_reply	New reply from Member Fennel Brightwater	/forum/post/101?replyId=1004	/forum/post/101?replyId=1004	2026-01-09 13:00:00-08	2026-01-09 13:00:00-08	109	\N	\N	\N	1004	2026-01-09 13:00:00-08	\N	\N	2026-01-09 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+6	forum_reply	New reply from Member Bodhi Windlass	/forum/post/101?replyId=1005	/forum/post/101?replyId=1005	2026-01-10 01:00:00-08	2026-01-10 01:00:00-08	109	\N	\N	\N	1005	2026-01-10 01:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+7	forum_reply	New reply from Member Lulu Fernwhistle	/forum/post/101?replyId=1006	/forum/post/101?replyId=1006	2026-01-10 13:00:00-08	2026-01-10 13:00:00-08	114	\N	\N	\N	1006	2026-01-10 13:00:00-08	\N	\N	2026-01-10 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+8	forum_reply	New reply from Member Olive Pennywhistle	/forum/post/101?replyId=1007	/forum/post/101?replyId=1007	2026-01-11 01:00:00-08	2026-01-11 01:00:00-08	109	\N	\N	\N	1007	2026-01-11 01:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+9	forum_reply	New reply from Leader Pip Marigold	/forum/post/101?replyId=1008	/forum/post/101?replyId=1008	2026-01-11 13:00:00-08	2026-01-11 13:00:00-08	131	\N	\N	\N	1008	2026-01-11 13:00:00-08	\N	\N	2026-01-11 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+10	forum_reply	New reply from Member Daisy Lanternhill	/forum/post/102?replyId=1009	/forum/post/102?replyId=1009	2026-01-16 13:00:00-08	2026-01-16 13:00:00-08	116	\N	\N	\N	1009	2026-01-16 13:00:00-08	\N	\N	2026-01-16 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+11	forum_reply	New reply from Member Monty Buttonwood	/forum/post/102?replyId=1010	/forum/post/102?replyId=1010	2026-01-17 01:00:00-08	2026-01-17 01:00:00-08	116	\N	\N	\N	1010	2026-01-17 01:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+12	forum_reply	New reply from Member Archie Bumblebrook	/forum/post/102?replyId=1011	/forum/post/102?replyId=1011	2026-01-17 13:00:00-08	2026-01-17 13:00:00-08	125	\N	\N	\N	1011	2026-01-17 13:00:00-08	\N	\N	2026-01-17 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+13	forum_reply	New reply from Member Hazel Nutley	/forum/post/103?replyId=1012	/forum/post/103?replyId=1012	2026-01-24 13:00:00-08	2026-01-24 13:00:00-08	101	\N	\N	\N	1012	2026-01-24 13:00:00-08	\N	\N	2026-01-24 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+14	forum_reply	New reply from Member Margo Dumpling	/forum/post/103?replyId=1013	/forum/post/103?replyId=1013	2026-01-25 01:00:00-08	2026-01-25 01:00:00-08	101	\N	\N	\N	1013	2026-01-25 01:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+15	forum_reply	New reply from Leader Otto Bramblecrest	/forum/post/103?replyId=1014	/forum/post/103?replyId=1014	2026-01-25 13:00:00-08	2026-01-25 13:00:00-08	127	\N	\N	\N	1014	2026-01-25 13:00:00-08	\N	\N	2026-01-25 13:00:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+16	forum_reply	New reply from Member Basil Crumbsworth	/forum/post/104?replyId=1015	/forum/post/104?replyId=1015	2026-02-09 08:48:00-08	2026-02-09 08:48:00-08	105	\N	\N	\N	1015	2026-02-09 08:48:00-08	\N	\N	2026-02-09 08:48:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+17	forum_reply	New reply from Member Augie Pickering	/forum/post/104?replyId=1016	/forum/post/104?replyId=1016	2026-02-09 16:36:00-08	2026-02-09 16:36:00-08	105	\N	\N	\N	1016	2026-02-09 16:36:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+18	forum_reply	New reply from Leader Mabel Sprocket	/forum/post/104?replyId=1017	/forum/post/104?replyId=1017	2026-02-10 00:24:00-08	2026-02-10 00:24:00-08	144	\N	\N	\N	1017	2026-02-10 00:24:00-08	\N	\N	2026-02-10 00:24:00-08	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
+19	forum_reply	New reply from Member Cosmo Driftwood	/forum/post/104?replyId=1018	/forum/post/104?replyId=1018	2026-02-10 08:12:00-08	2026-02-10 08:12:00-08	105	\N	\N	\N	1018	2026-02-10 08:12:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
 20	friend_request	Admin Ana Ortiz wants to be friends	/member/100	\N	2026-01-02 06:00:00-08	2026-01-02 06:00:00-08	103	\N	\N	\N	\N	2026-01-02 06:00:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
 21	friend_request	Member Frankie Cloudberry wants to be friends	/member/149	\N	2026-01-03 01:12:00-08	2026-01-03 01:12:00-08	135	\N	\N	\N	\N	2026-01-03 01:12:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
 22	friend_request	Member Ferris Wheelwright wants to be friends	/member/126	\N	2026-01-03 20:24:00-08	2026-01-03 20:24:00-08	120	\N	\N	\N	\N	2026-01-03 20:24:00-08	\N	\N	\N	t	\N	\N	\N	low	\N	\N	legacy	\N	\N	t	\N
@@ -1756,7 +2207,6 @@ COPY public.notification_associated_users ("notificationId", "userId") FROM stdi
 --
 
 COPY public.notification_preference ("userId", kind, channel, enabled, source) FROM stdin;
-128	action_updates	push	t	migrated
 100	action_updates	push	t	migrated
 101	action_updates	push	t	migrated
 102	action_updates	push	t	migrated
@@ -1785,6 +2235,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	action_updates	push	t	migrated
 126	action_updates	push	t	migrated
 127	action_updates	push	t	migrated
+128	action_updates	push	t	migrated
 129	action_updates	push	t	migrated
 130	action_updates	push	t	migrated
 131	action_updates	push	t	migrated
@@ -1807,7 +2258,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	action_updates	push	t	migrated
 149	action_updates	push	t	migrated
 150	action_updates	push	t	migrated
-128	comments_and_replies	push	t	migrated
 100	comments_and_replies	push	t	migrated
 101	comments_and_replies	push	t	migrated
 102	comments_and_replies	push	t	migrated
@@ -1836,6 +2286,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	comments_and_replies	push	t	migrated
 126	comments_and_replies	push	t	migrated
 127	comments_and_replies	push	t	migrated
+128	comments_and_replies	push	t	migrated
 129	comments_and_replies	push	t	migrated
 130	comments_and_replies	push	t	migrated
 131	comments_and_replies	push	t	migrated
@@ -1858,7 +2309,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	comments_and_replies	push	t	migrated
 149	comments_and_replies	push	t	migrated
 150	comments_and_replies	push	t	migrated
-128	messages	push	t	migrated
 100	messages	push	t	migrated
 101	messages	push	t	migrated
 102	messages	push	t	migrated
@@ -1887,6 +2337,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	messages	push	t	migrated
 126	messages	push	t	migrated
 127	messages	push	t	migrated
+128	messages	push	t	migrated
 129	messages	push	t	migrated
 130	messages	push	t	migrated
 131	messages	push	t	migrated
@@ -1909,7 +2360,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	messages	push	t	migrated
 149	messages	push	t	migrated
 150	messages	push	t	migrated
-128	friend_requests	push	t	migrated
 100	friend_requests	push	t	migrated
 101	friend_requests	push	t	migrated
 102	friend_requests	push	t	migrated
@@ -1938,6 +2388,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	friend_requests	push	t	migrated
 126	friend_requests	push	t	migrated
 127	friend_requests	push	t	migrated
+128	friend_requests	push	t	migrated
 129	friend_requests	push	t	migrated
 130	friend_requests	push	t	migrated
 131	friend_requests	push	t	migrated
@@ -1960,7 +2411,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	friend_requests	push	t	migrated
 149	friend_requests	push	t	migrated
 150	friend_requests	push	t	migrated
-128	friend_request_accepted	push	t	migrated
 100	friend_request_accepted	push	t	migrated
 101	friend_request_accepted	push	t	migrated
 102	friend_request_accepted	push	t	migrated
@@ -1989,6 +2439,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	friend_request_accepted	push	t	migrated
 126	friend_request_accepted	push	t	migrated
 127	friend_request_accepted	push	t	migrated
+128	friend_request_accepted	push	t	migrated
 129	friend_request_accepted	push	t	migrated
 130	friend_request_accepted	push	t	migrated
 131	friend_request_accepted	push	t	migrated
@@ -2011,7 +2462,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	friend_request_accepted	push	t	migrated
 149	friend_request_accepted	push	t	migrated
 150	friend_request_accepted	push	t	migrated
-128	likes	push	t	migrated
 100	likes	push	t	migrated
 101	likes	push	t	migrated
 102	likes	push	t	migrated
@@ -2040,6 +2490,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	likes	push	t	migrated
 126	likes	push	t	migrated
 127	likes	push	t	migrated
+128	likes	push	t	migrated
 129	likes	push	t	migrated
 130	likes	push	t	migrated
 131	likes	push	t	migrated
@@ -2062,7 +2513,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	likes	push	t	migrated
 149	likes	push	t	migrated
 150	likes	push	t	migrated
-128	group_member_joined	text	f	migrated
 100	group_member_joined	text	f	migrated
 101	group_member_joined	text	f	migrated
 102	group_member_joined	text	f	migrated
@@ -2091,6 +2541,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	group_member_joined	text	f	migrated
 126	group_member_joined	text	f	migrated
 127	group_member_joined	text	f	migrated
+128	group_member_joined	text	f	migrated
 129	group_member_joined	text	f	migrated
 130	group_member_joined	text	f	migrated
 131	group_member_joined	text	f	migrated
@@ -2113,7 +2564,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	group_member_joined	text	f	migrated
 149	group_member_joined	text	f	migrated
 150	group_member_joined	text	f	migrated
-128	group_member_joined	push	t	migrated
 100	group_member_joined	push	t	migrated
 101	group_member_joined	push	t	migrated
 102	group_member_joined	push	t	migrated
@@ -2142,6 +2592,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	group_member_joined	push	t	migrated
 126	group_member_joined	push	t	migrated
 127	group_member_joined	push	t	migrated
+128	group_member_joined	push	t	migrated
 129	group_member_joined	push	t	migrated
 130	group_member_joined	push	t	migrated
 131	group_member_joined	push	t	migrated
@@ -2164,7 +2615,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	group_member_joined	push	t	migrated
 149	group_member_joined	push	t	migrated
 150	group_member_joined	push	t	migrated
-128	member_joined_community	push	t	migrated
 100	member_joined_community	push	t	migrated
 101	member_joined_community	push	t	migrated
 102	member_joined_community	push	t	migrated
@@ -2193,6 +2643,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	member_joined_community	push	t	migrated
 126	member_joined_community	push	t	migrated
 127	member_joined_community	push	t	migrated
+128	member_joined_community	push	t	migrated
 129	member_joined_community	push	t	migrated
 130	member_joined_community	push	t	migrated
 131	member_joined_community	push	t	migrated
@@ -2215,7 +2666,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	member_joined_community	push	t	migrated
 149	member_joined_community	push	t	migrated
 150	member_joined_community	push	t	migrated
-128	community_assigned	push	t	migrated
 100	community_assigned	push	t	migrated
 101	community_assigned	push	t	migrated
 102	community_assigned	push	t	migrated
@@ -2244,6 +2694,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	community_assigned	push	t	migrated
 126	community_assigned	push	t	migrated
 127	community_assigned	push	t	migrated
+128	community_assigned	push	t	migrated
 129	community_assigned	push	t	migrated
 130	community_assigned	push	t	migrated
 131	community_assigned	push	t	migrated
@@ -2266,7 +2717,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	community_assigned	push	t	migrated
 149	community_assigned	push	t	migrated
 150	community_assigned	push	t	migrated
-128	removed_from_community	push	t	migrated
 100	removed_from_community	push	t	migrated
 101	removed_from_community	push	t	migrated
 102	removed_from_community	push	t	migrated
@@ -2295,6 +2745,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	removed_from_community	push	t	migrated
 126	removed_from_community	push	t	migrated
 127	removed_from_community	push	t	migrated
+128	removed_from_community	push	t	migrated
 129	removed_from_community	push	t	migrated
 130	removed_from_community	push	t	migrated
 131	removed_from_community	push	t	migrated
@@ -2317,7 +2768,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	removed_from_community	push	t	migrated
 149	removed_from_community	push	t	migrated
 150	removed_from_community	push	t	migrated
-128	removed_from_community_for_leader	push	t	migrated
 100	removed_from_community_for_leader	push	t	migrated
 101	removed_from_community_for_leader	push	t	migrated
 102	removed_from_community_for_leader	push	t	migrated
@@ -2346,6 +2796,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	removed_from_community_for_leader	push	t	migrated
 126	removed_from_community_for_leader	push	t	migrated
 127	removed_from_community_for_leader	push	t	migrated
+128	removed_from_community_for_leader	push	t	migrated
 129	removed_from_community_for_leader	push	t	migrated
 130	removed_from_community_for_leader	push	t	migrated
 131	removed_from_community_for_leader	push	t	migrated
@@ -2368,7 +2819,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	removed_from_community_for_leader	push	t	migrated
 149	removed_from_community_for_leader	push	t	migrated
 150	removed_from_community_for_leader	push	t	migrated
-128	member_left_community	push	t	migrated
 100	member_left_community	push	t	migrated
 101	member_left_community	push	t	migrated
 102	member_left_community	push	t	migrated
@@ -2397,6 +2847,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	member_left_community	push	t	migrated
 126	member_left_community	push	t	migrated
 127	member_left_community	push	t	migrated
+128	member_left_community	push	t	migrated
 129	member_left_community	push	t	migrated
 130	member_left_community	push	t	migrated
 131	member_left_community	push	t	migrated
@@ -2419,7 +2870,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	member_left_community	push	t	migrated
 149	member_left_community	push	t	migrated
 150	member_left_community	push	t	migrated
-128	member_suspended_removed_from_community	push	t	migrated
 100	member_suspended_removed_from_community	push	t	migrated
 101	member_suspended_removed_from_community	push	t	migrated
 102	member_suspended_removed_from_community	push	t	migrated
@@ -2448,6 +2898,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	member_suspended_removed_from_community	push	t	migrated
 126	member_suspended_removed_from_community	push	t	migrated
 127	member_suspended_removed_from_community	push	t	migrated
+128	member_suspended_removed_from_community	push	t	migrated
 129	member_suspended_removed_from_community	push	t	migrated
 130	member_suspended_removed_from_community	push	t	migrated
 131	member_suspended_removed_from_community	push	t	migrated
@@ -2470,7 +2921,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	member_suspended_removed_from_community	push	t	migrated
 149	member_suspended_removed_from_community	push	t	migrated
 150	member_suspended_removed_from_community	push	t	migrated
-128	new_member_referred	push	t	migrated
 100	new_member_referred	push	t	migrated
 101	new_member_referred	push	t	migrated
 102	new_member_referred	push	t	migrated
@@ -2499,6 +2949,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	new_member_referred	push	t	migrated
 126	new_member_referred	push	t	migrated
 127	new_member_referred	push	t	migrated
+128	new_member_referred	push	t	migrated
 129	new_member_referred	push	t	migrated
 130	new_member_referred	push	t	migrated
 131	new_member_referred	push	t	migrated
@@ -2521,7 +2972,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	new_member_referred	push	t	migrated
 149	new_member_referred	push	t	migrated
 150	new_member_referred	push	t	migrated
-128	recruiting_goals	push	t	migrated
 100	recruiting_goals	push	t	migrated
 101	recruiting_goals	push	t	migrated
 102	recruiting_goals	push	t	migrated
@@ -2550,6 +3000,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	recruiting_goals	push	t	migrated
 126	recruiting_goals	push	t	migrated
 127	recruiting_goals	push	t	migrated
+128	recruiting_goals	push	t	migrated
 129	recruiting_goals	push	t	migrated
 130	recruiting_goals	push	t	migrated
 131	recruiting_goals	push	t	migrated
@@ -2572,7 +3023,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	recruiting_goals	push	t	migrated
 149	recruiting_goals	push	t	migrated
 150	recruiting_goals	push	t	migrated
-128	community_invite_created	push	t	migrated
 100	community_invite_created	push	t	migrated
 101	community_invite_created	push	t	migrated
 102	community_invite_created	push	t	migrated
@@ -2601,6 +3051,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	community_invite_created	push	t	migrated
 126	community_invite_created	push	t	migrated
 127	community_invite_created	push	t	migrated
+128	community_invite_created	push	t	migrated
 129	community_invite_created	push	t	migrated
 130	community_invite_created	push	t	migrated
 131	community_invite_created	push	t	migrated
@@ -2623,7 +3074,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	community_invite_created	push	t	migrated
 149	community_invite_created	push	t	migrated
 150	community_invite_created	push	t	migrated
-128	community_invite_accepted	push	t	migrated
 100	community_invite_accepted	push	t	migrated
 101	community_invite_accepted	push	t	migrated
 102	community_invite_accepted	push	t	migrated
@@ -2652,6 +3102,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	community_invite_accepted	push	t	migrated
 126	community_invite_accepted	push	t	migrated
 127	community_invite_accepted	push	t	migrated
+128	community_invite_accepted	push	t	migrated
 129	community_invite_accepted	push	t	migrated
 130	community_invite_accepted	push	t	migrated
 131	community_invite_accepted	push	t	migrated
@@ -2674,7 +3125,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	community_invite_accepted	push	t	migrated
 149	community_invite_accepted	push	t	migrated
 150	community_invite_accepted	push	t	migrated
-128	community_invite_rejected	push	t	migrated
 100	community_invite_rejected	push	t	migrated
 101	community_invite_rejected	push	t	migrated
 102	community_invite_rejected	push	t	migrated
@@ -2703,6 +3153,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	community_invite_rejected	push	t	migrated
 126	community_invite_rejected	push	t	migrated
 127	community_invite_rejected	push	t	migrated
+128	community_invite_rejected	push	t	migrated
 129	community_invite_rejected	push	t	migrated
 130	community_invite_rejected	push	t	migrated
 131	community_invite_rejected	push	t	migrated
@@ -2725,7 +3176,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	community_invite_rejected	push	t	migrated
 149	community_invite_rejected	push	t	migrated
 150	community_invite_rejected	push	t	migrated
-128	community_invite_request_created	push	t	migrated
 100	community_invite_request_created	push	t	migrated
 101	community_invite_request_created	push	t	migrated
 102	community_invite_request_created	push	t	migrated
@@ -2754,6 +3204,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	community_invite_request_created	push	t	migrated
 126	community_invite_request_created	push	t	migrated
 127	community_invite_request_created	push	t	migrated
+128	community_invite_request_created	push	t	migrated
 129	community_invite_request_created	push	t	migrated
 130	community_invite_request_created	push	t	migrated
 131	community_invite_request_created	push	t	migrated
@@ -2776,7 +3227,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	community_invite_request_created	push	t	migrated
 149	community_invite_request_created	push	t	migrated
 150	community_invite_request_created	push	t	migrated
-128	community_invite_request_approved	push	t	migrated
 100	community_invite_request_approved	push	t	migrated
 101	community_invite_request_approved	push	t	migrated
 102	community_invite_request_approved	push	t	migrated
@@ -2805,6 +3255,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	community_invite_request_approved	push	t	migrated
 126	community_invite_request_approved	push	t	migrated
 127	community_invite_request_approved	push	t	migrated
+128	community_invite_request_approved	push	t	migrated
 129	community_invite_request_approved	push	t	migrated
 130	community_invite_request_approved	push	t	migrated
 131	community_invite_request_approved	push	t	migrated
@@ -2827,7 +3278,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	community_invite_request_approved	push	t	migrated
 149	community_invite_request_approved	push	t	migrated
 150	community_invite_request_approved	push	t	migrated
-128	community_invite_request_rejected	push	t	migrated
 100	community_invite_request_rejected	push	t	migrated
 101	community_invite_request_rejected	push	t	migrated
 102	community_invite_request_rejected	push	t	migrated
@@ -2856,6 +3306,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	community_invite_request_rejected	push	t	migrated
 126	community_invite_request_rejected	push	t	migrated
 127	community_invite_request_rejected	push	t	migrated
+128	community_invite_request_rejected	push	t	migrated
 129	community_invite_request_rejected	push	t	migrated
 130	community_invite_request_rejected	push	t	migrated
 131	community_invite_request_rejected	push	t	migrated
@@ -2878,7 +3329,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	community_invite_request_rejected	push	t	migrated
 149	community_invite_request_rejected	push	t	migrated
 150	community_invite_request_rejected	push	t	migrated
-128	onetime_invite_request_created	push	t	migrated
 100	onetime_invite_request_created	push	t	migrated
 101	onetime_invite_request_created	push	t	migrated
 102	onetime_invite_request_created	push	t	migrated
@@ -2907,6 +3357,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	onetime_invite_request_created	push	t	migrated
 126	onetime_invite_request_created	push	t	migrated
 127	onetime_invite_request_created	push	t	migrated
+128	onetime_invite_request_created	push	t	migrated
 129	onetime_invite_request_created	push	t	migrated
 130	onetime_invite_request_created	push	t	migrated
 131	onetime_invite_request_created	push	t	migrated
@@ -2929,7 +3380,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	onetime_invite_request_created	push	t	migrated
 149	onetime_invite_request_created	push	t	migrated
 150	onetime_invite_request_created	push	t	migrated
-128	onetime_invite_request_approved	push	t	migrated
 100	onetime_invite_request_approved	push	t	migrated
 101	onetime_invite_request_approved	push	t	migrated
 102	onetime_invite_request_approved	push	t	migrated
@@ -2958,6 +3408,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	onetime_invite_request_approved	push	t	migrated
 126	onetime_invite_request_approved	push	t	migrated
 127	onetime_invite_request_approved	push	t	migrated
+128	onetime_invite_request_approved	push	t	migrated
 129	onetime_invite_request_approved	push	t	migrated
 130	onetime_invite_request_approved	push	t	migrated
 131	onetime_invite_request_approved	push	t	migrated
@@ -2980,7 +3431,6 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 148	onetime_invite_request_approved	push	t	migrated
 149	onetime_invite_request_approved	push	t	migrated
 150	onetime_invite_request_approved	push	t	migrated
-128	onetime_invite_request_rejected	push	t	migrated
 100	onetime_invite_request_rejected	push	t	migrated
 101	onetime_invite_request_rejected	push	t	migrated
 102	onetime_invite_request_rejected	push	t	migrated
@@ -3009,6 +3459,7 @@ COPY public.notification_preference ("userId", kind, channel, enabled, source) F
 125	onetime_invite_request_rejected	push	t	migrated
 126	onetime_invite_request_rejected	push	t	migrated
 127	onetime_invite_request_rejected	push	t	migrated
+128	onetime_invite_request_rejected	push	t	migrated
 129	onetime_invite_request_rejected	push	t	migrated
 130	onetime_invite_request_rejected	push	t	migrated
 131	onetime_invite_request_rejected	push	t	migrated
@@ -3266,553 +3717,6 @@ COPY public.tag_users_user ("userId", "tagId") FROM stdin;
 --
 
 COPY public.user_action (id, status, "createdAt", "updatedAt", "dateCommitted", "dateCompleted", deadline, "userId", "actionId") FROM stdin;
-1	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	9
-2	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	10
-3	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	11
-4	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	100	72
-5	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-08 06:00:00	\N	100	100
-6	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-15 06:00:00	\N	100	101
-7	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-22 06:00:00	\N	100	103
-8	joined	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	\N	\N	100	104
-9	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	100	105
-10	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-09 06:00:00	\N	100	106
-11	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	100	107
-12	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	9
-13	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	10
-14	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	11
-15	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	101	72
-16	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-09 06:00:00	\N	101	100
-17	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-16 06:00:00	\N	101	101
-18	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-16 06:00:00	\N	101	102
-19	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-23 06:00:00	\N	101	103
-20	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-30 06:00:00	\N	101	104
-21	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	101	105
-22	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	101	106
-23	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	9
-24	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	10
-25	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	11
-26	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	102	72
-27	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-10 06:00:00	\N	102	100
-28	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-17 06:00:00	\N	102	102
-29	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-24 06:00:00	\N	102	103
-30	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-31 06:00:00	\N	102	104
-31	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	102	105
-32	joined	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	102	106
-33	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	102	107
-34	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	9
-35	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	10
-36	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	11
-37	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	103	72
-38	joined	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	\N	\N	103	100
-39	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-18 06:00:00	\N	103	101
-40	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-25 06:00:00	\N	103	103
-41	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-02-01 06:00:00	\N	103	104
-42	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	9
-43	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	10
-44	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	11
-45	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	104	72
-46	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-08 06:00:00	\N	104	100
-47	joined	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	104	101
-48	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-15 06:00:00	\N	104	102
-49	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-22 06:00:00	\N	104	103
-50	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-09 06:00:00	\N	104	105
-51	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	9
-52	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	10
-53	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	11
-54	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	105	72
-55	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-09 06:00:00	\N	105	100
-56	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-16 06:00:00	\N	105	101
-57	declined	2026-01-14 10:00:00	2026-01-14 10:00:00	\N	\N	\N	105	102
-58	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-23 06:00:00	\N	105	103
-59	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-30 06:00:00	\N	105	104
-60	declined	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	\N	105	105
-61	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	105	106
-62	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	105	107
-63	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	9
-64	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	10
-65	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	11
-66	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	106	72
-67	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-10 06:00:00	\N	106	100
-68	joined	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	\N	\N	106	101
-69	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-24 06:00:00	\N	106	103
-70	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	106	105
-71	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	106	107
-72	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	9
-73	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	10
-74	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	11
-75	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	107	72
-76	completed	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-11 06:00:00	\N	107	100
-77	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-18 06:00:00	\N	107	101
-78	joined	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	\N	\N	107	102
-79	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-25 06:00:00	\N	107	103
-80	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-02-01 06:00:00	\N	107	104
-81	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	107	105
-82	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	107	106
-83	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	107	107
-84	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	9
-85	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	10
-86	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	11
-87	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	108	72
-88	joined	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	\N	\N	108	100
-89	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	108	101
-90	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	108	102
-91	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-22 06:00:00	\N	108	103
-92	joined	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	\N	\N	108	104
-93	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-09 06:00:00	\N	108	106
-94	joined	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	\N	\N	108	107
-95	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	9
-96	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	10
-97	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	11
-98	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	109	72
-99	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-09 06:00:00	\N	109	100
-100	declined	2026-01-14 05:00:00	2026-01-14 05:00:00	\N	\N	\N	109	101
-101	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-16 06:00:00	\N	109	102
-102	joined	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	\N	\N	109	103
-103	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-30 06:00:00	\N	109	104
-104	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	109	107
-105	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	9
-106	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	10
-107	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	11
-108	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	110	72
-109	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-10 06:00:00	\N	110	100
-110	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-17 06:00:00	\N	110	101
-111	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	110	105
-112	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	110	106
-113	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	110	107
-114	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	9
-115	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	10
-116	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	11
-117	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	111	72
-118	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-11 06:00:00	\N	111	100
-119	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	111	101
-120	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	111	102
-121	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-25 06:00:00	\N	111	103
-122	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	111	105
-123	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	111	107
-124	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	9
-125	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	10
-126	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	11
-127	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	112	72
-128	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-08 06:00:00	\N	112	100
-129	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-15 06:00:00	\N	112	101
-130	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-15 06:00:00	\N	112	102
-131	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-22 06:00:00	\N	112	103
-132	joined	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	\N	\N	112	104
-133	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	112	105
-134	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-09 06:00:00	\N	112	106
-135	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	112	107
-136	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	9
-137	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	10
-138	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	11
-139	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	113	72
-140	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-09 06:00:00	\N	113	100
-141	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-16 06:00:00	\N	113	101
-142	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-23 06:00:00	\N	113	103
-143	declined	2026-01-28 09:00:00	2026-01-28 09:00:00	\N	\N	\N	113	104
-144	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	113	105
-145	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	113	106
-146	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	113	107
-147	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	9
-148	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	10
-149	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	11
-150	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	114	72
-151	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-10 06:00:00	\N	114	100
-152	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	114	101
-153	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	114	102
-154	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-24 06:00:00	\N	114	103
-155	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-31 06:00:00	\N	114	104
-156	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	114	105
-157	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	114	106
-158	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	114	107
-159	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	9
-160	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	10
-161	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	11
-162	completed	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-18 11:00:00	2025-12-22 06:00:00	\N	115	72
-163	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-11 06:00:00	\N	115	100
-164	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-18 06:00:00	\N	115	101
-165	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-25 06:00:00	\N	115	103
-166	completed	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-02-01 06:00:00	\N	115	104
-167	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	115	105
-168	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	115	107
-169	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	9
-170	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	10
-171	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	11
-172	completed	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-23 12:00:00	2025-12-24 06:00:00	\N	116	72
-173	declined	2026-01-07 12:00:00	2026-01-07 12:00:00	\N	\N	\N	116	100
-174	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-15 06:00:00	\N	116	101
-175	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-15 06:00:00	\N	116	102
-176	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-22 06:00:00	\N	116	103
-177	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-29 06:00:00	\N	116	104
-178	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	116	105
-179	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	116	106
-180	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	116	107
-181	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	9
-182	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	10
-183	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	11
-184	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-20 06:00:00	\N	117	72
-185	completed	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-09 06:00:00	\N	117	100
-186	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-16 06:00:00	\N	117	101
-187	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-16 06:00:00	\N	117	102
-188	joined	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	\N	\N	117	103
-189	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-30 06:00:00	\N	117	104
-190	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	117	106
-191	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	117	107
-192	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	9
-193	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	10
-194	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	11
-195	completed	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-25 05:00:00	2025-12-28 06:00:00	\N	118	72
-196	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-10 06:00:00	\N	118	100
-197	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-17 06:00:00	\N	118	101
-198	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-17 06:00:00	\N	118	102
-199	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-24 06:00:00	\N	118	103
-200	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-31 06:00:00	\N	118	104
-201	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	118	105
-202	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	118	106
-203	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	118	107
-204	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	9
-205	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	10
-206	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	11
-207	completed	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-20 06:00:00	2025-12-24 06:00:00	\N	119	72
-208	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-18 06:00:00	\N	119	101
-209	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-18 06:00:00	\N	119	102
-210	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-25 06:00:00	\N	119	103
-211	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-02-01 06:00:00	\N	119	104
-212	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	119	106
-213	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	119	107
-214	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	9
-215	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	10
-216	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	11
-217	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-19 06:00:00	\N	120	72
-218	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-08 06:00:00	\N	120	100
-219	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-22 06:00:00	\N	120	103
-220	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-29 06:00:00	\N	120	104
-221	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-09 06:00:00	\N	120	105
-222	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-09 06:00:00	\N	120	106
-223	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	9
-224	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	10
-225	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	11
-226	completed	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-22 08:00:00	2025-12-24 06:00:00	\N	121	72
-227	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-09 06:00:00	\N	121	100
-228	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-16 06:00:00	\N	121	102
-229	joined	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	\N	\N	121	103
-230	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-30 06:00:00	\N	121	104
-231	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	121	105
-232	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	121	106
-233	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	121	107
-234	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	9
-235	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	10
-236	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	11
-237	completed	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-18 09:00:00	2025-12-21 06:00:00	\N	122	72
-238	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-10 06:00:00	\N	122	100
-239	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-17 06:00:00	\N	122	101
-240	joined	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	122	102
-241	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-24 06:00:00	\N	122	103
-242	declined	2026-01-28 09:00:00	2026-01-28 09:00:00	\N	\N	\N	122	104
-243	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	122	105
-244	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	122	106
-245	declined	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	\N	122	107
-246	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	9
-247	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	10
-248	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	11
-249	completed	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-24 10:00:00	2025-12-28 06:00:00	\N	123	72
-250	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-11 06:00:00	\N	123	100
-251	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-18 06:00:00	\N	123	101
-252	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-18 06:00:00	\N	123	102
-253	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-25 06:00:00	\N	123	103
-254	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-02-01 06:00:00	\N	123	104
-255	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	123	105
-256	joined	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	123	106
-257	joined	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	123	107
-258	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	9
-259	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	10
-260	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	11
-261	completed	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-19 11:00:00	2025-12-20 06:00:00	\N	124	72
-262	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-08 06:00:00	\N	124	100
-263	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-15 06:00:00	\N	124	101
-264	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-15 06:00:00	\N	124	102
-265	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-22 06:00:00	\N	124	103
-266	completed	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-29 06:00:00	\N	124	104
-267	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-09 06:00:00	\N	124	105
-268	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-09 06:00:00	\N	124	106
-269	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-09 06:00:00	\N	124	107
-270	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	9
-271	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	10
-272	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	11
-273	completed	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-26 12:00:00	2025-12-28 06:00:00	\N	125	72
-274	completed	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-09 06:00:00	\N	125	100
-275	declined	2026-01-14 12:00:00	2026-01-14 12:00:00	\N	\N	\N	125	101
-276	joined	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	\N	\N	125	102
-277	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-23 06:00:00	\N	125	103
-278	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-30 06:00:00	\N	125	104
-279	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	125	106
-280	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	9
-281	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	10
-282	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	11
-283	completed	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-21 04:00:00	2025-12-24 06:00:00	\N	126	72
-284	completed	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-10 06:00:00	\N	126	100
-285	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-17 06:00:00	\N	126	102
-286	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-24 06:00:00	\N	126	103
-287	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-31 06:00:00	\N	126	104
-288	joined	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	\N	\N	126	105
-289	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	126	107
-290	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	9
-291	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	10
-292	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	11
-293	completed	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-18 05:00:00	2025-12-22 06:00:00	\N	127	72
-294	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-11 06:00:00	\N	127	100
-295	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-18 06:00:00	\N	127	101
-296	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-18 06:00:00	\N	127	102
-297	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-25 06:00:00	\N	127	103
-298	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-02-01 06:00:00	\N	127	104
-299	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	127	105
-300	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	127	106
-301	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	127	107
-302	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	9
-303	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	10
-304	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	11
-305	completed	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-23 06:00:00	2025-12-24 06:00:00	\N	128	72
-306	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-08 06:00:00	\N	128	100
-307	joined	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	\N	\N	128	102
-308	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-22 06:00:00	\N	128	103
-309	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-29 06:00:00	\N	128	104
-310	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	128	106
-311	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	128	107
-312	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	9
-313	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	10
-314	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	11
-315	completed	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-18 07:00:00	2025-12-20 06:00:00	\N	129	72
-316	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-09 06:00:00	\N	129	100
-317	declined	2026-01-14 07:00:00	2026-01-14 07:00:00	\N	\N	\N	129	101
-318	joined	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	\N	\N	129	102
-319	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-30 06:00:00	\N	129	104
-320	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	129	106
-321	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	129	107
-322	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	9
-323	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	10
-324	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	11
-325	completed	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-25 08:00:00	2025-12-28 06:00:00	\N	130	72
-326	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-10 06:00:00	\N	130	100
-327	declined	2026-01-14 08:00:00	2026-01-14 08:00:00	\N	\N	\N	130	101
-328	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-24 06:00:00	\N	130	103
-329	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-31 06:00:00	\N	130	104
-330	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	130	105
-331	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	130	106
-332	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	9
-333	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	10
-334	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	11
-335	completed	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-20 09:00:00	2025-12-24 06:00:00	\N	131	72
-336	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-11 06:00:00	\N	131	100
-337	joined	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	131	101
-338	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-18 06:00:00	\N	131	102
-339	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-25 06:00:00	\N	131	103
-340	completed	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-02-01 06:00:00	\N	131	104
-341	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	131	105
-342	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	131	106
-343	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	131	107
-344	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	9
-345	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	10
-346	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	11
-347	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-19 06:00:00	\N	132	72
-348	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-15 06:00:00	\N	132	101
-349	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-15 06:00:00	\N	132	102
-350	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-22 06:00:00	\N	132	103
-351	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-29 06:00:00	\N	132	104
-352	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-09 06:00:00	\N	132	107
-353	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	9
-354	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	10
-355	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	11
-356	completed	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-22 11:00:00	2025-12-24 06:00:00	\N	133	72
-357	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-09 06:00:00	\N	133	100
-358	declined	2026-01-14 11:00:00	2026-01-14 11:00:00	\N	\N	\N	133	101
-359	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-16 06:00:00	\N	133	102
-360	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-23 06:00:00	\N	133	103
-361	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	133	106
-362	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	133	107
-363	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	9
-364	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	10
-365	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	11
-366	completed	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-18 12:00:00	2025-12-21 06:00:00	\N	134	72
-367	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-17 06:00:00	\N	134	101
-368	completed	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-28 12:00:00	2026-01-31 06:00:00	\N	134	104
-369	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	134	105
-370	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	134	106
-371	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	134	107
-372	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	9
-373	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	10
-374	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	11
-375	completed	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-24 04:00:00	2025-12-28 06:00:00	\N	135	72
-376	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-18 06:00:00	\N	135	101
-377	joined	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	\N	\N	135	102
-378	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-25 06:00:00	\N	135	103
-379	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-02-01 06:00:00	\N	135	104
-380	joined	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	\N	\N	135	106
-381	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-10 06:00:00	\N	135	107
-382	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	9
-383	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	10
-384	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	11
-385	completed	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-19 05:00:00	2025-12-20 06:00:00	\N	136	72
-386	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-08 06:00:00	\N	136	100
-387	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-15 06:00:00	\N	136	101
-388	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-15 06:00:00	\N	136	102
-389	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-22 06:00:00	\N	136	103
-390	completed	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-29 06:00:00	\N	136	104
-391	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-09 06:00:00	\N	136	105
-392	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	136	106
-393	joined	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	\N	\N	136	107
-394	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	9
-395	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	10
-396	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	11
-397	completed	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-26 06:00:00	2025-12-28 06:00:00	\N	137	72
-398	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-09 06:00:00	\N	137	100
-399	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-16 06:00:00	\N	137	102
-400	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-23 06:00:00	\N	137	103
-401	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-30 06:00:00	\N	137	104
-402	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	137	106
-403	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	137	107
-404	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	9
-405	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	10
-406	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	11
-407	completed	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-21 07:00:00	2025-12-24 06:00:00	\N	138	72
-408	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-10 06:00:00	\N	138	100
-409	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-17 06:00:00	\N	138	101
-410	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-17 06:00:00	\N	138	102
-411	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-24 06:00:00	\N	138	103
-412	joined	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	\N	\N	138	104
-413	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	138	105
-414	joined	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	138	106
-415	declined	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	\N	138	107
-416	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	9
-417	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	10
-418	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	11
-419	completed	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-18 08:00:00	2025-12-22 06:00:00	\N	139	72
-420	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-11 06:00:00	\N	139	100
-421	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-18 06:00:00	\N	139	102
-422	joined	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	\N	\N	139	103
-423	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-02-01 06:00:00	\N	139	104
-424	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-10 06:00:00	\N	139	106
-425	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	139	107
-426	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	9
-427	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	10
-428	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	11
-429	completed	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-23 09:00:00	2025-12-24 06:00:00	\N	140	72
-430	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-08 06:00:00	\N	140	100
-431	declined	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	\N	140	101
-432	completed	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-14 09:00:00	2026-01-15 06:00:00	\N	140	102
-433	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-22 06:00:00	\N	140	103
-434	completed	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-29 06:00:00	\N	140	104
-435	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	140	105
-436	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	140	106
-437	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	9
-438	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	10
-439	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	11
-440	completed	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-18 10:00:00	2025-12-20 06:00:00	\N	141	72
-441	completed	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-07 10:00:00	2026-01-09 06:00:00	\N	141	100
-442	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-16 06:00:00	\N	141	101
-443	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-16 06:00:00	\N	141	102
-444	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	141	105
-445	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	141	107
-446	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	9
-447	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	10
-448	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	11
-449	completed	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-25 11:00:00	2025-12-28 06:00:00	\N	142	72
-450	completed	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-07 11:00:00	2026-01-10 06:00:00	\N	142	100
-451	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-17 06:00:00	\N	142	101
-452	completed	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-14 11:00:00	2026-01-17 06:00:00	\N	142	102
-453	completed	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-21 11:00:00	2026-01-24 06:00:00	\N	142	103
-454	completed	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-28 11:00:00	2026-01-31 06:00:00	\N	142	104
-455	joined	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	\N	\N	142	105
-456	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	142	106
-457	completed	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-08 11:00:00	2026-02-10 06:00:00	\N	142	107
-458	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	9
-459	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	10
-460	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	11
-461	completed	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-20 12:00:00	2025-12-24 06:00:00	\N	143	72
-462	completed	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-07 12:00:00	2026-01-11 06:00:00	\N	143	100
-463	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-18 06:00:00	\N	143	101
-464	completed	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-14 12:00:00	2026-01-18 06:00:00	\N	143	102
-465	completed	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-21 12:00:00	2026-01-25 06:00:00	\N	143	103
-466	declined	2026-01-28 12:00:00	2026-01-28 12:00:00	\N	\N	\N	143	104
-467	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	143	105
-468	joined	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	\N	\N	143	106
-469	completed	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-08 12:00:00	2026-02-10 06:00:00	\N	143	107
-470	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	9
-471	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	10
-472	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	11
-473	completed	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-18 04:00:00	2025-12-19 06:00:00	\N	144	72
-474	completed	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-07 04:00:00	2026-01-08 06:00:00	\N	144	100
-475	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	144	101
-476	completed	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-14 04:00:00	2026-01-15 06:00:00	\N	144	102
-477	completed	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-21 04:00:00	2026-01-22 06:00:00	\N	144	103
-478	completed	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-28 04:00:00	2026-01-29 06:00:00	\N	144	104
-479	completed	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-08 04:00:00	2026-02-09 06:00:00	\N	144	106
-480	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	9
-481	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	10
-482	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	11
-483	completed	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-22 05:00:00	2025-12-24 06:00:00	\N	145	72
-484	completed	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-07 05:00:00	2026-01-09 06:00:00	\N	145	100
-485	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-16 06:00:00	\N	145	101
-486	completed	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-14 05:00:00	2026-01-16 06:00:00	\N	145	102
-487	completed	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-21 05:00:00	2026-01-23 06:00:00	\N	145	103
-488	joined	2026-01-28 05:00:00	2026-01-28 05:00:00	2026-01-28 05:00:00	\N	\N	145	104
-489	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	145	105
-490	completed	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-08 05:00:00	2026-02-10 06:00:00	\N	145	107
-491	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	9
-492	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	10
-493	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	11
-494	completed	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-18 06:00:00	2025-12-21 06:00:00	\N	146	72
-495	completed	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-07 06:00:00	2026-01-10 06:00:00	\N	146	100
-496	joined	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	\N	\N	146	101
-497	completed	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-14 06:00:00	2026-01-17 06:00:00	\N	146	102
-498	completed	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-21 06:00:00	2026-01-24 06:00:00	\N	146	103
-499	completed	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-28 06:00:00	2026-01-31 06:00:00	\N	146	104
-500	joined	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	\N	\N	146	105
-501	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	146	106
-502	completed	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-08 06:00:00	2026-02-10 06:00:00	\N	146	107
-503	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	9
-504	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	10
-505	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	11
-506	completed	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-24 07:00:00	2025-12-28 06:00:00	\N	147	72
-507	completed	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-07 07:00:00	2026-01-11 06:00:00	\N	147	100
-508	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	147	101
-509	completed	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-14 07:00:00	2026-01-18 06:00:00	\N	147	102
-510	completed	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-21 07:00:00	2026-01-25 06:00:00	\N	147	103
-511	completed	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-01-28 07:00:00	2026-02-01 06:00:00	\N	147	104
-512	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	147	105
-513	completed	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-08 07:00:00	2026-02-10 06:00:00	\N	147	106
-514	declined	2026-02-08 07:00:00	2026-02-08 07:00:00	\N	\N	\N	147	107
-515	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	9
-516	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	10
-517	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	11
-518	completed	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-19 08:00:00	2025-12-20 06:00:00	\N	148	72
-519	completed	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-07 08:00:00	2026-01-08 06:00:00	\N	148	100
-520	completed	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-14 08:00:00	2026-01-15 06:00:00	\N	148	102
-521	completed	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-21 08:00:00	2026-01-22 06:00:00	\N	148	103
-522	completed	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-28 08:00:00	2026-01-29 06:00:00	\N	148	104
-523	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-09 06:00:00	\N	148	105
-524	completed	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-09 06:00:00	\N	148	106
-525	joined	2026-02-08 08:00:00	2026-02-08 08:00:00	2026-02-08 08:00:00	\N	\N	148	107
-526	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	9
-527	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	10
-528	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	11
-529	completed	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-26 09:00:00	2025-12-28 06:00:00	\N	149	72
-530	completed	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-07 09:00:00	2026-01-09 06:00:00	\N	149	100
-531	declined	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	\N	149	101
-532	declined	2026-01-14 09:00:00	2026-01-14 09:00:00	\N	\N	\N	149	102
-533	completed	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-21 09:00:00	2026-01-23 06:00:00	\N	149	103
-534	completed	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-28 09:00:00	2026-01-30 06:00:00	\N	149	104
-535	joined	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	\N	\N	149	106
-536	completed	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-08 09:00:00	2026-02-10 06:00:00	\N	149	107
-537	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	9
-538	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	10
-539	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	11
-540	completed	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-21 10:00:00	2025-12-24 06:00:00	\N	150	72
-541	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	150	101
-542	completed	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-14 10:00:00	2026-01-17 06:00:00	\N	150	102
-543	completed	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-21 10:00:00	2026-01-24 06:00:00	\N	150	103
-544	completed	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-28 10:00:00	2026-01-31 06:00:00	\N	150	104
-545	completed	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-08 10:00:00	2026-02-10 06:00:00	\N	150	105
-546	declined	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	\N	150	106
-547	declined	2026-02-08 10:00:00	2026-02-08 10:00:00	\N	\N	\N	150	107
 \.
 
 
@@ -3931,7 +3835,7 @@ SELECT pg_catalog.setval('public.action_activity_comment_id_seq', 1, false);
 -- Name: action_activity_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_activity_id_seq', 66, false);
+SELECT pg_catalog.setval('public.action_activity_id_seq', 513, false);
 
 
 --
@@ -3952,7 +3856,7 @@ SELECT pg_catalog.setval('public.action_cohort_decision_id_seq', 1, false);
 -- Name: action_event_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.action_event_id_seq', 1028, false);
+SELECT pg_catalog.setval('public.action_event_id_seq', 1032, false);
 
 
 --
@@ -4456,7 +4360,7 @@ SELECT pg_catalog.setval('public.unread_content_id_seq', 1, false);
 -- Name: user_action_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.user_action_id_seq', 548, false);
+SELECT pg_catalog.setval('public.user_action_id_seq', 1, false);
 
 
 --
@@ -4540,5 +4444,5 @@ SELECT pg_catalog.setval('public.waitlist_tag_id_seq', 1, false);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 22HQiESc1HiaThuu6paBDHLsjbgLdIB5V0Kwl0fSlMfDTLSyobsLqSp4IbVLW7m
+\unrestrict Nr6a8BS6xVPe8NTo8fVkV83FwcBoPyWJwraKyiX68T3sKveoQ2nZqX1O1AiaY7X
 

@@ -72,9 +72,11 @@ async function writeForum(tx: SQL): Promise<Row[]> {
         .map((m) => ({ postId: post.id, userId: m.id })),
     );
     const ids: number[] = [];
+    // A recent post's replies squeeze together to stay before the reference date.
+    const replyGap = Math.min(0.5, (-0.7 - post.day) / post.comments.length);
     for (const [n, comment] of post.comments.entries()) {
       const by = members[comment.by];
-      const at = day(post.day + 1 + n * 0.5, 10);
+      const at = day(post.day + replyGap * (n + 1), 15);
       const parentId =
         comment.replyTo === undefined ? null : ids[comment.replyTo];
       const likers = members.filter(

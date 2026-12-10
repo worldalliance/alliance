@@ -4,14 +4,14 @@ import {
   actions,
   day,
   ONBOARDING_ACTION_IDS,
-  participation,
+  Outcome,
+  outcomes,
   slugify,
-  Status,
   taskForm,
   updateSchema,
 } from "./build";
 import { insert, KEPT_ACTION_IDS, type Row } from "./database";
-import { byRole, Role } from "./members";
+import { byRole, FIRST_MEMBER_ID, members, Role } from "./members";
 
 export type WrittenUpdate = {
   id: number;
@@ -57,6 +57,8 @@ export async function writeActions(tx: SQL): Promise<WrittenUpdate[]> {
         suiteId: action.suiteId,
         timeEstimate: action.timeEstimate,
         visibilityMode: "public",
+        cohortExpression: { type: "AllMembers" },
+        usersJoined: action.phase === Phase.Upcoming ? 0 : members.length,
         createdAt: day(action.startDay - 8),
         updatedAt: day(action.startDay - 8),
       },
@@ -65,12 +67,10 @@ export async function writeActions(tx: SQL): Promise<WrittenUpdate[]> {
     const timeline: [string, string, number][] = [
       ["Planned", "planned", start - 7],
       ["Members taking action", "member_action", start],
+      ["Pending office action", "office_action", start + 7],
     ];
     if (action.phase === Phase.Done) {
-      timeline.push(
-        ["Pending office action", "office_action", start + 7],
-        ["Action completed", "completed", start + 9],
-      );
+      timeline.push(["Action completed", "completed", start + 9]);
     }
     for (const [title, newStatus, when] of timeline) {
       events.push({
@@ -128,53 +128,34 @@ export async function writeActions(tx: SQL): Promise<WrittenUpdate[]> {
 }
 
 async function writeParticipation(tx: SQL) {
-  const startOf = new Map<number, number>([
-    ...actions.map((a) => [a.id, a.startDay] as const),
-    ...ONBOARDING_ACTION_IDS.map((id) => [id, -55] as const),
-  ]);
-  const rows = participation();
-  await insert(
-    tx,
-    "user_action",
-    rows.map(({ member, actionId, status }) => {
-      const start = Math.max(
-        startOf.get(actionId) ?? 0,
-        -58 + ((member.id * 7) % 12),
-      );
-      const committed = day(start, 10 + (member.id % 9));
-      return {
-        userId: member.id,
-        actionId,
-        status,
-        createdAt: committed,
-        updatedAt: committed,
-        dateCommitted: status === Status.Declined ? null : committed,
-        dateCompleted:
-          status === Status.Completed
-            ? day(Math.min(start + 1 + (member.id % 4), -1), 12)
-            : null,
-      };
-    }),
-  );
-  await tx.unsafe(`UPDATE action a SET
-    "usersJoined" = (SELECT count(*) FROM user_action u WHERE u."actionId" = a.id AND u.status IN ('joined', 'completed')),
-    "usersCompleted" = (SELECT count(*) FROM user_action u WHERE u."actionId" = a.id AND u.status = 'completed')`);
+  const startOf = new Map(actions.map((a) => [a.id, a.startDay]));
   await insert(
     tx,
     "action_activity",
-    rows
-      .filter(
-        (r, n) =>
-          r.status === Status.Completed &&
-          !ONBOARDING_ACTION_IDS.includes(r.actionId) &&
-          n % 4 === 0,
-      )
-      .map(({ member, actionId }) => ({
+    outcomes().map(({ member, actionId, outcome }) => {
+      const signedDay = -59 + ((member.id - FIRST_MEMBER_ID) % 15);
+      const start = startOf.get(actionId) ?? signedDay;
+      const withdrawn = outcome === Outcome.Withdrawn;
+      return {
         actionId,
         userId: member.id,
-        type: "user_completed",
+        type: outcome,
         source: "user",
-        createdAt: day((startOf.get(actionId) ?? 0) + 2, member.id % 20),
-      })),
+        createdAt: day(
+          Math.min(start + 1 + (member.id % 5), -1),
+          10 + ((member.id * 7 + actionId) % 9),
+        ),
+        declineReason: withdrawn ? "Away for most of this week." : null,
+        isMoral: withdrawn ? false : null,
+        outOfTime: withdrawn ? true : null,
+      };
+    }),
+  );
+  await tx.unsafe(
+    `UPDATE action a SET "usersCompleted" = (SELECT count(*) FROM action_activity v WHERE v."actionId" = a.id AND v.type = 'user_completed')`,
+  );
+  await tx.unsafe(
+    `UPDATE action SET "usersJoined" = $1 WHERE id = ANY($2::int[])`,
+    [members.length, `{${ONBOARDING_ACTION_IDS.join(",")}}`],
   );
 }
