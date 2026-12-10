@@ -9,6 +9,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
+import type { SessionTokens } from "src/auth/tokens";
 import { UserDto } from "src/user/dto/user.dto";
 import { User } from "src/user/entities/user.entity";
 import { IsTimeZoneIdentifier } from "src/utils/timezone";
@@ -146,11 +147,6 @@ export class MobileOAuthBrowserSessionDto {
     this.returnTo = input.returnTo;
   }
 }
-
-export type SessionTokens = {
-  access_token: string;
-  refresh_token: string;
-};
 
 export class SessionTokensDto {
   @ApiProperty()

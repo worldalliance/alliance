@@ -10,8 +10,8 @@ describe("KIND_EXAMPLE", () => {
     expect(examples[NotificationKind.ActionReminders]).toBe(
       "You have 2 days left to complete 1 Alliance task",
     );
-    expect(examples[NotificationKind.GroupMembersWithUncompletedTasks]).toMatch(
-      "3 of your Alliance group members have 2 days left to complete their upcoming task. See here: http",
+    expect(examples[NotificationKind.GroupMembersWithUncompletedTasks]).toBe(
+      "3 of your Alliance group members have 2 days left to complete their upcoming task.",
     );
   });
 

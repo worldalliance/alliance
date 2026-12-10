@@ -6,6 +6,7 @@ const loggedOut: AuthContextType = {
   isAuthenticated: false,
   user: undefined,
   isImpersonation: false,
+  impersonatedPage: null,
   refreshUser: noop,
   login: noop,
   onLogin: noop,

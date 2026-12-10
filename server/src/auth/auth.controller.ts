@@ -13,8 +13,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
-  ParseIntPipe,
   Post,
   Query,
   Request,
@@ -29,6 +27,7 @@ import {
   ApiCookieAuth,
   ApiForbiddenResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiPropertyOptional,
   ApiResponse,
   ApiUnauthorizedResponse,
@@ -38,12 +37,12 @@ import { IsEnum, IsOptional } from "class-validator";
 import type { Request as ExpressRequest, Response } from "express";
 import { PosthogService } from "src/posthog/posthog.service";
 import { OnlyThrottle } from "src/utils/throttle";
-import { env, requireEnv } from "../config/env";
 import { AuthService } from "./auth.service";
 import {
   AuthMeResponseDto,
   type RefreshTokensResponse,
   RefreshTokensResponseDto,
+  SessionHolderDto,
 } from "./dto/authtokens.dto";
 import ForgotPasswordDto, { ResetPasswordDto } from "./dto/forgotpassword.dto";
 import { SignUpDto } from "./dto/sign-up.dto";
@@ -53,15 +52,15 @@ import {
   SignInResponseDto,
   TokenMode,
 } from "./dto/signin.dto";
-import { AdminGuard } from "./guards/admin.guard";
 import { AuthGuard } from "./guards/auth.guard";
 import { RefreshTokenGuard } from "./guards/refresh.guard";
 import { Public } from "./public.decorator";
 import { OAUTH_THROTTLE, SIGNUP_THROTTLE } from "./signup-throttle.config";
-import { siteUrlForHost } from "./site-url";
+import { siteUrlForRequest } from "./site-url";
 import {
   extractGuestTokenFromCookie,
   extractRefreshTokenFromCookie,
+  impersonationOf,
   type JwtRequest,
   sessionFromRequest,
 } from "./tokens";
@@ -179,7 +178,7 @@ export class AuthController {
     @Body() body: ReviewSignInDto,
     @Res() res: Response,
   ): Promise<void> {
-    const siteUrl = this.siteUrl(req);
+    const siteUrl = siteUrlForRequest(req);
     const tokens = await R.fromPromise(
       this.authService.reviewLogin(body.email, body.password),
     );
@@ -331,12 +330,25 @@ export class AuthController {
         : TokenMode.Header);
     this.clearHeaderModeCookies(res, mode);
     const userId: number = req.user.sub;
-    const isImpersonation = req.user.isImpersonation ?? false;
     const { access_token, refresh_token } =
-      await this.authService.refreshTokens(userId, isImpersonation);
+      await this.authService.refreshTokens(userId, impersonationOf(req.user));
     return new RefreshTokensResponseDto(
       this.deliverTokens({ res, mode, access_token, refresh_token }),
     );
+  }
+
+  @Get("session")
+  @UseGuards(RefreshTokenGuard)
+  @ApiOperation({
+    description:
+      "Whose session a refresh token holds, without renewing it. Takes the refresh token, not an access token.",
+  })
+  @ApiOkResponse({ type: SessionHolderDto })
+  async session(@Request() req: JwtRequest): Promise<SessionHolderDto> {
+    return new SessionHolderDto({
+      userId: req.user.sub,
+      isImpersonation: req.user.isImpersonation ?? false,
+    });
   }
 
   @Get("/me")
@@ -386,32 +398,5 @@ export class AuthController {
   @ApiOkResponse()
   async resetPassword(@Body() body: ResetPasswordDto): Promise<void> {
     await this.authService.resetPassword(body.token, body.password);
-  }
-
-  @Get("impersonate/:userId")
-  @UseGuards(AdminGuard)
-  @ApiResponse({
-    status: 302,
-    description: "Redirects to frontend as the specified user",
-  })
-  async impersonateAdmin(
-    @Param("userId", ParseIntPipe) userId: number,
-    @Request() req: ExpressRequest,
-    @Res() res: Response,
-  ): Promise<void> {
-    const { access_token, refresh_token } =
-      await this.authService.generateImpersonationTokens(userId);
-
-    this.authService.setAuthCookies(res, access_token, refresh_token);
-
-    res.redirect(this.siteUrl(req) + "/tasks");
-  }
-
-  private siteUrl(req: ExpressRequest): string {
-    return siteUrlForHost({
-      host: req.get("host"),
-      appUrl: requireEnv("APP_URL"),
-      altAppUrl: env("ALT_APP_URL"),
-    });
   }
 }

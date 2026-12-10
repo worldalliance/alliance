@@ -75,7 +75,7 @@ export default function FlowPanel({
           initialFocus={panel}
           className={cn(
             zIndex.drawer,
-            "fixed inset-0 top-[var(--site-nav-height)] flex flex-col bg-white outline-none md:top-[calc(var(--navbar-top-bar-height)+var(--site-nav-height))] md:left-[var(--nav-width)]",
+            "fixed inset-0 top-[calc(var(--site-nav-height)+var(--impersonation-bar-height))] flex flex-col bg-white outline-none md:top-[calc(var(--navbar-top-bar-height)+var(--site-nav-height))] md:left-[var(--nav-width)]",
           )}
         >
           {children}

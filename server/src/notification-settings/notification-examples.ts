@@ -1,7 +1,7 @@
 import { ConversationType } from "@alliance/common/conversationType";
 import {
   defaultAnnouncementPushMessage,
-  defaultGroupLeadsTextMessage,
+  defaultGroupLeadsPushMessage,
   defaultMissedDeadlineTextMessage,
   defaultPushMessage,
 } from "@alliance/common/reminderPresetCopy";
@@ -94,7 +94,7 @@ export const KIND_EXAMPLE: Record<NotificationKind, () => string> = {
       actionUpdateText: "Our letters reached every senator on the committee.",
     }),
   [NotificationKind.GroupMembersWithUncompletedTasks]: () =>
-    reminder(defaultGroupLeadsTextMessage),
+    reminder(defaultGroupLeadsPushMessage),
   [NotificationKind.ContractSuspended]: () => suspensionMessage.trim(),
   [NotificationKind.ContractReinstated]: () => reinstatementMessage,
   [NotificationKind.CommentsAndReplies]: () =>

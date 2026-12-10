@@ -17,7 +17,7 @@ import { useAppDrawer } from "../lib/AppDrawerContext";
 import { isPathActive } from "../lib/isPathActive";
 import { Anchor, WalkthroughAnchor } from "../lib/onboarding/walkthrough";
 import { colors } from "../lib/style/colors";
-import Text, { FontWeight } from "./system/Text";
+import Text, { FontFamily, FontWeight } from "./system/Text";
 
 type NavItem = {
   name: string;
@@ -73,7 +73,7 @@ const navItems: NavItem[] = [
 ];
 
 export default function Sidebar() {
-  const { closeDrawer } = useAppDrawer();
+  const { closeDrawer, isPermanent } = useAppDrawer();
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -86,34 +86,41 @@ export default function Sidebar() {
   return (
     <ScrollView
       contentContainerStyle={{
-        paddingTop: 48,
+        paddingTop: insets.top,
         paddingBottom: insets.bottom + 16,
       }}
       style={{ backgroundColor: colors.grey[0] }}
     >
       <View>
-        {/* Close button */}
-        <View className="flex-row justify-end px-4">
-          <TouchableOpacity onPress={closeDrawer} className="p-2">
-            <X size={24} color={colors.text.icon} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Logo */}
-        <View className="px-6 mb-8">
+        {/* 50px is SimplePageTitle's row height, so these icons sit level with
+            the menu button that opens the drawer. */}
+        <View className="h-[50px] flex-row items-center justify-between pl-5 pr-4">
           <TouchableOpacity
             onPress={() => handleNavigate("/invites")}
-            className="mb-3 self-start p-1 -ml-1"
+            className="p-1"
             accessibilityRole="button"
             accessibilityLabel="Invites"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <QrCode size={26} color={colors.text.icon} />
           </TouchableOpacity>
+          {!isPermanent && (
+            <TouchableOpacity
+              onPress={closeDrawer}
+              className="p-2"
+              accessibilityRole="button"
+              accessibilityLabel="Close menu"
+            >
+              <X size={24} color={colors.text.icon} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View className="px-6 mt-3 mb-8">
           <TouchableOpacity onPress={() => handleNavigate("/")}>
             <Text
-              className="uppercase text-xl"
-              style={{ fontFamily: "Berlingske" }}
+              family={FontFamily.Logotype}
+              className="text-xl tracking-[0.02em]"
             >
               The Alliance
             </Text>

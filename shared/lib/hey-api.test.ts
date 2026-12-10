@@ -235,6 +235,21 @@ describe("a request refused for an expired session", () => {
     },
   );
 
+  it("is left refused when it asks whose session this is", async () => {
+    let signedOut = 0;
+    const onSignedOut = () => signedOut++;
+    window.addEventListener("auth:unauthorized", onSignedOut);
+    const { fetch } = createClientConfig({ fetch: expiredOnce });
+
+    const res = await fetch!(new Request("http://api.test/auth/session"));
+    window.removeEventListener("auth:unauthorized", onSignedOut);
+
+    expect(res.status).toBe(401);
+    expect(sent).toHaveLength(1);
+    expect(refreshes).toBe(0);
+    expect(signedOut).toBe(0);
+  });
+
   it("is not sent again when it carries a multipart body", async () => {
     const { fetch } = createClientConfig({ fetch: expiredOnce });
     const body = new FormData();

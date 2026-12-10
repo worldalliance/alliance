@@ -21,12 +21,17 @@ import { useBackfillTimeZone } from "@alliance/shared/lib/useBackfillTimeZone";
 import { useMe } from "@alliance/shared/lib/useMe";
 import { ViewerAuthenticationProvider } from "@alliance/sharedweb/ui/ViewerAuthenticationProvider";
 import posthog from "posthog-js";
+import {
+  type ImpersonatedPage,
+  useImpersonatedPage,
+} from "../components/impersonation/useImpersonation";
 import { testAuthUser } from "../stories/testData";
 
 export interface AuthContextType {
   isAuthenticated: boolean;
   user: UserDto | undefined;
   isImpersonation: boolean;
+  impersonatedPage: ImpersonatedPage | null;
   refreshUser: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   onLogin: () => Promise<void>;
@@ -49,6 +54,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = memo(
     } = useMe();
     const user = me?.user;
     const isImpersonation = me?.isImpersonation ?? false;
+    const impersonatedPage = useImpersonatedPage(me);
     const [loading, setLoading] = useState(true);
 
     useBackfillTimeZone(user, {
@@ -135,13 +141,23 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = memo(
         isAuthenticated: !!user,
         user,
         isImpersonation,
+        impersonatedPage,
         login,
         onLogin,
         refreshUser,
         logout,
         loading,
       }),
-      [user, isImpersonation, loading, login, logout, onLogin, refreshUser],
+      [
+        user,
+        isImpersonation,
+        impersonatedPage,
+        loading,
+        login,
+        logout,
+        onLogin,
+        refreshUser,
+      ],
     );
 
     return (
@@ -164,6 +180,7 @@ export const useAuth = (): AuthContextType => {
       isAuthenticated: true,
       user: testAuthUser,
       isImpersonation: false,
+      impersonatedPage: null,
       login: () => Promise.resolve(),
       onLogin: () => Promise.resolve(),
       logout: () => Promise.resolve(),
@@ -179,6 +196,7 @@ export const useAuth = (): AuthContextType => {
       isAuthenticated: false,
       user: undefined,
       isImpersonation: false,
+      impersonatedPage: null,
       login: () => Promise.resolve(),
       onLogin: () => Promise.resolve(),
       logout: () => Promise.resolve(),

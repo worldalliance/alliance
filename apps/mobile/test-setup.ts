@@ -56,6 +56,27 @@ mock.module("react-native", () => ({
       },
       children ?? null,
     ),
+  TextInput: ({
+    value,
+    onChangeText,
+    onBlur,
+    accessibilityLabel,
+    editable,
+  }: {
+    value?: string;
+    onChangeText?: (text: string) => void;
+    onBlur?: () => void;
+    accessibilityLabel?: string;
+    editable?: boolean;
+  }) =>
+    createElement("input", {
+      value,
+      "aria-label": accessibilityLabel,
+      disabled: editable === false,
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+        onChangeText?.(event.target.value),
+      onBlur,
+    }),
   TouchableOpacity: Host,
   ScrollView: Host,
   StyleSheet: { absoluteFill: {}, create: (styles: unknown) => styles },
@@ -73,6 +94,8 @@ mock.module("react-native", () => ({
     addEventListener: () => ({ remove: () => {} }),
   },
   Linking: { openURL: async () => {} },
+  Dimensions: { addEventListener: () => ({ remove: () => {} }) },
+  PixelRatio: { getFontScale: () => 1 },
 }));
 mock.module("expo-router", () => ({
   useIsFocused: () => true,
@@ -90,6 +113,11 @@ mock.module("expo-updates", () => ({
 mock.module("expo-application", () => ({
   applicationId: "com.alliance.alliancemobile",
 }));
+mock.module("uniwind", () => ({ useResolveClassNames: () => ({}) }));
+mock.module("react-native-markdown-display", () => ({ default: Host }));
+mock.module("expo-localization", () => ({
+  useLocales: () => [{ decimalSeparator: "." }],
+}));
 const secureStore = new Map<string, string>();
 mock.module("expo-secure-store", () => ({
   getItemAsync: async (key: string) => secureStore.get(key) ?? null,
@@ -103,6 +131,7 @@ mock.module("lucide-react-native", () => ({
   ArrowRight: () => null,
   BookText: () => null,
   ClipboardList: () => null,
+  ExternalLink: () => null,
   FileText: () => null,
   Globe: () => null,
   Layers: () => null,
