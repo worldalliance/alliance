@@ -28,6 +28,7 @@ import {
   VideoDetailResponseDto,
   VideoListResponseDto,
 } from "./dto/video-response.dto";
+import { videoContentType } from "./video-files";
 import { VideosService } from "./videos.service";
 
 function VideoFilesUpload() {
@@ -140,16 +141,13 @@ export class VideosController {
     await pipeS3Object({
       s3: this.s3,
       bucket: assetsBucket(),
-      key: `${video.key}/${filename}`,
+      key: await this.videosService.fileKey(video, filename),
       res,
-      contentType: filename.endsWith(".m3u8")
-        ? "application/vnd.apple.mpegurl"
-        : filename.endsWith(".ts")
-          ? "video/MP2T"
-          : undefined,
-      // Replacing a video rewrites its files under the same names, and a
-      // deleted video stops playing once this runs out twice: nginx caches a
-      // file this long, then a player keeps nginx's copy this long again.
+      contentType: videoContentType(filename),
+      // A replacement rewrites the master playlist, and a manual one every
+      // file, under the same names. A deleted video stops playing once this
+      // runs out twice: nginx caches a file this long, then a player keeps
+      // nginx's copy this long again.
       maxAgeSeconds: 30,
     });
   }

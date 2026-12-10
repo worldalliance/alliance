@@ -1,6 +1,7 @@
 # Converting uploaded videos to HLS with MediaConvert. An admin's browser posts
 # the file to an environment's sources bucket, and the server starts a job that
-# writes the HLS files to its assets bucket. Thursday has none of this, since
+# writes the HLS files to its assets bucket. common/src/deployed-config.ts
+# commits the bucket, queue and role names. Thursday has none of this, since
 # any branch's code runs on it.
 
 locals {
@@ -91,7 +92,8 @@ resource "aws_s3_bucket_public_access_block" "video_sources" {
   restrict_public_buckets = true
 }
 
-# Removes abandoned uploads and those that failed to convert.
+# The server deletes a source once it is converted; this removes abandoned and
+# failed ones. SOURCE_RETENTION_DAYS in the server matches it.
 resource "aws_s3_bucket_lifecycle_configuration" "video_sources" {
   for_each = aws_s3_bucket.video_sources
 

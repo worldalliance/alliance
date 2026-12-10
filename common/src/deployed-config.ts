@@ -20,9 +20,21 @@ export type DeployedConfig = {
   WAITLIST_PUBLIC_MAIL_DAILY_CAP: number | undefined;
   USE_CLOUDFRONT: boolean;
   CLOUDFRONT_DOMAIN: string | undefined;
+  VIDEO_SOURCES_BUCKET: string | undefined;
+  MEDIACONVERT_QUEUE_ARN: string | undefined;
+  MEDIACONVERT_ROLE_ARN: string | undefined;
   POSTHOG_KEY: string;
   POSTHOG_PROJECT_ID: string;
 };
+
+const AWS_ACCOUNT_ID = "751910243706";
+
+/** The names `terraform/video-conversion.tf` gives an environment's resources. */
+const videoConversion = (environment: "dev" | "staging" | "prod") => ({
+  VIDEO_SOURCES_BUCKET: `alliance-video-sources-${environment}-${AWS_ACCOUNT_ID}`,
+  MEDIACONVERT_QUEUE_ARN: `arn:aws:mediaconvert:us-west-2:${AWS_ACCOUNT_ID}:queues/alliance-video-${environment}`,
+  MEDIACONVERT_ROLE_ARN: `arn:aws:iam::${AWS_ACCOUNT_ID}:role/alliance-video-conversion-${environment}`,
+});
 
 const shared = {
   DB_NAME: "alliance",
@@ -56,6 +68,7 @@ export type DeploymentSpec = {
 
 const staging: DeployedConfig = {
   ...shared,
+  ...videoConversion("staging"),
   DOMAIN_NAME: "staging.thealliance.org",
   ALT_DOMAIN_NAME: "staging.worldalliance.org",
   APPLE_BUNDLE_ID: [
@@ -81,6 +94,7 @@ const deployments: Record<Deployment, DeploymentSpec> = {
     nodeEnv: NodeEnv.Production,
     config: {
       ...shared,
+      ...videoConversion("prod"),
       DOMAIN_NAME: "thealliance.org",
       ALT_DOMAIN_NAME: "worldalliance.org",
       APPLE_BUNDLE_ID: [
@@ -107,6 +121,9 @@ const deployments: Record<Deployment, DeploymentSpec> = {
       SEND_DEV_NOTIFS: false,
       USE_CLOUDFRONT: false,
       CLOUDFRONT_DOMAIN: undefined,
+      VIDEO_SOURCES_BUCKET: undefined,
+      MEDIACONVERT_QUEUE_ARN: undefined,
+      MEDIACONVERT_ROLE_ARN: undefined,
     },
     rds: false,
     teamSecrets: false,
@@ -154,6 +171,7 @@ export const developmentEnv = {
   POSTHOG_KEY: "phc_9SGaaNrCkymPO9uVEKnjgv6IAZkzg4Fhv4xC0CJACOR",
   POSTHOG_PROJECT_ID: "188181",
   ASSETS_BUCKET: "alliance-assets-dev-32a7c624",
+  ...videoConversion("dev"),
 };
 
 export function deployedConfigFor<E extends NodeEnv>(
@@ -186,6 +204,9 @@ export function deployedConfigEnv(
       config.WAITLIST_PUBLIC_MAIL_DAILY_CAP?.toString(),
     USE_CLOUDFRONT: String(config.USE_CLOUDFRONT),
     CLOUDFRONT_DOMAIN: config.CLOUDFRONT_DOMAIN,
+    VIDEO_SOURCES_BUCKET: config.VIDEO_SOURCES_BUCKET,
+    MEDIACONVERT_QUEUE_ARN: config.MEDIACONVERT_QUEUE_ARN,
+    MEDIACONVERT_ROLE_ARN: config.MEDIACONVERT_ROLE_ARN,
     POSTHOG_KEY: config.POSTHOG_KEY,
     POSTHOG_PROJECT_ID: config.POSTHOG_PROJECT_ID,
   };
