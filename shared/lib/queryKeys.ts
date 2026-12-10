@@ -140,6 +140,8 @@ export const queryKeys = {
     [...forumPostListsAll(), "user", userId] as const,
   generalUpdatesAll: () => ["generalUpdatesAllGeneralUpdates"] as const,
   generalUpdatesUnread: () => ["actions", "generalUpdates", "unread"] as const,
+  impersonationCandidates: (query: string) =>
+    ["impersonationCandidates", query] as const,
   incomingCommunityInvites: () =>
     ["communityGetIncomingCommunityInvitesForUser"] as const,
   koraParticipantsAdmin: () => ["koraAdminOverview"] as const,

@@ -1,7 +1,9 @@
 import { R, type Result } from "@alliance/common/result";
 import {
   authSession,
+  impersonationCandidates,
   impersonationStop,
+  impersonationSwitchTo,
   type AuthMeResponseDto,
   type UserDto,
 } from "@alliance/shared/client";
@@ -18,7 +20,14 @@ import { getAdminUrl } from "../../lib/config";
  * session since this page loaded. */
 export const SESSION_CHANGED = 409;
 
+const DEBOUNCE_MS = 200;
+
 const asThrown = (error: unknown) => error;
+
+/** Whether the server refuses this session, so that only going back to admin
+ * can help. */
+export const isSessionRefused = (error: unknown): boolean =>
+  [401, 403].includes(thrownStatus(error) ?? 0);
 
 /** Ends the impersonation of `memberId`. Answers where to go next: their page
  * in the admin panel, or sign-in when the admin can't be signed back in. */
@@ -32,6 +41,23 @@ export async function stopImpersonating(
     ),
     ({ data }) =>
       data.restored ? `${getAdminUrl()}/members/${memberId}` : "/login",
+  );
+}
+
+export async function switchToMember(params: {
+  from: number;
+  to: number;
+}): Promise<Result<void, unknown>> {
+  return R.map(
+    await R.fromPromise(
+      impersonationSwitchTo({
+        path: { userId: params.to },
+        body: { viewedId: params.from },
+        throwOnError: true,
+      }),
+      asThrown,
+    ),
+    () => undefined,
   );
 }
 
@@ -118,4 +144,50 @@ function useSessionCheck(memberId: number | null): ViewedSession {
   }, [error]);
 
   return data ?? ViewedSession.Open;
+}
+
+/** Members matching `query` by name or member number, once it holds still.
+ * `results` stays undefined until the server has answered the query as it
+ * stands, even for one searched before, so a row from an earlier answer is
+ * never offered. */
+export function useImpersonationCandidates(query: string) {
+  const trimmed = query.trim();
+  const [debounced, setDebounced] = useState("");
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebounced(trimmed), DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timeout);
+      // Typing the last query again before the delay is up asks again too.
+      setDebounced("");
+    };
+  }, [trimmed]);
+
+  const search = useQuery({
+    queryKey: queryKeys.impersonationCandidates(debounced),
+    // Taking the signal drops a search left unanswered, so typing it again
+    // can't be given that answer.
+    queryFn: ({ signal }) =>
+      impersonationCandidates({
+        body: { query: debounced },
+        signal,
+        throwOnError: true,
+      }).then(({ data }) => data.candidates),
+    enabled: debounced.length > 0,
+    gcTime: 0,
+    retry: false,
+    // A paused offline search would read as one still loading.
+    networkMode: "always",
+    // Searching again takes the rows away, and focus with them.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const answered =
+    trimmed.length > 0 && debounced === trimmed && !search.isFetching;
+  return {
+    results: answered && !search.isError ? search.data : undefined,
+    error: answered ? search.error : null,
+    retry: () => void search.refetch(),
+  };
 }

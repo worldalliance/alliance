@@ -5,7 +5,6 @@ import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import {
   act,
-  cleanup,
   fireEvent,
   render,
   renderHook,
@@ -13,24 +12,19 @@ import {
   waitFor,
 } from "@testing-library/react";
 import {
-  afterEach,
   beforeEach,
   describe,
   expect,
   it,
-  type Mock,
   onTestFinished,
   spyOn,
 } from "bun:test";
-import { ImpersonationBar } from "./ImpersonationBar";
+import { me, Page, stubLocation, viewing } from "./ImpersonationBar.testing";
 import { useImpersonatedPage, ViewedSession } from "./useImpersonation";
 
-declare const happyDOM: { setURL: (url: string) => void };
-
-const APP = "https://staging.alliance.test/tasks";
 const ADMIN = "https://admin.staging.alliance.test";
 
-const viewing = makeUser({ id: 104, name: "Member Lulu Fernwhistle" });
+const { assign, reload } = stubLocation();
 
 let restored: boolean;
 let stopBody: BodyInit | null;
@@ -41,8 +35,6 @@ let sessionStatus: number;
 let sessionGate: Promise<void>;
 let sessionReads: number;
 let stops: number;
-let assign: Mock<(url: string | URL) => void>;
-let reload: Mock<() => void>;
 
 const api = serveApi(
   routes({
@@ -72,7 +64,6 @@ const api = serveApi(
 );
 
 beforeEach(() => {
-  happyDOM.setURL(APP);
   restored = true;
   stopBody = null;
   stopStatus = 200;
@@ -82,26 +73,10 @@ beforeEach(() => {
   sessionStatus = 200;
   sessionGate = Promise.resolve();
   sessionReads = 0;
-  assign = spyOn(window.location, "assign").mockImplementation(() => {});
-  reload = spyOn(window.location, "reload").mockImplementation(() => {});
-});
-
-afterEach(() => {
-  cleanup();
-  assign.mockRestore();
-  reload.mockRestore();
-  happyDOM.setURL("http://localhost:3000/");
 });
 
 const endSession = () =>
   fireEvent(window, new CustomEvent("auth:unauthorized"));
-
-const me = { user: viewing, isImpersonation: true };
-
-const Page = () => {
-  const page = useImpersonatedPage(me);
-  return page && <ImpersonationBar user={page.member} session={page.session} />;
-};
 
 const show = () => render(<Page />, { wrapper: queryWrapper().wrapper });
 
