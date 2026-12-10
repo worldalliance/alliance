@@ -855,6 +855,22 @@ export type ResetPasswordDto = {
     password: string;
 };
 
+export type ImpersonationCandidateSearchDto = {
+    /**
+     * Part of a name, or a member number
+     */
+    query: string;
+};
+
+export type ImpersonationCandidateDto = {
+    id: number;
+    name: string;
+};
+
+export type ImpersonationCandidatesDto = {
+    candidates: Array<ImpersonationCandidateDto>;
+};
+
 export type ViewedMemberDto = {
     /**
      * The member the page asking was loaded to impersonate
@@ -6626,6 +6642,28 @@ export type AuthResetPasswordResponses = {
 };
 
 export type AuthResetPasswordResponse = AuthResetPasswordResponses[keyof AuthResetPasswordResponses];
+
+export type ImpersonationCandidatesData = {
+    body: ImpersonationCandidateSearchDto;
+    path?: never;
+    query?: never;
+    url: '/auth/impersonate/members/search';
+};
+
+export type ImpersonationCandidatesErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ImpersonationCandidatesError = ImpersonationCandidatesErrors[keyof ImpersonationCandidatesErrors];
+
+export type ImpersonationCandidatesResponses = {
+    200: ImpersonationCandidatesDto;
+};
+
+export type ImpersonationCandidatesResponse = ImpersonationCandidatesResponses[keyof ImpersonationCandidatesResponses];
 
 export type ImpersonationStartData = {
     body?: never;

@@ -1,0 +1,2 @@
+export const MEMBER_SEARCH_MAX_LENGTH = 100;
+export const MEMBER_SEARCH_LIMIT = 20;

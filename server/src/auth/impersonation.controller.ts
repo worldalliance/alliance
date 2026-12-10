@@ -21,10 +21,14 @@ import {
 import type { Request as ExpressRequest, Response } from "express";
 import { AuthService } from "./auth.service";
 import {
+  ImpersonationCandidatesDto,
+  ImpersonationCandidateSearchDto,
   StopImpersonatingResponseDto,
   ViewedMemberDto,
 } from "./dto/impersonation.dto";
 import { AllowedOriginGuard } from "./guards/allowed-origin.guard";
+import { AuthGuard } from "./guards/auth.guard";
+import { ImpersonatorGuard } from "./guards/impersonator.guard";
 import { RefreshTokenGuard } from "./guards/refresh.guard";
 import { SessionAdminGuard } from "./guards/session-admin.guard";
 import { ImpersonationService } from "./impersonation.service";
@@ -39,6 +43,19 @@ export class ImpersonationController {
     private authService: AuthService,
     private impersonationService: ImpersonationService,
   ) {}
+
+  // A POST, since access logs keep a query string and this one names members.
+  @Post("members/search")
+  @UseGuards(AuthGuard, ImpersonatorGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: ImpersonationCandidatesDto })
+  async candidates(
+    @Body() search: ImpersonationCandidateSearchDto,
+  ): Promise<ImpersonationCandidatesDto> {
+    return new ImpersonationCandidatesDto({
+      candidates: await this.impersonationService.candidates(search.query),
+    });
+  }
 
   @Get(":userId")
   // The answer holds a refresh token, which would outlive an access token.
