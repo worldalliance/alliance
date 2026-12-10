@@ -8,6 +8,7 @@ import { guestReferral, taskHeaders } from "@alliance/shared/lib/copy";
 import useActivities, {
   ActivityList,
 } from "@alliance/shared/lib/useActivities";
+import { FORM_PREVIEW_PARAM } from "@alliance/sharedweb/lib/zoneLinks";
 import Modal, {
   ModalBody,
   ModalDescription,
@@ -32,6 +33,7 @@ import ActionActivityList from "../../components/ActionActivityList";
 import { TaskPanelContext } from "../../components/ActionPageTaskPanel";
 import AllianceSignupPitch from "../../components/AllianceSignupPitch";
 import { useAuth } from "../../lib/AuthContext";
+import { actionForFormPreview } from "../../lib/formPreview";
 import { isNonmemberOnPublicActionReferral } from "../../lib/publicActionReferral";
 import { socialPreviewMeta } from "../../lib/socialPreviewMeta";
 import { useSidFromParams } from "../../lib/utils";
@@ -143,7 +145,7 @@ export default function ActionPage() {
   }, []);
 
   const {
-    action,
+    action: loadedAction,
     loading,
     notFound,
     onCompleteAction,
@@ -151,7 +153,24 @@ export default function ActionPage() {
     onDeadlinePassed,
   } = useActionHandlers(actionId, isAuthenticated, reloadTasks);
 
+  const previewParam = searchParams.get(FORM_PREVIEW_PARAM);
+  const previewFormId =
+    previewParam !== null && user?.admin ? Number(previewParam) : null;
+  const action =
+    loadedAction && previewFormId !== null
+      ? actionForFormPreview(loadedAction, previewFormId)
+      : loadedAction;
+
   const publicMode = !isAuthenticated;
+
+  // Until the user loads, an admin's preview would open as the real task.
+  if (previewParam !== null && userLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-page">
+        <Spinner />
+      </div>
+    );
+  }
 
   if (!action && !loading && !user && !userLoading) {
     return (
@@ -263,6 +282,7 @@ export default function ActionPage() {
             context={
               {
                 action,
+                formPreview: previewFormId !== null,
                 userRelation: action.userRelation ?? null,
                 referralCode: refCode,
                 sharePreviewFirstName: sharePreview?.firstName ?? null,
