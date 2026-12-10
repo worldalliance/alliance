@@ -59,3 +59,5 @@ See the full list of members here: #{grouplink}
 `;
 
 export const defaultGroupLeadsTextMessage = `#{nmembers} of your Alliance group members have #{timeremaining} left to complete their upcoming task. See here: #{grouplink}`;
+
+export const defaultGroupLeadsPushMessage = `#{nmembers} of your Alliance group members have #{timeremaining} left to complete their upcoming task.`;

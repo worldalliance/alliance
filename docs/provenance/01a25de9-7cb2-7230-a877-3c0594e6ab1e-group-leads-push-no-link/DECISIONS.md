@@ -1,0 +1,2 @@
+- The text and push messages shared `defaultGroupLeadsTextMessage`, so the push message gets its own `defaultGroupLeadsPushMessage`. The server's sample group-lead notification (`notification-examples.ts`), which shows the app notification, uses the push copy so it matches what members receive. (agent decision)
+- Reminders already created from the presets keep their stored push copy. (agent decision)
