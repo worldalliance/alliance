@@ -49,6 +49,8 @@ ffmpeg \
   output.m3u8
 ```
 
+For a video with no sound, leave out `-map 0:a:0` and `a:0,`.
+
 b) For videos that **already have** subtitles:
 
 Run:
@@ -56,7 +58,6 @@ Run:
 ```
 ffmpeg \
   -i alliance_video.mp4 \
-  -map 0:v:0 -map 0:a:0 \
   -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M \
   -vf scale=-2:720 \
   -c:a aac -b:a 128k \
@@ -64,7 +65,6 @@ ffmpeg \
   -hls_time 6 \
   -hls_list_size 0 \
   -hls_flags independent_segments \
-  -var_stream_map "v:0,a:0" \
   -master_pl_name playlist.m3u8 \
   -profile:v high \
   -pix_fmt yuv420p \

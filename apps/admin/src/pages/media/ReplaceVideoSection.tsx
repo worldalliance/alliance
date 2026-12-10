@@ -18,7 +18,7 @@ import { useToast } from "../../ui/ToastProvider";
 import { replacementFilesError } from "./mediaRules";
 
 const FFMPEG_COMMAND =
-  "ffmpeg -i input.mp4 -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M -vf scale=-2:720 -c:a aac -b:a 128k -hls_time 6 -hls_list_size 0 -hls_segment_filename segment_%03d.ts output.m3u8";
+  "ffmpeg -i input.mp4 -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M -vf scale=-2:720 -c:a aac -b:a 128k -f hls -hls_time 6 -hls_list_size 0 -hls_flags independent_segments -master_pl_name playlist.m3u8 -profile:v high -pix_fmt yuv420p output.m3u8";
 
 const STATE_TEXT = {
   [SaveState.Saving]: "Replacing…",
@@ -105,7 +105,7 @@ export function ReplaceVideoSection({
           help={
             files.length > 0
               ? `${countOf(files.length, "file")} selected`
-              : "The .m3u8 playlist and its .ts segments."
+              : "The .m3u8 playlist with its .ts segments and any .vtt files."
           }
           error={errors.files}
         >
@@ -113,7 +113,7 @@ export function ReplaceVideoSection({
             <FileInput
               {...control}
               multiple
-              accept=".m3u8,.ts"
+              accept=".m3u8,.ts,.vtt"
               value={files}
               onChange={(chosen) => {
                 setFiles(chosen);
