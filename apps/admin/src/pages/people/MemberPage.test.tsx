@@ -201,6 +201,21 @@ it("loads the member alongside the rest of the page", async () => {
   ).toBeTruthy();
 });
 
+it("opens on Profile, the first of its tabs", async () => {
+  detailStatus = 200;
+  renderPage();
+
+  const tabs = await screen.findAllByRole("tab");
+  expect(tabs.map((tab) => tab.textContent)).toEqual([
+    "Profile",
+    "Membership",
+    "Tasks",
+    "Notifications",
+    "Texts",
+  ]);
+  expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+});
+
 it("says an id that can't exist was not found without asking for it", async () => {
   detailStatus = 200;
   renderPage(undefined, "/members/abc");
