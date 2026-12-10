@@ -5,6 +5,7 @@ import type {
   TextareaField,
   TextField,
 } from "@alliance/common/forms/form-schema";
+import { useNumberText } from "@alliance/shared/forms/useNumberText";
 import TextareaAutosize from "react-textarea-autosize";
 import CharacterLimitNotice from "../ui/CharacterLimitNotice";
 import {
@@ -153,10 +154,18 @@ export function NumberInputField({
 }: FieldInputProps<NumberField>) {
   const labelId = useQuestionLabelId(field);
   const hasError = errorMessage !== null;
+  const { text, onType, onCommit } = useNumberText({ field, value, onChange });
   const numberStep = field.allowDecimals ? "any" : (field.step ?? 1);
-  const numberDecimalPlaces = field.allowDecimals
-    ? (field.decimalPlaces ?? undefined)
-    : undefined;
+  // The browser checks and steps the box's text, not the answer, so the range
+  // reaches to text just past it whose rounded answer is within it.
+  const roundsUpToMin =
+    field.min !== undefined &&
+    Number(text) < field.min &&
+    Number(value) >= field.min;
+  const roundsDownToMax =
+    field.max !== undefined &&
+    Number(text) > field.max &&
+    Number(value) <= field.max;
   return (
     <div className="space-y-1">
       <RenderLabel
@@ -171,32 +180,17 @@ export function NumberInputField({
       <input
         aria-labelledby={labelId}
         type="number"
-        value={
-          value === undefined || value === null
-            ? ""
-            : (value as number | string)
-        }
-        onChange={
-          onChange
-            ? (e) => {
-                if (e.target.value === "") {
-                  onChange("");
-                  return;
-                }
-                const parsed = parseFloat(e.target.value);
-                if (numberDecimalPlaces !== undefined) {
-                  const factor = Math.pow(10, numberDecimalPlaces);
-                  onChange(Math.round(parsed * factor) / factor);
-                } else {
-                  onChange(parsed);
-                }
-              }
-            : undefined
-        }
+        value={text}
+        onChange={onChange ? (e) => onType(e.target.value) : undefined}
+        onBlur={onCommit}
+        onKeyDown={(e) => {
+          // Enter submits without a blur.
+          if (e.key === "Enter") onCommit();
+        }}
         required={required}
         disabled={disabled}
-        min={field.min}
-        max={field.max}
+        min={roundsUpToMin ? text : field.min}
+        max={roundsDownToMax ? text : field.max}
         step={numberStep}
         aria-invalid={hasError}
         className={fieldInputClassName({ base: sharedInputClasses, hasError })}
