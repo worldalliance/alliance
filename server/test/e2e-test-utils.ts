@@ -10,7 +10,13 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import type { Expo } from "expo-server-sdk";
 import { insertForm } from "src/actions/form-slug";
-import { JWTTokenType, sessionTokenPayload } from "src/auth/tokens";
+import { AuthService } from "src/auth/auth.service";
+import {
+  ACCESS_COOKIE,
+  JWTTokenType,
+  REFRESH_COOKIE,
+  sessionTokenPayload,
+} from "src/auth/tokens";
 import { Contract } from "src/contract/entities/contract.entity";
 import { testConnectionOptions } from "src/datasources/dataSourceTest";
 import { ForumModule } from "src/forum/forum.module";
@@ -189,6 +195,17 @@ export function signAccessToken(
   );
 }
 
+export async function sessionCookies(
+  app: INestApplication,
+  userId: number,
+): Promise<[access: string, refresh: string]> {
+  const tokens = await app.get(AuthService).refreshTokens(userId);
+  return [
+    `${ACCESS_COOKIE}=${tokens.access_token}`,
+    `${REFRESH_COOKIE}=${tokens.refresh_token}`,
+  ];
+}
+
 export function signImpersonationToken(
   jwtService: JwtService,
   user: TokenSubject,
@@ -197,7 +214,7 @@ export function signImpersonationToken(
     sessionTokenPayload({
       user: withDefaultGeneration(user),
       tokenType: JWTTokenType.access,
-      isImpersonation: true,
+      impersonation: { impersonator: undefined },
     }),
     {
       secret: process.env.JWT_SECRET,

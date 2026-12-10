@@ -4,8 +4,8 @@ import { Injectable } from "@nestjs/common";
 import { PosthogService } from "src/posthog/posthog.service";
 import { User } from "src/user/entities/user.entity";
 import { AuthService } from "../auth.service";
+import type { SessionTokens } from "../tokens";
 import type { OAuthAuthentication } from "./oauth-auth.service";
-import type { SessionTokens } from "./oauth.dto";
 
 const OUTCOME_EVENT: Record<OAuthOutcome, AnalyticsEvent> = {
   [OAuthOutcome.SignedUp]: AnalyticsEvent.NewUser,
@@ -31,14 +31,7 @@ export class OAuthSessionService {
       params.guestToken,
       params.user.id,
     );
-    return this.issueTokens(params.user);
-  }
-
-  async issueTokens(user: User): Promise<SessionTokens> {
-    return {
-      access_token: await this.authService.generateAccessToken(user),
-      refresh_token: await this.authService.generateRefreshToken(user),
-    };
+    return this.authService.sessionTokens(params.user);
   }
 
   capture(params: {

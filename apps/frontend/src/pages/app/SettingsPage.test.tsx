@@ -141,6 +141,7 @@ const authFor = (
   isAuthenticated: user !== undefined,
   user,
   isImpersonation,
+  impersonatedPage: null,
   refreshUser: noop,
   login: noop,
   onLogin: noop,

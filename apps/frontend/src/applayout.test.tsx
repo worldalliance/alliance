@@ -1,13 +1,24 @@
 import { koraActionReviewPath } from "@alliance/common/kora";
 import type { UserDto } from "@alliance/shared/client";
-import { act, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, jest } from "bun:test";
+import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, jest, onTestFinished, spyOn } from "bun:test";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import AppLayout from "./applayout";
+import {
+  type ImpersonatedPage,
+  ViewedSession,
+} from "./components/impersonation/useImpersonation";
 import { AuthContext } from "./lib/AuthContext";
 import { deferPhoneStep, phoneStepHref } from "./onboarding/flow";
 import { testAuthUser } from "./stories/testData";
 import { authValue } from "./testing/authValue";
+
+serveApi(
+  routes({
+    "POST /auth/impersonate/stop": () => Response.json({ restored: false }),
+  }),
+);
 
 it("logs out once when the session is reported ended more than once", () => {
   const logout = jest.fn(() => Promise.resolve());
@@ -44,7 +55,16 @@ const openAs = (
   {
     user,
     isImpersonation = false,
-  }: { user: UserDto; isImpersonation?: boolean },
+    impersonatedPage = isImpersonation
+      ? { member: user, session: ViewedSession.Open }
+      : null,
+    logout = () => Promise.resolve(),
+  }: {
+    user: UserDto;
+    isImpersonation?: boolean;
+    impersonatedPage?: ImpersonatedPage | null;
+    logout?: () => Promise<void>;
+  },
 ) => {
   const router = createMemoryRouter(
     [
@@ -61,12 +81,72 @@ const openAs = (
     { initialEntries: [path] },
   );
   render(
-    <AuthContext.Provider value={authValue({ user, isImpersonation })}>
+    <AuthContext.Provider
+      value={authValue({ user, isImpersonation, impersonatedPage, logout })}
+    >
       <RouterProvider router={router} />
     </AuthContext.Provider>,
   );
-  return screen.getByTestId("where").textContent;
+  return screen.queryByTestId("where")?.textContent;
 };
+
+it.each([
+  ["shows", true],
+  ["doesn't show", false],
+])(
+  "%s the impersonation bar when isImpersonation is %p",
+  (_, isImpersonation) => {
+    openAs("/tasks", { user: testAuthUser, isImpersonation });
+    expect(
+      screen.queryAllByRole("region", { name: "Impersonation" }),
+    ).toHaveLength(isImpersonation ? 1 : 0);
+  },
+);
+
+/** A page loaded to impersonate another member than `user`, whose session it
+ * now holds. */
+const moved = (user: UserDto) => ({
+  user,
+  impersonatedPage: {
+    member: { ...testAuthUser, id: user.id + 1 },
+    session: ViewedSession.Moved,
+  },
+});
+
+it.each([
+  [
+    "is the impersonated member's",
+    { user: testAuthUser, isImpersonation: true },
+    { assigns: 1, reloads: 0 },
+  ],
+  [
+    "another tab put in its place",
+    moved(testAuthUser),
+    { assigns: 0, reloads: 1 },
+  ],
+])(
+  "leaves it to the bar, without logging out, when the session that ended %s",
+  async (_, as, { assigns, reloads }) => {
+    const assign = spyOn(window.location, "assign").mockImplementation(
+      () => {},
+    );
+    onTestFinished(() => assign.mockRestore());
+    const reload = spyOn(window.location, "reload").mockImplementation(
+      () => {},
+    );
+    onTestFinished(() => reload.mockRestore());
+    const logout = jest.fn(() => Promise.resolve());
+    openAs("/tasks", { ...as, logout });
+    act(() => {
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+    });
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledTimes(assigns);
+      expect(reload).toHaveBeenCalledTimes(reloads);
+    });
+    expect(logout).not.toHaveBeenCalled();
+  },
+);
 
 const signed = {
   ...testAuthUser,
@@ -104,6 +184,20 @@ it.each([
   ["the app's KORA review", koraActionReviewPath(7), { user: signed }],
 ])("lets %s through", (_who, path, as) => {
   expect(openAs(path, as)).toBe(path);
+});
+
+it("puts the way back to admin ahead of the page", () => {
+  openAs("/tasks", { user: testAuthUser, isImpersonation: true });
+  const back = screen.getByRole("button", { name: "Back to admin" });
+  expect(
+    back.compareDocumentPosition(screen.getByTestId("where")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+it("keeps a member who owes a number out of a page another tab moved to them, offering a reload", () => {
+  expect(openAs("/tasks", moved(signed))).toBeUndefined();
+  expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
 });
 
 afterEach(() => sessionStorage.clear());
