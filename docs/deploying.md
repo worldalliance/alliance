@@ -31,7 +31,7 @@ gh workflow run deploy-thursday.yaml --ref main -f branch=<branch>
 
 Thursday then tracks that branch, and `thursday-push.yaml` redeploys it on every push. That file runs from the pushed branch's own copy, so a branch cut before it landed on `main` redeploys on push only once it merges `main`; until then, run Deploy thursday again. Switching branches reseeds the database; pushes to the same branch keep its data and run its new migrations. Add `-f reset=true` to reseed without switching, such as when a push's migrations fail on the data the last branch left. A failed reseed leaves the running site and its database as they were. The replaced database stays as `alliance_old` until the next reseed.
 
-Seed accounts sign in with the shared seed password, and Kora participants through the test phone (`server/src/otp/test-phone.ts`). Google and Apple sign-in don't work there. Those are the app's own sign-ins, after the Google one, which covers `thurs` and `admin.thurs` together. The deploy's smoke checks get past it with `/alliance/thursday/ci/BASIC_AUTH`, which oauth2-proxy checks against `/alliance/thursday/access/HTPASSWD`.
+Seed accounts, `member100@example.com` to `member150@example.com`, of which 100 to 102 are admins, sign in with the shared seed password, and Kora participants through the test phone (`server/src/otp/test-phone.ts`). Google and Apple sign-in don't work there. Those are the app's own sign-ins, after the Google one, which covers `thurs` and `admin.thurs` together. The deploy's smoke checks get past it with `/alliance/thursday/ci/BASIC_AUTH`, which oauth2-proxy checks against `/alliance/thursday/access/HTPASSWD`.
 
 ### Setting it up
 

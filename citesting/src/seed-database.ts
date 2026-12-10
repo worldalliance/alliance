@@ -8,7 +8,7 @@ const repoRoot = path.resolve(__dirname, "..", "..");
 
 // The dump's own date; its timestamps move forward by NOW() minus this so
 // relative times and deadlines look the same whenever it loads.
-const SEED_REFERENCE_DATE = "2026-02-10T18:00:00Z";
+export const SEED_REFERENCE_DATE = "2026-02-10T18:00:00Z";
 
 export const dbHost = process.env.DB_HOST ?? "localhost";
 export const dbPort = process.env.DB_PORT ?? "5432";
