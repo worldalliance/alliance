@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "src/user/entities/user.entity";
 import type { FindOptionsWhere, Repository } from "typeorm";
@@ -41,6 +45,30 @@ export class SessionService {
   async assertCurrent(session: JwtPayload): Promise<void> {
     if (!(await this.userRepository.existsBy(this.accountOf(session)))) {
       throw new UnauthorizedException();
+    }
+  }
+
+  /** The admin who started an impersonation session, or null unless they are
+   * still an admin and {@link currentUser} would still accept the session they
+   * started it from. */
+  async currentImpersonator(session: JwtPayload): Promise<User | null> {
+    if (!session.isImpersonation || !session.impersonator) {
+      return null;
+    }
+    return this.userRepository.findOne({
+      where: {
+        ...sessionAccount({
+          userId: session.impersonator.id,
+          sessionGeneration: session.impersonator.sessionGeneration,
+        }),
+        admin: true,
+      },
+    });
+  }
+
+  async assertImpersonator(session: JwtPayload): Promise<void> {
+    if (!(await this.currentImpersonator(session))) {
+      throw new ForbiddenException("Not impersonating as a current admin.");
     }
   }
 

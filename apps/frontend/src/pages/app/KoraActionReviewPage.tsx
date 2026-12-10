@@ -32,7 +32,7 @@ export default function KoraActionReviewPage() {
   return (
     <main
       aria-busy={auth.loading || undefined}
-      className="flex h-dvh flex-col bg-white"
+      className="flex h-dvh flex-col bg-white pt-(--impersonation-bar-height)"
     >
       {closeWebView && <KoraWebViewCloseStatus />}
       {!auth.loading && (

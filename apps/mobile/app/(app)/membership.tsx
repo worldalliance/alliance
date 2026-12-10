@@ -29,6 +29,7 @@ import {
 } from "../../lib/onboarding/walkthrough";
 import { useBlockResumeRestart } from "../../lib/resumeRestarts";
 import { colors } from "../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 
 function FormalTextDropdown({ markdown }: { markdown: string }) {
   const [open, setOpen] = useState(false);
@@ -120,6 +121,7 @@ function SignedContractActions({
 }
 
 export default function MembershipScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { user } = useAuth();
   const walkthroughScroll = useWalkthroughScroll();
   const {
@@ -177,6 +179,7 @@ export default function MembershipScreen() {
     <View className="flex-1" style={{ backgroundColor: colors.grey[0] }}>
       <SimplePageTitle title="Membership" />
       <KeyboardAwareScrollView
+        {...tabBarScrollInsets}
         testID="vr-membership-ready"
         {...walkthroughScroll}
       >

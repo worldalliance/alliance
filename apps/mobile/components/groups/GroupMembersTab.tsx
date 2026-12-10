@@ -17,6 +17,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useAuth } from "../../lib/AuthContext";
 import { colors } from "../../lib/style/colors";
+import { useTabBarInset } from "../../lib/tabBarInset";
 import { GroupMemberRow } from "../GroupMemberRow";
 import { SectionHeader } from "../system/SectionHeader";
 
@@ -111,6 +112,7 @@ export function GroupMembersTab({
   community: CommunityDto;
   amLeader: boolean;
 }) {
+  const tabBarInset = useTabBarInset();
   const { user } = useAuth();
   const leaders = community.leaders;
   const nonLeaderMembers = useMemo(
@@ -228,7 +230,10 @@ export function GroupMembersTab({
         )
       }
       recycleItems
-      contentContainerStyle={{ paddingBottom: 40, backgroundColor: "white" }}
+      contentContainerStyle={{
+        paddingBottom: 40 + tabBarInset,
+        backgroundColor: "white",
+      }}
     />
   );
 }

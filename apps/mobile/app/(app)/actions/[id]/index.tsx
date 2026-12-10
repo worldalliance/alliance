@@ -35,6 +35,7 @@ import Text, {
 } from "../../../../components/system/Text";
 import UserActivityCard from "../../../../components/UserActivityCard";
 import { colors } from "../../../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../../../lib/tabBarInset";
 
 const ReviewerIcon = ({ icon }: { icon: ActionReviewerIcon }) => {
   switch (icon) {
@@ -112,6 +113,7 @@ function ActivityTabContent({ actionId }: ActivityTabContentProps) {
 }
 
 export default function ActionDetailScreen() {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
   const [activeTab, setActiveTab] = useState<TabId>(
     tabs.find((t) => t.id === tab)?.id ?? "task",
@@ -225,6 +227,7 @@ export default function ActionDetailScreen() {
   return (
     <>
       <KeyboardAwareScrollView
+        {...tabBarScrollInsets}
         className="bg-white"
         keyboardShouldPersistTaps="handled"
         testID="vr-action-detail-ready"

@@ -41,6 +41,15 @@ const jwtPayloadSchema = z.object({
   email: z.string(),
   tokenType: z.enum(JWTTokenType),
   isImpersonation: z.boolean().optional(),
+  /** The admin who started an impersonation session, as their session stood
+   * then.
+   * BACKCOMPAT(impersonator): absent from impersonation sessions begun or
+   * refreshed by a release that predates it, which refresh keeps renewing.
+   * Require it with `isImpersonation` once refresh stops renewing those
+   * sessions and their last refresh token has expired. */
+  impersonator: z
+    .object({ id: z.number().int(), sessionGeneration: z.number().int() })
+    .optional(),
   /** Absent from credentials issued before generations existed; reads as 0.
    * Drop once they expire. */
   sessionGeneration: z.number().int().optional(),
@@ -185,21 +194,41 @@ export async function verifyMailedToken(
     : R.failure(new Error(`not a ${params.tokenType} token`));
 }
 
+export type SessionTokens = {
+  access_token: string;
+  refresh_token: string;
+};
+
+/** An undefined `impersonator` is still an impersonation session: one begun
+ * before the admin was recorded. */
+export type Impersonation = { impersonator: JwtPayload["impersonator"] };
+
+export function impersonationOf(
+  session: JwtPayload,
+): Impersonation | undefined {
+  return session.isImpersonation
+    ? { impersonator: session.impersonator }
+    : undefined;
+}
+
 export function sessionTokenPayload({
   user,
   tokenType,
-  isImpersonation,
+  impersonation,
 }: {
   user: { id: number; email: string; sessionGeneration: number };
   tokenType: JWTTokenType.access | JWTTokenType.refresh;
-  isImpersonation?: boolean;
+  impersonation?: Impersonation;
 }): JwtPayload {
   return {
     sub: user.id,
     email: user.email,
     sessionGeneration: user.sessionGeneration,
     tokenType,
-    ...(isImpersonation && { isImpersonation: true }),
+    ...(impersonation && {
+      isImpersonation: true,
+      impersonator: impersonation.impersonator,
+    }),
   };
 }
 

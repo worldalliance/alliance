@@ -58,6 +58,7 @@ import {
   WalkthroughAnchor,
 } from "../../lib/onboarding/walkthrough";
 import { colors } from "../../lib/style/colors";
+import { useTabBarInset, useTabBarScrollInsets } from "../../lib/tabBarInset";
 
 type HomeScreenItem =
   | HomeSequenceItem
@@ -69,6 +70,8 @@ const renderKeyboardAwareScrollComponent = (props: ScrollViewProps) => (
 );
 
 export default function HomeScreen() {
+  const tabBarInset = useTabBarInset();
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const resetHomeFeed = useResetHomeFeed();
   const invalidateTaskForms = useInvalidateTaskForms();
   const invalidateHomeActionUpdates = useInvalidateHomeActionUpdates();
@@ -441,7 +444,7 @@ export default function HomeScreen() {
             }
             contentContainerStyle={{
               backgroundColor: "white",
-              paddingBottom: 40,
+              paddingBottom: 40 + tabBarInset,
             }}
             ListHeaderComponent={
               <>
@@ -466,6 +469,7 @@ export default function HomeScreen() {
           />
         ) : (
           <KeyboardAwareScrollView
+            {...tabBarScrollInsets}
             key={fullScreen ? "fullscreen" : "scroll"}
             ref={(node) => {
               scrollViewRef.current = node;

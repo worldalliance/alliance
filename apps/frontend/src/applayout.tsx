@@ -14,6 +14,7 @@ import {
   useNavigate,
   useNavigation,
 } from "react-router";
+import { ImpersonationBar } from "./components/impersonation/ImpersonationBar";
 import { useAuth } from "./lib/AuthContext";
 import { isPhoneStepDeferred, phoneStepHref } from "./onboarding/flow";
 
@@ -45,6 +46,7 @@ export default function AppLayout() {
     loading: authLoading,
     logout,
     isImpersonation,
+    impersonatedPage,
     user,
   } = useAuth();
 
@@ -66,6 +68,9 @@ export default function AppLayout() {
 
     const handleUnauthorized = () => {
       if (
+        // ImpersonationBar answers: logging out would clear the cookies that
+        // give the admin their own session back.
+        !impersonatedPage &&
         !window.location.pathname.includes("/login") &&
         !isNavigating &&
         (isAuthOnly() || wasLoggedIn) &&
@@ -83,7 +88,14 @@ export default function AppLayout() {
     return () => {
       window.removeEventListener("auth:unauthorized", handleUnauthorized);
     };
-  }, [isAuthenticated, authLoading, navigate, isNavigating, logout]);
+  }, [
+    isAuthenticated,
+    authLoading,
+    navigate,
+    isNavigating,
+    logout,
+    impersonatedPage,
+  ]);
 
   const [settledMemberId, setSettledMemberId] = useState<number | null>(null);
 
@@ -107,13 +119,12 @@ export default function AppLayout() {
   }
   // Deleting an account never waits on giving a number, and the app's KORA
   // review WebView shows its review page, since the app asks for no number.
-  if (
-    user &&
+  const phoneStepDue =
     owesNumber &&
     settledMemberId !== user.id &&
     location.pathname !== href("/deleteaccount") &&
-    !matchPath("/actions/:id/review", location.pathname)
-  ) {
+    !matchPath("/actions/:id/review", location.pathname);
+  if (phoneStepDue && !impersonatedPage) {
     return (
       <Navigate
         to={phoneStepHref(
@@ -126,8 +137,16 @@ export default function AppLayout() {
 
   return (
     <TaskFlowReturnProvider>
+      {impersonatedPage && (
+        <ImpersonationBar
+          user={impersonatedPage.member}
+          session={impersonatedPage.session}
+        />
+      )}
       <TaskFlowCompletionProvider>
-        <Outlet />
+        {/* Another tab can move an impersonated page to an account that owes a
+            number. The bar's Reload takes it to the phone step. */}
+        {!phoneStepDue && <Outlet />}
       </TaskFlowCompletionProvider>
       {isStaging() && (
         <div
@@ -139,20 +158,6 @@ export default function AppLayout() {
           {[...Array(100)].map((_, index) => (
             <span key={index} className="text-white text-sm !font-mono">
               staging
-            </span>
-          ))}
-        </div>
-      )}
-      {isImpersonation && (
-        <div
-          className={cn(
-            zIndex.nav,
-            "fixed top-0 left-0 right-0 h-6 bg-amber-500 flex flex-row gap-1",
-          )}
-        >
-          {[...Array(100)].map((_, index) => (
-            <span key={index} className="text-white text-sm !font-mono">
-              impersonation
             </span>
           ))}
         </div>

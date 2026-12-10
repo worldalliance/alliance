@@ -172,7 +172,7 @@ export class OAuthCallbackService {
         this.sessions.capture({ user, provider, outcome });
 
         const { access_token, refresh_token } =
-          await this.sessions.issueTokens(user);
+          await this.authService.sessionTokens(user);
         this.authService.setAuthCookies(res, access_token, refresh_token);
         // The provider sends the member back to the origin they started on,
         // so the guest cookie rides along and never travels through the state.

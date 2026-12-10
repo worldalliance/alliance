@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { colors } from "../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 import Text from "../system/Text";
 import UserActivityCard from "../UserActivityCard";
 
@@ -21,6 +22,7 @@ export function GroupActivityTab({
   onRefresh: () => void;
   refreshing: boolean;
 }) {
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const { activities, handleLikeActivity, loading, refresh } = useActivities({
     list: ActivityList.Community,
     objectId: communityId,
@@ -42,6 +44,7 @@ export function GroupActivityTab({
 
   return (
     <FlatList
+      {...tabBarScrollInsets}
       data={activities}
       keyExtractor={(item) => item.id.toString()}
       renderItem={({ item }) => (

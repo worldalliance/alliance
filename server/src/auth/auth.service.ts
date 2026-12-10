@@ -50,8 +50,10 @@ import {
   sessionTokenPayload,
   verifyMailedToken,
   type GuestJwtPayload,
+  type Impersonation,
   type JwtPayload,
   type MailedJwtPayload,
+  type SessionTokens,
 } from "./tokens";
 
 export type ReferredUser = {
@@ -64,9 +66,7 @@ export type ReferredUser = {
   oauth?: OAuthProfile;
 };
 
-type PasswordSession = {
-  access_token: string;
-  refresh_token: string;
+type PasswordSession = SessionTokens & {
   isAdmin: boolean;
   userId: number;
   switchedDomainAt: Date | null;
@@ -414,22 +414,31 @@ export class AuthService {
 
   private async passwordSession(user: User): Promise<PasswordSession> {
     return {
-      access_token: await this.generateAccessToken(user),
-      refresh_token: await this.generateRefreshToken(user),
+      ...(await this.sessionTokens(user)),
       isAdmin: user.admin,
       userId: user.id,
       switchedDomainAt: user.switchedDomainAt,
     };
   }
 
-  async generateRefreshToken(
+  async sessionTokens(
     user: User,
-    isImpersonation = false,
+    impersonation?: Impersonation,
+  ): Promise<SessionTokens> {
+    return {
+      access_token: await this.generateAccessToken(user, impersonation),
+      refresh_token: await this.generateRefreshToken(user, impersonation),
+    };
+  }
+
+  private async generateRefreshToken(
+    user: User,
+    impersonation: Impersonation | undefined,
   ): Promise<string> {
     const payload = sessionTokenPayload({
       user,
       tokenType: JWTTokenType.refresh,
-      isImpersonation,
+      impersonation,
     });
     const token = await this.jwtService.signAsync(payload, {
       expiresIn: "14d",
@@ -438,30 +447,27 @@ export class AuthService {
     return token;
   }
 
-  async generateAccessToken(
+  private async generateAccessToken(
     user: User,
-    isImpersonation = false,
+    impersonation: Impersonation | undefined,
   ): Promise<string> {
     const payload = sessionTokenPayload({
       user,
       tokenType: JWTTokenType.access,
-      isImpersonation,
+      impersonation,
     });
     return this.jwtService.signAsync(payload, { expiresIn: "1d" });
   }
 
   async refreshTokens(
     userId: number,
-    isImpersonation = false,
-  ): Promise<{ access_token: string; refresh_token: string }> {
+    impersonation?: Impersonation,
+  ): Promise<SessionTokens> {
     const user = await this.usersService.findOne(userId);
     if (!user) {
       throw new UnauthorizedException("Invalid user id");
     }
-    return {
-      access_token: await this.generateAccessToken(user, isImpersonation),
-      refresh_token: await this.generateRefreshToken(user, isImpersonation),
-    };
+    return this.sessionTokens(user, impersonation);
   }
 
   async getProfile(userId: number): Promise<User> {
@@ -522,24 +528,5 @@ export class AuthService {
     }
 
     await this.usersService.setPassword(user.id, password);
-  }
-
-  async generateImpersonationTokens(
-    userId: number,
-  ): Promise<{ access_token: string; refresh_token: string }> {
-    const user = await this.usersService.findOne(userId);
-    if (!user) {
-      throw new BadRequestException("User not found");
-    }
-    if (isRefusedReviewAccount(user)) {
-      throw new ForbiddenException(
-        "Review accounts can't be impersonated in production",
-      );
-    }
-
-    return {
-      access_token: await this.generateAccessToken(user, true),
-      refresh_token: await this.generateRefreshToken(user, true),
-    };
   }
 }

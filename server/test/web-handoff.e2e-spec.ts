@@ -51,6 +51,19 @@ describe("Web handoff (e2e)", () => {
     ).toEqual(["access_token", "refresh_token"]);
   });
 
+  it("lands on the alternate domain when the request came in on it", async () => {
+    const previousAltAppUrl = process.env.ALT_APP_URL;
+    process.env.ALT_APP_URL = "https://alt.example.org";
+    try {
+      const res = await redeem(await newCode()).set("Host", "alt.example.org");
+      expect(res.headers.location).toBe(
+        `https://alt.example.org${KORA_REVIEW_PATH}`,
+      );
+    } finally {
+      setEnv("ALT_APP_URL", previousAltAppUrl);
+    }
+  });
+
   it("works once only", async () => {
     const code = await newCode();
     await redeem(code);

@@ -10,6 +10,8 @@ import { AuthService } from "./auth.service";
 import { Guest } from "./entities/guest.entity";
 import { SpentToken } from "./entities/spent-token.entity";
 import { WebHandoff } from "./entities/web-handoff.entity";
+import { ImpersonationController } from "./impersonation.controller";
+import { ImpersonationService } from "./impersonation.service";
 import { OAuthAccount } from "./oauth/oauth-account.entity";
 import { OAuthAuthService } from "./oauth/oauth-auth.service";
 import { OAuthCallbackService } from "./oauth/oauth-callback.service";
@@ -45,6 +47,7 @@ import { WebHandoffService } from "./web-handoff.service";
   ],
   providers: [
     AuthService,
+    ImpersonationService,
     OAuthAuthService,
     OAuthCallbackService,
     OAuthSessionService,
@@ -53,6 +56,7 @@ import { WebHandoffService } from "./web-handoff.service";
   ],
   controllers: [
     AuthController,
+    ImpersonationController,
     OAuthController,
     OAuthLinkController,
     WebHandoffController,

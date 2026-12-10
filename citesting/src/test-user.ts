@@ -1,6 +1,6 @@
 import process from "process";
 
-export const DEFAULT_TEST_USER_EMAIL = "user15@example.com";
+export const DEFAULT_TEST_USER_EMAIL = "member100@example.com";
 export const DEFAULT_TEST_USER_PASSWORD = "Steadying3-Sacrament-Crave";
 
 export const testUserEmail =

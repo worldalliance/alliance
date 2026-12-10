@@ -154,7 +154,10 @@ const NavbarVertical: React.FC<{
     if (!nav) return;
     const observer = new ResizeObserver(updateNavWidth);
     observer.observe(nav);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--nav-width");
+    };
   }, [updateNavWidth, isAuthenticated]);
 
   useEffect(() => {
@@ -195,14 +198,6 @@ const NavbarVertical: React.FC<{
     };
   }, [todoActions, pendingCommunityInvites, unreadMessages, currentLocation]);
 
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    if (!isAuthenticated) {
-      document.documentElement.style.setProperty("--nav-width", "0px");
-    }
-  }, [isAuthenticated]);
-
   if (!isAuthenticated) {
     return null;
   }
@@ -213,6 +208,7 @@ const NavbarVertical: React.FC<{
         id="side-nav"
         className={cn(
           "fixed top-0 left-0 h-screen w-screen sm:w-[clamp(14rem,18vw,17rem)]",
+          "max-md:top-(--impersonation-bar-height) max-md:h-[calc(100vh-var(--impersonation-bar-height))]",
           whiteBackground ? "bg-white" : "bg-page",
           success && "bg-green text-white",
           "flex flex-col",
@@ -259,7 +255,7 @@ const NavbarVertical: React.FC<{
         >
           <Link
             to={href("/")}
-            className="mb-12 h-sm md:mb-5.5 md:flex md:h-(--navbar-top-bar-height) md:items-center"
+            className="mb-12 h-sm md:mb-5.5 md:flex md:mt-(--impersonation-bar-height) md:h-[calc(var(--navbar-top-bar-height)-var(--impersonation-bar-height))] md:items-center"
           >
             <p className="font-logotype p-3 text-xl whitespace-nowrap md:py-0">
               The Alliance
