@@ -106,7 +106,7 @@ export const members: SeedMember[] = people.map(({ role, name }, index) => {
   return {
     id,
     role,
-    name: `${role} ${name}`,
+    name: `${name} (${role})`,
     email: `member${id}@example.com`,
     bio: `${pastimes[index % pastimes.length]}. ${reasons[index % reasons.length]}`,
   };

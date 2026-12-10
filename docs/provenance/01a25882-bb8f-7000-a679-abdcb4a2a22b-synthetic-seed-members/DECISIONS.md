@@ -2,7 +2,7 @@
 
 ## Members
 
-- Roles, a choice the user deferred: members 100–102 are admins and staff, named "Admin …"; 103–107 lead the five communities, named "Leader …"; 108–150 are members, named "Member …". This gives every role a few accounts to sign in as without crowding out ordinary members.
+- Roles, a choice the user deferred: members 100–102 are admins and staff, named "… (Admin)"; 103–107 lead the five communities, named "… (Leader)"; 108–150 are members, named "… (Member)". This gives every role a few accounts to sign in as without crowding out ordinary members.
 - Emails are `member<number>@example.com`. Each member keeps the seed's existing password hash, the default in `citesting/src/test-user.ts`, so local sign-in works unchanged; thursday's reseed sets its own shared password afterwards.
 - Members owe no phone number (`phoneConfirmationRequired` is false), since the site otherwise sends each of them to the onboarding phone step before any page. Email and push are off by default, as for the old users.
 - Communities A–E each hold one leader and every fifth ordinary member. Staff holds the admins, Action testing holds admins and leaders, and All Members holds everyone. The seed's "Mark" group and the 14 communities named after real people are dropped.

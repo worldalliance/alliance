@@ -8,7 +8,8 @@ task: Replace the seed's users with synthetic members numbered 100 to 150, and r
 ## Members
 
 - The seed (`citesting/fixtures/seed_dataonly.sql`) no longer holds the six real people it held. Its users are 51 synthetic members whose member numbers, their user IDs, run from 100 to 150. (user-originated)
-- Each member's display name starts with their role, followed by an invented full name, as in "Admin Ana Ortiz". (user-originated)
+- Each member's display name includes their role. (user-originated)
+- The role follows the invented full name in parentheses, as in "Ana Ortiz (Admin)". (agent-proposed, user-approved)
 - The invented names sound like characters from an animated family film. They are original, not names of existing characters. (user-originated; originality agent-proposed, user-approved)
 - Members sit in a few groups: Staff, Action testing and All members, and a handful of communities named by letter, each with a few members and a leader. (agent-proposed, user-approved)
 
