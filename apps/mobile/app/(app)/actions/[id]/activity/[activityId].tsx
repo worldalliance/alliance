@@ -24,6 +24,7 @@ import Text, {
   FontWeight,
 } from "../../../../../components/system/Text";
 import { colors } from "../../../../../lib/style/colors";
+import { useTabBarScrollInsets } from "../../../../../lib/tabBarInset";
 
 export default function ActivityDetailScreen() {
   const { id, activityId } = useLocalSearchParams<{
@@ -39,6 +40,7 @@ export default function ActivityDetailScreen() {
     refetch,
   } = useActivity(parseInt(activityId));
 
+  const tabBarScrollInsets = useTabBarScrollInsets();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
@@ -98,6 +100,7 @@ export default function ActivityDetailScreen() {
     >
       <ScrollView
         className="flex-1"
+        {...tabBarScrollInsets}
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

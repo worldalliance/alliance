@@ -36,15 +36,6 @@ import { TabBarInsetContext } from "../../lib/tabBarInset";
 import { useInterruptedLinkRedirect } from "../../lib/useInterruptedLinkRedirect";
 import { isVisualTestMode } from "../../lib/visualTest";
 
-// These screens move their inputs with the keyboard by measuring their own
-// frame, which assumes the frame ends above the tab bar.
-const routesReservingTabBarSpace = new Set([
-  "feed",
-  "actions/[id]/activity/[activityId]",
-  "messages/[conversationId]/index",
-  "messages/new",
-]);
-
 function AppContent() {
   const insets = useSafeAreaInsets();
   const { isPermanent, isOpen, openDrawer } = useAppDrawer();
@@ -91,12 +82,8 @@ function AppContent() {
     });
 
   /** Status bar / notch band behind Stack padding — default white; override per route below. */
-  const notchContentStyle = (
-    backgroundColor: string,
-    reservesTabBarSpace = false,
-  ) => ({
+  const notchContentStyle = (backgroundColor: string) => ({
     paddingTop: insets.top,
-    paddingBottom: reservesTabBarSpace ? floatingTabBarHeight : 0,
     backgroundColor,
   });
 
@@ -117,12 +104,9 @@ function AppContent() {
         <View style={{ flex: 1 }}>
           <TabBarInsetContext.Provider value={floatingTabBarHeight}>
             <Stack
-              screenOptions={({ navigation, route }) => ({
+              screenOptions={({ navigation }) => ({
                 headerShown: false,
-                contentStyle: notchContentStyle(
-                  colors.white,
-                  routesReservingTabBarSpace.has(route.name),
-                ),
+                contentStyle: notchContentStyle(colors.white),
                 ...(navigation.canGoBack()
                   ? { animation: "default" as const, gestureEnabled: true }
                   : { animation: "none" as const, gestureEnabled: false }),
