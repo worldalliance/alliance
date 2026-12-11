@@ -94,7 +94,7 @@ test("gives the agent its brief, without the GitHub token", async () => {
   expect(readFileSync(path.join(dir, "token"), "utf8").trim()).toBe("unset");
 });
 
-test("a result left by an earlier agent doesn't count", async () => {
+test("clearing removes a result left by an earlier agent", async () => {
   writeFileSync(
     path.join(loopDir, "result.json"),
     JSON.stringify({
@@ -105,6 +105,7 @@ test("a result left by an earlier agent doesn't count", async () => {
     }),
   );
   const agents = agentsRunning("echo limit reached >&2; exit 1");
+  agents.clearResult(7);
   const agent = agents.start({ run, resume: null, ciLog: null });
   await until(agent.finished);
   expect(agents.outcome(7).ok).toBe(false);

@@ -66,7 +66,9 @@ export class Watcher {
     for (const run of this.deps.store.list()) {
       if (run.stage.kind !== StageKind.Reviewing) continue;
       await this.guarded(run.pr, async () => {
-        if (this.deps.agents.outcome(run.pr).ok) return;
+        const result = this.deps.agents.outcome(run.pr);
+        if (result.ok) return;
+        this.deps.log(`PR ${run.pr}: restarting the review: ${result.error}`);
         // Saved first, since startIfReady() removes the checkout again if this fails.
         this.deps.store.save({
           ...run,
@@ -338,6 +340,7 @@ export class Watcher {
       agentStarts: run.agentStarts + 1,
       stage: { kind: StageKind.Reviewing },
     };
+    agents.clearResult(run.pr);
     store.save(reviewing);
     this.active.set(run.pr, agents.start({ run: reviewing, resume, ciLog }));
     await this.status(reviewing, "Reviewing.");

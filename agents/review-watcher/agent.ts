@@ -34,6 +34,8 @@ export interface Agents {
   worktree(pr: number): string;
   head(pr: number): Promise<string>;
   isAhead(pr: number, branch: string): Promise<boolean>;
+  /** Removes the last agent's result, so recovery can't mistake it for the next one's. */
+  clearResult(pr: number): void;
   start(input: AgentStart): ActiveAgent;
   progress(pr: number): string | null;
   outcome(pr: number): Result<Outcome, string>;
@@ -161,12 +163,15 @@ export function createAgents(options: {
       return isAncestor.ok;
     },
 
+    clearResult(pr) {
+      for (const stale of ["result.json", "progress.txt"]) {
+        rmSync(path.join(loopDir(pr), stale), { force: true });
+      }
+    },
+
     start({ run, resume, ciLog }) {
       const dir = loopDir(run.pr);
       mkdirSync(dir, { recursive: true });
-      for (const stale of ["result.json", "progress.txt"]) {
-        rmSync(path.join(dir, stale), { force: true });
-      }
       if (ciLog !== null) {
         writeFileSync(path.join(dir, "ci-failure.log"), ciLog);
       }

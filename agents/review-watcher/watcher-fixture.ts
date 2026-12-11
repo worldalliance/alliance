@@ -3,7 +3,7 @@ import type { AgentStart, Agents } from "./agent";
 import type { Check } from "./checks";
 import type { Answer, GitHub, PullRequest } from "./github";
 import type { Outcome } from "./outcome";
-import type { Run, RunStore } from "./run";
+import { type Run, type RunStore, StageKind } from "./run";
 import { Watcher } from "./watcher";
 
 export const PASSED: Check = {
@@ -218,11 +218,18 @@ export class Fixture {
       worktree: (pr) => `/worktrees/${pr}`,
       head: async () => HEAD,
       isAhead: async () => this.ahead,
+      clearResult: (pr) => {
+        if (this.run(pr)?.stage.kind === StageKind.Reviewing) {
+          throw new Error(
+            "cleared the result after saving the run as reviewing",
+          );
+        }
+        this.results.delete(pr);
+      },
       start: (input) => {
         this.starts.push(structuredClone(input));
         const { pr } = input.run;
         this.running.add(pr);
-        this.results.delete(pr);
         return {
           finished: () => !this.running.has(pr),
           stop: async () => {
