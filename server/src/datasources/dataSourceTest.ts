@@ -41,7 +41,7 @@ export const testConnectionOptions = (
   return {
     type: "postgres",
     host: env("DB_HOST"),
-    port: 5432,
+    port: env("DB_PORT"),
     entities: ["src/**/*.entity{.ts,.js}"],
     username: env("DB_USERNAME"),
     password: env("DB_PASSWORD"),
