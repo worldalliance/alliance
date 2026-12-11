@@ -264,6 +264,7 @@ describe("stopping the watcher", () => {
     await stopWhileHeld();
     expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
     expect(f.labels(1)).toEqual(["review"]);
+    expect(f.logs).toEqual(["PR 1: removeWorktree failed"]);
   });
 
   test("starts no checkout once an old one is removed", async () => {
@@ -301,6 +302,17 @@ describe("stopping the watcher", () => {
     await stopWhileHeld();
     expect(f.run(1)).toBeNull();
     expect(f.slack).toHaveLength(1);
+  });
+
+  test("leaves a review it killed while looking it up to resume", async () => {
+    f.addPull(1);
+    await ticks(1);
+    holdPass();
+    await Bun.sleep(1);
+    await stopWhileHeld();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.labels(1)).toEqual(["review"]);
+    expect(f.slack).toEqual([]);
   });
 
   test("leaves a review it killed to resume after the restart", async () => {

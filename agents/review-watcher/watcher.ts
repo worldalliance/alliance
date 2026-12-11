@@ -217,6 +217,8 @@ export class Watcher {
           await this.status(run, `Reviewing. ${progress ?? ""}`.trim());
           return;
         }
+        // stop() may have killed it while the PR was being looked up.
+        if (this.wasKilled(run.pr)) return;
         await this.finishAgent(run);
         return;
       }
@@ -289,10 +291,10 @@ export class Watcher {
       await agents.removeWorktree(run.pr);
       if (!this.stopping) await agents.createWorktree(sized);
     });
+    if (!prepared.ok) this.deps.log(`PR ${run.pr}: ${prepared.error.message}`);
     // A restart prepares it again.
     if (this.stopping) return;
     if (!prepared.ok) {
-      this.deps.log(`PR ${run.pr}: ${prepared.error.message}`);
       await this.fail(sized, "The Mac mini couldn't prepare a checkout.");
       return;
     }
