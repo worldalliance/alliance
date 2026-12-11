@@ -57,6 +57,10 @@ export class SearchService {
         (search) => `${search.objectType}${search.objectId}`,
       );
 
+      const user =
+        await this.actionVisibility.loadUserForActionVisibility(userId);
+      if (!user) return [];
+
       const items: SearchItem[] = [];
       for (
         let i = 0;
@@ -66,7 +70,7 @@ export class SearchService {
         const resolved = await Promise.all(
           unique
             .slice(i, i + maxItemsPerType)
-            .map((search) => this.recentSearchToItem(search, userId)),
+            .map((search) => this.recentSearchToItem(search, user)),
         );
         items.push(...resolved.filter((item) => item !== null));
       }
@@ -105,7 +109,7 @@ export class SearchService {
 
   private async recentSearchToItem(
     search: RecentSearch,
-    userId: number,
+    searcher: User,
   ): Promise<SearchItem | null> {
     switch (search.objectType) {
       case SearchItemType.User: {
@@ -119,22 +123,20 @@ export class SearchService {
         const action = await nullIfNotFound(
           this.actionsService.findOneOrFail({
             id: search.objectId,
-            userId,
+            userId: searcher.id,
           }),
         );
-        if (!action) return null;
-        const user =
-          await this.actionVisibility.loadUserForActionVisibility(userId);
-        return (await this.actionVisibility.opensWithoutAuthorship({
-          action,
-          user,
-        }))
+        return action &&
+          (await this.actionVisibility.opensWithoutAuthorship({
+            action,
+            user: searcher,
+          }))
           ? this.actionToSearchItem(action)
           : null;
       }
       case SearchItemType.Post: {
         const post = await nullIfNotFound(
-          this.forumService.findOneVisiblePost(search.objectId, userId),
+          this.forumService.findOneVisiblePost(search.objectId, searcher.id),
         );
         return post && this.postToSearchItem(post);
       }
