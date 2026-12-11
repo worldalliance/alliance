@@ -40,7 +40,7 @@ export enum KoraIntroStatus {
   Ready = "ready",
 }
 
-type KoraIntroPages =
+export type KoraIntroPages =
   | { status: KoraIntroStatus.Loading }
   | { status: KoraIntroStatus.Failed }
   | { status: KoraIntroStatus.Ready; pages: KoraFormIntroPage[] };

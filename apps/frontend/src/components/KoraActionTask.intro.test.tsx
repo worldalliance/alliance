@@ -18,6 +18,8 @@ declare const happyDOM: { setViewport: (viewport: { width: number }) => void };
 serveKoraTask();
 
 // The review mounts hidden behind the intro, and its own buttons share these names.
+const INFO = "About this project";
+
 const introButton = (name: string) =>
   screen.getAllByRole("button", { name }).find((b) => !b.closest(".hidden"))!;
 
@@ -46,9 +48,7 @@ test("shows the intro pages first, until read, and again from the info button wi
   expect(localStorage.getItem(INTRO_KEY)).not.toBeNull();
   const kept = document.querySelector(".kr-app");
 
-  fireEvent.click(
-    screen.getAllByRole("button", { name: "About this project" })[0]!,
-  );
+  fireEvent.click(screen.getAllByRole("button", { name: INFO })[0]!);
   screen.getByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
   expect(review()).not.toBeNull();
   finishIntro();
@@ -227,6 +227,24 @@ test("goes straight to the review when the intro has no page for the member", as
     expect(review?.closest(".hidden")).toBeNull();
   });
   expect(screen.queryByRole("heading", { name: "Welcome back" })).toBeNull();
+  expect(screen.queryByRole("button", { name: INFO })).toBeNull();
+});
+
+test("shows the Info button to a member who read the intro only when it has a page for them", async () => {
+  kora.introForm = [
+    { fields: [header("Welcome back")], visibleIfFormula: reviewedKora(true) },
+  ];
+  const first = renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  expect(screen.queryByRole("button", { name: INFO })).toBeNull();
+  first.unmount();
+
+  kora.reviewedKoraTranscript = true;
+  renderTask(action);
+  await begin();
+  fireEvent.click(await screen.findByRole("button", { name: INFO }));
+  await screen.findByRole("heading", { name: "Welcome back" });
 });
 
 test("says the intro failed to load when the member's conditions can't be read, and retries", async () => {

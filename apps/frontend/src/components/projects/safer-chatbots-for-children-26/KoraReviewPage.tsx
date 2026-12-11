@@ -143,7 +143,7 @@ export default function KoraReviewPage() {
               <KoraAssignmentReview
                 state={state}
                 onClose={close}
-                onInfo={intro.show}
+                onInfo={intro.show ?? undefined}
                 onComplete={() => void review.refresh()}
               />
             )}

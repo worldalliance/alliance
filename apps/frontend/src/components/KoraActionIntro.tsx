@@ -13,6 +13,7 @@ import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -32,6 +33,7 @@ import {
   KoraIntroStatus,
   useKoraIntroPages,
   type KoraFormIntroPage,
+  type KoraIntroPages,
 } from "./useKoraIntroPages";
 
 const KORA_VIDEO_ID = "3CkSRdX5xxg";
@@ -161,39 +163,68 @@ export default function KoraIntroGate({
   seenKey: string;
   /** The action whose task form is the intro when it has display blocks; null for the built-in pages. */
   introActionId: number | null;
-  children: (intro: { open: boolean; show: () => void }) => ReactNode;
+  children: (intro: {
+    open: boolean;
+    /** Null when the intro has no page for the reader. */
+    show: (() => void) | null;
+    /** Whether the intro is still loading, so `show` isn't settled yet. */
+    pending: boolean;
+  }) => ReactNode;
 }) {
   const [open, setOpen] = useState(() => !koraIntroSeen(seenKey));
+  // Settled once, so the review's Info button doesn't come or go while it's open.
+  const [hasPages, setHasPages] = useState<boolean | null>(
+    introActionId === null ? true : null,
+  );
+  const settle = useCallback(
+    (settled: boolean) => setHasPages((known) => known ?? settled),
+    [],
+  );
   const ref = useRef<HTMLDivElement>(null);
-  const done = () => {
+  const done = useCallback(() => {
     localStorage.setItem(seenKey, "true");
     setOpen(false);
     requestAnimationFrame(() =>
       ref.current?.querySelector<HTMLElement>("[data-kora-info]")?.focus(),
     );
-  };
+  }, [seenKey]);
   return (
     <>
-      {open &&
-        (introActionId === null ? (
-          <IntroPages pages={BUILT_IN_PAGES} onDone={done} />
-        ) : (
-          <ActionIntroPages actionId={introActionId} onDone={done} />
-        ))}
+      {introActionId === null ? (
+        open && <IntroPages pages={BUILT_IN_PAGES} onDone={done} />
+      ) : (
+        <ActionIntroPages
+          actionId={introActionId}
+          open={open}
+          onDone={done}
+          onSettled={settle}
+        />
+      )}
       <div ref={ref} className={open ? "hidden" : "contents"}>
-        {children({ open, show: () => setOpen(true) })}
+        {children({
+          open,
+          show: hasPages ? () => setOpen(true) : null,
+          pending: hasPages === null,
+        })}
       </div>
     </>
   );
 }
 
+type ActionIntroProps = {
+  open: boolean;
+  onDone: () => void;
+  /** Called with whether the intro has a page for the reader, once that's known. */
+  onSettled: (hasPages: boolean) => void;
+};
+
+/** Loads while closed too, so the gate knows whether the intro has a page to reopen. */
 function ActionIntroPages({
   actionId,
+  open,
   onDone,
-}: {
-  actionId: number;
-  onDone: () => void;
-}) {
+  onSettled,
+}: ActionIntroProps & { actionId: number }) {
   const action = useAction(actionId);
   const taskFormId = action.data?.taskFormId ?? null;
   const form = useTaskForm(taskFormId);
@@ -203,49 +234,72 @@ function ActionIntroPages({
     [form.data],
   );
   const failed = action.isError ? action : form.isError ? form : null;
+  const builtIn =
+    (action.data !== undefined && taskFormId === null) ||
+    (schema !== null && !koraIntroHasContent(schema));
+  const settledHere = failed !== null || builtIn;
+  useEffect(() => {
+    if (settledHere) onSettled(true);
+  }, [settledHere, onSettled]);
   if (failed) {
     return (
-      <IntroLoadFailed
-        onClose={onDone}
-        onRetry={() => void failed.refetch()}
-        retrying={failed.isFetching}
-      />
+      open && (
+        <IntroLoadFailed
+          onClose={onDone}
+          onRetry={() => void failed.refetch()}
+          retrying={failed.isFetching}
+        />
+      )
     );
   }
-  if (action.data && taskFormId === null) {
-    return <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
-  }
-  if (schema === null) return <IntroLoading onClose={onDone} />;
-  if (!koraIntroHasContent(schema)) {
-    return <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
-  }
+  if (builtIn)
+    return open && <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
+  if (schema === null) return open && <IntroLoading onClose={onDone} />;
   return (
     <FormIntroPages
       key={attempt}
       schema={schema}
+      open={open}
       onDone={onDone}
+      onSettled={onSettled}
       onRetry={() => setAttempt(attempt + 1)}
     />
   );
 }
 
+/** Null while loading. A failed load counts as having pages, so Info can show its retry. */
+function introHasPages(intro: KoraIntroPages): boolean | null {
+  switch (intro.status) {
+    case KoraIntroStatus.Loading:
+      return null;
+    case KoraIntroStatus.Failed:
+      return true;
+    case KoraIntroStatus.Ready:
+      return intro.pages.length > 0;
+    default:
+      throw new Error(`unknown status: ${intro satisfies never}`);
+  }
+}
+
 function FormIntroPages({
   schema,
+  open,
   onDone,
+  onSettled,
   onRetry,
-}: {
-  schema: FormSchema;
-  onDone: () => void;
-  onRetry: () => void;
-}) {
+}: ActionIntroProps & { schema: FormSchema; onRetry: () => void }) {
   const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
   const intro = useKoraIntroPages(schema);
   const { status } = intro;
-  const nothingToShow =
-    status === KoraIntroStatus.Ready && intro.pages.length === 0;
+  const hasPages = introHasPages(intro);
+  useEffect(() => {
+    if (hasPages !== null) onSettled(hasPages);
+  }, [hasPages, onSettled]);
+  const nothingToShow = open && hasPages === false;
   useEffect(() => {
     if (nothingToShow) onDone();
   }, [nothingToShow, onDone]);
+  if (!open) return null;
   switch (status) {
     case KoraIntroStatus.Failed:
       return (
