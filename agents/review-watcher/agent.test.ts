@@ -151,6 +151,11 @@ test("preparing a checkout leaves the shared remote-tracking refs alone", async 
   expect(readFileSync(path.join(root, "args"), "utf8")).toContain(tip.trim());
 });
 
+test("an unreadable result is a failure, not a throw", async () => {
+  mkdirSync(path.join(loopDir, "result.json"));
+  expect(agentsRunning("true").outcome(7).ok).toBe(false);
+});
+
 test("stopping an agent stops the processes it started", async () => {
   const pidFile = path.join(root, "child-pid");
   const agents = agentsRunning(`sleep 60 & echo $! > "${pidFile}"; wait`);

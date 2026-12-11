@@ -211,8 +211,8 @@ export class Fixture {
         this.worktrees.add(run.pr);
       },
       removeWorktree: async (pr) => {
-        this.check("removeWorktree");
         await this.removeGate;
+        this.check("removeWorktree");
         this.worktrees.delete(pr);
       },
       worktree: (pr) => `/worktrees/${pr}`,

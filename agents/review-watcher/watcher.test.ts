@@ -243,6 +243,7 @@ describe("stopping the watcher", () => {
 
   test("leaves the reviews a restart is recovering to the next start", async () => {
     f.addPull(1);
+    f.addPull(2);
     await ticks(1);
     f.watcher = f.createWatcher();
     f.removeGate = gate();
@@ -250,7 +251,19 @@ describe("stopping the watcher", () => {
     await stopWhileHeld();
     await recovering;
     expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+    expect(f.run(2)?.stage.kind).toBe(StageKind.Queued);
     expect(f.slack).toEqual([]);
+  });
+
+  test("keeps a review queued when its checkout fails during shutdown", async () => {
+    f.addPull(1);
+    f.removeGate = gate();
+    f.failing.add("removeWorktree");
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+    expect(f.labels(1)).toEqual(["review"]);
   });
 
   test("starts no checkout once an old one is removed", async () => {

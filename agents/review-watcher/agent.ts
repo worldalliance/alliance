@@ -226,9 +226,13 @@ export function createAgents(options: {
 
     outcome(pr) {
       const file = path.join(loopDir(pr), "result.json");
-      return existsSync(file)
-        ? parseOutcome(readFileSync(file, "utf8"))
-        : R.failure("the agent ended without a result");
+      if (!existsSync(file))
+        return R.failure("the agent ended without a result");
+      const text = R.fromThrowable(
+        () => readFileSync(file, "utf8"),
+        (error) => `result.json can't be read: ${String(error)}`,
+      );
+      return R.flatMap(text, parseOutcome);
     },
   };
 }
