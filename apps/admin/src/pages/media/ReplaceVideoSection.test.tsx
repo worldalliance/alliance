@@ -12,14 +12,19 @@ import {
 import { escapeRegExp } from "es-toolkit";
 import { MemoryRouter } from "react-router";
 import { uploadSessionExpiredMessage } from "../../lib/sessionExpired";
+import { videoRoutes } from "../../lib/testing/videoRoutes";
 import { SAVE_FAILED_FALLBACK } from "../../ui/templates/Form";
 import { ToastProvider } from "../../ui/ToastProvider";
 import { ReplaceVideoSection } from "./ReplaceVideoSection";
 
 let answer: () => Response = () => Response.json({});
 let requests = 0;
+let conversions: { videoId: number; status: string }[] = [];
 serveApi(
   routes({
+    ...videoRoutes,
+    "GET /video-conversions": () =>
+      Response.json({ available: true, conversions }),
     "POST /videos/:id/replace": () => {
       requests += 1;
       return answer();
@@ -28,6 +33,7 @@ serveApi(
 );
 beforeEach(() => {
   requests = 0;
+  conversions = [];
 });
 
 const renderForm = () => {
@@ -99,14 +105,12 @@ it("refreshes the video only once the server accepts the replacement", async () 
   expect(detailInvalidated()).toBe(true);
 });
 
-it("sends nothing without a playlist", async () => {
+it("sends nothing without playlist.m3u8", async () => {
   renderForm();
-  choose(["segment_000.ts"]);
+  choose(["output.m3u8", "segment_000.ts"]);
   press();
 
-  expect(
-    await screen.findByText("At least one .m3u8 playlist file is required"),
-  ).toBeTruthy();
+  expect(await screen.findByText(/Include playlist\.m3u8/)).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(requests).toBe(0);
 });
@@ -137,4 +141,15 @@ it("says what replacing does and sends nothing when declined", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(requests).toBe(0);
   expect(screen.getByText("2 files selected")).toBeTruthy();
+});
+
+it("takes no new video while a version of this one converts", async () => {
+  conversions = [{ videoId: 7, status: "processing" }];
+  renderForm();
+  expect(await screen.findByText(/A new version is converting/)).toBeTruthy();
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", {
+      name: "Upload and replace",
+    }).disabled,
+  ).toBe(true);
 });

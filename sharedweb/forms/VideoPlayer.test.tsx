@@ -68,6 +68,11 @@ describe("VideoPlayer", () => {
     expect(screen.queryByText("Loading video...")).toBeNull();
   });
 
+  it("asks for a given version past the caches", () => {
+    render(<VideoPlayer src={SRC} version="2" />);
+    expect(videoElement().getAttribute("src")).toBe(`${MANIFEST}?version=2`);
+  });
+
   it("shows the failed state for an error before the first frame", () => {
     render(<VideoPlayer src={SRC} />);
 

@@ -39,11 +39,12 @@ type DisplayBlockChildRenderProps<T extends DisplayBlock> = {
   /**
    * Write to one user's override rather than whichever is on screen now, for
    * work started under a target the admin can navigate away from before it
-   * lands. `current` is that target's block, resolved when the write happens.
+   * lands. `current` is that target's block, resolved when the write happens;
+   * null leaves it as it is.
    */
   updateFor: (
     userId: string | null,
-    update: (current: T) => Partial<T>,
+    update: (current: T) => Partial<T> | null,
   ) => BlockWriteLanding;
   /** Where a write for `userId` would land, for work that has none to make. */
   landingFor: LandingFor;
@@ -136,7 +137,7 @@ export function DisplayBlockWrapper<T extends DisplayBlock = DisplayBlock>({
   const updateBlockFor = useCallback(
     (
       userId: string | null,
-      update: (current: T) => Partial<T>,
+      update: (current: T) => Partial<T> | null,
     ): BlockWriteLanding =>
       block
         ? writeBlockFor({ block, userId, update, updateCurrent, onUpdate })

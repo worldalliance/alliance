@@ -43,6 +43,7 @@ const PHYSICALLY_DELETED = [
   "RecentSearch",
   "SpentToken",
   "SuitePartitionPlacement",
+  "VideoConversion",
   "WaitlistBrowser",
   "WaitlistEntryTag",
   "WebHandoff",

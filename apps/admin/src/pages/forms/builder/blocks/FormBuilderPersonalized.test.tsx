@@ -13,11 +13,13 @@ import {
   settings,
 } from "../../../../lib/testing/formCanvas";
 import { renderFormBuilder } from "../../../../lib/testing/renderFormBuilder";
+import { videoRoutes } from "../../../../lib/testing/videoRoutes";
 
 let finishUpload: (response: Response) => void = () => {};
 serveApi(
   routes(
     {
+      ...videoRoutes,
       "POST /videos/upload": () =>
         new Promise<Response>((resolve) => {
           finishUpload = resolve;
@@ -199,8 +201,7 @@ describe("a delayed write to personalized content", () => {
     renderFormBuilder(schema);
     fireEvent.click(canvas().getByRole("button", { name: /^Select Video/ }));
     await pickUser("Ana");
-    const input =
-      document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const input = screen.getByLabelText<HTMLInputElement>("Video files");
     await act(async () => {
       fireEvent.change(input, {
         target: { files: [new File(["x"], "playlist.m3u8")] },

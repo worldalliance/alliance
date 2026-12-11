@@ -4,6 +4,7 @@ import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { sessionExpiredMessage } from "../../lib/sessionExpired";
+import { videoRoutes } from "../../lib/testing/videoRoutes";
 import { LOAD_FAILED_FALLBACK } from "../../ui/templates/States";
 import { ToastProvider } from "../../ui/ToastProvider";
 import VideoPage from "./VideoPage";
@@ -27,6 +28,7 @@ const replacedWith: string[][] = [];
 
 serveApi(
   routes({
+    ...videoRoutes,
     "GET /videos/:id/details": ({ params }) => {
       requestedIds.push(params.id);
       if (loadStatus !== 200) {
@@ -41,6 +43,7 @@ serveApi(
       video = {
         ...video,
         segments: [{ filename: "segment_new.ts", size: 512, key: "b" }],
+        dateUpdated: "2026-01-03T00:00:00.000Z",
       };
       return Response.json({ id: video.id, key: video.key });
     },
@@ -143,13 +146,27 @@ const replaceWith = async (names: string[]) => {
   );
 };
 
-it("shows the new segments after a replace", async () => {
+it("shows the new segments and reloads the player after a replace", async () => {
+  // happy-dom plays nothing, which the player shows as a failed load.
+  const canPlay = jest
+    .spyOn(HTMLMediaElement.prototype, "canPlayType")
+    .mockReturnValue("probably");
   renderPage();
-  await replaceWith(["output.m3u8", "segment_new.ts"]);
+  await screen.findByText("segment_000.ts");
+  const player = document.querySelector("video");
+  const firstSource = player?.src;
+  expect(firstSource).toContain("/videos/7/playlist.m3u8");
+  await replaceWith(["playlist.m3u8", "segment_new.ts"]);
 
   expect(await screen.findByText("segment_new.ts")).toBeTruthy();
   expect(screen.queryByText("segment_000.ts")).toBeNull();
-  expect(replacedWith).toEqual([["output.m3u8", "segment_new.ts"]]);
+  const reloaded = document.querySelector("video");
+  expect(reloaded).not.toBeNull();
+  expect(reloaded).not.toBe(player);
+  // A cache can still hold the old playlist under the plain URL.
+  expect(reloaded?.src).not.toBe(firstSource);
+  canPlay.mockRestore();
+  expect(replacedWith).toEqual([["playlist.m3u8", "segment_new.ts"]]);
 });
 
 it("says a video with a malformed id is not found", async () => {

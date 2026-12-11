@@ -14,6 +14,11 @@ resource "aws_ssoadmin_permission_set" "dev" {
 }
 
 data "aws_iam_policy_document" "sso_dev" {
+  source_policy_documents = [jsonencode({
+    Version   = "2012-10-17"
+    Statement = local.video_conversion_statements["dev"]
+  })]
+
   statement {
     sid       = "DevSecrets"
     actions   = ["ssm:GetParametersByPath"]

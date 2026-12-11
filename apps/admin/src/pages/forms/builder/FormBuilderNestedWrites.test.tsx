@@ -1,13 +1,15 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { selectElement, settings } from "../../../lib/testing/formCanvas";
 import { renderFormBuilder } from "../../../lib/testing/renderFormBuilder";
+import { videoRoutes } from "../../../lib/testing/videoRoutes";
 
 let finishUpload = () => {};
 serveApi(
   routes(
     {
+      ...videoRoutes,
       "POST /videos/upload": () =>
         new Promise<Response>((resolve) => {
           finishUpload = () => resolve(Response.json({ key: "v.m3u8", id: 7 }));
@@ -50,7 +52,7 @@ const startUpload = async () => {
   renderFormBuilder(schema);
   selectElement("Accordion Block: Shipping");
   fireEvent.click(settings().getByRole("button", { name: /^Video/ }));
-  const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  const input = screen.getByLabelText<HTMLInputElement>("Video files");
   await act(async () => {
     fireEvent.change(input, {
       target: { files: [new File(["x"], "playlist.m3u8")] },

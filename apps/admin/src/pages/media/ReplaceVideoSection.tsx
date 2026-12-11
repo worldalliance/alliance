@@ -1,8 +1,11 @@
 import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
 import { useState } from "react";
+import { VideoUploadForm } from "../../components/VideoUploadForm";
+import { VideoUploadOptions } from "../../components/VideoUploadOptions";
 import { countOf } from "../../lib/formatNumber";
 import { uploadSessionExpiredMessage } from "../../lib/sessionExpired";
 import { useConfirmOnPage } from "../../lib/useConfirmOnPage";
+import { useVideoConversionsAdmin } from "../../lib/useVideoConversions";
 import { useReplaceVideoAdmin } from "../../lib/useVideosAdmin";
 import { CodeBlock } from "../../ui/CodeBlock";
 import { FileInput } from "../../ui/FileInput";
@@ -18,7 +21,7 @@ import { useToast } from "../../ui/ToastProvider";
 import { replacementFilesError } from "./mediaRules";
 
 const FFMPEG_COMMAND =
-  "ffmpeg -i input.mp4 -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M -vf scale=-2:720 -c:a aac -b:a 128k -hls_time 6 -hls_list_size 0 -hls_segment_filename segment_%03d.ts output.m3u8";
+  'ffmpeg -i input.mp4 -map 0:v:0 -map "0:a:0?" -c:v libx264 -preset fast -crf 28 -maxrate 2M -bufsize 4M -vf scale=-2:720 -c:a aac -b:a 128k -f hls -hls_time 6 -hls_list_size 0 -hls_flags independent_segments -master_pl_name playlist.m3u8 -profile:v high -pix_fmt yuv420p output.m3u8';
 
 const STATE_TEXT = {
   [SaveState.Saving]: "Replacing…",
@@ -26,13 +29,48 @@ const STATE_TEXT = {
   [SaveState.Failed]: "Couldn't replace",
 };
 
-export function ReplaceVideoSection({
-  videoId,
-  filename,
-}: {
-  videoId: number;
-  filename: string;
-}) {
+type Replaced = { videoId: number; filename: string };
+
+export function ReplaceVideoSection({ videoId, filename }: Replaced) {
+  const { success } = useToast();
+  const confirm = useConfirmOnPage();
+  const converting = useVideoConversionsAdmin().data?.conversions.some(
+    (conversion) =>
+      conversion.videoId === videoId && conversion.status === "processing",
+  );
+  return (
+    <VideoUploadOptions
+      convert={
+        <FormSection
+          title="Replace with a new video"
+          description="Everyone who plays this video gets the new one once it's ready. The current one plays until then."
+        >
+          <VideoUploadForm
+            videoId={videoId}
+            submitLabel="Upload and replace"
+            confirmUpload={(file) =>
+              confirm({
+                title: `Replace “${filename}”?`,
+                message: `Once “${file.name}” is converted, it plays everywhere video ${videoId} is used, including past responses.`,
+                confirmLabel: "Upload and replace",
+              })
+            }
+            blockedReason={
+              converting
+                ? "A new version is converting. You can replace it again once that one is ready."
+                : null
+            }
+            target={null}
+            onReady={() => success("Video replaced", filename)}
+          />
+        </FormSection>
+      }
+      manual={<ReplaceWithFiles videoId={videoId} filename={filename} />}
+    />
+  );
+}
+
+function ReplaceWithFiles({ videoId, filename }: Replaced) {
   const { success } = useToast();
   const confirm = useConfirmOnPage();
   const [files, setFiles] = useState<File[]>([]);
@@ -105,7 +143,7 @@ export function ReplaceVideoSection({
           help={
             files.length > 0
               ? `${countOf(files.length, "file")} selected`
-              : "The .m3u8 playlist and its .ts segments."
+              : "The .m3u8 playlist with its .ts segments and any .vtt files."
           }
           error={errors.files}
         >
@@ -113,7 +151,7 @@ export function ReplaceVideoSection({
             <FileInput
               {...control}
               multiple
-              accept=".m3u8,.ts"
+              accept=".m3u8,.ts,.vtt"
               value={files}
               onChange={(chosen) => {
                 setFiles(chosen);

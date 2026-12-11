@@ -1,5 +1,5 @@
 import type { TextBlock } from "@alliance/common/forms/display-blocks";
-import { importManualContent } from "./perUserContent";
+import { importManualContent, writeBlockFor } from "./perUserContent";
 
 const block: TextBlock = {
   type: "display",
@@ -40,5 +40,21 @@ describe("importManualContent", () => {
         entries: { "7": "Dear Ana" },
       }),
     ).toMatchObject({ imported: 0, overwritten: 0 });
+  });
+});
+
+describe("writeBlockFor", () => {
+  it("gives a user no content of their own when there is nothing to write", () => {
+    const shared: TextBlock = { ...block, manualPerUser: true };
+    let written: Partial<TextBlock> | undefined;
+    const landing = writeBlockFor({
+      block: shared,
+      userId: "99",
+      update: () => null,
+      updateCurrent: undefined,
+      onUpdate: (updates) => (written = updates),
+    });
+    expect(written).toEqual({});
+    expect(landing).toEqual({ userId: "99" });
   });
 });
