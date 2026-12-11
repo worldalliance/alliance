@@ -11,6 +11,7 @@ import {
 } from "@alliance/kora-review/parse";
 import "@alliance/kora-review/style.css";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
+import { useInvalidateVisibilityContext } from "@alliance/shared/lib/useVisibilityContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   clearKoraCloseFailure,
@@ -143,6 +144,7 @@ export function KoraAssignmentReview({
   infoHidden?: boolean;
 }) {
   const assignment = state.assignment;
+  const invalidateVisibilityContext = useInvalidateVisibilityContext();
   const options = useMemo(
     (): KoraToolOptions | null =>
       assignment
@@ -164,7 +166,11 @@ export function KoraAssignmentReview({
             collectExitSurvey: !assignment.extra,
             optOutCategories: parseKoraCategories(state.optOutCategories),
             save: (exported) => saveKoraExport(assignment.id, { ...exported }),
-            next: () => nextKoraTranscript(assignment.id),
+            // Called once the finished transcript is saved, which can make `reviewedKoraTranscript` true.
+            next: () => {
+              invalidateVisibilityContext();
+              return nextKoraTranscript(assignment.id);
+            },
             stop:
               assignment.budgetSeconds === null
                 ? () => stopKoraAssignment(assignment.id)
@@ -176,6 +182,7 @@ export function KoraAssignmentReview({
       state.reviewerId,
       state.collectProfile,
       state.optOutCategories,
+      invalidateVisibilityContext,
     ],
   );
   return (

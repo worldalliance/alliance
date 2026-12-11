@@ -198,6 +198,9 @@ export function serveKoraTask() {
       },
       "PUT /kora/review/assignments/as1/export": () =>
         Response.json({ completed: false, removed: [] }),
+      // Never answers, leaving the tool waiting after the transcript it just saved.
+      "POST /kora/review/assignments/as1/next": () =>
+        new Promise<Response>(() => {}),
       [`GET /actions/${action.id}/kora-review/output`]: () =>
         Response.json(koraOutput()),
       [`POST /actions/${action.id}/kora-review/share`]: async ({ request }) => {

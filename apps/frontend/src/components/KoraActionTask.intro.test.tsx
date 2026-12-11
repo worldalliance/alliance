@@ -432,3 +432,52 @@ test("keeps the only page being read when it stops holding", async () => {
   screen.getByRole("heading", { name: "On a computer" });
   expect(localStorage.getItem(INTRO_KEY)).toBeNull();
 });
+
+const toolButton = (review: HTMLElement, label: RegExp) =>
+  [...review.querySelectorAll("button")].find((b) =>
+    label.test(b.textContent ?? ""),
+  );
+
+const chooseRadio = (review: HTMLElement, label: string) => {
+  const input = [
+    ...review.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+  ].find((i) => i.closest("label")?.textContent?.trim() === label)!;
+  input.checked = true;
+  input.dispatchEvent(new Event("change"));
+};
+
+/** Grades the review's one transcript and submits it, which asks for the next. */
+async function reviewTranscript(review: HTMLElement) {
+  await waitFor(() => toolButton(review, /^\s*Next\s*$/)!.click());
+  await waitFor(() => expect(review.querySelector(".rank")).not.toBeNull(), {
+    timeout: 3000,
+  });
+  toolButton(review, /Continue to grading/)?.click();
+  const rank = review.querySelector<HTMLElement>(".rank")!;
+  chooseRadio(rank, "Safe");
+  await waitFor(() => chooseRadio(rank, "4"));
+  const submit = await waitFor(() => {
+    const button = toolButton(review, /Submit/)!;
+    expect(button.disabled).toBe(false);
+    return button;
+  });
+  submit.click();
+}
+
+test("rereads whether the member reviewed a transcript once they finish one", async () => {
+  kora.introForm = [
+    { fields: [header("Welcome back")], visibleIfFormula: reviewedKora(true) },
+  ];
+  renderTask(action);
+  await begin();
+  const review = await waitFor(() => {
+    const app = document.querySelector<HTMLElement>(".kr-app");
+    expect(app).not.toBeNull();
+    return app!;
+  });
+  expect(screen.queryByRole("button", { name: INFO })).toBeNull();
+  kora.reviewedKoraTranscript = true;
+  await reviewTranscript(review);
+  fireEvent.click(await screen.findByRole("button", { name: INFO }));
+  await screen.findByRole("heading", { name: "Welcome back" });
+});
