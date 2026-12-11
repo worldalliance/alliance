@@ -57,7 +57,7 @@ export function VisibilitySection({
   return (
     <FormSection
       title="Who can see it"
-      description="Until it launches, only admins see the task, unless a setting below shows it sooner."
+      description="Until it launches, only admins, and its authors by link, see the task, unless a setting below shows it sooner."
     >
       <Field
         label="Visibility once launched"
