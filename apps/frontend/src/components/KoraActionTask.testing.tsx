@@ -23,6 +23,9 @@ import KoraActionTask from "./KoraActionTask";
 const passingValidator = (): Response | Promise<Response> =>
   Response.json({ isValid: true }, { status: 201 });
 
+const noSourceAnswers = (): Response | Promise<Response> =>
+  new Response(null, { status: 404 });
+
 /** What the served API answers, reset before each test. */
 export const kora = {
   phase: KoraReviewPhase.Reviewing,
@@ -44,6 +47,8 @@ export const kora = {
   contextRefused: false,
   /** The reply to any validator a condition runs. */
   validatorReply: passingValidator,
+  /** The member's answers to any other form a condition reads. */
+  sourceAnswersReply: noSourceAnswers,
   member: testAuthUser,
 };
 
@@ -120,6 +125,8 @@ export function serveKoraTask() {
               reviewedKoraTranscript: kora.reviewedKoraTranscript,
             }),
       "POST /tasks/runValidator/:id": () => kora.validatorReply(),
+      "GET /tasks/slug/:id": () => new Response(null, { status: 404 }),
+      "GET /tasks/myResponse/:id": () => kora.sourceAnswersReply(),
       [`GET /actions/${action.id}/kora-review`]: () =>
         Response.json({
           phase: kora.phase,
@@ -229,6 +236,7 @@ export function serveKoraTask() {
       reviewedKoraTranscript: false,
       contextRefused: false,
       validatorReply: passingValidator,
+      sourceAnswersReply: noSourceAnswers,
       member: testAuthUser,
     });
     localStorage.setItem(INTRO_KEY, "true");

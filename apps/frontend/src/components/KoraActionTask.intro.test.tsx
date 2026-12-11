@@ -310,6 +310,34 @@ test("shows no intro page until the validators its conditions run have answered"
   await screen.findByRole("heading", { name: "For some members" });
 });
 
+test("shows no intro page until the other forms its conditions read have loaded", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  const asked = Promise.withResolvers<void>();
+  const reply = Promise.withResolvers<Response>();
+  kora.sourceAnswersReply = () => {
+    asked.resolve();
+    return reply.promise;
+  };
+  kora.introForm = [
+    {
+      fields: [header("For some members")],
+      visibleIfFormula: {
+        conditions: {
+          a: { kind: "hasValue", when: "x", hasValue: true, sourceFormId: 9 },
+        },
+        formula: "a",
+      },
+    },
+    { fields: [header("For everyone")] },
+  ];
+  renderTask(action);
+  await begin();
+  await asked.promise;
+  expect(screen.queryByRole("heading", { name: "For everyone" })).toBeNull();
+  reply.resolve(Response.json({ answers: { x: "yes" } }));
+  await screen.findByRole("heading", { name: "For some members" });
+});
+
 test("keeps the page being read when its condition stops holding", async () => {
   localStorage.removeItem(INTRO_KEY);
   const width = window.innerWidth;
