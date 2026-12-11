@@ -151,7 +151,7 @@ describe("stopping the watcher", () => {
 
   test("starts no review whose checkout was being prepared", async () => {
     f.addPull(1);
-    f.worktreeGate = gate();
+    f.createGate = gate();
     void f.watcher.tick();
     await Bun.sleep(5);
     await stopWhileHeld();
@@ -178,6 +178,47 @@ describe("stopping the watcher", () => {
     release();
     await stopping;
     expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("leaves queued reviews alone", async () => {
+    f.addPull(1, { statusCheckRollup: [FAILED] });
+    await ticks(1);
+    const before = f.bodies(1);
+    f.change(1, {
+      statusCheckRollup: [
+        { ...PASSED, status: "IN_PROGRESS", conclusion: null },
+      ],
+    });
+    holdPass();
+    await stopWhileHeld();
+    expect(f.bodies(1)).toBe(before);
+  });
+
+  test("starts no checkout once an old one is removed", async () => {
+    f.addPull(1);
+    f.removeGate = gate();
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.worktrees.size).toBe(0);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("handles a review that finished between passes", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({});
+    await f.watcher.stop();
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("reports an agent that died between passes", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish(null);
+    await f.watcher.stop();
+    expect(f.run(1)).toBeNull();
+    expect(f.slack).toHaveLength(1);
   });
 
   test("still reports an agent that had died without a result", async () => {

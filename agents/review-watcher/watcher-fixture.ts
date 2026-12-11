@@ -36,7 +36,8 @@ export class Fixture {
   files = [{ path: "a.ts", lines: 10 }];
   /** Hold these calls until they settle, to stop the watcher mid-pass. */
   pullGate: Promise<void> = Promise.resolve();
-  worktreeGate: Promise<void> = Promise.resolve();
+  removeGate: Promise<void> = Promise.resolve();
+  createGate: Promise<void> = Promise.resolve();
   private running = new Set<number>();
   private results = new Map<number, Result<Outcome, string>>();
 
@@ -194,11 +195,12 @@ export class Fixture {
     return {
       createWorktree: async (run) => {
         this.check("createWorktree");
-        await this.worktreeGate;
+        await this.createGate;
         this.worktrees.add(run.pr);
       },
       removeWorktree: async (pr) => {
         this.check("removeWorktree");
+        await this.removeGate;
         this.worktrees.delete(pr);
       },
       worktree: (pr) => `/worktrees/${pr}`,

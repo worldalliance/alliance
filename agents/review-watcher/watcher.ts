@@ -75,7 +75,7 @@ export class Watcher {
     await this.current;
   }
 
-  /** Stops the agents, then waits for the pass in progress, which handles any review that finished first. */
+  /** Stops the agents, waits for the pass in progress, then handles any review whose agent finished first. */
   async stop(): Promise<void> {
     this.stopping = true;
     const stops = [...this.active].map(async ([pr, agent]) => {
@@ -86,6 +86,11 @@ export class Watcher {
     await Promise.all(stops);
     // tick() reports the pass's failure.
     await this.current.catch(() => {});
+    for (const run of this.deps.store.list()) {
+      if (run.stage.kind === StageKind.Reviewing) {
+        await this.guarded(run.pr, () => this.advance(run));
+      }
+    }
   }
 
   private async pass(): Promise<void> {
@@ -217,7 +222,7 @@ export class Watcher {
       .filter((run) => run.stage.kind === StageKind.Queued)
       .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
     for (const run of queued) {
-      if (this.active.size >= MAX_RUNNING_AGENTS) return;
+      if (this.stopping || this.active.size >= MAX_RUNNING_AGENTS) return;
       await this.guarded(run.pr, () => this.startIfReady(run));
     }
   }
@@ -264,7 +269,7 @@ export class Watcher {
     if (this.stopping) return;
     const prepared = await R.fromPromiseFn(async () => {
       await agents.removeWorktree(run.pr);
-      await agents.createWorktree(sized);
+      if (!this.stopping) await agents.createWorktree(sized);
     });
     if (!prepared.ok) {
       this.deps.log(`PR ${run.pr}: ${prepared.error.message}`);
