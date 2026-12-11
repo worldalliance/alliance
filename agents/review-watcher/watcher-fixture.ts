@@ -34,7 +34,9 @@ export class Fixture {
   time = 1_000_000;
   failing = new Set<string>();
   files = [{ path: "a.ts", lines: 10 }];
-  onCreateWorktree = () => {};
+  /** Hold these calls until they settle, to stop the watcher mid-pass. */
+  pullGate: Promise<void> = Promise.resolve();
+  worktreeGate: Promise<void> = Promise.resolve();
   private running = new Set<number>();
   private results = new Map<number, Result<Outcome, string>>();
 
@@ -142,7 +144,10 @@ export class Fixture {
             number: pull.number,
             labels: pull.labels.map((label) => label.name),
           })),
-      pullRequest: async (pr) => structuredClone(this.pull(pr)),
+      pullRequest: async (pr) => {
+        await this.pullGate;
+        return structuredClone(this.pull(pr));
+      },
       labelRequest: async (pr) => ({
         by: this.labelledBy,
         at: `2026-12-10T00:00:${String(pr).padStart(2, "0")}Z`,
@@ -189,7 +194,7 @@ export class Fixture {
     return {
       createWorktree: async (run) => {
         this.check("createWorktree");
-        this.onCreateWorktree();
+        await this.worktreeGate;
         this.worktrees.add(run.pr);
       },
       removeWorktree: async (pr) => {
@@ -206,6 +211,7 @@ export class Fixture {
         return {
           finished: () => !this.running.has(pr),
           stop: async () => {
+            // Staggered, so a lower PR's failed stop settles before a higher PR's stop does.
             await Bun.sleep(pr);
             this.check(`stop ${pr}`);
             this.stopped.push(pr);

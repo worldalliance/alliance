@@ -102,27 +102,6 @@ describe("asking for a review", () => {
     expect(f.pushes).toEqual(["branch-2"]);
   });
 
-  test("a review doesn't start once the watcher is stopping", async () => {
-    f.addPull(1);
-    const tick = f.watcher.tick();
-    await f.watcher.stop();
-    await tick;
-    expect(f.starts).toEqual([]);
-    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
-  });
-
-  test("a review being prepared doesn't start once the watcher is stopping", async () => {
-    f.addPull(1);
-    let stopping: Promise<void> | null = null;
-    f.onCreateWorktree = () => {
-      stopping = f.watcher.stop();
-    };
-    await ticks(1);
-    await stopping;
-    expect(f.starts).toEqual([]);
-    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
-  });
-
   test("stopping the watcher stops every review, even when one fails to stop", async () => {
     f.addPull(1);
     f.addPull(2);
@@ -132,23 +111,81 @@ describe("asking for a review", () => {
     expect(f.stopped).toEqual([2]);
     expect(f.logs).toContain("PR 1: stop 1 failed");
   });
+});
 
-  test("stopping the watcher still handles a review that had finished", async () => {
+describe("stopping the watcher", () => {
+  let release = () => {};
+
+  function gate(): Promise<void> {
+    return new Promise((resolve) => {
+      release = resolve;
+    });
+  }
+
+  function holdPass(): void {
+    f.pullGate = gate();
+    void f.watcher.tick();
+  }
+
+  async function stopWhileHeld(): Promise<void> {
+    const stopping = f.watcher.stop();
+    await Bun.sleep(5);
+    release();
+    await stopping;
+  }
+
+  test("starts no pass once stopped", async () => {
+    f.addPull(1);
+    await f.watcher.stop();
+    await ticks(1);
+    expect(f.run(1)).toBeNull();
+  });
+
+  test("prepares no checkout and starts no review", async () => {
+    f.addPull(1);
+    holdPass();
+    await stopWhileHeld();
+    expect(f.worktrees.size).toBe(0);
+    expect(f.starts).toEqual([]);
+  });
+
+  test("starts no review whose checkout was being prepared", async () => {
+    f.addPull(1);
+    f.worktreeGate = gate();
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.worktrees.size).toBe(1);
+    expect(f.starts).toEqual([]);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("finishes handling a review that had finished before it returns", async () => {
     f.addPull(1);
     await ticks(1);
     f.finish({});
-    const tick = f.watcher.tick();
-    await f.watcher.stop();
-    await tick;
+    holdPass();
+    await stopWhileHeld();
     expect(f.pushes).toEqual(["branch-1"]);
   });
 
-  test("stopping the watcher leaves a running review to resume", async () => {
+  test("handles a review whose agent finished as it was being stopped", async () => {
     f.addPull(1);
     await ticks(1);
-    const tick = f.watcher.tick();
-    await f.watcher.stop();
-    await tick;
+    holdPass();
+    const stopping = f.watcher.stop();
+    f.finish({});
+    release();
+    await stopping;
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("leaves a review it killed to resume after the restart", async () => {
+    f.addPull(1);
+    await ticks(1);
+    holdPass();
+    await stopWhileHeld();
+    expect(f.stopped).toEqual([1]);
     expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
     expect(f.slack).toEqual([]);
   });

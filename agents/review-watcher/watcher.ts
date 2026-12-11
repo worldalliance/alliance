@@ -1,3 +1,4 @@
+/* alliance/max-lines 550 -- one state machine: every method advances the same runs through their stages and shares the running agents, status comment and ending */
 import { R } from "../../common/src/result";
 import type { ActiveAgent, Agents } from "./agent";
 import { ciOf, CiState } from "./checks";
@@ -45,7 +46,7 @@ type WatcherDeps = {
 export class Watcher {
   private readonly active = new Map<number, ActiveAgent>();
   private stopping = false;
-  private readonly interrupted = new Set<number>();
+  private current: Promise<void> = Promise.resolve();
 
   constructor(private readonly deps: WatcherDeps) {}
 
@@ -68,6 +69,24 @@ export class Watcher {
 
   /** One pass over every PR. Fails only when GitHub can't list them. */
   async tick(): Promise<void> {
+    if (this.stopping) return;
+    this.current = this.pass();
+    await this.current;
+  }
+
+  /** Stops the agents, then waits for the pass in progress, which handles any review that finished first. */
+  async stop(): Promise<void> {
+    this.stopping = true;
+    await Promise.all(
+      [...this.active].map(([pr, agent]) =>
+        this.guarded(pr, () => agent.stop()),
+      ),
+    );
+    // tick() reports the pass's failure.
+    await this.current.catch(() => {});
+  }
+
+  private async pass(): Promise<void> {
     const labelled = (await this.deps.github.openPullRequests()).filter(
       ({ labels }) => reviewLabels(labels).length > 0,
     );
@@ -84,16 +103,6 @@ export class Watcher {
       }
     }
     await this.startNext();
-  }
-
-  async stop(): Promise<void> {
-    this.stopping = true;
-    const stops = [...this.active].map(async ([pr, agent]) => {
-      if (agent.finished()) return;
-      this.interrupted.add(pr);
-      await this.guarded(pr, () => agent.stop());
-    });
-    await Promise.all(stops);
   }
 
   /** One PR's failure is logged and retried next pass, leaving the others alone. */
@@ -181,8 +190,8 @@ export class Watcher {
           await this.status(run, `Reviewing. ${progress ?? ""}`.trim());
           return;
         }
-        // An agent stop() killed has no result; recover() restarts its review.
-        if (this.interrupted.has(run.pr)) return;
+        // An agent stop() killed leaves no result; recover() restarts its review.
+        if (this.stopping && !agents.outcome(run.pr).ok) return;
         await this.finishAgent(run);
         return;
       }

@@ -134,7 +134,7 @@ test("preparing a checkout leaves the shared remote-tracking refs alone", async 
   chmodSync(path.join(repo, "scripts/new-worktree.sh"), 0o755);
   await sh(
     path.join(root, "seed"),
-    `${git} commit -q --allow-empty -m two && git push -q origin main main:some-branch`,
+    `${git} commit -q --allow-empty -m two && git push -q origin main && ${git} commit -q --allow-empty -m three && git push -q origin HEAD:some-branch`,
   );
   const tracking = () =>
     Bun.spawnSync(["git", "rev-parse", "origin/main", "origin/some-branch"], {
@@ -145,7 +145,7 @@ test("preparing a checkout leaves the shared remote-tracking refs alone", async 
   await agentsRunning("true").createWorktree(run);
 
   expect(tracking()).toBe(before);
-  const tip = Bun.spawnSync(["git", "rev-parse", "main"], {
+  const tip = Bun.spawnSync(["git", "rev-parse", "HEAD"], {
     cwd: path.join(root, "seed"),
   }).stdout.toString();
   expect(readFileSync(path.join(root, "args"), "utf8")).toContain(tip.trim());
