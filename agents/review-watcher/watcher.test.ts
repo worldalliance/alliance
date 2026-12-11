@@ -110,6 +110,16 @@ describe("asking for a review", () => {
     expect(f.starts).toEqual([]);
     expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
   });
+
+  test("stopping the watcher leaves a running review to resume", async () => {
+    f.addPull(1);
+    await ticks(1);
+    const tick = f.watcher.tick();
+    await f.watcher.stop();
+    await tick;
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.slack).toEqual([]);
+  });
 });
 
 describe("a running review", () => {

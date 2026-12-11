@@ -175,6 +175,8 @@ export class Watcher {
           await this.status(run, `Reviewing. ${progress ?? ""}`.trim());
           return;
         }
+        // An agent stop() killed has no result; recover() restarts its review.
+        if (this.stopping) return;
         await this.finishAgent(run);
         return;
       }
@@ -198,7 +200,7 @@ export class Watcher {
       .filter((run) => run.stage.kind === StageKind.Queued)
       .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
     for (const run of queued) {
-      if (this.active.size >= MAX_RUNNING_AGENTS) return;
+      if (this.stopping || this.active.size >= MAX_RUNNING_AGENTS) return;
       await this.guarded(run.pr, () => this.startIfReady(run));
     }
   }
