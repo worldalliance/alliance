@@ -74,7 +74,7 @@ const ActionContents = () => {
     return getActiveFollowUpForms(action);
     // dont want to show follow up before cohort recomputed
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [action.followUpForms]);
+  }, [action.followUpForms, action.viewer?.staffPreview]);
 
   const progressViews = useMemo(
     () => aggregateViews.filter((view) => view.kind === "progressbar"),
@@ -86,7 +86,6 @@ const ActionContents = () => {
   }
 
   const nextEvent = getNextEvent(action);
-  const inPreview = !!action.viewer?.staffPreview;
 
   const handleShareAction = () =>
     copyActionShareText({
@@ -164,7 +163,7 @@ const ActionContents = () => {
         )}
         {showActionPageTaskSection(action) && (
           <div className="flex flex-col">
-            {loggedInMode && !inPreview && activeFollowUpForms.length > 0 && (
+            {loggedInMode && activeFollowUpForms.length > 0 && (
               <div className="flex flex-col gap-y-4 mb-6">
                 <p className="text-title-small">Follow-up</p>
                 {activeFollowUpForms.map((fuf) => (
@@ -195,7 +194,7 @@ const ActionContents = () => {
                 <Comments
                   objectId={action.id}
                   type={"action"}
-                  showForm={!inPreview}
+                  showForm={!action.viewer?.staffPreview}
                 />
               </div>
             )}

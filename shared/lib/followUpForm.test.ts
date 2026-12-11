@@ -81,4 +81,15 @@ describe("getActiveFollowUpForms", () => {
     ).toEqual([]);
     expect(getActiveFollowUpForms(makeAction({ followUpForms }))).toEqual([]);
   });
+
+  it("lists none while the action is in preview", () => {
+    expect(
+      getActiveFollowUpForms(
+        makeAction({
+          followUpForms,
+          viewer: makeViewer({ relation: "completed", staffPreview: true }),
+        }),
+      ),
+    ).toEqual([]);
+  });
 });
