@@ -1,3 +1,4 @@
+/* alliance/max-lines 550 -- one state machine: every method advances the same runs through their stages and shares the running agents, status comment and ending */
 import { R } from "../../common/src/result";
 import type { ActiveAgent, Agents } from "./agent";
 import { ciOf, CiState } from "./checks";
@@ -22,6 +23,8 @@ const PUSH_SETTLE_MS = 90_000;
 
 const MAX_CI_FIXES = 2;
 
+const MAX_RUNNING_AGENTS = 3;
+
 /** Stops a run that keeps being resumed, such as by an agent that never takes in the author's pushes. */
 const MAX_AGENT_STARTS = 10;
 
@@ -41,29 +44,76 @@ type WatcherDeps = {
 };
 
 export class Watcher {
-  private active: ActiveAgent | null = null;
+  private readonly active = new Map<number, ActiveAgent>();
+  private stopping = false;
+  private current: Promise<void> = Promise.resolve();
+  private readonly interrupted = new Set<number>();
+  private stopped: Promise<void> | null = null;
 
   constructor(private readonly deps: WatcherDeps) {}
 
   /**
    * Puts runs whose agent died with the last watcher back in the queue. Their
-   * state may describe half-done steps, so they start over.
+   * state may describe half-done steps, so they start over. A run whose agent
+   * left a result stays for the next pass to handle.
    */
   async recover(): Promise<void> {
+    this.current = this.requeueKilled();
+    await this.current;
+  }
+
+  private async requeueKilled(): Promise<void> {
     for (const run of this.deps.store.list()) {
       if (run.stage.kind !== StageKind.Reviewing) continue;
       await this.guarded(run.pr, async () => {
-        await this.deps.agents.removeWorktree(run.pr);
+        const result = this.deps.agents.outcome(run.pr);
+        if (result.ok) return;
+        this.deps.log(`PR ${run.pr}: restarting the review: ${result.error}`);
+        // Saved first, since startIfReady() removes the checkout again if this fails.
         this.deps.store.save({
           ...run,
           stage: { kind: StageKind.Queued, resume: null },
         });
+        await this.deps.agents.removeWorktree(run.pr);
       });
     }
   }
 
   /** One pass over every PR. Fails only when GitHub can't list them. */
   async tick(): Promise<void> {
+    if (this.stopping) return;
+    this.current = this.pass();
+    await this.current;
+  }
+
+  /** Stops the agents, waits for the recovery or pass in progress, then handles any review whose agent finished first. */
+  stop(): Promise<void> {
+    this.stopped ??= this.shutdown();
+    return this.stopped;
+  }
+
+  private async shutdown(): Promise<void> {
+    this.stopping = true;
+    const stops = [...this.active].map(async ([pr, agent]) => {
+      if (agent.finished()) return;
+      this.interrupted.add(pr);
+      await this.guarded(pr, () => agent.stop());
+    });
+    await Promise.all(stops);
+    // recover() and tick() report their own failures.
+    await this.current.catch(() => {});
+    for (const run of this.deps.store.list()) {
+      if (run.stage.kind !== StageKind.Reviewing) continue;
+      await this.guarded(run.pr, () => this.advance(run));
+    }
+  }
+
+  /** An agent stop() killed leaves no result; recover() restarts its review. */
+  private wasKilled(pr: number): boolean {
+    return this.interrupted.has(pr) && !this.deps.agents.outcome(pr).ok;
+  }
+
+  private async pass(): Promise<void> {
     const labelled = (await this.deps.github.openPullRequests()).filter(
       ({ labels }) => reviewLabels(labels).length > 0,
     );
@@ -80,10 +130,6 @@ export class Watcher {
       }
     }
     await this.startNext();
-  }
-
-  async stop(): Promise<void> {
-    await this.active?.stop();
   }
 
   /** One PR's failure is logged and retried next pass, leaving the others alone. */
@@ -144,6 +190,8 @@ export class Watcher {
 
   private async advance(run: Run): Promise<void> {
     const { github, agents } = this.deps;
+    if (run.stage.kind === StageKind.Reviewing && this.wasKilled(run.pr))
+      return;
     if (run.stage.kind === StageKind.Ending) {
       await this.finishEnding(run, run.stage);
       return;
@@ -166,11 +214,13 @@ export class Watcher {
       case StageKind.Queued:
         return;
       case StageKind.Reviewing: {
-        if (this.active?.pr === run.pr && !this.active.finished()) {
+        if (this.active.get(run.pr)?.finished() === false) {
           const progress = agents.progress(run.pr);
           await this.status(run, `Reviewing. ${progress ?? ""}`.trim());
           return;
         }
+        // stop() may have killed it while the PR was being looked up.
+        if (this.wasKilled(run.pr)) return;
         await this.finishAgent(run);
         return;
       }
@@ -186,15 +236,16 @@ export class Watcher {
   }
 
   private async startNext(): Promise<void> {
-    if (this.active !== null && !this.active.finished()) return;
-    this.active = null;
+    for (const [pr, agent] of this.active) {
+      if (agent.finished()) this.active.delete(pr);
+    }
     const queued = this.deps.store
       .list()
       .filter((run) => run.stage.kind === StageKind.Queued)
       .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
     for (const run of queued) {
+      if (this.stopping || this.active.size >= MAX_RUNNING_AGENTS) return;
       await this.guarded(run.pr, () => this.startIfReady(run));
-      if (this.active !== null) return;
     }
   }
 
@@ -236,12 +287,15 @@ export class Watcher {
       level: choice.level,
       levelReason: choice.reason,
     };
+    // The run stays queued, so the next start prepares its checkout.
+    if (this.stopping) return;
     const prepared = await R.fromPromiseFn(async () => {
       await agents.removeWorktree(run.pr);
-      await agents.createWorktree(sized);
+      if (!this.stopping) await agents.createWorktree(sized);
     });
+    if (!prepared.ok) this.deps.log(`PR ${run.pr}: ${prepared.error.message}`);
+    if (this.stopping) return;
     if (!prepared.ok) {
-      this.deps.log(`PR ${run.pr}: ${prepared.error.message}`);
       await this.fail(sized, "The Mac mini couldn't prepare a checkout.");
       return;
     }
@@ -278,13 +332,16 @@ export class Watcher {
       }
       ciLog = logs.join("\n\n");
     }
+    // No await between this check and the spawn, so stop() can't miss an agent.
+    if (this.stopping) return;
     const reviewing: Run = {
       ...run,
       agentStarts: run.agentStarts + 1,
       stage: { kind: StageKind.Reviewing },
     };
+    agents.clearResult(run.pr);
     store.save(reviewing);
-    this.active = agents.start({ run: reviewing, resume, ciLog });
+    this.active.set(run.pr, agents.start({ run: reviewing, resume, ciLog }));
     await this.status(reviewing, "Reviewing.");
   }
 
@@ -455,10 +512,8 @@ export class Watcher {
     run: Run,
     ending: { status: string; comment?: string; slack?: string },
   ): Promise<void> {
-    if (this.active?.pr === run.pr) {
-      await this.active.stop();
-      this.active = null;
-    }
+    await this.active.get(run.pr)?.stop();
+    this.active.delete(run.pr);
     const stage: Ending = {
       kind: StageKind.Ending,
       status: ending.status,

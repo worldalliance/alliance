@@ -94,7 +94,7 @@ test("gives the agent its brief, without the GitHub token", async () => {
   expect(readFileSync(path.join(dir, "token"), "utf8").trim()).toBe("unset");
 });
 
-test("a result left by an earlier agent doesn't count", async () => {
+test("clearing removes a result left by an earlier agent", async () => {
   writeFileSync(
     path.join(loopDir, "result.json"),
     JSON.stringify({
@@ -105,12 +105,56 @@ test("a result left by an earlier agent doesn't count", async () => {
     }),
   );
   const agents = agentsRunning("echo limit reached >&2; exit 1");
+  agents.clearResult(7);
   const agent = agents.start({ run, resume: null, ciLog: null });
   await until(agent.finished);
   expect(agents.outcome(7).ok).toBe(false);
   expect(readFileSync(path.join(root, "logs/7.err"), "utf8")).toContain(
     "limit reached",
   );
+});
+
+test("preparing a checkout leaves the shared remote-tracking refs alone", async () => {
+  const sh = async (cwd: string, command: string) => {
+    const proc = Bun.spawn(["sh", "-c", command], { cwd, stderr: "pipe" });
+    if ((await proc.exited) !== 0) {
+      throw new Error(await new Response(proc.stderr).text());
+    }
+  };
+  const git = "git -c user.name=t -c user.email=t@example.com";
+  await sh(
+    root,
+    `git init -q --bare -b main origin.git && git clone -q origin.git seed && cd seed && ${git} commit -q --allow-empty -m one && git push -q origin main main:some-branch`,
+  );
+  await sh(root, "git clone -q origin.git alliance && mkdir alliance/scripts");
+  const repo = path.join(root, "alliance");
+  writeFileSync(
+    path.join(repo, "scripts/new-worktree.sh"),
+    `#!/bin/sh\necho "$@" > "${root}/args"\n`,
+  );
+  chmodSync(path.join(repo, "scripts/new-worktree.sh"), 0o755);
+  await sh(
+    path.join(root, "seed"),
+    `${git} commit -q --allow-empty -m two && git push -q origin main && ${git} commit -q --allow-empty -m three && git push -q origin HEAD:some-branch`,
+  );
+  const tracking = () =>
+    Bun.spawnSync(["git", "rev-parse", "origin/main", "origin/some-branch"], {
+      cwd: repo,
+    }).stdout.toString();
+  const before = tracking();
+
+  await agentsRunning("true").createWorktree(run);
+
+  expect(tracking()).toBe(before);
+  const tip = Bun.spawnSync(["git", "rev-parse", "HEAD"], {
+    cwd: path.join(root, "seed"),
+  }).stdout.toString();
+  expect(readFileSync(path.join(root, "args"), "utf8")).toContain(tip.trim());
+});
+
+test("an unreadable result is a failure, not a throw", async () => {
+  mkdirSync(path.join(loopDir, "result.json"));
+  expect(agentsRunning("true").outcome(7).ok).toBe(false);
 });
 
 test("stopping an agent stops the processes it started", async () => {

@@ -3,7 +3,7 @@ import type { AgentStart, Agents } from "./agent";
 import type { Check } from "./checks";
 import type { Answer, GitHub, PullRequest } from "./github";
 import type { Outcome } from "./outcome";
-import type { Run, RunStore } from "./run";
+import { type Run, type RunStore, StageKind } from "./run";
 import { Watcher } from "./watcher";
 
 export const PASSED: Check = {
@@ -13,6 +13,11 @@ export const PASSED: Check = {
   conclusion: "SUCCESS",
 };
 export const FAILED: Check = { ...PASSED, conclusion: "FAILURE" };
+export const PENDING: Check = {
+  __typename: "CheckRun",
+  name: "typecheck",
+  status: "IN_PROGRESS",
+};
 
 const HEAD = "head-after-review";
 
@@ -34,8 +39,13 @@ export class Fixture {
   time = 1_000_000;
   failing = new Set<string>();
   files = [{ path: "a.ts", lines: 10 }];
-  private finished = false;
-  private result: Result<Outcome, string> = R.failure("no result");
+  /** Hold these calls until they settle, to stop the watcher mid-pass. */
+  pullGate: Promise<void> = Promise.resolve();
+  removeGate: Promise<void> = Promise.resolve();
+  createGate: Promise<void> = Promise.resolve();
+  filesGate: Promise<void> = Promise.resolve();
+  private running = new Set<number>();
+  private results = new Map<number, Result<Outcome, string>>();
 
   watcher = this.createWatcher();
 
@@ -76,9 +86,9 @@ export class Fixture {
       .join("\n---\n");
   }
 
-  finish(outcome: Partial<Outcome> | null): void {
-    this.finished = true;
-    this.result =
+  /** Finishes the agent for `pr`, or every running agent when it's omitted. */
+  finish(outcome: Partial<Outcome> | null, pr?: number): void {
+    const result: Result<Outcome, string> =
       outcome === null
         ? R.failure("the agent ended without a result")
         : R.success({
@@ -88,6 +98,10 @@ export class Fixture {
             questions: "",
             ...outcome,
           });
+    for (const finished of pr === undefined ? [...this.running] : [pr]) {
+      this.running.delete(finished);
+      this.results.set(finished, result);
+    }
   }
 
   reply(pr: number, by: string, body: string): void {
@@ -130,20 +144,29 @@ export class Fixture {
 
   private get github(): GitHub {
     return {
-      openPullRequests: async () =>
-        [...this.pulls.values()]
+      openPullRequests: async () => {
+        this.check("openPullRequests");
+        return [...this.pulls.values()]
           .filter((pull) => pull.state === "OPEN")
           .map((pull) => ({
             number: pull.number,
             labels: pull.labels.map((label) => label.name),
-          })),
-      pullRequest: async (pr) => structuredClone(this.pull(pr)),
+          }));
+      },
+      pullRequest: async (pr) => {
+        await this.pullGate;
+        this.check("pullRequest");
+        return structuredClone(this.pull(pr));
+      },
       labelRequest: async (pr) => ({
         by: this.labelledBy,
         at: `2026-12-10T00:00:${String(pr).padStart(2, "0")}Z`,
       }),
       canWrite: async (login) => this.writers.has(login),
-      changedFiles: async () => this.files,
+      changedFiles: async () => {
+        await this.filesGate;
+        return this.files;
+      },
       comment: async (pr, body) => {
         this.check("comment");
         this.reply(pr, "watcher", body);
@@ -184,29 +207,45 @@ export class Fixture {
     return {
       createWorktree: async (run) => {
         this.check("createWorktree");
+        await this.createGate;
         this.worktrees.add(run.pr);
       },
       removeWorktree: async (pr) => {
+        await this.removeGate;
         this.check("removeWorktree");
         this.worktrees.delete(pr);
       },
       worktree: (pr) => `/worktrees/${pr}`,
       head: async () => HEAD,
       isAhead: async () => this.ahead,
+      clearResult: (pr) => {
+        if (this.run(pr)?.stage.kind === StageKind.Reviewing) {
+          throw new Error(
+            "cleared the result after saving the run as reviewing",
+          );
+        }
+        this.results.delete(pr);
+      },
       start: (input) => {
         this.starts.push(structuredClone(input));
-        this.finished = false;
+        const { pr } = input.run;
+        this.running.add(pr);
         return {
-          pr: input.run.pr,
-          finished: () => this.finished,
+          finished: () => !this.running.has(pr),
           stop: async () => {
-            this.stopped.push(input.run.pr);
-            this.finished = true;
+            // Staggered, so a lower PR's failed stop settles before a higher PR's stop does.
+            await Bun.sleep(pr);
+            this.check(`stop ${pr}`);
+            this.stopped.push(pr);
+            this.running.delete(pr);
           },
         };
       },
       progress: () => "Round 1: 2 reviews",
-      outcome: () => this.result,
+      outcome: (pr) => {
+        this.check(`outcome ${pr}`);
+        return this.results.get(pr) ?? R.failure("no result");
+      },
     };
   }
 }

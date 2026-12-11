@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { OutcomeKind, Tier } from "./outcome";
 import { Resume, StageKind } from "./run";
-import { FAILED, Fixture, PASSED } from "./watcher-fixture";
+import { FAILED, Fixture, PASSED, PENDING } from "./watcher-fixture";
 
 const SETTLED_MS = 120_000;
 
@@ -80,14 +80,249 @@ describe("asking for a review", () => {
     expect(f.starts).toHaveLength(1);
   });
 
-  test("runs one PR at a time, oldest request first", async () => {
-    f.addPull(2);
-    f.addPull(1);
+  test("runs three PRs at a time, oldest request first", async () => {
+    for (const pr of [5, 4, 3, 2, 1]) f.addPull(pr);
     await ticks(2);
-    expect(f.starts.map((start) => start.run.pr)).toEqual([1]);
-    f.finish({});
+    expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2, 3]);
+    f.finish({}, 2);
+    await ticks(2);
+    expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2, 3, 4]);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.run(3)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.run(5)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("ending one review leaves the others running", async () => {
+    f.addPull(1);
+    f.addPull(2);
     await ticks(1);
-    expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2]);
+    f.change(1, { labels: [] });
+    await ticks(1);
+    expect(f.stopped).toEqual([1]);
+    expect(f.run(2)?.stage.kind).toBe(StageKind.Reviewing);
+    f.finish({}, 2);
+    await ticks(1);
+    expect(f.pushes).toEqual(["branch-2"]);
+  });
+});
+
+describe("stopping the watcher", () => {
+  let release = () => {};
+
+  function gate(): Promise<void> {
+    return new Promise((resolve) => {
+      release = resolve;
+    });
+  }
+
+  function holdPass(): void {
+    f.pullGate = gate();
+    void f.watcher.tick();
+  }
+
+  async function stopWhileHeld(): Promise<void> {
+    const stopping = f.watcher.stop();
+    await Bun.sleep(5);
+    release();
+    await stopping;
+  }
+
+  test("stops every review, even when one fails to stop", async () => {
+    f.addPull(1);
+    f.addPull(2);
+    await ticks(1);
+    f.failing.add("stop 1");
+    await f.watcher.stop();
+    expect(f.stopped).toEqual([2]);
+    expect(f.logs).toContain("PR 1: stop 1 failed");
+  });
+
+  test("handles the other reviews when one's result can't be read", async () => {
+    f.addPull(1);
+    f.addPull(2);
+    await ticks(1);
+    f.finish({}, 2);
+    f.failing.add("outcome 1");
+    await f.watcher.stop();
+    expect(f.pushes).toEqual(["branch-2"]);
+  });
+
+  test("handles a finished review when the pass in progress fails", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({});
+    f.failing.add("openPullRequests");
+    const tick = f.watcher.tick().catch(() => {});
+    await f.watcher.stop();
+    await tick;
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("starts no pass once stopped", async () => {
+    f.addPull(1);
+    await f.watcher.stop();
+    await ticks(1);
+    expect(f.run(1)).toBeNull();
+  });
+
+  test("prepares no checkout and starts no review", async () => {
+    f.addPull(1);
+    holdPass();
+    await stopWhileHeld();
+    expect(f.worktrees.size).toBe(0);
+    expect(f.starts).toEqual([]);
+  });
+
+  test("starts no review whose checkout was being prepared", async () => {
+    f.addPull(1);
+    f.createGate = gate();
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.worktrees.size).toBe(1);
+    expect(f.starts).toEqual([]);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("finishes handling a review that had finished before it returns", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({});
+    holdPass();
+    await stopWhileHeld();
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("handles a review whose agent finished as it was being stopped", async () => {
+    f.addPull(1);
+    await ticks(1);
+    holdPass();
+    const stopping = f.watcher.stop();
+    f.finish({});
+    release();
+    await stopping;
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("leaves queued reviews alone", async () => {
+    f.addPull(1, { statusCheckRollup: [FAILED] });
+    await ticks(1);
+    const before = f.bodies(1);
+    f.change(1, { statusCheckRollup: [PENDING] });
+    holdPass();
+    await stopWhileHeld();
+    expect(f.bodies(1)).toBe(before);
+  });
+
+  test("removes no old checkout once stopping", async () => {
+    f.addPull(1);
+    f.worktrees.add(1);
+    f.filesGate = gate();
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.worktrees.has(1)).toBe(true);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("looks up nothing for a review it killed", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.failing.add("pullRequest");
+    await f.watcher.stop();
+    expect(f.logs).toEqual([]);
+  });
+
+  test("handles a finished review once, however often it is stopped", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({ outcome: OutcomeKind.Questions, questions: "1. Which copy?" });
+    await Promise.all([f.watcher.stop(), f.watcher.stop()]);
+    expect(f.slack).toHaveLength(1);
+  });
+
+  test("leaves the reviews a restart is recovering to the next start", async () => {
+    f.addPull(1);
+    f.addPull(2);
+    await ticks(1);
+    f.watcher = f.createWatcher();
+    f.removeGate = gate();
+    const recovering = f.watcher.recover();
+    await stopWhileHeld();
+    await recovering;
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+    expect(f.run(2)?.stage.kind).toBe(StageKind.Queued);
+    expect(f.slack).toEqual([]);
+  });
+
+  test("keeps a review queued when its checkout fails during shutdown", async () => {
+    f.addPull(1);
+    f.removeGate = gate();
+    f.failing.add("removeWorktree");
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+    expect(f.labels(1)).toEqual(["review"]);
+    expect(f.logs).toEqual(["PR 1: removeWorktree failed"]);
+  });
+
+  test("starts no checkout once an old one is removed", async () => {
+    f.addPull(1);
+    f.removeGate = gate();
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.worktrees.size).toBe(0);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("handles a review that finished between passes", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({});
+    await f.watcher.stop();
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("reports an agent that died between passes", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish(null);
+    await f.watcher.stop();
+    expect(f.run(1)).toBeNull();
+    expect(f.slack).toHaveLength(1);
+  });
+
+  test("still reports an agent that had died without a result", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish(null);
+    holdPass();
+    await stopWhileHeld();
+    expect(f.run(1)).toBeNull();
+    expect(f.slack).toHaveLength(1);
+  });
+
+  test("leaves a review it killed while looking it up to resume", async () => {
+    f.addPull(1);
+    await ticks(1);
+    holdPass();
+    await Bun.sleep(1);
+    await stopWhileHeld();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.labels(1)).toEqual(["review"]);
+    expect(f.slack).toEqual([]);
+  });
+
+  test("leaves a review it killed to resume after the restart", async () => {
+    f.addPull(1);
+    await ticks(1);
+    holdPass();
+    await stopWhileHeld();
+    expect(f.stopped).toEqual([1]);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.slack).toEqual([]);
   });
 });
 
@@ -119,6 +354,22 @@ describe("a running review", () => {
     expect(f.bodies(1)).toContain("Review stopped");
     expect(f.slack).toHaveLength(1);
     expect(f.starts).toHaveLength(1);
+  });
+
+  test("a restart publishes a review whose agent had finished", async () => {
+    f.finish({});
+    f.watcher = f.createWatcher();
+    await f.watcher.recover();
+    expect(f.worktrees.size).toBe(1);
+    await ticks(1);
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("a restart requeues a review whose checkout it couldn't remove", async () => {
+    f.watcher = f.createWatcher();
+    f.failing.add("removeWorktree");
+    await f.watcher.recover();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
   });
 
   test("starts over after the watcher restarts", async () => {
@@ -212,6 +463,14 @@ describe("questions", () => {
     expect(f.starts[1]?.run.answers).toEqual([
       { questions: "1. Which copy?", answer: "The short one" },
     ]);
+  });
+
+  test("a resumed review that shutdown kills doesn't ask again", async () => {
+    f.reply(1, "author", "The short one");
+    await ticks(1);
+    await f.watcher.stop();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.slack).toHaveLength(1);
   });
 });
 

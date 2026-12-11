@@ -13,7 +13,7 @@ Add a label to a PR into `main`. You need write access, and the branch must be i
 | `review-3` | Claude and Codex on every commit, until a round finds nothing to fix               |
 | `review`   | The watcher picks one of these from the PR's size and what it changes (`level.ts`) |
 
-The review starts once CI passes. Fixes arrive as new commits on your branch, so pull before you carry on. You can keep pushing while it runs. One comment on the PR shows where it stands.
+The review starts once CI passes. Up to three reviews run at once (`MAX_RUNNING_AGENTS` in `watcher.ts`), and the rest wait, oldest request first. Fixes arrive as new commits on your branch, so pull before you carry on. You can keep pushing while it runs. One comment on the PR shows where it stands.
 
 - **Questions** arrive as a PR comment, with a Slack mention. Reply in a comment on the PR, not in Slack or an inline review thread.
 - **When it finishes** clean and CI passes, the PR is marked ready for review. If must-fix problems remain, it stays a draft and the comment lists them.
@@ -51,6 +51,6 @@ Create a macOS user for the watcher, log in as it, and turn on automatic login, 
 ## Running it
 
 - **Log:** `~/.alliance-review-watcher/watcher.log`. Each running or paused review's state is in `~/.alliance-review-watcher/runs/`. The last review agent's log for each PR is in `~/.alliance-review-watcher/agents/`; its reviewers' and fixers' logs are in the `alliance-review-pr-<number>` worktree, which goes when the review ends.
-- **Update:** `git pull`, `bun install`, then `launchctl kickstart -k gui/$(id -u)/com.alliance.review-watcher`. The agents read the skill from this checkout, not from the PR's branch.
-- **Restart:** a review that was running starts over, and one waiting for answers or CI carries on. After a crash or power loss, check for leftover agents with `pgrep -fl claude`.
+- **Update:** `git pull`, `bun install`, then `launchctl kickstart -k gui/$(id -u)/com.alliance.review-watcher`. When the update changes the LaunchAgent that `install` writes, run `install`, `launchctl bootout gui/$(id -u)/com.alliance.review-watcher` and the start command `install` prints in place of `kickstart`, which doesn't reread it. The agents read the skill from this checkout, not from the PR's branch.
+- **Restart:** a review whose agent left a result is published or reported, even after a crash, and any other review that was running starts over. One waiting for answers or CI carries on. After a crash or power loss, check for leftover agents with `pgrep -fl claude`.
 - **Stop:** `launchctl bootout gui/$(id -u)/com.alliance.review-watcher`.

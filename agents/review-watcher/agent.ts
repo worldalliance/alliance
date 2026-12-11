@@ -24,7 +24,6 @@ export type AgentStart = {
 };
 
 export interface ActiveAgent {
-  pr: number;
   finished(): boolean;
   stop(): Promise<void>;
 }
@@ -35,6 +34,8 @@ export interface Agents {
   worktree(pr: number): string;
   head(pr: number): Promise<string>;
   isAhead(pr: number, branch: string): Promise<boolean>;
+  /** Removes the last agent's result, so recovery can't mistake it for the next one's. */
+  clearResult(pr: number): void;
   start(input: AgentStart): ActiveAgent;
   progress(pr: number): string | null;
   outcome(pr: number): Result<Outcome, string>;
@@ -120,8 +121,14 @@ export function createAgents(options: {
     worktree,
 
     async createWorktree(run) {
-      await git(["fetch", "-q", "origin", "main"]);
-      await git(["fetch", "-q", "origin", `refs/heads/${run.branch}`]);
+      // --refmap= leaves origin/* alone, so this never loses a ref-lock race to an agent's fetch.
+      await git([
+        "fetch",
+        "-q",
+        "--refmap=",
+        "origin",
+        `refs/heads/${run.branch}`,
+      ]);
       const tip = await git(["rev-parse", "FETCH_HEAD"]);
       R.unwrap(
         await exec(
@@ -145,7 +152,10 @@ export function createAgents(options: {
 
     async isAhead(pr, branch) {
       const dir = worktree(pr);
-      await git(["fetch", "-q", "origin", `refs/heads/${branch}`], dir);
+      await git(
+        ["fetch", "-q", "--refmap=", "origin", `refs/heads/${branch}`],
+        dir,
+      );
       const isAncestor = await exec(
         ["git", "merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD"],
         { cwd: dir },
@@ -153,12 +163,15 @@ export function createAgents(options: {
       return isAncestor.ok;
     },
 
+    clearResult(pr) {
+      for (const stale of ["result.json", "progress.txt"]) {
+        rmSync(path.join(loopDir(pr), stale), { force: true });
+      }
+    },
+
     start({ run, resume, ciLog }) {
       const dir = loopDir(run.pr);
       mkdirSync(dir, { recursive: true });
-      for (const stale of ["result.json", "progress.txt"]) {
-        rmSync(path.join(dir, stale), { force: true });
-      }
       if (ciLog !== null) {
         writeFileSync(path.join(dir, "ci-failure.log"), ciLog);
       }
@@ -206,7 +219,7 @@ export function createAgents(options: {
         closeSync(errors);
         clearTimeout(limit);
       });
-      return { pr: run.pr, finished: () => done, stop };
+      return { finished: () => done, stop };
     },
 
     progress(pr) {
@@ -218,9 +231,13 @@ export function createAgents(options: {
 
     outcome(pr) {
       const file = path.join(loopDir(pr), "result.json");
-      return existsSync(file)
-        ? parseOutcome(readFileSync(file, "utf8"))
-        : R.failure("the agent ended without a result");
+      if (!existsSync(file))
+        return R.failure("the agent ended without a result");
+      const text = R.fromThrowable(
+        () => readFileSync(file, "utf8"),
+        (error) => `result.json can't be read: ${String(error)}`,
+      );
+      return R.flatMap(text, parseOutcome);
     },
   };
 }
