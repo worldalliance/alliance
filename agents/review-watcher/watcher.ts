@@ -22,6 +22,8 @@ const PUSH_SETTLE_MS = 90_000;
 
 const MAX_CI_FIXES = 2;
 
+const MAX_RUNNING_AGENTS = 3;
+
 /** Stops a run that keeps being resumed, such as by an agent that never takes in the author's pushes. */
 const MAX_AGENT_STARTS = 10;
 
@@ -41,7 +43,7 @@ type WatcherDeps = {
 };
 
 export class Watcher {
-  private active: ActiveAgent | null = null;
+  private readonly active = new Map<number, ActiveAgent>();
 
   constructor(private readonly deps: WatcherDeps) {}
 
@@ -83,7 +85,7 @@ export class Watcher {
   }
 
   async stop(): Promise<void> {
-    await this.active?.stop();
+    await Promise.all([...this.active.values()].map((agent) => agent.stop()));
   }
 
   /** One PR's failure is logged and retried next pass, leaving the others alone. */
@@ -166,7 +168,7 @@ export class Watcher {
       case StageKind.Queued:
         return;
       case StageKind.Reviewing: {
-        if (this.active?.pr === run.pr && !this.active.finished()) {
+        if (this.active.get(run.pr)?.finished() === false) {
           const progress = agents.progress(run.pr);
           await this.status(run, `Reviewing. ${progress ?? ""}`.trim());
           return;
@@ -186,15 +188,16 @@ export class Watcher {
   }
 
   private async startNext(): Promise<void> {
-    if (this.active !== null && !this.active.finished()) return;
-    this.active = null;
+    for (const [pr, agent] of this.active) {
+      if (agent.finished()) this.active.delete(pr);
+    }
     const queued = this.deps.store
       .list()
       .filter((run) => run.stage.kind === StageKind.Queued)
       .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
     for (const run of queued) {
+      if (this.active.size >= MAX_RUNNING_AGENTS) return;
       await this.guarded(run.pr, () => this.startIfReady(run));
-      if (this.active !== null) return;
     }
   }
 
@@ -284,7 +287,7 @@ export class Watcher {
       stage: { kind: StageKind.Reviewing },
     };
     store.save(reviewing);
-    this.active = agents.start({ run: reviewing, resume, ciLog });
+    this.active.set(run.pr, agents.start({ run: reviewing, resume, ciLog }));
     await this.status(reviewing, "Reviewing.");
   }
 
@@ -455,10 +458,8 @@ export class Watcher {
     run: Run,
     ending: { status: string; comment?: string; slack?: string },
   ): Promise<void> {
-    if (this.active?.pr === run.pr) {
-      await this.active.stop();
-      this.active = null;
-    }
+    await this.active.get(run.pr)?.stop();
+    this.active.delete(run.pr);
     const stage: Ending = {
       kind: StageKind.Ending,
       status: ending.status,

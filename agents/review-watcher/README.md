@@ -13,7 +13,7 @@ Add a label to a PR into `main`. You need write access, and the branch must be i
 | `review-3` | Claude and Codex on every commit, until a round finds nothing to fix               |
 | `review`   | The watcher picks one of these from the PR's size and what it changes (`level.ts`) |
 
-The review starts once CI passes. Fixes arrive as new commits on your branch, so pull before you carry on. You can keep pushing while it runs. One comment on the PR shows where it stands.
+The review starts once CI passes. Up to three reviews run at once, and the rest wait, oldest request first. Fixes arrive as new commits on your branch, so pull before you carry on. You can keep pushing while it runs. One comment on the PR shows where it stands.
 
 - **Questions** arrive as a PR comment, with a Slack mention. Reply in a comment on the PR, not in Slack or an inline review thread.
 - **When it finishes** clean and CI passes, the PR is marked ready for review. If must-fix problems remain, it stays a draft and the comment lists them.

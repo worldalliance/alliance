@@ -80,14 +80,13 @@ describe("asking for a review", () => {
     expect(f.starts).toHaveLength(1);
   });
 
-  test("runs one PR at a time, oldest request first", async () => {
-    f.addPull(2);
-    f.addPull(1);
+  test("runs three PRs at a time, oldest request first", async () => {
+    for (const pr of [4, 3, 2, 1]) f.addPull(pr);
     await ticks(2);
-    expect(f.starts.map((start) => start.run.pr)).toEqual([1]);
-    f.finish({});
+    expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2, 3]);
+    f.finish({}, 2);
     await ticks(1);
-    expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2]);
+    expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2, 3, 4]);
   });
 });
 

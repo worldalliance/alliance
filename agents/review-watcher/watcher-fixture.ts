@@ -34,8 +34,8 @@ export class Fixture {
   time = 1_000_000;
   failing = new Set<string>();
   files = [{ path: "a.ts", lines: 10 }];
-  private finished = false;
-  private result: Result<Outcome, string> = R.failure("no result");
+  private running = new Set<number>();
+  private results = new Map<number, Result<Outcome, string>>();
 
   watcher = this.createWatcher();
 
@@ -76,9 +76,9 @@ export class Fixture {
       .join("\n---\n");
   }
 
-  finish(outcome: Partial<Outcome> | null): void {
-    this.finished = true;
-    this.result =
+  /** Finishes the agent for `pr`, or every running agent when it's omitted. */
+  finish(outcome: Partial<Outcome> | null, pr?: number): void {
+    const result: Result<Outcome, string> =
       outcome === null
         ? R.failure("the agent ended without a result")
         : R.success({
@@ -88,6 +88,10 @@ export class Fixture {
             questions: "",
             ...outcome,
           });
+    for (const finished of pr === undefined ? [...this.running] : [pr]) {
+      this.running.delete(finished);
+      this.results.set(finished, result);
+    }
   }
 
   reply(pr: number, by: string, body: string): void {
@@ -195,18 +199,18 @@ export class Fixture {
       isAhead: async () => this.ahead,
       start: (input) => {
         this.starts.push(structuredClone(input));
-        this.finished = false;
+        const { pr } = input.run;
+        this.running.add(pr);
         return {
-          pr: input.run.pr,
-          finished: () => this.finished,
+          finished: () => !this.running.has(pr),
           stop: async () => {
-            this.stopped.push(input.run.pr);
-            this.finished = true;
+            this.stopped.push(pr);
+            this.running.delete(pr);
           },
         };
       },
       progress: () => "Round 1: 2 reviews",
-      outcome: () => this.result,
+      outcome: (pr) => this.results.get(pr) ?? R.failure("no result"),
     };
   }
 }

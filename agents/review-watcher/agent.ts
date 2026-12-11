@@ -24,7 +24,6 @@ export type AgentStart = {
 };
 
 export interface ActiveAgent {
-  pr: number;
   finished(): boolean;
   stop(): Promise<void>;
 }
@@ -206,7 +205,7 @@ export function createAgents(options: {
         closeSync(errors);
         clearTimeout(limit);
       });
-      return { pr: run.pr, finished: () => done, stop };
+      return { finished: () => done, stop };
     },
 
     progress(pr) {
