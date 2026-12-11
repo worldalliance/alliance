@@ -52,6 +52,26 @@ describe("mountKoraReview: moving through the pairs", () => {
     expect(withdrawButton()).toBeNull();
   });
 
+  it("hides the info button while the host says so, on later screens too", async () => {
+    const info = () =>
+      el.querySelector<HTMLButtonElement>('[aria-label="About this project"]')!;
+    mount({
+      assignment: assignment(["SAMPLE-01", "SAMPLE-02"]),
+      onInfo: vi.fn(),
+    });
+    await tick(10);
+    handle!.setInfoHidden(true);
+    expect(info().hidden).toBe(true);
+    await tick(1300);
+    const first = info();
+    await rankAndSave();
+    await tick(10);
+    expect(info()).not.toBe(first);
+    expect(info().hidden).toBe(true);
+    handle!.setInfoHidden(false);
+    expect(info().hidden).toBe(false);
+  });
+
   it("fires onComplete exactly once, after the exit survey and a save", async () => {
     const opts = mount({
       assignment: assignment(["SAMPLE-01"]),
