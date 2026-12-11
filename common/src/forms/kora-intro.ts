@@ -87,7 +87,7 @@ export type KoraIntroUnfilled = {
   gap: KoraIntroGap;
 };
 
-/** The display blocks of a Kora review action's task form that need data its intro doesn't load. */
+/** The display blocks of a Kora review action's task form that need data its intro doesn't show. */
 export const koraIntroUnfilled = (schema: FormSchema): KoraIntroUnfilled[] =>
   schema.pages.flatMap((page, pageIndex) =>
     page.fields.filter(isDisplayBlock).flatMap((block) => {
