@@ -94,7 +94,11 @@ export function useKoraIntroPages(form: FormSchema): KoraIntroPages {
     readOnly: false,
     signedIn: true,
   });
-  const previous = usePreviousAnswerSources({ schema, signedIn: true });
+  const previous = usePreviousAnswerSources({
+    schema,
+    signedIn: true,
+    conditionsOnly: true,
+  });
 
   if (context.failed || validators.failed || previous.previousAnswersFailed) {
     return { status: KoraIntroStatus.Failed };

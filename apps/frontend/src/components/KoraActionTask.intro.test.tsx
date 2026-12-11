@@ -481,3 +481,25 @@ test("rereads whether the member reviewed a transcript once they finish one", as
   fireEvent.click(await screen.findByRole("button", { name: INFO }));
   await screen.findByRole("heading", { name: "Welcome back" });
 });
+
+test("shows the intro when a previous-answer block's form can't be read", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.sourceAnswersReply = () => new Response(null, { status: 500 });
+  kora.introForm = [
+    {
+      fields: [
+        header("About this study"),
+        {
+          type: "display",
+          kind: "previousAnswer",
+          id: "previous",
+          sourceFormId: 9,
+          sourceFieldId: "x",
+        },
+      ],
+    },
+  ];
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "About this study" });
+});

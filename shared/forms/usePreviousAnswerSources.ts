@@ -83,6 +83,8 @@ export function usePreviousAnswerSources(args: {
   previewUserId?: string | number | null;
   /** A guest has no responses to read. */
   signedIn: boolean;
+  /** Only the forms conditions read, for a caller that shows no answers. */
+  conditionsOnly?: boolean;
 }): {
   previousAnswerSchemas: Record<number, FormSchema>;
   previousAnswerData: Record<number, Record<string, unknown>>;
@@ -94,11 +96,11 @@ export function usePreviousAnswerSources(args: {
   /** Set while any read's last load failed. */
   previousAnswersFailed: boolean;
 } {
-  const { schema, previewUserId, signedIn } = args;
+  const { schema, previewUserId, signedIn, conditionsOnly = false } = args;
 
   const sourceFormIds = useMemo(() => {
     const ids = new Set<number>();
-    for (const page of schema.pages) {
+    for (const page of conditionsOnly ? [] : schema.pages) {
       for (const element of page.fields) {
         if (isDisplayBlock(element) && element.kind === "previousAnswer") {
           if (element.sourceFormId) {
@@ -121,7 +123,7 @@ export function usePreviousAnswerSources(args: {
       ids.add(id);
     }
     return Array.from(ids);
-  }, [schema]);
+  }, [schema, conditionsOnly]);
 
   // Each open form loads its own sources, so a form opened later never shows
   // answers another open form loaded before a submission.
