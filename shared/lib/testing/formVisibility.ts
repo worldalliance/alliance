@@ -83,6 +83,7 @@ export const GUEST_ACCOUNT = {
   firstContractSignedAt: null,
   completedActionCount: 0,
   groupIds: [],
+  reviewedKoraTranscript: false,
 } as const;
 
 export const NO_SOURCES_READY: SourceHistories = {

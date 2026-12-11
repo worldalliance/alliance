@@ -8,6 +8,7 @@ import { CommunityInvite } from "src/community/entities/community-invite.entity"
 import { Community } from "src/community/entities/community.entity";
 import { EventLogModule } from "src/eventlog/eventlog.module";
 import { ImagesModule } from "src/images/images.module";
+import { KoraAssignmentTranscript } from "src/kora/entities/kora-assignment-transcript.entity";
 import { MailModule } from "src/mail/mail.module";
 import { MmsModule } from "src/mms/mms.module";
 import { NotifsModule } from "src/notifs/notifs.module";
@@ -69,6 +70,7 @@ import { IsUserAlreadyExist } from "./validators/user-already-exists.validator";
       AmbassadorProgramInteraction,
       AmbassadorProgramMember,
       Friend,
+      KoraAssignmentTranscript,
       Notification,
       OnetimeInvite,
       Tag,

@@ -1,5 +1,4 @@
 import {
-  koraIntroConditions,
   KoraIntroGap,
   koraIntroQuestions,
   koraIntroUnfilled,
@@ -50,7 +49,6 @@ function KoraIntroBanners({ taskFormId }: { taskFormId: number | null }) {
   const schema =
     taskFormWithSchema(useAdminTaskForm(taskFormId))?.schema ?? null;
   const questions = schema ? koraIntroQuestions(schema) : [];
-  const conditions = schema ? koraIntroConditions(schema) : [];
   const unfilled = schema ? koraIntroUnfilled(schema) : [];
   return (
     <>
@@ -74,24 +72,10 @@ function KoraIntroBanners({ taskFormId }: { taskFormId: number | null }) {
           </ul>
         </Banner>
       )}
-      {conditions.length > 0 && (
-        <Banner tone={BannerTone.Warning}>
-          <p>
-            The intro ignores show and hide conditions: every member sees these.
-          </p>
-          <ul className="mt-1 list-disc pl-5">
-            {conditions.map(({ pageNumber, block }, index) => (
-              <li key={index}>
-                Page {pageNumber}: {block ?? "the whole page"}
-              </li>
-            ))}
-          </ul>
-        </Banner>
-      )}
       {unfilled.length > 0 && (
         <Banner tone={BannerTone.Warning}>
           <p>
-            The intro loads no answers, variables or location, so these show
+            The intro fills in no answers, variables or location, so these show
             differently from the form.
           </p>
           <ul className="mt-1 list-disc pl-5">

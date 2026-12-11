@@ -22,6 +22,8 @@ export type AccountConditionExtras = {
   completedActionCount?: number;
   /** Ids of the live groups the user is a member of; undefined is none. */
   groupIds?: readonly number[];
+  /** Undefined is treated as false, as for a guest. */
+  reviewedKoraTranscript?: boolean;
 };
 
 export function evaluateAccountCondition(
@@ -69,6 +71,10 @@ export function evaluateAccountCondition(
           : groupIds.includes(cond.communityId);
       return cond.inGroup ? member : !member;
     }
+    case "reviewedKoraTranscript":
+      return (
+        cond.reviewedKoraTranscript === (extras.reviewedKoraTranscript ?? false)
+      );
     default:
       cond satisfies never;
       return false;

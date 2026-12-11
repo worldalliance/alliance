@@ -180,6 +180,7 @@ export function useMobileFormState({
     firstContractSignedAt,
     completedActionCount,
     groupIds,
+    reviewedKoraTranscript,
     isLoading: visibilityContextLoading,
     failed: visibilityContextFailed,
   } = useVisibilityContext(schema, {
@@ -251,6 +252,7 @@ export function useMobileFormState({
     firstContractSignedAt,
     completedActionCount,
     groupIds,
+    reviewedKoraTranscript,
     visibilityInputs: {
       pending: {
         visibilityContext: visibilityContextLoading,

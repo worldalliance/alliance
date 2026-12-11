@@ -61,3 +61,20 @@ describe("inGroup condition", () => {
     expect(parse("3")).toBe(false);
   });
 });
+
+describe("reviewedKoraTranscript condition", () => {
+  it("compares with whether the member reviewed one, counting unknown as not", () => {
+    const has = {
+      kind: "reviewedKoraTranscript",
+      reviewedKoraTranscript: true,
+    } as const;
+    const hasNot = { ...has, reviewedKoraTranscript: false } as const;
+    for (const extras of [{}, { reviewedKoraTranscript: false }]) {
+      expect(evaluateAccountCondition(has, extras)).toBe(false);
+      expect(evaluateAccountCondition(hasNot, extras)).toBe(true);
+    }
+    const extras = { reviewedKoraTranscript: true };
+    expect(evaluateAccountCondition(has, extras)).toBe(true);
+    expect(evaluateAccountCondition(hasNot, extras)).toBe(false);
+  });
+});

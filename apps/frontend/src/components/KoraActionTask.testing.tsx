@@ -35,8 +35,10 @@ export const kora = {
   shares: [] as unknown[],
   shareRefused: false,
   /** The action's task form pages, or null for an action with no task form. */
-  introForm: null as { fields: unknown[] }[] | null,
+  introForm: null as { fields: unknown[]; visibleIfFormula?: unknown }[] | null,
   introFormRefused: false,
+  reviewedKoraTranscript: false,
+  contextRefused: false,
   member: testAuthUser,
 };
 
@@ -100,6 +102,17 @@ export function serveKoraTask() {
                   ...page,
                 })),
               },
+            }),
+      "GET /user/myvisibilitycontext": () =>
+        kora.contextRefused
+          ? new Response(null, { status: 403 })
+          : Response.json({
+              userHasCity: false,
+              userPropertyHasValue: {},
+              firstContractSignedAt: null,
+              completedActionCount: 0,
+              groupIds: [],
+              reviewedKoraTranscript: kora.reviewedKoraTranscript,
             }),
       [`GET /actions/${action.id}/kora-review`]: () =>
         Response.json({
@@ -207,6 +220,8 @@ export function serveKoraTask() {
       shareRefused: false,
       introForm: null,
       introFormRefused: false,
+      reviewedKoraTranscript: false,
+      contextRefused: false,
       member: testAuthUser,
     });
     localStorage.setItem(INTRO_KEY, "true");

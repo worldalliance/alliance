@@ -18,18 +18,9 @@ export const TASK_FORM_IS_KORA_INTRO: Record<`${ActionTaskKind}`, boolean> = {
   kora_review: true,
 };
 
-export type KoraIntroFormPage = { id: string; blocks: DisplayBlock[] };
-
-/**
- * The pages of a Kora review action's task form that have display blocks, with
- * those blocks. When there are any, they are the action's intro in place of
- * the built-in pages.
- */
-export const koraIntroFormPages = (schema: FormSchema): KoraIntroFormPage[] =>
-  schema.pages.flatMap((page) => {
-    const blocks = page.fields.filter(isDisplayBlock);
-    return blocks.length > 0 ? [{ id: page.id, blocks }] : [];
-  });
+/** Whether a Kora review action's task form has display blocks, which make it the action's intro in place of the built-in pages. */
+export const koraIntroHasContent = (schema: FormSchema): boolean =>
+  schema.pages.some((page) => page.fields.some(isDisplayBlock));
 
 export type KoraIntroQuestion = { pageNumber: number; label: string | null };
 
@@ -44,30 +35,11 @@ export const koraIntroQuestions = (schema: FormSchema): KoraIntroQuestion[] =>
 const describeBlock = (block: DisplayBlock): string =>
   elementInternalDescriptor(block, { typeQualified: true, maxTextLength: 60 });
 
-export type KoraIntroCondition = {
-  pageNumber: number;
-  /** The block's description, or null when the condition is the page's own. */
-  block: string | null;
-};
-
-/** The pages and display blocks of a Kora review action's task form that have show/hide conditions, which its intro ignores. */
-export const koraIntroConditions = (schema: FormSchema): KoraIntroCondition[] =>
-  schema.pages.flatMap((page, pageIndex) => {
-    const pageNumber = pageIndex + 1;
-    return [
-      ...(page.visibleIfFormula ? [{ pageNumber, block: null }] : []),
-      ...page.fields
-        .filter(isDisplayBlock)
-        .filter((block) => block.visibleIfFormula)
-        .map((block) => ({ pageNumber, block: describeBlock(block) })),
-    ];
-  });
-
 /** Why the intro shows a block differently from the task form. */
 export enum KoraIntroGap {
   /** The intro computes no variables, so their references show as written. */
   Variable = "variable",
-  /** The intro loads no previous answers or location, so the block is empty. */
+  /** The intro shows no previous answers or location, so the block is empty. */
   MemberData = "memberData",
 }
 

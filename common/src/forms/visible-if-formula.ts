@@ -108,6 +108,15 @@ const conditionInGroupSchema = z.strictObject({
   communityId: z.number().int().positive().optional(),
 });
 
+/**
+ * True when the user has (`reviewedKoraTranscript: true`) or hasn't (`reviewedKoraTranscript: false`)
+ * finished reviewing at least one Kora transcript, whichever task it came from.
+ */
+const conditionReviewedKoraTranscriptSchema = z.strictObject({
+  kind: z.literal("reviewedKoraTranscript"),
+  reviewedKoraTranscript: z.boolean(),
+});
+
 export const conditionSchema = z.discriminatedUnion("kind", [
   conditionEqualsSchema,
   conditionIncludesOptionSchema,
@@ -122,6 +131,7 @@ export const conditionSchema = z.discriminatedUnion("kind", [
   conditionFirstContractSignedSchema,
   conditionCompletedActionCountSchema,
   conditionInGroupSchema,
+  conditionReviewedKoraTranscriptSchema,
 ]);
 
 export type Condition = z.infer<typeof conditionSchema>;
@@ -148,6 +158,7 @@ export const CONDITION_KIND_IS_ACCOUNT_DERIVED = {
   firstContractSigned: true,
   completedActionCount: true,
   inGroup: true,
+  reviewedKoraTranscript: true,
 } as const satisfies Record<ConditionKind, boolean>;
 
 /**
@@ -203,6 +214,7 @@ export function conditionFieldReference(
     case "firstContractSigned":
     case "completedActionCount":
     case "inGroup":
+    case "reviewedKoraTranscript":
       return null;
     default:
       // A kind added in a newer build reads nothing this build can follow.

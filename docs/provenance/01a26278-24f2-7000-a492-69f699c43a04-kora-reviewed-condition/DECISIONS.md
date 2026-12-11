@@ -1,0 +1,10 @@
+# Decisions
+
+- **One condition kind, `reviewedKoraTranscript`, with a boolean.** `false` is "has not reviewed any", as `userHasCity` does. The value comes from the member's visibility context, so the server strips hidden answers by the same verdict clients show. (agent decision)
+- **What counts:** a `kora_assignment_transcript` row with status `done` in a live assignment whose reviewer is the member. Opted-out, pending and released transcripts don't count. Reviews made as a non-member on the Kora site don't either, since `KoraReviewer` never links the two. (agent decision, following the requirement)
+- **The user service queries the Kora entity directly** instead of importing `KoraModule`, as it does for `Community`, which avoids a module cycle. (agent decision)
+- **The Kora intro obeys every condition kind**, not only the new one. It uses the hooks ordinary forms use for the visibility context, validators, other forms' answers and device, and the task flow's helpers that skip empty pages and drop a header whose blocks are all hidden. The Form tab warning that conditions are ignored is therefore removed. Variables, previous-answer blocks and locations still aren't filled in. (agent decision)
+- **A form whose every page is hidden from a member goes straight to the review** and counts as seen. The built-in intro is the fallback only for a form with no content, since staff who wrote conditions chose what each member sees. (agent decision)
+- **Intro pages stay as they were when opened**, so a condition that changes meanwhile, such as finishing a transcript in another tab or resizing the window, can't remove the page being read. (agent decision)
+- **A condition input that fails to load shows the intro's load error with a retry**, rather than guessing that the member is new. (agent decision)
+- **Rollout.** Mobile builds that don't know the condition refuse an ordinary form that uses it (`findUnknownConditionKind`), as they did for `inGroup`. Kora intros are unaffected, since mobile shows them in a WebView of the web frontend. (reconstructed from existing code)

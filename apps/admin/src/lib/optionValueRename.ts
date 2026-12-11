@@ -100,6 +100,7 @@ const mapConditionForOptionValue = (
     case "firstContractSigned":
     case "hasValue":
     case "inGroup":
+    case "reviewedKoraTranscript":
     case "outputBlockVisible":
     case "userHasCity":
     case "userPropertyHasValue":

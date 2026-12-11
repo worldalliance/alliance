@@ -155,3 +155,87 @@ test("shows the member their own content in the task-form intro", async () => {
   await begin();
   await screen.findByRole("heading", { name: "For this member" });
 });
+
+const reviewedKora = (reviewedKoraTranscript: boolean) => ({
+  conditions: { a: { kind: "reviewedKoraTranscript", reviewedKoraTranscript } },
+  formula: "a",
+});
+
+const text = (id: string, visibleIfFormula?: unknown) => ({
+  type: "display",
+  kind: "text",
+  id,
+  text: id,
+  visibleIfFormula,
+});
+
+const conditionalIntro = () => [
+  { fields: [header("New here")], visibleIfFormula: reviewedKora(false) },
+  { fields: [header("Welcome back")], visibleIfFormula: reviewedKora(true) },
+  {
+    fields: [
+      header("This week"),
+      text("For everyone"),
+      header("Last week's results"),
+      text("Your results", reviewedKora(true)),
+    ],
+  },
+];
+
+test("shows a member who reviewed Kora transcripts before the pages and blocks for them", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = conditionalIntro();
+  kora.reviewedKoraTranscript = true;
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "Welcome back" });
+  fireEvent.click(introButton(taskFlow.next));
+  screen.getByRole("heading", { name: "This week" });
+  screen.getByRole("heading", { name: "Last week's results" });
+  screen.getByText("Your results");
+  introButton(taskFlow.continue);
+});
+
+test("shows a member new to Kora their own page, without a header whose blocks are hidden", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = conditionalIntro();
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "New here" });
+  fireEvent.click(introButton(taskFlow.next));
+  screen.getByRole("heading", { name: "This week" });
+  screen.getByText("For everyone");
+  expect(
+    screen.queryByRole("heading", { name: "Last week's results" }),
+  ).toBeNull();
+  expect(screen.queryByText("Your results")).toBeNull();
+  introButton(taskFlow.continue);
+});
+
+test("goes straight to the review when the intro has no page for the member", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = [
+    { fields: [header("Welcome back")], visibleIfFormula: reviewedKora(true) },
+  ];
+  renderTask(action);
+  await begin();
+  await waitFor(() => {
+    const review = document.querySelector(".kr-app");
+    expect(review).not.toBeNull();
+    expect(review?.closest(".hidden")).toBeNull();
+  });
+  expect(screen.queryByRole("heading", { name: "Welcome back" })).toBeNull();
+});
+
+test("says the intro failed to load when the member's conditions can't be read, and retries", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = conditionalIntro();
+  kora.contextRefused = true;
+  renderTask(action);
+  await begin();
+  await screen.findByText(KORA_INTRO_LOAD_FAILED);
+  expect(screen.queryByRole("heading", { name: "New here" })).toBeNull();
+  kora.contextRefused = false;
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await screen.findByRole("heading", { name: "New here" });
+});

@@ -55,6 +55,7 @@ const remapConditionFieldReferences = (
     case "firstContractSigned":
     case "completedActionCount":
     case "inGroup":
+    case "reviewedKoraTranscript":
       return condition;
     default:
       condition satisfies never;

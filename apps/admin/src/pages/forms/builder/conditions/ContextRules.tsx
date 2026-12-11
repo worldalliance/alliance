@@ -199,6 +199,34 @@ export function CompletedActionsRule({
   );
 }
 
+export function KoraReviewRule({
+  condition,
+  onChange,
+}: RuleProps<"reviewedKoraTranscript">) {
+  return (
+    <Field
+      label="Kora transcripts"
+      help="Counts finished transcripts from any Kora task, including this one, even if the member didn't complete the task."
+    >
+      {(control) => (
+        <Select
+          {...control}
+          value={String(condition.reviewedKoraTranscript)}
+          onChange={(event) =>
+            onChange({
+              ...condition,
+              reviewedKoraTranscript: event.target.value === "true",
+            })
+          }
+        >
+          <option value="true">has reviewed at least one</option>
+          <option value="false">has not reviewed any</option>
+        </Select>
+      )}
+    </Field>
+  );
+}
+
 export type OutputBlockOption = { id: string; label: string };
 
 export function OutputBlockRule({

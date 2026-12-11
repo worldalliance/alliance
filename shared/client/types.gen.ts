@@ -1050,6 +1050,7 @@ export type MyVisibilityContextDto = {
     firstContractSignedAt?: string;
     completedActionCount: number;
     groupIds: Array<number>;
+    reviewedKoraTranscript: boolean;
 };
 
 export type AdminUserListItemDto = {
