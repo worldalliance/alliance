@@ -171,6 +171,7 @@ export default function KoraIntroGate({
   }) => ReactNode;
 }) {
   const [open, setOpen] = useState(() => !koraIntroSeen(seenKey));
+  const [opens, setOpens] = useState(0);
   const [hasPages, setHasPages] = useState<boolean | null>(
     introActionId === null ? true : null,
   );
@@ -188,6 +189,8 @@ export default function KoraIntroGate({
         open && <IntroPages pages={BUILT_IN_PAGES} onDone={done} />
       ) : (
         <ActionIntroPages
+          // Remounted on each open, so the pages come from conditions read since, or show why they couldn't be.
+          key={opens}
           actionId={introActionId}
           open={open}
           onDone={done}
@@ -197,7 +200,10 @@ export default function KoraIntroGate({
       <div ref={ref} className={open ? "hidden" : "contents"}>
         {children({
           open,
-          show: () => setOpen(true),
+          show: () => {
+            setOpens(opens + 1);
+            setOpen(true);
+          },
           infoHidden: hasPages !== true,
         })}
       </div>

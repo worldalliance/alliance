@@ -463,6 +463,16 @@ const chooseRadio = (review: HTMLElement, label: string) => {
   input.dispatchEvent(new Event("change"));
 };
 
+async function openReview() {
+  renderTask(action);
+  await begin();
+  return waitFor(() => {
+    const app = document.querySelector<HTMLElement>(".kr-app");
+    expect(app).not.toBeNull();
+    return app!;
+  });
+}
+
 /** Grades the review's one transcript and submits it, which asks for the next. */
 async function reviewTranscript(review: HTMLElement) {
   await waitFor(() => toolButton(review, /^\s*Next\s*$/)!.click());
@@ -485,18 +495,25 @@ test("rereads whether the member reviewed a transcript once they finish one", as
   kora.introForm = [
     { fields: [header("Welcome back")], visibleIfFormula: reviewedKora(true) },
   ];
-  renderTask(action);
-  await begin();
-  const review = await waitFor(() => {
-    const app = document.querySelector<HTMLElement>(".kr-app");
-    expect(app).not.toBeNull();
-    return app!;
-  });
+  const review = await openReview();
   expect(screen.queryByRole("button", { name: INFO })).toBeNull();
   kora.reviewedKoraTranscript = true;
   await reviewTranscript(review);
   fireEvent.click(await screen.findByRole("button", { name: INFO }));
   await screen.findByRole("heading", { name: "Welcome back" });
+});
+
+test("says the reopened intro failed to load when the member's conditions can't be reread", async () => {
+  kora.introForm = [
+    { fields: [header("New here")], visibleIfFormula: reviewedKora(false) },
+  ];
+  const review = await openReview();
+  kora.reviewedKoraTranscript = true;
+  kora.contextRefused = true;
+  await reviewTranscript(review);
+  fireEvent.click(await screen.findByRole("button", { name: INFO }));
+  await screen.findByText(KORA_INTRO_LOAD_FAILED);
+  expect(screen.queryByRole("heading", { name: "New here" })).toBeNull();
 });
 
 test("shows the intro when a previous-answer block's form can't be read", async () => {
