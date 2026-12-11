@@ -13,6 +13,11 @@ export const PASSED: Check = {
   conclusion: "SUCCESS",
 };
 export const FAILED: Check = { ...PASSED, conclusion: "FAILURE" };
+export const PENDING: Check = {
+  __typename: "CheckRun",
+  name: "typecheck",
+  status: "IN_PROGRESS",
+};
 
 const HEAD = "head-after-review";
 

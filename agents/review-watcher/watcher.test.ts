@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { OutcomeKind, Tier } from "./outcome";
 import { Resume, StageKind } from "./run";
-import { FAILED, Fixture, PASSED } from "./watcher-fixture";
+import { FAILED, Fixture, PASSED, PENDING } from "./watcher-fixture";
 
 const SETTLED_MS = 120_000;
 
@@ -184,11 +184,7 @@ describe("stopping the watcher", () => {
     f.addPull(1, { statusCheckRollup: [FAILED] });
     await ticks(1);
     const before = f.bodies(1);
-    f.change(1, {
-      statusCheckRollup: [
-        { ...PASSED, status: "IN_PROGRESS", conclusion: null },
-      ],
-    });
+    f.change(1, { statusCheckRollup: [PENDING] });
     holdPass();
     await stopWhileHeld();
     expect(f.bodies(1)).toBe(before);
