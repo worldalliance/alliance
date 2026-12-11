@@ -245,7 +245,7 @@ function FormIntroPages({
     status === KoraIntroStatus.Ready && intro.pages.length === 0;
   useEffect(() => {
     if (nothingToShow) onDone();
-  }, [nothingToShow]);
+  }, [nothingToShow, onDone]);
   switch (status) {
     case KoraIntroStatus.Failed:
       return (
