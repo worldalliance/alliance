@@ -44,6 +44,7 @@ type WatcherDeps = {
 
 export class Watcher {
   private readonly active = new Map<number, ActiveAgent>();
+  private stopping = false;
 
   constructor(private readonly deps: WatcherDeps) {}
 
@@ -85,6 +86,7 @@ export class Watcher {
   }
 
   async stop(): Promise<void> {
+    this.stopping = true;
     await Promise.all([...this.active.values()].map((agent) => agent.stop()));
   }
 
@@ -281,6 +283,8 @@ export class Watcher {
       }
       ciLog = logs.join("\n\n");
     }
+    // No await between this check and the spawn, so stop() can't miss an agent.
+    if (this.stopping) return;
     const reviewing: Run = {
       ...run,
       agentStarts: run.agentStarts + 1,

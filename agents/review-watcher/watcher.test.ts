@@ -88,6 +88,28 @@ describe("asking for a review", () => {
     await ticks(1);
     expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2, 3, 4]);
   });
+
+  test("ending one review leaves the others running", async () => {
+    f.addPull(1);
+    f.addPull(2);
+    await ticks(1);
+    f.change(1, { labels: [] });
+    await ticks(1);
+    expect(f.stopped).toEqual([1]);
+    expect(f.run(2)?.stage.kind).toBe(StageKind.Reviewing);
+    f.finish({}, 2);
+    await ticks(1);
+    expect(f.pushes).toEqual(["branch-2"]);
+  });
+
+  test("a review doesn't start once the watcher is stopping", async () => {
+    f.addPull(1);
+    const tick = f.watcher.tick();
+    await f.watcher.stop();
+    await tick;
+    expect(f.starts).toEqual([]);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
 });
 
 describe("a running review", () => {
