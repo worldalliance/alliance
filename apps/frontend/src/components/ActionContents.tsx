@@ -86,6 +86,7 @@ const ActionContents = () => {
   }
 
   const nextEvent = getNextEvent(action);
+  const inPreview = !!action.viewer?.staffPreview;
 
   const handleShareAction = () =>
     copyActionShareText({
@@ -163,7 +164,7 @@ const ActionContents = () => {
         )}
         {showActionPageTaskSection(action) && (
           <div className="flex flex-col">
-            {loggedInMode && activeFollowUpForms.length > 0 && (
+            {loggedInMode && !inPreview && activeFollowUpForms.length > 0 && (
               <div className="flex flex-col gap-y-4 mb-6">
                 <p className="text-title-small">Follow-up</p>
                 {activeFollowUpForms.map((fuf) => (
@@ -191,7 +192,11 @@ const ActionContents = () => {
                   Questions and comments about this action that other members
                   would find helpful.
                 </p>
-                <Comments objectId={action.id} type={"action"} />
+                <Comments
+                  objectId={action.id}
+                  type={"action"}
+                  showForm={!inPreview}
+                />
               </div>
             )}
           </>
