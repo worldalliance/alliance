@@ -155,6 +155,7 @@ export class MemberVisibilityService {
         visibilityContext.firstContractSignedAt?.toISOString() ?? null,
       completedActionCount: visibilityContext.completedActionCount,
       groupIds: visibilityContext.groupIds,
+      reviewedKoraTranscript: visibilityContext.reviewedKoraTranscript,
     };
   }
 

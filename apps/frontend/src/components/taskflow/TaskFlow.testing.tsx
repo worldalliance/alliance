@@ -178,6 +178,7 @@ export const serveTaskFlow = () => {
           firstContractSignedAt: null,
           completedActionCount: 0,
           groupIds: [],
+          reviewedKoraTranscript: false,
         });
       },
       "GET /actions/slug/:id": () => Response.json(serverAction),

@@ -4,10 +4,12 @@ import {
   userValuePropertyPresence,
 } from "@alliance/common/forms/user-properties";
 import type { AccountDerivedConditionKind } from "@alliance/common/forms/visible-if-formula";
+import { KoraReviewStatus } from "@alliance/common/kora";
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { PrerequisiteProgressService } from "src/actions/prerequisite-progress.service";
 import { Community } from "src/community/entities/community.entity";
+import { KoraAssignmentTranscript } from "src/kora/entities/kora-assignment-transcript.entity";
 import { type Repository } from "typeorm";
 import { MyVisibilityContext } from "./dto/user-visibility-context.dto";
 import {
@@ -25,6 +27,8 @@ export class UserVisibilityContextService {
     private readonly contractEventRepository: Repository<ContractEvent>,
     @InjectRepository(Community)
     private readonly communityRepository: Repository<Community>,
+    @InjectRepository(KoraAssignmentTranscript)
+    private readonly koraTranscriptReviewRepository: Repository<KoraAssignmentTranscript>,
     private readonly prerequisiteProgressService: PrerequisiteProgressService,
   ) {}
 
@@ -72,6 +76,14 @@ export class UserVisibilityContextService {
       order: { id: "ASC" },
     });
     return groups.map((group) => group.id);
+  }
+
+  /** Whether the member finished reviewing any Kora transcript, whether or not they completed its task. */
+  hasReviewedKoraTranscript(userId: number): Promise<boolean> {
+    return this.koraTranscriptReviewRepository.existsBy({
+      status: KoraReviewStatus.Done,
+      assignment: { reviewer: { userId } },
+    });
   }
 
   /**
@@ -140,6 +152,9 @@ export class UserVisibilityContextService {
         completedActionCount: await this.getCompletedActionCount(userId),
       }),
       inGroup: async () => ({ groupIds: await this.getGroupIds(userId) }),
+      reviewedKoraTranscript: async () => ({
+        reviewedKoraTranscript: await this.hasReviewedKoraTranscript(userId),
+      }),
     };
 
     const requested = kinds
@@ -157,6 +172,7 @@ export class UserVisibilityContextService {
         firstContractSignedAt: null,
         completedActionCount: 0,
         groupIds: [],
+        reviewedKoraTranscript: false,
       },
     );
   }

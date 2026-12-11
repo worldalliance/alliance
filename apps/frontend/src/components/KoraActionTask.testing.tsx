@@ -20,6 +20,12 @@ import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import KoraActionTask from "./KoraActionTask";
 
+const passingValidator = (): Response | Promise<Response> =>
+  Response.json({ isValid: true }, { status: 201 });
+
+const noSourceAnswers = (): Response | Promise<Response> =>
+  new Response(null, { status: 404 });
+
 /** What the served API answers, reset before each test. */
 export const kora = {
   phase: KoraReviewPhase.Reviewing,
@@ -35,8 +41,14 @@ export const kora = {
   shares: [] as unknown[],
   shareRefused: false,
   /** The action's task form pages, or null for an action with no task form. */
-  introForm: null as { fields: unknown[] }[] | null,
+  introForm: null as { fields: unknown[]; visibleIfFormula?: unknown }[] | null,
   introFormRefused: false,
+  reviewedKoraTranscript: false,
+  contextRefused: false,
+  /** The reply to any validator a condition runs. */
+  validatorReply: passingValidator,
+  /** The member's answers to any other form a condition reads. */
+  sourceAnswersReply: noSourceAnswers,
   member: testAuthUser,
 };
 
@@ -101,6 +113,20 @@ export function serveKoraTask() {
                 })),
               },
             }),
+      "GET /user/myvisibilitycontext": () =>
+        kora.contextRefused
+          ? new Response(null, { status: 403 })
+          : Response.json({
+              userHasCity: false,
+              userPropertyHasValue: {},
+              firstContractSignedAt: null,
+              completedActionCount: 0,
+              groupIds: [],
+              reviewedKoraTranscript: kora.reviewedKoraTranscript,
+            }),
+      "POST /tasks/runValidator/:id": () => kora.validatorReply(),
+      "GET /tasks/slug/:id": () => new Response(null, { status: 404 }),
+      "GET /tasks/myResponse/:id": () => kora.sourceAnswersReply(),
       [`GET /actions/${action.id}/kora-review`]: () =>
         Response.json({
           phase: kora.phase,
@@ -172,6 +198,9 @@ export function serveKoraTask() {
       },
       "PUT /kora/review/assignments/as1/export": () =>
         Response.json({ completed: false, removed: [] }),
+      // Never answers, leaving the tool waiting after the transcript it just saved.
+      "POST /kora/review/assignments/as1/next": () =>
+        new Promise<Response>(() => {}),
       [`GET /actions/${action.id}/kora-review/output`]: () =>
         Response.json(koraOutput()),
       [`POST /actions/${action.id}/kora-review/share`]: async ({ request }) => {
@@ -207,6 +236,10 @@ export function serveKoraTask() {
       shareRefused: false,
       introForm: null,
       introFormRefused: false,
+      reviewedKoraTranscript: false,
+      contextRefused: false,
+      validatorReply: passingValidator,
+      sourceAnswersReply: noSourceAnswers,
       member: testAuthUser,
     });
     localStorage.setItem(INTRO_KEY, "true");

@@ -17,6 +17,7 @@ export type VisibilityContext = {
   firstContractSignedAt: string | null;
   completedActionCount: number;
   groupIds: number[];
+  reviewedKoraTranscript: boolean;
   isLoading: boolean;
   /** This mount's fetch failed, so the values above are stale or defaults. */
   failed: boolean;
@@ -55,7 +56,7 @@ export function hasSettledSinceMount(
 /**
  * The viewer's account-derived values consumed by form visibility conditions
  * (`userHasCity`, `userPropertyHasValue`, `firstContractSigned`,
- * `completedActionCount`, `inGroup`): the viewer's from
+ * `completedActionCount`, `inGroup`, `reviewedKoraTranscript`): the viewer's from
  * `GET /user/myvisibilitycontext`, or, for an admin previewing as a member
  * (`previewUserId`), that member's from `GET /user/:id/visibilitycontext` —
  * the same values the server uses when stripping hidden answers at
@@ -119,6 +120,7 @@ export function useVisibilityContext(
       firstContractSignedAt: data?.firstContractSignedAt ?? null,
       completedActionCount: data?.completedActionCount ?? 0,
       groupIds: data?.groupIds ?? [],
+      reviewedKoraTranscript: data?.reviewedKoraTranscript ?? false,
       isLoading,
       failed,
     }),

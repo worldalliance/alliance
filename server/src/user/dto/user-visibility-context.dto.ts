@@ -41,14 +41,15 @@ export type MyVisibilityContext = {
   firstContractSignedAt: Date | null;
   completedActionCount: number;
   groupIds: number[];
+  reviewedKoraTranscript: boolean;
 };
 
 /**
  * User-account-derived values consumed by form visibility conditions
  * (`userHasCity`, `userPropertyHasValue`, `firstContractSigned`,
- * `completedActionCount`, `inGroup`). Mirrors the server-side extras used when
- * stripping hidden answers at submission, so clients preview the same
- * visibility the server enforces.
+ * `completedActionCount`, `inGroup`, `reviewedKoraTranscript`). Mirrors the
+ * server-side extras used when stripping hidden answers at submission, so
+ * clients preview the same visibility the server enforces.
  */
 export class MyVisibilityContextDto {
   @ApiProperty()
@@ -66,6 +67,9 @@ export class MyVisibilityContextDto {
   @ApiProperty({ type: Number, isArray: true })
   groupIds: number[];
 
+  @ApiProperty()
+  reviewedKoraTranscript: boolean;
+
   constructor(input: MyVisibilityContext) {
     this.userHasCity = input.userHasCity;
     this.userPropertyHasValue = new UserPropertyPresenceDto(
@@ -74,5 +78,6 @@ export class MyVisibilityContextDto {
     this.firstContractSignedAt = input.firstContractSignedAt ?? undefined;
     this.completedActionCount = input.completedActionCount;
     this.groupIds = input.groupIds;
+    this.reviewedKoraTranscript = input.reviewedKoraTranscript;
   }
 }

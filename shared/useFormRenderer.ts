@@ -201,6 +201,7 @@ export function useFormVisibility(args: {
   firstContractSignedAt: string | null;
   completedActionCount: number;
   groupIds: readonly number[];
+  reviewedKoraTranscript: boolean;
   /**
    * Selections drop only once none of these is set. Verdicts not yet requested
    * are read from `visibilityValidatorResults`.
@@ -227,6 +228,7 @@ export function useFormVisibility(args: {
     firstContractSignedAt,
     completedActionCount,
     groupIds,
+    reviewedKoraTranscript,
     visibilityInputs,
   } = args;
 
@@ -245,6 +247,7 @@ export function useFormVisibility(args: {
       firstContractSignedAt,
       completedActionCount,
       groupIds,
+      reviewedKoraTranscript,
     }),
     [
       effectiveDeviceType,
@@ -256,6 +259,7 @@ export function useFormVisibility(args: {
       firstContractSignedAt,
       completedActionCount,
       groupIds,
+      reviewedKoraTranscript,
     ],
   );
 

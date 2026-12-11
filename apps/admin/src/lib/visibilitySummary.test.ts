@@ -165,6 +165,14 @@ describe("summarizeVisibility", () => {
       "first contract signed on or after 2026-01-01T00:00:00.000Z",
     ],
     [{ kind: "completedActionCount", atLeast: 2 }, "completed actions ≥ 2"],
+    [
+      { kind: "reviewedKoraTranscript", reviewedKoraTranscript: true },
+      "user has reviewed a Kora transcript",
+    ],
+    [
+      { kind: "reviewedKoraTranscript", reviewedKoraTranscript: false },
+      "user has not reviewed any Kora transcript",
+    ],
   ])("describes %j", (condition, expected) => {
     expect(
       summarizeVisibility(

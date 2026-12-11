@@ -1,8 +1,8 @@
-import { formSchema } from "@alliance/common/forms/form-schema";
 import {
-  koraIntroFormPages,
-  type KoraIntroFormPage,
-} from "@alliance/common/forms/kora-intro";
+  formSchema,
+  type FormSchema,
+} from "@alliance/common/forms/form-schema";
+import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
 import { computeActiveUserKey } from "@alliance/shared/formrenderer";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { useAction } from "@alliance/shared/lib/useAction";
@@ -12,7 +12,15 @@ import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import projectOverview from "../assets/kora-project-overview.png";
 import { useAuth } from "../lib/AuthContext";
 import { YouTubeEmbed } from "./AllianceIntroYouTubeEmbed";
@@ -21,6 +29,12 @@ import LoadFailed from "./LoadFailed";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 import { TaskFlowPage } from "./taskflow/TaskFlowScreen";
+import {
+  KoraIntroStatus,
+  useKoraIntroPages,
+  type KoraFormIntroPage,
+  type KoraIntroPages,
+} from "./useKoraIntroPages";
 
 const KORA_VIDEO_ID = "3CkSRdX5xxg";
 
@@ -103,10 +117,10 @@ const BUILT_IN_PAGES: IntroPage[] = KORA_INTRO_PAGES.map((page) => ({
 
 const NO_VARIABLES: ReadonlyMap<string, string> = new Map();
 
-// The intro evaluates no conditions and loads no variables, previous answers
-// or location; the admin Form tab warns about blocks that need them.
+// The intro loads no variables, previous answers or location to show; the admin
+// Form tab warns about blocks that need them.
 const formIntroPage = (params: {
-  page: KoraIntroFormPage;
+  page: KoraFormIntroPage;
   activeUserKey: string | undefined;
 }): IntroPage => ({
   key: params.page.id,
@@ -115,7 +129,7 @@ const formIntroPage = (params: {
       <FormPage
         elements={params.page.blocks}
         activeUserKey={params.activeUserKey}
-        isElementCurrentlyVisible={() => true}
+        isElementCurrentlyVisible={params.page.isVisible}
         variableValues={NO_VARIABLES}
         blockProps={{}}
         fieldRef={() => () => {}}
@@ -149,83 +163,187 @@ export default function KoraIntroGate({
   seenKey: string;
   /** The action whose task form is the intro when it has display blocks; null for the built-in pages. */
   introActionId: number | null;
-  children: (intro: { open: boolean; show: () => void }) => ReactNode;
+  children: (intro: {
+    open: boolean;
+    show: () => void;
+    /** Whether to hide the Info button `show` backs, while the intro is loading or has no page for the reader. */
+    infoHidden: boolean;
+  }) => ReactNode;
 }) {
   const [open, setOpen] = useState(() => !koraIntroSeen(seenKey));
+  const [opens, setOpens] = useState(0);
+  const [hasPages, setHasPages] = useState<boolean | null>(
+    introActionId === null ? true : null,
+  );
   const ref = useRef<HTMLDivElement>(null);
-  const done = () => {
+  const done = useCallback(() => {
     localStorage.setItem(seenKey, "true");
     setOpen(false);
     requestAnimationFrame(() =>
       ref.current?.querySelector<HTMLElement>("[data-kora-info]")?.focus(),
     );
-  };
+  }, [seenKey]);
   return (
     <>
-      {open &&
-        (introActionId === null ? (
-          <IntroPages pages={BUILT_IN_PAGES} onDone={done} />
-        ) : (
-          <ActionIntroPages actionId={introActionId} onDone={done} />
-        ))}
+      {introActionId === null ? (
+        open && <IntroPages pages={BUILT_IN_PAGES} onDone={done} />
+      ) : (
+        <ActionIntroPages
+          // Remounted on each open, so the pages come from conditions read since, or show why they couldn't be.
+          key={opens}
+          actionId={introActionId}
+          open={open}
+          onDone={done}
+          onPagesKnown={setHasPages}
+        />
+      )}
       <div ref={ref} className={open ? "hidden" : "contents"}>
-        {children({ open, show: () => setOpen(true) })}
+        {children({
+          open,
+          show: () => {
+            setOpens(opens + 1);
+            setOpen(true);
+          },
+          infoHidden: hasPages !== true,
+        })}
       </div>
     </>
   );
 }
 
+type ActionIntroProps = {
+  open: boolean;
+  onDone: () => void;
+  /** Called with whether the intro has a page for the reader, null while that's loading. */
+  onPagesKnown: (hasPages: boolean | null) => void;
+};
+
+/** Loads while closed too, so the gate knows whether the intro has a page to reopen. */
 function ActionIntroPages({
   actionId,
+  open,
   onDone,
-}: {
-  actionId: number;
-  onDone: () => void;
-}) {
-  const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
+  onPagesKnown,
+}: ActionIntroProps & { actionId: number }) {
   const action = useAction(actionId);
   const taskFormId = action.data?.taskFormId ?? null;
   const form = useTaskForm(taskFormId);
-  const formPages = useMemo(
-    () =>
-      form.data
-        ? koraIntroFormPages(formSchema.parse(form.data.schema)).map((page) =>
-            formIntroPage({ page, activeUserKey }),
-          )
-        : null,
-    [form.data, activeUserKey],
+  const [attempt, setAttempt] = useState(0);
+  const schema = useMemo(
+    () => (form.data ? formSchema.parse(form.data.schema) : null),
+    [form.data],
   );
   const failed = action.isError ? action : form.isError ? form : null;
+  const builtIn =
+    (action.data !== undefined && taskFormId === null) ||
+    (schema !== null && !koraIntroHasContent(schema));
+  const settledHere = failed !== null || builtIn;
+  useEffect(() => {
+    if (settledHere) onPagesKnown(true);
+  }, [settledHere, onPagesKnown]);
   if (failed) {
     return (
-      <IntroFrame onClose={onDone}>
-        <div role="alert">
-          <LoadFailed
-            message={KORA_INTRO_LOAD_FAILED}
-            onRetry={() => void failed.refetch()}
-            retrying={failed.isFetching}
-          />
-        </div>
-      </IntroFrame>
+      open && (
+        <IntroLoadFailed
+          onClose={onDone}
+          onRetry={() => void failed.refetch()}
+          retrying={failed.isFetching}
+        />
+      )
     );
   }
-  if (action.data && taskFormId === null) {
-    return <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
-  }
-  if (formPages === null) {
-    return (
-      <IntroFrame onClose={onDone}>
-        <div className="flex justify-center py-12" aria-busy>
-          <Spinner />
-        </div>
-      </IntroFrame>
-    );
-  }
+  if (builtIn)
+    return open && <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
+  if (schema === null) return open && <IntroLoading onClose={onDone} />;
   return (
-    <IntroPages
-      pages={formPages.length > 0 ? formPages : BUILT_IN_PAGES}
+    <FormIntroPages
+      key={attempt}
+      schema={schema}
+      open={open}
       onDone={onDone}
+      onPagesKnown={onPagesKnown}
+      onRetry={() => setAttempt(attempt + 1)}
     />
+  );
+}
+
+/** Null while loading. A failed load counts as having pages, so Info can show its retry. */
+function introHasPages(intro: KoraIntroPages): boolean | null {
+  switch (intro.status) {
+    case KoraIntroStatus.Loading:
+      return null;
+    case KoraIntroStatus.Failed:
+      return true;
+    case KoraIntroStatus.Ready:
+      return intro.pages.length > 0;
+    default:
+      throw new Error(`unknown status: ${intro satisfies never}`);
+  }
+}
+
+function FormIntroPages({
+  schema,
+  open,
+  onDone,
+  onPagesKnown,
+  onRetry,
+}: ActionIntroProps & { schema: FormSchema; onRetry: () => void }) {
+  const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
+  const intro = useKoraIntroPages(schema);
+  const { status } = intro;
+  const hasPages = introHasPages(intro);
+  useEffect(() => onPagesKnown(hasPages), [hasPages, onPagesKnown]);
+  if (!open) return null;
+  switch (status) {
+    case KoraIntroStatus.Failed:
+      return (
+        <IntroLoadFailed onClose={onDone} onRetry={onRetry} retrying={false} />
+      );
+    case KoraIntroStatus.Loading:
+      return <IntroLoading onClose={onDone} />;
+    case KoraIntroStatus.Ready:
+      return (
+        <IntroPages
+          pages={intro.pages.map((page) =>
+            formIntroPage({ page, activeUserKey }),
+          )}
+          onDone={onDone}
+        />
+      );
+    default:
+      throw new Error(`unknown status: ${status satisfies never}`);
+  }
+}
+
+function IntroLoadFailed({
+  onClose,
+  onRetry,
+  retrying,
+}: {
+  onClose: () => void;
+  onRetry: () => void;
+  retrying: boolean;
+}) {
+  return (
+    <IntroFrame onClose={onClose}>
+      <div role="alert">
+        <LoadFailed
+          message={KORA_INTRO_LOAD_FAILED}
+          onRetry={onRetry}
+          retrying={retrying}
+        />
+      </div>
+    </IntroFrame>
+  );
+}
+
+function IntroLoading({ onClose }: { onClose: () => void }) {
+  return (
+    <IntroFrame onClose={onClose}>
+      <div className="flex justify-center py-12" aria-busy>
+        <Spinner />
+      </div>
+    </IntroFrame>
   );
 }
 
@@ -258,15 +376,22 @@ function IntroFrame({
   );
 }
 
-/** Finishing or closing the pages calls `onDone`. */
+/** Finishing or closing the pages calls `onDone`, as does opening with none. */
 function IntroPages({
-  pages,
+  pages: openedPages,
   onDone,
 }: {
   pages: IntroPage[];
   onDone: () => void;
 }) {
+  // Kept as opened, so a condition that changes meanwhile can't remove the page being read.
+  const [pages] = useState(openedPages);
   const [index, setIndex] = useState(0);
+  const empty = pages.length === 0;
+  useEffect(() => {
+    if (empty) onDone();
+  }, [empty, onDone]);
+  if (empty) return null;
   const page = pages[index];
   const last = index === pages.length - 1;
   return (

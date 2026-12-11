@@ -237,6 +237,7 @@ export function useWebFormState({
     firstContractSignedAt: visibilityContext.firstContractSignedAt,
     completedActionCount: visibilityContext.completedActionCount,
     groupIds: visibilityContext.groupIds,
+    reviewedKoraTranscript: visibilityContext.reviewedKoraTranscript,
     visibilityInputs: {
       pending: {
         visibilityContext: visibilityContext.isLoading,

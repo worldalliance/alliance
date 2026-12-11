@@ -11,6 +11,7 @@ import {
 } from "@alliance/kora-review/parse";
 import "@alliance/kora-review/style.css";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
+import { useInvalidateVisibilityContext } from "@alliance/shared/lib/useVisibilityContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   clearKoraCloseFailure,
@@ -37,6 +38,7 @@ export function KoraReviewTool({
   onClose,
   onWithdraw,
   onInfo,
+  infoHidden = false,
 }: {
   options: KoraToolOptions;
   onComplete: () => void;
@@ -46,6 +48,8 @@ export function KoraReviewTool({
   onWithdraw?: () => void;
   /** Given, the tool's screens show an Info button. */
   onInfo?: () => void;
+  /** Hides the Info button without remounting the tool. */
+  infoHidden?: boolean;
 }) {
   const mountAt = useRef<HTMLDivElement>(null);
   const handle = useRef<KoraReviewHandle | null>(null);
@@ -62,6 +66,8 @@ export function KoraReviewTool({
   const informed = useRef(onInfo);
   informed.current = onInfo;
   const hasInfo = onInfo !== undefined;
+  const hidingInfo = useRef(infoHidden);
+  hidingInfo.current = infoHidden;
 
   useEffect(() => {
     if (!mountAt.current) return;
@@ -83,6 +89,7 @@ export function KoraReviewTool({
       onWithdraw: withdrawable ? () => withdrawing.current?.() : undefined,
       onInfo: hasInfo ? () => informed.current?.() : undefined,
     });
+    mounted.setInfoHidden(hidingInfo.current);
     handle.current = mounted;
     const unregisterFlush = registerKoraWebViewFlush(mounted.flush);
     // Registered until the unmount's save settles, so a close waits on it.
@@ -94,6 +101,7 @@ export function KoraReviewTool({
       });
     };
   }, [options, closable, withdrawable, hasInfo]);
+  useEffect(() => handle.current?.setInfoHidden(infoHidden), [infoHidden]);
 
   return (
     <>
@@ -126,14 +134,17 @@ export function KoraAssignmentReview({
   onClose,
   onWithdraw,
   onInfo,
+  infoHidden,
 }: {
   state: KoraReviewStateDto;
   onComplete: () => void;
   onClose: () => void;
   onWithdraw?: () => void;
   onInfo?: () => void;
+  infoHidden?: boolean;
 }) {
   const assignment = state.assignment;
+  const invalidateVisibilityContext = useInvalidateVisibilityContext();
   const options = useMemo(
     (): KoraToolOptions | null =>
       assignment
@@ -155,7 +166,11 @@ export function KoraAssignmentReview({
             collectExitSurvey: !assignment.extra,
             optOutCategories: parseKoraCategories(state.optOutCategories),
             save: (exported) => saveKoraExport(assignment.id, { ...exported }),
-            next: () => nextKoraTranscript(assignment.id),
+            // Called once the finished transcript is saved, which can make `reviewedKoraTranscript` true.
+            next: () => {
+              invalidateVisibilityContext();
+              return nextKoraTranscript(assignment.id);
+            },
             stop:
               assignment.budgetSeconds === null
                 ? () => stopKoraAssignment(assignment.id)
@@ -167,6 +182,7 @@ export function KoraAssignmentReview({
       state.reviewerId,
       state.collectProfile,
       state.optOutCategories,
+      invalidateVisibilityContext,
     ],
   );
   return (
@@ -177,6 +193,7 @@ export function KoraAssignmentReview({
         onClose={onClose}
         onWithdraw={onWithdraw}
         onInfo={onInfo}
+        infoHidden={infoHidden}
       />
     )
   );

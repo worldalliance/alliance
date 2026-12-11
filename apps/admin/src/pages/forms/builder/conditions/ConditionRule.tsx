@@ -6,6 +6,7 @@ import {
   CompletedActionsRule,
   DeviceRule,
   FirstContractSignedRule,
+  KoraReviewRule,
   OutputBlockRule,
   UserHasCityRule,
   UserPropertyRule,
@@ -49,6 +50,8 @@ function ruleTitle(condition: Condition): string {
       return "Completed tasks";
     case "inGroup":
       return "Group";
+    case "reviewedKoraTranscript":
+      return "Kora review";
     default:
       throw new Error(
         `unknown condition: ${JSON.stringify(condition satisfies never)}`,
@@ -115,6 +118,8 @@ function RuleBody({
       return <CompletedActionsRule condition={shown} onChange={set} />;
     case "inGroup":
       return <GroupRule condition={shown} onChange={set} />;
+    case "reviewedKoraTranscript":
+      return <KoraReviewRule condition={shown} onChange={set} />;
     default:
       throw new Error(
         `unknown condition: ${JSON.stringify(shown satisfies never)}`,

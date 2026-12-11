@@ -131,6 +131,13 @@ export function AddRuleMenu({
             label: "Group",
             create: (): Condition => ({ kind: "inGroup", inGroup: true }),
           },
+          {
+            label: "Kora review",
+            create: (): Condition => ({
+              kind: "reviewedKoraTranscript",
+              reviewedKoraTranscript: true,
+            }),
+          },
         ]
       : [
           {
