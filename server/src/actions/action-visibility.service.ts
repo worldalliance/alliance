@@ -250,7 +250,8 @@ export class ActionVisibilityService {
    * The actions whose pages open for each user, among the ones asked about for
    * that user, by user id. Loads each action, user, and saved cohort decision
    * once for the batch; a cohort action still evaluates its live cohort per
-   * member the saved decisions don't admit.
+   * member the saved decisions don't admit, and an unarchived action that
+   * doesn't otherwise open for a member costs one authorship query.
    */
   async openableActionIdsForUsers(params: {
     actionIdsByUser: ReadonlyMap<number, Iterable<number>>;
