@@ -282,6 +282,23 @@ test("shows the intro when only a question's conditions can't be read", async ()
   await screen.findByRole("heading", { name: "About this study" });
 });
 
+test("shows the intro when only a page of questions has conditions that can't be read", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = [
+    {
+      fields: [
+        { type: "input", kind: "textarea", id: "q", label: "Never shown" },
+      ],
+      visibleIfFormula: reviewedKora(true),
+    },
+    { fields: [header("About this study")] },
+  ];
+  kora.contextRefused = true;
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "About this study" });
+});
+
 test("shows no intro page until the validators its conditions run have answered", async () => {
   localStorage.removeItem(INTRO_KEY);
   const asked = Promise.withResolvers<void>();

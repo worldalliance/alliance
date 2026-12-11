@@ -76,14 +76,16 @@ function koraIntroPagesFor(
 
 /** A Kora review action's intro pages for the signed-in member. Remount to retry a failed load. */
 export function useKoraIntroPages(form: FormSchema): KoraIntroPages {
-  // Without the questions, whose conditions the intro never evaluates, so what only they need isn't loaded.
+  // Without the questions, or the pages that hold only questions, whose conditions the intro never evaluates, so what only they need isn't loaded.
   const schema = useMemo(
     () => ({
       ...form,
-      pages: form.pages.map((page) => ({
-        ...page,
-        fields: page.fields.filter(isDisplayBlock),
-      })),
+      pages: form.pages
+        .map((page) => ({
+          ...page,
+          fields: page.fields.filter(isDisplayBlock),
+        }))
+        .filter((page) => page.fields.length > 0),
     }),
     [form],
   );
