@@ -1,6 +1,6 @@
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { expect, test } from "bun:test";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { expect, onTestFinished, test } from "bun:test";
 import { testAuthUser } from "../stories/testData";
 import { KORA_INTRO_BACK, KORA_INTRO_LOAD_FAILED } from "./KoraActionIntro";
 import {
@@ -12,6 +12,8 @@ import {
   serveKoraTask,
 } from "./KoraActionTask.testing";
 import { KORA_INTRO_PAGES } from "./koraIntroPages";
+
+declare const happyDOM: { setViewport: (viewport: { width: number }) => void };
 
 serveKoraTask();
 
@@ -260,4 +262,57 @@ test("shows the intro when only a question's conditions can't be read", async ()
   renderTask(action);
   await begin();
   await screen.findByRole("heading", { name: "About this study" });
+});
+
+test("shows no intro page until the validators its conditions run have answered", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  const asked = Promise.withResolvers<void>();
+  const reply = Promise.withResolvers<Response>();
+  kora.validatorReply = () => {
+    asked.resolve();
+    return reply.promise;
+  };
+  kora.introForm = [
+    {
+      fields: [header("For some members")],
+      visibleIfFormula: {
+        conditions: {
+          a: { kind: "validator", validatorId: 3, resultEquals: true },
+        },
+        formula: "a",
+      },
+    },
+    { fields: [header("For everyone")] },
+  ];
+  renderTask(action);
+  await begin();
+  await asked.promise;
+  expect(screen.queryByRole("heading", { name: "For everyone" })).toBeNull();
+  reply.resolve(Response.json({ isValid: true }, { status: 201 }));
+  await screen.findByRole("heading", { name: "For some members" });
+});
+
+test("keeps the page being read when its condition stops holding", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  const width = window.innerWidth;
+  onTestFinished(() => happyDOM.setViewport({ width }));
+  happyDOM.setViewport({ width: 1280 });
+  kora.introForm = [
+    { fields: [header("On any device")] },
+    {
+      fields: [header("On a computer")],
+      visibleIfFormula: {
+        conditions: { a: { kind: "deviceType", deviceType: ["desktop"] } },
+        formula: "a",
+      },
+    },
+  ];
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "On any device" });
+  fireEvent.click(introButton(taskFlow.next));
+  screen.getByRole("heading", { name: "On a computer" });
+  act(() => happyDOM.setViewport({ width: 400 }));
+  screen.getByRole("heading", { name: "On a computer" });
+  introButton(taskFlow.continue);
 });
