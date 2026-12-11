@@ -55,8 +55,8 @@ export default function KoraActionReview(props: ReviewProps) {
         <Review
           {...props}
           introOpen={intro.open}
-          introPending={intro.pending}
           onInfo={intro.show}
+          infoHidden={intro.infoHidden}
         />
       )}
     </KoraIntroGate>
@@ -69,13 +69,13 @@ function Review({
   onViewTasks,
   onWithdrawn,
   onInfo,
+  infoHidden,
   introOpen,
-  introPending,
   ...props
 }: ReviewProps & {
-  onInfo: (() => void) | null;
+  onInfo: () => void;
+  infoHidden: boolean;
   introOpen: boolean;
-  introPending: boolean;
 }) {
   const queryClient = useQueryClient();
   const [extra, setExtra] = useState(props.extra ?? false);
@@ -111,8 +111,7 @@ function Review({
       <TaskFlowPage footer={footer}>{children}</TaskFlowPage>
     </>
   );
-  // The tool remounts if its Info button comes or goes, so it waits to know.
-  if (query.isPending || introPending) {
+  if (query.isPending) {
     return page(
       <div className={cn(FLOW_COLUMN, "flex justify-center py-12")}>
         <Spinner />
@@ -162,7 +161,8 @@ function Review({
           <KoraAssignmentReview
             state={state}
             onClose={onClose}
-            onInfo={onInfo ?? undefined}
+            onInfo={onInfo}
+            infoHidden={infoHidden}
             onWithdraw={extra ? undefined : () => setWithdrawOpen(true)}
             onComplete={() =>
               extra

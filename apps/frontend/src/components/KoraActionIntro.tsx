@@ -165,20 +165,14 @@ export default function KoraIntroGate({
   introActionId: number | null;
   children: (intro: {
     open: boolean;
-    /** Null when the intro has no page for the reader. */
-    show: (() => void) | null;
-    /** Whether the intro is still loading, so `show` isn't settled yet. */
-    pending: boolean;
+    show: () => void;
+    /** Whether to hide the Info button `show` backs, while the intro is loading or has no page for the reader. */
+    infoHidden: boolean;
   }) => ReactNode;
 }) {
   const [open, setOpen] = useState(() => !koraIntroSeen(seenKey));
-  // Settled once, so the review's Info button doesn't come or go while it's open.
   const [hasPages, setHasPages] = useState<boolean | null>(
     introActionId === null ? true : null,
-  );
-  const settle = useCallback(
-    (settled: boolean) => setHasPages((known) => known ?? settled),
-    [],
   );
   const ref = useRef<HTMLDivElement>(null);
   const done = useCallback(() => {
@@ -197,14 +191,14 @@ export default function KoraIntroGate({
           actionId={introActionId}
           open={open}
           onDone={done}
-          onSettled={settle}
+          onPagesKnown={setHasPages}
         />
       )}
       <div ref={ref} className={open ? "hidden" : "contents"}>
         {children({
           open,
-          show: hasPages ? () => setOpen(true) : null,
-          pending: hasPages === null,
+          show: () => setOpen(true),
+          infoHidden: hasPages !== true,
         })}
       </div>
     </>
@@ -214,8 +208,8 @@ export default function KoraIntroGate({
 type ActionIntroProps = {
   open: boolean;
   onDone: () => void;
-  /** Called with whether the intro has a page for the reader, once that's known. */
-  onSettled: (hasPages: boolean) => void;
+  /** Called with whether the intro has a page for the reader, null while that's loading. */
+  onPagesKnown: (hasPages: boolean | null) => void;
 };
 
 /** Loads while closed too, so the gate knows whether the intro has a page to reopen. */
@@ -223,7 +217,7 @@ function ActionIntroPages({
   actionId,
   open,
   onDone,
-  onSettled,
+  onPagesKnown,
 }: ActionIntroProps & { actionId: number }) {
   const action = useAction(actionId);
   const taskFormId = action.data?.taskFormId ?? null;
@@ -239,8 +233,8 @@ function ActionIntroPages({
     (schema !== null && !koraIntroHasContent(schema));
   const settledHere = failed !== null || builtIn;
   useEffect(() => {
-    if (settledHere) onSettled(true);
-  }, [settledHere, onSettled]);
+    if (settledHere) onPagesKnown(true);
+  }, [settledHere, onPagesKnown]);
   if (failed) {
     return (
       open && (
@@ -261,7 +255,7 @@ function ActionIntroPages({
       schema={schema}
       open={open}
       onDone={onDone}
-      onSettled={onSettled}
+      onPagesKnown={onPagesKnown}
       onRetry={() => setAttempt(attempt + 1)}
     />
   );
@@ -285,16 +279,14 @@ function FormIntroPages({
   schema,
   open,
   onDone,
-  onSettled,
+  onPagesKnown,
   onRetry,
 }: ActionIntroProps & { schema: FormSchema; onRetry: () => void }) {
   const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
   const intro = useKoraIntroPages(schema);
   const { status } = intro;
   const hasPages = introHasPages(intro);
-  useEffect(() => {
-    if (hasPages !== null) onSettled(hasPages);
-  }, [hasPages, onSettled]);
+  useEffect(() => onPagesKnown(hasPages), [hasPages, onPagesKnown]);
   const nothingToShow = open && hasPages === false;
   useEffect(() => {
     if (nothingToShow) onDone();

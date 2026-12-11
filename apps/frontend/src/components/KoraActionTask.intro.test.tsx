@@ -362,3 +362,56 @@ test("keeps the page being read when its condition stops holding", async () => {
   screen.getByRole("heading", { name: "On a computer" });
   introButton(taskFlow.continue);
 });
+
+const desktopOnly = (text: string) => ({
+  fields: [header(text)],
+  visibleIfFormula: {
+    conditions: { a: { kind: "deviceType", deviceType: ["desktop"] } },
+    formula: "a",
+  },
+});
+
+test("shows a member who read the intro their review while its conditions load", async () => {
+  localStorage.setItem(INTRO_KEY, "true");
+  const reply = Promise.withResolvers<Response>();
+  kora.validatorReply = () => reply.promise;
+  kora.introForm = [
+    {
+      fields: [header("For some members")],
+      visibleIfFormula: {
+        conditions: {
+          a: { kind: "validator", validatorId: 3, resultEquals: true },
+        },
+        formula: "a",
+      },
+    },
+  ];
+  renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  const review = document.querySelector(".kr-app");
+  expect(screen.queryByRole("button", { name: INFO })).toBeNull();
+  reply.resolve(Response.json({ isValid: true }, { status: 201 }));
+  await screen.findByRole("button", { name: INFO });
+  expect(document.querySelector(".kr-app")).toBe(review);
+});
+
+test("shows Info once a page holds for the member, and hides it when none does", async () => {
+  localStorage.setItem(INTRO_KEY, "true");
+  const width = window.innerWidth;
+  onTestFinished(() => happyDOM.setViewport({ width }));
+  happyDOM.setViewport({ width: 400 });
+  kora.introForm = [desktopOnly("On a computer")];
+  renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  const review = document.querySelector(".kr-app");
+  expect(screen.queryByRole("button", { name: INFO })).toBeNull();
+  act(() => happyDOM.setViewport({ width: 1280 }));
+  await screen.findByRole("button", { name: INFO });
+  act(() => happyDOM.setViewport({ width: 400 }));
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: INFO })).toBeNull(),
+  );
+  expect(document.querySelector(".kr-app")).toBe(review);
+});
