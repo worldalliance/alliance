@@ -1,5 +1,11 @@
+import { R } from "@alliance/common/result";
 // eslint-disable-next-line api-client/named-hooks-only -- one-off request whose result no query cache holds
-import { appHealthCheck, SignInDto } from "@alliance/shared/client";
+import {
+  appHealthCheck,
+  passwordlessLoginAsAdmin,
+  SignInDto,
+} from "@alliance/shared/client";
+import { offersPasswordlessLogin } from "@alliance/sharedweb/lib/config";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../lib/AuthContext";
 
@@ -11,6 +17,7 @@ const LoginPage: React.FC = () => {
     mode: "cookie",
   });
   const [error, setError] = useState<string | null>(null);
+  const [continuing, setContinuing] = useState(false);
   const [checkingServer, setCheckingServer] = useState<boolean>(true);
 
   useEffect(() => {
@@ -48,6 +55,21 @@ const LoginPage: React.FC = () => {
     }
   };
 
+  const continueAsAdmin = async () => {
+    if (continuing) return;
+    setError(null);
+    setContinuing(true);
+    const loggedIn = await R.fromPromise(
+      passwordlessLoginAsAdmin({ throwOnError: true }),
+    );
+    if (loggedIn.ok) {
+      window.location.assign("/");
+      return;
+    }
+    setError("Couldn't log in. Try again.");
+    setContinuing(false);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-surface-2">
       <div className="flex flex-col flex-grow items-center justify-center">
@@ -67,6 +89,16 @@ const LoginPage: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
+                {offersPasswordlessLogin() && (
+                  <button
+                    className="w-full flex justify-center text-center py-2 bg-fg text-surface rounded-md font-medium aria-disabled:opacity-60"
+                    type="button"
+                    aria-disabled={continuing}
+                    onClick={() => void continueAsAdmin()}
+                  >
+                    {continuing ? "Logging in…" : "Continue as admin"}
+                  </button>
+                )}
                 <div>
                   <input
                     className="w-full rounded-md border border-line-strong p-3"

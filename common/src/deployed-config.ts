@@ -52,6 +52,9 @@ export type DeploymentSpec = {
   /** It holds the team's third-party secrets: mail, SMS, push, sign-in, AI
    * detection, PostHog queries and Slack. */
   teamSecrets: boolean;
+  /** Its login pages let anyone in as any member without a password. Only for a
+   * deployment that lets nobody but the team reach it and holds no real data. */
+  passwordlessLogin: boolean;
 };
 
 const staging: DeployedConfig = {
@@ -76,6 +79,7 @@ const deployments: Record<Deployment, DeploymentSpec> = {
     config: staging,
     rds: true,
     teamSecrets: true,
+    passwordlessLogin: false,
   },
   [Deployment.Production]: {
     nodeEnv: NodeEnv.Production,
@@ -95,6 +99,7 @@ const deployments: Record<Deployment, DeploymentSpec> = {
     },
     rds: true,
     teamSecrets: true,
+    passwordlessLogin: false,
   },
   // Runs any branch, so it holds nothing that reaches staging's or
   // production's data, nor any secret that could send a message.
@@ -110,6 +115,7 @@ const deployments: Record<Deployment, DeploymentSpec> = {
     },
     rds: false,
     teamSecrets: false,
+    passwordlessLogin: true,
   },
 };
 

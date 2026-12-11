@@ -23,6 +23,7 @@ describe("webRuntimeConfigFor", () => {
           VITE_ALT_APP_URL: `https://${config.ALT_DOMAIN_NAME}`,
           VITE_PUBLIC_POSTHOG_KEY: config.POSTHOG_KEY,
           VITE_PUBLIC_POSTHOG_HOST: `https://${config.DOMAIN_NAME}/events/`,
+          passwordlessLogin: false,
         },
       });
     },
@@ -35,6 +36,7 @@ describe("webRuntimeConfigFor", () => {
         environment: NodeEnv.Staging,
         VITE_API_URL: "https://thurs.thealliance.org",
         VITE_ALT_APP_URL: "https://thurs.worldalliance.org",
+        passwordlessLogin: true,
       },
     });
   });
