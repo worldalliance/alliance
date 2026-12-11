@@ -104,16 +104,6 @@ describe("asking for a review", () => {
     await ticks(1);
     expect(f.pushes).toEqual(["branch-2"]);
   });
-
-  test("stopping the watcher stops every review, even when one fails to stop", async () => {
-    f.addPull(1);
-    f.addPull(2);
-    await ticks(1);
-    f.failing.add("stop 1");
-    await f.watcher.stop();
-    expect(f.stopped).toEqual([2]);
-    expect(f.logs).toContain("PR 1: stop 1 failed");
-  });
 });
 
 describe("stopping the watcher", () => {
@@ -136,6 +126,37 @@ describe("stopping the watcher", () => {
     release();
     await stopping;
   }
+
+  test("stops every review, even when one fails to stop", async () => {
+    f.addPull(1);
+    f.addPull(2);
+    await ticks(1);
+    f.failing.add("stop 1");
+    await f.watcher.stop();
+    expect(f.stopped).toEqual([2]);
+    expect(f.logs).toContain("PR 1: stop 1 failed");
+  });
+
+  test("handles the other reviews when one's result can't be read", async () => {
+    f.addPull(1);
+    f.addPull(2);
+    await ticks(1);
+    f.finish({}, 2);
+    f.failing.add("outcome 1");
+    await f.watcher.stop();
+    expect(f.pushes).toEqual(["branch-2"]);
+  });
+
+  test("handles a finished review when the pass in progress fails", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({});
+    f.failing.add("openPullRequests");
+    const tick = f.watcher.tick().catch(() => {});
+    await f.watcher.stop();
+    await tick;
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
 
   test("starts no pass once stopped", async () => {
     f.addPull(1);
@@ -308,6 +329,22 @@ describe("a running review", () => {
     expect(f.bodies(1)).toContain("Review stopped");
     expect(f.slack).toHaveLength(1);
     expect(f.starts).toHaveLength(1);
+  });
+
+  test("a restart publishes a review whose agent had finished", async () => {
+    f.finish({});
+    f.watcher = f.createWatcher();
+    await f.watcher.recover();
+    expect(f.worktrees.size).toBe(1);
+    await ticks(1);
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
+  test("a restart requeues a review whose checkout it couldn't remove", async () => {
+    f.watcher = f.createWatcher();
+    f.failing.add("removeWorktree");
+    await f.watcher.recover();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
   });
 
   test("starts over after the watcher restarts", async () => {

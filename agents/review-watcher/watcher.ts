@@ -54,7 +54,8 @@ export class Watcher {
 
   /**
    * Puts runs whose agent died with the last watcher back in the queue. Their
-   * state may describe half-done steps, so they start over.
+   * state may describe half-done steps, so they start over. A run whose agent
+   * left a result stays for the next pass to handle.
    */
   async recover(): Promise<void> {
     this.current = this.requeueKilled();
@@ -65,11 +66,13 @@ export class Watcher {
     for (const run of this.deps.store.list()) {
       if (run.stage.kind !== StageKind.Reviewing) continue;
       await this.guarded(run.pr, async () => {
-        await this.deps.agents.removeWorktree(run.pr);
+        if (this.deps.agents.outcome(run.pr).ok) return;
+        // Saved first, since startIfReady() removes the checkout again if this fails.
         this.deps.store.save({
           ...run,
           stage: { kind: StageKind.Queued, resume: null },
         });
+        await this.deps.agents.removeWorktree(run.pr);
       });
     }
   }
@@ -81,7 +84,7 @@ export class Watcher {
     await this.current;
   }
 
-  /** Stops the agents, waits for the pass in progress, then handles any review whose agent finished first. */
+  /** Stops the agents, waits for the recovery or pass in progress, then handles any review whose agent finished first. */
   stop(): Promise<void> {
     this.stopped ??= this.shutdown();
     return this.stopped;
@@ -95,13 +98,13 @@ export class Watcher {
       await this.guarded(pr, () => agent.stop());
     });
     await Promise.all(stops);
-    // tick() reports the pass's failure.
+    // recover() and tick() report their own failures.
     await this.current.catch(() => {});
     for (const run of this.deps.store.list()) {
-      if (run.stage.kind !== StageKind.Reviewing || this.wasKilled(run.pr)) {
-        continue;
-      }
-      await this.guarded(run.pr, () => this.advance(run));
+      if (run.stage.kind !== StageKind.Reviewing) continue;
+      await this.guarded(run.pr, async () => {
+        if (!this.wasKilled(run.pr)) await this.advance(run);
+      });
     }
   }
 

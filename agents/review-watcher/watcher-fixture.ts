@@ -144,13 +144,15 @@ export class Fixture {
 
   private get github(): GitHub {
     return {
-      openPullRequests: async () =>
-        [...this.pulls.values()]
+      openPullRequests: async () => {
+        this.check("openPullRequests");
+        return [...this.pulls.values()]
           .filter((pull) => pull.state === "OPEN")
           .map((pull) => ({
             number: pull.number,
             labels: pull.labels.map((label) => label.name),
-          })),
+          }));
+      },
       pullRequest: async (pr) => {
         await this.pullGate;
         this.check("pullRequest");
@@ -233,7 +235,10 @@ export class Fixture {
         };
       },
       progress: () => "Round 1: 2 reviews",
-      outcome: (pr) => this.results.get(pr) ?? R.failure("no result"),
+      outcome: (pr) => {
+        this.check(`outcome ${pr}`);
+        return this.results.get(pr) ?? R.failure("no result");
+      },
     };
   }
 }
