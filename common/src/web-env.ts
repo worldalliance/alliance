@@ -25,6 +25,7 @@ export const webRuntimeConfigSchema = z.discriminatedUnion("environment", [
     VITE_ALT_APP_URL: httpUrl,
     VITE_PUBLIC_POSTHOG_KEY: z.string().trim().min(1),
     VITE_PUBLIC_POSTHOG_HOST: httpUrl,
+    passwordlessLogin: z.boolean().optional(),
   }),
   z.object({
     environment: z.enum([NodeEnv.Development, NodeEnv.Test]),

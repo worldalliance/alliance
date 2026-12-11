@@ -41,7 +41,6 @@ import {
   TableSkeleton,
 } from "../../ui/templates/States";
 import { MemberProgressTable } from "./MemberProgressTable";
-import { useReportRowIds } from "./memberSteps";
 import { ProgressFilters } from "./ProgressFilters";
 import {
   byNextTaskDue,
@@ -62,16 +61,7 @@ const NO_USERS: UserDto[] = [];
 const NO_TAGS: TagDto[] = [];
 
 /** Every member with their task progress: search, filter, shuffle, tag, open. */
-export function AllTab({
-  users,
-  onOpenMember,
-  onRowIds,
-}: {
-  users: UseQueryResult<UserDto[]>;
-  onOpenMember?: (userId: number) => void;
-  /** The shown members' ids, in order, for the peek's up and down. */
-  onRowIds?: (ids: readonly number[]) => void;
-}) {
+export function AllTab({ users }: { users: UseQueryResult<UserDto[]> }) {
   const all = users.data ?? NO_USERS;
   const timeSpent = useTimeSpentPerUserTotalAdmin();
   const tagsAdmin = useTagsAdmin();
@@ -174,11 +164,6 @@ export function AllTab({
   const shown = ordered.slice(
     (page - 1) * MEMBERS_PER_PAGE,
     page * MEMBERS_PER_PAGE,
-  );
-
-  useReportRowIds(
-    onRowIds,
-    shown.map((member) => member.id),
   );
 
   const roleCounts = useMemo(
@@ -296,7 +281,7 @@ export function AllTab({
           skeleton={
             <TableSkeleton
               bleed
-              columns={5}
+              columns={6}
               columnClassNames={[undefined, "text-right"]}
             />
           }
@@ -322,7 +307,6 @@ export function AllTab({
           <MemberProgressTable
             bleed
             members={shown}
-            onOpenMember={onOpenMember}
             progress={progress}
             memberContactInfo={contact.data}
             detailFacts={(member) => {

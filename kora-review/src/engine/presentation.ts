@@ -62,6 +62,7 @@ export function createPresentation(ctx: PresentationCtx) {
                   "aria-label": "About this project",
                   title: "About this project",
                   "data-kora-info": "",
+                  hidden: o.infoHidden(),
                   onclick: o.onInfo,
                 },
                 icon("info"),

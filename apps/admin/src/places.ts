@@ -608,11 +608,11 @@ export const RECORDS: readonly AdminRecord[] = [
     label: "Member",
     path: "/members/:userId",
     tabs: [
-      { id: "texts", label: "Texts" },
-      { id: "tasks", label: "Tasks" },
-      { id: "membership", label: "Membership" },
-      { id: "notifications", label: "Notifications" },
       { id: "profile", label: "Profile" },
+      { id: "membership", label: "Membership" },
+      { id: "tasks", label: "Tasks" },
+      { id: "notifications", label: "Notifications" },
+      { id: "texts", label: "Texts" },
     ],
   },
   {

@@ -90,6 +90,8 @@ export interface KoraReviewHandle {
   flush: () => Promise<void>;
   /** Remove the tool and its listeners. Changes not yet saved are dropped, so call flush() first. */
   unmount: () => void;
+  /** Hide or show again the info button `onInfo` gives, on the current screen and later ones. */
+  setInfoHidden: (hidden: boolean) => void;
 }
 
 const HASH = /^sha256:[0-9a-f]{64}$/;
@@ -195,6 +197,7 @@ export function mountKoraReview(
   let unmounted = false;
   let completed = false;
   let engine: Engine | null = null;
+  let infoHidden = false;
 
   const saver = createSaver<KoraExport>({
     build: () => {
@@ -253,6 +256,7 @@ export function mountKoraReview(
     onClose: options.onClose,
     onWithdraw: options.onWithdraw,
     onInfo: options.onInfo,
+    infoHidden: () => infoHidden,
     // The page is being hidden (tab switch, app backgrounded, webview closing): save now rather than in 2 s.
     onHidden: () => {
       if (saver.dirty) saver.flush().catch(() => undefined);
@@ -267,6 +271,14 @@ export function mountKoraReview(
       saver.dispose();
       engine?.destroy();
       engine = null;
+    },
+    setInfoHidden(hidden) {
+      if (unmounted) return;
+      infoHidden = hidden;
+      for (const info of element.querySelectorAll<HTMLElement>(
+        "[data-kora-info]",
+      ))
+        info.hidden = hidden;
     },
   };
 }

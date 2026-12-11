@@ -140,6 +140,32 @@ describe("Kora review actions (e2e)", () => {
     expect(await completed(later.id)).toBe(false);
   });
 
+  it("shows form content by whether the member finished reviewing any transcript, the task done or not", async () => {
+    await uploadTwo();
+    const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);
+    const agent = member();
+    const reviewed = async () =>
+      (await agent.get("/user/myvisibilitycontext").expect(200)).body
+        .reviewedKoraTranscript;
+
+    await agent.get(reviewPath(kora.id)).expect(200);
+    expect(await reviewed()).toBe(false);
+    await rate(agent, 1, reviewPath(kora.id));
+    expect(await reviewed()).toBe(true);
+    await settle();
+    expect(await completed(kora.id)).toBe(false);
+
+    const other = await request(ctx.app.getHttpServer())
+      .get(`/user/${ctx.adminUserId}/visibilitycontext`)
+      .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+      .expect(200);
+    expect(other.body.reviewedKoraTranscript).toBe(false);
+    await ctx.dataSource
+      .getRepository(KoraAssignment)
+      .softDelete({ actionId: kora.id });
+    expect(await reviewed()).toBe(false);
+  });
+
   it("resumes the action's own assignment on a later visit", async () => {
     await uploadTwo();
     const kora = await liveAction(

@@ -3,7 +3,7 @@ import { type Features, isEnabled } from "@alliance/common/features";
 import { NodeEnv } from "@alliance/common/node-env";
 import { adminOrigin, preferNewDomain } from "@alliance/common/url";
 import { requireWebEnv, webEnv } from "./env";
-import { webEnvironment } from "./runtimeConfig";
+import { webEnvironment, webRuntimeConfig } from "./runtimeConfig";
 
 const mode = import.meta.env.MODE;
 
@@ -34,6 +34,12 @@ export const isProduction = (): boolean =>
   webEnvironment() === NodeEnv.Production;
 
 export const isStaging = (): boolean => webEnvironment() === NodeEnv.Staging;
+
+/** Whether this deployment's login pages let anyone in without a password. */
+export const offersPasswordlessLogin = (): boolean => {
+  const config = webRuntimeConfig();
+  return "passwordlessLogin" in config && config.passwordlessLogin === true;
+};
 
 export const isFeatureEnabled = (feature: Features): boolean =>
   isEnabled(feature, webEnvironment());

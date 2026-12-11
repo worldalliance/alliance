@@ -31,6 +31,7 @@ export type EngineOptions = {
   onClose?: () => void;
   onWithdraw?: () => void;
   onInfo?: () => void;
+  infoHidden: () => boolean;
 };
 
 /**

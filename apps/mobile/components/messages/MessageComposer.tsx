@@ -19,6 +19,7 @@ import {
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { pickImageDataUris } from "../../lib/pickImageDataUri";
 import { colors } from "../../lib/style/colors";
+import { useTabBarInset } from "../../lib/tabBarInset";
 import Text from "../system/Text";
 
 interface MessageComposerProps {
@@ -46,6 +47,7 @@ export default function MessageComposer({
   clearReplyingTo,
   placeholder = "Message",
 }: MessageComposerProps) {
+  const tabBarInset = useTabBarInset();
   const [picking, setPicking] = useState(false);
   const canSend = message.trim().length > 0 || attachments.length > 0;
 
@@ -85,7 +87,9 @@ export default function MessageComposer({
 
   return (
     <KeyboardStickyView
-      className="border-t border-zinc-200 bg-white px-4 py-3"
+      className="border-t border-zinc-200 bg-white px-4 pt-3"
+      // The panel continues under the floating tab bar, keeping the input above it.
+      style={{ paddingBottom: 12 + tabBarInset }}
       offset={{ closed: 0, opened: 90 }}
     >
       {replyingTo && (

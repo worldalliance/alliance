@@ -100,3 +100,15 @@ it("flags a group rule whose group was deleted", async () => {
   await rule("c1").findByText(/That group was deleted/);
   rule("c1").getByRole("option", { name: "Deleted group (9)" });
 });
+
+it("switches a Kora review rule to members who reviewed none", () => {
+  editing({ kind: "reviewedKoraTranscript", reviewedKoraTranscript: true });
+  fireEvent.change(
+    rule("c1").getByRole("combobox", { name: "Kora transcripts" }),
+    { target: { value: "false" } },
+  );
+  expect(latest()?.conditions.c1).toEqual({
+    kind: "reviewedKoraTranscript",
+    reviewedKoraTranscript: false,
+  });
+});

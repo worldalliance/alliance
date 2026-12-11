@@ -1,6 +1,7 @@
 import { KoraReviewPhase, KoraWebViewMessage } from "@alliance/common/kora";
 import { CONTENT_WARNING } from "@alliance/kora-review/categories";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
+import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import {
   act,
@@ -75,7 +76,7 @@ const openReview = async () => {
   window.ReactNativeWebView = {
     postMessage: (message) => void sent.push(message),
   };
-  const { container, rerender } = render(<InApp />);
+  const { container, rerender } = render(<InApp />, queryWrapper());
   fireEvent.click(
     await screen.findByRole("button", {
       name: CONTENT_WARNING.continueLabel,

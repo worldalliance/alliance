@@ -192,6 +192,7 @@ export const serveLaunchApi = () => {
           firstContractSignedAt: null,
           completedActionCount: 0,
           groupIds: [],
+          reviewedKoraTranscript: false,
         }),
       "GET /user/list": () =>
         api.userListFails

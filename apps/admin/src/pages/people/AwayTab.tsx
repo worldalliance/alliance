@@ -26,7 +26,6 @@ import {
 } from "../../ui/templates/States";
 import { formatAwayRange } from "./awayRange";
 import { type AwayWindow, useAwayWindow } from "./awayWindow";
-import { useReportRowIds } from "./memberSteps";
 
 const ZONE = timeZoneLabel(LAUNCH_TIME_ZONE);
 const END_LABELS: Record<keyof AwayWindow, string> = {
@@ -35,14 +34,7 @@ const END_LABELS: Record<keyof AwayWindow, string> = {
 };
 
 /** Members away at any point in a window, each of their periods a row. */
-export function AwayTab({
-  onOpenMember,
-  onRowIds,
-}: {
-  onOpenMember?: (userId: number) => void;
-  /** The shown members' ids, in order, for the peek's up and down. */
-  onRowIds?: (ids: readonly number[]) => void;
-}) {
+export function AwayTab() {
   const [now] = useState(() => new Date());
   const { window, setEnd } = useAwayWindow(now);
   const valid = window.from < window.to;
@@ -51,10 +43,6 @@ export function AwayTab({
   const stale = ranges.isPlaceholderData;
   const members = new Set((ranges.data ?? []).map((range) => range.userId))
     .size;
-  useReportRowIds(
-    onRowIds,
-    valid && !stale ? (ranges.data ?? []).map((range) => range.userId) : [],
-  );
   return (
     <>
       <RefreshFailedBanner things="away periods" query={ranges} />
@@ -105,10 +93,7 @@ export function AwayTab({
                 stale && "opacity-40",
               )}
             >
-              <AwayTable
-                ranges={ranges.data ?? []}
-                onOpenMember={onOpenMember}
-              />
+              <AwayTable ranges={ranges.data ?? []} />
             </div>
           </ContentState>
         )}
@@ -117,13 +102,7 @@ export function AwayTab({
   );
 }
 
-function AwayTable({
-  ranges,
-  onOpenMember,
-}: {
-  ranges: readonly MemberAwayRangeDto[];
-  onOpenMember?: (userId: number) => void;
-}) {
+function AwayTable({ ranges }: { ranges: readonly MemberAwayRangeDto[] }) {
   return (
     <Table bleed>
       <TableHeader>
@@ -142,7 +121,6 @@ function AwayTable({
               name={range.userName}
               profilePicture={null}
               firstColumn
-              onOpen={onOpenMember}
             />
             <TableCell className="whitespace-nowrap">
               {formatAwayRange(range)}

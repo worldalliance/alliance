@@ -52,7 +52,12 @@ export default function KoraActionReview(props: ReviewProps) {
       introActionId={props.actionId}
     >
       {(intro) => (
-        <Review {...props} introOpen={intro.open} onInfo={intro.show} />
+        <Review
+          {...props}
+          introOpen={intro.open}
+          onInfo={intro.show}
+          infoHidden={intro.infoHidden}
+        />
       )}
     </KoraIntroGate>
   );
@@ -64,9 +69,14 @@ function Review({
   onViewTasks,
   onWithdrawn,
   onInfo,
+  infoHidden,
   introOpen,
   ...props
-}: ReviewProps & { onInfo: () => void; introOpen: boolean }) {
+}: ReviewProps & {
+  onInfo: () => void;
+  infoHidden: boolean;
+  introOpen: boolean;
+}) {
   const queryClient = useQueryClient();
   const [extra, setExtra] = useState(props.extra ?? false);
   const actionReview = useKoraActionReview({ actionId, enabled: !extra });
@@ -152,6 +162,7 @@ function Review({
             state={state}
             onClose={onClose}
             onInfo={onInfo}
+            infoHidden={infoHidden}
             onWithdraw={extra ? undefined : () => setWithdrawOpen(true)}
             onComplete={() =>
               extra

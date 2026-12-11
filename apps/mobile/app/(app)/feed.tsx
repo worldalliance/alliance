@@ -17,10 +17,12 @@ import { SimplePageTitle } from "../../components/system/SimplePageTitle";
 import Text, { FontWeight } from "../../components/system/Text";
 import UserActivityCard from "../../components/UserActivityCard";
 import { colors } from "../../lib/style/colors";
+import { useTabBarInset } from "../../lib/tabBarInset";
 
 export default function FeedScreen() {
   const [mode, setMode] = useState(FeedMode.Friends);
   const feeds = useActivityFeeds();
+  const tabBarInset = useTabBarInset();
   const { activities, handleLikeActivity, loading, isFetchingNextPage } =
     feeds[mode];
 
@@ -110,7 +112,8 @@ export default function FeedScreen() {
           className="flex-1"
           contentContainerStyle={{ flex: 1 }}
           testID="vr-feed-ready"
-          keyboardVerticalOffset={100}
+          // Its frame runs under the tab bar, ending that much lower.
+          keyboardVerticalOffset={100 - tabBarInset}
         >
           {listHeader}
           <LegendList
@@ -126,7 +129,7 @@ export default function FeedScreen() {
             }
             recycleItems
             contentContainerStyle={{
-              paddingBottom: 40,
+              paddingBottom: 40 + tabBarInset,
               backgroundColor: "white",
             }}
             ListFooterComponent={

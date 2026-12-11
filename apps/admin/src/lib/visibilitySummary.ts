@@ -81,6 +81,8 @@ export function describeCondition(
       return `completed actions ≥ ${condition.atLeast}`;
     case "inGroup":
       return `user is ${condition.inGroup ? "in" : "not in"} ${condition.communityId === undefined ? "any group" : `group ${condition.communityId}`}`;
+    case "reviewedKoraTranscript":
+      return `user has ${condition.reviewedKoraTranscript ? "reviewed a" : "not reviewed any"} Kora transcript`;
     default:
       throw new Error(
         `unknown condition: ${JSON.stringify(condition satisfies never)}`,

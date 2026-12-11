@@ -233,6 +233,7 @@ export function evaluateCondition(
     case "firstContractSigned":
     case "completedActionCount":
     case "inGroup":
+    case "reviewedKoraTranscript":
       return evaluateAccountCondition(cond, extras);
     case "equals":
     case "includesOption":
@@ -297,6 +298,7 @@ function savedResponseReplay(
       case "firstContractSigned":
       case "completedActionCount":
       case "inGroup":
+      case "reviewedKoraTranscript":
         return false;
       default:
         cond satisfies never;
@@ -680,6 +682,7 @@ function evaluateConditionResults(
       case "firstContractSigned":
       case "completedActionCount":
       case "inGroup":
+      case "reviewedKoraTranscript":
         results[name] = evaluateCondition(cond, data, extras);
         break;
       case "equals":
