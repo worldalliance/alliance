@@ -231,7 +231,7 @@ describe("sendMail", () => {
       [...String(sent[0].html).matchAll(/<p>(.*?)<\/p>/g)].map((m) => m[1]),
     ).toEqual([
       "Hi Jo,",
-      "Your agreement has been reinstated. Task assignment resumes with the next action, and your participation is counted in action planning from this point.",
+      "You've re-signed your membership agreement. We will notify you when you have been assigned a new task.",
     ]);
     expect(buttonHref(sent[0].html)).toBe("https://app.example.org/tasks");
   });

@@ -41,9 +41,10 @@ import {
   waitForLockWait,
 } from "./e2e-test-utils";
 
-const pushBody = "Your agreement has been reinstated.";
+const pushBody =
+  "You've re-signed your membership agreement. We will notify you when you have been assigned a new task.";
 const textBody = () =>
-  `Your agreement has been reinstated. Task assignment resumes with the next action. ${tasksUrl(true)}`;
+  `You've re-signed your membership agreement. We will notify you when you have been assigned a new task. ${tasksUrl(true)}`;
 
 type Defaults = Pick<
   User,

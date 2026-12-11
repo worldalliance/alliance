@@ -12,10 +12,7 @@ import { NotificationPreferencesService } from "src/notification-settings/notifi
 import { Notification } from "src/notifs/entities/notification.entity";
 import { NotificationChannel } from "src/notifs/notif-utils";
 import { sendBestEffort } from "src/notifs/send-best-effort";
-import {
-  reinstatementMessage,
-  reinstatementTextMessage,
-} from "src/notifs/textnotifcontents";
+import { reinstatementMessage } from "src/notifs/textnotifcontents";
 import { PushService } from "src/push/push.service";
 import { tasksUrl } from "src/search/approutes";
 import { isLatestSuspension } from "src/user/entities/contract-event.entity";
@@ -106,7 +103,7 @@ export class ContractReinstatedListener implements OnApplicationShutdown {
         this.mmsService.sendMms({
           to: user.phoneNumber,
           userId: user.id,
-          body: reinstatementTextMessage(tasksUrl(true)),
+          body: reinstatementMessage,
           mediaUrls: [],
           tracking: null,
         }),

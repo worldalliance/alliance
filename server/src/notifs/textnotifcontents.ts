@@ -2,7 +2,5 @@ export const welcomeMessage = `Welcome to the Alliance! You'll receive a text he
 
 export const suspensionMessage = `You missed an assigned non-optional task in each of the last 3 weeks you had tasks, so we've suspended your Alliance agreement automatically. `;
 
-export const reinstatementMessage = "Your agreement has been reinstated.";
-
-export const reinstatementTextMessage = (link: string) =>
-  `${reinstatementMessage} Task assignment resumes with the next action. ${link}`;
+export const reinstatementMessage =
+  "You've re-signed your membership agreement. We will notify you when you have been assigned a new task.";
