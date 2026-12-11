@@ -239,3 +239,25 @@ test("says the intro failed to load when the member's conditions can't be read, 
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByRole("heading", { name: "New here" });
 });
+
+test("shows the intro when only a question's conditions can't be read", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = [
+    {
+      fields: [
+        header("About this study"),
+        {
+          type: "input",
+          kind: "textarea",
+          id: "q",
+          label: "Never shown",
+          requiredIfFormula: reviewedKora(true),
+        },
+      ],
+    },
+  ];
+  kora.contextRefused = true;
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "About this study" });
+});

@@ -2,6 +2,7 @@ import type { DisplayBlock } from "@alliance/common/forms/display-blocks";
 import {
   isDisplayBlock,
   type FormSchema,
+  type Page,
   type PageItem,
 } from "@alliance/common/forms/form-schema";
 import {
@@ -21,11 +22,16 @@ import {
 } from "@alliance/shared/forms/useVisibilityValidatorResults";
 import { useVisibilityContext } from "@alliance/shared/lib/useVisibilityContext";
 import { useDeviceType } from "@alliance/sharedweb/forms/useDeviceType";
+import { useMemo } from "react";
 
 export type KoraFormIntroPage = {
   id: string;
   blocks: DisplayBlock[];
   isVisible: (element: PageItem) => boolean;
+};
+
+type DisplayOnlySchema = Omit<FormSchema, "pages"> & {
+  pages: (Omit<Page, "fields"> & { fields: DisplayBlock[] })[];
 };
 
 export enum KoraIntroStatus {
@@ -43,16 +49,13 @@ const NO_ANSWERS = {};
 
 /** The form's pages of display blocks that the signed-in member's conditions show, as the task flow would show them. */
 function koraIntroPagesFor(
-  schema: FormSchema,
+  schema: DisplayOnlySchema,
   extras: ConditionExtras,
 ): KoraFormIntroPage[] {
-  const pages = schema.pages.map((page) => ({
-    ...page,
-    fields: page.fields.filter(isDisplayBlock),
-  }));
+  const { pages } = schema;
   const isVisible = (element: PageItem) =>
     isElementCurrentlyVisible(element, NO_ANSWERS, extras);
-  const screens = buildFlowScreens({ ...schema, pages });
+  const screens = buildFlowScreens(schema);
   return visibleFlowScreenIndices({
     screens,
     visiblePageIndices: getVisiblePageIndices(pages, NO_ANSWERS, extras),
@@ -72,7 +75,18 @@ function koraIntroPagesFor(
 }
 
 /** A Kora review action's intro pages for the signed-in member. Remount to retry a failed load. */
-export function useKoraIntroPages(schema: FormSchema): KoraIntroPages {
+export function useKoraIntroPages(form: FormSchema): KoraIntroPages {
+  // Without the questions, whose conditions the intro never evaluates, so what only they need isn't loaded.
+  const schema = useMemo(
+    () => ({
+      ...form,
+      pages: form.pages.map((page) => ({
+        ...page,
+        fields: page.fields.filter(isDisplayBlock),
+      })),
+    }),
+    [form],
+  );
   const { effectiveDeviceType } = useDeviceType({ readOnly: false });
   const context = useVisibilityContext(schema, { enabled: true });
   const validators = useVisibilityValidatorResults({
