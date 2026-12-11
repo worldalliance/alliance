@@ -16,7 +16,10 @@ import {
   VisibilityMode,
 } from "./entities/action.entity";
 import { SingleMemberCohortService } from "./single-member-cohort.service";
-import { isStaffPreviewActiveFor } from "./staff-preview";
+import {
+  assertNotInStaffPreview,
+  isStaffPreviewActiveFor,
+} from "./staff-preview";
 
 const ACTION_VISIBILITY_USER_RELATIONS = {
   tags: true,
@@ -30,6 +33,13 @@ type ActionAccessParams = {
   session?: CohortResolutionSession;
   now?: Date;
 };
+
+function canHaveAuthorPreview(action: ParsedAction, now: Date): boolean {
+  return (
+    !action.publicOnly &&
+    !hasMemberActionStarted(loadedActionEvents(action), now)
+  );
+}
 
 @Injectable()
 export class ActionVisibilityService {
@@ -76,31 +86,26 @@ export class ActionVisibilityService {
     now: Date;
   }): Promise<boolean> {
     const { action, user, now } = params;
-    if (
-      action.publicOnly ||
-      hasMemberActionStarted(loadedActionEvents(action), now)
-    ) {
-      return false;
-    }
     return (
+      canHaveAuthorPreview(action, now) &&
       (await this.isActionAuthor({ actionId: action.id, userId: user.id })) &&
       !(await this.userCanSeeAction({ action, user, now }))
     );
   }
 
-  async assertNotInAuthorPreview(params: {
+  /** Refuses a member's write to an action they only preview, as staff or as its author. */
+  async assertNotInPreview(params: {
     action: ParsedAction;
     userId: number;
   }): Promise<void> {
-    const user = await this.loadUserForActionVisibility(params.userId);
-    if (
-      user &&
-      (await this.isAuthorPreview({
-        action: params.action,
-        user,
-        now: new Date(),
-      }))
-    ) {
+    const { action, userId } = params;
+    const now = new Date();
+    assertNotInStaffPreview(action);
+    if (!canHaveAuthorPreview(action, now)) {
+      return;
+    }
+    const user = await this.loadUserForActionVisibility(userId);
+    if (user && (await this.isAuthorPreview({ action, user, now }))) {
       throw new ForbiddenException("This action hasn't launched yet");
     }
   }

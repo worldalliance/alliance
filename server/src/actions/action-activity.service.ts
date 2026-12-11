@@ -41,7 +41,6 @@ import {
 } from "./entities/action-activity.entity";
 import { Action, type ParsedAction } from "./entities/action.entity";
 import { MemberActionsService } from "./member-actions.service";
-import { assertNotInStaffPreview } from "./staff-preview";
 import { CompletionBlock } from "./user-action-status";
 
 export class ActivityAlreadyExistsException extends BadRequestException {
@@ -130,8 +129,7 @@ export class ActionActivityService {
     });
 
     if (!adminCreated) {
-      assertNotInStaffPreview(action);
-      await this.actionVisibility.assertNotInAuthorPreview({ action, userId });
+      await this.actionVisibility.assertNotInPreview({ action, userId });
     }
 
     if (

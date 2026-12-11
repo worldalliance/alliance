@@ -7,6 +7,7 @@ import {
   ActionStatus,
 } from "src/actions/entities/action-event.entity";
 import { Action, VisibilityMode } from "src/actions/entities/action.entity";
+import { FollowUpForm } from "src/actions/entities/follow-up-form.entity";
 import {
   Comment,
   CommentParentObject,
@@ -260,6 +261,43 @@ describe("Author preview (e2e)", () => {
           answers: { answer: "hi" },
           formSnapshotId: snapshot.id,
           actionId: action.id,
+          deviceType: "desktop",
+        })
+        .expect(403, previewRefusal);
+      expect(await formResponseRepo.count({ where: { formId: form.id } })).toBe(
+        0,
+      );
+    });
+
+    it("refuses a follow-up form without saving the response", async () => {
+      const { form, snapshot } = await createFormWithSnapshot(ctx.dataSource, {
+        title: "Author follow-up",
+        schema: formSchema,
+      });
+      const action = await createAction({ name: "Follow-up", events: [] });
+      await activityRepo.save(
+        activityRepo.create({
+          type: ActionActivityType.USER_COMPLETED,
+          actionId: action.id,
+          userId: author.id,
+        }),
+      );
+      const followUp = await ctx.dataSource.getRepository(FollowUpForm).save({
+        actionId: action.id,
+        formId: form.id,
+        startDate: new Date(Date.now() - milliseconds({ days: 1 })),
+        cohortExpression: {
+          type: "CompletedAction",
+          actionId: action.id,
+        },
+      });
+
+      await request(server())
+        .post(`/tasks/submitFollowUpForm/${followUp.id}`)
+        .set("Authorization", `Bearer ${authorToken}`)
+        .send({
+          answers: { answer: "hi" },
+          formSnapshotId: snapshot.id,
           deviceType: "desktop",
         })
         .expect(403, previewRefusal);

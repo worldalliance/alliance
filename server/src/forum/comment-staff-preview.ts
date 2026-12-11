@@ -1,6 +1,5 @@
 import type { ActionVisibilityService } from "src/actions/action-visibility.service";
 import { Action, parseAction } from "src/actions/entities/action.entity";
-import { assertNotInStaffPreview } from "src/actions/staff-preview";
 import type { EntityManager } from "typeorm";
 import { CommentParentObject, type Comment } from "./entities/comment.entity";
 
@@ -36,8 +35,7 @@ export async function assertCommentParentNotInPreview(
       );
   }
   if (action) {
-    assertNotInStaffPreview(action);
-    await visibility.assertNotInAuthorPreview({
+    await visibility.assertNotInPreview({
       action: parseAction(action),
       userId,
     });

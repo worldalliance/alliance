@@ -18,7 +18,6 @@ import {
   loadedActionActivityLikes,
   loadedActionActivityUser,
 } from "./entities/action-activity.entity";
-import { assertNotInStaffPreview } from "./staff-preview";
 
 @Injectable()
 export class ActivityLikeService {
@@ -52,8 +51,7 @@ export class ActivityLikeService {
       id: activity.actionId,
       userId,
     });
-    assertNotInStaffPreview(action);
-    await this.actionVisibility.assertNotInAuthorPreview({ action, userId });
+    await this.actionVisibility.assertNotInPreview({ action, userId });
     if (!actionActivityIsVisibleInFeed(activity.type)) {
       throw new BadRequestException("Activity type is not supported");
     }

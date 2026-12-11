@@ -30,7 +30,6 @@ import {
 } from "src/actions/entities/follow-up-form.entity";
 import { PrerequisiteProgressService } from "src/actions/prerequisite-progress.service";
 import { SingleMemberCohortService } from "src/actions/single-member-cohort.service";
-import { assertNotInStaffPreview } from "src/actions/staff-preview";
 import { ContractService } from "src/contract/contract.service";
 import { UserService } from "src/user/user.service";
 import type { Repository as TypedRepository } from "src/utils/Repository";
@@ -217,6 +216,10 @@ export class FormSubmissionService {
     if (!fetchedFollowUpForm || completions.length === 0) {
       throw new NotFoundException("Follow-up form not found");
     }
+    await this.findActionNotInPreview({
+      actionId: fetchedFollowUpForm.actionId,
+      userId,
+    });
     const form = await this.tasksService.getForm(fetchedFollowUpForm.formId);
     const followUpForm = parseFollowUpForm(fetchedFollowUpForm);
     if (!isFollowUpFormActive(followUpForm)) {
@@ -433,21 +436,28 @@ export class FormSubmissionService {
   }): Promise<Action | null> {
     const { actionId, userId } = params;
     await assertAssignedForm(this.actionFormVariantService, params);
-    const action = await this.actionRepository.findOne({
-      where: { id: actionId },
-      relations: { events: true },
-    });
-    if (action) {
-      assertNotInStaffPreview(action);
-      await this.actionVisibility.assertNotInAuthorPreview({
-        action: parseAction(action),
-        userId,
-      });
-    }
+    const action = await this.findActionNotInPreview({ actionId, userId });
     await assertActionNotSubmitted(this.actionFormVariantService, {
       actionId,
       userId,
     });
+    return action;
+  }
+
+  private async findActionNotInPreview(params: {
+    actionId: number;
+    userId: number;
+  }): Promise<Action | null> {
+    const action = await this.actionRepository.findOne({
+      where: { id: params.actionId },
+      relations: { events: true },
+    });
+    if (action) {
+      await this.actionVisibility.assertNotInPreview({
+        action: parseAction(action),
+        userId: params.userId,
+      });
+    }
     return action;
   }
 }
