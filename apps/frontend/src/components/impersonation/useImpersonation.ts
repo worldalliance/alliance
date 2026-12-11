@@ -5,6 +5,7 @@ import {
   impersonationStop,
   impersonationSwitchTo,
   type AuthMeResponseDto,
+  type ImpersonationCandidateDto,
   type UserDto,
 } from "@alliance/shared/client";
 import {
@@ -146,11 +147,23 @@ function useSessionCheck(memberId: number | null): ViewedSession {
   return data ?? ViewedSession.Open;
 }
 
+export type SearchMembers = (params: {
+  query: string;
+  signal: AbortSignal;
+}) => Promise<ImpersonationCandidateDto[]>;
+
+export const searchAsImpersonator: SearchMembers = ({ query, signal }) =>
+  impersonationCandidates({
+    body: { query },
+    signal,
+    throwOnError: true,
+  }).then(({ data }) => data.candidates);
+
 /** Members matching `query` by name or member number, once it holds still.
  * `results` stays undefined until the server has answered the query as it
  * stands, even for one searched before, so a row from an earlier answer is
  * never offered. */
-export function useImpersonationCandidates(query: string) {
+export function useMemberSearch(query: string, searchMembers: SearchMembers) {
   const trimmed = query.trim();
   const [debounced, setDebounced] = useState("");
 
@@ -167,12 +180,7 @@ export function useImpersonationCandidates(query: string) {
     queryKey: queryKeys.impersonationCandidates(debounced),
     // Taking the signal drops a search left unanswered, so typing it again
     // can't be given that answer.
-    queryFn: ({ signal }) =>
-      impersonationCandidates({
-        body: { query: debounced },
-        signal,
-        throwOnError: true,
-      }).then(({ data }) => data.candidates),
+    queryFn: ({ signal }) => searchMembers({ query: debounced, signal }),
     enabled: debounced.length > 0,
     gcTime: 0,
     retry: false,

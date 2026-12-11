@@ -7031,6 +7031,78 @@ export type OAuthLinkRedeemHandoffResponses = {
 
 export type OAuthLinkRedeemHandoffResponse = OAuthLinkRedeemHandoffResponses[keyof OAuthLinkRedeemHandoffResponses];
 
+export type PasswordlessLoginAsAdminData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/auth/passwordless/admin';
+};
+
+export type PasswordlessLoginAsAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type PasswordlessLoginAsAdminError = PasswordlessLoginAsAdminErrors[keyof PasswordlessLoginAsAdminErrors];
+
+export type PasswordlessLoginAsAdminResponses = {
+    200: {
+        [key: string]: never;
+    };
+};
+
+export type PasswordlessLoginAsAdminResponse = PasswordlessLoginAsAdminResponses[keyof PasswordlessLoginAsAdminResponses];
+
+export type PasswordlessLoginMembersData = {
+    body: ImpersonationCandidateSearchDto;
+    path?: never;
+    query?: never;
+    url: '/auth/passwordless/members/search';
+};
+
+export type PasswordlessLoginMembersErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type PasswordlessLoginMembersError = PasswordlessLoginMembersErrors[keyof PasswordlessLoginMembersErrors];
+
+export type PasswordlessLoginMembersResponses = {
+    200: ImpersonationCandidatesDto;
+};
+
+export type PasswordlessLoginMembersResponse = PasswordlessLoginMembersResponses[keyof PasswordlessLoginMembersResponses];
+
+export type PasswordlessLoginAsMemberData = {
+    body?: never;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/auth/passwordless/members/{userId}';
+};
+
+export type PasswordlessLoginAsMemberErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type PasswordlessLoginAsMemberError = PasswordlessLoginAsMemberErrors[keyof PasswordlessLoginAsMemberErrors];
+
+export type PasswordlessLoginAsMemberResponses = {
+    200: {
+        [key: string]: never;
+    };
+};
+
+export type PasswordlessLoginAsMemberResponse = PasswordlessLoginAsMemberResponses[keyof PasswordlessLoginAsMemberResponses];
+
 export type WebHandoffCreateData = {
     body?: never;
     path?: never;

@@ -19,6 +19,8 @@ import { OAuthClientsModule } from "./oauth/oauth-clients.module";
 import { OAuthLinkController } from "./oauth/oauth-link.controller";
 import { OAuthSessionService } from "./oauth/oauth-session.service";
 import { OAuthController } from "./oauth/oauth.controller";
+import { PasswordlessLoginController } from "./passwordless-login.controller";
+import { PasswordlessLoginService } from "./passwordless-login.service";
 import { SessionModule } from "./session.module";
 import { SpentTokenService } from "./spent-token.service";
 import { WebHandoffController } from "./web-handoff.controller";
@@ -51,6 +53,7 @@ import { WebHandoffService } from "./web-handoff.service";
     OAuthAuthService,
     OAuthCallbackService,
     OAuthSessionService,
+    PasswordlessLoginService,
     WebHandoffService,
     SpentTokenService,
   ],
@@ -59,6 +62,7 @@ import { WebHandoffService } from "./web-handoff.service";
     ImpersonationController,
     OAuthController,
     OAuthLinkController,
+    PasswordlessLoginController,
     WebHandoffController,
   ],
   exports: [AuthService],

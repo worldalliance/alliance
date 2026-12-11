@@ -17,15 +17,15 @@ export function webRuntimeConfigFor(
   const nodeEnv = spec ? R.success(spec.nodeEnv) : parseNodeEnv(mode);
   if (!nodeEnv.ok) return R.failure([nodeEnv.error.message]);
   const environment = nodeEnv.value;
-  const config = spec?.config;
   const parsed = webRuntimeConfigSchema.safeParse(
-    config
+    spec
       ? {
           environment,
-          VITE_API_URL: `https://${config.DOMAIN_NAME}`,
-          VITE_ALT_APP_URL: `https://${config.ALT_DOMAIN_NAME}`,
-          VITE_PUBLIC_POSTHOG_KEY: config.POSTHOG_KEY,
-          VITE_PUBLIC_POSTHOG_HOST: `https://${config.DOMAIN_NAME}/events/`,
+          VITE_API_URL: `https://${spec.config.DOMAIN_NAME}`,
+          VITE_ALT_APP_URL: `https://${spec.config.ALT_DOMAIN_NAME}`,
+          VITE_PUBLIC_POSTHOG_KEY: spec.config.POSTHOG_KEY,
+          VITE_PUBLIC_POSTHOG_HOST: `https://${spec.config.DOMAIN_NAME}/events/`,
+          passwordlessLogin: spec.passwordlessLogin,
         }
       : { environment },
   );

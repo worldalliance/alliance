@@ -13,8 +13,12 @@ import {
   INVITE_REFUSAL_HEADING,
   useInvite,
 } from "@alliance/shared/lib/useInvite";
+import { cn } from "@alliance/shared/styles/util";
 import { useAppOrigin } from "@alliance/sharedweb/lib/appOrigin";
-import { getBaseUrl } from "@alliance/sharedweb/lib/config";
+import {
+  getBaseUrl,
+  offersPasswordlessLogin,
+} from "@alliance/sharedweb/lib/config";
 import {
   newDomainUrl,
   redirectAlreadyTried,
@@ -40,6 +44,7 @@ import {
   EmailDivider,
   riseStyle,
 } from "./chrome";
+import { PasswordlessLogin } from "./PasswordlessLogin";
 import { clearDraft } from "./useOnboardingDraft";
 
 const REVIEW_FAILURE_PARAMS = [REVIEW_SIGN_IN_FAILED_PARAM];
@@ -111,6 +116,7 @@ export function AccountStep({
   );
   useStripSearchParams(REVIEW_FAILURE_PARAMS);
   const [pending, setPending] = useState(false);
+  const passwordless = loggingIn && offersPasswordlessLogin();
   const showForm = loggingIn || (!inviteOnly && !invitePending);
   const alert = providerError ?? reviewFailure;
 
@@ -142,6 +148,12 @@ export function AccountStep({
     return next;
   };
 
+  const enter = async () => {
+    clearDraft();
+    await onLogin();
+    navigate(redirectAfterLogin);
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next = syncFromForm(e.currentTarget);
@@ -160,9 +172,7 @@ export function AccountStep({
       body: { email: next.email, password: next.password, mode: "cookie" },
     });
     if (res.response.ok) {
-      clearDraft();
-      await onLogin();
-      navigate(redirectAfterLogin);
+      await enter();
       return;
     }
     if (res.error?.message === ACCOUNT_MOVED_MESSAGE) {
@@ -217,9 +227,17 @@ export function AccountStep({
   return (
     <div
       id="create-account"
-      className="flex h-dvh flex-col overflow-hidden lg:w-1/2"
+      className={cn(
+        "flex h-dvh flex-col lg:w-1/2",
+        passwordless ? "overflow-y-auto" : "overflow-hidden",
+      )}
     >
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-5 pt-24 pb-6 sm:px-8">
+      <div
+        className={cn(
+          "flex flex-1 flex-col items-center justify-center px-5 pt-24 pb-6 sm:px-8",
+          passwordless ? "shrink-0" : "min-h-0",
+        )}
+      >
         <div className="ob-rise w-full max-w-[22rem]" style={riseStyle(0)}>
           <h1 className="text-center text-2xl font-semibold text-black sm:text-3xl">
             {heading}
@@ -260,6 +278,12 @@ export function AccountStep({
           )}
           {showForm && (
             <div className="mt-8">
+              {passwordless && (
+                <div className="mb-3 flex flex-col gap-3">
+                  <PasswordlessLogin onLoggedIn={enter} />
+                  <EmailDivider label="Or test the members’ login" />
+                </div>
+              )}
               <div className="mb-3 flex flex-col gap-3">
                 <OAuthButtons
                   verb={loggingIn ? "Log in with" : "Sign up with"}
