@@ -287,10 +287,6 @@ function FormIntroPages({
   const { status } = intro;
   const hasPages = introHasPages(intro);
   useEffect(() => onPagesKnown(hasPages), [hasPages, onPagesKnown]);
-  const nothingToShow = open && hasPages === false;
-  useEffect(() => {
-    if (nothingToShow) onDone();
-  }, [nothingToShow, onDone]);
   if (!open) return null;
   switch (status) {
     case KoraIntroStatus.Failed:
@@ -300,7 +296,7 @@ function FormIntroPages({
     case KoraIntroStatus.Loading:
       return <IntroLoading onClose={onDone} />;
     case KoraIntroStatus.Ready:
-      return nothingToShow ? null : (
+      return (
         <IntroPages
           pages={intro.pages.map((page) =>
             formIntroPage({ page, activeUserKey }),
@@ -374,7 +370,7 @@ function IntroFrame({
   );
 }
 
-/** Finishing or closing the pages calls `onDone`. */
+/** Finishing or closing the pages calls `onDone`, as does opening with none. */
 function IntroPages({
   pages: openedPages,
   onDone,
@@ -385,6 +381,11 @@ function IntroPages({
   // Kept as opened, so a condition that changes meanwhile can't remove the page being read.
   const [pages] = useState(openedPages);
   const [index, setIndex] = useState(0);
+  const empty = pages.length === 0;
+  useEffect(() => {
+    if (empty) onDone();
+  }, [empty, onDone]);
+  if (empty) return null;
   const page = pages[index];
   const last = index === pages.length - 1;
   return (

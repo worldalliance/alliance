@@ -415,3 +415,20 @@ test("shows Info once a page holds for the member, and hides it when none does",
   );
   expect(document.querySelector(".kr-app")).toBe(review);
 });
+
+test("keeps the only page being read when it stops holding", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  const width = window.innerWidth;
+  onTestFinished(() => happyDOM.setViewport({ width }));
+  happyDOM.setViewport({ width: 1280 });
+  kora.introForm = [desktopOnly("On a computer")];
+  renderTask(action);
+  await begin();
+  await screen.findByRole("heading", { name: "On a computer" });
+  act(() => happyDOM.setViewport({ width: 400 }));
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: INFO })).toBeNull(),
+  );
+  screen.getByRole("heading", { name: "On a computer" });
+  expect(localStorage.getItem(INTRO_KEY)).toBeNull();
+});
