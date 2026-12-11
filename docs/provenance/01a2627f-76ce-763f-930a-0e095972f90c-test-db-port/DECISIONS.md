@@ -1,0 +1,2 @@
+- `testConnectionOptions` reads `env("DB_PORT")`, as `connectionOptions` does. The schema in `server/src/config/env.ts` validates the port and defaults it to 5432, so CI and checkouts that don't export `DB_PORT` connect as before.
+- `server/.env.test` keeps `DB_PORT=5432`. Bun ranks it above `server/.env`, so a machine whose Postgres uses another port exports `DB_PORT`, as the review watcher's Mac mini does through `env` in its Claude settings.
