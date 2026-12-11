@@ -3,7 +3,7 @@ import { createContext, useContext, useMemo } from "react";
 /** How far the floating glass tab bar overlaps the bottom of a screen; 0 where the bar sits below screens. */
 export const TabBarInsetContext = createContext(0);
 
-/** Bottom padding a `LegendList` adds so its last item can scroll clear of the tab bar. */
+/** Bottom padding a `LegendList` or a bottom panel adds to clear the tab bar. */
 export function useTabBarInset() {
   return useContext(TabBarInsetContext);
 }
