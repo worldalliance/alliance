@@ -31,7 +31,7 @@ import { TaskFlowPage } from "./taskflow/TaskFlowScreen";
 import {
   KoraIntroStatus,
   useKoraIntroPages,
-  type KoraIntroPage,
+  type KoraFormIntroPage,
 } from "./useKoraIntroPages";
 
 const KORA_VIDEO_ID = "3CkSRdX5xxg";
@@ -118,7 +118,7 @@ const NO_VARIABLES: ReadonlyMap<string, string> = new Map();
 // The intro loads no variables, previous answers or location to show; the admin
 // Form tab warns about blocks that need them.
 const formIntroPage = (params: {
-  page: KoraIntroPage;
+  page: KoraFormIntroPage;
   activeUserKey: string | undefined;
 }): IntroPage => ({
   key: params.page.id,

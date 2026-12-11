@@ -22,7 +22,7 @@ import {
 import { useVisibilityContext } from "@alliance/shared/lib/useVisibilityContext";
 import { useDeviceType } from "@alliance/sharedweb/forms/useDeviceType";
 
-export type KoraIntroPage = {
+export type KoraFormIntroPage = {
   id: string;
   blocks: DisplayBlock[];
   isVisible: (element: PageItem) => boolean;
@@ -37,7 +37,7 @@ export enum KoraIntroStatus {
 type KoraIntroPages =
   | { status: KoraIntroStatus.Loading }
   | { status: KoraIntroStatus.Failed }
-  | { status: KoraIntroStatus.Ready; pages: KoraIntroPage[] };
+  | { status: KoraIntroStatus.Ready; pages: KoraFormIntroPage[] };
 
 const NO_ANSWERS = {};
 
@@ -45,7 +45,7 @@ const NO_ANSWERS = {};
 function koraIntroPagesFor(
   schema: FormSchema,
   extras: ConditionExtras,
-): KoraIntroPage[] {
+): KoraFormIntroPage[] {
   const pages = schema.pages.map((page) => ({
     ...page,
     fields: page.fields.filter(isDisplayBlock),
