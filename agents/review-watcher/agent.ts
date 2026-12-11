@@ -119,8 +119,15 @@ export function createAgents(options: {
     worktree,
 
     async createWorktree(run) {
-      await git(["fetch", "-q", "origin", "main"]);
-      await git(["fetch", "-q", "origin", `refs/heads/${run.branch}`]);
+      // --refmap= leaves origin/* alone, so these never lose a ref-lock race to an agent's fetch.
+      await git(["fetch", "-q", "--refmap=", "origin", "main"]);
+      await git([
+        "fetch",
+        "-q",
+        "--refmap=",
+        "origin",
+        `refs/heads/${run.branch}`,
+      ]);
       const tip = await git(["rev-parse", "FETCH_HEAD"]);
       R.unwrap(
         await exec(
@@ -144,7 +151,10 @@ export function createAgents(options: {
 
     async isAhead(pr, branch) {
       const dir = worktree(pr);
-      await git(["fetch", "-q", "origin", `refs/heads/${branch}`], dir);
+      await git(
+        ["fetch", "-q", "--refmap=", "origin", `refs/heads/${branch}`],
+        dir,
+      );
       const isAncestor = await exec(
         ["git", "merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD"],
         { cwd: dir },

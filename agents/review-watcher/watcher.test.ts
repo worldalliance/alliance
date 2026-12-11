@@ -111,6 +111,38 @@ describe("asking for a review", () => {
     expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
   });
 
+  test("a review being prepared doesn't start once the watcher is stopping", async () => {
+    f.addPull(1);
+    let stopping: Promise<void> | null = null;
+    f.onCreateWorktree = () => {
+      stopping = f.watcher.stop();
+    };
+    await ticks(1);
+    await stopping;
+    expect(f.starts).toEqual([]);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("stopping the watcher stops every review, even when one fails to stop", async () => {
+    f.addPull(1);
+    f.addPull(2);
+    await ticks(1);
+    f.failing.add("stop 1");
+    await f.watcher.stop();
+    expect(f.stopped).toEqual([2]);
+    expect(f.logs).toContain("PR 1: stop 1 failed");
+  });
+
+  test("stopping the watcher still handles a review that had finished", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({});
+    const tick = f.watcher.tick();
+    await f.watcher.stop();
+    await tick;
+    expect(f.pushes).toEqual(["branch-1"]);
+  });
+
   test("stopping the watcher leaves a running review to resume", async () => {
     f.addPull(1);
     await ticks(1);

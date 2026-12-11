@@ -113,6 +113,44 @@ test("a result left by an earlier agent doesn't count", async () => {
   );
 });
 
+test("preparing a checkout leaves the shared remote-tracking refs alone", async () => {
+  const sh = async (cwd: string, command: string) => {
+    const proc = Bun.spawn(["sh", "-c", command], { cwd, stderr: "pipe" });
+    if ((await proc.exited) !== 0) {
+      throw new Error(await new Response(proc.stderr).text());
+    }
+  };
+  const git = "git -c user.name=t -c user.email=t@example.com";
+  await sh(
+    root,
+    `git init -q --bare -b main origin.git && git clone -q origin.git seed && cd seed && ${git} commit -q --allow-empty -m one && git push -q origin main main:some-branch`,
+  );
+  await sh(root, "git clone -q origin.git alliance && mkdir alliance/scripts");
+  const repo = path.join(root, "alliance");
+  writeFileSync(
+    path.join(repo, "scripts/new-worktree.sh"),
+    `#!/bin/sh\necho "$@" > "${root}/args"\n`,
+  );
+  chmodSync(path.join(repo, "scripts/new-worktree.sh"), 0o755);
+  await sh(
+    path.join(root, "seed"),
+    `${git} commit -q --allow-empty -m two && git push -q origin main main:some-branch`,
+  );
+  const tracking = () =>
+    Bun.spawnSync(["git", "rev-parse", "origin/main", "origin/some-branch"], {
+      cwd: repo,
+    }).stdout.toString();
+  const before = tracking();
+
+  await agentsRunning("true").createWorktree(run);
+
+  expect(tracking()).toBe(before);
+  const tip = Bun.spawnSync(["git", "rev-parse", "main"], {
+    cwd: path.join(root, "seed"),
+  }).stdout.toString();
+  expect(readFileSync(path.join(root, "args"), "utf8")).toContain(tip.trim());
+});
+
 test("stopping an agent stops the processes it started", async () => {
   const pidFile = path.join(root, "child-pid");
   const agents = agentsRunning(`sleep 60 & echo $! > "${pidFile}"; wait`);

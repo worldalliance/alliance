@@ -45,6 +45,7 @@ type WatcherDeps = {
 export class Watcher {
   private readonly active = new Map<number, ActiveAgent>();
   private stopping = false;
+  private readonly interrupted = new Set<number>();
 
   constructor(private readonly deps: WatcherDeps) {}
 
@@ -87,7 +88,12 @@ export class Watcher {
 
   async stop(): Promise<void> {
     this.stopping = true;
-    await Promise.all([...this.active.values()].map((agent) => agent.stop()));
+    const stops = [...this.active].map(async ([pr, agent]) => {
+      if (agent.finished()) return;
+      this.interrupted.add(pr);
+      await this.guarded(pr, () => agent.stop());
+    });
+    await Promise.all(stops);
   }
 
   /** One PR's failure is logged and retried next pass, leaving the others alone. */
@@ -176,7 +182,7 @@ export class Watcher {
           return;
         }
         // An agent stop() killed has no result; recover() restarts its review.
-        if (this.stopping) return;
+        if (this.interrupted.has(run.pr)) return;
         await this.finishAgent(run);
         return;
       }

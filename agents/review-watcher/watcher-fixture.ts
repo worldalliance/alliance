@@ -34,6 +34,7 @@ export class Fixture {
   time = 1_000_000;
   failing = new Set<string>();
   files = [{ path: "a.ts", lines: 10 }];
+  onCreateWorktree = () => {};
   private running = new Set<number>();
   private results = new Map<number, Result<Outcome, string>>();
 
@@ -188,6 +189,7 @@ export class Fixture {
     return {
       createWorktree: async (run) => {
         this.check("createWorktree");
+        this.onCreateWorktree();
         this.worktrees.add(run.pr);
       },
       removeWorktree: async (pr) => {
@@ -204,6 +206,8 @@ export class Fixture {
         return {
           finished: () => !this.running.has(pr),
           stop: async () => {
+            await Bun.sleep(pr);
+            this.check(`stop ${pr}`);
             this.stopped.push(pr);
             this.running.delete(pr);
           },
