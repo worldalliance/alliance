@@ -43,6 +43,7 @@ export class Fixture {
   pullGate: Promise<void> = Promise.resolve();
   removeGate: Promise<void> = Promise.resolve();
   createGate: Promise<void> = Promise.resolve();
+  filesGate: Promise<void> = Promise.resolve();
   private running = new Set<number>();
   private results = new Map<number, Result<Outcome, string>>();
 
@@ -152,6 +153,7 @@ export class Fixture {
           })),
       pullRequest: async (pr) => {
         await this.pullGate;
+        this.check("pullRequest");
         return structuredClone(this.pull(pr));
       },
       labelRequest: async (pr) => ({
@@ -159,7 +161,10 @@ export class Fixture {
         at: `2026-12-10T00:00:${String(pr).padStart(2, "0")}Z`,
       }),
       canWrite: async (login) => this.writers.has(login),
-      changedFiles: async () => this.files,
+      changedFiles: async () => {
+        await this.filesGate;
+        return this.files;
+      },
       comment: async (pr, body) => {
         this.check("comment");
         this.reply(pr, "watcher", body);

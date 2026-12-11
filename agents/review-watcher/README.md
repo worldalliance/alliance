@@ -52,5 +52,5 @@ Create a macOS user for the watcher, log in as it, and turn on automatic login, 
 
 - **Log:** `~/.alliance-review-watcher/watcher.log`. Each running or paused review's state is in `~/.alliance-review-watcher/runs/`. The last review agent's log for each PR is in `~/.alliance-review-watcher/agents/`; its reviewers' and fixers' logs are in the `alliance-review-pr-<number>` worktree, which goes when the review ends.
 - **Update:** `git pull`, `bun install`, then `launchctl kickstart -k gui/$(id -u)/com.alliance.review-watcher`. The agents read the skill from this checkout, not from the PR's branch.
-- **Restart:** a review that was running starts over, and one waiting for answers or CI carries on. After a crash or power loss, check for leftover agents with `pgrep -fl claude`.
+- **Restart:** a review whose agent was still working starts over, one whose agent had finished is published or reported first, and one waiting for answers or CI carries on. After a crash or power loss, check for leftover agents with `pgrep -fl claude`.
 - **Stop:** `launchctl bootout gui/$(id -u)/com.alliance.review-watcher`.

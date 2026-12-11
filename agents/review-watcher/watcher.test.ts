@@ -81,12 +81,15 @@ describe("asking for a review", () => {
   });
 
   test("runs three PRs at a time, oldest request first", async () => {
-    for (const pr of [4, 3, 2, 1]) f.addPull(pr);
+    for (const pr of [5, 4, 3, 2, 1]) f.addPull(pr);
     await ticks(2);
     expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2, 3]);
     f.finish({}, 2);
-    await ticks(1);
+    await ticks(2);
     expect(f.starts.map((start) => start.run.pr)).toEqual([1, 2, 3, 4]);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.run(3)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.run(5)?.stage.kind).toBe(StageKind.Queued);
   });
 
   test("ending one review leaves the others running", async () => {
@@ -188,6 +191,45 @@ describe("stopping the watcher", () => {
     holdPass();
     await stopWhileHeld();
     expect(f.bodies(1)).toBe(before);
+  });
+
+  test("removes no old checkout once stopping", async () => {
+    f.addPull(1);
+    f.worktrees.add(1);
+    f.filesGate = gate();
+    void f.watcher.tick();
+    await Bun.sleep(5);
+    await stopWhileHeld();
+    expect(f.worktrees.has(1)).toBe(true);
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+  });
+
+  test("looks up nothing for a review it killed", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.failing.add("pullRequest");
+    await f.watcher.stop();
+    expect(f.logs).toEqual([]);
+  });
+
+  test("handles a finished review once, however often it is stopped", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish({ outcome: OutcomeKind.Questions, questions: "1. Which copy?" });
+    await Promise.all([f.watcher.stop(), f.watcher.stop()]);
+    expect(f.slack).toHaveLength(1);
+  });
+
+  test("leaves the reviews a restart is recovering to the next start", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.watcher = f.createWatcher();
+    f.removeGate = gate();
+    const recovering = f.watcher.recover();
+    await stopWhileHeld();
+    await recovering;
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Queued);
+    expect(f.slack).toEqual([]);
   });
 
   test("starts no checkout once an old one is removed", async () => {

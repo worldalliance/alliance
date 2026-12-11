@@ -48,6 +48,7 @@ export class Watcher {
   private stopping = false;
   private current: Promise<void> = Promise.resolve();
   private readonly interrupted = new Set<number>();
+  private stopped: Promise<void> | null = null;
 
   constructor(private readonly deps: WatcherDeps) {}
 
@@ -56,6 +57,11 @@ export class Watcher {
    * state may describe half-done steps, so they start over.
    */
   async recover(): Promise<void> {
+    this.current = this.requeueKilled();
+    await this.current;
+  }
+
+  private async requeueKilled(): Promise<void> {
     for (const run of this.deps.store.list()) {
       if (run.stage.kind !== StageKind.Reviewing) continue;
       await this.guarded(run.pr, async () => {
@@ -76,7 +82,12 @@ export class Watcher {
   }
 
   /** Stops the agents, waits for the pass in progress, then handles any review whose agent finished first. */
-  async stop(): Promise<void> {
+  stop(): Promise<void> {
+    this.stopped ??= this.shutdown();
+    return this.stopped;
+  }
+
+  private async shutdown(): Promise<void> {
     this.stopping = true;
     const stops = [...this.active].map(async ([pr, agent]) => {
       if (agent.finished()) return;
@@ -87,10 +98,16 @@ export class Watcher {
     // tick() reports the pass's failure.
     await this.current.catch(() => {});
     for (const run of this.deps.store.list()) {
-      if (run.stage.kind === StageKind.Reviewing) {
-        await this.guarded(run.pr, () => this.advance(run));
+      if (run.stage.kind !== StageKind.Reviewing || this.wasKilled(run.pr)) {
+        continue;
       }
+      await this.guarded(run.pr, () => this.advance(run));
     }
+  }
+
+  /** An agent stop() killed leaves no result; recover() restarts its review. */
+  private wasKilled(pr: number): boolean {
+    return this.interrupted.has(pr) && !this.deps.agents.outcome(pr).ok;
   }
 
   private async pass(): Promise<void> {
@@ -197,8 +214,7 @@ export class Watcher {
           await this.status(run, `Reviewing. ${progress ?? ""}`.trim());
           return;
         }
-        // An agent stop() killed leaves no result; recover() restarts its review.
-        if (this.interrupted.has(run.pr) && !agents.outcome(run.pr).ok) return;
+        if (this.wasKilled(run.pr)) return;
         await this.finishAgent(run);
         return;
       }
