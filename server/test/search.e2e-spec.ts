@@ -289,6 +289,26 @@ describe("Search (e2e)", () => {
         return `a${action.id}`;
       },
     },
+    {
+      label: "an action that opens for the member only as its author",
+      type: SearchItemType.Action,
+      createGone: async () => {
+        const action = await actionRepo.save(
+          actionRepo.create({
+            name: "Authored Draft Action",
+            category: [],
+            body: "Not live",
+            shortDescription: "Not live",
+            authors: [{ id: ctx.testUserId }],
+          }),
+        );
+        await request(ctx.app.getHttpServer())
+          .get(`/actions/slug/${action.id}`)
+          .set("Authorization", `Bearer ${ctx.accessToken}`)
+          .expect(200);
+        return `a${action.id}`;
+      },
+    },
   ])("skips $label in recent selections", async ({ type, createGone }) => {
     const save = (id: string, itemType: SearchItemType) =>
       request(ctx.app.getHttpServer())

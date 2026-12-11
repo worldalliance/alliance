@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { formatDistanceToNow } from "date-fns";
 import { uniqBy } from "es-toolkit";
+import { ActionVisibilityService } from "src/actions/action-visibility.service";
 import { ActionsService } from "src/actions/actions.service";
 import { readableActionStatus } from "src/actions/entities/action-event.entity";
 import { Action } from "src/actions/entities/action.entity";
@@ -35,6 +36,7 @@ export class SearchService {
     private usersService: UserService,
     private readonly friendService: FriendService,
     private actionsService: ActionsService,
+    private readonly actionVisibility: ActionVisibilityService,
     private forumService: ForumService,
     @InjectRepository(RecentSearch)
     private searchRepository: Repository<RecentSearch>,
@@ -120,7 +122,15 @@ export class SearchService {
             userId,
           }),
         );
-        return action && this.actionToSearchItem(action);
+        if (!action) return null;
+        const user =
+          await this.actionVisibility.loadUserForActionVisibility(userId);
+        return (await this.actionVisibility.opensWithoutAuthorship({
+          action,
+          user,
+        }))
+          ? this.actionToSearchItem(action)
+          : null;
       }
       case SearchItemType.Post: {
         const post = await nullIfNotFound(

@@ -71,12 +71,15 @@ export class ActionVisibilityService {
   async userCanOpenAction(params: ActionAccessParams): Promise<boolean> {
     const { action, user } = params;
     return (
-      action.publicOnly ||
-      (await this.userCanSeeAction(params)) ||
+      (await this.opensWithoutAuthorship(params)) ||
       (!!user &&
         !action.archived &&
         (await this.isActionAuthor({ actionId: action.id, userId: user.id })))
     );
+  }
+
+  async opensWithoutAuthorship(params: ActionAccessParams): Promise<boolean> {
+    return params.action.publicOnly || this.userCanSeeAction(params);
   }
 
   /** Whether the user opens the action only as its author, before members can start taking action: they see it read-only. */
