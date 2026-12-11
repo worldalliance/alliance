@@ -47,6 +47,7 @@ export class Watcher {
   private readonly active = new Map<number, ActiveAgent>();
   private stopping = false;
   private current: Promise<void> = Promise.resolve();
+  private readonly interrupted = new Set<number>();
 
   constructor(private readonly deps: WatcherDeps) {}
 
@@ -77,11 +78,12 @@ export class Watcher {
   /** Stops the agents, then waits for the pass in progress, which handles any review that finished first. */
   async stop(): Promise<void> {
     this.stopping = true;
-    await Promise.all(
-      [...this.active].map(([pr, agent]) =>
-        this.guarded(pr, () => agent.stop()),
-      ),
-    );
+    const stops = [...this.active].map(async ([pr, agent]) => {
+      if (agent.finished()) return;
+      this.interrupted.add(pr);
+      await this.guarded(pr, () => agent.stop());
+    });
+    await Promise.all(stops);
     // tick() reports the pass's failure.
     await this.current.catch(() => {});
   }
@@ -191,7 +193,7 @@ export class Watcher {
           return;
         }
         // An agent stop() killed leaves no result; recover() restarts its review.
-        if (this.stopping && !agents.outcome(run.pr).ok) return;
+        if (this.interrupted.has(run.pr) && !agents.outcome(run.pr).ok) return;
         await this.finishAgent(run);
         return;
       }
@@ -215,7 +217,7 @@ export class Watcher {
       .filter((run) => run.stage.kind === StageKind.Queued)
       .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt));
     for (const run of queued) {
-      if (this.stopping || this.active.size >= MAX_RUNNING_AGENTS) return;
+      if (this.active.size >= MAX_RUNNING_AGENTS) return;
       await this.guarded(run.pr, () => this.startIfReady(run));
     }
   }
@@ -258,6 +260,8 @@ export class Watcher {
       level: choice.level,
       levelReason: choice.reason,
     };
+    // Shutdown waits for this pass, and a restart prepares the checkout again.
+    if (this.stopping) return;
     const prepared = await R.fromPromiseFn(async () => {
       await agents.removeWorktree(run.pr);
       await agents.createWorktree(sized);

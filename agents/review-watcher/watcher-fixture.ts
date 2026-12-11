@@ -208,6 +208,7 @@ export class Fixture {
         this.starts.push(structuredClone(input));
         const { pr } = input.run;
         this.running.add(pr);
+        this.results.delete(pr);
         return {
           finished: () => !this.running.has(pr),
           stop: async () => {

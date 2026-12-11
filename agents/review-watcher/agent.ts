@@ -119,8 +119,7 @@ export function createAgents(options: {
     worktree,
 
     async createWorktree(run) {
-      // --refmap= leaves origin/* alone, so these never lose a ref-lock race to an agent's fetch.
-      await git(["fetch", "-q", "--refmap=", "origin", "main"]);
+      // --refmap= leaves origin/* alone, so this never loses a ref-lock race to an agent's fetch.
       await git([
         "fetch",
         "-q",

@@ -180,6 +180,16 @@ describe("stopping the watcher", () => {
     expect(f.pushes).toEqual(["branch-1"]);
   });
 
+  test("still reports an agent that had died without a result", async () => {
+    f.addPull(1);
+    await ticks(1);
+    f.finish(null);
+    holdPass();
+    await stopWhileHeld();
+    expect(f.run(1)).toBeNull();
+    expect(f.slack).toHaveLength(1);
+  });
+
   test("leaves a review it killed to resume after the restart", async () => {
     f.addPull(1);
     await ticks(1);
