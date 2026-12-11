@@ -287,14 +287,13 @@ export class Watcher {
       level: choice.level,
       levelReason: choice.reason,
     };
-    // Shutdown waits for this pass, and a restart prepares the checkout again.
+    // The run stays queued, so the next start prepares its checkout.
     if (this.stopping) return;
     const prepared = await R.fromPromiseFn(async () => {
       await agents.removeWorktree(run.pr);
       if (!this.stopping) await agents.createWorktree(sized);
     });
     if (!prepared.ok) this.deps.log(`PR ${run.pr}: ${prepared.error.message}`);
-    // A restart prepares it again.
     if (this.stopping) return;
     if (!prepared.ok) {
       await this.fail(sized, "The Mac mini couldn't prepare a checkout.");

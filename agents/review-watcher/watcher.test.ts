@@ -464,6 +464,14 @@ describe("questions", () => {
       { questions: "1. Which copy?", answer: "The short one" },
     ]);
   });
+
+  test("a resumed review that shutdown kills doesn't ask again", async () => {
+    f.reply(1, "author", "The short one");
+    await ticks(1);
+    await f.watcher.stop();
+    expect(f.run(1)?.stage.kind).toBe(StageKind.Reviewing);
+    expect(f.slack).toHaveLength(1);
+  });
 });
 
 describe("CI after the review's push", () => {
