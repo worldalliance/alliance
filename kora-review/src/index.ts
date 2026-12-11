@@ -273,6 +273,7 @@ export function mountKoraReview(
       engine = null;
     },
     setInfoHidden(hidden) {
+      if (unmounted) return;
       infoHidden = hidden;
       for (const info of element.querySelectorAll<HTMLElement>(
         "[data-kora-info]",

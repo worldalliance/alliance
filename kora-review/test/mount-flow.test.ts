@@ -70,6 +70,13 @@ describe("mountKoraReview: moving through the pairs", () => {
     expect(info().hidden).toBe(true);
     handle!.setInfoHidden(false);
     expect(info().hidden).toBe(false);
+
+    const old = handle!;
+    unmount();
+    mount({ assignment: assignment(["SAMPLE-01"]), onInfo: vi.fn() });
+    await tick(10);
+    old.setInfoHidden(true);
+    expect(info().hidden).toBe(false);
   });
 
   it("fires onComplete exactly once, after the exit survey and a save", async () => {
