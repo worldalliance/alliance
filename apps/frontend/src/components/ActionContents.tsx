@@ -74,7 +74,7 @@ const ActionContents = () => {
     return getActiveFollowUpForms(action);
     // dont want to show follow up before cohort recomputed
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [action.followUpForms]);
+  }, [action.followUpForms, action.viewer?.staffPreview]);
 
   const progressViews = useMemo(
     () => aggregateViews.filter((view) => view.kind === "progressbar"),
@@ -191,7 +191,11 @@ const ActionContents = () => {
                   Questions and comments about this action that other members
                   would find helpful.
                 </p>
-                <Comments objectId={action.id} type={"action"} />
+                <Comments
+                  objectId={action.id}
+                  type={"action"}
+                  showForm={!action.viewer?.staffPreview}
+                />
               </div>
             )}
           </>

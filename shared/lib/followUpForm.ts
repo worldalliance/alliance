@@ -21,7 +21,9 @@ export const followUpDraftStorageKey = ({
 export function getActiveFollowUpForms(
   action: Pick<ActionDto, "viewer" | "userRelation" | "followUpForms">,
 ): FollowUpFormDto[] {
-  if (!hasViewerCompletedAction(action)) return [];
+  if (!hasViewerCompletedAction(action) || action.viewer?.staffPreview) {
+    return [];
+  }
   return (action.followUpForms ?? []).filter(isFollowUpFormActive);
 }
 

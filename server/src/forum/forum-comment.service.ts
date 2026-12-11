@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { ActionVisibilityService } from "src/actions/action-visibility.service";
 import {
   ActionActivity,
   loadedActionActivityUser,
@@ -34,7 +35,7 @@ import { IsNull, type EntityManager, type Repository } from "typeorm";
 import { env } from "../config/env";
 import { Notification } from "../notifs/entities/notification.entity";
 import { User } from "../user/entities/user.entity";
-import { assertCommentParentNotInStaffPreview } from "./comment-staff-preview";
+import { assertCommentParentNotInPreview } from "./comment-staff-preview";
 import { CreateCommentDto, UpdateCommentDto } from "./dto/comment.dto";
 import {
   Comment,
@@ -69,6 +70,7 @@ export class ForumCommentService {
     private readonly mmsService: MmsService,
     private readonly forumService: ForumService,
     private readonly preferences: NotificationPreferencesService,
+    private readonly actionVisibility: ActionVisibilityService,
   ) {}
 
   private async resolveCommentTag(
@@ -105,10 +107,11 @@ export class ForumCommentService {
     createCommentDto: CreateCommentDto,
     userId: number,
   ): Promise<Comment> {
-    await assertCommentParentNotInStaffPreview(
-      this.commentRepository.manager,
-      createCommentDto,
-    );
+    await assertCommentParentNotInPreview(this.commentRepository.manager, {
+      parent: createCommentDto,
+      userId,
+      visibility: this.actionVisibility,
+    });
     if (createCommentDto.parentObjectType === CommentParentObject.Post) {
       await this.forumService.assertPostVisible(
         createCommentDto.parentObjectId,

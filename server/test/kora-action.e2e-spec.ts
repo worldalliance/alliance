@@ -76,6 +76,28 @@ describe("Kora review actions (e2e)", () => {
     expect(await completed(later.id)).toBe(false);
   });
 
+  it("refuses to start the review for an author who only previews the draft", async () => {
+    await uploadTwo();
+    const draft = await ctx.dataSource.getRepository(Action).save({
+      name: "Draft Kora review",
+      category: [],
+      body: "Body",
+      shortDescription: "Draft",
+      visibilityMode: VisibilityMode.ParticipatingGroups,
+      cohortExpression: { type: "Tag", tagId: ctx.defaultTag.id },
+      taskKind: ActionTaskKind.KoraReview,
+      authors: [{ id: ctx.testUserId }],
+    });
+
+    await member().get(`/actions/slug/${draft.id}`).expect(200);
+    await member().get(reviewPath(draft.id)).expect(403);
+    expect(
+      await ctx.dataSource
+        .getRepository(KoraAssignment)
+        .countBy({ actionId: draft.id }),
+    ).toBe(0);
+  });
+
   it("tells a card whether the member's review has started, without starting it", async () => {
     await uploadTwo();
     const kora = await liveAction("Kora review", ActionTaskKind.KoraReview);

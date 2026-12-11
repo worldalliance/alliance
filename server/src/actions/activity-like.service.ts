@@ -9,6 +9,7 @@ import { LikeNotificationService } from "src/notifs/like-notification.service";
 import { actionActivityUrl } from "src/search/approutes";
 import { type Repository } from "typeorm";
 import { UserService } from "../user/user.service";
+import { ActionVisibilityService } from "./action-visibility.service";
 import { ActionsService } from "./actions.service";
 import { ActionActivityDto } from "./dto/action-activity.dto";
 import {
@@ -17,7 +18,6 @@ import {
   loadedActionActivityLikes,
   loadedActionActivityUser,
 } from "./entities/action-activity.entity";
-import { assertNotInStaffPreview } from "./staff-preview";
 
 @Injectable()
 export class ActivityLikeService {
@@ -25,6 +25,7 @@ export class ActivityLikeService {
     @InjectRepository(ActionActivity)
     private readonly actionActivityRepository: Repository<ActionActivity>,
     private readonly actionsService: ActionsService,
+    private readonly actionVisibility: ActionVisibilityService,
     private readonly userService: UserService,
     private readonly likeNotificationService: LikeNotificationService,
   ) {}
@@ -46,12 +47,11 @@ export class ActivityLikeService {
     if (!activity) {
       throw new NotFoundException("Activity not found");
     }
-    assertNotInStaffPreview(
-      await this.actionsService.findOneOrFail({
-        id: activity.actionId,
-        userId,
-      }),
-    );
+    const action = await this.actionsService.findOneOrFail({
+      id: activity.actionId,
+      userId,
+    });
+    await this.actionVisibility.assertNotInPreview({ action, userId });
     if (!actionActivityIsVisibleInFeed(activity.type)) {
       throw new BadRequestException("Activity type is not supported");
     }

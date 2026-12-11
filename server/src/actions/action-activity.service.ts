@@ -28,6 +28,7 @@ import {
   type TerminalActivityType,
 } from "./action-activity-status";
 import { ActionParticipantsService } from "./action-participants.service";
+import { ActionVisibilityService } from "./action-visibility.service";
 import { ActionsService } from "./actions.service";
 import {
   ActionActivityDto,
@@ -40,7 +41,6 @@ import {
 } from "./entities/action-activity.entity";
 import { Action, type ParsedAction } from "./entities/action.entity";
 import { MemberActionsService } from "./member-actions.service";
-import { assertNotInStaffPreview } from "./staff-preview";
 import { CompletionBlock } from "./user-action-status";
 
 export class ActivityAlreadyExistsException extends BadRequestException {
@@ -81,6 +81,7 @@ export class ActionActivityService {
     @InjectRepository(ActionActivity)
     private readonly actionActivityRepository: Repository<ActionActivity>,
     private readonly actionsService: ActionsService,
+    private readonly actionVisibility: ActionVisibilityService,
     private readonly participants: ActionParticipantsService,
     private readonly memberActions: MemberActionsService,
     private readonly userService: UserService,
@@ -128,7 +129,7 @@ export class ActionActivityService {
     });
 
     if (!adminCreated) {
-      assertNotInStaffPreview(action);
+      await this.actionVisibility.assertNotInPreview({ action, userId });
     }
 
     if (

@@ -217,7 +217,13 @@ export default function ActionDetailScreen() {
         );
 
       case "comments":
-        return <Comments objectId={action.id} type="action" />;
+        return (
+          <Comments
+            objectId={action.id}
+            type="action"
+            showForm={!action.viewer?.staffPreview}
+          />
+        );
 
       default:
         return null;

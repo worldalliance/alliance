@@ -150,7 +150,9 @@ export function TaskSidePanel({
           <Fact label="Open by link">
             {visibility.openByLink
               ? "Anyone, at any phase"
-              : "Only those who can see it"}
+              : task.archived
+                ? "Only those who can see it"
+                : "Those who can see it, and its authors"}
           </Fact>
         </FactList>
         {visibility.notes.map((note) => (
