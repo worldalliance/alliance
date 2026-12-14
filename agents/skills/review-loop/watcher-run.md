@@ -16,7 +16,7 @@ Commit everything, stop every background task you started and remove every revie
 
 ```json
 {
-  "outcome": "clean",
+  "outcome": "limit",
   "summary": "What was reviewed, what was fixed, and what no reviewer has seen, in Markdown",
   "remaining": [{ "tier": "should-fix", "description": "..." }],
   "questions": ""

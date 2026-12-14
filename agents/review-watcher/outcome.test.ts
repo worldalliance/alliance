@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { parseOutcome } from "./outcome";
 
 const outcome = {
@@ -23,4 +25,13 @@ test("rejects results the watcher couldn't act on", () => {
   const remaining = [{ tier: "must-fix", description: "Loses data" }];
   expect(ok({ remaining })).toBe(false);
   expect(ok({ outcome: "limit", remaining })).toBe(true);
+});
+
+test("the example in watcher-run.md is a result the watcher accepts", () => {
+  const doc = readFileSync(
+    path.join(import.meta.dir, "../skills/review-loop/watcher-run.md"),
+    "utf8",
+  );
+  const example = /```json\n([\s\S]*?)```/.exec(doc)?.[1] ?? "";
+  expect(parseOutcome(example).ok).toBe(true);
 });
