@@ -62,7 +62,7 @@ export class Watcher {
   /**
    * Puts runs whose agent died with the last watcher back in the queue. Their
    * state may describe half-done steps, so they start over. A run whose agent
-   * left a result stays for the next pass to handle.
+   * left a result, usable or not, stays for the next pass to handle.
    */
   async recover(): Promise<void> {
     this.current = this.requeueKilled();
@@ -74,7 +74,7 @@ export class Watcher {
       if (run.stage.kind !== StageKind.Reviewing) continue;
       await this.guarded(run.pr, async () => {
         const result = this.deps.agents.outcome(run.pr);
-        if (result.ok) return;
+        if (result.ok || result.error.kind === NoResult.Unusable) return;
         this.deps.log(
           `PR ${run.pr}: restarting the review: ${result.error.detail}`,
         );

@@ -375,6 +375,15 @@ describe("a running review", () => {
     expect(f.pushes).toEqual(["branch-1"]);
   });
 
+  test("a restart reports a review whose agent left a result it can't use", async () => {
+    f.finish(NoResult.Unusable);
+    f.watcher = f.createWatcher();
+    await f.watcher.recover();
+    await ticks(1);
+    expect(f.bodies(1)).toContain("couldn't use its result");
+    expect(f.starts).toHaveLength(1);
+  });
+
   test("a restart requeues a review whose checkout it couldn't remove", async () => {
     f.watcher = f.createWatcher();
     f.failing.add("removeWorktree");
