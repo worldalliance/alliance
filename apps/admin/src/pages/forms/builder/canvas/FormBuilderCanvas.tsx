@@ -73,12 +73,18 @@ export function FormBuilderCanvas({
     pickElement,
     updateCurrentPage,
     addPage,
+    addKoraReviewPage,
     movePage,
     moveElement,
     moveElementsTo,
     updateElementAt,
   } = edits;
-  const { isPreviewMode } = useBuilder();
+  const {
+    isPreviewMode,
+    props: { koraReview },
+  } = useBuilder();
+  const canAddKoraReview =
+    koraReview && !schema.pages.some((page) => page.koraReview);
   const actions = useSelectionActions();
   useShortcutInShell({
     keys: "a",
@@ -129,10 +135,22 @@ export function FormBuilderCanvas({
   return children({
     outlineAction:
       displayOnly || isPreviewMode ? null : (
-        <Button variant={ButtonVariant.Ghost} size="small" onClick={addPage}>
-          <Plus aria-hidden="true" className="size-4" />
-          Add page
-        </Button>
+        <div className="flex gap-1">
+          {canAddKoraReview && (
+            <Button
+              variant={ButtonVariant.Ghost}
+              size="small"
+              onClick={addKoraReviewPage}
+            >
+              <Plus aria-hidden="true" className="size-4" />
+              Add Kora review
+            </Button>
+          )}
+          <Button variant={ButtonVariant.Ghost} size="small" onClick={addPage}>
+            <Plus aria-hidden="true" className="size-4" />
+            Add page
+          </Button>
+        </div>
       ),
     outline: (
       <FormOutline

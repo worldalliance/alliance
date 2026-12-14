@@ -13,6 +13,7 @@ import {
   type OutputViewSchema,
   type PageItem,
 } from "./form-schema";
+import { koraReviewPageErrors } from "./kora-intro";
 import { pairedToggleErrors } from "./paired-toggles";
 import { getRangeOptionCount, isValidRangeSelection } from "./range";
 import { rowListErrors } from "./row-list";
@@ -98,6 +99,7 @@ export function validateFormSchema(
   collectVisibilityCycleErrors(schema, errors);
   errors.push(...pairedToggleErrors(collectFieldLookup(schema.pages ?? [])));
   errors.push(...conversationFieldErrors(schema.pages ?? []));
+  errors.push(...koraReviewPageErrors(schema));
 
   collectVariableErrors(schema, context, errors);
   errors.push(...rowListErrors(schema));

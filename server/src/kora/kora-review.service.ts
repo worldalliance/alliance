@@ -46,6 +46,7 @@ import {
   type KoraSaveRefusal,
   saveExport,
 } from "./kora-review-save";
+import { actionWrapUpAsks } from "./kora-wrap-up";
 
 export type KoraIdentity = { userId: number } | { participantId: string };
 
@@ -367,6 +368,12 @@ export class KoraReviewService {
     const loaded: KoraLoadedAssignment = {
       id: assignment.id,
       extra: assignment.extra,
+      collectExitSurvey:
+        !assignment.extra &&
+        !(
+          assignment.actionId !== null &&
+          (await actionWrapUpAsks(manager, assignment.actionId))
+        ),
       budgetSeconds: budgetSeconds(assignment),
       transcripts: held.map(loadedTranscript),
       savedExport: asRecord(currentExport(assignment.export)),

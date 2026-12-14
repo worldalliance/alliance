@@ -38,6 +38,7 @@ const reviewing = (extra = false): KoraReviewStateDto => ({
   assignment: {
     id: "as1",
     extra,
+    collectExitSurvey: !extra,
     budgetSeconds: null,
     transcripts: [
       {

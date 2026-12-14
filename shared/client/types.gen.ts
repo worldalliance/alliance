@@ -2437,6 +2437,10 @@ export type KoraReviewAssignmentDto = {
      */
     extra: boolean;
     /**
+     * Whether the review tool asks its built-in exit survey: not for extra assignments, nor for an action whose wrap-up asks questions
+     */
+    collectExitSurvey: boolean;
+    /**
      * Estimated seconds of review the assignment holds; null gives transcripts until the reviewer stops
      */
     budgetSeconds: number | null;
@@ -17799,6 +17803,30 @@ export type CustomValidatorCreateCustomValidatorAdminResponses = {
 };
 
 export type CustomValidatorCreateCustomValidatorAdminResponse = CustomValidatorCreateCustomValidatorAdminResponses[keyof CustomValidatorCreateCustomValidatorAdminResponses];
+
+export type KoraWrapUpSubmitData = {
+    body: SubmitFormDto;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/kora-review/wrap-up';
+};
+
+export type KoraWrapUpSubmitErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type KoraWrapUpSubmitError = KoraWrapUpSubmitErrors[keyof KoraWrapUpSubmitErrors];
+
+export type KoraWrapUpSubmitResponses = {
+    200: FormResponseDto;
+};
+
+export type KoraWrapUpSubmitResponse = KoraWrapUpSubmitResponses[keyof KoraWrapUpSubmitResponses];
 
 export type AnalyticsGetTimeSpentPerUserAdminData = {
     body?: never;

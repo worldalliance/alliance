@@ -48,6 +48,8 @@ import {
 import { selectedSpan } from "./rangeSelection";
 import type { CanvasSelectionState } from "./useCanvasSelection";
 
+export const KORA_REVIEW_PAGE_TITLE = "Kora review";
+
 export function useCanvasEdits({
   schema,
   visibilityGroups,
@@ -168,11 +170,10 @@ export function useCanvasEdits({
     });
   };
 
-  const addPage = () => {
-    const pageNumber = schema.pages.length + 1;
+  const appendPage = (extra: Pick<Page, "title" | "koraReview">) => {
     const newPage: Page = {
       id: createUniqueFormBuilderId("page", collectSchemaIds(schema)),
-      title: `Page ${pageNumber}`,
+      ...extra,
       fields: [],
     };
     updateSchema({
@@ -186,6 +187,10 @@ export function useCanvasEdits({
     });
     setFocusPending(true);
   };
+  const addPage = () =>
+    appendPage({ title: `Page ${schema.pages.length + 1}` });
+  const addKoraReviewPage = () =>
+    appendPage({ title: KORA_REVIEW_PAGE_TITLE, koraReview: true });
 
   const movePage = ({ from, dropIndex, position }: ListMove) => {
     const moved = reorderPages({
@@ -378,6 +383,7 @@ export function useCanvasEdits({
     pickElement,
     updateCurrentPage,
     addPage,
+    addKoraReviewPage,
     movePage,
     copyPage,
     removePage,

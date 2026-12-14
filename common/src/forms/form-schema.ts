@@ -28,6 +28,8 @@ export const pageSchema = z.strictObject({
   title: z.string().optional(),
   description: z.string().optional(),
   visibleIfFormula: visibleIfFormulaSchema.optional(),
+  /** Marks the page where a Kora review action's review runs: pages before it are the intro, pages after it the wrap-up. */
+  koraReview: z.literal(true).optional(),
   fields: z.array(z.union([anyFieldSchema, displayBlockSchema])),
 });
 

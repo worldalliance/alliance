@@ -60,6 +60,7 @@ export type FormBuilderProps = {
       actionName?: undefined;
       taskFlow?: undefined;
       task?: undefined;
+      koraReview?: undefined;
     }
   | {
       displayOnly?: false;
@@ -72,6 +73,8 @@ export type FormBuilderProps = {
       taskFlow?: boolean;
       /** The task this form belongs to; without it the forms index says. */
       task?: FormTask;
+      /** A Kora review action's task form, which can hold the page marking where the review runs. */
+      koraReview?: boolean;
     }
 );
 
@@ -96,6 +99,7 @@ export function useFormBuilder(props: FormBuilderProps) {
   const actionName = props.displayOnly ? undefined : props.actionName;
   const taskFlow = props.displayOnly ? false : (props.taskFlow ?? false);
   const task = props.displayOnly ? undefined : props.task;
+  const koraReview = props.displayOnly ? false : (props.koraReview ?? false);
 
   const newFormTitle = actionName ? actionName + " form" : "Untitled Form";
 
@@ -375,6 +379,7 @@ export function useFormBuilder(props: FormBuilderProps) {
       displayOnlyTitle,
       formId,
       taskFlow,
+      koraReview,
     },
     formDraft,
     schema,

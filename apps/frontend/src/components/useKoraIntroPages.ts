@@ -5,6 +5,7 @@ import {
   type Page,
   type PageItem,
 } from "@alliance/common/forms/form-schema";
+import { koraFormParts } from "@alliance/common/forms/kora-intro";
 import {
   isElementCurrentlyVisible,
   type ConditionExtras,
@@ -80,8 +81,8 @@ export function useKoraIntroPages(form: FormSchema): KoraIntroPages {
   const schema = useMemo(
     () => ({
       ...form,
-      pages: form.pages
-        .map((page) => ({
+      pages: koraFormParts(form)
+        .intro.map((page) => ({
           ...page,
           fields: page.fields.filter(isDisplayBlock),
         }))

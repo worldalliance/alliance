@@ -43,6 +43,7 @@ const state: KoraReviewStateDto = {
   assignment: {
     id: "as1",
     extra: false,
+    collectExitSurvey: true,
     budgetSeconds: null,
     transcripts: [
       {

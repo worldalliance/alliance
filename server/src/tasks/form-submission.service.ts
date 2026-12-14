@@ -2,8 +2,10 @@ import {
   ActionActivityType,
   FORM_ALREADY_SUBMITTED,
 } from "@alliance/common/actionActivity";
+import { ActionTaskKind } from "@alliance/common/actionTask";
 import { isFollowUpFormActive } from "@alliance/common/followUpForm";
 import type { FormSchema } from "@alliance/common/forms/form-schema";
+import { koraWrapUpHasQuestions } from "@alliance/common/forms/kora-intro";
 import {
   stripHiddenAnswers,
   type VisibilityValidatorResults,
@@ -108,6 +110,58 @@ export class FormSubmissionService {
     userId: number,
     submitFormDto: SubmitFormDto,
   ): Promise<ParsedFormResponse> {
+    return this.submitActionForm({
+      formId,
+      userId,
+      submitFormDto,
+      completes: true,
+    });
+  }
+
+  /** Saves a Kora review action's wrap-up, answered after the review completed the action, so it completes nothing and no deadline applies. */
+  async submitKoraWrapUp(params: {
+    actionId: number;
+    userId: number;
+    submitFormDto: SubmitFormDto;
+  }): Promise<ParsedFormResponse> {
+    const { actionId, userId } = params;
+    const action = await this.actionRepository.findOne({
+      where: { id: actionId },
+    });
+    const formId =
+      action?.taskKind === ActionTaskKind.KoraReview ? action.taskFormId : null;
+    const form =
+      formId === null ? null : await this.tasksService.getForm(formId);
+    if (
+      formId === null ||
+      !form ||
+      !koraWrapUpHasQuestions(formSchemaOf(loadedFormSnapshot(form)))
+    ) {
+      throw new NotFoundException("This action has no Kora wrap-up");
+    }
+    const latest = await this.actionActivityService.latestTerminalType({
+      actionId,
+      userId,
+    });
+    if (latest !== ActionActivityType.USER_COMPLETED) {
+      throw new ForbiddenException("Finish the review before its wrap-up");
+    }
+    return this.submitActionForm({
+      formId,
+      userId,
+      submitFormDto: { ...params.submitFormDto, actionId },
+      completes: false,
+    });
+  }
+
+  private async submitActionForm(params: {
+    formId: number;
+    userId: number;
+    submitFormDto: SubmitFormDto;
+    /** False for a Kora wrap-up, whose action the review already completed. */
+    completes: boolean;
+  }): Promise<ParsedFormResponse> {
+    const { formId, userId, submitFormDto, completes } = params;
     const form = await this.tasksService.getForm(formId);
     const user = await this.userService.findOneOrFail(userId);
 
@@ -116,11 +170,16 @@ export class FormSubmissionService {
       userId,
       formId,
     });
+    if (completes && action?.taskKind === ActionTaskKind.KoraReview) {
+      throw new BadRequestException(
+        "A Kora review action completes through its review",
+      );
+    }
 
     // One instant for both completion checks, so a deadline passing
     // mid-submission cannot reject the completion after the answers applied.
     const submittedAt = new Date();
-    if (action) {
+    if (action && completes) {
       // Before any answer side effects (contract signing, profile updates).
       await this.actionActivityService.ensureCompletionAllowed({
         action: parseAction(action),
@@ -182,14 +241,16 @@ export class FormSubmissionService {
         user,
       });
 
-    await this.actionActivityService.completeAction(
-      submitFormDto.actionId,
-      userId,
-      {
-        taskFormResponse: savedForm,
-        now: submittedAt,
-      },
-    );
+    if (completes) {
+      await this.actionActivityService.completeAction(
+        submitFormDto.actionId,
+        userId,
+        {
+          taskFormResponse: savedForm,
+          now: submittedAt,
+        },
+      );
+    }
     if (contractIdsSigned.length > 0) {
       this.contractService.announceSigned(user.id);
     }

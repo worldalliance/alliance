@@ -186,7 +186,18 @@ export function launchBlockers(params: {
   if (koraWithQuestions.length > 0) {
     block(
       LaunchSection.Actions,
-      `${plural(koraWithQuestions.length, "Kora review task has questions in its task form", "Kora review tasks have questions in their task forms")}. A Kora intro can only show content: remove the questions on the task's Form tab.`,
+      `${plural(koraWithQuestions.length, "Kora review task has questions before its Kora review page", "Kora review tasks have questions before their Kora review pages")}. A Kora intro can only show content: move the questions after the Kora review page, or remove them, on the task's Form tab.`,
+    );
+  }
+  const formsWithReviewPage = data.actions.filter(
+    ({ action, taskFormSchema }) =>
+      !TASK_FORM_IS_KORA_INTRO[action.taskKind] &&
+      taskFormSchema?.pages.some((page) => page.koraReview) === true,
+  );
+  if (formsWithReviewPage.length > 0) {
+    block(
+      LaunchSection.Actions,
+      `${plural(formsWithReviewPage.length, "task that isn't a Kora review has a Kora review page in its task form", "tasks that aren't Kora reviews have a Kora review page in their task forms")}. Remove the page on the task's Form tab.`,
     );
   }
   const unready = data.actions.filter((entry) =>

@@ -40,8 +40,12 @@ export const kora = {
   sharePublicly: true,
   shares: [] as unknown[],
   shareRefused: false,
+  wrapUps: [] as unknown[],
+  wrapUpRefused: false,
   /** The action's task form pages, or null for an action with no task form. */
-  introForm: null as { fields: unknown[]; visibleIfFormula?: unknown }[] | null,
+  introForm: null as
+    | { fields: unknown[]; visibleIfFormula?: unknown; koraReview?: true }[]
+    | null,
   introFormRefused: false,
   reviewedKoraTranscript: false,
   contextRefused: false,
@@ -140,6 +144,7 @@ export function serveKoraTask() {
               ? {
                   id: "as1",
                   extra: false,
+                  collectExitSurvey: true,
                   budgetSeconds: 900,
                   transcripts: [
                     {
@@ -170,6 +175,7 @@ export function serveKoraTask() {
               ? {
                   id: "ex1",
                   extra: true,
+                  collectExitSurvey: false,
                   budgetSeconds: null,
                   transcripts: [
                     {
@@ -210,6 +216,13 @@ export function serveKoraTask() {
         kora.sharePublicly = body.sharePublicly;
         return Response.json(koraOutput(), { status: 201 });
       },
+      [`POST /actions/${action.id}/kora-review/wrap-up`]: async ({
+        request,
+      }) => {
+        if (kora.wrapUpRefused) return new Response(null, { status: 500 });
+        kora.wrapUps.push(await request.json());
+        return Response.json({}, { status: 201 });
+      },
       [`POST /actions/${action.id}/kora-review/withdraw`]: async ({
         request,
       }) => {
@@ -234,6 +247,8 @@ export function serveKoraTask() {
       sharePublicly: true,
       shares: [],
       shareRefused: false,
+      wrapUps: [],
+      wrapUpRefused: false,
       introForm: null,
       introFormRefused: false,
       reviewedKoraTranscript: false,
