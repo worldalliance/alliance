@@ -15,7 +15,6 @@ import {
 import { NotificationChannel } from "src/notifs/notif-utils";
 import { Push } from "src/push/push.entity";
 import { PushService } from "src/push/push.service";
-import { tasksUrl } from "src/search/approutes";
 import { TasksModule } from "src/tasks/tasks.module";
 import {
   ContractEvent,
@@ -41,10 +40,8 @@ import {
   waitForLockWait,
 } from "./e2e-test-utils";
 
-const pushBody =
+const reinstatedMessage =
   "You've re-signed your membership agreement. We will notify you when you have been assigned a new task.";
-const textBody = () =>
-  `You've re-signed your membership agreement. We will notify you when you have been assigned a new task. ${tasksUrl(true)}`;
 
 type Defaults = Pick<
   User,
@@ -157,8 +154,8 @@ describe("Contract reinstated notifications (e2e)", () => {
   });
 
   const everyChannelOnce = () => ({
-    pushes: [{ body: pushBody, screen: "/tasks" }],
-    texts: [textBody()],
+    pushes: [{ body: reinstatedMessage, screen: "/tasks" }],
+    texts: [reinstatedMessage],
     emails: 1,
   });
 
@@ -186,7 +183,7 @@ describe("Contract reinstated notifications (e2e)", () => {
 
       expect(await notifsFor(subject.member.id)).toMatchObject([
         {
-          message: pushBody,
+          message: reinstatedMessage,
           visible: true,
           webAppLocation: "/tasks",
           mobileAppLocation: "/tasks",
@@ -364,7 +361,7 @@ describe("Contract reinstated notifications (e2e)", () => {
     ]);
     expect(await sent(subject)).toEqual({
       ...nothingSent,
-      pushes: [{ body: pushBody, screen: "/tasks" }],
+      pushes: [{ body: reinstatedMessage, screen: "/tasks" }],
     });
   });
 
