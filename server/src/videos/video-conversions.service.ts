@@ -279,7 +279,7 @@ export class VideoConversionsService {
       return R.failure("The uploaded file isn't stored. Upload it again.");
     }
     const tooLarge = videoSourceSizeProblem(size);
-    if (tooLarge) return R.failure(tooLarge);
+    if (tooLarge) return R.failure(`${tooLarge}.`);
     const sourceUrl = `s3://${sourceBucket}/${sourceKey}`;
     const probed = await R.fromPromise(
       this.mediaConvert.send(
