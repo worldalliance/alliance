@@ -13,6 +13,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { sessionExpiredMessage } from "../../lib/sessionExpired";
+import { videoRoutes } from "../../lib/testing/videoRoutes";
 import { LOAD_FAILED_FALLBACK } from "../../ui/templates/States";
 import { ToastProvider } from "../../ui/ToastProvider";
 import MediaPage from "./MediaPage";
@@ -36,6 +37,7 @@ const deleted: string[] = [];
 
 serveApi(
   routes({
+    ...videoRoutes,
     "GET /videos": () => {
       if (loadStatus !== 200) {
         return Response.json({}, { status: loadStatus });

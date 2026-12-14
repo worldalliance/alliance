@@ -29,7 +29,9 @@
   "dependencies": {
     "@alliance/common": "workspace:*",
     "@alliance/kora-review": "workspace:*",
+    "@aws-sdk/client-mediaconvert": "^3.1188.0",
     "@aws-sdk/client-s3": "^3.842.0",
+    "@aws-sdk/s3-presigned-post": "^3.1023.0",
     "@aws-sdk/s3-request-presigner": "^3.842.0",
     "@formatjs/intl-datetimeformat": "^7.9.0",
     "@js-temporal/polyfill": "^0.5.1",

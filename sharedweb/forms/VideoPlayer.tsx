@@ -11,17 +11,21 @@ import Hls from "hls.js";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getApiUrl } from "../lib/config";
+import { versionedUrl, versionedXhrSetup } from "../lib/versionedUrl";
 
 type VideoPlayerProps = {
   src: string;
   videoId?: number;
   caption?: string;
+  /** Changes when the video's files do, where the reader expects the new ones at once. */
+  version?: string;
 };
 
 export default function VideoPlayer({
   src,
   videoId,
   caption,
+  version,
 }: VideoPlayerProps) {
   // The element is in state, not a ref, so the attach effect re-runs against
   // whichever element is mounted, and `key={attempt}` mounts a fresh one per retry.
@@ -66,15 +70,15 @@ export default function VideoPlayer({
     video.addEventListener("error", onError);
 
     const detachSource = Hls.isSupported()
-      ? attachHls({ video, manifestUrl, onFatalError: onError })
-      : attachNative({ video, manifestUrl, onFatalError: onError });
+      ? attachHls({ video, manifestUrl, version, onFatalError: onError })
+      : attachNative({ video, manifestUrl, version, onFatalError: onError });
 
     return () => {
       video.removeEventListener("loadeddata", onReady);
       video.removeEventListener("error", onError);
       detachSource();
     };
-  }, [video, manifestUrl, onReady, onError]);
+  }, [video, manifestUrl, version, onReady, onError]);
 
   if (state === VideoLoadState.Failed) {
     return (
@@ -135,15 +139,18 @@ export default function VideoPlayer({
 type AttachSourceParams = {
   video: HTMLVideoElement;
   manifestUrl: string;
+  version: string | undefined;
   onFatalError: () => void;
 };
 
 const attachHls = ({
   video,
   manifestUrl,
+  version,
   onFatalError,
 }: AttachSourceParams) => {
   const hls = new Hls({
+    ...(version !== undefined && { xhrSetup: versionedXhrSetup(version) }),
     fragLoadPolicy: {
       default: {
         maxTimeToFirstByteMs: milliseconds({ seconds: 10 }),
@@ -180,6 +187,7 @@ const attachHls = ({
 const attachNative = ({
   video,
   manifestUrl,
+  version,
   onFatalError,
 }: AttachSourceParams) => {
   if (!video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -187,7 +195,8 @@ const attachNative = ({
     return () => {};
   }
 
-  video.src = manifestUrl;
+  video.src =
+    version === undefined ? manifestUrl : versionedUrl(manifestUrl, version);
 
   return () => {
     video.removeAttribute("src");

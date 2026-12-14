@@ -5,11 +5,12 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { uploadSessionExpiredMessage } from "../../../../lib/sessionExpired";
 import { EditorSidebar } from "../../../../lib/testing/EditorSidebar";
+import { videoRoutes } from "../../../../lib/testing/videoRoutes";
 import { ToastProvider } from "../../../../ui/ToastProvider";
 import { EditableVideoBlock } from "./EditableVideoBlock";
 
 let answer: () => Response = () => Response.json({});
-serveApi(routes({ "POST /videos/upload": () => answer() }));
+serveApi(routes({ ...videoRoutes, "POST /videos/upload": () => answer() }));
 
 const block: VideoBlock = {
   type: "display",
@@ -36,7 +37,7 @@ const upload = async (
     </MemoryRouter>,
     queryWrapper(),
   );
-  const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  const input = screen.getByLabelText<HTMLInputElement>("Video files");
   beforePick(input);
   await act(async () => {
     fireEvent.change(input, {

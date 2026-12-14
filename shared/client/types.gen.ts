@@ -4840,6 +4840,62 @@ export type DeleteVideoResponseDto = {
     deleted: boolean;
 };
 
+export type VideoConversionStatus = 'uploading' | 'processing' | 'ready' | 'failed';
+
+export type VideoConversionDto = {
+    id: number;
+    videoId: number | null;
+    status: VideoConversionStatus;
+    originalFilename: string;
+    failureReason: string | null;
+    dateCreated: string;
+    /**
+     * The finished video's key, as a video block's src
+     */
+    videoKey: string | null;
+};
+
+export type VideoConversionListDto = {
+    /**
+     * Whether this server can convert videos
+     */
+    available: boolean;
+    conversions: Array<VideoConversionDto>;
+};
+
+export type VideoCaptions = 'attached' | 'in_picture' | 'not_needed';
+
+export type CreateVideoConversionDto = {
+    filename: string;
+    captions: VideoCaptions;
+    /**
+     * The .srt or .vtt file's name
+     */
+    captionsFilename?: string;
+    /**
+     * The .srt or .vtt file's text
+     */
+    captionsText?: string;
+    /**
+     * The video to replace, if any
+     */
+    videoId?: number;
+};
+
+export type VideoConversionUploadDto = {
+    id: number;
+    /**
+     * Where to POST the file as a form
+     */
+    url: string;
+    /**
+     * The form's fields, which go before the file
+     */
+    fields: {
+        [key: string]: string;
+    };
+};
+
 export type LinkPreviewDto = {
     url: string;
     title?: string;
@@ -16125,6 +16181,124 @@ export type VideosDeleteVideoAdminResponses = {
 };
 
 export type VideosDeleteVideoAdminResponse = VideosDeleteVideoAdminResponses[keyof VideosDeleteVideoAdminResponses];
+
+export type VideoConversionsListVideoConversionsAdminData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/video-conversions';
+};
+
+export type VideoConversionsListVideoConversionsAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type VideoConversionsListVideoConversionsAdminError = VideoConversionsListVideoConversionsAdminErrors[keyof VideoConversionsListVideoConversionsAdminErrors];
+
+export type VideoConversionsListVideoConversionsAdminResponses = {
+    200: VideoConversionListDto;
+};
+
+export type VideoConversionsListVideoConversionsAdminResponse = VideoConversionsListVideoConversionsAdminResponses[keyof VideoConversionsListVideoConversionsAdminResponses];
+
+export type VideoConversionsCreateVideoConversionAdminData = {
+    body: CreateVideoConversionDto;
+    path?: never;
+    query?: never;
+    url: '/video-conversions';
+};
+
+export type VideoConversionsCreateVideoConversionAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type VideoConversionsCreateVideoConversionAdminError = VideoConversionsCreateVideoConversionAdminErrors[keyof VideoConversionsCreateVideoConversionAdminErrors];
+
+export type VideoConversionsCreateVideoConversionAdminResponses = {
+    200: VideoConversionUploadDto;
+};
+
+export type VideoConversionsCreateVideoConversionAdminResponse = VideoConversionsCreateVideoConversionAdminResponses[keyof VideoConversionsCreateVideoConversionAdminResponses];
+
+export type VideoConversionsDismissVideoConversionAdminData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/video-conversions/{id}';
+};
+
+export type VideoConversionsDismissVideoConversionAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type VideoConversionsDismissVideoConversionAdminError = VideoConversionsDismissVideoConversionAdminErrors[keyof VideoConversionsDismissVideoConversionAdminErrors];
+
+export type VideoConversionsDismissVideoConversionAdminResponses = {
+    200: {
+        [key: string]: never;
+    };
+};
+
+export type VideoConversionsDismissVideoConversionAdminResponse = VideoConversionsDismissVideoConversionAdminResponses[keyof VideoConversionsDismissVideoConversionAdminResponses];
+
+export type VideoConversionsGetVideoConversionAdminData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/video-conversions/{id}';
+};
+
+export type VideoConversionsGetVideoConversionAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type VideoConversionsGetVideoConversionAdminError = VideoConversionsGetVideoConversionAdminErrors[keyof VideoConversionsGetVideoConversionAdminErrors];
+
+export type VideoConversionsGetVideoConversionAdminResponses = {
+    200: VideoConversionDto;
+};
+
+export type VideoConversionsGetVideoConversionAdminResponse = VideoConversionsGetVideoConversionAdminResponses[keyof VideoConversionsGetVideoConversionAdminResponses];
+
+export type VideoConversionsStartVideoConversionAdminData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/video-conversions/{id}/start';
+};
+
+export type VideoConversionsStartVideoConversionAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type VideoConversionsStartVideoConversionAdminError = VideoConversionsStartVideoConversionAdminErrors[keyof VideoConversionsStartVideoConversionAdminErrors];
+
+export type VideoConversionsStartVideoConversionAdminResponses = {
+    200: VideoConversionDto;
+};
+
+export type VideoConversionsStartVideoConversionAdminResponse = VideoConversionsStartVideoConversionAdminResponses[keyof VideoConversionsStartVideoConversionAdminResponses];
 
 export type LikesGetPostUsersData = {
     body?: never;

@@ -1,6 +1,7 @@
 import type { VideoListItemDto } from "@alliance/shared/client/types.gen";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
+import { VideoConversionNotices } from "../../components/VideoConversionNotices";
 import { adminRefusalMessage, rowRefusalMessage } from "../../lib/adminRefusal";
 import { formatDate } from "../../lib/formatDate";
 import { videoHref } from "../../lib/hrefs";
@@ -74,6 +75,7 @@ export function VideosTab() {
   return (
     <>
       <RefreshFailedBanner things="videos" query={list} />
+      <VideoConversionNotices focusFallback={searchRef} />
       {deleteError && (
         <Banner
           tone={BannerTone.Danger}

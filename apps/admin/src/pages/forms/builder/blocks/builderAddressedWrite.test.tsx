@@ -7,6 +7,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import LeaveGuard from "../../../../components/LeaveGuard";
 import { findDisplayBlock } from "../../../../lib/displayBlockById";
 import { selectElement } from "../../../../lib/testing/formCanvas";
+import { videoRoutes } from "../../../../lib/testing/videoRoutes";
 import { ShortcutsProvider } from "../../../../shell/shortcuts";
 import { ToastProvider } from "../../../../ui/ToastProvider";
 import { FormBuilder } from "../FormBuilder";
@@ -84,6 +85,7 @@ describe("FormBuilder hands a display block the addressed write", () => {
     routes({
       "GET /tasks/listForms": () => Response.json([]),
       "GET /videos/:id/poster.jpg": () => new Response(),
+      ...videoRoutes,
       "POST /videos/upload": async ({ request }) => {
         sent = (await request.formData())
           .getAll("files")
@@ -113,7 +115,7 @@ describe("FormBuilder hands a display block the addressed write", () => {
     selectElement("Video Block");
 
     await act(async () => {
-      fireEvent.change(document.querySelector("input[type=file]")!, {
+      fireEvent.change(screen.getByLabelText("Video files"), {
         target: { files: [new File(["x"], "playlist.m3u8")] },
       });
     });
@@ -127,6 +129,7 @@ describe("FormBuilder hands a display block the addressed write", () => {
     await act(async () => {
       finish({ key: "videos/one", id: 7 });
     });
+    expect(screen.getByText(/^Added the video for/)).toBeTruthy();
 
     expect(
       screen.getByPlaceholderText<HTMLInputElement>("Page title").value,

@@ -8,6 +8,7 @@ import { Lease } from "src/leases/lease.entity";
 import { MmsModule } from "src/mms/mms.module";
 import { OtpModule } from "src/otp/otp.module";
 import { PushModule } from "src/push/push.module";
+import { VideosModule } from "src/videos/videos.module";
 import { WaitlistModule } from "src/waitlist/waitlist.module";
 import { Like } from "typeorm";
 import {
@@ -33,6 +34,7 @@ describe("cron jobs on a pool smaller than their number (e2e)", () => {
         MmsModule,
         OtpModule,
         PushModule,
+        VideosModule,
         WaitlistModule,
       ],
       { poolSize: POOL_SIZE },

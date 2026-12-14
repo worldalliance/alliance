@@ -16,6 +16,13 @@ export class Video {
   @ApiProperty()
   key: string;
 
+  /**
+   * The folder of the conversion that replaced the files under `key`, which
+   * itself never changes: saved forms and installed apps hold it.
+   */
+  @Column({ type: "varchar", nullable: true })
+  contentKey: string | null;
+
   @Column()
   @ApiProperty()
   originalFilename: string;

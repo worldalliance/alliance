@@ -1,3 +1,4 @@
+import { masterPlaylistProblem } from "@alliance/common/video-src";
 import { PlaceId, placeById, tabHref } from "../../places";
 
 export const VIDEOS_HREF = tabHref(placeById(PlaceId.Media), { tab: "videos" });
@@ -17,7 +18,5 @@ export function formatSize(bytes: number): string {
 /** What is wrong with the files chosen to replace a video's content, if anything. */
 export function replacementFilesError(files: readonly File[]): string | null {
   if (files.length === 0) return "Choose the playlist and its segment files";
-  if (!files.some((file) => file.name.endsWith(".m3u8")))
-    return "At least one .m3u8 playlist file is required";
-  return null;
+  return masterPlaylistProblem(files.map((file) => file.name));
 }

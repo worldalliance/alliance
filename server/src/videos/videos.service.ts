@@ -1,4 +1,8 @@
-import { VIDEO_POSTER_FILENAME } from "@alliance/common/video-src";
+import { VideoConversionStatus } from "@alliance/common/video-conversion";
+import {
+  masterPlaylistProblem,
+  VIDEO_POSTER_FILENAME,
+} from "@alliance/common/video-src";
 import {
   DeleteObjectCommand,
   ListObjectsV2Command,
@@ -7,19 +11,28 @@ import {
 } from "@aws-sdk/client-s3";
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   Logger,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import sharp from "sharp";
-import { softDeleteCascade, updateLive } from "src/datasources/soft-delete";
+import { lockForSave, softDeleteCascade } from "src/datasources/soft-delete";
 import type { Repository } from "src/utils/Repository";
 import { assetsBucket } from "../s3/assets-bucket";
+import { outputKeyIn, POSTER_STILLS } from "./conversion-job";
 import type { VideoDetailResponse } from "./dto/video-response.dto";
+import { VideoConversion } from "./entities/video-conversion.entity";
 import { Video } from "./entities/video.entity";
+import { videoConversionConfig } from "./video-conversion-config";
+import { currentFolder, folderOf, videoContentType } from "./video-files";
 
 const POSTER_MAX_WIDTH = 1280;
+const IMAGES: ReadonlySet<string> = new Set([
+  VIDEO_POSTER_FILENAME,
+  ...POSTER_STILLS,
+]);
 
 @Injectable()
 export class VideosService {
@@ -28,19 +41,14 @@ export class VideosService {
   constructor(
     @InjectRepository(Video)
     private videoRepository: Repository<Video>,
+    @InjectRepository(VideoConversion)
+    private readonly conversions: Repository<VideoConversion>,
     @Inject("S3_CLIENT") private readonly s3: S3Client,
   ) {}
 
-  private contentTypeForFile(filename: string) {
-    if (filename.endsWith(".m3u8")) {
-      return "application/vnd.apple.mpegurl";
-    } else if (filename.endsWith(".vtt")) {
-      return "text/vtt";
-    }
-    return "video/MP2T";
-  }
-
   private assertBroadlyPlayable(files: Express.Multer.File[]): void {
+    const problem = masterPlaylistProblem(files.map((f) => f.originalname));
+    if (problem) throw new BadRequestException(problem);
     const unsupported = findUnsupportedVideoCodec(files);
     if (unsupported) {
       throw new BadRequestException(
@@ -61,7 +69,7 @@ export class VideosService {
             Bucket: assetsBucket(),
             Key: `${keyPrefix}/${file.originalname}`,
             Body: file.buffer,
-            ContentType: this.contentTypeForFile(file.originalname),
+            ContentType: videoContentType(file.originalname) ?? "video/MP2T",
           }),
         ),
       ),
@@ -122,6 +130,21 @@ export class VideosService {
     return this.videoRepository.findOneBy({ id });
   }
 
+  /**
+   * Where a requested file is stored. A replaced version's files stay
+   * reachable, so a viewer partway through it can finish.
+   */
+  async fileKey(video: Video, filename: string): Promise<string> {
+    const outputKey = outputKeyIn(filename);
+    // Deleting a video drops its conversions, and a restored one still plays,
+    // so what it plays now doesn't depend on them.
+    const ownsFolder =
+      outputKey !== undefined &&
+      (outputKey === currentFolder(video) ||
+        (await this.conversions.existsBy({ outputKey, videoId: video.id })));
+    return `${ownsFolder ? outputKey : folderOf(video, filename)}/${filename}`;
+  }
+
   async listVideos(): Promise<Video[]> {
     return this.videoRepository.find({ order: { dateCreated: "DESC" } });
   }
@@ -133,7 +156,7 @@ export class VideosService {
     const listResult = await this.s3.send(
       new ListObjectsV2Command({
         Bucket: assetsBucket(),
-        Prefix: `${video.key}/`,
+        Prefix: `${currentFolder(video)}/`,
       }),
     );
 
@@ -143,7 +166,7 @@ export class VideosService {
         size: obj.Size ?? 0,
         key: obj.Key!,
       }))
-      .filter(({ filename }) => filename !== VIDEO_POSTER_FILENAME);
+      .filter(({ filename }) => !IMAGES.has(filename));
 
     const totalOutputSize = segments.reduce((sum, seg) => sum + seg.size, 0);
 
@@ -164,7 +187,7 @@ export class VideosService {
     await this.s3.send(
       new PutObjectCommand({
         Bucket: assetsBucket(),
-        Key: `${video.key}/${VIDEO_POSTER_FILENAME}`,
+        Key: `${currentFolder(video)}/${VIDEO_POSTER_FILENAME}`,
         Body: poster,
         ContentType: "image/jpeg",
       }),
@@ -180,6 +203,19 @@ export class VideosService {
 
     const video = await this.videoRepository.findOneBy({ id });
     if (!video) return null;
+    const config = videoConversionConfig();
+    const converting =
+      config !== null &&
+      (await this.conversions.existsBy({
+        videoId: id,
+        sourceBucket: config.sourceBucket,
+        status: VideoConversionStatus.Processing,
+      }));
+    if (converting) {
+      throw new ConflictException(
+        "A new version of this video is converting. Wait for it to finish, then replace it.",
+      );
+    }
 
     // Upload replacements first, then remove stale objects — a failed replace
     // can't wipe the existing video.
@@ -213,13 +249,18 @@ export class VideosService {
       ),
     );
 
-    video.dateUpdated = new Date();
-    const updated = await updateLive(this.videoRepository.manager, {
-      target: Video,
-      id,
-      changes: { dateUpdated: video.dateUpdated },
+    return this.videoRepository.manager.transaction(async (em) => {
+      if (!(await lockForSave(em, { target: Video, id }))) return null;
+      const current = await em.findOneByOrFail(Video, { id });
+      if (current.contentKey !== video.contentKey) {
+        throw new ConflictException(
+          "A converted version of this video finished while your files uploaded. Upload them again to use them instead.",
+        );
+      }
+      current.contentKey = null;
+      current.dateUpdated = new Date();
+      return em.save(current);
     });
-    return updated ? video : null;
   }
 
   /** Keeps the video's storage objects so a restored row plays again. Until

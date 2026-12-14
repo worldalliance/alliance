@@ -421,6 +421,10 @@ export const queryKeys = {
     ["videosGetVideoDetailsAdmin", videoId] as const,
   videoPoster: (videoId: number) => ["videoPoster", videoId] as const,
   videosAdmin: () => ["videosListVideosAdmin"] as const,
+  videoConversionsAdmin: () =>
+    ["videoConversionsListVideoConversionsAdmin"] as const,
+  videoConversionAdmin: (id: number) =>
+    ["videoConversionsGetVideoConversionAdmin", id] as const,
   visibilityProfilesAdmin: (
     conditionsKey: string,
     userIds: readonly number[],

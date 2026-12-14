@@ -20,6 +20,7 @@ export enum CronLease {
   ActionStatRecount = "cron:action-stat-recount",
   AmbassadorInviteGoals = "cron:ambassador-invite-goals",
   TwilioStatus = "cron:twilio-status",
+  VideoConversions = "cron:video-conversions",
 }
 
 const locksContext = new LocksContext();

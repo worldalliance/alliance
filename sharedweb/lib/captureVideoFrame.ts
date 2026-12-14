@@ -1,4 +1,5 @@
 import { milliseconds } from "date-fns";
+import { versionedXhrSetup } from "./versionedUrl";
 
 // Videos often fade in from black.
 const FRAME_AT_SECONDS = 1;
@@ -20,15 +21,9 @@ export async function captureVideoFrame(manifestUrl: string): Promise<Blob> {
 
   const video = document.createElement("video");
   video.muted = true;
-  const loadedAt = Date.now();
   const hls = new Hls({
     maxBufferLength: FRAME_AT_SECONDS,
-    // Caches still serve a replaced video's old files under the same names.
-    xhrSetup: (xhr, url) => {
-      const fresh = new URL(url, window.location.href);
-      fresh.searchParams.set("loadedAt", String(loadedAt));
-      xhr.open("GET", fresh, true);
-    },
+    xhrSetup: versionedXhrSetup(String(Date.now())),
   });
   const failed = new Promise<never>((_resolve, reject) => {
     hls.on(Hls.Events.ERROR, (_event, data) => {
