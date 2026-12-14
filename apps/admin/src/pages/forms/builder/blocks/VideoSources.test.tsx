@@ -22,11 +22,29 @@ const libraryVideo = (id: number, name: string) => ({
 
 let library = [libraryVideo(4, "intro.mp4")];
 let finishUpload = () => {};
+let converts = false;
+let finishConversion = () => {};
+const converted = {
+  id: 3,
+  status: "ready",
+  videoId: 6,
+  videoKey: "videos/66",
+  originalFilename: "clip.mp4",
+  failureReason: null,
+  dateCreated: "2026-12-01T00:00:00Z",
+};
 serveApi(
   routes({
     "GET /videos": () => Response.json({ videos: library }),
     "GET /video-conversions": () =>
-      Response.json({ available: false, conversions: [] }),
+      Response.json({ available: converts, conversions: [] }),
+    "POST /video-conversions": () =>
+      Response.json({ id: 3, url: "http://storage.test", fields: {} }),
+    "POST /video-conversions/:id/start": () =>
+      new Promise<Response>((resolve) => {
+        finishConversion = () => resolve(Response.json(converted));
+      }),
+    "GET /video-conversions/:id": () => Response.json(converted),
     "POST /videos/upload": () =>
       new Promise<Response>((resolve) => {
         finishUpload = () => {
@@ -36,8 +54,23 @@ serveApi(
       }),
   }),
 );
+class FakeStorageRequest extends EventTarget {
+  upload = new EventTarget();
+  status = 204;
+  open() {}
+  send() {
+    queueMicrotask(() => this.dispatchEvent(new Event("load")));
+  }
+}
+
+const realXhr = globalThis.XMLHttpRequest;
 beforeEach(() => {
   library = [libraryVideo(4, "intro.mp4")];
+  converts = false;
+  Object.assign(globalThis, { XMLHttpRequest: FakeStorageRequest });
+});
+afterEach(() => {
+  Object.assign(globalThis, { XMLHttpRequest: realXhr });
 });
 
 const empty: VideoBlock = {
@@ -48,8 +81,9 @@ const empty: VideoBlock = {
 };
 
 let current = empty;
+let initial = empty;
 function Editor({ activeUserId }: { activeUserId: string | null }) {
-  const [block, setBlock] = useState(empty);
+  const [block, setBlock] = useState(initial);
   current = block;
   return (
     <VideoSources
@@ -71,7 +105,8 @@ function Editor({ activeUserId }: { activeUserId: string | null }) {
   );
 }
 
-const show = () => {
+const show = (block = empty) => {
+  initial = block;
   const query = queryWrapper();
   const editor = (activeUserId: string | null) => (
     <ToastProvider>
@@ -135,4 +170,24 @@ it("names whose content got a video the screen no longer shows", async () => {
   showUser("8");
   await act(async () => finishUpload());
   expect(await screen.findByText("Added the video for everyone.")).toBeTruthy();
+});
+
+it("ends a block without an id with the later upload", async () => {
+  converts = true;
+  const { id: _, ...withoutId } = empty;
+  show(withoutId);
+  fireEvent.change(await screen.findByLabelText("Video"), {
+    target: { files: [new File(["x"], "clip.mp4")] },
+  });
+  fireEvent.click(screen.getByLabelText("Captions are already in the picture"));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Upload video" }));
+  });
+  await uploadFiles();
+
+  await act(async () => finishConversion());
+  await waitFor(() => expect(current).toMatchObject({ videoId: 6 }));
+  await act(async () => finishUpload());
+  expect(current).toMatchObject({ src: "videos/55", videoId: 5 });
+  expect(screen.queryByText(/has another video now/)).toBeNull();
 });
