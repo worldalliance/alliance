@@ -27,6 +27,13 @@ export function extensionIn<T extends string>(
   return extensions.find((extension) => lower.endsWith(extension));
 }
 
+export const VIDEO_SOURCE_TYPE_PROBLEM = "Choose an .mp4 or .mov file";
+
+export const videoSourceSizeProblem = (bytes: number): string | null =>
+  bytes > VIDEO_SOURCE_MAX_BYTES
+    ? "This file is larger than 1 GB. Export a smaller one"
+    : null;
+
 export const captionsSizeProblem = (bytes: number): string | null =>
   bytes > VIDEO_CAPTIONS_MAX_BYTES
     ? "The caption file is larger than 1 MB"

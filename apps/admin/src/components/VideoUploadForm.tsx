@@ -5,9 +5,10 @@ import {
   extensionIn,
   VIDEO_CAPTIONS_EXTENSIONS,
   VIDEO_SOURCE_EXTENSIONS,
-  VIDEO_SOURCE_MAX_BYTES,
   VIDEO_SOURCE_MAX_MINUTES,
+  VIDEO_SOURCE_TYPE_PROBLEM,
   VideoCaptions,
+  videoSourceSizeProblem,
 } from "@alliance/common/video-conversion";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -334,11 +335,9 @@ function Failure({
 
 function sourceProblem(file: File | undefined): string | undefined {
   if (!file || !extensionIn(file.name, VIDEO_SOURCE_EXTENSIONS)) {
-    return "Choose an .mp4 or .mov file";
+    return VIDEO_SOURCE_TYPE_PROBLEM;
   }
-  return file.size > VIDEO_SOURCE_MAX_BYTES
-    ? "This file is larger than 1 GB. Export a smaller one"
-    : undefined;
+  return videoSourceSizeProblem(file.size) ?? undefined;
 }
 
 async function readCaptions(

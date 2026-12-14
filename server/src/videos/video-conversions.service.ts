@@ -6,8 +6,10 @@ import {
   VIDEO_CAPTIONS_EXTENSIONS,
   VIDEO_SOURCE_EXTENSIONS,
   VIDEO_SOURCE_MAX_BYTES,
+  VIDEO_SOURCE_TYPE_PROBLEM,
   VideoCaptions,
   VideoConversionStatus,
+  videoSourceSizeProblem,
 } from "@alliance/common/video-conversion";
 import { VIDEO_POSTER_FILENAME } from "@alliance/common/video-src";
 import {
@@ -143,9 +145,7 @@ export class VideoConversionsService {
   ): Promise<VideoConversionUpload> {
     const { sourceBucket } = this.requireConfig();
     const extension = extensionIn(input.filename, VIDEO_SOURCE_EXTENSIONS);
-    if (!extension) {
-      throw new BadRequestException("Choose an .mp4 or .mov file");
-    }
+    if (!extension) throw new BadRequestException(VIDEO_SOURCE_TYPE_PROBLEM);
     const captionsFile = this.captionsFile(input);
     if (input.videoId !== undefined) await this.requireVideo(input.videoId);
 
@@ -278,9 +278,8 @@ export class VideoConversionsService {
     if (size === null) {
       return R.failure("The uploaded file isn't stored. Upload it again.");
     }
-    if (size > VIDEO_SOURCE_MAX_BYTES) {
-      return R.failure("This file is larger than 1 GB.");
-    }
+    const tooLarge = videoSourceSizeProblem(size);
+    if (tooLarge) return R.failure(tooLarge);
     const sourceUrl = `s3://${sourceBucket}/${sourceKey}`;
     const probed = await R.fromPromise(
       this.mediaConvert.send(
