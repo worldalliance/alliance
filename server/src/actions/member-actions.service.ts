@@ -282,6 +282,8 @@ export class MemberActionsService {
                     userId: user.id,
                     actionId: action.id,
                   }),
+                  // Listed actions are ones the user sees without being their author.
+                  authorPreview: false,
                   now,
                 })
               : undefined,
@@ -378,7 +380,18 @@ export class MemberActionsService {
         ? computeMemberActionAwayStatus({ action, user, now })
         : undefined,
       viewer: user
-        ? resolveUserActionStatus({ action, user, cohort, activities, now })
+        ? resolveUserActionStatus({
+            action,
+            user,
+            cohort,
+            activities,
+            authorPreview: await this.actionVisibility.isAuthorPreview({
+              action,
+              user,
+              now,
+            }),
+            now,
+          })
         : undefined,
       reqAuthenticated: !!user,
     });

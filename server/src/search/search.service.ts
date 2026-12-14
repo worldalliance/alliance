@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { formatDistanceToNow } from "date-fns";
 import { uniqBy } from "es-toolkit";
+import { ActionVisibilityService } from "src/actions/action-visibility.service";
 import { ActionsService } from "src/actions/actions.service";
 import { readableActionStatus } from "src/actions/entities/action-event.entity";
 import { Action } from "src/actions/entities/action.entity";
@@ -35,6 +36,7 @@ export class SearchService {
     private usersService: UserService,
     private readonly friendService: FriendService,
     private actionsService: ActionsService,
+    private readonly actionVisibility: ActionVisibilityService,
     private forumService: ForumService,
     @InjectRepository(RecentSearch)
     private searchRepository: Repository<RecentSearch>,
@@ -55,6 +57,10 @@ export class SearchService {
         (search) => `${search.objectType}${search.objectId}`,
       );
 
+      const user =
+        await this.actionVisibility.loadUserForActionVisibility(userId);
+      if (!user) return [];
+
       const items: SearchItem[] = [];
       for (
         let i = 0;
@@ -64,7 +70,7 @@ export class SearchService {
         const resolved = await Promise.all(
           unique
             .slice(i, i + maxItemsPerType)
-            .map((search) => this.recentSearchToItem(search, userId)),
+            .map((search) => this.recentSearchToItem(search, user)),
         );
         items.push(...resolved.filter((item) => item !== null));
       }
@@ -103,7 +109,7 @@ export class SearchService {
 
   private async recentSearchToItem(
     search: RecentSearch,
-    userId: number,
+    searcher: User,
   ): Promise<SearchItem | null> {
     switch (search.objectType) {
       case SearchItemType.User: {
@@ -117,14 +123,20 @@ export class SearchService {
         const action = await nullIfNotFound(
           this.actionsService.findOneOrFail({
             id: search.objectId,
-            userId,
+            userId: searcher.id,
           }),
         );
-        return action && this.actionToSearchItem(action);
+        return action &&
+          (await this.actionVisibility.opensWithoutAuthorship({
+            action,
+            user: searcher,
+          }))
+          ? this.actionToSearchItem(action)
+          : null;
       }
       case SearchItemType.Post: {
         const post = await nullIfNotFound(
-          this.forumService.findOneVisiblePost(search.objectId, userId),
+          this.forumService.findOneVisiblePost(search.objectId, searcher.id),
         );
         return post && this.postToSearchItem(post);
       }

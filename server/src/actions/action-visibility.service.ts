@@ -1,5 +1,6 @@
+import { hasMemberActionStarted } from "@alliance/common/actionEvent";
 import { ActionTaskKind } from "@alliance/common/actionTask";
-import { Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "src/user/entities/user.entity";
 import { In, type Repository } from "typeorm";
@@ -15,7 +16,10 @@ import {
   VisibilityMode,
 } from "./entities/action.entity";
 import { SingleMemberCohortService } from "./single-member-cohort.service";
-import { isStaffPreviewActiveFor } from "./staff-preview";
+import {
+  assertNotInStaffPreview,
+  isStaffPreviewActiveFor,
+} from "./staff-preview";
 
 const ACTION_VISIBILITY_USER_RELATIONS = {
   tags: true,
@@ -29,6 +33,13 @@ type ActionAccessParams = {
   session?: CohortResolutionSession;
   now?: Date;
 };
+
+function canHaveAuthorPreview(action: ParsedAction, now: Date): boolean {
+  return (
+    !action.publicOnly &&
+    !hasMemberActionStarted(loadedActionEvents(action), now)
+  );
+}
 
 @Injectable()
 export class ActionVisibilityService {
@@ -56,9 +67,59 @@ export class ActionVisibilityService {
     return null;
   }
 
-  /** Whether the action's page opens for the user: a public-only action opens for anyone, though feeds leave it out. */
+  /** Whether the action's page opens for the user: a public-only action opens for anyone, and an unarchived one for its authors, though feeds leave both out. */
   async userCanOpenAction(params: ActionAccessParams): Promise<boolean> {
+    const { action, user } = params;
+    return (
+      (await this.opensWithoutAuthorship(params)) ||
+      (!!user &&
+        !action.archived &&
+        (await this.isActionAuthor({ actionId: action.id, userId: user.id })))
+    );
+  }
+
+  async opensWithoutAuthorship(params: ActionAccessParams): Promise<boolean> {
     return params.action.publicOnly || this.userCanSeeAction(params);
+  }
+
+  /** Whether the user opens the action only as its author, before members can start taking action: they see it read-only. */
+  async isAuthorPreview(params: {
+    action: ParsedAction;
+    user: User;
+    now: Date;
+  }): Promise<boolean> {
+    const { action, user, now } = params;
+    return (
+      canHaveAuthorPreview(action, now) &&
+      (await this.isActionAuthor({ actionId: action.id, userId: user.id })) &&
+      !(await this.userCanSeeAction({ action, user, now }))
+    );
+  }
+
+  /** Refuses a member's write to an action they only preview, as staff or as its author. */
+  async assertNotInPreview(params: {
+    action: ParsedAction;
+    userId: number;
+  }): Promise<void> {
+    const { action, userId } = params;
+    const now = new Date();
+    assertNotInStaffPreview(action);
+    if (!canHaveAuthorPreview(action, now)) {
+      return;
+    }
+    const user = await this.loadUserForActionVisibility(userId);
+    if (user && (await this.isAuthorPreview({ action, user, now }))) {
+      throw new ForbiddenException("This action hasn't launched yet");
+    }
+  }
+
+  private isActionAuthor(params: {
+    actionId: number;
+    userId: number;
+  }): Promise<boolean> {
+    return this.actionRepository.exists({
+      where: { id: params.actionId, authors: { id: params.userId } },
+    });
   }
 
   async userCanSeeAction(params: ActionAccessParams): Promise<boolean> {
@@ -189,7 +250,8 @@ export class ActionVisibilityService {
    * The actions whose pages open for each user, among the ones asked about for
    * that user, by user id. Loads each action, user, and saved cohort decision
    * once for the batch; a cohort action still evaluates its live cohort per
-   * member the saved decisions don't admit.
+   * member the saved decisions don't admit, and an unarchived action that
+   * doesn't otherwise open for a member costs one authorship query.
    */
   async openableActionIdsForUsers(params: {
     actionIdsByUser: ReadonlyMap<number, Iterable<number>>;

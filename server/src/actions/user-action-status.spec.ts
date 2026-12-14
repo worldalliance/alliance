@@ -130,6 +130,7 @@ function resolve(
     user: makeUser(),
     cohort: { admitted: true, eligible: true, optionalRow: false },
     activities: [],
+    authorPreview: false,
     now: NOW,
     ...overrides,
   });
@@ -451,6 +452,14 @@ describe("resolveUserActionStatus staffPreview", () => {
       action: makeAction({ staffPreview: true, events: upcoming }),
     });
     expect(status.staffPreview).toBe(false);
+  });
+
+  it("is set for a non-staff author in author preview, with the toggle off", () => {
+    const status = resolve({
+      action: makeAction({ staffPreview: false, events: upcoming }),
+      authorPreview: true,
+    });
+    expect(status.staffPreview).toBe(true);
   });
 
   it("is unset once the member_action event starts, with the toggle still on", () => {

@@ -2,8 +2,11 @@ import { makeParsedAction } from "../../lib/testing/parsedAction";
 import { taskVisibility } from "./taskFacts";
 
 test.each([
-  [{}, "Admins only"],
-  [{ staffPreview: true }, "Admins, and staff while staff preview is on"],
+  [{}, "Admins, and its authors by link"],
+  [
+    { staffPreview: true },
+    "Admins, staff while staff preview is on, and its authors by link",
+  ],
   [{ staffPreview: true, archived: true }, "Admins only"],
   [{ publicOnly: true }, "Anyone who has the link, though no feed lists it"],
   [

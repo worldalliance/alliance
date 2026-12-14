@@ -89,6 +89,8 @@ it("says who sees a task with no events", () => {
 
   expect(screen.getByText("No events yet")).toBeTruthy();
   expect(
-    screen.getByText(/As a draft it is seen by: admins only/),
+    screen.getByText(
+      /As a draft it is seen by: admins, and its authors by link\./,
+    ),
   ).toBeTruthy();
 });

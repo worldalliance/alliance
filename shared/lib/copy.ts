@@ -43,7 +43,7 @@ export const taskHeaders = {
     withdrew: "You withdrew from this action.",
   },
   staffPreview: {
-    title: "Staff preview",
+    title: "Preview",
     description:
       "This action hasn't gone out to members yet. Nothing you enter here is submitted.",
   },

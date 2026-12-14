@@ -1,12 +1,18 @@
-import { Action } from "src/actions/entities/action.entity";
-import { assertNotInStaffPreview } from "src/actions/staff-preview";
+import type { ActionVisibilityService } from "src/actions/action-visibility.service";
+import { Action, parseAction } from "src/actions/entities/action.entity";
 import type { EntityManager } from "typeorm";
 import { CommentParentObject, type Comment } from "./entities/comment.entity";
 
-export async function assertCommentParentNotInStaffPreview(
+/** Refuses a comment, or a like on one, under an action the user only previews: staff preview, or author preview. */
+export async function assertCommentParentNotInPreview(
   manager: EntityManager,
-  parent: Pick<Comment, "parentObjectType" | "parentObjectId">,
+  params: {
+    parent: Pick<Comment, "parentObjectType" | "parentObjectId">;
+    userId: number;
+    visibility: ActionVisibilityService;
+  },
 ): Promise<void> {
+  const { parent, userId, visibility } = params;
   let action: Action | null;
   switch (parent.parentObjectType) {
     case CommentParentObject.Post:
@@ -29,6 +35,9 @@ export async function assertCommentParentNotInStaffPreview(
       );
   }
   if (action) {
-    assertNotInStaffPreview(action);
+    await visibility.assertNotInPreview({
+      action: parseAction(action),
+      userId,
+    });
   }
 }

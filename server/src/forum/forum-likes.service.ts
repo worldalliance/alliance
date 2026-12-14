@@ -1,12 +1,13 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { ActionVisibilityService } from "src/actions/action-visibility.service";
 import { ActionActivity } from "src/actions/entities/action-activity.entity";
 import { LikeNotificationService } from "src/notifs/like-notification.service";
 import { commentUrl, postUrl } from "src/search/approutes";
 import { isUniqueViolation } from "src/utils/db-errors";
 import type { Repository } from "typeorm";
 import { User } from "../user/entities/user.entity";
-import { assertCommentParentNotInStaffPreview } from "./comment-staff-preview";
+import { assertCommentParentNotInPreview } from "./comment-staff-preview";
 import {
   Comment,
   CommentParentObject,
@@ -29,6 +30,7 @@ export class ForumLikesService {
     private actionActivityRepository: Repository<ActionActivity>,
     private readonly likeNotificationService: LikeNotificationService,
     private readonly forumService: ForumService,
+    private readonly actionVisibility: ActionVisibilityService,
   ) {}
 
   private async refreshLikesCount(comment: Comment): Promise<void> {
@@ -69,10 +71,11 @@ export class ForumLikesService {
       throw new NotFoundException(`${type} with ID "${id}" not found`);
     }
     if ("parentObjectType" in object) {
-      await assertCommentParentNotInStaffPreview(
-        this.commentRepository.manager,
-        object,
-      );
+      await assertCommentParentNotInPreview(this.commentRepository.manager, {
+        parent: object,
+        userId,
+        visibility: this.actionVisibility,
+      });
     }
 
     const user = await this.userRepository.findOneOrFail({

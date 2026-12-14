@@ -76,9 +76,11 @@ export const taskVisibility = (
   outOfDraft: SEEN_OUT_OF_DRAFT[task.visibilityMode],
   asDraft: task.publicOnly
     ? "Anyone who has the link, though no feed lists it"
-    : task.staffPreview && !task.archived
-      ? "Admins, and staff while staff preview is on"
-      : "Admins only",
+    : task.archived
+      ? "Admins only"
+      : task.staffPreview
+        ? "Admins, staff while staff preview is on, and its authors by link"
+        : "Admins, and its authors by link",
   openByLink: task.publicOnly,
   notes: [
     ...(task.visibilityMode === "public"

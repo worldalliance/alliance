@@ -89,6 +89,7 @@ export class KoraActionReviewController {
     const userId = req.user.sub;
     const action = await this.actionsService.findOneOrFail({ id, userId });
     assertKoraReview(action);
+    await this.actionVisibility.assertNotInPreview({ action, userId });
     const latest = await this.activityService.latestTerminalType({
       actionId: id,
       userId,
