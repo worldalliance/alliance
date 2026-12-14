@@ -300,3 +300,20 @@ it("says when it can't check on a conversion, and checks again", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
 });
+
+it("sends one upload when clicked twice while the caption file is read", async () => {
+  show();
+  choose("Video", new File(["x"], "clip.mp4"));
+  fireEvent.click(screen.getByLabelText("Add a caption file"));
+  const captions = new File(["x"], "clip.srt");
+  const reads: ((text: string) => void)[] = [];
+  captions.text = () => new Promise((resolve) => reads.push(resolve));
+  choose("Caption file", captions);
+  await submit();
+  await submit();
+  await act(async () => {
+    for (const read of reads) read("1\n00:00:00,000 --> 00:00:01,000\nHi\n");
+  });
+  await waitFor(() => expect(created).toHaveLength(1));
+  expect(posted).toHaveLength(1);
+});

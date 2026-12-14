@@ -90,6 +90,7 @@ export function VideoUploadForm<Target>({
     null,
   );
   const abort = useRef<AbortController | null>(null);
+  const submitting = useRef(false);
 
   const mounted = useRef(false);
   useEffect(() => {
@@ -128,6 +129,17 @@ export function VideoUploadForm<Target>({
   }, [queryClient, readyKey, readyVideoId, stored]);
 
   const submit = async () => {
+    // The button isn't busy until the upload starts, after the awaits below.
+    if (submitting.current) return;
+    submitting.current = true;
+    try {
+      await startUpload();
+    } finally {
+      submitting.current = false;
+    }
+  };
+
+  const startUpload = async () => {
     const [file] = files;
     const captionsFile =
       captions === VideoCaptions.Attached
