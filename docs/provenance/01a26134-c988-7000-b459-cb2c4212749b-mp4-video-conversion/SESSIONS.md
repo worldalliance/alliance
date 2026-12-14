@@ -2,3 +2,4 @@
 - claude:11bb4d80-9600-4d00-b8b0-51404f1280cf (subagent)
 - claude:189f1445-214e-4392-9e89-523c6f92487b
 - claude:defe0489-5b37-4641-8b04-69cba20baa4a (subagent)
+- claude:6a6640d3-e488-4ff6-9e7c-6c18ad40c590 (subagent)
