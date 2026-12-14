@@ -169,7 +169,15 @@ test("an unreadable result is unusable, not a throw", async () => {
 });
 
 test("a result in a directory it can't read is unusable, not missing", async () => {
-  writeFileSync(path.join(loopDir, "result.json"), "{}");
+  writeFileSync(
+    path.join(loopDir, "result.json"),
+    JSON.stringify({
+      outcome: "clean",
+      summary: "Reviewed.",
+      remaining: [],
+      questions: "",
+    }),
+  );
   chmodSync(loopDir, 0o000);
   try {
     expect(problem(agentsRunning("true").outcome(7))).toBe(NoResult.Unusable);

@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { isMissing } from "../../common/src/is-missing";
 import { R, type Result } from "../../common/src/result";
 import { exec } from "./exec";
 import { type Outcome, parseOutcome } from "./outcome";
@@ -243,12 +244,8 @@ export function createAgents(options: {
         (error) => error,
       );
       if (!text.ok) {
-        const missing =
-          text.error instanceof Error &&
-          "code" in text.error &&
-          text.error.code === "ENOENT";
         return R.failure(
-          missing
+          isMissing(text.error)
             ? {
                 kind: NoResult.Missing,
                 detail: "the agent ended without a result",
