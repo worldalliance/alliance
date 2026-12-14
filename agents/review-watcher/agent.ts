@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { isMissing } from "../../common/src/is-missing";
 import { R, type Result } from "../../common/src/result";
 import { exec } from "./exec";
 import { type Outcome, parseOutcome } from "./outcome";
@@ -22,6 +23,14 @@ export type AgentStart = {
   resume: Resume | null;
   ciLog: string | null;
 };
+
+export enum NoResult {
+  Missing = "missing",
+  /** result.json exists but couldn't be read or doesn't match the schema. */
+  Unusable = "unusable",
+}
+
+export type ResultProblem = { kind: NoResult; detail: string };
 
 export interface ActiveAgent {
   finished(): boolean;
@@ -38,7 +47,7 @@ export interface Agents {
   clearResult(pr: number): void;
   start(input: AgentStart): ActiveAgent;
   progress(pr: number): string | null;
-  outcome(pr: number): Result<Outcome, string>;
+  outcome(pr: number): Result<Outcome, ResultProblem>;
 }
 
 function worktreeName(pr: number): string {
@@ -230,14 +239,27 @@ export function createAgents(options: {
     },
 
     outcome(pr) {
-      const file = path.join(loopDir(pr), "result.json");
-      if (!existsSync(file))
-        return R.failure("the agent ended without a result");
       const text = R.fromThrowable(
-        () => readFileSync(file, "utf8"),
-        (error) => `result.json can't be read: ${String(error)}`,
+        () => readFileSync(path.join(loopDir(pr), "result.json"), "utf8"),
+        (error) => error,
       );
-      return R.flatMap(text, parseOutcome);
+      if (!text.ok) {
+        return R.failure(
+          isMissing(text.error)
+            ? {
+                kind: NoResult.Missing,
+                detail: "the agent ended without a result",
+              }
+            : {
+                kind: NoResult.Unusable,
+                detail: `result.json can't be read: ${String(text.error)}`,
+              },
+        );
+      }
+      return R.mapError(parseOutcome(text.value), (detail) => ({
+        kind: NoResult.Unusable,
+        detail,
+      }));
     },
   };
 }

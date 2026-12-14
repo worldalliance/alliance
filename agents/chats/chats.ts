@@ -2,6 +2,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { z } from "zod";
+import { isMissing } from "../../common/src/is-missing";
 import { R, type Result } from "../../common/src/result";
 import awsLoginErrors from "../../scripts/aws-login-errors.json";
 import { type Context, describeProblems } from "./report";
@@ -9,7 +10,6 @@ import type { S3Credentials } from "./s3";
 import {
   discard,
   drain,
-  isMissing,
   listRequests,
   publish,
   runPass,

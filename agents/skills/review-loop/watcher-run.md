@@ -16,7 +16,7 @@ Commit everything, stop every background task you started and remove every revie
 
 ```json
 {
-  "outcome": "clean",
+  "outcome": "limit",
   "summary": "What was reviewed, what was fixed, and what no reviewer has seen, in Markdown",
   "remaining": [{ "tier": "should-fix", "description": "..." }],
   "questions": ""
@@ -27,5 +27,7 @@ Commit everything, stop every background task you started and remove every revie
 - `limit`: level 1 or 2 reached its last round. `remaining` lists the fix-now findings still unfixed. Use it for level 1 even with nothing remaining, since no one reviewed its fixes, unless it made none.
 - `questions`: `questions` holds them in the root `AGENTS.md` **Open questions** format.
 - `conflict`, `ci-not-ours`, `stuck`: `summary` says what happened and what the author can do.
+
+Each `remaining` entry is one finding the loop left unfixed, with a `tier` of `must-fix`, `should-fix` or `nit`. Work the loop didn't get to, such as findings not yet triaged, goes in `summary`. The watcher rejects a result with any other tier, and with it everything the run fixed.
 
 The watcher posts `summary`, `remaining` and `questions` on a public PR. Write them for an author who hasn't followed the run, and redact them per the root `AGENTS.md`.

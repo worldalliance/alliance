@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { isMissing } from "../../common/src/is-missing";
 import { R, type Result } from "../../common/src/result";
 
 const uploadRequest = z.object({
@@ -29,9 +30,6 @@ export type Listing = { requests: Captured[]; unreadable: string[] };
 
 const requestsDir = (dir: string) => path.join(dir, "requests");
 const wakePath = (dir: string) => path.join(dir, "wake");
-
-export const isMissing = (error: unknown) =>
-  z.object({ code: z.literal("ENOENT") }).safeParse(error).success;
 
 export function writeAtomically(params: {
   target: string;
