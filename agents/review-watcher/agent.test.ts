@@ -168,6 +168,16 @@ test("an unreadable result is unusable, not a throw", async () => {
   expect(problem(agentsRunning("true").outcome(7))).toBe(NoResult.Unusable);
 });
 
+test("a result in a directory it can't read is unusable, not missing", async () => {
+  writeFileSync(path.join(loopDir, "result.json"), "{}");
+  chmodSync(loopDir, 0o000);
+  try {
+    expect(problem(agentsRunning("true").outcome(7))).toBe(NoResult.Unusable);
+  } finally {
+    chmodSync(loopDir, 0o755);
+  }
+});
+
 test("a result with a tier the watcher doesn't know is unusable", async () => {
   writeFileSync(
     path.join(loopDir, "result.json"),

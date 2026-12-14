@@ -25,6 +25,12 @@ const MAX_CI_FIXES = 2;
 
 const MAX_RUNNING_AGENTS = 3;
 
+/** Whether a restart reruns a review whose agent left this, or leaves it for the next pass to report. */
+const RERUN_AFTER_RESTART: Record<NoResult, boolean> = {
+  [NoResult.Missing]: true,
+  [NoResult.Unusable]: false,
+};
+
 const NO_RESULT_REASONS: Record<NoResult, string> = {
   [NoResult.Missing]:
     "The review agent stopped without a result, for example because of a usage limit or an expired login on the Mac mini.",
@@ -74,7 +80,7 @@ export class Watcher {
       if (run.stage.kind !== StageKind.Reviewing) continue;
       await this.guarded(run.pr, async () => {
         const result = this.deps.agents.outcome(run.pr);
-        if (result.ok || result.error.kind === NoResult.Unusable) return;
+        if (result.ok || !RERUN_AFTER_RESTART[result.error.kind]) return;
         this.deps.log(
           `PR ${run.pr}: restarting the review: ${result.error.detail}`,
         );

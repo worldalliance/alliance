@@ -238,18 +238,28 @@ export function createAgents(options: {
     },
 
     outcome(pr) {
-      const file = path.join(loopDir(pr), "result.json");
-      if (!existsSync(file)) {
-        return R.failure({
-          kind: NoResult.Missing,
-          detail: "the agent ended without a result",
-        });
-      }
       const text = R.fromThrowable(
-        () => readFileSync(file, "utf8"),
-        (error) => `result.json can't be read: ${String(error)}`,
+        () => readFileSync(path.join(loopDir(pr), "result.json"), "utf8"),
+        (error) => error,
       );
-      return R.mapError(R.flatMap(text, parseOutcome), (detail) => ({
+      if (!text.ok) {
+        const missing =
+          text.error instanceof Error &&
+          "code" in text.error &&
+          text.error.code === "ENOENT";
+        return R.failure(
+          missing
+            ? {
+                kind: NoResult.Missing,
+                detail: "the agent ended without a result",
+              }
+            : {
+                kind: NoResult.Unusable,
+                detail: `result.json can't be read: ${String(text.error)}`,
+              },
+        );
+      }
+      return R.mapError(parseOutcome(text.value), (detail) => ({
         kind: NoResult.Unusable,
         detail,
       }));
