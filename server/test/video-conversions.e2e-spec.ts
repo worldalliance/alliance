@@ -52,7 +52,7 @@ describe("Video conversions (e2e)", () => {
   it("signs an upload S3 limits to 1 GB, under a key of the server's", async () => {
     const response = await call("post", "/video-conversions")
       .send({ filename: "../clip.MOV", captions: "in_picture" })
-      .expect(201);
+      .expect(200);
     expect(response.body.url).toContain("sources");
     expect(response.body.fields.key).toMatch(/^[0-9a-f-]{36}\/source\.mov$/);
     const policy = JSON.parse(

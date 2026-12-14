@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Post,
@@ -38,6 +40,7 @@ export class VideoConversionsController {
   }
 
   @Post()
+  @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: VideoConversionUploadDto })
   async createVideoConversionAdmin(
     @Body() body: CreateVideoConversionDto,
@@ -46,6 +49,7 @@ export class VideoConversionsController {
   }
 
   @Post(":id/start")
+  @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: VideoConversionDto })
   async startVideoConversionAdmin(
     @Param("id", ParseIntPipe) id: number,

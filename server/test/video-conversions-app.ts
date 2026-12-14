@@ -139,12 +139,15 @@ export function videoConversionsApp() {
   async function create(body: Record<string, unknown> = {}): Promise<number> {
     const response = await call("post", "/video-conversions")
       .send({ filename: "clip.mp4", captions: "not_needed", ...body })
-      .expect(201);
+      .expect(200);
     return response.body.id;
   }
 
   async function start(id: number) {
-    const response = await call("post", `/video-conversions/${id}/start`);
+    const response = await call(
+      "post",
+      `/video-conversions/${id}/start`,
+    ).expect(200);
     return response.body;
   }
 
