@@ -226,7 +226,9 @@ describe("sendMail", () => {
       name: "Jo Member",
     });
 
-    expect(sent[0].subject).toBe("Your agreement has been reinstated.");
+    expect(sent[0].subject).toBe(
+      "You've re-signed your membership agreement. We will notify you when you have been assigned a new task.",
+    );
     expect(
       [...String(sent[0].html).matchAll(/<p>(.*?)<\/p>/g)].map((m) => m[1]),
     ).toEqual([
