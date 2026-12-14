@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import { NoResult } from "./agent";
 import { OutcomeKind, Tier } from "./outcome";
 import { Resume, StageKind } from "./run";
 import { FAILED, Fixture, PASSED, PENDING } from "./watcher-fixture";
@@ -288,7 +289,7 @@ describe("stopping the watcher", () => {
   test("reports an agent that died between passes", async () => {
     f.addPull(1);
     await ticks(1);
-    f.finish(null);
+    f.finish(NoResult.Missing);
     await f.watcher.stop();
     expect(f.run(1)).toBeNull();
     expect(f.slack).toHaveLength(1);
@@ -297,7 +298,7 @@ describe("stopping the watcher", () => {
   test("still reports an agent that had died without a result", async () => {
     f.addPull(1);
     await ticks(1);
-    f.finish(null);
+    f.finish(NoResult.Missing);
     holdPass();
     await stopWhileHeld();
     expect(f.run(1)).toBeNull();
@@ -348,10 +349,19 @@ describe("a running review", () => {
     expect(f.starts).toHaveLength(2);
   });
 
+  test("a result the watcher can't use is reported as unusable", async () => {
+    f.finish(NoResult.Unusable);
+    await ticks(2);
+    expect(f.bodies(1)).toContain("couldn't use its result");
+    expect(f.bodies(1)).not.toContain("usage limit");
+    expect(f.logs).toEqual(["PR 1: result.json is invalid"]);
+  });
+
   test("an agent that dies without a result is reported", async () => {
-    f.finish(null);
+    f.finish(NoResult.Missing);
     await ticks(2);
     expect(f.bodies(1)).toContain("Review stopped");
+    expect(f.bodies(1)).toContain("usage limit");
     expect(f.slack).toHaveLength(1);
     expect(f.starts).toHaveLength(1);
   });

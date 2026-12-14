@@ -10,9 +10,16 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import type { Result } from "../../common/src/result";
 import { setEnv } from "../../common/src/set-env";
-import { type Agents, createAgents } from "./agent";
+import {
+  type Agents,
+  createAgents,
+  NoResult,
+  type ResultProblem,
+} from "./agent";
 import { Level } from "./level";
+import type { Outcome } from "./outcome";
 import { Resume, type Run, StageKind } from "./run";
 
 const run: Run = {
@@ -30,6 +37,10 @@ const run: Run = {
   ciFixes: 0,
   agentStarts: 1,
 };
+
+function problem(result: Result<Outcome, ResultProblem>): NoResult | null {
+  return result.ok ? null : result.error.kind;
+}
 
 let root: string;
 let loopDir: string;
@@ -108,7 +119,7 @@ test("clearing removes a result left by an earlier agent", async () => {
   agents.clearResult(7);
   const agent = agents.start({ run, resume: null, ciLog: null });
   await until(agent.finished);
-  expect(agents.outcome(7).ok).toBe(false);
+  expect(problem(agents.outcome(7))).toBe(NoResult.Missing);
   expect(readFileSync(path.join(root, "logs/7.err"), "utf8")).toContain(
     "limit reached",
   );
@@ -152,9 +163,22 @@ test("preparing a checkout leaves the shared remote-tracking refs alone", async 
   expect(readFileSync(path.join(root, "args"), "utf8")).toContain(tip.trim());
 });
 
-test("an unreadable result is a failure, not a throw", async () => {
+test("an unreadable result is unusable, not a throw", async () => {
   mkdirSync(path.join(loopDir, "result.json"));
-  expect(agentsRunning("true").outcome(7).ok).toBe(false);
+  expect(problem(agentsRunning("true").outcome(7))).toBe(NoResult.Unusable);
+});
+
+test("a result with a tier the watcher doesn't know is unusable", async () => {
+  writeFileSync(
+    path.join(loopDir, "result.json"),
+    JSON.stringify({
+      outcome: "stuck",
+      summary: "Ran out of rounds.",
+      remaining: [{ tier: "unknown", description: "Untriaged findings" }],
+      questions: "",
+    }),
+  );
+  expect(problem(agentsRunning("true").outcome(7))).toBe(NoResult.Unusable);
 });
 
 test("stopping an agent stops the processes it started", async () => {

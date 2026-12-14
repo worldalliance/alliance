@@ -23,6 +23,14 @@ export type AgentStart = {
   ciLog: string | null;
 };
 
+export enum NoResult {
+  Missing = "missing",
+  /** result.json exists but couldn't be read or doesn't match the schema. */
+  Unusable = "unusable",
+}
+
+export type ResultProblem = { kind: NoResult; detail: string };
+
 export interface ActiveAgent {
   finished(): boolean;
   stop(): Promise<void>;
@@ -38,7 +46,7 @@ export interface Agents {
   clearResult(pr: number): void;
   start(input: AgentStart): ActiveAgent;
   progress(pr: number): string | null;
-  outcome(pr: number): Result<Outcome, string>;
+  outcome(pr: number): Result<Outcome, ResultProblem>;
 }
 
 function worktreeName(pr: number): string {
@@ -231,13 +239,20 @@ export function createAgents(options: {
 
     outcome(pr) {
       const file = path.join(loopDir(pr), "result.json");
-      if (!existsSync(file))
-        return R.failure("the agent ended without a result");
+      if (!existsSync(file)) {
+        return R.failure({
+          kind: NoResult.Missing,
+          detail: "the agent ended without a result",
+        });
+      }
       const text = R.fromThrowable(
         () => readFileSync(file, "utf8"),
         (error) => `result.json can't be read: ${String(error)}`,
       );
-      return R.flatMap(text, parseOutcome);
+      return R.mapError(R.flatMap(text, parseOutcome), (detail) => ({
+        kind: NoResult.Unusable,
+        detail,
+      }));
     },
   };
 }

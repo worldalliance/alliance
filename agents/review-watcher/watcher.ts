@@ -1,6 +1,6 @@
 /* alliance/max-lines 550 -- one state machine: every method advances the same runs through their stages and shares the running agents, status comment and ending */
 import { R } from "../../common/src/result";
-import type { ActiveAgent, Agents } from "./agent";
+import { type ActiveAgent, type Agents, NoResult } from "./agent";
 import { ciOf, CiState } from "./checks";
 import {
   mustFixRemainsComment,
@@ -24,6 +24,13 @@ const PUSH_SETTLE_MS = 90_000;
 const MAX_CI_FIXES = 2;
 
 const MAX_RUNNING_AGENTS = 3;
+
+const NO_RESULT_REASONS: Record<NoResult, string> = {
+  [NoResult.Missing]:
+    "The review agent stopped without a result, for example because of a usage limit or an expired login on the Mac mini.",
+  [NoResult.Unusable]:
+    "The review agent finished, but the watcher couldn't use its result, so none of its fixes were pushed. The watcher's log on the Mac mini says why.",
+};
 
 /** Stops a run that keeps being resumed, such as by an agent that never takes in the author's pushes. */
 const MAX_AGENT_STARTS = 10;
@@ -68,7 +75,9 @@ export class Watcher {
       await this.guarded(run.pr, async () => {
         const result = this.deps.agents.outcome(run.pr);
         if (result.ok) return;
-        this.deps.log(`PR ${run.pr}: restarting the review: ${result.error}`);
+        this.deps.log(
+          `PR ${run.pr}: restarting the review: ${result.error.detail}`,
+        );
         // Saved first, since startIfReady() removes the checkout again if this fails.
         this.deps.store.save({
           ...run,
@@ -349,11 +358,8 @@ export class Watcher {
     const { agents, log } = this.deps;
     const result = agents.outcome(run.pr);
     if (!result.ok) {
-      log(`PR ${run.pr}: ${result.error}`);
-      await this.fail(
-        run,
-        "The review agent stopped without a result, for example because of a usage limit or an expired login on the Mac mini.",
-      );
+      log(`PR ${run.pr}: ${result.error.detail}`);
+      await this.fail(run, NO_RESULT_REASONS[result.error.kind]);
       return;
     }
     const outcome = result.value;

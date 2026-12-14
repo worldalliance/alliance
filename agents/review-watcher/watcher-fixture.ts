@@ -1,5 +1,10 @@
 import { R, type Result } from "../../common/src/result";
-import type { AgentStart, Agents } from "./agent";
+import {
+  type AgentStart,
+  type Agents,
+  NoResult,
+  type ResultProblem,
+} from "./agent";
 import type { Check } from "./checks";
 import type { Answer, GitHub, PullRequest } from "./github";
 import type { Outcome } from "./outcome";
@@ -20,6 +25,11 @@ export const PENDING: Check = {
 };
 
 const HEAD = "head-after-review";
+
+const DETAILS: Record<NoResult, string> = {
+  [NoResult.Missing]: "the agent ended without a result",
+  [NoResult.Unusable]: "result.json is invalid",
+};
 
 /** A watcher over in-memory GitHub, agents, Slack and store. */
 export class Fixture {
@@ -45,7 +55,7 @@ export class Fixture {
   createGate: Promise<void> = Promise.resolve();
   filesGate: Promise<void> = Promise.resolve();
   private running = new Set<number>();
-  private results = new Map<number, Result<Outcome, string>>();
+  private results = new Map<number, Result<Outcome, ResultProblem>>();
 
   watcher = this.createWatcher();
 
@@ -87,10 +97,10 @@ export class Fixture {
   }
 
   /** Finishes the agent for `pr`, or every running agent when it's omitted. */
-  finish(outcome: Partial<Outcome> | null, pr?: number): void {
-    const result: Result<Outcome, string> =
-      outcome === null
-        ? R.failure("the agent ended without a result")
+  finish(outcome: Partial<Outcome> | NoResult, pr?: number): void {
+    const result: Result<Outcome, ResultProblem> =
+      typeof outcome === "string"
+        ? R.failure({ kind: outcome, detail: DETAILS[outcome] })
         : R.success({
             outcome: "clean" as Outcome["outcome"],
             summary: "Reviewed it.",
@@ -244,7 +254,10 @@ export class Fixture {
       progress: () => "Round 1: 2 reviews",
       outcome: (pr) => {
         this.check(`outcome ${pr}`);
-        return this.results.get(pr) ?? R.failure("no result");
+        return (
+          this.results.get(pr) ??
+          R.failure({ kind: NoResult.Missing, detail: "no result" })
+        );
       },
     };
   }
