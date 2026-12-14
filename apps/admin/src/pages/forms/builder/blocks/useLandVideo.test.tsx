@@ -83,3 +83,16 @@ it("ends with the later upload once per-user content is turned off", () => {
   act(() => result.current(forDefault, later));
   expect(block).toMatchObject(later);
 });
+
+it("keeps the default's video when a user's upload lands there instead", () => {
+  const { result } = openEditor();
+  const established = { src: "videos/1", videoId: 1 };
+  act(() => result.current(target(performance.now()), established));
+  const forUser = {
+    ...target(performance.now(), "7"),
+    src: "videos/2",
+    videoId: 2,
+  };
+  act(() => result.current(forUser, { src: "videos/3", videoId: 3 }));
+  expect(block).toMatchObject(established);
+});

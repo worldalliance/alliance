@@ -17,9 +17,9 @@ export type VideoTarget = VideoChoice & {
 
 /**
  * The video the last upload put in each block's content, by block and user,
- * and when that upload was asked for.
+ * when that upload was asked for and when it landed.
  */
-const landed = new Map<string, { src: string; at: number }>();
+const landed = new Map<string, { src: string; at: number; landedAt: number }>();
 const landedKey = ({
   blockId,
   userId,
@@ -42,7 +42,7 @@ type LandVideoParams = {
 /**
  * Gives a block the video an upload ended with, unless the admin has chosen
  * another meanwhile, and says so where the screen doesn't show it. A video an
- * earlier upload put there doesn't count as chosen.
+ * earlier upload put there while this one ran doesn't count as chosen.
  */
 export function useLandVideo(params: LandVideoParams) {
   const { success, warning } = useToast();
@@ -68,13 +68,18 @@ export function useLandVideo(params: LandVideoParams) {
       const earlier = landed.get(landedKey({ ...target, userId: owner }));
       changed =
         (current.src !== target.src || current.videoId !== target.videoId) &&
-        !(earlier?.src === current.src && earlier.at <= target.at);
+        !(
+          earlier?.src === current.src &&
+          earlier.at <= target.at &&
+          earlier.landedAt > target.at
+        );
       return changed ? null : video;
     });
     if (landing && !changed)
       landed.set(landedKey({ ...target, userId: landing.userId }), {
         src: video.src,
         at: target.at,
+        landedAt: performance.now(),
       });
     if (landing === null) {
       warning("The block this video was for is gone. The library has it.");
