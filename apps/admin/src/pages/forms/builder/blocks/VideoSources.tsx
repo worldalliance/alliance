@@ -1,4 +1,5 @@
 import type { VideoBlock } from "@alliance/common/forms/display-blocks";
+import { useId } from "react";
 import { VideoUploadForm } from "../../../../components/VideoUploadForm";
 import { VideoUploadOptions } from "../../../../components/VideoUploadOptions";
 import { formatDate } from "../../../../lib/formatDate";
@@ -22,8 +23,9 @@ export function VideoSources({
 } & Parameters<typeof useLandVideo>[0]) {
   const videos = useVideosAdmin();
   const landVideo = useLandVideo(landing);
+  const editorId = useId();
   const target: VideoTarget = {
-    blockId: block.id,
+    blockId: block.id ?? editorId,
     userId: landing.activeUserId,
     src: block.src,
     videoId: block.videoId,

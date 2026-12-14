@@ -8,7 +8,8 @@ type VideoChoice = Pick<VideoBlock, "src" | "videoId">;
 
 /** Whose content a video was uploaded for, and the video it then held. */
 export type VideoTarget = VideoChoice & {
-  blockId: string | undefined;
+  /** The block's id, or one its editor holds for a block without one. */
+  blockId: string;
   userId: string | null;
   /** When it was read off the screen, in `performance.now()` time. */
   at: number;
@@ -16,15 +17,14 @@ export type VideoTarget = VideoChoice & {
 
 /**
  * The video the last upload put in each block's content, by block and user,
- * and when that upload was asked for. A block without an id has no record, so
- * any other video there counts as chosen.
+ * and when that upload was asked for.
  */
-const landed = new Map<string | undefined, { src: string; at: number }>();
+const landed = new Map<string, { src: string; at: number }>();
 const landedKey = ({
   blockId,
   userId,
 }: Pick<VideoTarget, "blockId" | "userId">) =>
-  blockId === undefined ? undefined : JSON.stringify([blockId, userId]);
+  JSON.stringify([blockId, userId]);
 
 /** Makes the block's current video count as chosen by the admin. */
 export const forgetLanded = (target: Pick<VideoTarget, "blockId" | "userId">) =>
@@ -71,9 +71,11 @@ export function useLandVideo(params: LandVideoParams) {
         !(earlier?.src === current.src && earlier.at <= target.at);
       return changed ? null : video;
     });
-    const key =
-      landing && landedKey({ blockId: target.blockId, userId: landing.userId });
-    if (!changed && key) landed.set(key, { src: video.src, at: target.at });
+    if (landing && !changed)
+      landed.set(landedKey({ ...target, userId: landing.userId }), {
+        src: video.src,
+        at: target.at,
+      });
     if (landing === null) {
       warning("The block this video was for is gone. The library has it.");
     } else if (changed) {

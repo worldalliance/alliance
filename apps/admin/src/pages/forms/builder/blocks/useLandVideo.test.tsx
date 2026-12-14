@@ -4,7 +4,7 @@ import { ToastProvider } from "../../../../ui/ToastProvider";
 import { writeBlockFor } from "./perUserContent";
 import { forgetLanded, useLandVideo, type VideoTarget } from "./useLandVideo";
 
-let blockId: string | undefined;
+let blockId: string;
 let block: VideoBlock;
 beforeEach(() => {
   blockId = crypto.randomUUID();
@@ -82,13 +82,4 @@ it("ends with the later upload once per-user content is turned off", () => {
   const later = { src: "videos/2", videoId: 2 };
   act(() => result.current(forDefault, later));
   expect(block).toMatchObject(later);
-});
-
-it("keeps the first video to land in a block without an id", () => {
-  const { result } = openEditor();
-  blockId = undefined;
-  const first = { src: "videos/1", videoId: 1 };
-  act(() => result.current(target(1), first));
-  act(() => result.current(target(2), { src: "videos/2", videoId: 2 }));
-  expect(block).toMatchObject(first);
 });
