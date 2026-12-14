@@ -1,7 +1,7 @@
 import type { VideoBlock } from "@alliance/common/forms/display-blocks";
 import { useLayoutEffect, useRef } from "react";
 import { useToast } from "../../../../ui/ToastProvider";
-import type { BlockWriteLanding } from "./perUserContent";
+import { type BlockWriteLanding, landingIn } from "./perUserContent";
 import type { TargetLabel } from "./useManualTargets";
 
 type VideoChoice = Pick<VideoBlock, "src" | "videoId">;
@@ -63,15 +63,17 @@ export function useLandVideo(params: LandVideoParams) {
     const { activeUserId, targetLabel, updateFor } = latest.current;
     let changed = false;
     const landing = updateFor(target.userId, (current) => {
-      const earlier = landed.get(landedKey(target));
+      // Content turned off per user sends the write to the default content.
+      const owner = landingIn(current, target.userId)?.userId ?? null;
+      const earlier = landed.get(landedKey({ ...target, userId: owner }));
       changed =
         (current.src !== target.src || current.videoId !== target.videoId) &&
         !(earlier?.src === current.src && earlier.at <= target.at);
       return changed ? null : video;
     });
-    const key = landedKey(target);
-    if (landing !== null && !changed && key !== undefined)
-      landed.set(key, { src: video.src, at: target.at });
+    const key =
+      landing && landedKey({ blockId: target.blockId, userId: landing.userId });
+    if (!changed && key) landed.set(key, { src: video.src, at: target.at });
     if (landing === null) {
       warning("The block this video was for is gone. The library has it.");
     } else if (changed) {

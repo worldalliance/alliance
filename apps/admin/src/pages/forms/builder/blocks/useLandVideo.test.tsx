@@ -1,6 +1,7 @@
 import type { VideoBlock } from "@alliance/common/forms/display-blocks";
 import { act, renderHook } from "@testing-library/react";
 import { ToastProvider } from "../../../../ui/ToastProvider";
+import { writeBlockFor } from "./perUserContent";
 import { forgetLanded, useLandVideo, type VideoTarget } from "./useLandVideo";
 
 let blockId: string | undefined;
@@ -16,17 +17,21 @@ const openEditor = () =>
       useLandVideo({
         activeUserId: null,
         targetLabel: (userId) => (userId ? `User ${userId}` : "everyone"),
-        updateFor: (userId, update) => {
-          block = { ...block, ...update(block) };
-          return { userId };
-        },
+        updateFor: (userId, update) =>
+          writeBlockFor({
+            block,
+            userId,
+            update,
+            updateCurrent: undefined,
+            onUpdate: (updates) => (block = { ...block, ...updates }),
+          }),
       }),
     { wrapper: ToastProvider },
   );
 
-const target = (at: number): VideoTarget => ({
+const target = (at: number, userId: string | null = null): VideoTarget => ({
   blockId,
-  userId: null,
+  userId,
   src: "",
   videoId: undefined,
   at,
@@ -65,6 +70,18 @@ it("keeps an earlier upload's video once the admin chooses it again", () => {
   forgetLanded(later);
   act(() => result.current(later, { src: "videos/2", videoId: 2 }));
   expect(block).toMatchObject(earlier);
+});
+
+it("ends with the later upload once per-user content is turned off", () => {
+  const { result } = openEditor();
+  block = { ...block, manualPerUser: true };
+  const forUser = target(1, "7");
+  const forDefault = target(2);
+  block = { ...block, manualPerUser: false };
+  act(() => result.current(forUser, { src: "videos/1", videoId: 1 }));
+  const later = { src: "videos/2", videoId: 2 };
+  act(() => result.current(forDefault, later));
+  expect(block).toMatchObject(later);
 });
 
 it("keeps the first video to land in a block without an id", () => {
