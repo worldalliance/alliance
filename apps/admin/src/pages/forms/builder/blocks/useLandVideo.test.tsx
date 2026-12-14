@@ -1,11 +1,13 @@
 import type { VideoBlock } from "@alliance/common/forms/display-blocks";
 import { act, renderHook } from "@testing-library/react";
 import { ToastProvider } from "../../../../ui/ToastProvider";
-import { useLandVideo, type VideoTarget } from "./useLandVideo";
+import { forgetLanded, useLandVideo, type VideoTarget } from "./useLandVideo";
 
+let blockId: string | undefined;
 let block: VideoBlock;
 beforeEach(() => {
-  block = { type: "display", kind: "video", id: "block-1", src: "" };
+  blockId = crypto.randomUUID();
+  block = { type: "display", kind: "video", id: blockId, src: "" };
 });
 
 const openEditor = () =>
@@ -23,6 +25,7 @@ const openEditor = () =>
   );
 
 const target = (at: number): VideoTarget => ({
+  blockId,
   userId: null,
   src: "",
   videoId: undefined,
@@ -41,4 +44,34 @@ it("ends with the later upload, whichever finishes first", () => {
   act(() => result.current(target(2), later));
   act(() => result.current(target(1), earlier));
   expect(block).toMatchObject(later);
+});
+
+it("keeps a video the admin chose that another block's upload landed", () => {
+  const { result } = openEditor();
+  const chosen = { src: "videos/1", videoId: 1 };
+  act(() => result.current(target(1), chosen));
+
+  blockId = crypto.randomUUID();
+  block = { ...block, id: blockId, ...chosen };
+  act(() => result.current(target(2), { src: "videos/2", videoId: 2 }));
+  expect(block).toMatchObject(chosen);
+});
+
+it("keeps an earlier upload's video once the admin chooses it again", () => {
+  const { result } = openEditor();
+  const earlier = { src: "videos/1", videoId: 1 };
+  const later = target(2);
+  act(() => result.current(target(1), earlier));
+  forgetLanded(later);
+  act(() => result.current(later, { src: "videos/2", videoId: 2 }));
+  expect(block).toMatchObject(earlier);
+});
+
+it("keeps the first video to land in a block without an id", () => {
+  const { result } = openEditor();
+  blockId = undefined;
+  const first = { src: "videos/1", videoId: 1 };
+  act(() => result.current(target(1), first));
+  act(() => result.current(target(2), { src: "videos/2", videoId: 2 }));
+  expect(block).toMatchObject(first);
 });

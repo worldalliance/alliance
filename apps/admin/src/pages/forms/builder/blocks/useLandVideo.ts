@@ -8,13 +8,27 @@ type VideoChoice = Pick<VideoBlock, "src" | "videoId">;
 
 /** Whose content a video was uploaded for, and the video it then held. */
 export type VideoTarget = VideoChoice & {
+  blockId: string | undefined;
   userId: string | null;
   /** When it was read off the screen, in `performance.now()` time. */
   at: number;
 };
 
-/** When each video an upload put in a block had been asked for, by its src. */
-const landedFrom = new Map<string, number>();
+/**
+ * The video the last upload put in each block's content, by block and user,
+ * and when that upload was asked for. A block without an id has no record, so
+ * any other video there counts as chosen.
+ */
+const landed = new Map<string | undefined, { src: string; at: number }>();
+const landedKey = ({
+  blockId,
+  userId,
+}: Pick<VideoTarget, "blockId" | "userId">) =>
+  blockId === undefined ? undefined : JSON.stringify([blockId, userId]);
+
+/** Makes the block's current video count as chosen by the admin. */
+export const forgetLanded = (target: Pick<VideoTarget, "blockId" | "userId">) =>
+  landed.delete(landedKey(target));
 
 type LandVideoParams = {
   activeUserId: string | null;
@@ -49,13 +63,15 @@ export function useLandVideo(params: LandVideoParams) {
     const { activeUserId, targetLabel, updateFor } = latest.current;
     let changed = false;
     const landing = updateFor(target.userId, (current) => {
-      const earlier = landedFrom.get(current.src);
+      const earlier = landed.get(landedKey(target));
       changed =
         (current.src !== target.src || current.videoId !== target.videoId) &&
-        (earlier === undefined || earlier > target.at);
+        !(earlier?.src === current.src && earlier.at <= target.at);
       return changed ? null : video;
     });
-    if (landing !== null && !changed) landedFrom.set(video.src, target.at);
+    const key = landedKey(target);
+    if (landing !== null && !changed && key !== undefined)
+      landed.set(key, { src: video.src, at: target.at });
     if (landing === null) {
       warning("The block this video was for is gone. The library has it.");
     } else if (changed) {

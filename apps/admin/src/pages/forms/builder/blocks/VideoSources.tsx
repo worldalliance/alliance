@@ -5,7 +5,7 @@ import { formatDate } from "../../../../lib/formatDate";
 import { useVideosAdmin } from "../../../../lib/useVideosAdmin";
 import { Combobox } from "../../../../ui/Combobox";
 import { Field } from "../../../../ui/templates/Form";
-import { useLandVideo, type VideoTarget } from "./useLandVideo";
+import { forgetLanded, useLandVideo, type VideoTarget } from "./useLandVideo";
 import { VideoFilesField } from "./VideoFilesField";
 
 /**
@@ -17,12 +17,13 @@ export function VideoSources({
   onUpdate,
   ...landing
 }: {
-  block: Pick<VideoBlock, "src" | "videoId">;
+  block: Pick<VideoBlock, "id" | "src" | "videoId">;
   onUpdate: (video: Pick<VideoBlock, "src" | "videoId">) => void;
 } & Parameters<typeof useLandVideo>[0]) {
   const videos = useVideosAdmin();
   const landVideo = useLandVideo(landing);
   const target: VideoTarget = {
+    blockId: block.id,
     userId: landing.activeUserId,
     src: block.src,
     videoId: block.videoId,
@@ -45,7 +46,9 @@ export function VideoSources({
             value={block.videoId ?? null}
             onChange={(id) => {
               const video = videos.data?.find((each) => each.id === id);
-              if (video) onUpdate({ src: video.key, videoId: video.id });
+              if (!video) return;
+              forgetLanded(target);
+              onUpdate({ src: video.key, videoId: video.id });
             }}
             placeholder="Choose a video"
             loading={videos.isPending}
