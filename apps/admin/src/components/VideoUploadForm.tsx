@@ -75,8 +75,8 @@ export function VideoUploadForm<Target>({
   confirmUpload?: (file: File) => Promise<boolean>;
   /** Why nothing can be uploaded now, unless this form's own video is why. */
   blockedReason?: string | null;
-  /** What the video is for, handed back to `onReady` as it was at upload. */
-  target: Target;
+  /** What the video is for, read when the upload is asked for. */
+  target: () => Target;
   onReady: (video: ConvertedVideo, target: Target) => void;
 }) {
   const queryClient = useQueryClient();
@@ -141,6 +141,7 @@ export function VideoUploadForm<Target>({
   };
 
   const startUpload = async () => {
+    const uploadedFor = target();
     const [file] = files;
     const captionsFile =
       captions === VideoCaptions.Attached
@@ -177,7 +178,7 @@ export function VideoUploadForm<Target>({
         onProgress: setProgress,
         onStored: (id) => {
           abort.current = null;
-          setStored({ id, target });
+          setStored({ id, target: uploadedFor });
         },
         signal: controller.signal,
       },

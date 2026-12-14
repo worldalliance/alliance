@@ -87,7 +87,7 @@ const show = (props: Props = {}) => {
       {shown && (
         <VideoUploadForm
           submitLabel="Upload video"
-          target="7"
+          target={() => "7"}
           onReady={onReady}
           {...props}
           {...changes}
@@ -231,7 +231,7 @@ it("hands a video over for what it was uploaded for", async () => {
   const { onReady, change } = show();
   await upload();
   await waitFor(() => expect(posted).toHaveLength(1));
-  change({ target: "8" });
+  change({ target: () => "8" });
   await act(async () => load());
   await waitFor(() =>
     expect(onReady).toHaveBeenCalledWith({ id: 9, key: "videos/123" }, "7"),

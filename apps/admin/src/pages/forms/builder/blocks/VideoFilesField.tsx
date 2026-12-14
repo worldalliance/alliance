@@ -12,10 +12,13 @@ import { Field } from "../../../../ui/templates/Form";
 const NO_FILES: File[] = [];
 
 /** Uploads HLS files made by hand. */
-export function VideoFilesField({
+export function VideoFilesField<Target>({
+  target,
   onUploaded,
 }: {
-  onUploaded: (video: { src: string; videoId: number }) => void;
+  /** What the files are for, read when they're picked. */
+  target: () => Target;
+  onUploaded: (video: { src: string; videoId: number }, target: Target) => void;
 }) {
   const queryClient = useQueryClient();
   // Handing the input an empty list again lets the same files be picked twice.
@@ -25,6 +28,7 @@ export function VideoFilesField({
 
   const upload = async (files: File[]) => {
     if (files.length === 0) return;
+    const uploadedFor = target();
     setPicked(files);
 
     const problem = masterPlaylistProblem(files.map((file) => file.name));
@@ -55,7 +59,7 @@ export function VideoFilesField({
         void queryClient.invalidateQueries({
           queryKey: queryKeys.videosAdmin(),
         });
-        onUploaded({ src: data.key, videoId: data.id });
+        onUploaded({ src: data.key, videoId: data.id }, uploadedFor);
       }
     } catch {
       setUploadError("Upload failed");

@@ -60,7 +60,7 @@ export function ReplaceVideoSection({ videoId, filename }: Replaced) {
                 ? "A new version is converting. You can replace it again once that one is ready."
                 : null
             }
-            target={null}
+            target={() => null}
             onReady={() => success("Video replaced", filename)}
           />
         </FormSection>

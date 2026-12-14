@@ -24,13 +24,13 @@ export function VideoSources({
   const videos = useVideosAdmin();
   const landVideo = useLandVideo(landing);
   const editorId = useId();
-  const target: VideoTarget = {
+  const target = (): VideoTarget => ({
     blockId: block.id ?? editorId,
     userId: landing.activeUserId,
     src: block.src,
     videoId: block.videoId,
     at: performance.now(),
-  };
+  });
   return (
     <>
       <Field
@@ -49,7 +49,7 @@ export function VideoSources({
             onChange={(id) => {
               const video = videos.data?.find((each) => each.id === id);
               if (!video) return;
-              forgetLanded(target);
+              forgetLanded(target());
               onUpdate({ src: video.key, videoId: video.id });
             }}
             placeholder="Choose a video"
@@ -75,7 +75,10 @@ export function VideoSources({
           </>
         }
         manual={
-          <VideoFilesField onUploaded={(video) => landVideo(target, video)} />
+          <VideoFilesField
+            target={target}
+            onUploaded={(video, uploadedFor) => landVideo(uploadedFor, video)}
+          />
         }
       />
     </>

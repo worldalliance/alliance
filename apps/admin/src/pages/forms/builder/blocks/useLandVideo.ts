@@ -11,7 +11,7 @@ export type VideoTarget = VideoChoice & {
   /** The block's id, or one its editor holds for a block without one. */
   blockId: string;
   userId: string | null;
-  /** When it was read off the screen, in `performance.now()` time. */
+  /** When the upload was asked for, in `performance.now()` time. */
   at: number;
 };
 
