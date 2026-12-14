@@ -25,7 +25,6 @@ const MAX_CI_FIXES = 2;
 
 const MAX_RUNNING_AGENTS = 3;
 
-/** Whether a restart reruns a review whose agent left this, or leaves it for the next pass to report. */
 const RERUN_AFTER_RESTART: Record<NoResult, boolean> = {
   [NoResult.Missing]: true,
   [NoResult.Unusable]: false,
