@@ -324,6 +324,35 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
     expect(await dispatch()).toEqual([]);
   });
 
+  it("stops a reminder whose task is archived after dispatch planned it", async () => {
+    await createTask({ name: "Unrelated", launch: launched() });
+    const { action, memberEvent } = await createTask({
+      name: "Task",
+      launch: launched(),
+    });
+    await createDueReminder(memberEvent, { useSuiteTaskCount: false });
+    const reminders = ctx.app.get(ActionEventReminderService);
+    const evaluate = reminders.evaluateNotifications.bind(reminders);
+    let planned = 0;
+    const spy = jest
+      .spyOn(reminders, "evaluateNotifications")
+      .mockImplementationOnce(async (start, end) => {
+        const plans = await evaluate(start, end);
+        planned = plans.length;
+        await ctx.dataSource
+          .getRepository(Action)
+          .update(action.id, { archived: true });
+        return plans;
+      });
+
+    try {
+      expect(await dispatch()).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(planned).toBeGreaterThan(0);
+  });
+
   it("keeps reminding about a suite's other tasks when the task its reminder hangs on is archived", async () => {
     const suite = await createSuite();
     const { memberEvent } = await createTask({

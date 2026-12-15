@@ -21,7 +21,7 @@ import { CommunityService } from "src/community/community.service";
 import { loadedTagUsers } from "src/user/entities/tag.entity";
 import { computeIsAssignedAndPresent } from "src/utils/action-user";
 import { yieldToEventLoop } from "src/utils/event-loop";
-import { In, type Repository } from "typeorm";
+import { type EntityManager, In, type Repository } from "typeorm";
 import { ActionActivity } from "../actions/entities/action-activity.entity";
 import {
   ActionEvent,
@@ -60,6 +60,22 @@ export function withoutArchivedTasks(
     ...group,
     actionSuite: Object.assign(new ActionSuite(), actionSuite, { actions }),
   };
+}
+
+/**
+ * Whether a task an ordinary group covers is unarchived now, whatever the
+ * loaded group says.
+ */
+export function coversUnarchivedTask(
+  manager: EntityManager,
+  group: ReminderGroup,
+): Promise<boolean> {
+  const tasks = group.actionSuite
+    ? loadedActionSuiteActions(group.actionSuite)
+    : [loadedActionEventAction(loadedReminderGroupMemberActionEvent(group))];
+  return manager.exists(Action, {
+    where: { id: In(tasks.map((task) => task.id)), archived: false },
+  });
 }
 
 @Injectable()
