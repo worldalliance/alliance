@@ -169,7 +169,8 @@ export type SingleUserCohortPredicates = {
  * whose every set is `{userId}` (predicate true) or `{}` (false). Running
  * {@link evaluateCohortExpression} with this context and checking `.has(userId)`
  * gives the same answer the population evaluator would for that user, because
- * AND/OR/NOT/difference all distribute over the singleton. Setting
+ * AND/OR/NOT/difference all distribute over the singleton; only where a child
+ * is unreadable can it answer when the population evaluator throws. Setting
  * `targetUserId` also lets AND/OR short-circuit rather than fan out every
  * branch's DB work.
  */
