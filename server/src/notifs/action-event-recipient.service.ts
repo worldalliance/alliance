@@ -122,6 +122,7 @@ export class ActionEventRecipientService {
             deadlineDate,
             cohortMemberIds,
             onboarding: action.onboarding,
+            availability: action.availability,
             includeSuspended,
           }),
       );
@@ -269,6 +270,7 @@ export class ActionEventRecipientService {
           deadlineDate: deadlineEvent?.date ?? null,
           cohortMemberIds: participationCohortMemberIds,
           onboarding: rawEventAction.onboarding,
+          availability: rawEventAction.availability,
         }),
       )
       .filter((user) => !userToHasCompletedAllActions.get(user.id));

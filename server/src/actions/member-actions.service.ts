@@ -15,8 +15,6 @@ import { resolveUserActionRelation } from "./action-activity-status";
 import { ActionFormVariantService } from "./action-form-variant.service";
 import { ActionVisibilityService } from "./action-visibility.service";
 import { ActionsService } from "./actions.service";
-import { CohortAdmissionService } from "./cohort-admission.service";
-import { readsSavedDecisions } from "./cohort-decision";
 import { CohortDecisionService } from "./cohort-decision.service";
 import { CohortResolutionSession } from "./cohort-resolution-session";
 import { ActionDto, UserActionRelation } from "./dto/action.dto";
@@ -33,6 +31,8 @@ import {
   type ParsedAction,
 } from "./entities/action.entity";
 import { type ParsedFollowUpForm } from "./entities/follow-up-form.entity";
+import { NewMemberSequenceService } from "./new-member-sequence.service";
+import { activitiesSinceRelaunch, latestRelaunch } from "./relaunch";
 import { SingleMemberCohortService } from "./single-member-cohort.service";
 import {
   CompletionBlock,
@@ -40,8 +40,8 @@ import {
   computeCompletionBlock,
   resolveUserActionStatus,
   ViewerOptionalReason,
-  type ViewerCohort,
 } from "./user-action-status";
+import { ViewerCohortService } from "./viewer-cohort.service";
 
 export const MEMBER_FEED_RELATIONS = {
   events: true,
@@ -56,6 +56,8 @@ export const MEMBER_FEED_RELATIONS = {
 const keepsUncompletedTask = {
   [ViewerOptionalReason.ContractGap]: false,
   [ViewerOptionalReason.PartitionPart]: true,
+  [ViewerOptionalReason.AlwaysOn]: true,
+  [ViewerOptionalReason.NewMemberSequence]: true,
 } satisfies Record<ViewerOptionalReason, boolean>;
 
 @Injectable()
@@ -72,7 +74,8 @@ export class MemberActionsService {
     private readonly cohortDecisionService: CohortDecisionService,
     private readonly actionVisibility: ActionVisibilityService,
     private readonly singleMemberCohortService: SingleMemberCohortService,
-    private readonly cohortAdmissionService: CohortAdmissionService,
+    private readonly viewerCohort: ViewerCohortService,
+    private readonly newMemberSequence: NewMemberSequenceService,
     private readonly actionFormVariantService: ActionFormVariantService,
   ) {}
 
@@ -93,45 +96,6 @@ export class MemberActionsService {
         action.taskFormId = formId;
       }
     }
-  }
-
-  /**
-   * The viewer's {@link ViewerCohort} on one action — the single evaluation
-   * feeding `canParticipate`/`viewer.canComplete`, `shouldParticipate`, and
-   * `viewer`. No member-action-phase gate: the completion rule (unlike
-   * assignment) applies to actions whose phase isn't scheduled yet, and
-   * gating here made `viewer.canComplete` disagree with `findCompletionBlock`
-   * (which the complete mutation enforces).
-   */
-  private async computeViewerCohort(params: {
-    action: ParsedAction;
-    user: User | null;
-    session: CohortResolutionSession;
-    now: Date;
-    /** Actions to read from the live cohort; see `reconcileForUser`. */
-    undecidedActionIds: ReadonlySet<number>;
-  }): Promise<ViewerCohort> {
-    const { action, user, session, now, undecidedActionIds } = params;
-    if (!user) {
-      return { admitted: false, eligible: false, optionalRow: false };
-    }
-    const [live, admittedActionIds, optionalRowActionIds] = await Promise.all([
-      this.singleMemberCohortService.computeIsInActionCohort({
-        user,
-        action,
-        session,
-      }),
-      this.cohortAdmissionService.loadAdmittedActionIds(user.id, session),
-      this.cohortAdmissionService.loadOptionalRowActionIds(user.id, session),
-    ]);
-    const saved =
-      readsSavedDecisions(action, now) && !undecidedActionIds.has(action.id);
-    const admitted = saved ? admittedActionIds.has(action.id) : live;
-    return {
-      admitted,
-      eligible: admitted || live,
-      optionalRow: saved && optionalRowActionIds.has(action.id),
-    };
   }
 
   async findMemberPublic(
@@ -204,6 +168,9 @@ export class MemberActionsService {
     // One session for the whole feed: every action re-asks the same per-user
     // leaf questions, and the answers can't change mid-request.
     const session = new CohortResolutionSession();
+    const sequence = user
+      ? await this.newMemberSequence.findViewerSequence({ user, session, now })
+      : null;
 
     const filtered = await this.actionVisibility.listableActions({
       actions,
@@ -213,24 +180,20 @@ export class MemberActionsService {
 
     await this.applyAssignedFormIds(filtered, user?.id);
 
-    const actionsDismissed = new Set(
-      (
-        await this.actionActivityRepository.find({
-          where: {
-            user: { id: userId },
-            type: ActionActivityType.USER_DISMISSED,
-            action: { id: In(filtered.map((action) => action.id)) },
-          },
-        })
-      ).map((activity) => activity.actionId),
-    );
+    const dismissals = await this.actionActivityRepository.find({
+      where: {
+        user: { id: userId },
+        type: ActionActivityType.USER_DISMISSED,
+        action: { id: In(filtered.map((action) => action.id)) },
+      },
+    });
 
     // Index viewer's activities once, rather than rescanning per action.
     const userActivities = user ? new CachedFilter(user.activities!) : null;
 
     return await Promise.all(
       filtered.map(async (action) => {
-        const cohort = await this.computeViewerCohort({
+        const cohort = await this.viewerCohort.compute({
           action,
           user,
           session,
@@ -242,7 +205,9 @@ export class MemberActionsService {
             action,
             user,
             inCohort: cohort.admitted,
-            dismissed: actionsDismissed.has(action.id),
+            dismissed: activitiesSinceRelaunch(action, dismissals).some(
+              (activity) => activity.actionId === action.id,
+            ),
             now,
           }) !== ActionAssignment.Unassigned;
 
@@ -268,6 +233,7 @@ export class MemberActionsService {
                   activities: userActivities,
                   userId: user.id,
                   actionId: action.id,
+                  since: latestRelaunch(action),
                 })
               : undefined,
           awayStatus: user
@@ -285,6 +251,7 @@ export class MemberActionsService {
                   }),
                   // Listed actions are ones the user sees without being their author.
                   authorPreview: false,
+                  sequence,
                   now,
                 })
               : undefined,
@@ -342,10 +309,10 @@ export class MemberActionsService {
           where: { action: { id: action.id }, user: { id: user.id } },
         })
       : [];
-    const dismissed = activities.some(
+    const dismissed = activitiesSinceRelaunch(action, activities).some(
       (activity) => activity.type === ActionActivityType.USER_DISMISSED,
     );
-    const cohort = await this.computeViewerCohort({
+    const cohort = await this.viewerCohort.compute({
       action,
       user,
       session,
@@ -375,6 +342,7 @@ export class MemberActionsService {
             activities: new CachedFilter(activities),
             userId: user.id,
             actionId: action.id,
+            since: latestRelaunch(action),
           })
         : undefined,
       awayStatus: user
@@ -389,6 +357,11 @@ export class MemberActionsService {
             authorPreview: await this.actionVisibility.isAuthorPreview({
               action,
               user,
+              now,
+            }),
+            sequence: await this.newMemberSequence.findViewerSequence({
+              user,
+              session,
               now,
             }),
             now,
@@ -410,7 +383,7 @@ export class MemberActionsService {
       return CompletionBlock.PreventCompletion;
     }
 
-    const cohort = await this.computeViewerCohort({
+    const cohort = await this.viewerCohort.compute({
       action,
       user,
       session: new CohortResolutionSession(),

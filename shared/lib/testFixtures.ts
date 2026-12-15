@@ -48,6 +48,7 @@ export function makeViewer(
     deadlineAt: null,
     deadlinePassed: false,
     staffPreview: false,
+    sequenceStep: null,
     display: "todo",
     ...overrides,
   };

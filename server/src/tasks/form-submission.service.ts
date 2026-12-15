@@ -247,6 +247,7 @@ export class FormSubmissionService {
         userId,
         {
           taskFormResponse: savedForm,
+          repeat: true,
           now: submittedAt,
         },
       );

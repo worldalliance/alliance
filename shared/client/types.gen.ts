@@ -2669,7 +2669,7 @@ export type UserActionRelation = 'completed' | 'none' | 'declined' | 'dismissed'
 
 export type TaskAwayStatus = 'away_previously' | 'away_currently' | 'away_later' | 'not_away';
 
-export type ViewerOptionalReason = 'contract_gap' | 'partition_part';
+export type ViewerOptionalReason = 'contract_gap' | 'partition_part' | 'always_on' | 'new_member_sequence';
 
 export type ViewerActionRelation = 'completed' | 'withdrawn' | 'none';
 
@@ -2696,6 +2696,7 @@ export type UserActionStatusDto = {
     deadlineAt: string | null;
     deadlinePassed: boolean;
     staffPreview: boolean;
+    sequenceStep: number | null;
     display: UserActionRelationPillStatus;
 };
 
@@ -4351,6 +4352,21 @@ export type ProjectPageDto = {
      * Set exactly when `projectLayout` is
      */
     content?: ProjectPageContentDto;
+};
+
+export type UpdateActionAvailabilityDto = {
+    availability: ActionAvailability;
+};
+
+export type NewMemberSequenceDto = {
+    firstAction: ActionSummaryDto | null;
+    secondAction: ActionSummaryDto | null;
+    firstConfiguredAt: string | null;
+};
+
+export type UpdateNewMemberSequenceDto = {
+    firstActionId: number | null;
+    secondActionId: number | null;
 };
 
 export type CreateEditableContentDto = {
@@ -14602,6 +14618,98 @@ export type ProjectPageFindOneResponses = {
 };
 
 export type ProjectPageFindOneResponse = ProjectPageFindOneResponses[keyof ProjectPageFindOneResponses];
+
+export type ActionAvailabilitySetAdminData = {
+    body: UpdateActionAvailabilityDto;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/availability';
+};
+
+export type ActionAvailabilitySetAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ActionAvailabilitySetAdminError = ActionAvailabilitySetAdminErrors[keyof ActionAvailabilitySetAdminErrors];
+
+export type ActionAvailabilitySetAdminResponses = {
+    200: AdminActionDto;
+};
+
+export type ActionAvailabilitySetAdminResponse = ActionAvailabilitySetAdminResponses[keyof ActionAvailabilitySetAdminResponses];
+
+export type ActionAvailabilityRelaunchAdminData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/relaunch';
+};
+
+export type ActionAvailabilityRelaunchAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ActionAvailabilityRelaunchAdminError = ActionAvailabilityRelaunchAdminErrors[keyof ActionAvailabilityRelaunchAdminErrors];
+
+export type ActionAvailabilityRelaunchAdminResponses = {
+    200: AdminActionDto;
+};
+
+export type ActionAvailabilityRelaunchAdminResponse = ActionAvailabilityRelaunchAdminResponses[keyof ActionAvailabilityRelaunchAdminResponses];
+
+export type NewMemberSequenceFindAdminData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/new-member-sequence';
+};
+
+export type NewMemberSequenceFindAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type NewMemberSequenceFindAdminError = NewMemberSequenceFindAdminErrors[keyof NewMemberSequenceFindAdminErrors];
+
+export type NewMemberSequenceFindAdminResponses = {
+    200: NewMemberSequenceDto;
+};
+
+export type NewMemberSequenceFindAdminResponse = NewMemberSequenceFindAdminResponses[keyof NewMemberSequenceFindAdminResponses];
+
+export type NewMemberSequenceUpdateAdminData = {
+    body: UpdateNewMemberSequenceDto;
+    path?: never;
+    query?: never;
+    url: '/new-member-sequence';
+};
+
+export type NewMemberSequenceUpdateAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type NewMemberSequenceUpdateAdminError = NewMemberSequenceUpdateAdminErrors[keyof NewMemberSequenceUpdateAdminErrors];
+
+export type NewMemberSequenceUpdateAdminResponses = {
+    200: NewMemberSequenceDto;
+};
+
+export type NewMemberSequenceUpdateAdminResponse = NewMemberSequenceUpdateAdminResponses[keyof NewMemberSequenceUpdateAdminResponses];
 
 export type ForumFindAllPostsData = {
     body?: never;

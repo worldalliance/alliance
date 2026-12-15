@@ -39,7 +39,11 @@ import {
   ActivitySource,
   ALLOW_DUPLICATE,
 } from "./entities/action-activity.entity";
-import { Action, type ParsedAction } from "./entities/action.entity";
+import {
+  Action,
+  ActionAvailability,
+  type ParsedAction,
+} from "./entities/action.entity";
 import { MemberActionsService } from "./member-actions.service";
 import { CompletionBlock } from "./user-action-status";
 
@@ -110,6 +114,8 @@ export class ActionActivityService {
     isOutOfTime?: boolean;
     isMoral?: boolean;
     adminCreated?: boolean;
+    /** The member is completing it again by choice, which an always-on action accepts. */
+    repeat?: boolean;
     now?: Date;
   }): Promise<ActionActivity> {
     const {
@@ -121,6 +127,7 @@ export class ActionActivityService {
       isOutOfTime,
       isMoral,
       adminCreated,
+      repeat = false,
       now = new Date(),
     } = options;
     const action = await this.actionsService.findOneOrFail({
@@ -188,7 +195,11 @@ export class ActionActivityService {
             : []),
         ],
         write: async (manager) => {
-          if (!ALLOW_DUPLICATE[type]) {
+          const repeatsAllowed =
+            repeat &&
+            type === ActionActivityType.USER_COMPLETED &&
+            action.availability === ActionAvailability.AlwaysOn;
+          if (!ALLOW_DUPLICATE[type] && !repeatsAllowed) {
             await manager.query(
               "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
               [`action-activity:${actionId}:${userId}:${type}`],
@@ -265,6 +276,7 @@ export class ActionActivityService {
     options: {
       taskFormResponse?: FormResponse;
       adminCreated?: boolean;
+      repeat?: boolean;
       now?: Date;
     } = {},
   ): Promise<ActionActivity> {
@@ -274,6 +286,7 @@ export class ActionActivityService {
       type: ActionActivityType.USER_COMPLETED,
       taskFormResponse: options.taskFormResponse,
       adminCreated: options.adminCreated,
+      repeat: options.repeat,
       now: options.now,
     });
   }

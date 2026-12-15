@@ -1,4 +1,5 @@
 import { millisecondsInSecond } from "date-fns/constants";
+import { ActionAvailability } from "../actions/entities/action.entity";
 import type { User } from "../user/entities/user.entity";
 import { computeIsAssignedFromCohortSet } from "./action-user";
 
@@ -49,6 +50,7 @@ describe("computeIsAssignedFromCohortSet", () => {
       cohortMemberIds: new Set([1]),
       user: makePopulationUser({}).user,
       onboarding: false,
+      availability: ActionAvailability.Weekly,
       ...overrides,
     };
   }

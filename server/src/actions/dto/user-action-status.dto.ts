@@ -79,6 +79,10 @@ export class UserActionStatusDto {
   @ApiProperty()
   staffPreview: boolean;
 
+  /** This action's 1-based place in the new-member sequence while the viewer is on it; the required one has `optional` false. */
+  @ApiProperty({ type: Number, nullable: true })
+  sequenceStep: number | null;
+
   @ApiProperty({
     enum: UserActionRelationPillStatus,
     enumName: "UserActionRelationPillStatus",
@@ -101,6 +105,7 @@ export class UserActionStatusDto {
     this.deadlineAt = input.deadlineAt;
     this.deadlinePassed = input.deadlinePassed;
     this.staffPreview = input.staffPreview;
+    this.sequenceStep = input.sequenceStep;
     this.display = input.display;
   }
 }

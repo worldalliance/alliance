@@ -6,9 +6,14 @@ import {
 } from "@alliance/common/actionEvent";
 import { isAwayRangeActiveAt } from "@alliance/common/awayRange";
 import type { ActionActivity } from "src/actions/entities/action-activity.entity";
-import { Action, loadedActionEvents } from "src/actions/entities/action.entity";
+import {
+  Action,
+  ActionAvailability,
+  loadedActionEvents,
+} from "src/actions/entities/action.entity";
 import type { Community } from "src/community/entities/community.entity";
 import type { FormResponse } from "src/tasks/entities/formresponse.entity";
+import { ContractEventType } from "src/user/entities/contract-event.entity";
 import { User } from "src/user/entities/user.entity";
 import { loadedUserTags } from "src/user/user.utils";
 import { findLeast } from "src/utils/filter";
@@ -73,8 +78,10 @@ enum CoreAssignment {
 /**
  * Shared assignment rule behind every variant: cohort membership and the
  * contract requirement — onboarding actions need the first contract signed
- * at/after the phase start; all others need an active contract across the
- * whole member-action window (`deadlineDate: null` = open-ended).
+ * at/after the phase start; always-on actions need a contract running from
+ * the later of the launch and the member's latest signing; all others need an
+ * active contract across the whole member-action window (`deadlineDate:
+ * null` = open-ended).
  *
  * `dismissed` serves only the legacy `shouldParticipate` field, which folds
  * home-page dismissal into assignment; every other caller passes false.
@@ -86,6 +93,7 @@ function computeAssignmentCore(params: {
   inCohort: boolean;
   dismissed: boolean;
   onboarding: boolean;
+  availability: ActionAvailability;
   user: Pick<User, "contractEvents" | "hasActiveContractInFullRange">;
   /**
    * Skip the contract-lapse exclusion (analytics wants the historical base
@@ -99,6 +107,7 @@ function computeAssignmentCore(params: {
     inCohort,
     dismissed,
     onboarding,
+    availability,
     user,
     includeSuspended = false,
   } = params;
@@ -108,6 +117,20 @@ function computeAssignmentCore(params: {
   }
   if (!inCohort) {
     return CoreAssignment.Unassigned;
+  }
+  switch (availability) {
+    case ActionAvailability.AlwaysOn:
+      return includeSuspended ||
+        user.hasActiveContractInFullRange({
+          startDate: laterOf(eventDate, latestSigning(user)),
+          endDate: null,
+        })
+        ? CoreAssignment.Required
+        : CoreAssignment.Unassigned;
+    case ActionAvailability.Weekly:
+      break;
+    default:
+      throw new Error(`unknown availability: ${availability satisfies never}`);
   }
   if (onboarding) {
     return computeContractSignedAfterOnboardingStart({
@@ -126,8 +149,26 @@ function computeAssignmentCore(params: {
     : CoreAssignment.ContractGap;
 }
 
+function latestSigning(user: Pick<User, "contractEvents">): Date | null {
+  return (
+    findLeast(
+      (user.contractEvents ?? []).filter(
+        (event) => event.type === ContractEventType.SIGNED,
+      ),
+      (a, b) => b.date.getTime() - a.date.getTime(),
+    )?.date ?? null
+  );
+}
+
+function laterOf(date: Date, other: Date | null): Date {
+  return other && other > date ? other : date;
+}
+
 type SelfViewParams = {
-  action: Pick<Action, "events" | "memberActionPhase" | "onboarding">;
+  action: Pick<
+    Action,
+    "events" | "memberActionPhase" | "onboarding" | "availability"
+  >;
   user: Pick<
     User,
     "contractEvents" | "hasActiveContractInFullRange" | "hasActiveContractAt"
@@ -148,6 +189,7 @@ function computeSelfViewCore(params: SelfViewParams): CoreAssignment {
     inCohort,
     dismissed,
     onboarding: action.onboarding,
+    availability: action.availability,
     user,
   });
 }
@@ -212,10 +254,13 @@ export function computeIsRequiredForAction(params: SelfViewParams): boolean {
  * 4-valued status the UI renders. Two different questions; don't conflate them.
  */
 export function computeIsAwayDuringWindow(params: {
-  action: Pick<Action, "events" | "memberActionPhase">;
+  action: Pick<Action, "events" | "memberActionPhase" | "availability">;
   user: Pick<User, "awayRanges" | "isAwayAtAnyPointInRange">;
 }): boolean {
   const { action, user } = params;
+  if (action.availability === ActionAvailability.AlwaysOn) {
+    return false;
+  }
 
   const { event: memberActionEvent, deadlineEvent } = action.memberActionPhase;
 
@@ -424,6 +469,7 @@ export function computeIsAssignedFromCohortSet(params: {
   cohortMemberIds: Set<number>;
   user: User;
   onboarding: boolean;
+  availability: ActionAvailability;
   includeSuspended?: boolean;
 }): boolean {
   const {
@@ -432,6 +478,7 @@ export function computeIsAssignedFromCohortSet(params: {
     cohortMemberIds,
     user,
     onboarding,
+    availability,
     includeSuspended,
   } = params;
 
@@ -442,6 +489,7 @@ export function computeIsAssignedFromCohortSet(params: {
       inCohort: cohortMemberIds.has(user.id),
       dismissed: false,
       onboarding,
+      availability,
       user,
       includeSuspended,
     }) === CoreAssignment.Required
@@ -461,12 +509,13 @@ export function computeIsAssignedFromCohortSet(params: {
 export function computeIsAssignedAndPresent(
   params: Parameters<typeof computeIsAssignedFromCohortSet>[0],
 ): boolean {
-  const { user, eventDate, deadlineDate } = params;
+  const { user, eventDate, deadlineDate, availability } = params;
   return (
     computeIsAssignedFromCohortSet(params) &&
-    !user.isAwayAtAnyPointInRange({
-      startDate: eventDate,
-      endDate: deadlineDate,
-    })
+    (availability === ActionAvailability.AlwaysOn ||
+      !user.isAwayAtAnyPointInRange({
+        startDate: eventDate,
+        endDate: deadlineDate,
+      }))
   );
 }

@@ -32,6 +32,7 @@ import { dropEchoedImages, rewriteRenderedImages } from "./action-image-input";
 import { replaceReviewers } from "./action-reviewers";
 import { isActionUpdatePublished } from "./action-update-visibility";
 import { ActionVisibilityService } from "./action-visibility.service";
+import { assertAlwaysOnOutsideSuites } from "./always-on-guards";
 import { CohortDecisionStaffService } from "./cohort-decision-staff.service";
 import {
   assertNotInACohort,
@@ -427,6 +428,7 @@ export class ActionsService {
             rows: this.reviewerRows(reviewers),
           });
         }
+        await assertAlwaysOnOutsideSuites(em, { actionId: id, suiteId });
         await em.save(Action, action);
         await followGrid(em, {
           actionIds: [id],

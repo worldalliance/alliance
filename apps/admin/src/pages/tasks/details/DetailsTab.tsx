@@ -1,6 +1,7 @@
 import { useAdminTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { RecordId } from "../../../places";
 import type { NewTaskProps, TaskTabProps } from "../taskTabs";
+import { AvailabilitySection } from "./AvailabilitySection";
 import { TaskDetailsForm } from "./TaskDetailsForm";
 import { TaskReadiness } from "./TaskReadiness";
 
@@ -10,11 +11,13 @@ export function DetailsTab({
   admin,
   editor,
   lookups,
+  setError,
 }: TaskTabProps) {
   const taskForm = useAdminTaskForm(task.taskFormId);
   return (
     <>
       <TaskReadiness task={task} taskForm={taskForm} />
+      <AvailabilitySection task={task} setError={setError} />
       <TaskDetailsForm
         editor={editor}
         lookups={lookups}

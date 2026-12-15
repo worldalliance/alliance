@@ -37,6 +37,7 @@ import { User } from "src/user/entities/user.entity";
 import type { Relation } from "src/utils/Repository";
 import { toDateTime, trimToNull } from "src/utils/transforms";
 import {
+  Check,
   Column,
   Entity,
   Index,
@@ -91,6 +92,10 @@ export const ACTION_SLUG_INDEX = "IDX_action_slug_live";
 
 @Entity()
 @Index(["taskFormId"], { unique: true, where: '"deletedAt" IS NULL' })
+@Check(
+  "CHK_action_always_on_outside_weeks",
+  `"availability" <> 'always_on' OR ("suiteId" IS NULL AND NOT "onboarding")`,
+)
 export class Action {
   // Fields
 

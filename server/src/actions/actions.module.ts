@@ -38,6 +38,7 @@ import { Tag } from "../user/entities/tag.entity";
 import { User } from "../user/entities/user.entity";
 import { UserModule } from "../user/user.module";
 import { ActionActivityService } from "./action-activity.service";
+import { ActionAvailabilityService } from "./action-availability.service";
 import { ActionFeedController } from "./action-feed.controller";
 import { ActionFormLinksService } from "./action-form-links.service";
 import { ActionFormVariantService } from "./action-form-variant.service";
@@ -91,9 +92,14 @@ import { Action } from "./entities/action.entity";
 import { FollowUpForm } from "./entities/follow-up-form.entity";
 import { GeneralUpdateActivity } from "./entities/general-update-activity.entity";
 import { GeneralUpdate } from "./entities/general-update.entity";
+import { NewMemberSequence } from "./entities/new-member-sequence.entity";
 import { ProjectTask } from "./entities/project-task.entity";
 import { Project } from "./entities/project.entity";
 import { ReminderGroup } from "./entities/reminder-group.entity";
+import {
+  ActionAvailabilityController,
+  NewMemberSequenceController,
+} from "./evergreen.controller";
 import { FeedMembersService } from "./feed-members.service";
 import { FollowUpFormsService } from "./follow-up-forms.service";
 import { ForumActionCompleterWorker } from "./forum-action-completer.worker";
@@ -105,6 +111,7 @@ import { KoraActionOutputService } from "./kora-action-output.service";
 import { KoraActionReviewController } from "./kora-action-review.controller";
 import { KoraActionListener } from "./kora-action.listener";
 import { MemberActionsService } from "./member-actions.service";
+import { NewMemberSequenceService } from "./new-member-sequence.service";
 import { ProjectActionsController } from "./project-actions.controller";
 import { ProjectActionsService } from "./project-actions.service";
 import { ProjectPageController } from "./project-page.controller";
@@ -115,6 +122,7 @@ import { ProjectsService } from "./projects.service";
 import { ReloadUsersJoinedWorker } from "./reload-users-joined.worker";
 import { SchemaWriteService } from "./schema-write.service";
 import { TaskBadgeService } from "./task-badge.service";
+import { ViewerCohortService } from "./viewer-cohort.service";
 import { WelcomeQueueService } from "./welcome-queue.service";
 
 @Module({
@@ -148,6 +156,7 @@ import { WelcomeQueueService } from "./welcome-queue.service";
       Post,
       Project,
       ProjectTask,
+      NewMemberSequence,
       ReminderGroup,
       Tag,
       Community,
@@ -183,6 +192,8 @@ import { WelcomeQueueService } from "./welcome-queue.service";
     ProjectsController,
     ProjectActionsController,
     ProjectPageController,
+    ActionAvailabilityController,
+    NewMemberSequenceController,
   ],
   providers: [
     ActionsService,
@@ -193,6 +204,9 @@ import { WelcomeQueueService } from "./welcome-queue.service";
     ProjectActionsService,
     ProjectTasksService,
     ProjectPageService,
+    ActionAvailabilityService,
+    NewMemberSequenceService,
+    ViewerCohortService,
     ActionFormVariantService,
     ActionsGateway,
     ActionEventNotifWorker,

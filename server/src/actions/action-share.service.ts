@@ -106,6 +106,7 @@ export class ActionShareService {
       activities: new CachedFilter(activities),
       userId,
       actionId,
+      since: null,
     });
   }
 

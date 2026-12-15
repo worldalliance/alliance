@@ -161,6 +161,8 @@ export function getViewerOnlyOptionalReason(
     case "contract_gap":
       return ViewerOnlyOptionalReason.ContractGap;
     case "partition_part":
+    case "always_on":
+    case "new_member_sequence":
     case null:
       break;
     default:

@@ -4,6 +4,7 @@ import {
   ActionEvent,
   ActionStatus,
 } from "../actions/entities/action-event.entity";
+import { ActionAvailability } from "../actions/entities/action.entity";
 import { UserAwayRange } from "../user/entities/user-away-range.entity";
 import type { User } from "../user/entities/user.entity";
 import {
@@ -58,6 +59,7 @@ function makeAction(
           },
         ],
     onboarding,
+    availability: ActionAvailability.Weekly,
     // Mirrors the Action.memberActionPhase getter, which derives the phase
     // from `events`: no member-action event means an empty phase.
     memberActionPhase: hasMemberActionEvent

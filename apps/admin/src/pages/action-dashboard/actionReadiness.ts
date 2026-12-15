@@ -7,11 +7,17 @@ import {
   isQuestionField,
   type FormSchema,
 } from "@alliance/common/forms/form-schema";
+import type { ActionAvailability } from "@alliance/shared/client";
 import type { ParsedActionDto } from "@alliance/shared/parsed-dtos";
 import { secondsInMinute } from "date-fns/constants";
 import { isEqual } from "es-toolkit";
 import { placeForSelect } from "../../lib/formDependencies";
 import { STAFF_TESTING_REQUIREMENTS } from "../../lib/staffTestingGate";
+
+const BELONGS_IN_SUITE: Record<ActionAvailability, boolean> = {
+  weekly: true,
+  always_on: false,
+};
 
 export type ReadinessCheckItem = {
   id: string;
@@ -119,11 +125,9 @@ export function actionReadinessItems(
       label: "Time estimate set",
       isReady: (action.timeEstimate ?? 0) > 0,
     },
-    {
-      id: "suite",
-      label: "Part of a suite",
-      isReady: partOfSuite,
-    },
+    ...(BELONGS_IN_SUITE[action.availability]
+      ? [{ id: "suite", label: "Part of a suite", isReady: partOfSuite }]
+      : []),
     {
       id: "project",
       label: "Part of a project",

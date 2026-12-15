@@ -24,6 +24,8 @@ import {
   trailingMissedSuiteIds,
   type SuiteOutcome,
 } from "./missed-suite-streak";
+import { currentSequenceActionId } from "./new-member-sequence";
+import { NewMemberSequenceService } from "./new-member-sequence.service";
 
 type SuspendPlanContext = {
   /** In close order. */
@@ -50,6 +52,7 @@ export class ActionSuspensionService {
     private readonly actionsService: ActionsService,
     private readonly cohortResolverService: CohortResolverService,
     private readonly cohortAdmissionService: CohortAdmissionService,
+    private readonly newMemberSequence: NewMemberSequenceService,
   ) {}
 
   private async buildSuspendPlanContext(
@@ -85,21 +88,35 @@ export class ActionSuspensionService {
       return { suites: [], idToUser: new Map() };
     }
 
+    const picks = await this.newMemberSequence.findPicks();
+    const sequenceActions = picks
+      ? picks.actionIds.map((id) => {
+          const action = actions.find((candidate) => candidate.id === id);
+          if (!action) throw new Error(`sequence action ${id} not loaded`);
+          return action;
+        })
+      : [];
     const actionIds = closedSuites.flatMap((suite) =>
       suite.actions.map((action) => action.id),
     );
     const satisfyingActivities = await this.actionActivityRepository.find({
       where: {
-        actionId: In(actionIds),
+        actionId: In([...actionIds, ...(picks?.actionIds ?? [])]),
         type: In(TERMINAL_ACTIVITY_TYPES),
       },
-      select: { actionId: true, userId: true },
+      select: { actionId: true, userId: true, createdAt: true },
     });
     const satisfied = new Set(
       satisfyingActivities.map(
         (activity) => `${activity.userId}:${activity.actionId}`,
       ),
     );
+    const firstDoneAt = new Map<string, Date>();
+    for (const { userId, actionId, createdAt } of satisfyingActivities) {
+      const key = `${userId}:${actionId}`;
+      const earliest = firstDoneAt.get(key);
+      if (!earliest || createdAt < earliest) firstDoneAt.set(key, createdAt);
+    }
 
     // Share the active-user load and per-leaf cohort queries across every
     // action in the batch (see CohortResolutionSession).
@@ -108,17 +125,18 @@ export class ActionSuspensionService {
       await this.cohortResolverService.getActiveUsers(session);
     const cohortByAction = new Map(
       await Promise.all(
-        closedSuites.flatMap((suite) =>
-          suite.actions.map(
-            async (action) =>
-              [
-                action.id,
-                await this.cohortResolverService.resolveCohort({
-                  action,
-                  session,
-                }),
-              ] as const,
-          ),
+        [
+          ...closedSuites.flatMap((suite) => suite.actions),
+          ...sequenceActions,
+        ].map(
+          async (action) =>
+            [
+              action.id,
+              await this.cohortResolverService.resolveCohort({
+                action,
+                session,
+              }),
+            ] as const,
         ),
       ),
     );
@@ -143,6 +161,13 @@ export class ActionSuspensionService {
     const suites: SuiteOutcome[] = [];
     for (const suite of closedSuites) {
       const missedActionIdsByUser = new Map<number, number[]>();
+      const sequenceActionIdByUser = new Map<number, number>();
+      const launchedAt = findLeast(
+        suite.actions.flatMap(
+          (action) => action.memberActionPhase.event?.date ?? [],
+        ),
+        (a, b) => a.getTime() - b.getTime(),
+      );
       for (const action of suite.actions) {
         const { event, deadlineEvent } = action.memberActionPhase;
         if (!event) continue;
@@ -158,8 +183,26 @@ export class ActionSuspensionService {
               cohortMemberIds,
               user,
               onboarding: action.onboarding,
+              availability: action.availability,
             })
           ) {
+            continue;
+          }
+          idToUser.set(user.id, user);
+          const sequenceActionId =
+            picks && launchedAt
+              ? currentSequenceActionId({
+                  picks,
+                  user,
+                  doneAt: (id) => firstDoneAt.get(`${user.id}:${id}`) ?? null,
+                  at: launchedAt,
+                })
+              : null;
+          if (
+            sequenceActionId !== null &&
+            cohortByAction.get(sequenceActionId)!.has(user.id)
+          ) {
+            sequenceActionIdByUser.set(user.id, sequenceActionId);
             continue;
           }
           const missed = missedActionIdsByUser.get(user.id) ?? [];
@@ -173,17 +216,27 @@ export class ActionSuspensionService {
             missed.push(action.id);
           }
           missedActionIdsByUser.set(user.id, missed);
-          idToUser.set(user.id, user);
         }
       }
+      // The member's sequence task stands in for the suite's, which are
+      // optional for them, so it alone misses or satisfies the week.
+      for (const [userId, sequenceActionId] of sequenceActionIdByUser) {
+        const done = firstDoneAt.get(`${userId}:${sequenceActionId}`);
+        missedActionIdsByUser.set(
+          userId,
+          done && done <= suite.closedAt ? [] : [sequenceActionId],
+        );
+      }
+      const heldSequenceActionIds = new Set(sequenceActionIdByUser.values());
       suites.push({
         suiteId: suite.suiteId,
         closedAt: suite.closedAt,
-        actions: suite.actions.map(({ id, name, timeEstimate }) => ({
-          id,
-          name,
-          timeEstimate,
-        })),
+        actions: [
+          ...suite.actions,
+          ...sequenceActions.filter((action) =>
+            heldSequenceActionIds.has(action.id),
+          ),
+        ].map(({ id, name, timeEstimate }) => ({ id, name, timeEstimate })),
         missedActionIdsByUser,
       });
     }

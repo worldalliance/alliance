@@ -17,7 +17,12 @@ import {
 import { UserActionRelationPillStatus } from "../user/dto/user-action-relations.dto";
 import { findLatestTerminalActivity } from "./action-activity-status";
 import type { ActionActivity } from "./entities/action-activity.entity";
-import { loadedActionEvents, type Action } from "./entities/action.entity";
+import {
+  ActionAvailability,
+  loadedActionEvents,
+  type Action,
+} from "./entities/action.entity";
+import { activitiesSinceRelaunch } from "./relaunch";
 import { isStaffPreviewActiveFor } from "./staff-preview";
 import { resolveUserActionPillStatus } from "./user-action-pill-status";
 
@@ -96,6 +101,12 @@ export type UserActionStatus = {
   deadlinePassed: boolean;
   staffPreview: boolean;
   /**
+   * This action's 1-based place in the new-member sequence while the viewer
+   * is on it; null otherwise. The viewer's required one is the pick with
+   * `optional` false.
+   */
+  sequenceStep: number | null;
+  /**
    * The single-enum collapse of the above for display (same value the
    * leader/admin member tables show as pills).
    */
@@ -116,7 +127,17 @@ export enum ViewerOptionalReason {
   ContractGap = "contract_gap",
   /** The viewer's part has this action as optional work. */
   PartitionPart = "partition_part",
+  /** Always-on work, which no week requires. */
+  AlwaysOn = "always_on",
+  /** The viewer's required task is their current new-member sequence task. */
+  NewMemberSequence = "new_member_sequence",
 }
+
+/** The viewer's place in the new-member sequence, while they are on it. */
+export type ViewerSequence = {
+  actionIds: readonly number[];
+  currentActionId: number;
+};
 
 /** Assigned as a pair, so the union's correlation survives the assignment. */
 type ViewerOptionality =
@@ -225,9 +246,12 @@ export type ViewerCohort = {
 export function resolveUserActionStatus(params: {
   action: Pick<
     Action,
+    | "id"
     | "events"
     | "memberActionPhase"
     | "onboarding"
+    | "availability"
+    | "relaunchedAt"
     | "optional"
     | "preventCompletion"
     | "shouldCompleteAfterDeadline"
@@ -250,9 +274,11 @@ export function resolveUserActionStatus(params: {
   >[];
   /** Whether the viewer sees the action read-only as its author (`ActionVisibilityService.isAuthorPreview`). */
   authorPreview: boolean;
+  sequence: ViewerSequence | null;
   now: Date;
 }): UserActionStatus {
-  const { action, user, cohort, activities, authorPreview, now } = params;
+  const { action, user, cohort, authorPreview, sequence, now } = params;
+  const activities = activitiesSinceRelaunch(action, params.activities);
 
   const dismissed = activities.some(
     (activity) => activity.type === ActionActivityType.USER_DISMISSED,
@@ -299,7 +325,10 @@ export function resolveUserActionStatus(params: {
       ? { optional: true, optionalReason: ViewerOptionalReason.PartitionPart }
       : assignment === ActionAssignment.Optional
         ? { optional: true, optionalReason: ViewerOptionalReason.ContractGap }
-        : { optional: false, optionalReason: null };
+        : assignment === ActionAssignment.Required
+          ? requiredOptionality({ action, sequence })
+          : { optional: false, optionalReason: null };
+  const sequenceIndex = sequence?.actionIds.indexOf(action.id) ?? -1;
 
   const awayDuringWindow = computeIsAwayDuringWindow({ action, user });
 
@@ -337,6 +366,7 @@ export function resolveUserActionStatus(params: {
     deadlinePassed,
     staffPreview:
       authorPreview || isStaffPreviewActiveFor({ user, action, now }),
+    sequenceStep: sequenceIndex === -1 ? null : sequenceIndex + 1,
     display: resolveUserActionPillStatus({
       isJoined: isParticipant,
       isAway: cohort.admitted && awayDuringWindow,
@@ -345,4 +375,33 @@ export function resolveUserActionStatus(params: {
       activityStatus,
     }),
   };
+}
+
+/**
+ * Optionality of an action the viewer's cohort and contract require: an
+ * always-on action is optional unless it is their current sequence task, and
+ * that task makes their weekly work optional.
+ */
+function requiredOptionality(params: {
+  action: Pick<Action, "id" | "availability" | "onboarding">;
+  sequence: ViewerSequence | null;
+}): ViewerOptionality {
+  const { action, sequence } = params;
+  switch (action.availability) {
+    case ActionAvailability.AlwaysOn:
+      return sequence?.currentActionId === action.id
+        ? { optional: false, optionalReason: null }
+        : { optional: true, optionalReason: ViewerOptionalReason.AlwaysOn };
+    case ActionAvailability.Weekly:
+      return sequence && !action.onboarding
+        ? {
+            optional: true,
+            optionalReason: ViewerOptionalReason.NewMemberSequence,
+          }
+        : { optional: false, optionalReason: null };
+    default:
+      throw new Error(
+        `unknown availability: ${action.availability satisfies never}`,
+      );
+  }
 }

@@ -35,6 +35,7 @@ function resolve(activities: Activity[]): UserActionRelation {
     activities: new CachedFilter(activities),
     userId: USER_ID,
     actionId: ACTION_ID,
+    since: null,
   });
 }
 
@@ -86,6 +87,7 @@ describe("resolveUserActionRelation", () => {
         ]),
         userId: USER_ID,
         actionId: ACTION_ID,
+        since: null,
       }),
     ).toBe(UserActionRelation.None);
   });

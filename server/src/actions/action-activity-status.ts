@@ -155,9 +155,13 @@ export function resolveUserActionRelation(params: {
   >;
   userId: number;
   actionId: number;
+  /** The action's latest relaunch; activity before it no longer counts. */
+  since: Date | null;
 }): UserActionRelation {
-  const { activities, userId, actionId } = params;
-  const relevant = activities.filtered({ userId, actionId });
+  const { activities, userId, actionId, since } = params;
+  const relevant = activities
+    .filtered({ userId, actionId })
+    .filter((activity) => !since || activity.createdAt >= since);
   const terminal = findLatestTerminalActivity(relevant);
   if (terminal) {
     switch (terminal.type) {

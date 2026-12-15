@@ -8,6 +8,7 @@ import { assertLive, softDeleteCascade } from "src/datasources/soft-delete";
 import { type Repository } from "typeorm";
 import { ActionParticipantsService } from "./action-participants.service";
 import { ActionsService } from "./actions.service";
+import { assertAlwaysOnStaysOpen } from "./always-on-guards";
 import { CohortDecisionStaffService } from "./cohort-decision-staff.service";
 import {
   CreateActionEventDto,
@@ -93,6 +94,10 @@ export class ActionSuitesService {
             actionIds: actions.map((action) => action.id),
           });
           await assertLaunchAllowed(
+            manager,
+            actions.map((action) => action.id),
+          );
+          await assertAlwaysOnStaysOpen(
             manager,
             actions.map((action) => action.id),
           );
@@ -206,6 +211,7 @@ export class ActionSuitesService {
         }
         await assertPrerequisitesValid({ em, actionIds });
         await assertLaunchAllowed(em, actionIds);
+        await assertAlwaysOnStaysOpen(em, actionIds);
       },
     });
     await this.generalUpdates.syncGeneralUpdateDatesForSuites([suiteId]);

@@ -61,6 +61,7 @@ const NEVER_DELETED = [
   "MemberListVersion",
   "MmsThread",
   "MmsThreadEvent",
+  "NewMemberSequence",
   "SuitePartition",
   "SuitePartitionPin",
   "SuitePartitionVersion",

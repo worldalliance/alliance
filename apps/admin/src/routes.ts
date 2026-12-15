@@ -40,6 +40,7 @@ export default [
       route("/tasks/formulas/:formulaId", "pages/formulas/FormulaPage.tsx"),
       route("/tasks/contracts", "pages/contracts/ContractsPage.tsx"),
       route("/tasks/contracts/:id", "pages/contracts/ContractPage.tsx"),
+      route("/tasks/first-tasks", "pages/first-tasks/FirstTasksPage.tsx"),
 
       route("/members", "pages/people/PeoplePage.tsx"),
       route("/members/:userId", "pages/people/MemberPage.tsx"),

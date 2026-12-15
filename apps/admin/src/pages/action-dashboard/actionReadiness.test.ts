@@ -1,6 +1,12 @@
 import { formSchema } from "@alliance/common/forms/form-schema";
+import { makeAction } from "@alliance/shared/lib/testFixtures";
+import type { ParsedActionDto } from "@alliance/shared/parsed-dtos";
 import { describe, expect, it } from "bun:test";
-import { formTextPlaces, formTexts } from "./actionReadiness";
+import {
+  actionReadinessItems,
+  formTextPlaces,
+  formTexts,
+} from "./actionReadiness";
 
 describe("formTexts", () => {
   it("collects the form, page, field, option, and display text in order", () => {
@@ -123,5 +129,27 @@ describe("formTexts", () => {
       ["L", "list"],
       ["Typo txet", "p2"],
     ]);
+  });
+});
+
+describe("actionReadinessItems", () => {
+  const action = (availability: "weekly" | "always_on"): ParsedActionDto => ({
+    ...makeAction({ availability }),
+    slug: "a",
+    followUpForms: [],
+    staffPreview: false,
+    prerequisiteActionIds: [],
+    memberActionStart: null,
+    memberActionDeadline: null,
+    storedImage: null,
+    storedSquareThumbnailImage: null,
+    cohortExpression: { type: "AllMembers" },
+  });
+  const ids = (availability: "weekly" | "always_on") =>
+    actionReadinessItems(action(availability), null).map((item) => item.id);
+
+  it("asks a weekly task for a suite but not an always-on one", () => {
+    expect(ids("weekly")).toContain("suite");
+    expect(ids("always_on")).not.toContain("suite");
   });
 });
