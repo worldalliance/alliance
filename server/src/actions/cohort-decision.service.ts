@@ -36,6 +36,7 @@ import {
 import { CohortDecisionReason } from "./entities/cohort-decision-reason";
 import { PrerequisiteProgressService } from "./prerequisite-progress.service";
 import { SingleMemberCohortService } from "./single-member-cohort.service";
+import { UnreadableCohortError } from "./unreadable-cohort";
 
 @Injectable()
 export class CohortDecisionService {
@@ -605,10 +606,14 @@ export class CohortDecisionService {
         }),
       );
       if (R.isFailure(result)) {
-        this.logger.error(
-          `Failed to decide cohort for action ${action.id}, user ${user.id}`,
-          result.error,
-        );
+        // Every member's read of their tasks would log it; the hourly check
+        // reports it instead.
+        if (!(result.error instanceof UnreadableCohortError)) {
+          this.logger.error(
+            `Failed to decide cohort for action ${action.id}, user ${user.id}`,
+            result.error,
+          );
+        }
         failed.add(action.id);
         continue;
       }

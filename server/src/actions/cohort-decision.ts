@@ -1,5 +1,4 @@
 import { hasTakenEffect } from "@alliance/common/actionEvent";
-import type { CohortExpression } from "@alliance/common/cohort-expression";
 import { millisecondsInDay, millisecondsInMinute } from "date-fns/constants";
 import { ContractEventType } from "src/user/entities/contract-event.entity";
 import type { User } from "src/user/entities/user.entity";
@@ -9,6 +8,7 @@ import {
 } from "src/utils/action-user";
 import type { Action, ParsedAction } from "./entities/action.entity";
 import { CohortDecisionReason } from "./entities/cohort-decision-reason";
+import { type StoredCohort, UnreadableCohort } from "./unreadable-cohort";
 
 /**
  * Longer than any signing request. A member who signs through a task form has
@@ -204,9 +204,9 @@ export function isInCatchUp(enrollment: CohortEnrollment, now: Date): boolean {
  * leaves read. Other leaves read no decisions.
  */
 export function decisionReadActionIds(
-  expr: CohortExpression | null | undefined,
+  expr: StoredCohort | undefined,
 ): number[] {
-  if (!expr) return [];
+  if (!expr || expr instanceof UnreadableCohort) return [];
   switch (expr.type) {
     case "MissedActionDeadline":
       return [expr.actionId];
@@ -232,7 +232,7 @@ export function decisionReadActionIds(
 
 /** Whether the expression reads the decisions of any of `actionIds`. */
 export function readsDecisionsOf(
-  expr: CohortExpression | null | undefined,
+  expr: StoredCohort | undefined,
   actionIds: ReadonlySet<number>,
 ): boolean {
   return decisionReadActionIds(expr).some((id) => actionIds.has(id));

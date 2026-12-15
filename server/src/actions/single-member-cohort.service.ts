@@ -1,4 +1,3 @@
-import type { CohortExpression } from "@alliance/common/cohort-expression";
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Community } from "src/community/entities/community.entity";
@@ -25,6 +24,12 @@ import {
   type ParsedAction,
 } from "./entities/action.entity";
 import { PrerequisiteProgressService } from "./prerequisite-progress.service";
+import {
+  orIfUnreadable,
+  type StoredCohort,
+  UnreadableCohort,
+  UnreadableCohortError,
+} from "./unreadable-cohort";
 
 /**
  * The single-member cohort path: whether one member is in an expression's
@@ -62,9 +67,18 @@ export class SingleMemberCohortService {
 
   /**
    * Whether the member is in the action's live cohort: its expression selects
-   * them and their prerequisites have all resolved.
+   * them and their prerequisites have all resolved. An unreadable cohort
+   * counts nobody.
    */
-  async computeIsInActionCohort(params: {
+  computeIsInActionCohort(params: {
+    user: User;
+    action: Pick<ParsedAction, "cohortExpression" | "prerequisiteActionIds">;
+    session?: CohortResolutionSession;
+  }): Promise<boolean> {
+    return orIfUnreadable(this.evaluateActionCohort(params), false);
+  }
+
+  private async evaluateActionCohort(params: {
     user: User;
     action: Pick<ParsedAction, "cohortExpression" | "prerequisiteActionIds">;
     visitedActionIds?: Set<number>;
@@ -73,7 +87,7 @@ export class SingleMemberCohortService {
     const { user, action, visitedActionIds } = params;
     const session = params.session ?? new CohortResolutionSession();
     if (
-      !(await this.computeIsInCohortExpression({
+      !(await this.evaluateExpression({
         user,
         cohortExpression: action.cohortExpression,
         visitedActionIds,
@@ -93,7 +107,9 @@ export class SingleMemberCohortService {
   /**
    * Whether the member is in the cohort of an action a roster leaf reads: their
    * saved decision where one exists, the live cohort otherwise, as
-   * `resolveDecidedCohort` on the population path.
+   * `resolveDecidedCohort` on the population path, but throwing on an
+   * unreadable cohort, which a surrounding NOT would otherwise turn into
+   * everyone.
    */
   private async computeIsInRosterCohort(params: {
     user: User;
@@ -108,17 +124,26 @@ export class SingleMemberCohortService {
       ).get(action.id);
       if (included !== undefined) return included;
     }
-    return this.computeIsInActionCohort(params);
+    return this.evaluateActionCohort(params);
   }
 
   /**
-   * Check if a user is in a cohort expression's target set.
+   * Check if a user is in a cohort expression's target set. An unreadable
+   * cohort counts nobody.
    */
-  async computeIsInCohortExpression(params: {
+  computeIsInCohortExpression(params: {
     user: User;
-    cohortExpression: CohortExpression | null | undefined;
-    visitedActionIds?: Set<number>;
+    cohortExpression: StoredCohort | undefined;
     /** Share per-user leaf lookups across the expressions of one request. */
+    session?: CohortResolutionSession;
+  }): Promise<boolean> {
+    return orIfUnreadable(this.evaluateExpression(params), false);
+  }
+
+  private async evaluateExpression(params: {
+    user: User;
+    cohortExpression: StoredCohort | undefined;
+    visitedActionIds?: Set<number>;
     session?: CohortResolutionSession;
   }): Promise<boolean> {
     const { user, cohortExpression } = params;
@@ -127,6 +152,9 @@ export class SingleMemberCohortService {
 
     if (!cohortExpression) {
       return false;
+    }
+    if (cohortExpression instanceof UnreadableCohort) {
+      throw new UnreadableCohortError(cohortExpression);
     }
 
     const ctx = singleUserCohortContext({
