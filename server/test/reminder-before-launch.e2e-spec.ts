@@ -115,6 +115,31 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
     return notifs.map((notif) => notif.mms?.body);
   };
 
+  /** Dispatches with `change` made between planning the batch and sending it. */
+  const dispatchAfterPlanning = async (change: () => Promise<unknown>) => {
+    const reminders = ctx.app.get(ActionEventReminderService);
+    const evaluate = reminders.evaluateNotifications.bind(reminders);
+    let planned = 0;
+    const spy = jest
+      .spyOn(reminders, "evaluateNotifications")
+      .mockImplementationOnce(async (start, end) => {
+        const plans = await evaluate(start, end);
+        planned = plans.length;
+        await change();
+        return plans;
+      });
+    try {
+      const sent = await dispatch();
+      expect(planned).toBeGreaterThan(0);
+      return sent;
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  const archive = (action: Action) =>
+    ctx.dataSource.getRepository(Action).update(action.id, { archived: true });
+
   const signContract = (userId: number) =>
     ctx.dataSource.getRepository(ContractEvent).save({
       user: { id: userId },
@@ -331,26 +356,28 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
       launch: launched(),
     });
     await createDueReminder(memberEvent, { useSuiteTaskCount: false });
-    const reminders = ctx.app.get(ActionEventReminderService);
-    const evaluate = reminders.evaluateNotifications.bind(reminders);
-    let planned = 0;
-    const spy = jest
-      .spyOn(reminders, "evaluateNotifications")
-      .mockImplementationOnce(async (start, end) => {
-        const plans = await evaluate(start, end);
-        planned = plans.length;
-        await ctx.dataSource
-          .getRepository(Action)
-          .update(action.id, { archived: true });
-        return plans;
+
+    expect(await dispatchAfterPlanning(() => archive(action))).toEqual([]);
+  });
+
+  it("holds a reminder whose launch is postponed after dispatch planned it", async () => {
+    await createTask({ name: "Unrelated", launch: launched() });
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: launched(),
+    });
+    await createDueReminder(memberEvent, { useSuiteTaskCount: false });
+    const setLaunch = (date: Date) =>
+      ctx.dataSource.getRepository(ActionEvent).update(memberEvent.id, {
+        date,
       });
 
-    try {
-      expect(await dispatch()).toEqual([]);
-    } finally {
-      spy.mockRestore();
-    }
-    expect(planned).toBeGreaterThan(0);
+    expect(await dispatchAfterPlanning(() => setLaunch(unlaunched()))).toEqual(
+      [],
+    );
+
+    await setLaunch(fromNow({ minutes: -1 }));
+    expect(await dispatch()).toEqual(["2 left"]);
   });
 
   it("keeps reminding about a suite's other tasks when the task its reminder hangs on is archived", async () => {
