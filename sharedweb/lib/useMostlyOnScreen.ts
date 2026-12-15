@@ -1,7 +1,7 @@
 import { AUTOPLAY_VISIBLE_RATIO } from "@alliance/shared/lib/useVideoAutoplay";
 import { useEffect, useState } from "react";
 
-/** Whether most of the element is in the viewport of a tab in the foreground. */
+/** Whether most of the element, its top edge included, shows in a foreground tab. */
 export function useMostlyOnScreen(element: Element | null): boolean {
   const [onScreen, setOnScreen] = useState(false);
   const [foreground, setForeground] = useState(false);
@@ -12,10 +12,14 @@ export function useMostlyOnScreen(element: Element | null): boolean {
       (entries) => {
         const latest = entries.at(-1);
         if (latest) {
-          setOnScreen(latest.intersectionRatio >= AUTOPLAY_VISIBLE_RATIO);
+          const topShows =
+            latest.intersectionRect.top <= latest.boundingClientRect.top;
+          setOnScreen(
+            topShows && latest.intersectionRatio >= AUTOPLAY_VISIBLE_RATIO,
+          );
         }
       },
-      { threshold: AUTOPLAY_VISIBLE_RATIO },
+      { threshold: [AUTOPLAY_VISIBLE_RATIO, 1] },
     );
     observer.observe(element);
     return () => {

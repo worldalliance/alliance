@@ -1,11 +1,12 @@
 import { AUTOPLAY_VISIBLE_RATIO } from "@alliance/shared/lib/useVideoAutoplay";
 import { useEffect, useState, type RefObject } from "react";
 import { AppState, useWindowDimensions, type View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const CHECK_EVERY_MS = 250;
 
 /**
- * Whether most of the view is on screen, read while `watching`. React Native
+ * Whether most of the view, its top edge included, is on screen, read while `watching`. React Native
  * has no stable IntersectionObserver, so this measures on a timer.
  */
 export function useMostlyOnScreen({
@@ -16,6 +17,7 @@ export function useMostlyOnScreen({
   watching: boolean;
 }): boolean {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { top: safeTop } = useSafeAreaInsets();
   const [onScreen, setOnScreen] = useState(false);
 
   useEffect(() => {
@@ -32,7 +34,9 @@ export function useMostlyOnScreen({
         const shownHeight = Math.min(y + height, screenHeight) - Math.max(y, 0);
         const shown = Math.max(shownWidth, 0) * Math.max(shownHeight, 0);
         setOnScreen(
-          shown > 0 && shown >= width * height * AUTOPLAY_VISIBLE_RATIO,
+          y >= safeTop &&
+            shown > 0 &&
+            shown >= width * height * AUTOPLAY_VISIBLE_RATIO,
         );
       });
     };
@@ -43,7 +47,7 @@ export function useMostlyOnScreen({
       clearInterval(timer);
       setOnScreen(false);
     };
-  }, [ref, watching, screenWidth, screenHeight]);
+  }, [ref, watching, screenWidth, screenHeight, safeTop]);
 
   return onScreen;
 }

@@ -14,9 +14,11 @@ import Animated, {
 import Svg, { Circle } from "react-native-svg";
 import Text, { FontWeight } from "../system/Text";
 
-const RING_SIZE = 40;
-const RING_RADIUS = 18;
+const RING_SIZE = 36;
+const RING_RADIUS = 16;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+// Brings the 39 pt buttons up to a 48 pt touch target.
+const BUTTON_HIT_SLOP = { top: 5, bottom: 5 };
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 export default function VideoAutoplayCountdown({
@@ -43,9 +45,9 @@ export default function VideoAutoplayCountdown({
   return (
     <View
       pointerEvents="box-none"
-      className="absolute inset-0 items-center justify-center"
+      className="absolute inset-x-0 top-2 items-center"
     >
-      <View className="max-w-full flex-row flex-wrap items-center justify-center gap-2 rounded-lg bg-black/80 p-2">
+      <View className="max-w-full flex-row flex-wrap items-center justify-center gap-2 rounded-lg bg-black/80 p-1.5">
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -80,7 +82,9 @@ export default function VideoAutoplayCountdown({
           <TouchableOpacity
             onPress={onPlayNow}
             accessibilityRole="button"
-            className="min-h-12 justify-center rounded bg-white px-4"
+            hitSlop={BUTTON_HIT_SLOP}
+            className="justify-center rounded bg-white px-6"
+            style={{ minHeight: 39 }}
           >
             <Text className="text-black" weight={FontWeight.Semibold}>
               {autoplayLabels.playNow}
@@ -89,7 +93,9 @@ export default function VideoAutoplayCountdown({
           <TouchableOpacity
             onPress={onCancel}
             accessibilityRole="button"
-            className="min-h-12 justify-center rounded border border-white px-4"
+            hitSlop={BUTTON_HIT_SLOP}
+            className="justify-center rounded border border-white px-6"
+            style={{ minHeight: 39 }}
           >
             <Text className="text-white" weight={FontWeight.Semibold}>
               {autoplayLabels.cancel}
