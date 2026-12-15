@@ -4,6 +4,7 @@
 
 import { CohortExpression } from "@alliance/common/cohort-expression";
 import { UsMembership } from "src/geo/us-membership";
+import { someCheckIs } from "./unreadable-cohort";
 
 // --- Evaluation Context ---
 
@@ -35,9 +36,10 @@ export type CohortEvaluationContext = {
  * When `ctx.targetUserId` is set, the evaluator only cares about that one
  * user's membership, so every leaf set is `{targetUserId}` or `{}`. This lets
  * AND/OR short-circuit (stop once the target drops out / matches) instead of
- * fanning out every branch's DB work and `MissedActionDeadline` recursion. Set by
- * {@link singleUserCohortContext}; population contexts omit it and need full
- * sets, so they evaluate children in parallel.
+ * fanning out every branch's DB work and `MissedActionDeadline` recursion, and
+ * lets a decisive child settle the result beside an unreadable one, where a
+ * population throws. Set by {@link singleUserCohortContext}; population contexts
+ * omit it and need full sets, so they evaluate children in parallel.
  *
  * @param expr The expression to evaluate
  * @param ctx Data-fetching context
@@ -48,6 +50,13 @@ export async function evaluateCohortExpression(
   ctx: CohortEvaluationContext,
   visitedActionIds: Set<number> = new Set(),
 ): Promise<Set<number>> {
+  const childChecks = (children: CohortExpression[], userId: number) =>
+    children.map(
+      (child) => async () =>
+        (await evaluateCohortExpression(child, ctx, visitedActionIds)).has(
+          userId,
+        ),
+    );
   switch (expr.type) {
     case "Tag":
       return ctx.getUserIdsForTag(expr.tagId);
@@ -84,16 +93,12 @@ export async function evaluateCohortExpression(
       if (expr.children.length === 0) return new Set();
       const { targetUserId } = ctx;
       if (targetUserId !== undefined) {
-        // Single-user: stop at the first child the target is absent from.
-        for (const child of expr.children) {
-          const set = await evaluateCohortExpression(
-            child,
-            ctx,
-            visitedActionIds,
-          );
-          if (!set.has(targetUserId)) return new Set();
-        }
-        return new Set([targetUserId]);
+        return (await someCheckIs(
+          false,
+          childChecks(expr.children, targetUserId),
+        ))
+          ? new Set()
+          : new Set([targetUserId]);
       }
       const sets = await Promise.all(
         expr.children.map((child) =>
@@ -106,16 +111,12 @@ export async function evaluateCohortExpression(
       if (expr.children.length === 0) return new Set();
       const { targetUserId } = ctx;
       if (targetUserId !== undefined) {
-        // Single-user: stop at the first child the target is present in.
-        for (const child of expr.children) {
-          const set = await evaluateCohortExpression(
-            child,
-            ctx,
-            visitedActionIds,
-          );
-          if (set.has(targetUserId)) return new Set([targetUserId]);
-        }
-        return new Set();
+        return (await someCheckIs(
+          true,
+          childChecks(expr.children, targetUserId),
+        ))
+          ? new Set([targetUserId])
+          : new Set();
       }
       const sets = await Promise.all(
         expr.children.map((child) =>
@@ -167,10 +168,10 @@ export type SingleUserCohortPredicates = {
  * Adapts per-user boolean predicates into a {@link CohortEvaluationContext}
  * whose every set is `{userId}` (predicate true) or `{}` (false). Running
  * {@link evaluateCohortExpression} with this context and checking `.has(userId)`
- * gives the same answer the population evaluator would for that user, because
+ * agrees with the population evaluator whenever that one returns, because
  * AND/OR/NOT/difference all distribute over the singleton. Setting
  * `targetUserId` also lets AND/OR short-circuit rather than fan out every
- * branch's DB work.
+ * branch's DB work, so it can answer where the population evaluator throws.
  */
 export function singleUserCohortContext(
   p: SingleUserCohortPredicates,

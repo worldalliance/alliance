@@ -1,5 +1,5 @@
 /* alliance/max-lines 650 -- baseline: past the limit when the ratchet was adopted, not judged one unit */
-import { R } from "@alliance/common/result";
+import { R, type Result } from "@alliance/common/result";
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { countBy, partition } from "es-toolkit";
@@ -12,6 +12,7 @@ import {
   belongsToBackfill,
   CohortEnrollmentState,
   computeCohortEnrollment,
+  decisionReadActionIds,
   findReadClosedEnrollments,
   heldContractDuringWindow,
   isCohortAdmissible,
@@ -36,6 +37,7 @@ import {
 import { CohortDecisionReason } from "./entities/cohort-decision-reason";
 import { PrerequisiteProgressService } from "./prerequisite-progress.service";
 import { SingleMemberCohortService } from "./single-member-cohort.service";
+import { UnreadableCohortError } from "./unreadable-cohort";
 
 @Injectable()
 export class CohortDecisionService {
@@ -60,8 +62,8 @@ export class CohortDecisionService {
    * ones read their decisions instead of their live cohorts. The open and
    * backfill phases share one session, so their actions see the same
    * profile, tag, and answer snapshot; each closed action in catch-up takes
-   * its own over the same users. A
-   * failing action is logged and skipped so it cannot hold back the others.
+   * its own over the same users. A failing action is skipped so it cannot
+   * hold back the others.
    */
   async resolveAll(now: Date): Promise<void> {
     const actions = await this.findResolvableActions(now);
@@ -140,7 +142,7 @@ export class CohortDecisionService {
       })),
     ];
     for (const { action, resolve } of work) {
-      if (this.readsFailed(action, failedClosed)) continue;
+      if (this.readFailure(action, failedClosed)) continue;
       await this.tryDecide(action, resolve);
     }
   }
@@ -148,25 +150,27 @@ export class CohortDecisionService {
   private async tryDecide(
     action: ParsedAction,
     resolve: () => Promise<DecisionRow[]>,
-  ): Promise<boolean> {
+  ): Promise<Result<void>> {
     assertLeaseHeld();
     const result = await R.fromPromiseFn(async () =>
       this.store.insert(await resolve()),
     );
-    if (R.isFailure(result)) {
-      this.logger.error(
-        `Failed to decide cohort for action ${action.id}`,
-        result.error,
-      );
-    }
-    return R.isSuccess(result);
+    if (R.isFailure(result))
+      this.logFailure(`action ${action.id}`, result.error);
+    return result;
+  }
+
+  /** The hourly check reports unreadable cohorts, which every pass and read would log again. */
+  private logFailure(subject: string, error: Error): void {
+    if (error instanceof UnreadableCohortError) return;
+    this.logger.error(`Failed to decide cohort for ${subject}`, error);
   }
 
   /**
    * Decides `users` on each closed action in order, each with a fresh session
    * over `population`: a session never invalidates, and actions that read
    * each other cache each other's decisions before either is written.
-   * Returns the ids of those that failed or read one that failed.
+   * Returns the error of each that failed or read one that failed, by id.
    */
   private async decideClosedInOrder(params: {
     closed: Array<{ action: ParsedAction; enrollment: CohortEnrollment }>;
@@ -174,16 +178,17 @@ export class CohortDecisionService {
     population: User[];
     decidedByAction: Map<number, Set<number>>;
     now: Date;
-  }): Promise<Set<number>> {
+  }): Promise<Map<number, Error>> {
     const { closed, users, population, decidedByAction, now } = params;
-    const failed = new Set<number>();
+    const failed = new Map<number, Error>();
     for (const { action, enrollment } of closed) {
-      if (this.readsFailed(action, failed)) {
-        failed.add(action.id);
+      const readError = this.readFailure(action, failed);
+      if (readError) {
+        failed.set(action.id, readError);
         continue;
       }
       const decided = decidedByAction.get(action.id) ?? new Set<number>();
-      const decidedNow = await this.tryDecide(action, async () =>
+      const result = await this.tryDecide(action, async () =>
         this.resolveAction({
           action,
           enrollment,
@@ -192,24 +197,29 @@ export class CohortDecisionService {
           now,
         }),
       );
-      if (!decidedNow) failed.add(action.id);
+      if (R.isFailure(result)) failed.set(action.id, result.error);
     }
     return failed;
   }
 
   /**
-   * A reader of a closed action that failed would take its live cohort and
-   * keep that reading, so it waits for a later pass or read.
+   * The failure of a closed action this one reads. Deciding it now would keep
+   * a reading of that live cohort, so it waits for a later pass or read.
    */
-  private readsFailed(
+  private readFailure(
     action: ParsedAction,
-    failedClosed: ReadonlySet<number>,
-  ): boolean {
-    if (!readsDecisionsOf(action.cohortExpression, failedClosed)) return false;
-    this.logger.warn(
-      `Skipped deciding cohort for action ${action.id}: it reads an action that failed`,
+    failedClosed: ReadonlyMap<number, Error>,
+  ): Error | undefined {
+    const errors = decisionReadActionIds(action.cohortExpression).flatMap(
+      (id) => failedClosed.get(id) ?? [],
     );
-    return true;
+    const logged = errors.find((e) => !(e instanceof UnreadableCohortError));
+    if (logged) {
+      this.logger.warn(
+        `Skipped deciding cohort for action ${action.id}: it reads an action that failed`,
+      );
+    }
+    return logged ?? errors[0];
   }
 
   /** Splits closed actions into those the pass backfills and the rest. */
@@ -458,16 +468,15 @@ export class CohortDecisionService {
    * member is decided on a closed action, readers take its live cohort, which
    * counts a member whose prerequisite resolved only as it closed, and a
    * decision made now would keep that reading. Actions the pass would
-   * backfill are left to it. Returns the ids of those that failed, or that
-   * read one that failed.
+   * backfill are left to it. Returns what `decideClosedInOrder` does.
    */
   private async decideReadClosedActions(params: {
     actions: ParsedAction[];
     users: User[];
     now: Date;
-  }): Promise<Set<number>> {
+  }): Promise<Map<number, Error>> {
     const { actions, users, now } = params;
-    if (users.length === 0) return new Set();
+    if (users.length === 0) return new Map();
     const closed = await findReadClosedEnrollments({
       actions,
       load: async (ids) =>
@@ -484,7 +493,7 @@ export class CohortDecisionService {
         isCohortAdmissible({ action, user, at: enrollment.deadline }),
       ),
     );
-    if (admissible.length === 0) return new Set();
+    if (admissible.length === 0) return new Map();
     const decidedByAction = await this.store.findDecidedUserIds(
       admissible.map(({ action }) => action.id),
       users.length === 1 ? users[0].id : undefined,
@@ -495,7 +504,7 @@ export class CohortDecisionService {
         return users.some((user) => !decided?.has(user.id));
       }),
     );
-    if (pending.size === 0) return new Set();
+    if (pending.size === 0) return new Map();
     // Like resolveAll, orders without the actions the pass backfills, so both
     // break a read cycle at the same action.
     const [, notBackfilled] = await this.partitionBackfill(closed);
@@ -563,9 +572,8 @@ export class CohortDecisionService {
   }
 
   /**
-   * A failing action is logged and skipped so it cannot hold back the
-   * others, as is one reading a closed action that failed; returns the ids
-   * of both.
+   * A failing action is skipped so it cannot hold back the others, as is one
+   * reading a closed action that failed; returns the ids of both.
    */
   private async decideForUser(params: {
     user: User;
@@ -586,8 +594,9 @@ export class CohortDecisionService {
       users: [user],
       now,
     });
-    const [blocked, decidable] = partition(admissible, ({ action }) =>
-      this.readsFailed(action, failedClosed),
+    const [blocked, decidable] = partition(
+      admissible,
+      ({ action }) => this.readFailure(action, failedClosed) !== undefined,
     );
     // The pass's population evaluator, over a population of one, so both
     // writers apply the same cohort rules.
@@ -605,10 +614,7 @@ export class CohortDecisionService {
         }),
       );
       if (R.isFailure(result)) {
-        this.logger.error(
-          `Failed to decide cohort for action ${action.id}, user ${user.id}`,
-          result.error,
-        );
+        this.logFailure(`action ${action.id}, user ${user.id}`, result.error);
         failed.add(action.id);
         continue;
       }

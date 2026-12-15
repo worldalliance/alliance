@@ -1,4 +1,3 @@
-import { type CohortExpression } from "@alliance/common/cohort-expression";
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { Allow, IsDefined, IsOptional } from "class-validator";
@@ -6,6 +5,7 @@ import {
   loadedActionFollowUpForms,
   type ParsedAction,
 } from "../entities/action.entity";
+import { rawCohort } from "../unreadable-cohort";
 import { ActionDto, type ActionDtoExtra } from "./action.dto";
 import { AdminFollowUpFormDto } from "./follow-up-form.dto";
 
@@ -20,12 +20,13 @@ export class AdminActionDto extends ActionDto {
   slug: string;
 
   @ApiProperty({
-    description: "Cohort expression tree defining who participates",
+    description:
+      "Cohort expression tree defining who participates, as stored: parse it, since it may be unreadable",
     nullable: true,
   })
   @IsOptional()
   @Type(() => Object)
-  cohortExpression: CohortExpression | null;
+  cohortExpression: unknown;
 
   // eslint-disable-next-line @darraghor/nestjs-typed/api-property-matches-property-optionality -- without it, @ApiProperty keeps ActionDto's inherited required: false
   @ApiProperty({
@@ -82,7 +83,7 @@ export class AdminActionDto extends ActionDto {
   constructor(action: ParsedAction, extra?: ActionDtoExtra) {
     super(action, extra);
     this.slug = action.slug;
-    this.cohortExpression = action.cohortExpression;
+    this.cohortExpression = rawCohort(action.cohortExpression);
     this.prerequisiteActionIds = action.prerequisiteActionIds;
     this.memberActionStart = action.memberActionPhase.event?.date ?? null;
     this.memberActionDeadline =

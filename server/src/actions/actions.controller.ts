@@ -48,6 +48,7 @@ import { ActionShareService } from "./action-share.service";
 import { ActionSuitesService } from "./action-suites.service";
 import { ActionSuspensionService } from "./action-suspension.service";
 import { ActionsService } from "./actions.service";
+import { CohortResolverService } from "./cohort-resolver.service";
 import {
   ActionActivityDto,
   ActionWithdrawalDto,
@@ -92,6 +93,7 @@ export class ActionsController {
     private readonly shareService: ActionShareService,
     private readonly suspensionService: ActionSuspensionService,
     private readonly welcomeQueue: WelcomeQueueService,
+    private readonly cohortResolver: CohortResolverService,
     private readonly eventEmitter: EventEmitter2,
     private readonly forumActionCompleterWorker: ForumActionCompleterWorker,
     private readonly shareUrlsService: ShareUrlsService,
@@ -270,9 +272,7 @@ export class ActionsController {
   async evaluateCohortAdmin(
     @Body() dto: EvaluateCohortExpressionDto,
   ): Promise<EvaluateCohortExpressionResponseDto> {
-    const userIds = await this.actionsService.evaluateCohortExpressionBatch(
-      dto.expression,
-    );
+    const userIds = await this.cohortResolver.previewMemberIds(dto.expression);
     return new EvaluateCohortExpressionResponseDto(userIds);
   }
 
