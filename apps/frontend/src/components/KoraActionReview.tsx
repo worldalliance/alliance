@@ -5,7 +5,7 @@ import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
-import { type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
@@ -41,14 +41,20 @@ type ReviewProps = {
   onWithdrawn: () => void;
   /** Opens on the extra review `POST kora/review/more` started, instead of the action's own. */
   extra?: boolean;
-  /** The member's next task, offered once the review is over: null when none is left, undefined while that isn't known. */
-  next: OfferedTask | null | undefined;
+  /** The member's next task, offered once the review is over. */
+  next: OfferedTask | NoNextTask;
 };
 
 /**
  * A Kora review action's task, filling the container it's in, such as the task panel or the mobile app's WebView.
  * Its intro pages show first until the member has read them, and again from the review's Info button.
  */
+const BUTTONS_BELOW_WITHOUT_CARD: Record<NoNextTask, boolean> = {
+  [NoNextTask.NoneLeft]: true,
+  [NoNextTask.Pending]: false,
+  [NoNextTask.NotOffered]: true,
+};
+
 export default function KoraActionReview(props: ReviewProps) {
   const userId = useAuth().user?.id;
   if (userId === undefined) {
@@ -143,13 +149,16 @@ function Review({
         {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
       </FlowButton>
     );
+    // Without a card coming, the buttons sit at the foot of the page.
+    const buttonsBelow =
+      typeof next === "string" && BUTTONS_BELOW_WITHOUT_CARD[next];
     const body = (
       <>
         <h1 className="pt-4 text-4xl font-semibold text-green">
           {taskFlow.complete}
         </h1>
         {note && <p className="mt-3 text-base text-zinc-900">{note}</p>}
-        {next !== null ? (
+        {!buttonsBelow ? (
           <div
             className={cn("mt-6 grid gap-x-3", more.available && "grid-cols-2")}
           >
@@ -160,7 +169,7 @@ function Review({
         <KoraActionOutput actionId={actionId} shareToggle className="mt-6" />
       </>
     );
-    if (next === null) {
+    if (buttonsBelow) {
       return page(
         body,
         <>
@@ -177,7 +186,7 @@ function Review({
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
       >
         {page(body)}
-        {next ? (
+        {typeof next === "object" ? (
           <NextTaskCard
             next={next}
             swipes={!wide}

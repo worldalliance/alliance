@@ -9,7 +9,7 @@ import {
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
-import { useNextTask } from "@alliance/shared/lib/useNextTask";
+import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import { ArrowRight } from "lucide-react";
 import { useContext, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -136,20 +136,13 @@ export default function KoraActionTask({
           onClose={() => void close()}
           onViewTasks={() => void close(() => void navigate(href("/tasks")))}
           onWithdrawn={() => void close(onWithdrawn)}
-          next={
-            next && {
-              ...next,
-              // The panel stays up: a cover replaces it until the next task's flow opens.
-              onOpen: () => {
-                if (closing.current) return;
-                continueInto(next.action.id);
-                setOpen(false);
-                void navigate(
-                  href("/actions/:id", { id: String(next.action.id) }),
-                );
-              },
-            }
-          }
+          // The panel stays up: a cover replaces it until the next task's flow opens.
+          next={offerNext(next, (nextId) => {
+            if (closing.current) return;
+            continueInto(nextId);
+            setOpen(false);
+            void navigate(href("/actions/:id", { id: String(nextId) }));
+          })}
         />
       </FlowPanel>
     </div>

@@ -106,6 +106,12 @@ export function serveKoraTask() {
           ...action,
           taskFormId: kora.introForm === null ? null : INTRO_FORM_ID,
         }),
+      "GET /actions/slug/:id": ({ params }) => {
+        const listed = kora.todo.find((task) => String(task.id) === params.id);
+        return listed
+          ? Response.json(listed)
+          : new Response(null, { status: 404 });
+      },
       [`GET /tasks/slug/${INTRO_FORM_ID}`]: () =>
         kora.introFormRefused
           ? new Response(null, { status: 500 })

@@ -4,6 +4,7 @@ import { type ActionDto } from "../client";
 import { useActionsQuery } from "./actionsListPage";
 import { orderTodoActions } from "./homePage";
 import { queryKeys } from "./queryKeys";
+import { useAction } from "./useAction";
 import { useTaskForm } from "./useTaskForm";
 
 export interface NextTask {
@@ -14,6 +15,25 @@ export interface NextTask {
 
 /** A next task as the completion screen offers it. */
 export type OfferedTask = NextTask & { onOpen: () => void };
+
+/** What a completion screen has in place of a next task. */
+export enum NoNextTask {
+  /** The member has no task left. */
+  NoneLeft = "noneLeft",
+  /** Not known yet. */
+  Pending = "pending",
+  /** The screen offers none: its flow doesn't pick, or the task list couldn't load. */
+  NotOffered = "notOffered",
+}
+
+/** `pick`, with `onOpen` opening its task. */
+export const offerNext = (
+  pick: NextTask | NoNextTask,
+  onOpen: (actionId: number) => void,
+): OfferedTask | NoNextTask =>
+  typeof pick === "string"
+    ? pick
+    : { ...pick, onOpen: () => onOpen(pick.action.id) };
 
 export function nextTask(
   actions: ActionDto[],
@@ -28,21 +48,20 @@ export function nextTask(
 
 /**
  * The task the tasks page would list first once `finishedActionId` leaves it,
- * passing over staff previews; null when none is left, and undefined while
- * that isn't known yet, so the screen never says all are done before it
- * knows.
+ * passing over staff previews, so the screen never says all are done before
+ * it knows.
  * The list reloads as the flow opens (`loads`), and the pick waits for that
  * load, so a list cached from before can't decide it. While the member works
- * on the task, the likely next task's form loads too. The pick is fixed once
- * `complete`, so a refetch can't swap the card under the member's finger,
- * and it is offered only once its form has loaded, so the page beneath the
- * card and the flow it opens are ready before a swipe.
+ * on the task, the likely next task's details and form load too. The pick is
+ * fixed once `complete`, so a refetch can't swap the card under the member's
+ * finger, and it is offered only once its details and form have loaded, so
+ * the page beneath the card and the flow it opens are ready before a swipe.
  */
 export function useNextTask(params: {
   finishedActionId: number;
   loads: boolean;
   complete: boolean;
-}): NextTask | null | undefined {
+}): NextTask | NoNextTask {
   const { finishedActionId, loads, complete } = params;
   const queryClient = useQueryClient();
   const list = useActionsQuery({ enabled: loads });
@@ -69,10 +88,17 @@ export function useNextTask(params: {
   if (!picks && picked !== null) setPicked(null);
   const next = picks ? picked?.next : likely;
 
+  const nextId = next?.action.id ?? null;
+  const details = useAction(nextId, { enabled: nextId !== null });
   const nextFormId = next?.action.taskFormId ?? null;
   const form = useTaskForm(nextFormId, { enabled: nextFormId !== null });
-  if (!loads) return null;
-  if (!picks || !picked) return undefined;
-  if (picked.next && nextFormId !== null && form.isPending) return undefined;
+  if (!loads) return NoNextTask.NotOffered;
+  if (!picks) return NoNextTask.Pending;
+  if (settled && !list.data) return NoNextTask.NotOffered;
+  if (!picked) return NoNextTask.Pending;
+  if (!picked.next) return NoNextTask.NoneLeft;
+  if (details.isPending || (nextFormId !== null && form.isPending)) {
+    return NoNextTask.Pending;
+  }
   return picked.next;
 }

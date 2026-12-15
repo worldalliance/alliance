@@ -6,7 +6,7 @@ import {
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
-import { type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
@@ -52,8 +52,7 @@ export default function TaskFlowComplete({
   fading: boolean;
   /** Whether closing takes the member to the tasks homepage; a guest is sent elsewhere. */
   leavesToTasks: boolean;
-  /** Null when no task is left, undefined while that isn't known. */
-  next: OfferedTask | null | undefined;
+  next: OfferedTask | NoNextTask;
   /** The task this screen completes. */
   actionId: number;
   onClose: () => void;
@@ -69,9 +68,9 @@ export default function TaskFlowComplete({
   const surface = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery(WIDE_QUERY);
   const { noNext } = useNextTaskDevSwitch(localFlowStorage);
-  const next = import.meta.env.DEV && noNext ? null : offered;
+  const next = import.meta.env.DEV && noNext ? NoNextTask.NoneLeft : offered;
   // With no task left, the card carries this screen away over the tasks page.
-  const sweeps = next === null && leavesToTasks;
+  const sweeps = next === NoNextTask.NoneLeft && leavesToTasks;
   const invite = onInvite
     ? { onClick: onInvite, label: taskFlow.inviteFriend }
     : onSignUp && { onClick: onSignUp, label: taskFlow.joinAlliance };
@@ -90,6 +89,34 @@ export default function TaskFlowComplete({
         {invite.label}
       </FlowButton>
     ) : null;
+
+  const card = (shown: OfferedTask | null) => (
+    <NextTaskCard
+      next={shown}
+      swipes={!wide}
+      surface={surface}
+      onOpen={shown ? shown.onOpen : onGoHome}
+    />
+  );
+  const buttons = (
+    <div className={cn(FLOW_COLUMN, "flex flex-col gap-y-3 py-4")}>
+      {closeButton(FlowButtonKind.Secondary)}
+      {inviteButton(FlowButtonKind.Primary)}
+    </div>
+  );
+  const footer = () => {
+    if (typeof next === "object") return card(next);
+    switch (next) {
+      case NoNextTask.NoneLeft:
+        return leavesToTasks ? card(null) : buttons;
+      case NoNextTask.Pending:
+        return null;
+      case NoNextTask.NotOffered:
+        return buttons;
+      default:
+        throw new Error(`unknown next task state: ${next satisfies never}`);
+    }
+  };
 
   const screen = (
     <div
@@ -172,19 +199,7 @@ export default function TaskFlowComplete({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white to-transparent"
         />
       </div>
-      {next === undefined ? null : next || leavesToTasks ? (
-        <NextTaskCard
-          next={next}
-          swipes={!wide}
-          surface={surface}
-          onOpen={next ? next.onOpen : onGoHome}
-        />
-      ) : (
-        <div className={cn(FLOW_COLUMN, "flex flex-col gap-y-3 py-4")}>
-          {closeButton(FlowButtonKind.Secondary)}
-          {inviteButton(FlowButtonKind.Primary)}
-        </div>
-      )}
+      {footer()}
     </div>
   );
   if (!sweeps) return screen;

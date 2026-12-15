@@ -21,7 +21,7 @@ import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
-import { useNextTask } from "@alliance/shared/lib/useNextTask";
+import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   router,
@@ -334,12 +334,7 @@ export default function TaskFlow({
                 )
               }
               onInvite={() => router.push("/invites")}
-              next={
-                next && {
-                  ...next,
-                  onOpen: () => continueToNext(next.action.id),
-                }
-              }
+              next={offerNext(next, continueToNext)}
             />
           </Animated.View>
         );

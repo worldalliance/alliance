@@ -85,7 +85,7 @@ const renderPanel = (
   );
 
 describe("ActionTaskPanel in staff preview", () => {
-  it("runs staff through the form to the completion card without submitting, keeping it, or tracking a form start", async () => {
+  it("runs staff through the form to the completion card without submitting, keeping it, tracking a form start, or saying their tasks are done", async () => {
     const onCompleteAction = jest.fn();
     const captureEvent = jest.spyOn(analyticsModule, "captureEvent");
     renderPanel({
@@ -108,6 +108,12 @@ describe("ActionTaskPanel in staff preview", () => {
       await screen.findByRole("heading", { name: taskFlow.complete }),
     ).toBeTruthy();
     expect(onCompleteAction).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: taskFlow.viewTasks }),
+    ).toBeTruthy();
     expect(localStorage.length).toBe(0);
     expect(captureEvent).not.toHaveBeenCalledWith(
       AnalyticsEvent.FormStarted,

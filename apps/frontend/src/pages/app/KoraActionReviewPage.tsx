@@ -4,7 +4,7 @@ import {
   koraOpenTaskMessage,
 } from "@alliance/common/kora";
 import { useTaskFlowReturn } from "@alliance/shared/lib/TaskFlowReturnContext";
-import { useNextTask } from "@alliance/shared/lib/useNextTask";
+import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import {
   href,
   Navigate,
@@ -61,21 +61,14 @@ export default function KoraActionReviewPage() {
           onWithdrawn={
             closeWebView ? closeKoraWebViewNow : () => void navigate(actionPath)
           }
-          next={
-            next && {
-              ...next,
-              onOpen: () => {
-                if (closeWebView) {
-                  postKoraWebViewMessage(koraOpenTaskMessage(next.action.id));
-                  return;
-                }
-                continueInto(next.action.id);
-                void navigate(
-                  href("/actions/:id", { id: String(next.action.id) }),
-                );
-              },
+          next={offerNext(next, (nextId) => {
+            if (closeWebView) {
+              postKoraWebViewMessage(koraOpenTaskMessage(nextId));
+              return;
             }
-          }
+            continueInto(nextId);
+            void navigate(href("/actions/:id", { id: String(nextId) }));
+          })}
         />
       )}
     </main>

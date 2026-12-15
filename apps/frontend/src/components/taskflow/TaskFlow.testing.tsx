@@ -110,6 +110,8 @@ let servedTasks: ActionDto[] = [];
 let taskListRequests = 0;
 let taskListHeld = Promise.resolve();
 let heldForm: { id: string; held: Promise<void> } | null = null;
+let heldDetails: { id: string; held: Promise<void> } | null = null;
+let taskListStatus = 200;
 /** Whether the flow has asked for the member's tasks since the test began. */
 export const requestedTaskList = () => taskListRequests > 0;
 let servedSchema: unknown = taskSchema;
@@ -234,11 +236,14 @@ export const serveTaskFlow = () => {
           reviewedKoraTranscript: false,
         });
       },
-      "GET /actions/slug/:id": () => Response.json(serverAction),
+      "GET /actions/slug/:id": async ({ params }) => {
+        if (heldDetails?.id === params.id) await heldDetails.held;
+        return Response.json(serverAction);
+      },
       "GET /actions/loggedIn": async () => {
         taskListRequests += 1;
         await taskListHeld;
-        return Response.json(servedTasks);
+        return Response.json(servedTasks, { status: taskListStatus });
       },
     }),
   );
@@ -254,6 +259,8 @@ export const serveTaskFlow = () => {
     submitHeld = Promise.resolve();
     taskListHeld = Promise.resolve();
     heldForm = null;
+    heldDetails = null;
+    taskListStatus = 200;
     visibilityContextHeld = Promise.resolve();
     visibilityContextRequested = false;
     visibilityContextStatus = 200;
@@ -402,16 +409,31 @@ export const holdTaskList = () => {
   return release;
 };
 
+const hold = (id: number) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { held: { id: String(id), held }, release };
+};
+
 /** Holds form `formId`'s responses until the returned release is called. */
 export const holdForm = (formId: number) => {
-  let release = () => {};
-  heldForm = {
-    id: String(formId),
-    held: new Promise((resolve) => {
-      release = resolve;
-    }),
-  };
+  const { held, release } = hold(formId);
+  heldForm = held;
   return release;
+};
+
+/** Holds action `actionId`'s details until the returned release is called. */
+export const holdActionDetails = (actionId: number) => {
+  const { held, release } = hold(actionId);
+  heldDetails = held;
+  return release;
+};
+
+/** Sets the task list's response status until the next test. */
+export const setTaskListStatus = (status: number) => {
+  taskListStatus = status;
 };
 
 /** Holds the submit's response until the returned release is called. */

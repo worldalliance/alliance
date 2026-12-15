@@ -13,6 +13,7 @@ import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
   CLOSE_TIMEOUT,
+  holdActionDetails,
   holdForm,
   holdTaskList,
   navModes,
@@ -21,6 +22,7 @@ import {
   requestedTaskList,
   serveTaskFlow,
   setServedTasks,
+  setTaskListStatus,
   submitFlow,
 } from "./TaskFlow.testing";
 
@@ -118,6 +120,38 @@ it("offers the next task only once its form has loaded, so a swipe finds its pag
   ).toBeNull();
   release();
   expect(await nextButton(withForm.name)).toBeTruthy();
+});
+
+it("offers a Kora review next only once its details have loaded, as its intro needs them", async () => {
+  setServedTasks([action, koraAction]);
+  const release = holdActionDetails(koraAction.id);
+  renderFlow();
+  await submitFlow();
+
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
+  release();
+  expect(await nextButton(koraAction.name)).toBeTruthy();
+});
+
+it("falls back to its buttons when the task list can't load, rather than saying all are done", async () => {
+  setServedTasks([action, nextAction]);
+  setTaskListStatus(500);
+  renderFlow({
+    queryClient: new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    }),
+  });
+  await submitFlow();
+
+  expect(
+    await screen.findByRole("button", { name: taskFlow.viewTasks }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
+  ).toBeNull();
 });
 
 it("goes straight into the next task's first screen, the panel staying up", async () => {

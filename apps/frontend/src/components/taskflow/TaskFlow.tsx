@@ -22,7 +22,7 @@ import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
-import { useNextTask } from "@alliance/shared/lib/useNextTask";
+import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { StickyAccordionTitles } from "@alliance/sharedweb/forms/accordionStyles";
 import { formBlockedView } from "@alliance/sharedweb/forms/FormElements";
@@ -343,12 +343,7 @@ export default function TaskFlow({
             user={user}
             fading={recoloring}
             leavesToTasks={isAuthenticated}
-            next={
-              next && {
-                ...next,
-                onOpen: () => continueToNext(next.action.id),
-              }
-            }
+            next={offerNext(next, continueToNext)}
             onClose={() =>
               void finish(
                 isAuthenticated && pathname !== TASKS_PATH

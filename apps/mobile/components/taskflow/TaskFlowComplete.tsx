@@ -7,7 +7,7 @@ import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
-import { type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ArrowRight, Share } from "lucide-react-native";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -75,19 +75,41 @@ export default function TaskFlowComplete({
   onGoHome: () => void;
   onOpenTaskPage: () => void;
   onInvite: () => void;
-  /** Null when no task is left, undefined while that isn't known. */
-  next: OfferedTask | null | undefined;
+  next: OfferedTask | NoNextTask;
   /** The task this screen completes. */
   actionId: number;
 }) {
   const insets = useSafeAreaInsets();
   const { noNext } = useNextTaskDevSwitch(AsyncStorage);
-  const next = __DEV__ && noNext ? null : offered;
+  const next = __DEV__ && noNext ? NoNextTask.NoneLeft : offered;
   // With no task left, the drag carries this screen away over the tasks page.
   const sweep = useSharedValue(0);
   const sweepStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: sweep.value }],
   }));
+
+  const card = (shown: OfferedTask | null) => (
+    <NextTaskCard
+      next={shown}
+      below={shown ? <TaskFlowPreview actionId={shown.action.id} /> : null}
+      sweep={shown ? undefined : sweep}
+      bottomInset={insets.bottom}
+      onOpen={shown ? shown.onOpen : onGoHome}
+    />
+  );
+  // Without a card, the screen closes by its header or a tap.
+  const footer = () => {
+    if (typeof next === "object") return card(next);
+    switch (next) {
+      case NoNextTask.NoneLeft:
+        return card(null);
+      case NoNextTask.Pending:
+      case NoNextTask.NotOffered:
+        return null;
+      default:
+        throw new Error(`unknown next task state: ${next satisfies never}`);
+    }
+  };
 
   const screen = (
     <Pressable className="flex-1 bg-white" onPress={onClose} accessible={false}>
@@ -159,18 +181,10 @@ export default function TaskFlowComplete({
         </ScrollView>
         <BottomFade />
       </View>
-      {next === undefined ? null : (
-        <NextTaskCard
-          next={next}
-          below={next ? <TaskFlowPreview actionId={next.action.id} /> : null}
-          sweep={next ? undefined : sweep}
-          bottomInset={insets.bottom}
-          onOpen={next ? next.onOpen : onGoHome}
-        />
-      )}
+      {footer()}
     </Pressable>
   );
-  if (next !== null) return screen;
+  if (next !== NoNextTask.NoneLeft) return screen;
   return (
     <View className="flex-1">
       <View style={StyleSheet.absoluteFill}>
