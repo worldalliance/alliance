@@ -1,3 +1,4 @@
+import { isMissedSuiteReminderGroup } from "@alliance/common/missedSuiteNotice";
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { TERMINAL_ACTIVITY_TYPES } from "src/actions/action-activity-status";
@@ -36,6 +37,30 @@ import { User } from "../user/entities/user.entity";
 import { TagService } from "../user/tag.service";
 import { UserService } from "../user/user.service";
 import { ActionEventNotifType } from "./entities/action-event-notif.entity";
+
+/**
+ * The group with the archived tasks taken out of its suite, or null when every
+ * task it covers is archived. A missed-suite group keeps them: their misses
+ * count toward suspension, which its notice warns of.
+ */
+export function withoutArchivedTasks(
+  group: ReminderGroup,
+): ReminderGroup | null {
+  if (isMissedSuiteReminderGroup(group)) return group;
+  const { actionSuite } = group;
+  if (!actionSuite) {
+    const event = loadedReminderGroupMemberActionEvent(group);
+    return loadedActionEventAction(event).archived ? null : group;
+  }
+  const actions = loadedActionSuiteActions(actionSuite).filter(
+    (action) => !action.archived,
+  );
+  if (actions.length === 0) return null;
+  return {
+    ...group,
+    actionSuite: Object.assign(new ActionSuite(), actionSuite, { actions }),
+  };
+}
 
 @Injectable()
 export class ActionEventRecipientService {
@@ -318,7 +343,11 @@ export class ActionEventRecipientService {
         );
   }
 
-  async findReminderGroupCohort(group: ReminderGroup): Promise<User[]> {
+  async findReminderGroupCohort(
+    unfilteredGroup: ReminderGroup,
+  ): Promise<User[]> {
+    const group = withoutArchivedTasks(unfilteredGroup);
+    if (!group) return [];
     const memberActionEvent = loadedReminderGroupMemberActionEvent(group);
     let users: User[];
     switch (group.cohortType) {

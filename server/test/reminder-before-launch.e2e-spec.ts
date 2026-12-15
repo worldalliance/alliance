@@ -1,0 +1,303 @@
+import { BadRequestException } from "@nestjs/common";
+import { milliseconds } from "date-fns";
+import { secondsInHour } from "date-fns/constants";
+import {
+  ActionEvent,
+  ActionStatus,
+} from "src/actions/entities/action-event.entity";
+import { ActionSuite } from "src/actions/entities/action-suite.entity";
+import { Action } from "src/actions/entities/action.entity";
+import {
+  ReminderCohortType,
+  ReminderGroup,
+  ReminderGroupTimingMode,
+} from "src/actions/entities/reminder-group.entity";
+import { Community } from "src/community/entities/community.entity";
+import { ActionEventNotifWorker } from "src/notifs/action-event-notif.worker";
+import { ActionEventReminderService } from "src/notifs/action-event-reminder.service";
+import { ActionEventNotif } from "src/notifs/entities/action-event-notif.entity";
+import { ReminderGroupService } from "src/notifs/reminder-group.service";
+import {
+  ContractEvent,
+  ContractEventType,
+} from "src/user/entities/contract-event.entity";
+import { User } from "src/user/entities/user.entity";
+import { saveLiveCohortDecisions } from "./cohort-decision-fixtures";
+import {
+  closeTestApp,
+  createTestApp,
+  stubExpoClient,
+  TestContext,
+} from "./e2e-test-utils";
+
+describe("reminders for unlaunched and archived tasks (e2e)", () => {
+  let ctx: TestContext;
+
+  const fromNow = (duration: Parameters<typeof milliseconds>[0]) =>
+    new Date(Date.now() + milliseconds(duration));
+  const launched = () => fromNow({ hours: -1 });
+  const unlaunched = () => fromNow({ days: 1 });
+
+  const createSuite = () =>
+    ctx.dataSource.getRepository(ActionSuite).save({ name: "Suite" });
+
+  const createTask = async (params: {
+    name: string;
+    launch: Date;
+    suite?: ActionSuite;
+    archived?: boolean;
+  }) => {
+    const { name, launch, suite, archived = false } = params;
+    const action = await ctx.dataSource.getRepository(Action).save({
+      name,
+      category: [],
+      body: "Body",
+      shortDescription: "Short",
+      suite,
+      archived,
+      cohortExpression: { type: "Tag", tagId: ctx.defaultTag.id },
+    });
+    const [memberEvent] = await ctx.dataSource.getRepository(ActionEvent).save([
+      {
+        title: `${name} member`,
+        description: "Member phase",
+        newStatus: ActionStatus.MemberAction,
+        date: launch,
+        action,
+      },
+      {
+        title: `${name} deadline`,
+        description: "Office phase",
+        newStatus: ActionStatus.OfficeAction,
+        date: fromNow({ days: 2 }),
+        action,
+      },
+    ]);
+    return { action, memberEvent };
+  };
+
+  const reminderFields = {
+    name: "Reminder",
+    timingMode: ReminderGroupTimingMode.Absolute,
+    cohortType: ReminderCohortType.AllUncompleted,
+    emailSubject: "Subject",
+    emailMessage: "Body",
+    textMessage: "#{n} left",
+    pushMessage: "Push",
+    useSuiteTaskCount: true,
+    excludeOptionalActions: false,
+    excludePreviouslyNotified: false,
+  };
+
+  /** Due five minutes ago; saved past the service, which refuses one before launch. */
+  const createDueReminder = (
+    memberActionEvent: ActionEvent,
+    overrides: Partial<ReminderGroup> = {},
+  ) =>
+    ctx.dataSource.getRepository(ReminderGroup).save({
+      ...reminderFields,
+      memberActionEvent,
+      sendAtAbsolute: fromNow({ minutes: -5 }),
+      allSent: false,
+      ...overrides,
+    });
+
+  const dispatch = async () => {
+    await saveLiveCohortDecisions(ctx);
+    await ctx.app.get(ActionEventNotifWorker).dispatchDueNotifs();
+    const notifs = await ctx.dataSource.getRepository(ActionEventNotif).find({
+      where: { user: { id: ctx.testUserId } },
+      relations: { mms: true },
+    });
+    return notifs.map((notif) => notif.mms?.body);
+  };
+
+  const signContract = (userId: number) =>
+    ctx.dataSource.getRepository(ContractEvent).save({
+      user: { id: userId },
+      type: ContractEventType.SIGNED,
+      date: fromNow({ days: -120 }),
+      automatic: false,
+      contractId: ctx.defaultContractId,
+    });
+
+  beforeAll(async () => {
+    process.env.SEND_DEV_NOTIFS = "1";
+    ctx = await createTestApp([]);
+    stubExpoClient(ctx);
+    await ctx.dataSource.getRepository(User).update(ctx.testUserId, {
+      emailByDefault: false,
+      textByDefault: true,
+      pushByDefault: false,
+      phoneNumber: "+14155550100",
+    });
+    await signContract(ctx.testUserId);
+    const users = ctx.dataSource.getRepository(User);
+    const member = await users.save(
+      users.create({
+        email: "group-member@example.com",
+        password: "pass",
+        name: "Group Member",
+        tags: [ctx.defaultTag],
+        emailByDefault: false,
+        textByDefault: false,
+      }),
+    );
+    await signContract(member.id);
+    await ctx.dataSource.getRepository(Community).save({
+      name: "Group",
+      description: "Group",
+      leaders: [{ id: ctx.testUserId }],
+      users: [{ id: ctx.testUserId }, { id: member.id }],
+    });
+  });
+
+  beforeEach(async () => {
+    for (const table of [
+      "message_tracking",
+      "action_event_notif",
+      "reminder_group",
+      "action_event",
+      "action",
+      "action_suite",
+    ]) {
+      await ctx.dataSource.query(`DELETE FROM ${table}`);
+    }
+  });
+
+  afterAll(async () => {
+    await closeTestApp(ctx.app);
+  });
+
+  it("holds a reminder until launch when the member has another live task", async () => {
+    await createTask({ name: "Unrelated", launch: launched() });
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: unlaunched(),
+    });
+    await createDueReminder(memberEvent, { useSuiteTaskCount: false });
+
+    expect(await dispatch()).toEqual([]);
+
+    await ctx.dataSource
+      .getRepository(ActionEvent)
+      .update(memberEvent.id, { date: fromNow({ minutes: -1 }) });
+    expect(await dispatch()).toEqual(["2 left"]);
+  });
+
+  it("holds a reminder until launch when a task in the suite is live", async () => {
+    const suite = await createSuite();
+    await createTask({ name: "Live", launch: launched(), suite });
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: unlaunched(),
+      suite,
+    });
+    await createDueReminder(memberEvent, { actionSuite: suite });
+
+    expect(await dispatch()).toEqual([]);
+  });
+
+  it("holds a group leads reminder until launch", async () => {
+    const suite = await createSuite();
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: unlaunched(),
+      suite,
+    });
+    await createDueReminder(memberEvent, {
+      actionSuite: suite,
+      cohortType: ReminderCohortType.GroupLeadsWithUncompleted,
+    });
+
+    expect(await dispatch()).toEqual([]);
+  });
+
+  it("previews a reminder due before launch only if launch comes while it can still send", async () => {
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: unlaunched(),
+    });
+    const lost = await createDueReminder(memberEvent);
+    const late = await createDueReminder(memberEvent, {
+      sendAtAbsolute: new Date(
+        memberEvent.date.getTime() - milliseconds({ hours: 1 }),
+      ),
+    });
+    await saveLiveCohortDecisions(ctx);
+    const reminders = ctx.app.get(ActionEventReminderService);
+
+    expect(await reminders.findNotificationPlansForGroup(lost.id)).toEqual([]);
+    const plans = await reminders.findNotificationPlansForGroup(late.id);
+    expect(plans.length).toBeGreaterThan(0);
+    for (const plan of plans) {
+      expect(plan.scheduledFor).toEqual(memberEvent.date);
+    }
+  });
+
+  it("refuses to create or update a reminder that would send before launch", async () => {
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: unlaunched(),
+    });
+    const service = ctx.app.get(ReminderGroupService);
+    const fromDeadline = (hours: number) => ({
+      ...reminderFields,
+      timingMode: ReminderGroupTimingMode.FromDeadline,
+      sendAtSecondsFromDeadline: hours * secondsInHour,
+    });
+
+    await expect(
+      service.createReminderGroup(memberEvent.id, fromDeadline(30)),
+    ).rejects.toThrow(BadRequestException);
+
+    const saved = await service.createReminderGroup(
+      memberEvent.id,
+      fromDeadline(6),
+    );
+    await expect(
+      service.updateReminderGroup(saved.id, fromDeadline(30)),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it("stops an archived task's reminders", async () => {
+    await createTask({ name: "Unrelated", launch: launched() });
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: launched(),
+      archived: true,
+    });
+    await createDueReminder(memberEvent, { useSuiteTaskCount: false });
+    await createDueReminder(memberEvent, {
+      cohortType: ReminderCohortType.GroupLeadsWithUncompleted,
+    });
+
+    expect(await dispatch()).toEqual([]);
+  });
+
+  it("keeps reminding about a suite's other tasks when the task its reminder hangs on is archived", async () => {
+    const suite = await createSuite();
+    const { memberEvent } = await createTask({
+      name: "Archived",
+      launch: launched(),
+      suite,
+      archived: true,
+    });
+    const live = await createTask({ name: "Live", launch: launched(), suite });
+    await createDueReminder(memberEvent, { actionSuite: suite });
+    await createDueReminder(memberEvent, {
+      actionSuite: suite,
+      cohortType: ReminderCohortType.GroupLeadsWithUncompleted,
+      textMessage: "#{nmembers} behind",
+    });
+
+    expect((await dispatch()).sort()).toEqual(["1 behind", "1 left"]);
+
+    await ctx.dataSource.query("DELETE FROM message_tracking");
+    await ctx.dataSource.query("DELETE FROM action_event_notif");
+    await ctx.dataSource
+      .getRepository(Action)
+      .update(live.action.id, { archived: true });
+    expect(await dispatch()).toEqual([]);
+  });
+});

@@ -2,7 +2,7 @@ import { DEFAULT_TIME_ZONE } from "@alliance/common/timezone";
 import { Temporal } from "@js-temporal/polyfill";
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { milliseconds } from "date-fns";
+import { max, milliseconds } from "date-fns";
 import { NotificationScheduleEntryDto } from "src/actions/dto/notification-schedule.dto";
 import { loadedActionSuiteActions } from "src/actions/entities/action-suite.entity";
 import {
@@ -19,7 +19,10 @@ import { Brackets, type EntityManager, type Repository } from "typeorm";
 import { loadedActionEventAction } from "../actions/entities/action-event.entity";
 import { User } from "../user/entities/user.entity";
 import { loadedUserCommunities } from "../user/user.utils";
-import { ActionEventRecipientService } from "./action-event-recipient.service";
+import {
+  ActionEventRecipientService,
+  withoutArchivedTasks,
+} from "./action-event-recipient.service";
 import { NotificationPlan } from "./dto/notification-plan.dto";
 import { ActionEventNotifDto } from "./entities/action-event-notif.dto";
 import {
@@ -59,6 +62,8 @@ export class ActionEventReminderService {
     windowEnd: Date,
   ): Promise<NotificationPlan[]> {
     const plans: NotificationPlan[] = [];
+    const launch = loadedReminderGroupMemberActionEvent(group).date;
+    if (launch > windowEnd) return plans;
 
     const [users, alreadyNotifiedUserIds] = await Promise.all([
       this.recipientService.findReminderGroupCohort(group),
@@ -77,11 +82,15 @@ export class ActionEventReminderService {
         continue;
 
       if (reminderSendTime >= windowStart && reminderSendTime <= windowEnd) {
-        plans.push({
-          user,
-          group,
-          scheduledFor: reminderSendTime,
-        });
+        // Dispatch holds a reminder until launch, and drops one that comes due
+        // longer than its lookback before then.
+        const scheduledFor = max([reminderSendTime, launch]);
+        if (
+          scheduledFor.getTime() - reminderSendTime.getTime() >
+          NOTIFICATION_LOOKBACK_WINDOW_MS
+        )
+          continue;
+        plans.push({ user, group, scheduledFor });
       }
     }
 
@@ -365,11 +374,13 @@ export class ActionEventReminderService {
     group: ReminderGroup,
     leader: User,
   ): Promise<User[]> {
+    const reminded = withoutArchivedTasks(group);
+    if (!reminded) return [];
     const baseUsers = await this.recipientService.findFilteredUsersForEvent(
       loadedReminderGroupMemberActionEvent(group),
       group.deadlineEvent ?? null,
       ActionEventNotifType.PersonalReminder,
-      group.actionSuite,
+      reminded.actionSuite,
       group.excludeOptionalActions,
     );
 
