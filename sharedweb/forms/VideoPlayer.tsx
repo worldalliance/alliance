@@ -1,4 +1,6 @@
+import { R } from "@alliance/common/result";
 import { useVideoAnalytics } from "@alliance/shared/lib/useVideoAnalytics";
+import { useVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import {
   SHOWS_SPINNER,
   useVideoSource,
@@ -8,10 +10,15 @@ import {
 } from "@alliance/shared/lib/useVideoSource";
 import { milliseconds } from "date-fns";
 import Hls from "hls.js";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getApiUrl } from "../lib/config";
+import { localDeviceStorage } from "../lib/localDeviceStorage";
+import { prefersReducedMotion } from "../lib/reducedMotion";
+import { useVideoVisibility } from "../lib/useVideoVisibility";
 import { versionedUrl, versionedXhrSetup } from "../lib/versionedUrl";
+
+export const UNMUTE_LABEL = "Tap for sound";
 
 type VideoPlayerProps = {
   src: string;
@@ -42,11 +49,40 @@ export default function VideoPlayer({
     enabled: manifestUrl !== null,
   });
 
+  // Holds the element rather than a flag, so one a retry mounts starts unsilenced.
+  const [silencedVideo, setSilencedVideo] = useState<HTMLVideoElement | null>(
+    null,
+  );
+  const {
+    onPlay: onAutoplayPlay,
+    onPause,
+    onEnded: onAutoplayEnded,
+  } = useVideoAutoplay({
+    videoKey: String(videoId ?? src),
+    state,
+    visibility: useVideoVisibility(video),
+    reduceMotion: prefersReducedMotion(),
+    storage: localDeviceStorage,
+    play: async () => {
+      if (!video) return false;
+      const start = await playWithSoundIfAllowed(video);
+      if (start === PlayStart.Muted) setSilencedVideo(video);
+      return start !== PlayStart.Refused;
+    },
+    pause: () => video?.pause(),
+  });
+
   useEffect(() => {
     if (!video) return;
 
-    const onPlay = () => trackPlay();
-    const onEnded = () => trackComplete();
+    const onPlay = () => trackPlay({ automatic: onAutoplayPlay() });
+    const onEnded = () => {
+      trackComplete();
+      onAutoplayEnded();
+    };
+    const onVolumeChange = () => {
+      if (!video.muted) setSilencedVideo(null);
+    };
     const onTimeUpdate = () =>
       trackTimeUpdate({
         currentTime: video.currentTime,
@@ -56,12 +92,32 @@ export default function VideoPlayer({
     video.addEventListener("play", onPlay);
     video.addEventListener("ended", onEnded);
     video.addEventListener("timeupdate", onTimeUpdate);
+    video.addEventListener("pause", onPause);
+    video.addEventListener("volumechange", onVolumeChange);
     return () => {
       video.removeEventListener("play", onPlay);
       video.removeEventListener("ended", onEnded);
       video.removeEventListener("timeupdate", onTimeUpdate);
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("volumechange", onVolumeChange);
     };
-  }, [video, trackPlay, trackComplete, trackTimeUpdate]);
+  }, [
+    video,
+    trackPlay,
+    trackComplete,
+    trackTimeUpdate,
+    onAutoplayPlay,
+    onPause,
+    onAutoplayEnded,
+  ]);
+
+  const restartWithSound = () => {
+    if (!video) return;
+    video.currentTime = 0;
+    video.muted = false;
+    video.focus({ preventScroll: true });
+    void R.fromPromise(video.play());
+  };
 
   useEffect(() => {
     if (!video || !manifestUrl) return;
@@ -116,8 +172,19 @@ export default function VideoPlayer({
           key={attempt}
           ref={setVideo}
           controls
+          playsInline
           className="mx-auto max-h-120 w-auto rounded"
         />
+        {video !== null && silencedVideo === video && (
+          <button
+            type="button"
+            onClick={restartWithSound}
+            className="absolute left-1/2 top-3 flex min-h-11 -translate-x-1/2 items-center gap-2 rounded bg-black/80 px-4 text-sm font-semibold text-white hover:bg-black focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          >
+            <VolumeX size={18} aria-hidden />
+            {UNMUTE_LABEL}
+          </button>
+        )}
         {SHOWS_SPINNER[state] && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-gray-100/80 rounded">
             <div className="text-center">
@@ -134,6 +201,34 @@ export default function VideoPlayer({
       )}
     </figure>
   );
+}
+
+enum PlayStart {
+  Audible = "audible",
+  Muted = "muted",
+  Refused = "refused",
+}
+
+/**
+ * Browsers refuse sound before the member has interacted with the site, so this
+ * falls back to playing muted.
+ */
+async function playWithSoundIfAllowed(
+  video: HTMLVideoElement,
+): Promise<PlayStart> {
+  if (!(await isRefused(video))) return PlayStart.Audible;
+
+  video.muted = true;
+  if (!(await isRefused(video))) return PlayStart.Muted;
+
+  video.muted = false;
+  return PlayStart.Refused;
+}
+
+// `play` also rejects when a pause interrupts it, which is not a refusal.
+async function isRefused(video: HTMLVideoElement): Promise<boolean> {
+  const played = await R.fromPromise(video.play());
+  return !played.ok && played.error.name === "NotAllowedError";
 }
 
 type AttachSourceParams = {

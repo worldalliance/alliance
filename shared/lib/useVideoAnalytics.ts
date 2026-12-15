@@ -32,12 +32,15 @@ export const useVideoAnalytics = ({
     captureEvent(AnalyticsEvent.VideoSeen, { videoId });
   }, [enabled, videoId]);
 
-  const trackPlay = useCallback(() => {
-    if (hasTrackedPlayRef.current) return;
+  const trackPlay = useCallback(
+    ({ automatic }: { automatic: boolean }) => {
+      if (hasTrackedPlayRef.current) return;
 
-    hasTrackedPlayRef.current = true;
-    captureEvent(AnalyticsEvent.VideoStarted, { videoId, src });
-  }, [videoId, src]);
+      hasTrackedPlayRef.current = true;
+      captureEvent(AnalyticsEvent.VideoStarted, { videoId, src, automatic });
+    },
+    [videoId, src],
+  );
 
   const trackComplete = useCallback(() => {
     if (hasTrackedCompleteRef.current) return;

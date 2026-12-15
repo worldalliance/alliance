@@ -1,4 +1,5 @@
 import { useVideoAnalytics } from "@alliance/shared/lib/useVideoAnalytics";
+import { useVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import {
   SHOWS_SPINNER,
   useVideoSource,
@@ -6,17 +7,20 @@ import {
   VIDEO_RETRY_LABEL,
   VideoLoadState,
 } from "@alliance/shared/lib/useVideoSource";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { RotateCcw } from "lucide-react-native";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   ActivityIndicator,
   Platform,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { getApiUrl } from "../../lib/config";
 import { colors } from "../../lib/style/colors";
+import { useVideoVisibility } from "../../lib/useVideoVisibility";
 import Text from "../system/Text";
 
 type VideoPlayerProps = {
@@ -45,6 +49,23 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
     instance.keepScreenOnWhilePlaying = true;
   });
 
+  const frameRef = useRef<View>(null);
+  const { onPlay, onPause, onEnded } = useVideoAutoplay({
+    videoKey: String(videoId ?? src),
+    state,
+    visibility: useVideoVisibility({
+      ref: frameRef,
+      watching: state === VideoLoadState.Ready,
+    }),
+    reduceMotion: useReducedMotion(),
+    storage: AsyncStorage,
+    play: async () => {
+      player.play();
+      return true;
+    },
+    pause: () => player.pause(),
+  });
+
   // A retry reuses the player the source built, and AVPlayer and ExoPlayer both
   // need an explicit reload to leave a fatal error behind.
   useEffect(() => {
@@ -71,7 +92,9 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
     const playingSubscription = player.addListener(
       "playingChange",
       ({ isPlaying }) => {
-        if (isPlaying) trackPlay();
+        if (isPlaying) trackPlay({ automatic: onPlay() });
+        // A video waiting for data also reports it isn't playing, then plays on.
+        else if (player.status !== "loading") onPause();
       },
     );
 
@@ -82,7 +105,10 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
       },
     );
 
-    const endSubscription = player.addListener("playToEnd", trackComplete);
+    const endSubscription = player.addListener("playToEnd", () => {
+      trackComplete();
+      onEnded();
+    });
 
     return () => {
       statusSubscription.remove();
@@ -90,7 +116,17 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
       timeSubscription.remove();
       endSubscription.remove();
     };
-  }, [player, onReady, onError, trackPlay, trackComplete, trackTimeUpdate]);
+  }, [
+    player,
+    onReady,
+    onError,
+    trackPlay,
+    trackComplete,
+    trackTimeUpdate,
+    onPlay,
+    onPause,
+    onEnded,
+  ]);
 
   if (state === VideoLoadState.Failed) {
     return (
@@ -126,6 +162,8 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
   return (
     <View className="items-center">
       <View
+        ref={frameRef}
+        collapsable={false}
         className="w-full overflow-hidden rounded-lg bg-zinc-950"
         style={{ aspectRatio: 16 / 9 }}
       >

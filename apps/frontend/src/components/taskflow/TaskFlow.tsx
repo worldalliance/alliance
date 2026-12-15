@@ -5,10 +5,7 @@ import {
   type SubmitFormDto,
 } from "@alliance/shared/client";
 import { type DraftFetchState } from "@alliance/shared/forms/draftFetchState";
-import {
-  useFlowPosition,
-  type FlowPositionStorage,
-} from "@alliance/shared/forms/useFlowPosition";
+import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import {
   FlowStage,
   TASK_FLOW_MODE_RULES,
@@ -21,11 +18,13 @@ import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
+import { FlowVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import { cn } from "@alliance/shared/styles/util";
 import { StickyAccordionTitles } from "@alliance/sharedweb/forms/accordionStyles";
 import { formBlockedView } from "@alliance/sharedweb/forms/FormElements";
 import { PhoneConfirmSlot } from "@alliance/sharedweb/forms/phoneConfirmSlot";
 import { useWebFormState } from "@alliance/sharedweb/forms/useWebFormState";
+import { localDeviceStorage } from "@alliance/sharedweb/lib/localDeviceStorage";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { ArrowRight } from "lucide-react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -60,12 +59,6 @@ const TASKS_PATH = href("/tasks");
 
 const isTaskPage = (path: string, actionId: number) =>
   matchPath("/actions/:id", path)?.params.id === String(actionId);
-
-const localFlowStorage: FlowPositionStorage = {
-  getItem: async (key) => window.localStorage.getItem(key),
-  setItem: async (key, value) => window.localStorage.setItem(key, value),
-  removeItem: async (key) => window.localStorage.removeItem(key),
-};
 
 type TaskFlowProps = {
   action: ActionDto;
@@ -190,7 +183,7 @@ export default function TaskFlow({
   const position = useFlowPosition({
     taskFormId,
     formSnapshotId,
-    storage: localFlowStorage,
+    storage: localDeviceStorage,
   });
   const flow = useTaskFlow({
     actionId: action.id,
@@ -413,7 +406,9 @@ export default function TaskFlow({
                 : null
             }
           >
-            {renderStage()}
+            {shown ? (
+              <FlowVideoAutoplay>{renderStage()}</FlowVideoAutoplay>
+            ) : null}
           </PhoneConfirmSlot.Provider>
         </StickyAccordionTitles.Provider>
       </FlowPanel>

@@ -11,6 +11,7 @@ import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { useAction } from "@alliance/shared/lib/useAction";
 import { useKoraWrapUpSubmit } from "@alliance/shared/lib/useKoraWrapUpSubmit";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
+import { FlowVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import FormRenderer from "@alliance/sharedweb/forms/FormRenderer";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -108,19 +109,21 @@ export default function KoraWrapUpGate({
   };
   return frame(
     <div className={FLOW_COLUMN}>
-      <FormRenderer
-        form={koraWrapUpSchema(schema)}
-        id={form.data.id}
-        formSnapshotId={form.data.formSnapshotId}
-        actionId={actionId}
-        persistKey={null}
-        userId={userId}
-        user={user ?? undefined}
-        userLoading={userLoading}
-        loadCurrentUserLocation
-        onSubmit={submit}
-        renderFormAsCompleted={false}
-      />
+      <FlowVideoAutoplay>
+        <FormRenderer
+          form={koraWrapUpSchema(schema)}
+          id={form.data.id}
+          formSnapshotId={form.data.formSnapshotId}
+          actionId={actionId}
+          persistKey={null}
+          userId={userId}
+          user={user ?? undefined}
+          userLoading={userLoading}
+          loadCurrentUserLocation
+          onSubmit={submit}
+          renderFormAsCompleted={false}
+        />
+      </FlowVideoAutoplay>
       {error && (
         <p role="alert" className="mt-4 text-red-600">
           {error}

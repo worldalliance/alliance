@@ -3,12 +3,13 @@ import {
   registerAnalytics,
   type AnalyticsBackend,
 } from "@alliance/shared/lib/analytics";
+import { PageVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import {
   VIDEO_LOAD_FAILED_MESSAGE,
   VIDEO_RETRY_LABEL,
 } from "@alliance/shared/lib/useVideoSource";
-import { fireEvent, render, screen } from "@testing-library/react";
-import VideoPlayer from "./VideoPlayer";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import VideoPlayer, { UNMUTE_LABEL } from "./VideoPlayer";
 
 const SRC = "https://cdn.test/v/abc";
 const MANIFEST = `${SRC}/playlist.m3u8`;
@@ -137,5 +138,84 @@ describe("VideoPlayer", () => {
     fireEvent.play(video);
 
     expect(startsTracked()).toBe(1);
+  });
+
+  describe("inside an autoplay area", () => {
+    const realPlay = HTMLMediaElement.prototype.play;
+    const realObserver = window.IntersectionObserver;
+    let mutedAtPlay: boolean[];
+    let refuses: (video: HTMLMediaElement) => boolean;
+
+    beforeEach(() => {
+      window.localStorage.clear();
+      globalThis.IntersectionObserver = class extends realObserver {
+        constructor(callback: IntersectionObserverCallback) {
+          super(callback);
+          this.observe = (target) => {
+            const box = target.getBoundingClientRect();
+            const entry: IntersectionObserverEntry = {
+              target,
+              time: 0,
+              isIntersecting: true,
+              intersectionRatio: 1,
+              boundingClientRect: box,
+              intersectionRect: box,
+              rootBounds: null,
+            };
+            callback([entry], this);
+          };
+        }
+      };
+      mutedAtPlay = [];
+      HTMLMediaElement.prototype.play = async function () {
+        mutedAtPlay.push(this.muted);
+        if (refuses(this)) throw new DOMException("blocked", "NotAllowedError");
+      };
+    });
+    afterEach(() => {
+      HTMLMediaElement.prototype.play = realPlay;
+      globalThis.IntersectionObserver = realObserver;
+    });
+
+    const loadVideo = async () => {
+      render(
+        <PageVideoAutoplay>
+          <VideoPlayer src={SRC} />
+        </PageVideoAutoplay>,
+      );
+      fireEvent.loadedData(videoElement());
+      await act(async () => {});
+    };
+    const unmuteButton = () =>
+      screen.queryByRole("button", { name: UNMUTE_LABEL });
+
+    it("plays with sound as soon as it loads", async () => {
+      refuses = () => false;
+      await loadVideo();
+      expect(mutedAtPlay).toEqual([false]);
+      expect(unmuteButton()).toBeNull();
+    });
+
+    it("plays muted when sound is refused and restarts with sound on request", async () => {
+      refuses = (video) => !video.muted;
+      await loadVideo();
+      expect(mutedAtPlay).toEqual([false, true]);
+
+      videoElement().currentTime = 5;
+      refuses = () => false;
+      fireEvent.click(screen.getByRole("button", { name: UNMUTE_LABEL }));
+      expect(mutedAtPlay).toEqual([false, true, false]);
+      expect(videoElement().currentTime).toBe(0);
+      fireEvent(videoElement(), new Event("volumechange"));
+      expect(unmuteButton()).toBeNull();
+    });
+
+    it("stays paused and unmuted when muted playback is refused too", async () => {
+      refuses = () => true;
+      await loadVideo();
+      expect(mutedAtPlay).toEqual([false, true]);
+      expect(videoElement().muted).toBe(false);
+      expect(unmuteButton()).toBeNull();
+    });
   });
 });
