@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
+import { trim } from "src/utils/transforms";
 export enum TokenMode {
   Cookie = "cookie",
   Header = "header",
@@ -21,7 +22,7 @@ export class SignInDto {
 
   @ApiProperty()
   @IsDefined()
-  @Transform(({ value }) => value?.trim())
+  @Transform(trim)
   @IsEmail()
   email: string;
 
