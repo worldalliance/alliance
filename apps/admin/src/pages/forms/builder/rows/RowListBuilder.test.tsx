@@ -1,5 +1,7 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { RowConditionKind } from "@alliance/common/forms/row-list-schema";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { RowListBuilder } from "./RowListBuilder";
@@ -24,10 +26,13 @@ const ROWS = [
   { jurisdiction: "Springfield", type: "County", email: "records@example.gov" },
 ];
 
+const THIS_FORM_ID = 9;
+
 function Harness({ onSave }: { onSave: (schema: FormSchema) => void }) {
   const [schema, setSchema] = useState(base);
   return (
     <RowListBuilder
+      formId={THIS_FORM_ID}
       schema={schema}
       onSchemaChange={(next) => {
         setSchema(next);
@@ -39,7 +44,16 @@ function Harness({ onSave }: { onSave: (schema: FormSchema) => void }) {
 
 const mount = () => {
   const saved: FormSchema[] = [];
-  render(<Harness onSave={(next) => saved.push(next)} />);
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.formsAdmin(), [
+    { id: 157, title: "Records request", displaySlug: "records-request" },
+    { id: THIS_FORM_ID, title: "Follow-up", displaySlug: "follow-up" },
+  ]);
+  render(
+    <QueryClientProvider client={queryClient}>
+      <Harness onSave={(next) => saved.push(next)} />
+    </QueryClientProvider>,
+  );
   return { latest: () => saved.at(-1) };
 };
 
@@ -126,4 +140,26 @@ it("shows an item for any of several picked values", () => {
     field: "email",
     values: ["records@example.gov"],
   });
+});
+
+it("reuses another form's assignments, offering every form but this one, and keeps that through a new paste", () => {
+  const { latest } = mount();
+  pasteRows(JSON.stringify(ROWS));
+  const source = screen.getByLabelText("Give each member the row they hold in");
+  expect(
+    [...source.querySelectorAll("option")].map((option) => option.textContent),
+  ).toEqual(["No other form", "Records request (records-request)"]);
+
+  fireEvent.change(source, { target: { value: "157" } });
+  expect(latest()?.rowList?.sourceFormId).toBe(157);
+
+  pasteRows(JSON.stringify(ROWS.slice(0, 1)));
+  expect(latest()?.rowList).toEqual({
+    rows: ROWS.slice(0, 1),
+    keyFields: [],
+    sourceFormId: 157,
+  });
+
+  fireEvent.change(source, { target: { value: "" } });
+  expect(latest()?.rowList).toEqual({ rows: ROWS.slice(0, 1), keyFields: [] });
 });

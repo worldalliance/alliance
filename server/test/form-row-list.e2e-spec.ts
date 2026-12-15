@@ -311,4 +311,121 @@ describe("Forms with a row list (e2e)", () => {
     });
     expect(assignment.rowKey).toBe('["Springfield","County"]');
   });
+
+  describe("reusing another form's assignments", () => {
+    const followUp = (sourceFormId: number): FormSchema => {
+      const schema = schemaWithRows([websiteRow, emailRow]);
+      return {
+        ...schema,
+        rowList: {
+          rows: [websiteRow, emailRow],
+          keyFields: ["jurisdiction", "type"],
+          sourceFormId,
+        },
+      };
+    };
+    // Another member already holds `rowKey`, so balance alone would pick the other row.
+    const followUpCrowding = async (params: {
+      sourceFormId: number;
+      rowKey: string;
+    }) => {
+      const created = await createAction(followUp(params.sourceFormId));
+      await assignmentRepo.insert({
+        formId: created.formId,
+        userId: ctx.adminUserId,
+        rowKey: params.rowKey,
+      });
+      return created;
+    };
+    const holdInSource = async (rowKey: string) => {
+      const source = await createAction(schemaWithRows([websiteRow, emailRow]));
+      await assignmentRepo.insert({
+        formId: source.formId,
+        userId: ctx.testUserId,
+        rowKey,
+      });
+      return source;
+    };
+
+    it("gives the member the row they hold in the source form", async () => {
+      for (const [rowKey, intro] of [
+        ['["Springfield","City"]', "File with Springfield City"],
+        ['["Springfield","County"]', "File with Springfield County"],
+      ]) {
+        const source = await holdInSource(rowKey);
+        const { formId } = await followUpCrowding({
+          sourceFormId: source.formId,
+          rowKey,
+        });
+        const served = await fetchAs(formId, ctx.accessToken).expect(200);
+        expect(servedIntro(served.body)).toBe(intro);
+      }
+    });
+
+    it("prefers the row the member submitted the source form with", async () => {
+      const source = await holdInSource('["Springfield","City"]');
+      await request(server())
+        .post(`/tasks/submitForm/${source.formId}`)
+        .set("Authorization", `Bearer ${ctx.accessToken}`)
+        .send({
+          answers: { note: "Filed" },
+          formSnapshotId: source.formSnapshotId,
+          actionId: source.actionId,
+          deviceType: "desktop" as const,
+        })
+        .expect(201);
+      await assignmentRepo.update(
+        { formId: source.formId, userId: ctx.testUserId },
+        { rowKey: '["Springfield","County"]' },
+      );
+
+      const { formId } = await followUpCrowding({
+        sourceFormId: source.formId,
+        rowKey: '["Springfield","City"]',
+      });
+      const served = await fetchAs(formId, ctx.accessToken).expect(200);
+      expect(servedIntro(served.body)).toBe("File with Springfield City");
+    });
+
+    it("assigns by balance when the member holds no row in the source form", async () => {
+      const source = await createAction(schemaWithRows([websiteRow, emailRow]));
+      const { formId } = await createAction(followUp(source.formId));
+      await fetchAs(formId, ctx.accessToken).expect(200);
+      expect(
+        await assignmentRepo.countBy({ formId, userId: ctx.testUserId }),
+      ).toBe(1);
+    });
+
+    it("refuses a source form it can't match rows with", async () => {
+      const noList = await createForm({
+        pages: [
+          {
+            id: "p1",
+            fields: [
+              { id: "note", type: "input", kind: "text", label: "Note" },
+            ],
+          },
+        ],
+        outputViews: [],
+      }).expect(201);
+      const otherKeys = await createForm({
+        ...schemaWithRows([websiteRow]),
+        rowList: { rows: [websiteRow], keyFields: ["prrWebsite"] },
+      }).expect(201);
+      for (const [sourceFormId, message] of [
+        [2_000_000_000, "Form 2000000000 doesn't exist"],
+        [noList.body.id, `Form ${noList.body.id} has no row list`],
+        [
+          otherKeys.body.id,
+          `Form ${otherKeys.body.id} identifies rows by prrWebsite, so this list must use the same fields`,
+        ],
+      ] as const) {
+        const response = await createForm(followUp(sourceFormId)).expect(400);
+        expect(response.body.errors).toContainEqual({
+          blockId: "rowList",
+          message,
+        });
+      }
+    });
+  });
 });

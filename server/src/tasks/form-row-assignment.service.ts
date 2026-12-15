@@ -53,7 +53,7 @@ export class FormRowAssignmentService {
       if (current) return current;
       const submitted = await this.submittedRow(formId, userId);
       if (submitted) return submitted;
-      const replacement = await this.balancedRow(formId, list);
+      const replacement = await this.pickRow({ formId, userId, list });
       await this.assignmentRepo.update(
         { id: existing.id },
         { rowKey: replacement.key, assignedAt: new Date() },
@@ -61,7 +61,7 @@ export class FormRowAssignmentService {
       return replacement;
     }
 
-    const picked = await this.balancedRow(formId, list);
+    const picked = await this.pickRow({ formId, userId, list });
     try {
       await writeUnderLive(this.assignmentRepo.manager, {
         parents: [
@@ -94,6 +94,34 @@ export class FormRowAssignmentService {
       }
       return row;
     }
+  }
+
+  private async pickRow(params: {
+    formId: number;
+    userId: number;
+    list: RowList;
+  }): Promise<AssignedRow> {
+    const { formId, userId, list } = params;
+    const sourceKey =
+      list.sourceFormId === undefined
+        ? undefined
+        : await this.heldRowKey(list.sourceFormId, userId);
+    const reused =
+      sourceKey === undefined ? undefined : this.rowWithKey(list, sourceKey);
+    return reused ?? this.balancedRow(formId, list);
+  }
+
+  /** The key of the row the member submitted with in `formId`, else the one assigned them there. */
+  private async heldRowKey(
+    formId: number,
+    userId: number,
+  ): Promise<string | undefined> {
+    const submitted = await this.submittedRow(formId, userId);
+    if (submitted) return submitted.key;
+    const assignment = await this.assignmentRepo.findOne({
+      where: { formId, userId },
+    });
+    return assignment?.rowKey;
   }
 
   private rowWithKey(list: RowList, key: string): AssignedRow | undefined {

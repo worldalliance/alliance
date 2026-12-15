@@ -1,13 +1,19 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { rowFieldNames } from "@alliance/common/forms/row-list";
 import { withCount } from "@alliance/common/plural";
+import { useFormOptions } from "@alliance/shared/lib/useFormsAdmin";
 import { useState } from "react";
+import {
+  FormPickerError,
+  FormPickerErrorReason,
+} from "../../../../components/FormPickerError";
 import {
   conditionableItems,
   parseRowsJson,
   withRowCondition,
 } from "../../../../lib/rowListEdits";
 import Button, { ButtonVariant } from "../../../../ui/Button";
+import { Select } from "../../../../ui/Select";
 import { Textarea } from "../../../../ui/Textarea";
 import {
   CheckboxField,
@@ -21,12 +27,15 @@ const rowsText = (schema: FormSchema) =>
   schema.rowList ? JSON.stringify(schema.rowList.rows, null, 2) : "";
 
 export function RowListBuilder({
+  formId,
   schema,
   onSchemaChange,
 }: {
+  formId: number | null;
   schema: FormSchema;
   onSchemaChange: (next: FormSchema) => void;
 }) {
+  const { options: forms, isError: formListFailed } = useFormOptions();
   const [text, setText] = useState(() => rowsText(schema));
   const [parseError, setParseError] = useState<string | null>(null);
   const list = schema.rowList;
@@ -40,7 +49,7 @@ export function RowListBuilder({
       return;
     }
     setParseError(null);
-    onSchemaChange({ ...schema, rowList: parsed.value });
+    onSchemaChange({ ...schema, rowList: { ...list, ...parsed.value } });
   };
 
   const toggleKeyField = (field: string) => {
@@ -49,6 +58,15 @@ export function RowListBuilder({
       ? list.keyFields.filter((key) => key !== field)
       : [...list.keyFields, field];
     onSchemaChange({ ...schema, rowList: { ...list, keyFields } });
+  };
+
+  const setSourceFormId = (value: string) => {
+    if (!list) return;
+    const { sourceFormId: _previous, ...rest } = list;
+    onSchemaChange({
+      ...schema,
+      rowList: value === "" ? rest : { ...rest, sourceFormId: Number(value) },
+    });
   };
 
   return (
@@ -123,6 +141,34 @@ export function RowListBuilder({
               ))}
             </div>
           </FieldGroup>
+        )}
+        {list && (
+          <Field
+            label="Give each member the row they hold in"
+            help="A member gets the row with the same key they hold in that form, and a row by balance if they hold none. That form's list must use the same identifying fields."
+          >
+            {(control) => (
+              <>
+                <Select
+                  {...control}
+                  value={list.sourceFormId ?? ""}
+                  onChange={(event) => setSourceFormId(event.target.value)}
+                >
+                  <option value="">No other form</option>
+                  {forms
+                    .filter((form) => form.id !== formId)
+                    .map((form) => (
+                      <option key={form.id} value={form.id}>
+                        {form.title} ({form.displaySlug})
+                      </option>
+                    ))}
+                </Select>
+                {formListFailed && (
+                  <FormPickerError reason={FormPickerErrorReason.FormList} />
+                )}
+              </>
+            )}
+          </Field>
         )}
       </FormSection>
 

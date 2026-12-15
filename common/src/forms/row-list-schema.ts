@@ -18,6 +18,11 @@ export const rowListSchema = z.strictObject({
   rows: z.array(rowSchema),
   /** The fields whose values together identify a row across list edits. */
   keyFields: z.array(rowFieldNameSchema),
+  /**
+   * A form whose row assignments this list reuses: a member gets the row with
+   * the key they hold there, and a balanced row when they hold none in it.
+   */
+  sourceFormId: z.number().int().positive().optional(),
 });
 export type RowList = z.infer<typeof rowListSchema>;
 

@@ -68,7 +68,12 @@ export function BuilderWorkspace() {
 }
 
 function OtherEditor({ editor }: { editor: FormEditor }) {
-  const { schema, updateSchema, schemaLoads } = useBuilder();
+  const {
+    schema,
+    updateSchema,
+    schemaLoads,
+    props: builderProps,
+  } = useBuilder();
   switch (editor) {
     case FormEditor.Form:
       return null;
@@ -92,6 +97,7 @@ function OtherEditor({ editor }: { editor: FormEditor }) {
       return (
         <RowListBuilder
           key={schemaLoads}
+          formId={builderProps.formId ?? null}
           schema={schema}
           onSchemaChange={updateSchema}
         />
