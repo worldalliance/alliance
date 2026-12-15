@@ -65,7 +65,7 @@ describe("Unreadable stored cohorts (e2e)", () => {
   });
 
   afterEach(async () => {
-    logError.mockRestore();
+    jest.restoreAllMocks();
     await followUpRepo.query("DELETE FROM follow_up_form");
     await fixtures.cleanUp();
   });
@@ -245,7 +245,6 @@ describe("Unreadable stored cohorts (e2e)", () => {
       expect(logWarn).not.toHaveBeenCalledWith(
         expect.stringContaining("Skipped deciding cohort"),
       );
-      logWarn.mockRestore();
       expect((await fixtures.decisionsFor(reader.id)).size).toBe(0);
       expect(listed?.shouldParticipate).toBe(false);
       await asAdmin(request(server()).post("/actions/evaluate-cohort"))
@@ -382,17 +381,13 @@ describe("Unreadable stored cohorts (e2e)", () => {
       .spyOn(ctx.app.get(PosthogService), "captureException")
       .mockImplementation(() => {});
 
-    try {
-      await ctx.app.get(CohortDecisionWorker).logDivergences();
+    await ctx.app.get(CohortDecisionWorker).logDivergences();
 
-      expect(capture).toHaveBeenCalledTimes(1);
-      const [{ event, error }] = capture.mock.calls[0];
-      expect(event).toBe(ExceptionEvent.StoredCohortUnreadable);
-      expect(error.message).toContain(`action ${broken.id} (`);
-      expect(error.message).toContain(`follow-up form ${form.id} (`);
-      expect(error.message).not.toContain(`action ${healthy.id} (`);
-    } finally {
-      capture.mockRestore();
-    }
+    expect(capture).toHaveBeenCalledTimes(1);
+    const [{ event, error }] = capture.mock.calls[0];
+    expect(event).toBe(ExceptionEvent.StoredCohortUnreadable);
+    expect(error.message).toContain(`action ${broken.id} (`);
+    expect(error.message).toContain(`follow-up form ${form.id} (`);
+    expect(error.message).not.toContain(`action ${healthy.id} (`);
   });
 });
