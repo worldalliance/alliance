@@ -1,3 +1,4 @@
+import { setEnv } from "@alliance/common/set-env";
 import { BadRequestException } from "@nestjs/common";
 import { milliseconds } from "date-fns";
 import { secondsInHour } from "date-fns/constants";
@@ -32,6 +33,7 @@ import {
 
 describe("reminders for unlaunched and archived tasks (e2e)", () => {
   let ctx: TestContext;
+  const previousSendDevNotifs = process.env.SEND_DEV_NOTIFS;
 
   const fromNow = (duration: Parameters<typeof milliseconds>[0]) =>
     new Date(Date.now() + milliseconds(duration));
@@ -122,7 +124,7 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
     });
 
   beforeAll(async () => {
-    process.env.SEND_DEV_NOTIFS = "1";
+    setEnv("SEND_DEV_NOTIFS", "1");
     ctx = await createTestApp([]);
     stubExpoClient(ctx);
     await ctx.dataSource.getRepository(User).update(ctx.testUserId, {
@@ -166,6 +168,7 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
   });
 
   afterAll(async () => {
+    setEnv("SEND_DEV_NOTIFS", previousSendDevNotifs);
     await closeTestApp(ctx.app);
   });
 
