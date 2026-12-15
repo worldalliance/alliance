@@ -33,8 +33,14 @@ import Comments from "./Comments";
 import FollowUpFormPanel from "./FollowUpFormPanel";
 import ShareButton from "./ShareButton";
 
+export interface ActionContentsContext extends TaskPanelContext {
+  /** The page shows the action as the open task of a project timeline, which
+   * carries its title, events and completion count. */
+  projectLayout: boolean;
+}
+
 const ActionContents = () => {
-  const context = useOutletContext<TaskPanelContext>();
+  const context = useOutletContext<ActionContentsContext>();
   const location = useLocation();
 
   const action = context.action;
@@ -96,36 +102,39 @@ const ActionContents = () => {
       userName: user?.name,
     });
 
+  const shareButton = isActionShareable(action) && (
+    <ShareButton
+      onClick={handleShareAction}
+      icon={Link2Icon}
+      label={clipboardCopy.copyLink}
+      copiedLabel={clipboardCopy.copiedToClipboard}
+      className="mt-2 text-zinc-500 hover:text-zinc-700"
+      iconClassName="w-5 h-5 shrink-0"
+      iconOnly
+    />
+  );
+  const summary = loggedInMode ? (
+    <p className="text-base md:text-lg">{action.shortDescription}</p>
+  ) : (
+    <TaskTimeInfo action={action} nextEvent={nextEvent} absoluteDeadline />
+  );
+
   return (
     <div className="flex flex-col gap-y-3 flex-2 w-full">
-      <ActionHeader
-        action={action}
-        titleAside={
-          isActionShareable(action) && (
-            <ShareButton
-              onClick={handleShareAction}
-              icon={Link2Icon}
-              label={clipboardCopy.copyLink}
-              copiedLabel={clipboardCopy.copiedToClipboard}
-              className="mt-2 text-zinc-500 hover:text-zinc-700"
-              iconClassName="w-5 h-5 shrink-0"
-              iconOnly
-            />
-          )
-        }
-      >
-        {loggedInMode ? (
-          <p className="text-base md:text-lg">{action.shortDescription}</p>
-        ) : (
-          <TaskTimeInfo
-            action={action}
-            nextEvent={nextEvent}
-            absoluteDeadline={true}
-          />
-        )}
-      </ActionHeader>
+      {context.projectLayout ? (
+        <div className="flex flex-row justify-between items-start gap-x-4 mb-6">
+          {summary}
+          {shareButton}
+        </div>
+      ) : (
+        <ActionHeader action={action} titleAside={shareButton}>
+          {summary}
+        </ActionHeader>
+      )}
       <div className="flex flex-col gap-y-8 sm:gap-y-12">
-        {loggedInMode && <ActionEventsPanel action={action} />}
+        {loggedInMode && !context.projectLayout && (
+          <ActionEventsPanel action={action} />
+        )}
         {progressViews.length > 0 && (
           <div className="flex flex-col gap-y-4">
             {progressViews.map((view) => (
@@ -146,12 +155,14 @@ const ActionContents = () => {
         )}
         {loggedInMode && action.status === "member_action" && (
           <div className="flex flex-col gap-y-4 md:hidden">
-            <ActionCompletedBarWithInfo
-              friendActivities={[]}
-              action={action}
-              textSize="base"
-              textColor="zinc-500"
-            />
+            {!context.projectLayout && (
+              <ActionCompletedBarWithInfo
+                friendActivities={[]}
+                action={action}
+                textSize="base"
+                textColor="zinc-500"
+              />
+            )}
             <Link
               to={href("/feed/:actionId", { actionId: action.id.toString() })}
               className="self-start flex flex-row items-center gap-x-1 border border-zinc-200 hover:bg-zinc-50 px-2 py-1 rounded"

@@ -23,17 +23,21 @@ import {
   Outlet,
   useLoaderData,
   useLocation,
+  useMatch,
   useNavigate,
   useParams,
   useSearchParams,
 } from "react-router";
 import { ActionActivityDetailContext } from "../../components/ActionActivityDetail";
 import ActionActivityList from "../../components/ActionActivityList";
-import { TaskPanelContext } from "../../components/ActionPageTaskPanel";
+import type { ActionContentsContext } from "../../components/ActionContents";
 import AllianceSignupPitch from "../../components/AllianceSignupPitch";
+import ProjectHeader from "../../components/project/ProjectHeader";
+import ProjectTimeline from "../../components/project/ProjectTimeline";
 import { useAuth } from "../../lib/AuthContext";
 import { isNonmemberOnPublicActionReferral } from "../../lib/publicActionReferral";
 import { socialPreviewMeta } from "../../lib/socialPreviewMeta";
+import { useProjectPage } from "../../lib/useProjectPage";
 import { useSidFromParams } from "../../lib/utils";
 import { NAV_HEIGHT, Navbar } from "../../site/Navbar";
 import { MissingRecordPage } from "../../site/NotFoundPage";
@@ -113,15 +117,23 @@ export default function ActionPage() {
 
   useSidFromParams(actionId);
 
+  const projectPage = useProjectPage({ actionId, isAuthenticated });
+  const project = projectPage.data?.content;
+  const onActivityDetail = !!useMatch("/actions/:id/activity/:activityId");
+  const openActionId =
+    projectPage.data && project ? projectPage.data.openAction.id : actionId;
+
   const { activities, handleLikeActivity } = useActivities({
     list: ActivityList.Action,
-    objectId: actionId,
+    objectId: openActionId,
     limit: 10,
   });
 
+  const { refetch: refetchProjectPage } = projectPage;
   const reloadTasks = useCallback(() => {
+    void refetchProjectPage();
     navigate(href("/actions/:id", { id: actionId.toString() }));
-  }, [actionId, navigate]);
+  }, [actionId, navigate, refetchProjectPage]);
   const handleTryOutTask = useCallback(() => {
     setInvitePopupDismissed(true);
     setShowReferralTaskPanel(true);
@@ -149,7 +161,7 @@ export default function ActionPage() {
     onCompleteAction,
     onOptOutAction,
     onDeadlinePassed,
-  } = useActionHandlers(actionId, isAuthenticated, reloadTasks);
+  } = useActionHandlers(openActionId, isAuthenticated, reloadTasks);
 
   const publicMode = !isAuthenticated;
 
@@ -180,11 +192,11 @@ export default function ActionPage() {
 
   if (!action && !loading && notFound) return <MissingRecordPage />;
 
-  if (!action) {
+  if (!action || projectPage.isPending) {
     return (
       <div className="bg-page pt-20 px-8 md:px-16">
         <div className="absolute inset-0 flex items-center justify-center">
-          {loading ? (
+          {loading || projectPage.isPending ? (
             <Spinner />
           ) : (
             <p className="text-center text-zinc-500">Action not found</p>
@@ -206,6 +218,20 @@ export default function ActionPage() {
     isNonmemberPublicReferralAction &&
     !!sharePreview?.firstName &&
     (guestCompleted ? !completedPopupDismissed : !invitePopupDismissed);
+  const outletContext = {
+    action,
+    userRelation: action.userRelation ?? null,
+    referralCode: refCode,
+    sharePreviewFirstName: sharePreview?.firstName ?? null,
+    showReferralTaskPanel,
+    referralPanelAnimationNonce,
+    onGuestCompletionChange: handleGuestCompletionChange,
+    onCompleteAction,
+    publicMode,
+    onOptOutAction,
+    onDeadlinePassed,
+    projectLayout: !!project && !onActivityDetail,
+  } satisfies ActionContentsContext & ActionActivityDetailContext;
 
   return (
     <>
@@ -259,34 +285,31 @@ export default function ActionPage() {
       )}
       <div className="w-full flex flex-row justify-between py-10 px-4 md:px-8 xl:px-16 bg-page min-h-[calc(100vh-var(--navbar-top-bar-height))]">
         <div className="flex flex-col md:pr-4 xl:pr-12 max-w-2xl lg:max-w-3xl mx-auto w-full">
-          <Outlet
-            context={
-              {
-                action,
-                userRelation: action.userRelation ?? null,
-                referralCode: refCode,
-                sharePreviewFirstName: sharePreview?.firstName ?? null,
-                showReferralTaskPanel,
-                referralPanelAnimationNonce,
-                onGuestCompletionChange: handleGuestCompletionChange,
-                onCompleteAction,
-                publicMode,
-                onOptOutAction,
-                onDeadlinePassed,
-              } satisfies TaskPanelContext & ActionActivityDetailContext
-            }
-          />
+          {outletContext.projectLayout && project ? (
+            <>
+              <ProjectHeader header={project.header} />
+              <ProjectTimeline
+                content={project}
+                openActionId={action.id}
+                openTask={<Outlet context={outletContext} />}
+              />
+            </>
+          ) : (
+            <Outlet context={outletContext} />
+          )}
         </div>
         {showSidebar && (
           <div className="hidden lg:flex flex-col w-[320px] xl:w-[340px] rounded gap-y-12 border-l border-zinc-200 pl-4 xl:pl-10">
             <div>
-              <ActionCompletedBarWithInfo
-                friendActivities={[]}
-                action={action}
-                textSize="base"
-                textColor="zinc-800"
-                showInfoTooltip
-              />
+              {!outletContext.projectLayout && (
+                <ActionCompletedBarWithInfo
+                  friendActivities={[]}
+                  action={action}
+                  textSize="base"
+                  textColor="zinc-800"
+                  showInfoTooltip
+                />
+              )}
               <ActionCustomStat action={action} />
             </div>
             <ActionActivityList
