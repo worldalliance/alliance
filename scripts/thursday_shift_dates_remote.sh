@@ -5,6 +5,13 @@
 
 set -euo pipefail
 
+# SSH runs a non-login shell, which has neither pm2, installed with bun, nor
+# the nvm node it runs on; the deploy sets up both the same way.
+export NVM_DIR="$HOME/.nvm"
+# shellcheck disable=SC1091 # nvm.sh exists only on the host
+. "$NVM_DIR/nvm.sh"
+PATH="$HOME/.bun/bin:$PATH"
+
 # The deploy's backend job holds this lock through run-on-host, so a shift
 # never overlaps a deploy, migration or reseed.
 lock=/run/lock/run-on-host-deploy-nest-backend
