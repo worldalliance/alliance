@@ -369,7 +369,9 @@ describe("Unreadable stored cohorts (e2e)", () => {
       ctx.app
         .get(SuitePartitionsService)
         .convert({ suiteId: suite.id, userId: ctx.adminUserId }),
-    ).rejects.toThrow(/clear them first/);
+    ).rejects.toThrow(
+      `the cohort of "${broken.name}" can't be read. Fix its stored data first.`,
+    );
   });
 
   it("reports every broken row in one exception", async () => {
