@@ -1,3 +1,4 @@
+import { ActionActivityType } from "@alliance/common/actionActivity";
 import { ExceptionEvent } from "@alliance/common/analytics";
 import type { CohortExpression } from "@alliance/common/cohort-expression";
 import { Logger } from "@nestjs/common";
@@ -8,6 +9,7 @@ import { CohortDecisionService } from "../src/actions/cohort-decision.service";
 import { CohortDecisionWorker } from "../src/actions/cohort-decision.worker";
 import type { ActionDto } from "../src/actions/dto/action.dto";
 import type { AdminActionDto } from "../src/actions/dto/admin-action.dto";
+import { ActionActivity } from "../src/actions/entities/action-activity.entity";
 import { ActionCohortDecision } from "../src/actions/entities/action-cohort-decision.entity";
 import { ActionSuite } from "../src/actions/entities/action-suite.entity";
 import { Action, VisibilityMode } from "../src/actions/entities/action.entity";
@@ -206,7 +208,10 @@ describe("Unreadable stored cohorts (e2e)", () => {
   it.each([false, true])(
     "never reads NOT over an unreadable cohort as everyone (onboarding %p)",
     async (onboarding) => {
-      const member = await fixtures.createUser({ signedAt });
+      // Held to the broken task, so only its cohort decides whether they missed it.
+      const member = await fixtures.createUser({
+        signedAt: onboarding ? addDays(now, -4) : signedAt,
+      });
       const broken = await createBroken({
         start: addDays(now, -5),
         deadline: addDays(now, -2),
@@ -240,6 +245,66 @@ describe("Unreadable stored cohorts (e2e)", () => {
         .expect(400);
     },
   );
+
+  describe("a condition reading an unreadable cohort", () => {
+    let member: User;
+    let missed: CohortExpression;
+    let broken: Action;
+
+    beforeEach(async () => {
+      member = await fixtures.createUser({ signedAt });
+      broken = await createBroken({
+        start: addDays(now, -5),
+        deadline: addDays(now, -2),
+      });
+      missed = { type: "MissedActionDeadline", actionId: broken.id };
+    });
+
+    const expectAccess = async (
+      cohortExpression: CohortExpression,
+      shown: boolean,
+    ) => {
+      const healthy = await fixtures.createAction(open);
+      const followUp = await addFollowUp(healthy, cohortExpression);
+      const reader = await fixtures.createAction({ ...open, cohortExpression });
+
+      const listed = new Map(
+        (await feed(member)).map((action) => [action.id, action]),
+      );
+
+      expect(
+        listed.get(healthy.id)?.followUpForms?.map(({ id }) => id),
+      ).toEqual(shown ? [followUp.id] : []);
+      expect(listed.get(reader.id)?.shouldParticipate).toBe(shown);
+      expect((await fixtures.decisionsFor(reader.id)).size).toBe(0);
+    };
+
+    it("leaves access open where another condition grants it, in either order", async () => {
+      const all: CohortExpression = { type: "AllMembers" };
+      await expectAccess({ type: "OR", children: [missed, all] }, true);
+      await expectAccess({ type: "OR", children: [all, missed] }, true);
+    });
+
+    it("hides what depends on it", () =>
+      expectAccess({ type: "NOT", child: missed }, false));
+
+    it("leaves access open to a member who completed the task it reads", async () => {
+      await ctx.dataSource.getRepository(ActionActivity).save({
+        actionId: broken.id,
+        userId: member.id,
+        type: ActionActivityType.USER_COMPLETED,
+      });
+      await expectAccess({ type: "NOT", child: missed }, true);
+    });
+
+    it("leaves access open to a member whose prerequisites for that task are unresolved", async () => {
+      const prerequisite = await fixtures.createAction(open);
+      await actionRepo.update(broken.id, {
+        prerequisiteActionIds: [prerequisite.id],
+      });
+      await expectAccess({ type: "NOT", child: missed }, true);
+    });
+  });
 
   it("counts the other tasks' participants", async () => {
     await fixtures.createUser({ signedAt });

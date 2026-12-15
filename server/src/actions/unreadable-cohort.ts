@@ -52,6 +52,28 @@ export class UnreadableCohortError extends Error {
 }
 
 /**
+ * Whether some check gives `wanted`, stopping at the first that does. A check
+ * that reads an unreadable cohort is unknown, so it throws only when no other
+ * check settles the answer.
+ */
+export async function someCheckIs(
+  wanted: boolean,
+  checks: Array<() => Promise<boolean>>,
+): Promise<boolean> {
+  let unreadable: UnreadableCohortError | undefined;
+  for (const check of checks) {
+    try {
+      if ((await check()) === wanted) return true;
+    } catch (error) {
+      if (!(error instanceof UnreadableCohortError)) throw error;
+      unreadable ??= error;
+    }
+  }
+  if (unreadable) throw unreadable;
+  return false;
+}
+
+/**
  * For the outermost evaluation a reader makes: `fallback` where the cohort
  * can't be read. Decisions are saved for good, so they let the error through.
  */

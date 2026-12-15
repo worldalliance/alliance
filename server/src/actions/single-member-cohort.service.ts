@@ -26,6 +26,7 @@ import {
 import { PrerequisiteProgressService } from "./prerequisite-progress.service";
 import {
   orIfUnreadable,
+  someCheckIs,
   type StoredCohort,
   UnreadableCohort,
   UnreadableCohortError,
@@ -86,22 +87,23 @@ export class SingleMemberCohortService {
   }): Promise<boolean> {
     const { user, action, visitedActionIds } = params;
     const session = params.session ?? new CohortResolutionSession();
-    if (
-      !(await this.evaluateExpression({
-        user,
-        cohortExpression: action.cohortExpression,
-        visitedActionIds,
-        session,
-      }))
-    ) {
-      return false;
-    }
-    return this.prerequisiteProgressService.loadMemberReadiness({
-      action,
-      userId: user.id,
-      session,
-      now: new Date(),
-    });
+    const isOutside = await someCheckIs(false, [
+      () =>
+        this.evaluateExpression({
+          user,
+          cohortExpression: action.cohortExpression,
+          visitedActionIds,
+          session,
+        }),
+      () =>
+        this.prerequisiteProgressService.loadMemberReadiness({
+          action,
+          userId: user.id,
+          session,
+          now: new Date(),
+        }),
+    ]);
+    return !isOutside;
   }
 
   /**
@@ -180,17 +182,11 @@ export class SingleMemberCohortService {
         const now = new Date();
         if (!canMissActionDeadline(action, now)) return false;
 
-        const [terminalUserIds, inCohort, optionalRows] = await Promise.all([
+        const [terminalUserIds, optionalRows] = await Promise.all([
           this.prerequisiteProgressService.loadTerminalUserIds(
             actionId,
             user.id,
           ),
-          this.computeIsInRosterCohort({
-            user,
-            action,
-            visitedActionIds: new Set(visitedActionIds).add(actionId),
-            session,
-          }),
           this.cohortAdmissionService.loadOptionalRowActionIds(
             user.id,
             session,
@@ -198,14 +194,25 @@ export class SingleMemberCohortService {
         ]);
         // `user` must have `contractEvents` and `awayRanges` loaded; without
         // them the contract and away checks silently read false.
-        return computeMissedActionDeadline({
+        const missedIfInCohort = computeMissedActionDeadline({
           action,
           user,
           // A part's row can make the action optional for them alone.
-          inCohort: inCohort && !optionalRows.has(actionId),
+          inCohort: !optionalRows.has(actionId),
           hasTerminalActivity: terminalUserIds.size > 0,
           now,
         });
+        // Read last: an unreadable cohort throws, which must not happen where
+        // the answer doesn't depend on it.
+        return (
+          missedIfInCohort &&
+          this.computeIsInRosterCohort({
+            user,
+            action,
+            visitedActionIds: new Set(visitedActionIds).add(actionId),
+            session,
+          })
+        );
       },
       matchesFormField: async (fieldParams: {
         formId: number;
