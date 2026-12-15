@@ -30,7 +30,7 @@ import {
   ActionEventNotifDeliveryService,
   reminderTracking,
 } from "./action-event-notif-delivery.service";
-import { coversUnarchivedTask } from "./action-event-recipient.service";
+import { coveredTasksStillUnarchived } from "./action-event-recipient.service";
 import {
   ActionEventReminderService,
   groupTaskScopeActionIds,
@@ -278,7 +278,9 @@ export class ActionEventNotifWorker {
         plan,
         actionSuite: null,
         build: async (manager) => {
-          if (!(await coversUnarchivedTask(manager, plan.group))) return null;
+          // Unreserved, the reminder is planned afresh by the next run.
+          if (!(await coveredTasksStillUnarchived(manager, plan.group)))
+            return null;
           if (personal) {
             await lockReminderCoverage(manager, {
               userId: plan.user.id,

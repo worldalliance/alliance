@@ -380,6 +380,56 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
     expect(await dispatch()).toEqual(["2 left"]);
   });
 
+  it("replans a suite's reminders when one of its tasks is archived after dispatch planned them", async () => {
+    const suite = await createSuite();
+    const { action, memberEvent } = await createTask({
+      name: "Archived",
+      launch: launched(),
+      suite,
+    });
+    const live = await createTask({ name: "Live", launch: launched(), suite });
+    await createDueReminder(memberEvent, { actionSuite: suite });
+    await createDueReminder(memberEvent, {
+      actionSuite: suite,
+      cohortType: ReminderCohortType.GroupLeadsWithUncompleted,
+      textMessage: "#{nmembers} behind",
+    });
+
+    expect(await dispatchAfterPlanning(() => archive(action))).toEqual([]);
+    expect(await dispatchAfterPlanning(() => archive(live.action))).toEqual([]);
+
+    await ctx.dataSource
+      .getRepository(Action)
+      .update(live.action.id, { archived: false });
+    expect((await dispatch()).sort()).toEqual(["1 behind", "1 left"]);
+  });
+
+  it("stops a group leads reminder when the only required task is archived after dispatch planned it", async () => {
+    const suite = await createSuite();
+    const { action, memberEvent } = await createTask({
+      name: "Required",
+      launch: launched(),
+      suite,
+    });
+    const optional = await createTask({
+      name: "Optional",
+      launch: launched(),
+      suite,
+    });
+    await ctx.dataSource
+      .getRepository(Action)
+      .update(optional.action.id, { optional: true });
+    await createDueReminder(memberEvent, {
+      actionSuite: suite,
+      cohortType: ReminderCohortType.GroupLeadsWithUncompleted,
+      excludeOptionalActions: true,
+      textMessage: "#{nmembers} behind",
+    });
+
+    expect(await dispatchAfterPlanning(() => archive(action))).toEqual([]);
+    expect(await dispatch()).toEqual([]);
+  });
+
   it("keeps reminding about a suite's other tasks when the task its reminder hangs on is archived", async () => {
     const suite = await createSuite();
     const { memberEvent } = await createTask({

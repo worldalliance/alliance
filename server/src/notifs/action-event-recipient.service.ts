@@ -63,19 +63,22 @@ export function withoutArchivedTasks(
 }
 
 /**
- * Whether a task an ordinary group covers is unarchived now, whatever the
- * loaded group says.
+ * Whether every task an ordinary group covered when it was loaded is still
+ * unarchived. Once one is not, the group's recipients and counts are stale.
  */
-export function coversUnarchivedTask(
+export async function coveredTasksStillUnarchived(
   manager: EntityManager,
   group: ReminderGroup,
 ): Promise<boolean> {
   const tasks = group.actionSuite
     ? loadedActionSuiteActions(group.actionSuite)
     : [loadedActionEventAction(loadedReminderGroupMemberActionEvent(group))];
-  return manager.exists(Action, {
-    where: { id: In(tasks.map((task) => task.id)), archived: false },
+  const ids = tasks.filter((task) => !task.archived).map((task) => task.id);
+  const unarchived = await manager.countBy(Action, {
+    id: In(ids),
+    archived: false,
   });
+  return unarchived === ids.length;
 }
 
 @Injectable()
