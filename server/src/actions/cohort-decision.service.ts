@@ -62,8 +62,8 @@ export class CohortDecisionService {
    * ones read their decisions instead of their live cohorts. The open and
    * backfill phases share one session, so their actions see the same
    * profile, tag, and answer snapshot; each closed action in catch-up takes
-   * its own over the same users. A
-   * failing action is logged and skipped so it cannot hold back the others.
+   * its own over the same users. A failing action is skipped so it cannot
+   * hold back the others.
    */
   async resolveAll(now: Date): Promise<void> {
     const actions = await this.findResolvableActions(now);
@@ -572,9 +572,8 @@ export class CohortDecisionService {
   }
 
   /**
-   * A failing action is logged and skipped so it cannot hold back the
-   * others, as is one reading a closed action that failed; returns the ids
-   * of both.
+   * A failing action is skipped so it cannot hold back the others, as is one
+   * reading a closed action that failed; returns the ids of both.
    */
   private async decideForUser(params: {
     user: User;
