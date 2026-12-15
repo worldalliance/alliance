@@ -11,6 +11,7 @@ import {
 } from "@alliance/shared/lib/followUpForm";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { useTaskFormSubmission } from "@alliance/shared/lib/useTaskFormSubmission";
+import { PageVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
@@ -106,24 +107,26 @@ export default function FollowUpFormPanel({
         </Card>
       )}
       <View>
-        <FormRenderer
-          key={formInstanceKey}
-          form={form.schema as unknown as FormSchema}
-          id={form.id}
-          formSnapshotId={form.formSnapshotId}
-          actionId={actionId}
-          onSubmit={handleSubmit}
-          persistKey={followUpPersistKey(followUpForm.id)}
-          reloadSourceHistories={historiesReload}
-          userId={user?.id}
-          user={user}
-          userLoading={userLoading}
-          loadCurrentUserLocation={!!user}
-          onFormStarted={() => {}}
-          renderFormAsCompleted={false}
-          scrollPageTo={scrollPageTo}
-          scrollToEnd={scrollToEnd}
-        />
+        <PageVideoAutoplay>
+          <FormRenderer
+            key={formInstanceKey}
+            form={form.schema as unknown as FormSchema}
+            id={form.id}
+            formSnapshotId={form.formSnapshotId}
+            actionId={actionId}
+            onSubmit={handleSubmit}
+            persistKey={followUpPersistKey(followUpForm.id)}
+            reloadSourceHistories={historiesReload}
+            userId={user?.id}
+            user={user}
+            userLoading={userLoading}
+            loadCurrentUserLocation={!!user}
+            onFormStarted={() => {}}
+            renderFormAsCompleted={false}
+            scrollPageTo={scrollPageTo}
+            scrollToEnd={scrollToEnd}
+          />
+        </PageVideoAutoplay>
       </View>
       {error && (
         <View className="mt-4 p-3 bg-red-50 rounded-lg">

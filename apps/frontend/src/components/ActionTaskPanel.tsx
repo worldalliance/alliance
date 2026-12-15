@@ -12,6 +12,7 @@ import {
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { captureEvent } from "@alliance/shared/lib/analytics";
 import { noop } from "@alliance/shared/lib/constants";
+import { PageVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import FormRenderer from "@alliance/sharedweb/forms/FormRenderer";
 import { useCallback, useMemo, type RefObject } from "react";
 import ActionTaskPanelForm from "./ActionTaskPanelForm";
@@ -138,17 +139,19 @@ const ActionTaskPanel: React.FC<ActionTaskPanelProps> = ({
   let completionElement = null;
   if (staticTaskFormSchema) {
     completionElement = (
-      <FormRenderer
-        form={staticTaskFormSchema}
-        id={action.taskFormId ?? action.id}
-        formSnapshotId={0}
-        actionId={action.id}
-        onSubmit={canSubmit ? handleStaticSubmit : null}
-        onFormStarted={handleFormStarted}
-        renderFormAsCompleted={disabled || !canSubmit}
-        scrollContainerRef={scrollContainerRef}
-        initialPageIndex={staticTaskInitialPageIndex}
-      />
+      <PageVideoAutoplay>
+        <FormRenderer
+          form={staticTaskFormSchema}
+          id={action.taskFormId ?? action.id}
+          formSnapshotId={0}
+          actionId={action.id}
+          onSubmit={canSubmit ? handleStaticSubmit : null}
+          onFormStarted={handleFormStarted}
+          renderFormAsCompleted={disabled || !canSubmit}
+          scrollContainerRef={scrollContainerRef}
+          initialPageIndex={staticTaskInitialPageIndex}
+        />
+      </PageVideoAutoplay>
     );
   }
   if (!completionElement && action.taskFormId) {

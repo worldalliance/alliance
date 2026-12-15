@@ -1,4 +1,6 @@
+import { R } from "@alliance/common/result";
 import { useVideoAnalytics } from "@alliance/shared/lib/useVideoAnalytics";
+import { useVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import {
   SHOWS_SPINNER,
   useVideoSource,
@@ -9,9 +11,13 @@ import {
 import { milliseconds } from "date-fns";
 import Hls from "hls.js";
 import { RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getApiUrl } from "../lib/config";
+import { localDeviceStorage } from "../lib/localDeviceStorage";
+import { prefersReducedMotion } from "../lib/reducedMotion";
+import { useMostlyOnScreen } from "../lib/useMostlyOnScreen";
 import { versionedUrl, versionedXhrSetup } from "../lib/versionedUrl";
+import { AutoplayCountdown, UnmuteButton } from "./VideoAutoplayOverlay";
 
 type VideoPlayerProps = {
   src: string;
@@ -42,11 +48,41 @@ export default function VideoPlayer({
     enabled: manifestUrl !== null,
   });
 
+  const startedAutomatically = useRef(false);
+  const [silenced, setSilenced] = useState(false);
+  const autoplay = useVideoAutoplay({
+    videoKey: String(videoId ?? src),
+    ready: state === VideoLoadState.Ready,
+    visible: useMostlyOnScreen(video),
+    reduceMotion: prefersReducedMotion(),
+    storage: localDeviceStorage,
+    play: ({ automatic }) => {
+      if (!video) return;
+      startedAutomatically.current = automatic;
+      void playWithSoundIfAllowed(video).then(setSilenced);
+    },
+    pause: () => video?.pause(),
+  });
+  const {
+    onPlay: onAutoplayPlay,
+    onPause,
+    onEnded: onAutoplayEnded,
+  } = autoplay;
+
   useEffect(() => {
     if (!video) return;
 
-    const onPlay = () => trackPlay();
-    const onEnded = () => trackComplete();
+    const onPlay = () => {
+      trackPlay({ automatic: startedAutomatically.current });
+      onAutoplayPlay();
+    };
+    const onEnded = () => {
+      trackComplete();
+      onAutoplayEnded();
+    };
+    const onVolumeChange = () => {
+      if (!video.muted) setSilenced(false);
+    };
     const onTimeUpdate = () =>
       trackTimeUpdate({
         currentTime: video.currentTime,
@@ -56,12 +92,32 @@ export default function VideoPlayer({
     video.addEventListener("play", onPlay);
     video.addEventListener("ended", onEnded);
     video.addEventListener("timeupdate", onTimeUpdate);
+    video.addEventListener("pause", onPause);
+    video.addEventListener("volumechange", onVolumeChange);
     return () => {
       video.removeEventListener("play", onPlay);
       video.removeEventListener("ended", onEnded);
       video.removeEventListener("timeupdate", onTimeUpdate);
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("volumechange", onVolumeChange);
     };
-  }, [video, trackPlay, trackComplete, trackTimeUpdate]);
+  }, [
+    video,
+    trackPlay,
+    trackComplete,
+    trackTimeUpdate,
+    onAutoplayPlay,
+    onPause,
+    onAutoplayEnded,
+  ]);
+
+  const restartWithSound = () => {
+    if (!video) return;
+    video.currentTime = 0;
+    video.muted = false;
+    video.focus({ preventScroll: true });
+    void R.fromPromise(video.play());
+  };
 
   useEffect(() => {
     if (!video || !manifestUrl) return;
@@ -118,6 +174,15 @@ export default function VideoPlayer({
           controls
           className="mx-auto max-h-120 w-auto rounded"
         />
+        {autoplay.secondsLeft !== null && (
+          <AutoplayCountdown
+            secondsLeft={autoplay.secondsLeft}
+            onPlayNow={autoplay.playNow}
+            onCancel={autoplay.cancel}
+            returnFocusTo={video}
+          />
+        )}
+        {silenced && <UnmuteButton onClick={restartWithSound} />}
         {SHOWS_SPINNER[state] && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-gray-100/80 rounded">
             <div className="text-center">
@@ -134,6 +199,22 @@ export default function VideoPlayer({
       )}
     </figure>
   );
+}
+
+/**
+ * Browsers refuse sound before the member has interacted with the site, so this
+ * falls back to playing muted. Resolves to whether it did.
+ */
+async function playWithSoundIfAllowed(
+  video: HTMLVideoElement,
+): Promise<boolean> {
+  const audible = await R.fromPromise(video.play());
+  if (audible.ok || audible.error.name !== "NotAllowedError") return false;
+
+  video.muted = true;
+  const muted = await R.fromPromise(video.play());
+  if (!muted.ok) video.muted = false;
+  return muted.ok;
 }
 
 type AttachSourceParams = {

@@ -13,6 +13,7 @@ import {
 } from "@alliance/shared/lib/followUpForm";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { useTaskFormSubmission } from "@alliance/shared/lib/useTaskFormSubmission";
+import { PageVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import { CardStyle } from "@alliance/shared/styles/card";
 import FormRenderer from "@alliance/sharedweb/forms/FormRenderer";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
@@ -116,25 +117,27 @@ export default function FollowUpFormPanel({
         </Card>
       )}
       <div className="w-full">
-        <FormRenderer
-          key={formInstanceKey}
-          form={schema}
-          id={form.id}
-          formSnapshotId={form.formSnapshotId}
-          actionId={actionId}
-          onSubmit={handleSubmit}
-          persistKey={followUpPersistKey(followUpForm.id)}
-          userId={user?.id}
-          user={user}
-          userLoading={userLoading}
-          loadCurrentUserLocation={!!user}
-          onFormStarted={() => {}}
-          renderFormAsCompleted={false}
-          publicAction={false}
-          followUp
-          phDistinctId={distinctId}
-          sessionReplayUrl={sessionReplayUrl}
-        />
+        <PageVideoAutoplay>
+          <FormRenderer
+            key={formInstanceKey}
+            form={schema}
+            id={form.id}
+            formSnapshotId={form.formSnapshotId}
+            actionId={actionId}
+            onSubmit={handleSubmit}
+            persistKey={followUpPersistKey(followUpForm.id)}
+            userId={user?.id}
+            user={user}
+            userLoading={userLoading}
+            loadCurrentUserLocation={!!user}
+            onFormStarted={() => {}}
+            renderFormAsCompleted={false}
+            publicAction={false}
+            followUp
+            phDistinctId={distinctId}
+            sessionReplayUrl={sessionReplayUrl}
+          />
+        </PageVideoAutoplay>
       </div>
       {error && (
         <Card
