@@ -163,7 +163,7 @@ export function KoraAssignmentReview({
               ? parseKoraExport(assignment.savedExport)
               : null,
             collectProfile: state.collectProfile,
-            collectExitSurvey: !assignment.extra,
+            collectExitSurvey: assignment.collectExitSurvey,
             optOutCategories: parseKoraCategories(state.optOutCategories),
             save: (exported) => saveKoraExport(assignment.id, { ...exported }),
             // Called once the finished transcript is saved, which can make `reviewedKoraTranscript` true.

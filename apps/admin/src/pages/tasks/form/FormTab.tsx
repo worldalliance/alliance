@@ -35,6 +35,7 @@ export function FormTab({
         actionName={task.name}
         task={{ id: task.id, name: task.name }}
         taskFlow
+        koraReview={koraIntro}
       />
     </div>
   );
@@ -50,18 +51,34 @@ function KoraIntroBanners({ taskFormId }: { taskFormId: number | null }) {
     taskFormWithSchema(useAdminTaskForm(taskFormId))?.schema ?? null;
   const questions = schema ? koraIntroQuestions(schema) : [];
   const unfilled = schema ? koraIntroUnfilled(schema) : [];
+  const hasReview = schema?.pages.some((page) => page.koraReview) ?? false;
   return (
     <>
       <Banner>
-        This form is the intro members read before reviewing. With no content,
-        they get the built-in Kora intro. It can only show content: members
-        never see questions.
+        {hasReview ? (
+          <>
+            Pages before the Kora review page are the intro members read before
+            reviewing. With no content there, they get the built-in Kora intro.
+            Pages after it are an optional wrap-up members see once they finish.
+            When the wrap-up asks a question, members don't get the built-in
+            exit survey. Their answers appear on the Responses tab, not in
+            KORA's export. Outputs aren't shown for Kora tasks.
+          </>
+        ) : (
+          <>
+            This form is the intro members read before reviewing. With no
+            content, they get the built-in Kora intro. It can only show content.
+            To ask members questions once they finish, add a Kora review page
+            and put the questions after it.
+          </>
+        )}
       </Banner>
       {questions.length > 0 && (
         <Banner tone={BannerTone.Danger}>
           <p>
-            Remove these questions. The task can't launch while its form has
-            any.
+            {hasReview
+              ? "Move these questions after the Kora review page, or remove them. The task can't launch while its intro has any."
+              : "Remove these questions, or add a Kora review page before them. The task can't launch while its intro has any."}
           </p>
           <ul className="mt-1 list-disc pl-5">
             {questions.map(({ pageNumber, label }, index) => (

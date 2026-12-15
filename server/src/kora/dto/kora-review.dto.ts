@@ -10,6 +10,7 @@ import { KoraTranscriptPreviewDto } from "./kora-batch.dto";
 export type KoraLoadedAssignment = {
   id: string;
   extra: boolean;
+  collectExitSurvey: boolean;
   budgetSeconds: number | null;
   transcripts: KoraTranscript[];
   savedExport: Record<string, unknown> | null;
@@ -33,6 +34,12 @@ export class KoraReviewAssignmentDto {
   extra: boolean;
 
   @ApiProperty({
+    description:
+      "Whether the review tool asks its built-in exit survey: not for extra assignments, nor for an action whose wrap-up asks questions",
+  })
+  collectExitSurvey: boolean;
+
+  @ApiProperty({
     type: Number,
     nullable: true,
     description:
@@ -53,6 +60,7 @@ export class KoraReviewAssignmentDto {
   constructor(input: KoraLoadedAssignment) {
     this.id = input.id;
     this.extra = input.extra;
+    this.collectExitSurvey = input.collectExitSurvey;
     this.budgetSeconds = input.budgetSeconds;
     this.transcripts = input.transcripts.map(
       (t) => new KoraTranscriptPreviewDto(t),

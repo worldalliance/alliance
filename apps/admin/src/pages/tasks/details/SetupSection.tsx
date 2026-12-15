@@ -56,7 +56,7 @@ export function SetupSection({ editor, lookups }: DetailsSectionProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Task type"
-          help="Kora review sends members to review chatbot transcripts; the task completes when they finish their first assignment."
+          help="Kora review sends members to review chatbot transcripts. The task completes when they finish the conversations it gives them."
         >
           {(control) => (
             <Select

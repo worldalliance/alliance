@@ -6,6 +6,9 @@ import {
   koraIntroHasContent,
   koraIntroQuestions,
   koraIntroUnfilled,
+  koraReviewPageErrors,
+  koraWrapUpHasQuestions,
+  koraWrapUpSchema,
 } from "./kora-intro";
 
 const schema = formSchema.parse({
@@ -86,6 +89,83 @@ describe("koraIntroUnfilled", () => {
         block: "User Location Block: Your area",
         gap: KoraIntroGap.MemberData,
       },
+    ]);
+  });
+});
+
+const header = (id: string) => ({
+  type: "display" as const,
+  kind: "header" as const,
+  id,
+  text: id,
+});
+const question = (id: string) => ({
+  type: "input" as const,
+  kind: "textarea" as const,
+  id,
+  label: id,
+});
+
+const withReview = formSchema.parse({
+  ...emptyTaskFormSchema(),
+  pages: [
+    { id: "intro", fields: [header("welcome")] },
+    { id: "review", koraReview: true, fields: [] },
+    { id: "thanks", fields: [header("thanks")] },
+    { id: "survey", fields: [question("how")] },
+  ],
+});
+
+describe("a Kora review page", () => {
+  it("splits the intro from the wrap-up", () => {
+    expect(koraIntroQuestions(withReview)).toEqual([]);
+    expect(koraIntroHasContent(withReview)).toBe(true);
+    expect(koraWrapUpSchema(withReview).pages.map((page) => page.id)).toEqual([
+      "thanks",
+      "survey",
+    ]);
+  });
+
+  it("refuses questions only before it", () => {
+    const early = {
+      ...withReview,
+      pages: [{ id: "q", fields: [question("early")] }, ...withReview.pages],
+    };
+    expect(koraIntroQuestions(early)).toEqual([
+      { pageNumber: 1, label: "early" },
+    ]);
+  });
+
+  it("leaves intro-only forms with no wrap-up", () => {
+    expect(koraWrapUpSchema(schema).pages).toEqual([]);
+    expect(koraWrapUpHasQuestions(schema)).toBe(false);
+  });
+
+  it("needs a question in the wrap-up to replace the exit survey", () => {
+    expect(koraWrapUpHasQuestions(withReview)).toBe(true);
+    const thanksOnly = { ...withReview, pages: withReview.pages.slice(0, 3) };
+    expect(koraWrapUpHasQuestions(thanksOnly)).toBe(false);
+  });
+
+  it("must be the only one, empty and unconditional", () => {
+    expect(koraReviewPageErrors(withReview)).toEqual([]);
+    const broken = formSchema.parse({
+      ...emptyTaskFormSchema(),
+      pages: [
+        { id: "a", koraReview: true, fields: [header("h")] },
+        { id: "b", koraReview: true, fields: [] },
+        {
+          id: "c",
+          koraReview: true,
+          fields: [],
+          visibleIfFormula: { formula: "true", conditions: {} },
+        },
+      ],
+    });
+    expect(koraReviewPageErrors(broken).map((e) => e.blockId)).toEqual([
+      "a",
+      "b",
+      "c",
     ]);
   });
 });

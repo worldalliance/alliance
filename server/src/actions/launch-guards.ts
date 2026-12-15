@@ -1,7 +1,8 @@
-import { ActionTaskKind } from "@alliance/common/actionTask";
 import {
   koraIntroQuestions,
   koraIntroQuestionsRefusal,
+  koraReviewPageRefusal,
+  TASK_FORM_IS_KORA_INTRO,
 } from "@alliance/common/forms/kora-intro";
 import { BadRequestException } from "@nestjs/common";
 import { assertNoPartitionLaunch } from "src/suite-partitions/partition-guards";
@@ -24,7 +25,11 @@ export async function assertLaunchAllowed(
   await assertKoraIntroLaunchable(manager, actionIds);
 }
 
-/** A Kora review action's task form is a view-only intro, so it can't launch with questions. */
+/**
+ * A Kora review action's task form is a view-only intro up to its review page,
+ * so it can't launch with questions there. Any other action's form can't hold
+ * a review page, which it would show as an empty page.
+ */
 async function assertKoraIntroLaunchable(
   manager: EntityManager,
   actionIds: readonly number[],
@@ -34,9 +39,6 @@ async function assertKoraIntroLaunchable(
     .createQueryBuilder(ActionEvent, "event")
     .innerJoinAndSelect("event.action", "action")
     .where("action.id IN (:...actionIds)", { actionIds })
-    .andWhere('action."taskKind" = :kind', {
-      kind: ActionTaskKind.KoraReview,
-    })
     .andWhere('event."newStatus" = :status', {
       status: ActionStatus.MemberAction,
     })
@@ -44,7 +46,13 @@ async function assertKoraIntroLaunchable(
   const actions = launched.flatMap(({ action }) =>
     !action || action.taskFormId === null
       ? []
-      : [{ name: action.name, taskFormId: action.taskFormId }],
+      : [
+          {
+            name: action.name,
+            taskFormId: action.taskFormId,
+            taskKind: action.taskKind,
+          },
+        ],
   );
   if (actions.length === 0) return;
   const forms = await manager.find(Form, {
@@ -56,7 +64,11 @@ async function assertKoraIntroLaunchable(
     const form = formById.get(action.taskFormId);
     if (!form) continue;
     const schema = formSchemaOf(loadedFormSnapshot(form));
-    if (koraIntroQuestions(schema).length > 0) {
+    if (!TASK_FORM_IS_KORA_INTRO[action.taskKind]) {
+      if (schema.pages.some((page) => page.koraReview)) {
+        throw new BadRequestException(koraReviewPageRefusal(action.name));
+      }
+    } else if (koraIntroQuestions(schema).length > 0) {
       throw new BadRequestException(koraIntroQuestionsRefusal(action.name));
     }
   }

@@ -47,9 +47,17 @@ export function renderFormBuilder(initialSchema: FormSchema, formId?: number) {
   );
 }
 
-export function renderTaskFormBuilder(initialSchema: FormSchema) {
+export function renderTaskFormBuilder(
+  initialSchema: FormSchema,
+  options: { koraReview?: boolean } = {},
+) {
   renderBuilder(
-    <FormBuilder initialSchema={initialSchema} setFormId={() => {}} taskFlow />,
+    <FormBuilder
+      initialSchema={initialSchema}
+      setFormId={() => {}}
+      taskFlow
+      koraReview={options.koraReview}
+    />,
   );
 }
 

@@ -37,7 +37,7 @@ export function MainPaneHeader({ title }: { title?: string }) {
     outline,
     canvas,
     edits,
-    props: { displayOnly },
+    props: { displayOnly, koraReview },
   } = builder;
   const pages = schema.pages;
   const onForm = title === undefined;
@@ -71,6 +71,12 @@ export function MainPaneHeader({ title }: { title?: string }) {
     ...(pages.length > 1 ? pageItems : []),
     ...(onForm && !displayOnly && !isPreviewMode
       ? [{ label: "Add page", onSelect: edits.addPage }]
+      : []),
+    ...(onForm &&
+    koraReview &&
+    !isPreviewMode &&
+    !pages.some((page) => page.koraReview)
+      ? [{ label: "Add Kora review", onSelect: edits.addKoraReviewPage }]
       : []),
     ...(onForm && !isPreviewMode
       ? [{ label: "Form settings", onSelect: canvas.selectForm }]

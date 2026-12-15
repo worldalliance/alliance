@@ -1,6 +1,9 @@
 import { emptyTaskFormSchema } from "@alliance/common/forms/empty-task-form-schema";
 import type { FormSchema } from "@alliance/common/forms/form-schema";
-import { koraIntroQuestionsRefusal } from "@alliance/common/forms/kora-intro";
+import {
+  koraIntroQuestionsRefusal,
+  koraReviewPageRefusal,
+} from "@alliance/common/forms/kora-intro";
 import request from "supertest";
 import {
   ActionEvent,
@@ -122,5 +125,36 @@ describe("Kora intro launch guard (e2e)", () => {
     ).toEqual(["h"]);
 
     await save([{ ...header, text: "About KORA" }]).expect(200);
+  });
+
+  const reviewThenQuestion = {
+    ...emptyTaskFormSchema(),
+    pages: [
+      { id: "review", koraReview: true as const, fields: [] },
+      {
+        id: "wrap-up",
+        fields: [
+          {
+            id: "how",
+            type: "input" as const,
+            kind: "textarea" as const,
+            label: "How did it go?",
+          },
+        ],
+      },
+    ],
+  };
+
+  it("allows questions after the Kora review page", async () => {
+    const id = await launchedFormTask(reviewThenQuestion);
+    await patchActionAsAdmin(ctx, id, { taskKind: "kora_review" }).expect(200);
+  });
+
+  it("refuses a launched form task whose form has a Kora review page", async () => {
+    const id = await launchedFormTask(reviewThenQuestion);
+    const refused = await patchActionAsAdmin(ctx, id, {
+      name: "Renamed",
+    }).expect(400);
+    expect(refused.body.message).toBe(koraReviewPageRefusal("Renamed"));
   });
 });

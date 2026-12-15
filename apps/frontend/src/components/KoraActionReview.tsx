@@ -15,6 +15,7 @@ import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
 import KoraIntroGate, { koraIntroSeenKey } from "./KoraActionIntro";
 import KoraActionOutput from "./KoraActionOutput";
+import KoraWrapUpGate from "./KoraActionWrapUp";
 import KoraReviewMoreButton from "./KoraReviewMoreButton";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
 import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
@@ -54,6 +55,7 @@ export default function KoraActionReview(props: ReviewProps) {
       {(intro) => (
         <Review
           {...props}
+          userId={userId}
           introOpen={intro.open}
           onInfo={intro.show}
           infoHidden={intro.infoHidden}
@@ -65,6 +67,7 @@ export default function KoraActionReview(props: ReviewProps) {
 
 function Review({
   actionId,
+  userId,
   onClose,
   onViewTasks,
   onWithdrawn,
@@ -73,6 +76,7 @@ function Review({
   introOpen,
   ...props
 }: ReviewProps & {
+  userId: number;
   onInfo: () => void;
   infoHidden: boolean;
   introOpen: boolean;
@@ -181,7 +185,13 @@ function Review({
         </>
       );
     case KoraReviewPhase.Finished:
-      return done();
+      return extra ? (
+        done()
+      ) : (
+        <KoraWrapUpGate actionId={actionId} userId={userId} frame={page}>
+          {done()}
+        </KoraWrapUpGate>
+      );
     case KoraReviewPhase.NoneLeft:
     case KoraReviewPhase.NotActive:
       // A member's extra review ends in NoneLeft, the task done before it.

@@ -337,12 +337,19 @@ export function FormCanvas({
             />
           </div>
         )}
-        {fields.length === 0 && (
+        {page.koraReview ? (
           <p className="py-8 text-center font-sans text-fg-muted">
-            {displayOnly
-              ? "This update is empty. Add some content to get started."
-              : "This page is empty. Add a question or some content to get started."}
+            Members review chatbot conversations here. Pages before this one are
+            the intro. Pages after it are the wrap-up they see once they finish.
           </p>
+        ) : (
+          fields.length === 0 && (
+            <p className="py-8 text-center font-sans text-fg-muted">
+              {displayOnly
+                ? "This update is empty. Add some content to get started."
+                : "This page is empty. Add a question or some content to get started."}
+            </p>
+          )
         )}
         {segments.map((segment) => {
           switch (segment.kind) {
@@ -439,11 +446,12 @@ export function FormCanvas({
               );
           }
         })}
-        {renderInsertPoint(
-          { groupKey: null, index: fields.length },
-          { prominent: true },
-        )}
-        {step && <TaskFlowStepNote step={step} />}
+        {!page.koraReview &&
+          renderInsertPoint(
+            { groupKey: null, index: fields.length },
+            { prominent: true },
+          )}
+        {step && !page.koraReview && <TaskFlowStepNote step={step} />}
       </div>
     </ElementActionsMenu>
   );

@@ -175,7 +175,41 @@ describe("launchBlockers", () => {
       });
     expect(run("form")).toEqual([]);
     expect(run("kora_review")).toEqual([
-      "1 Kora review task has questions in its task form. A Kora intro can only show content: remove the questions on the task's Form tab.",
+      "1 Kora review task has questions before its Kora review page. A Kora intro can only show content: move the questions after the Kora review page, or remove them, on the task's Form tab.",
+    ]);
+  });
+
+  it("allows wrap-up questions after a Kora review page, which only Kora review tasks can have", () => {
+    const wrapUp = formSchema.parse({
+      ...emptyTaskFormSchema(),
+      pages: [
+        { id: "review", koraReview: true, fields: [] },
+        {
+          id: "wrap-up",
+          fields: [
+            { type: "input", kind: "textarea", id: "q1", label: "How?" },
+          ],
+        },
+      ],
+    });
+    const run = (taskKind: "form" | "kora_review") =>
+      messages({
+        ...ready,
+        data: {
+          ...ready.data,
+          actions: [
+            {
+              action: { id: 1, taskKind },
+              unready: [],
+              ownMemberStart: null,
+              taskFormSchema: wrapUp,
+            },
+          ],
+        },
+      });
+    expect(run("kora_review")).toEqual([]);
+    expect(run("form")).toEqual([
+      "1 task that isn't a Kora review has a Kora review page in its task form. Remove the page on the task's Form tab.",
     ]);
   });
 
