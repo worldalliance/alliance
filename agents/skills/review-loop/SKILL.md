@@ -1,17 +1,18 @@
 ---
 name: review-loop
-description: Read once a branch's checks pass, before pushing it or opening its PR, and when that PR's CI fails. Runs the review loop, then pushes, opens the PR and watches CI.
+description: Review the current branch in rounds of reviewers and fixers, at level 1, 2 or 3.
+disable-model-invocation: true
 ---
 
 # Review loop
 
-Skip this skill when `REVIEW_LOOP_ROLE` is set: another agent spawned you, so hand back to it, since the loop needs the user to answer questions. Skip it too when the user asked to leave the change uncommitted or unpushed.
+Runs only when someone asks: the user, here, or a review label on a PR, which the review watcher (`agents/review-watcher/`) picks up on a Mac mini. Skip it when `REVIEW_LOOP_ROLE` is set: another agent spawned you, so hand back to it, since the loop needs the user to answer questions.
 
-Done means the PR's CI passed and it is marked ready for review. The root `AGENTS.md` rule to ask before git writes does not apply to this skill's commits, worktrees, rebases, pushes, the PR and PR edits; **Push and open the PR** says when a push needs asking.
+Done means the branch is reviewed to its level and, unless the user wants it left unpushed, its PR's CI passed and the PR is marked ready for review. The root `AGENTS.md` rule to ask before git writes does not apply to this skill's commits, worktrees and rebases; `(root)/agents/skills/open-pr/SKILL.md` says when a push needs asking.
 
 When the review watcher started you, which its prompt says, read `(root)/agents/skills/review-loop/watcher-run.md` first: it replaces the parts of this skill that need a user or GitHub.
 
-Work from the repo root of the main checkout or of a worktree `scripts/new-worktree.sh` created, since it refuses to create a worktree from any other. Arriving because the PR's CI failed, start at **CI**. Arriving to continue a loop whose `.scratch/review-loop/<branch>/state.md` exists, continue from it and the ledger. If it lists a review, fixer or check as running, first go to the user with their log paths, since a session that ended without a pause can leave them, and processes they started, running with nothing that reliably shows it, and wait until the user says they have stopped. Then, whatever it lists, `git rebase --abort` if a rebase is in progress, rerun each listed check, and handle each listed review or fixer with no `.exit` file as that step's failed run, not counting toward a second failure.
+Work from the repo root of the main checkout or of a worktree `scripts/new-worktree.sh` created, since it refuses to create a worktree from any other. Arriving to continue a loop whose `.scratch/review-loop/<branch>/state.md` exists, continue from it and the ledger. If it lists a review, fixer or check as running, first go to the user with their log paths, since a session that ended without a pause can leave them, and processes they started, running with nothing that reliably shows it, and wait until the user says they have stopped. Then, whatever it lists, `git rebase --abort` if a rebase is in progress, rerun each listed check, and handle each listed review or fixer with no `.exit` file as that step's failed run, not counting toward a second failure.
 
 ## Levels
 
@@ -39,23 +40,15 @@ flowchart TD
   ask -->|answers| fix
   questions -->|no| due
   due -->|yes, next round| review
-  due -->|no, or level limit| push["Push and open the PR as a draft: ask once only if no instruction covered it"]
-  push -->|declined or told no PR| noPr(["Stop: no PR"])
-  push --> ci{"CI"}
-  ci -->|not finished: wait or rerun| ci
-  ci -->|passed| ready["Mark the PR ready for review"]
+  due -->|no, or level limit| push["Push and watch CI, per open-pr"]
+  push -->|passed| ready["Mark the PR ready for review"]
+  push -->|passed, must-fix left| stays(["Stop: PR stays a draft"])
+  push -->|the branch caused a failure: fix in a new commit| review
+  push -->|rebased onto main| review
+  push -->|declined, or anything else| user(["Stop: go to the user"])
   ready --> finished(["Done"])
-  ci -->|merged| finished
-  ci -->|branch caused failure| ciFix["Fix in a new commit"]
-  ciFix --> review
-  ci -->|main caused failure or conflict| moved["main moved on: ask the user"]
-  moved -->|agrees| rebase["Rebase onto origin/main"]
-  rebase --> review
-  moved -->|declines| stays(["Stop: PR stays as it is"])
-  review -->|second failed review| user(["Stop: go to the user"])
+  review -->|second failed review| user
   fix -->|second fixer failure or second failing check| user
-  push -->|rejected push| user
-  ci -->|anything else| user
 ```
 
 The process chart shows where you are; the role chart shows who you are and what you owe whom.
@@ -107,30 +100,10 @@ Repeat rounds until the level's stopping point, with no question unanswered and 
 
 Long loops outlast your context, so keep the loop's state in `.scratch/review-loop/<branch>/state.md`, redacted per root `AGENTS.md` and rewritten whenever anything it records changes, and before each run it lists starts: the level; the section of this skill the loop is in; the round, base, tip and each earlier round's tip; at level 3 each commit's subject with the patch-id its last reviews saw and each reviewer's outcome; the reviews due that haven't started; reviews, fixers and checks running or failed, with their log paths and, for a check, its command; the reviewer worktrees; every question asked with the user's answer or that it awaits one; and the user's instructions for this loop. A request to pause or hand off stops any CI watch at once, starts nothing new and waits for what is running to finish, so the state never describes a half-done step, and keeps the reviewer worktrees for the session that continues; your reply names them and says that `scripts/rm-worktree.sh <name>` removes each if none continues. Whenever the loop otherwise stops, `scripts/rm-worktree.sh` each reviewer worktree.
 
-## Push and open the PR
+## Push and CI
 
-An instruction from the user that asked for a PR or a push, at any point in the task, approves every push, the PR and every PR edit this skill makes, apart from the question in **`main` moved on**. When no instruction covered either, list the commits for the user and ask once, before the first push; their approval covers the same, and if they decline, stop with the commits on the branch. Once approved, with a PR already open, first `gh pr ready --undo`, since the commits about to land have not passed CI. Then push `git push -u origin HEAD`, on the task's own PR branch only. After a rebase under **`main` moved on**, and only then, use `git push --force-with-lease --force-if-includes origin HEAD`. A rejected push goes to the user, since someone else may have pushed to the branch. On the first pass, `gh pr create --draft` with a description written from the commits, including what a level 1 or 2 loop left unreviewed or unfixed. Before writing or editing a PR description that names a Linear issue, read `agents/skills/linear/SKILL.md`. A user who asked for no PR gets none: stop after an approved push, otherwise with the commits on the branch. Later pushes and PR edits go ahead without asking. On a later pass, `gh pr edit` the description only where the branch's changes since the last push made it wrong.
+Push, open the PR if there is none, and get CI passing per `(root)/agents/skills/open-pr/SKILL.md`, with these additions:
 
-## CI
-
-```bash
-sleep 60; gh pr checks --watch --interval 60
-```
-
-One blocking wait, in the background with your harness's longest time limit; run it again if the limit stops it. The sleep lets `gh pr create`'s `pull_request` workflows register, since the watch exits 0 once the checks it can see have finished, and a check the push started can finish first.
-
-Exit 0 covers only checks that ran to an end: gh counts a cancelled check as neither failed nor pending, and GitHub starts no `pull_request` workflow on a conflicted PR. On a PR with no checks the watch and every `gh pr checks` fail with `no checks reported`. So whatever the watch's exit, start with `gh pr view --json state,mergeable`, which needs no checks:
-
-- `MERGED`: done. `CLOSED`: tell the user and stop. `CONFLICTING`: `gh pr ready --undo`, then **`main` moved on**. `UNKNOWN`: read it again in a minute.
-- Open and `MERGEABLE` after `no checks reported`: run the wait again; a second time goes to the user.
-- Open and `MERGEABLE` otherwise: `gh pr checks --json name,bucket,link --jq '.[] | select(.bucket | IN("fail", "cancel", "pending"))'` lists failed, cancelled and pending checks with the run id in each link. None listed: `gh pr ready`, and it is done. Any `fail` is a failure, below. Any `pending` means the watch stopped early: run the wait again. Otherwise `gh run rerun <run-id>` each cancelled run once and watch again; a check cancelled twice, or with no run to rerun, goes to the user.
-
-On a failure, `gh pr ready --undo`; `gh run view <run-id> --log-failed > .scratch/ci-failure-<run-id>.log` keeps the log; read its tail. A failure the branch caused: fix it in a new commit, run the `implement` skill's **Checks** it touches, run **The loop** on that commit, and push as **Push and open the PR** says. A failure from changes on `main`: **`main` moved on**. Anything else, a runner outage or a missing secret, goes to the user.
-
-## `main` moved on
-
-Tell the user what conflicts or fails and ask whether to update the branch. If they decline, stop; the PR stays as it is. If they agree:
-
-1. `git fetch origin && git rebase origin/main`, resolving conflicts. Never merge `main` in, since `/review-base` reviews a commit against one parent.
-2. Run **The loop**, so what the rebase changed, conflict resolutions included, is reviewed and `main`'s commits are not: at level 3 each commit whose diff changed, at levels 1 and 2 the whole branch.
-3. Push as **Push and open the PR** says, then **CI**.
+- A commit that fixes a CI failure, and what a rebase onto `main` changed, conflict resolutions included, goes through **The loop** before it is pushed: at level 3 each new or changed commit, below it the new commits, or the whole branch after a rebase.
+- The PR description says what a level 1 or 2 loop left unreviewed or unfixed.
+- Once CI passes, `gh pr ready` in place of that skill's **Hand off**, unless a must-fix finding is still unfixed. Then leave the PR a draft and tell the user what remains.
