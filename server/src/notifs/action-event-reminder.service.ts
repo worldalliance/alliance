@@ -76,22 +76,21 @@ export class ActionEventReminderService {
 
       if (alreadyNotifiedUserIds.has(user.id)) continue;
 
+      // Dispatch holds a reminder until launch, and drops one that comes due
+      // longer than its lookback before then.
+      const scheduledFor = max([reminderSendTime, launch]);
       if (
-        await this.userAwayRangeService.isUserIdAway(user.id, reminderSendTime)
+        scheduledFor < windowStart ||
+        scheduledFor > windowEnd ||
+        scheduledFor.getTime() - reminderSendTime.getTime() >
+          NOTIFICATION_LOOKBACK_WINDOW_MS
       )
         continue;
 
-      if (reminderSendTime >= windowStart && reminderSendTime <= windowEnd) {
-        // Dispatch holds a reminder until launch, and drops one that comes due
-        // longer than its lookback before then.
-        const scheduledFor = max([reminderSendTime, launch]);
-        if (
-          scheduledFor.getTime() - reminderSendTime.getTime() >
-          NOTIFICATION_LOOKBACK_WINDOW_MS
-        )
-          continue;
-        plans.push({ user, group, scheduledFor });
-      }
+      if (await this.userAwayRangeService.isUserIdAway(user.id, scheduledFor))
+        continue;
+
+      plans.push({ user, group, scheduledFor });
     }
 
     return plans;
@@ -248,6 +247,10 @@ export class ActionEventReminderService {
     windowStart: Date,
     windowEnd: Date,
   ) {
+    // A reminder held until a launch in the window came due up to a lookback
+    // before that launch.
+    const dueFrom = `(CASE WHEN event."date" >= CAST(:ws AS timestamptz)
+      THEN CAST(:heldFrom AS timestamptz) ELSE CAST(:ws AS timestamptz) END)`;
     const idRows = await repo
       .createQueryBuilder("rg")
       .leftJoin("rg.memberActionEvent", "event")
@@ -257,20 +260,20 @@ export class ActionEventReminderService {
       .andWhere(
         new Brackets((qb) => {
           qb.where(
-            '(rg."timingMode" = :abs AND rg."sendAtAbsolute" BETWEEN :ws AND :we)',
+            `(rg."timingMode" = :abs AND rg."sendAtAbsolute" BETWEEN ${dueFrom} AND :we)`,
           )
             .orWhere(
               '(rg."timingMode" = :launch AND event."date" BETWEEN :ws AND :we)',
             )
             .orWhere(
-              '(rg."timingMode" = :range AND rg."send_range_start" <= :we AND rg."send_range_end" >= :ws)',
+              `(rg."timingMode" = :range AND rg."send_range_start" <= :we AND rg."send_range_end" >= ${dueFrom})`,
             )
             .orWhere(
               `(
                   rg."timingMode" = :relativerange
                   AND COALESCE(anchor."date", deadline."date") IS NOT NULL
                   AND (COALESCE(anchor."date", deadline."date") - (rg."relative_range_start_seconds_from_deadline" * interval '1 second')) <= :we
-                  AND (COALESCE(anchor."date", deadline."date") - (rg."relative_range_end_seconds_from_deadline" * interval '1 second')) >= :ws
+                  AND (COALESCE(anchor."date", deadline."date") - (rg."relative_range_end_seconds_from_deadline" * interval '1 second')) >= ${dueFrom}
                 )`,
             )
             .orWhere(
@@ -278,7 +281,7 @@ export class ActionEventReminderService {
                  rg."timingMode" = :from
                  AND COALESCE(anchor."date", deadline."date") IS NOT NULL
                  AND (COALESCE(anchor."date", deadline."date") - (rg."sendAtSecondsFromDeadline" * interval '1 second'))
-                   BETWEEN :ws AND :we
+                   BETWEEN ${dueFrom} AND :we
                )`,
             );
         }),
@@ -290,6 +293,9 @@ export class ActionEventReminderService {
         relativerange: ReminderGroupTimingMode.WithinRelativeRange,
         launch: ReminderGroupTimingMode.EventLaunch,
         ws: windowStart,
+        heldFrom: new Date(
+          windowStart.getTime() - NOTIFICATION_LOOKBACK_WINDOW_MS,
+        ),
         we: windowEnd,
       })
       .select("rg.id", "id")

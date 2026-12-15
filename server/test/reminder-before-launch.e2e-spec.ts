@@ -22,6 +22,7 @@ import {
   ContractEvent,
   ContractEventType,
 } from "src/user/entities/contract-event.entity";
+import { UserAwayRange } from "src/user/entities/user-away-range.entity";
 import { User } from "src/user/entities/user.entity";
 import { saveLiveCohortDecisions } from "./cohort-decision-fixtures";
 import {
@@ -162,6 +163,7 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
       "action_event",
       "action",
       "action_suite",
+      "user_away_range",
     ]) {
       await ctx.dataSource.query(`DELETE FROM ${table}`);
     }
@@ -236,6 +238,50 @@ describe("reminders for unlaunched and archived tasks (e2e)", () => {
     for (const plan of plans) {
       expect(plan.scheduledFor).toEqual(memberEvent.date);
     }
+  });
+
+  it("schedules a held reminder in any window that contains its launch", async () => {
+    const launch = fromNow({ hours: 2 });
+    const { memberEvent } = await createTask({ name: "Task", launch });
+    await createDueReminder(memberEvent, {
+      sendAtAbsolute: fromNow({ hours: 1 }),
+    });
+    await saveLiveCohortDecisions(ctx);
+    const reminders = ctx.app.get(ActionEventReminderService);
+    const scheduledTimes = async (startMinutes: number, endMinutes: number) => {
+      const entries = await reminders.getNotificationSchedule(
+        fromNow({ minutes: startMinutes }),
+        fromNow({ minutes: endMinutes }),
+      );
+      return [...new Set(entries.map((e) => e.scheduledFor.getTime()))];
+    };
+
+    expect(await scheduledTimes(0, 180)).toEqual([launch.getTime()]);
+    expect(await scheduledTimes(90, 180)).toEqual([launch.getTime()]);
+    expect(await scheduledTimes(0, 90)).toEqual([]);
+    expect(await scheduledTimes(150, 180)).toEqual([]);
+  });
+
+  it("skips a group lead who is away by the launch a reminder was held for", async () => {
+    const { memberEvent } = await createTask({
+      name: "Task",
+      launch: fromNow({ minutes: -1 }),
+    });
+    await createDueReminder(memberEvent, {
+      cohortType: ReminderCohortType.GroupLeadsWithUncompleted,
+      textMessage: "#{nmembers} behind",
+    });
+    const awayRanges = ctx.dataSource.getRepository(UserAwayRange);
+    const away = await awayRanges.save({
+      userId: ctx.testUserId,
+      startDate: fromNow({ minutes: -3 }),
+      endDate: fromNow({ days: 1 }),
+    });
+
+    expect(await dispatch()).toEqual([]);
+
+    await awayRanges.delete(away.id);
+    expect(await dispatch()).toEqual(["1 behind"]);
   });
 
   it("refuses to create or update a reminder that would send before launch", async () => {
