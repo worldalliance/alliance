@@ -1,13 +1,20 @@
 import { BadRequestException } from "@nestjs/common";
 import {
+  loadedReminderGroupMemberActionEvent,
+  offsetTimeFromSeconds,
   ReminderGroup,
   ReminderGroupTimingMode,
 } from "src/actions/entities/reminder-group.entity";
 
-/** Rejects a group, deadline attached, whose timing could never compute a send time. */
+/**
+ * Rejects a group, deadline attached, whose timing could never compute a send
+ * time or could send before its task launches.
+ */
 export function assertReminderGroupSendable(
   group: Pick<
     ReminderGroup,
+    | "id"
+    | "memberActionEvent"
     | "timingMode"
     | "deadlineEvent"
     | "timingAnchorEvent"
@@ -19,10 +26,19 @@ export function assertReminderGroupSendable(
     | "relative_range_end_seconds_from_deadline"
   >,
 ): void {
-  const requireDeadlineOrAnchor = () => {
-    if (!group.deadlineEvent && !group.timingAnchorEvent) {
+  const referenceDate = () => {
+    const event = group.timingAnchorEvent ?? group.deadlineEvent;
+    if (!event) {
       throw new BadRequestException(
         "Deadline or anchor event is required for relative timing modes",
+      );
+    }
+    return event.date;
+  };
+  const requireFromLaunch = (earliestSend: Date) => {
+    if (earliestSend < loadedReminderGroupMemberActionEvent(group).date) {
+      throw new BadRequestException(
+        "This reminder would send before the task launches. Choose a later send time.",
       );
     }
   };
@@ -48,6 +64,7 @@ export function assertReminderGroupSendable(
       if (group.sendAtAbsolute == null) {
         throw new BadRequestException("Absolute timing requires a send time");
       }
+      requireFromLaunch(group.sendAtAbsolute);
       return;
     case ReminderGroupTimingMode.FromDeadline:
       if (group.sendAtSecondsFromDeadline == null) {
@@ -55,7 +72,9 @@ export function assertReminderGroupSendable(
           "From-deadline timing requires an offset from the deadline",
         );
       }
-      requireDeadlineOrAnchor();
+      requireFromLaunch(
+        offsetTimeFromSeconds(referenceDate(), group.sendAtSecondsFromDeadline),
+      );
       return;
     case ReminderGroupTimingMode.WithinRange:
       if (group.send_range_start == null || group.send_range_end == null) {
@@ -63,6 +82,7 @@ export function assertReminderGroupSendable(
           "Send range timing requires a start and an end",
         );
       }
+      requireFromLaunch(group.send_range_start);
       return;
     case ReminderGroupTimingMode.WithinRelativeRange:
       if (
@@ -73,7 +93,12 @@ export function assertReminderGroupSendable(
           "Relative range timing requires a start and an end",
         );
       }
-      requireDeadlineOrAnchor();
+      requireFromLaunch(
+        offsetTimeFromSeconds(
+          referenceDate(),
+          group.relative_range_start_seconds_from_deadline,
+        ),
+      );
       return;
     case ReminderGroupTimingMode.EventLaunch:
       return;
