@@ -87,7 +87,8 @@ locals {
       parameters           = []
       max_session_duration = 10800
     }
-    # deploy-thursday.yaml's branch selection and the smoke checks' login.
+    # deploy-thursday.yaml's branch selection, the smoke checks' login, and
+    # thursday-demo.yaml's check that main is live and its agent's login.
     # Not an environment role: deploy-environment.yaml's smoke checks run for
     # every deployment, so they can't name thursday's environment.
     thursday = {
@@ -96,6 +97,7 @@ locals {
       workflows = { "${local.github_sub_prefix}:ref:refs/heads/main" = [
         "${local.github_repo}/.github/workflows/deploy-thursday.yaml@refs/heads/main",
         "${local.github_repo}/.github/workflows/deploy-environment.yaml@refs/heads/main",
+        "${local.github_repo}/.github/workflows/thursday-demo.yaml@refs/heads/main",
       ] }
       parameters           = ["thursday/ci/BASIC_AUTH"]
       max_session_duration = 3600

@@ -1,11 +1,11 @@
 ---
 name: demo-engagement
-description: Read before populating local staging actions with demo engagement — members completing, withdrawing, or dismissing, staff updates, and closing old actions.
+description: Read before populating local or thursday staging actions with demo engagement — members completing, withdrawing, or dismissing, staff updates, and closing old actions.
 ---
 
 # Demo engagement
 
-Each run plays the members and staff of existing local actions. Activity accumulates across runs. Follow the Conventions and Server sections of `(root)/agents/skills/demo-action/SKILL.md`, then the steps below.
+Each run plays the members and staff of existing actions, local or on thursday. Activity accumulates across runs. Follow the Conventions and Server sections of `(root)/agents/skills/demo-action/SKILL.md`, then the steps below.
 
 ## 1. Target
 

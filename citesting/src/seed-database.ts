@@ -72,7 +72,7 @@ const loadSeedData = async (database: string, onSpawn?: OnSpawn) => {
 };
 
 // Migrations stamp their own rows with NOW(), so only the dump's tables move.
-const shiftTimestamps = ({
+const shiftTimestamps = async ({
   database,
   tables,
   onSpawn,
@@ -84,31 +84,12 @@ const shiftTimestamps = ({
   psql({
     database,
     onSpawn,
-    args: [
-      "-c",
-      `
-    DO $$
-    DECLARE
-      r RECORD;
-      delta INTERVAL := NOW() - '${SEED_REFERENCE_DATE}'::timestamptz;
-    BEGIN
-      FOR r IN
-        SELECT table_name, column_name
-        FROM information_schema.columns
-        WHERE table_schema = 'public'
-          AND table_name IN (${tables.map((table) => `'${table}'`).join(", ")})
-          AND data_type IN ('timestamp with time zone',
-                            'timestamp without time zone')
-      LOOP
-        EXECUTE format(
-          'UPDATE %I SET %I = %I + $1 WHERE %I IS NOT NULL',
-          r.table_name, r.column_name, r.column_name, r.column_name
-        ) USING delta;
-      END LOOP;
-    END
-    $$;
-  `,
-    ],
+    args: ["-X", "-v", "ON_ERROR_STOP=1", "-1"],
+    stdin: [
+      `SELECT set_config('alliance.shift_by', (NOW() - '${SEED_REFERENCE_DATE}'::timestamptz)::text, true);`,
+      `SELECT set_config('alliance.shift_only', '${tables.join(",")}', true);`,
+      await fs.readFile(path.join(__dirname, "shift-timestamps.sql"), "utf8"),
+    ].join("\n"),
   });
 
 /**

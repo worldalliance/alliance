@@ -1,6 +1,6 @@
 ---
 name: demo-action
-description: Read before creating a demo action in the local staging database and deploying it to every member.
+description: Read before creating a demo action in the local staging database or on thursday and deploying it to every member.
 ---
 
 # Demo action
@@ -11,7 +11,7 @@ Each run invents one action and launches it to the whole Alliance through the lo
 
 Shared with `demo-engagement`.
 
-These skills are for staging data only: they write to the local db, which no member ever sees, so write without asking first and report afterward. Content is realistic, inventive, and now and then funny: believable Alliance work, written by someone who enjoys the job.
+These skills are for staging data only: they write to the local db, or to thursday when the invoker names it, which no member ever sees, so write without asking first and report afterward. On thursday, `thursday.md` beside this file replaces the Server section, token minting and db queries. Content is realistic, inventive, and now and then funny: believable Alliance work, written by someone who enjoys the job.
 
 Everything goes through the API so the server's validation and side effects run. `GET /openapi.yaml` gives request bodies, but it marks some required fields optional; the bodies these skills name are the ones the server actually demands. Calls run as a user with a token from `(cd server && ../scripts/with-secrets.sh server bun ../agents/skills/playwright/mint-token.ts <userId>)`: admin calls as any `admin = true` user, member calls as that member. Queries follow `(root)/agents/skills/local-db/SKILL.md`. An action's status now is its latest `action_event` dated up to now (ignoring deleted ones), and that status began on that event's date. Logs go in `.scratch/`. When a step needs a script, such as listing past actions or printing a form as text, reuse one from `.scratch/demo/` or write it there when none exists.
 
