@@ -1,128 +1,148 @@
-import { ActionReviewerIcon } from "@alliance/shared/client";
+import { ActionDto, ProjectPageContentDto } from "@alliance/shared/client";
 import { useActionHandlers } from "@alliance/shared/lib/actionPage";
-import { showActionPageTaskSection } from "@alliance/shared/lib/actionPageTaskPanel";
 import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
-import { nameListSeparator } from "@alliance/shared/lib/nameList";
-import useActivities, {
-  ActivityList,
-  UseActivitiesProps,
-  useRefreshActivities,
-} from "@alliance/shared/lib/useActivities";
-import { cn } from "@alliance/shared/styles/util";
+import { buildProjectTimeline } from "@alliance/shared/lib/projectTimeline";
+import { useRefreshActivities } from "@alliance/shared/lib/useActivities";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Keyboard,
-  Linking,
-  Pressable,
-  RefreshControl,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ReactNode, Ref, useCallback, useRef, useState } from "react";
+import { ActivityIndicator, Image, RefreshControl, View } from "react-native";
+import { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import ActionEventsPanel from "../../../../components/ActionEventsPanel";
-import ActionPageTaskPanel from "../../../../components/ActionPageTaskPanel";
-import AppMarkdownWrapper from "../../../../components/AppMarkdownWrapper";
-import Comments from "../../../../components/Comments";
+import ActionContributors from "../../../../components/actionPage/ActionContributors";
+import ActionTabs, {
+  ActionTabId,
+  actionActivities,
+  initialActionTab,
+} from "../../../../components/actionPage/ActionTabs";
 import KeyboardAwareScrollView from "../../../../components/KeyboardAwareScrollView";
+import ProjectTimeline from "../../../../components/projectPage/ProjectTimeline";
 import BackButton from "../../../../components/system/BackButton";
 import Button, { ButtonColor } from "../../../../components/system/Button";
-import LinkedInIcon from "../../../../components/system/LinkedInIcon";
 import Text, {
   FontFamily,
   FontWeight,
 } from "../../../../components/system/Text";
-import UserActivityCard from "../../../../components/UserActivityCard";
 import { colors } from "../../../../lib/style/colors";
 import { useTabBarScrollInsets } from "../../../../lib/tabBarInset";
+import { useProjectPage } from "../../../../lib/useProjectPage";
 
-const ReviewerIcon = ({ icon }: { icon: ActionReviewerIcon }) => {
-  switch (icon) {
-    case "linkedin":
-      return (
-        <View className="mr-1">
-          <LinkedInIcon size={14} />
-        </View>
-      );
-    default:
-      icon satisfies never;
-      return null;
-  }
-};
+const OPEN_TASK_SCROLL_MARGIN = 16;
 
-const openReviewerLink = (url: string) => {
-  Linking.openURL(url).catch((err) => {
-    console.error("Failed to open reviewer link", err);
-  });
-};
-
-type TabId = "task" | "activity" | "description" | "comments";
-
-const tabs: { id: TabId; label: string }[] = [
-  { id: "task", label: "Task" },
-  { id: "activity", label: "Activity" },
-  { id: "description", label: "Description" },
-  { id: "comments", label: "Comments" },
-];
-
-const actionActivities = (actionId: number) =>
-  ({
-    list: ActivityList.Action,
-    objectId: actionId,
-    comments: true,
-  }) satisfies UseActivitiesProps;
-
-interface ActivityTabContentProps {
-  actionId: number;
-}
-
-function ActivityTabContent({ actionId }: ActivityTabContentProps) {
-  const { activities, handleLikeActivity, loading } = useActivities(
-    actionActivities(actionId),
-  );
-
-  if (loading) {
-    return (
-      <View className="py-8 items-center">
-        <ActivityIndicator size="small" color={colors.green} />
-      </View>
-    );
-  }
-
-  if (activities.length === 0) {
-    return (
-      <View className="py-8 items-center">
-        <Text className="text-zinc-500">No activity yet</Text>
-      </View>
-    );
-  }
-
+function PageHeader({
+  image,
+  above,
+  title,
+  summary,
+}: {
+  image: string | null | undefined;
+  above?: string;
+  title: string;
+  summary: string | null | undefined;
+}) {
   return (
-    <View>
-      {activities.map((activity) => (
-        <View key={activity.id} className="-mx-4 border-b-3 border-zinc-100">
-          <UserActivityCard
-            activity={activity}
-            handleLike={handleLikeActivity}
-          />
+    <>
+      {image && (
+        <Image
+          source={{ uri: image }}
+          className="w-full h-48 bg-zinc-200"
+          resizeMode="cover"
+        />
+      )}
+      <View className="px-4 pt-4">
+        <View className="self-start mb-4">
+          <BackButton fallbackRoute="/actions" />
         </View>
-      ))}
-    </View>
+        {above && (
+          <Text
+            className="text-lg text-green-800 mb-1"
+            weight={FontWeight.Semibold}
+          >
+            {above}
+          </Text>
+        )}
+        <Text
+          className="text-2xl text-zinc-900 mb-2"
+          family={FontFamily.Serif}
+          weight={FontWeight.Semibold}
+          accessibilityRole="header"
+        >
+          {title}
+        </Text>
+        {summary && <Text className="mb-1 text-zinc-600">{summary}</Text>}
+      </View>
+    </>
   );
 }
 
+function ProjectLayout({
+  content,
+  openAction,
+  tabs,
+  openItemRef,
+}: {
+  content: ProjectPageContentDto;
+  openAction: ActionDto;
+  tabs: ReactNode;
+  openItemRef: Ref<View>;
+}) {
+  const timeline = buildProjectTimeline({
+    content,
+    openActionId: openAction.id,
+    now: new Date(),
+  });
+  return (
+    <>
+      <PageHeader
+        image={content.header.image}
+        title={content.header.name}
+        summary={content.header.summary}
+      />
+      <View className="p-4 mt-2">
+        <ProjectTimeline
+          timeline={timeline}
+          openItemRef={timeline.openIndex > 0 ? openItemRef : undefined}
+          openContent={
+            <View>
+              {openAction.shortDescription &&
+                openAction.shortDescription !== content.header.summary && (
+                  <Text className="mb-2 text-zinc-600">
+                    {openAction.shortDescription}
+                  </Text>
+                )}
+              <ActionContributors action={openAction} />
+              {tabs}
+            </View>
+          }
+        />
+      </View>
+    </>
+  );
+}
+
+// A deep link to another action can reuse this screen with new params, so the
+// page's state is keyed on the action.
 export default function ActionDetailScreen() {
-  const tabBarScrollInsets = useTabBarScrollInsets();
   const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
-  const [activeTab, setActiveTab] = useState<TabId>(
-    tabs.find((t) => t.id === tab)?.id ?? "task",
+  return <ActionPage key={id} urlActionId={parseInt(id)} tab={tab} />;
+}
+
+function ActionPage({
+  urlActionId,
+  tab,
+}: {
+  urlActionId: number;
+  tab: string | undefined;
+}) {
+  const tabBarScrollInsets = useTabBarScrollInsets();
+  const [activeTab, setActiveTab] = useState<ActionTabId>(
+    initialActionTab(tab),
   );
   const [refreshing, setRefreshing] = useState(false);
   const refreshActivities = useRefreshActivities();
 
   const reloadTasks = useInvalidateActions();
 
+  const page = useProjectPage(urlActionId);
   const {
     action,
     loading,
@@ -130,27 +150,55 @@ export default function ActionDetailScreen() {
     onCompleteAction,
     onOptOutAction,
     onDeadlinePassed,
-  } = useActionHandlers(parseInt(id), true, reloadTasks);
+  } = useActionHandlers(
+    page.data?.openAction.id ?? urlActionId,
+    true,
+    reloadTasks,
+  );
+
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const contentRef = useRef<View>(null);
+  const openItemRef = useRef<View>(null);
+  const scrolledToOpenTask = useRef(false);
+
+  // A page opened on a later task, as from a push notification or the task
+  // queue, starts at that task rather than at the project's oldest one.
+  const scrollToOpenTask = useCallback(() => {
+    const content = contentRef.current;
+    const openItem = openItemRef.current;
+    if (scrolledToOpenTask.current || !content || !openItem) return;
+    scrolledToOpenTask.current = true;
+    openItem.measureLayout(content, (_x, y) => {
+      if (y > OPEN_TASK_SCROLL_MARGIN) {
+        scrollRef.current?.scrollTo({
+          y: y - OPEN_TASK_SCROLL_MARGIN,
+          animated: false,
+        });
+      }
+    });
+  }, []);
 
   const onRefresh = useCallback(async () => {
     if (!action) return;
     setRefreshing(true);
     try {
-      await refetchAction();
-      if (activeTab === "activity") {
-        await refreshActivities(actionActivities(action.id));
-      }
+      await Promise.all([
+        refetchAction(),
+        page.refetch(),
+        activeTab === "activity" &&
+          refreshActivities(actionActivities(action.id)),
+      ]);
     } finally {
       setRefreshing(false);
     }
-  }, [action, refetchAction, refreshActivities, activeTab]);
+  }, [action, refetchAction, page, refreshActivities, activeTab]);
 
   const onAlreadySubmitted = useCallback(() => {
     void refetchAction();
     reloadTasks();
   }, [refetchAction, reloadTasks]);
 
-  if (loading) {
+  if (loading || page.isPending) {
     return (
       <View className="flex-1 justify-center items-center p-5 bg-white">
         <ActivityIndicator size="large" color={colors.green} />
@@ -159,7 +207,7 @@ export default function ActionDetailScreen() {
     );
   }
 
-  if (!action) {
+  if (!action || !page.data) {
     return (
       <View className="flex-1 justify-center items-center p-5 bg-white">
         <Text className="text-red-500 mb-5 text-center">
@@ -174,205 +222,62 @@ export default function ActionDetailScreen() {
     );
   }
 
-  const renderTabContent = () => {
-    switch (activeTab) {
-      case "task":
-        return (
-          <View>
-            {showActionPageTaskSection(action) ? (
-              <View>
-                <Text
-                  className="mb-4 text-xl text-zinc-900"
-                  weight={FontWeight.Semibold}
-                  accessibilityRole="header"
-                >
-                  Task
-                </Text>
-                <ActionPageTaskPanel
-                  action={action}
-                  onCompleteAction={onCompleteAction}
-                  onOptOutAction={onOptOutAction}
-                  onDeadlinePassed={onDeadlinePassed}
-                  onAlreadySubmitted={onAlreadySubmitted}
-                />
-              </View>
-            ) : (
-              <View className="py-8 items-center">
-                <Text className="text-zinc-500">
-                  This action is still being planned
-                </Text>
-              </View>
-            )}
-          </View>
-        );
+  const { projectLayout, content } = page.data;
+  if (projectLayout && !content) {
+    throw new Error(`project page for action ${urlActionId} has no content`);
+  }
 
-      case "activity":
-        return <ActivityTabContent actionId={action.id} />;
-
-      case "description":
-        return (
-          <View>
-            <AppMarkdownWrapper>{action.body}</AppMarkdownWrapper>
-          </View>
-        );
-
-      case "comments":
-        return (
-          <Comments
-            objectId={action.id}
-            type="action"
-            showForm={!action.viewer?.staffPreview}
-          />
-        );
-
-      default:
-        return null;
-    }
-  };
+  const tabs = (
+    <ActionTabs
+      action={action}
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      onCompleteAction={onCompleteAction}
+      onOptOutAction={onOptOutAction}
+      onDeadlinePassed={onDeadlinePassed}
+      onAlreadySubmitted={onAlreadySubmitted}
+    />
+  );
 
   return (
-    <>
-      <KeyboardAwareScrollView
-        {...tabBarScrollInsets}
-        className="bg-white"
-        keyboardShouldPersistTaps="handled"
-        testID="vr-action-detail-ready"
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      >
-        {action.image && (
-          <Image
-            source={{ uri: action.image }}
-            className="w-full h-48 bg-zinc-200"
-            resizeMode="cover"
+    <KeyboardAwareScrollView
+      ref={scrollRef}
+      {...tabBarScrollInsets}
+      className="bg-white"
+      keyboardShouldPersistTaps="handled"
+      testID="vr-action-detail-ready"
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    >
+      <View ref={contentRef} onLayout={content ? scrollToOpenTask : undefined}>
+        {content ? (
+          <ProjectLayout
+            content={content}
+            openAction={action}
+            tabs={tabs}
+            openItemRef={openItemRef}
           />
+        ) : (
+          <>
+            <PageHeader
+              image={action.image}
+              above={action.project?.name}
+              title={action.name}
+              summary={action.shortDescription}
+            />
+            <View className="px-4 pb-4">
+              <ActionContributors action={action} />
+              {action.events && action.events.length > 0 && (
+                <View className="mb-6">
+                  <ActionEventsPanel action={action} />
+                </View>
+              )}
+              {tabs}
+            </View>
+          </>
         )}
-        <View className="p-4">
-          <View className="self-start mb-4">
-            <BackButton fallbackRoute="/actions" />
-          </View>
-          {action.project && (
-            <Text
-              className="text-lg text-green-800 mb-1"
-              weight={FontWeight.Semibold}
-            >
-              {action.project.name}
-            </Text>
-          )}
-          <Text
-            className="text-2xl text-zinc-900 mb-2"
-            family={FontFamily.Serif}
-            weight={FontWeight.Semibold}
-          >
-            {action.name}
-          </Text>
-          {action.shortDescription && (
-            <Text className="mb-1 text-zinc-600">
-              {action.shortDescription}
-            </Text>
-          )}
-          {(!!action.authors?.length || action.reviewers.length > 0) && (
-            <View className="mb-6">
-              {action.authors && action.authors.length > 0 && (
-                <View className="flex-row flex-wrap items-center">
-                  <Text className="text-zinc-500 text-sm">By </Text>
-                  {action.authors.map((author, i) => (
-                    <View key={author.id} className="flex-row items-center">
-                      <Pressable
-                        onPress={() => router.push(`/member/${author.id}`)}
-                      >
-                        <Text className="text-zinc-500 underline text-sm">
-                          {author.displayName}
-                        </Text>
-                      </Pressable>
-                      {i < action.authors!.length - 1 && (
-                        <Text className="text-zinc-500 text-sm">
-                          {nameListSeparator(i, action.authors!.length)}
-                        </Text>
-                      )}
-                    </View>
-                  ))}
-                </View>
-              )}
-              {action.reviewers.length > 0 && (
-                <View
-                  className={cn(
-                    "flex-row flex-wrap items-center",
-                    !!action.authors?.length && "mt-1",
-                  )}
-                >
-                  <Text className="text-zinc-500 text-sm">Reviewed by </Text>
-                  {action.reviewers.map((reviewer, i) => (
-                    <View key={i} className="flex-row items-center">
-                      {reviewer.url ? (
-                        <Pressable
-                          className="flex-row items-center"
-                          onPress={() => openReviewerLink(reviewer.url!)}
-                        >
-                          {reviewer.icon && (
-                            <ReviewerIcon icon={reviewer.icon} />
-                          )}
-                          <Text className="text-zinc-500 underline text-sm">
-                            {reviewer.name}
-                          </Text>
-                        </Pressable>
-                      ) : (
-                        <>
-                          {reviewer.icon && (
-                            <ReviewerIcon icon={reviewer.icon} />
-                          )}
-                          <Text className="text-zinc-500 text-sm">
-                            {reviewer.name}
-                          </Text>
-                        </>
-                      )}
-                      {i < action.reviewers.length - 1 && (
-                        <Text className="text-zinc-500 text-sm">
-                          {nameListSeparator(i, action.reviewers.length)}
-                        </Text>
-                      )}
-                    </View>
-                  ))}
-                </View>
-              )}
-            </View>
-          )}
-          {action.events && action.events.length > 0 && (
-            <View className="mb-6">
-              <ActionEventsPanel action={action} />
-            </View>
-          )}
-
-          <View className="flex-row border-b border-zinc-200 mb-4 w-full">
-            {tabs.map((tab) => (
-              <TouchableOpacity
-                key={tab.id}
-                onPress={() => {
-                  Keyboard.dismiss();
-                  setActiveTab(tab.id);
-                }}
-                className={cn(
-                  "py-2 items-center grow",
-                  activeTab === tab.id && "border-b-2 border-green",
-                )}
-                activeOpacity={0.7}
-              >
-                <Text
-                  className={cn(
-                    "text-sm",
-                    activeTab === tab.id ? "text-green" : "text-zinc-500",
-                  )}
-                  weight={FontWeight.Medium}
-                >
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <View className="pb-10">{renderTabContent()}</View>
-        </View>
-      </KeyboardAwareScrollView>
-    </>
+      </View>
+    </KeyboardAwareScrollView>
   );
 }

@@ -130,6 +130,7 @@ mock.module("expo-secure-store", () => ({
 mock.module("lucide-react-native", () => ({
   ArrowRight: () => null,
   BookText: () => null,
+  ChevronRight: () => null,
   ClipboardList: () => null,
   ExternalLink: () => null,
   FileText: () => null,
@@ -143,5 +144,13 @@ mock.module("lucide-react-native", () => ({
   User: () => null,
   UserPlus: () => null,
   X: () => null,
+}));
+// react-native-reanimated reaches for native modules on import.
+mock.module("react-native-reanimated", () => ({
+  default: { View: Host },
+  Easing: { out: () => () => 0, cubic: () => 0 },
+  useSharedValue: (value: number) => ({ value }),
+  useAnimatedStyle: () => ({}),
+  withTiming: (value: number) => value,
 }));
 /* eslint-enable no-restricted-properties */
