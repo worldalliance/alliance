@@ -149,10 +149,6 @@ export class ActionVisibilityService {
       return true;
     }
 
-    if (!action.cohortExpression) {
-      return false;
-    }
-
     const shared = session ?? new CohortResolutionSession();
     if (
       (
@@ -282,7 +278,12 @@ export class ActionVisibilityService {
     ]);
 
     const session = new CohortResolutionSession();
-    if (actions.some((action) => action.cohortExpression)) {
+    if (
+      actions.some(
+        (action) =>
+          action.visibilityMode === VisibilityMode.ParticipatingGroups,
+      )
+    ) {
       await this.cohortAdmissionService.prefetchAdmittedActionIds(
         users.filter((user) => !user.admin).map((user) => user.id),
         session,

@@ -102,7 +102,7 @@ describe("TaskDetailsForm suites", () => {
     expect(screen.queryByText(/^Clear this task's prerequisites/)).toBeNull();
   });
 
-  it("still says nobody sees a Participating groups task with no conditions in a partitioned suite", () => {
+  it("says the partition decides who takes part in a Participating groups task too", () => {
     renderForm({
       form: {
         suiteId: 3,
@@ -113,8 +113,6 @@ describe("TaskDetailsForm suites", () => {
     });
     within(
       screen.getByRole("group", { name: "Participating members" }),
-    ).getByText(
-      "No conditions, so no members match, and nobody sees it once launched.",
-    );
+    ).getByText("The suite's partition decides who takes part.");
   });
 });

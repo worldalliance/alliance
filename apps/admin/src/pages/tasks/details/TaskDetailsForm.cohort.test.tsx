@@ -7,7 +7,7 @@ describe("TaskDetailsForm cohort", () => {
   it("says what an empty cohort means under each visibility", () => {
     renderForm({ form: { visibilityMode: "participating_groups" } });
     within(rules("Participating members")).getByText(
-      "No conditions, so no members match, and nobody sees it once launched.",
+      "No conditions, so no members match. Once launched, only members already admitted see it.",
     );
 
     cleanup();
