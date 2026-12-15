@@ -56,12 +56,7 @@ const RAIL_STYLE = {
     "translate 100ms ease-in-out",
     "transform 100ms ease-in-out",
     transition(flowMotion.nav, "width"),
-    transition(flowMotion.recolor, "background-color", "color"),
   ].join(", "),
-};
-const STROKE_STYLE = { transition: transition(flowMotion.recolor, "opacity") };
-const ITEM_RECOLOR_STYLE = {
-  transition: transition(flowMotion.recolor, "color", "background-color"),
 };
 const LABEL_STYLE = { transition: transition(flowMotion.fade, "opacity") };
 
@@ -106,7 +101,7 @@ const NavbarVertical: React.FC<{
   const { isAuthenticated, user } = useAuth();
   const navbarOptions = useContext(NavbarOptionsContext);
   const noBorder = navbarOptions?.options?.noBorder ?? false;
-  const { immersive: collapsed, success } = useImmersiveChrome();
+  const { immersive: collapsed } = useImmersiveChrome();
   const location = useLocation();
 
   const { pendingCommunityInvites } = useIncomingCommunityInvites();
@@ -210,7 +205,6 @@ const NavbarVertical: React.FC<{
           "fixed top-0 left-0 h-screen w-screen sm:w-[clamp(14rem,18vw,17rem)]",
           "max-md:top-(--impersonation-bar-height) max-md:h-[calc(100vh-var(--impersonation-bar-height))]",
           whiteBackground ? "bg-white" : "bg-page",
-          success && "bg-green text-white",
           "flex flex-col",
           !noBorder && "border-r border-zinc-200",
           collapsed && "md:border-r-transparent",
@@ -231,10 +225,7 @@ const NavbarVertical: React.FC<{
             aria-hidden
             className={cn(
               "absolute -right-px top-[calc(var(--navbar-top-bar-height)-1px)] bottom-0 hidden w-px bg-zinc-200 md:block",
-              success && "opacity-0",
-              REDUCED_MOTION,
             )}
-            style={STROKE_STYLE}
           />
         )}
         {/* Close button on mobile */}
@@ -282,11 +273,6 @@ const NavbarVertical: React.FC<{
                     currentLocation === item.page
                       ? "bg-zinc-200/80 text-black"
                       : "text-zinc-700 hover:bg-zinc-100",
-                    success &&
-                      (currentLocation === item.page
-                        ? "bg-white/20 text-white"
-                        : "text-white/80 hover:bg-white/10"),
-                    REDUCED_MOTION,
                   )}
                   onClick={() => setOpen(false)}
                   title={
@@ -296,7 +282,6 @@ const NavbarVertical: React.FC<{
                         : item.page
                       : undefined
                   }
-                  style={ITEM_RECOLOR_STYLE}
                 >
                   <div className="relative flex items-center gap-x-3">
                     {getIcon(item.page, 20)}

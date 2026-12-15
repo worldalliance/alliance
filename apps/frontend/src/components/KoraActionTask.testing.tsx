@@ -5,6 +5,7 @@ import {
   TaskFlowCompletionProvider,
   useHeldWhileTaskCompletes,
 } from "@alliance/shared/lib/TaskFlowCompletionContext";
+import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
@@ -54,6 +55,8 @@ export const kora = {
   /** The member's answers to any other form a condition reads. */
   sourceAnswersReply: noSourceAnswers,
   member: testAuthUser,
+  /** The member's task list. */
+  todo: [] as ReturnType<typeof makeAction>[],
 };
 
 export const SENTENCE = "I reviewed 2 transcripts about online safety.";
@@ -97,6 +100,7 @@ export const INTRO_KEY = `kora-intro-seen:${testAuthUser.id}:${action.id}`;
 export function serveKoraTask() {
   serveApi(
     routes({
+      "GET /actions/loggedIn": () => Response.json(kora.todo),
       [`GET /actions/slug/${action.id}`]: () =>
         Response.json({
           ...action,
@@ -256,6 +260,7 @@ export function serveKoraTask() {
       validatorReply: passingValidator,
       sourceAnswersReply: noSourceAnswers,
       member: testAuthUser,
+      todo: [],
     });
     localStorage.setItem(INTRO_KEY, "true");
   });
@@ -295,9 +300,11 @@ export const renderTask = (shown: ReturnType<typeof makeAction>) =>
         >
           <AuthContext.Provider value={authValue({ user: kora.member })}>
             <NavbarOptionsProvider>
-              <TaskFlowCompletionProvider>
-                <Tasks action={shown} />
-              </TaskFlowCompletionProvider>
+              <TaskFlowReturnProvider>
+                <TaskFlowCompletionProvider>
+                  <Tasks action={shown} />
+                </TaskFlowCompletionProvider>
+              </TaskFlowReturnProvider>
               <Where />
             </NavbarOptionsProvider>
           </AuthContext.Provider>

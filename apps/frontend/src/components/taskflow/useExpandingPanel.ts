@@ -8,19 +8,30 @@ export const TASK_FLOW_ORIGIN = "task-flow-origin";
 const OPEN = "inset(0px round 0px)";
 
 /** A clip-path that shows only the part of `panel` over `origin`. */
-function clipTo(panel: HTMLElement, origin: Element): string {
+export function clipTo(
+  panel: Element,
+  origin: Element,
+  corners = "6px",
+): string {
   const p = panel.getBoundingClientRect();
   const o = origin.getBoundingClientRect();
   const px = (n: number) => `${Math.max(0, n)}px`;
-  return `inset(${px(o.top - p.top)} ${px(p.right - o.right)} ${px(p.bottom - o.bottom)} ${px(o.left - p.left)} round 6px)`;
+  return `inset(${px(o.top - p.top)} ${px(p.right - o.right)} ${px(p.bottom - o.bottom)} ${px(o.left - p.left)} round ${corners})`;
 }
 
 /**
  * Grows the panel out of the task container it opened from, and shrinks it
- * back before it closes. `anchorRef` sits inside that container.
+ * back before it closes. `anchorRef` sits inside that container. While
+ * `opensInPlace` is true the panel fades in where it stands instead, taking
+ * over from another task's panel; opening resets it.
  */
-export function useExpandingPanel(anchorRef: RefObject<HTMLElement | null>) {
+export function useExpandingPanel(
+  anchorRef: RefObject<HTMLElement | null>,
+  opensInPlace?: RefObject<boolean>,
+) {
   const panel = useRef<HTMLDivElement | null>(null);
+  // StrictMode attaches a ref twice, so the element that took the flag keeps it.
+  const openedInPlace = useRef<HTMLDivElement | null>(null);
 
   const origin = useCallback(
     () =>
@@ -33,16 +44,28 @@ export function useExpandingPanel(anchorRef: RefObject<HTMLElement | null>) {
   const panelRef = useCallback(
     (element: HTMLDivElement | null) => {
       panel.current = element;
-      const from = origin();
-      if (!element || !from || prefersReducedMotion()) return;
+      if (!element) return;
+      if (opensInPlace?.current) {
+        opensInPlace.current = false;
+        openedInPlace.current = element;
+      }
+      const inPlace = openedInPlace.current === element;
+      const from = inPlace ? null : origin();
+      if ((!inPlace && !from) || prefersReducedMotion()) return;
       element.style.transition = "none";
-      element.style.clipPath = clipTo(element, from);
-      // Reading layout commits the starting clip before the transition starts.
+      if (from) element.style.clipPath = clipTo(element, from);
+      else element.style.opacity = "0";
+      // Reading layout commits the starting value before the transition starts.
       element.getBoundingClientRect();
-      element.style.transition = transition(flowMotion.expand, "clip-path");
-      element.style.clipPath = OPEN;
+      if (inPlace) {
+        element.style.transition = transition(flowMotion.recolor, "opacity");
+        element.style.opacity = "1";
+      } else {
+        element.style.transition = transition(flowMotion.expand, "clip-path");
+        element.style.clipPath = OPEN;
+      }
     },
-    [origin],
+    [origin, opensInPlace],
   );
 
   const collapse = async () => {

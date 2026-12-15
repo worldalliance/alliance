@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 type TaskFlowReturnValue = {
@@ -14,16 +15,68 @@ type TaskFlowReturnValue = {
   leftActionId: number | null;
   leaveTask: (actionId: number) => void;
   clearLeftTask: () => void;
+  /**
+   * The action a completion screen's next-task card is opening. A cover
+   * stands in for the flow panel until that action's flow opens in its place.
+   */
+  continuingActionId: number | null;
+  continueInto: (actionId: number) => void;
+  clearContinuing: () => void;
+  /**
+   * Whether a completion screen's last card is taking the member to their
+   * tasks page. A cover shows that page until they are on it.
+   */
+  continuingHome: boolean;
+  continueHome: () => void;
+  clearHome: () => void;
 };
+
+/** Long enough for a slow page and form load; after it the member sees the page with its own start button or error. */
+export const CONTINUE_TIMEOUT_MS = 10_000;
 
 const TaskFlowReturnContext = createContext<TaskFlowReturnValue | null>(null);
 
 export function TaskFlowReturnProvider({ children }: { children: ReactNode }) {
   const [leftActionId, setLeftActionId] = useState<number | null>(null);
   const clearLeftTask = useCallback(() => setLeftActionId(null), []);
+  const [continuingActionId, setContinuingActionId] = useState<number | null>(
+    null,
+  );
+  const clearContinuing = useCallback(() => setContinuingActionId(null), []);
+  useEffect(() => {
+    if (continuingActionId === null) return;
+    const timer = setTimeout(clearContinuing, CONTINUE_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [continuingActionId, clearContinuing]);
+  const [continuingHome, setContinuingHome] = useState(false);
+  const continueHome = useCallback(() => setContinuingHome(true), []);
+  const clearHome = useCallback(() => setContinuingHome(false), []);
+  useEffect(() => {
+    if (!continuingHome) return;
+    const timer = setTimeout(clearHome, CONTINUE_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [continuingHome, clearHome]);
   const value = useMemo(
-    () => ({ leftActionId, leaveTask: setLeftActionId, clearLeftTask }),
-    [leftActionId, clearLeftTask],
+    () => ({
+      leftActionId,
+      leaveTask: setLeftActionId,
+      clearLeftTask,
+      continuingActionId,
+      continueInto: setContinuingActionId,
+      clearContinuing,
+      continuingHome,
+      continueHome,
+      clearHome,
+    }),
+    [
+      leftActionId,
+      clearLeftTask,
+      continuingActionId,
+      clearContinuing,
+      continuingHome,
+      continueHome,
+      clearHome,
+    ],
   );
   return (
     <TaskFlowReturnContext.Provider value={value}>
@@ -42,22 +95,125 @@ export function useTaskFlowReturn(): TaskFlowReturnValue {
 
 /**
  * Calls `begin` once when the member is back on the task's own page after
- * leaving its flow mid-task, as soon as the flow is `ready` to resume.
+ * leaving its flow mid-task, or arrives there from another task's next-task
+ * card, as soon as the flow is `ready`. The returned ref turns true when the
+ * flow begins for that card, so the panel opens in place of the cover; the
+ * panel resets it once it has opened. `onContinued` runs as the flow begins
+ * for that card.
  */
 export function useReopenLeftTask(params: {
   actionId: number;
   onTaskPage: boolean;
   ready: boolean;
   begin: () => void;
-}) {
+  onContinued?: () => void;
+}): RefObject<boolean> {
   const { actionId, onTaskPage, ready } = params;
-  const { leftActionId, clearLeftTask } = useTaskFlowReturn();
+  const { leftActionId, clearLeftTask, continuingActionId, clearContinuing } =
+    useTaskFlowReturn();
   const beginRef = useRef(params.begin);
   beginRef.current = params.begin;
-  const returning = onTaskPage && leftActionId === actionId && ready;
+  const onContinuedRef = useRef(params.onContinued);
+  onContinuedRef.current = params.onContinued;
+  const opensInPlace = useRef(false);
+  const left = leftActionId === actionId;
+  const continuing = continuingActionId === actionId;
+  const reason = useRef({ left, continuing });
+  reason.current = { left, continuing };
+  const returning = onTaskPage && ready && (left || continuing);
   useEffect(() => {
     if (!returning) return;
-    clearLeftTask();
+    if (reason.current.left) clearLeftTask();
+    if (reason.current.continuing) {
+      opensInPlace.current = true;
+      // In the same render as `begin`, so the cover's cleanup runs before the
+      // panel's effects claim the immersive nav.
+      clearContinuing();
+      onContinuedRef.current?.();
+    }
     beginRef.current();
-  }, [returning, clearLeftTask]);
+  }, [returning, clearLeftTask, clearContinuing]);
+  return opensInPlace;
+}
+
+/**
+ * The action the continue cover stands in for. It outlasts the continuation
+ * by `holdMs`, `leaving` meanwhile, so the next task's panel fades in over the
+ * cover rather than over the page.
+ */
+export function useHeldContinuation(holdMs: number): {
+  actionId: number | null;
+  leaving: boolean;
+} {
+  const { continuingActionId } = useTaskFlowReturn();
+  const { value, leaving } = useHeld({ value: continuingActionId, holdMs });
+  return { actionId: value, leaving };
+}
+
+/**
+ * Whether the tasks-page cover shows, outlasting the move by `holdMs`,
+ * `leaving` meanwhile, so the page has drawn beneath it before it goes.
+ */
+export function useHeldHome(holdMs: number): {
+  shown: boolean;
+  leaving: boolean;
+} {
+  const { continuingHome } = useTaskFlowReturn();
+  const { value, leaving } = useHeld({
+    value: continuingHome ? true : null,
+    holdMs,
+  });
+  return { shown: value !== null, leaving };
+}
+
+function useHeld<T>(params: { value: T | null; holdMs: number }): {
+  value: T | null;
+  leaving: boolean;
+} {
+  const { value, holdMs } = params;
+  const [held, setHeld] = useState(value);
+  if (value !== null && value !== held) setHeld(value);
+  useEffect(() => {
+    if (value !== null) return;
+    const timer = setTimeout(() => setHeld(null), holdMs);
+    return () => clearTimeout(timer);
+  }, [value, holdMs]);
+  return { value: value ?? held, leaving: value === null };
+}
+
+/** Ends the move to the tasks page once the member is `onHome`. */
+export function useHomeCover(onHome: boolean) {
+  const { clearHome } = useTaskFlowReturn();
+  useEffect(() => {
+    if (onHome) clearHome();
+  }, [onHome, clearHome]);
+}
+
+/** Short loads stay a plain cover rather than flashing a spinner. */
+const COVER_SPINNER_DELAY_MS = 500;
+
+/**
+ * For the cover shown while `continuingActionId` is set, mounted afresh for
+ * each one: ends the continuation once the member goes to a page other than
+ * the one it started on or the task's own. Returns whether the wait has run
+ * long enough to show a spinner.
+ */
+export function useContinueCover(params: {
+  pathname: string;
+  onTaskPage: boolean;
+}): boolean {
+  const { pathname, onTaskPage } = params;
+  const { clearContinuing } = useTaskFlowReturn();
+  const [startPath] = useState(pathname);
+  const left = pathname !== startPath && !onTaskPage;
+  useEffect(() => {
+    if (left) clearContinuing();
+  }, [left, clearContinuing]);
+
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), COVER_SPINNER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return slow;
 }

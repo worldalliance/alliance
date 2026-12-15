@@ -5,6 +5,12 @@ import {
 import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
 import { computeActiveUserKey } from "@alliance/shared/formrenderer";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import {
+  KORA_INTRO_BACK,
+  KORA_INTRO_PAGES,
+  KORA_VIDEO_ID,
+  KoraIntroMedia,
+} from "@alliance/shared/lib/koraIntro";
 import { useAction } from "@alliance/shared/lib/useAction";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import FormPage from "@alliance/sharedweb/forms/FormPage";
@@ -24,7 +30,6 @@ import {
 import projectOverview from "../assets/kora-project-overview.png";
 import { useAuth } from "../lib/AuthContext";
 import { YouTubeEmbed } from "./AllianceIntroYouTubeEmbed";
-import { KORA_INTRO_PAGES, KoraIntroMedia } from "./koraIntroPages";
 import LoadFailed from "./LoadFailed";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
@@ -36,7 +41,7 @@ import {
   type KoraIntroPages,
 } from "./useKoraIntroPages";
 
-const KORA_VIDEO_ID = "3CkSRdX5xxg";
+export { KORA_INTRO_BACK };
 
 export const KORA_INTRO_LOAD_FAILED = "We couldn’t load the introduction.";
 
@@ -138,15 +143,6 @@ const formIntroPage = (params: {
     </div>
   ),
 });
-
-export const KORA_INTRO_BACK = "Back to review";
-
-/** The localStorage key that remembers a reader has seen the intro: a member per action, or a non-member's Kora reviewer. */
-export const koraIntroSeenKey = {
-  member: ({ userId, actionId }: { userId: number; actionId: number }) =>
-    `kora-intro-seen:${userId}:${actionId}`,
-  reviewer: (reviewerId: string) => `kora-intro-seen:reviewer:${reviewerId}`,
-};
 
 const koraIntroSeen = (seenKey: string) =>
   localStorage.getItem(seenKey) !== null;

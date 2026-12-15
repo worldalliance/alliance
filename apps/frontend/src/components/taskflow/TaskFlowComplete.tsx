@@ -5,22 +5,23 @@ import {
 } from "@alliance/shared/client";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
+import { type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
-import { ListTodo, UserPlus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { ImmersiveTone } from "../../lib/NavbarOptionsContext";
+import { ArrowRight, ListTodo, Share, UserPlus, X } from "lucide-react";
+import { useRef } from "react";
+import ProgressBar from "../system/ProgressBar";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
-import {
-  flowMotion,
-  greenMotion,
-  REDUCED_MOTION,
-  SUCCESS_HOLD_MS,
-  transition,
-} from "./flowMotion";
+import { flowMotion, REDUCED_MOTION, transition } from "./flowMotion";
+import { localFlowStorage } from "./localFlowStorage";
+import NextTaskCard from "./NextTaskCard";
+import NextTaskDevSwitch from "./NextTaskDevSwitch";
 import TaskAnswersCard from "./TaskAnswersCard";
+import TaskFlowHeader from "./TaskFlowHeader";
 import { FLOW_COLUMN, FLOW_SCROLL } from "./TaskFlowScreen";
+import TasksHomePreview from "./TasksHomePreview";
 
 const KEEPS_OPEN = { "data-keeps-open": true };
 // `button` so the screen's own buttons don't also close it as a background tap.
@@ -28,142 +29,78 @@ const KEEPS_OPEN_SELECTOR = "button, [data-keeps-open]";
 const keepsOpen = (target: EventTarget | null) =>
   target instanceof Element && target.closest(KEEPS_OPEN_SELECTOR) !== null;
 
-export enum CompletionPhase {
-  Arriving = "arriving",
-  Green = "green",
-  Settled = "settled",
-}
-
-export const COMPLETION_TONE: Record<CompletionPhase, ImmersiveTone> = {
-  [CompletionPhase.Arriving]: ImmersiveTone.Plain,
-  [CompletionPhase.Green]: ImmersiveTone.Success,
-  [CompletionPhase.Settled]: ImmersiveTone.Plain,
-};
-
 // Tailwind's `md`, where the side nav shows beside the flow.
-const WIDE_QUERY = "(min-width: 48rem)";
-
-export function useCompletionPhase(complete: boolean): CompletionPhase {
-  const wide = useMediaQuery(WIDE_QUERY);
-  const [phase, setPhase] = useState(CompletionPhase.Arriving);
-  useEffect(() => {
-    if (!complete || wide) return;
-    let frame = window.requestAnimationFrame(() => {
-      frame = window.requestAnimationFrame(() =>
-        setPhase(CompletionPhase.Green),
-      );
-    });
-    const timer = window.setTimeout(
-      () => setPhase(CompletionPhase.Settled),
-      flowMotion.success.durationMs + SUCCESS_HOLD_MS,
-    );
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-      setPhase(CompletionPhase.Arriving);
-    };
-  }, [complete, wide]);
-  return wide ? CompletionPhase.Settled : phase;
-}
-
-const PALETTES: Record<
-  CompletionPhase,
-  {
-    green: boolean;
-    background: string;
-    title: string;
-    text: string;
-    fade: string;
-    card: string;
-    close: FlowButtonKind;
-    invite: FlowButtonKind;
-  }
-> = {
-  [CompletionPhase.Arriving]: {
-    green: false,
-    background: "bg-white",
-    title: "text-zinc-900",
-    text: "text-zinc-900",
-    fade: "from-white",
-    card: "border-zinc-200",
-    close: FlowButtonKind.Secondary,
-    invite: FlowButtonKind.Primary,
-  },
-  [CompletionPhase.Green]: {
-    green: true,
-    background: "bg-green",
-    title: "text-white",
-    text: "text-white",
-    fade: "from-green",
-    card: "border-transparent",
-    close: FlowButtonKind.Inverse,
-    invite: FlowButtonKind.InverseSecondary,
-  },
-  [CompletionPhase.Settled]: {
-    green: false,
-    background: "bg-white",
-    title: "text-green",
-    text: "text-zinc-900",
-    fade: "from-white",
-    card: "border-zinc-200",
-    close: FlowButtonKind.Secondary,
-    invite: FlowButtonKind.Primary,
-  },
-};
+export const WIDE_QUERY = "(min-width: 48rem)";
 
 export default function TaskFlowComplete({
   schema,
   submission,
   user,
-  phase,
   fading,
   leavesToTasks,
+  next: offered,
+  actionId,
   onClose,
+  onGoHome,
+  onOpenTaskPage,
   onInvite,
   onSignUp,
 }: {
   schema: FormSchema;
   submission: FormResponseOutputDto | null;
   user: UserDto | undefined;
-  phase: CompletionPhase;
   fading: boolean;
   /** Whether closing takes the member to the tasks homepage; a guest is sent elsewhere. */
   leavesToTasks: boolean;
+  /** Null when no task is left, undefined while that isn't known. */
+  next: OfferedTask | null | undefined;
+  /** The task this screen completes. */
+  actionId: number;
   onClose: () => void;
+  /** Takes the member to their tasks page from the card shown when none are left. */
+  onGoHome: () => void;
+  onOpenTaskPage: () => void;
   /** Null for a guest, who has no one to invite. */
   onInvite: (() => void) | null;
   /** Offered to a guest in place of the invite. */
   onSignUp: (() => void) | null;
 }) {
   const pressStartedInside = useRef(false);
-  const palette = PALETTES[phase];
+  const surface = useRef<HTMLDivElement>(null);
+  const wide = useMediaQuery(WIDE_QUERY);
+  const { noNext } = useNextTaskDevSwitch(localFlowStorage);
+  const next = import.meta.env.DEV && noNext ? null : offered;
+  // With no task left, the card carries this screen away over the tasks page.
+  const sweeps = next === null && leavesToTasks;
   const invite = onInvite
     ? { onClick: onInvite, label: taskFlow.inviteFriend }
     : onSignUp && { onClick: onSignUp, label: taskFlow.joinAlliance };
-  const recolor = {
-    transition: transition(
-      greenMotion(palette.green),
-      "background-color",
-      "border-color",
-      "color",
-      "--tw-gradient-from",
-    ),
-  };
+  const closeButton = (kind: FlowButtonKind) => (
+    <FlowButton
+      kind={kind}
+      onClick={onClose}
+      iconLeft={leavesToTasks ? ListTodo : X}
+    >
+      {leavesToTasks ? taskFlow.viewTasks : taskFlow.closeTask}
+    </FlowButton>
+  );
+  const inviteButton = (kind: FlowButtonKind) =>
+    invite ? (
+      <FlowButton kind={kind} onClick={invite.onClick} iconLeft={UserPlus}>
+        {invite.label}
+      </FlowButton>
+    ) : null;
 
-  return (
+  const screen = (
     <div
+      ref={surface}
       className={cn(
-        "flex min-h-0 flex-1 flex-col",
-        palette.background,
+        "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
+        sweeps && "shadow-[0_8px_24px_rgba(0,0,0,0.12)]",
         fading && "opacity-0",
         REDUCED_MOTION,
       )}
-      style={{
-        transition: [
-          transition(greenMotion(palette.green), "background-color"),
-          transition(flowMotion.recolor, "opacity"),
-        ].join(", "),
-      }}
+      style={{ transition: transition(flowMotion.recolor, "opacity") }}
       onPointerDown={(event) => {
         pressStartedInside.current = keepsOpen(event.target);
       }}
@@ -174,30 +111,56 @@ export default function TaskFlowComplete({
         onClose();
       }}
     >
+      <div className={cn(FLOW_COLUMN, "pt-8")}>
+        <ProgressBar progress={100} total={100} label={taskFlow.progress} />
+      </div>
+      <div className="relative">
+        <TaskFlowHeader
+          onClose={onClose}
+          disabled={false}
+          progressSaved={false}
+          onWithdraw={null}
+          actions={
+            <>
+              {onInvite ? (
+                <FlowButton
+                  kind={FlowButtonKind.Icon}
+                  onClick={onInvite}
+                  aria-label={taskFlow.inviteFriend}
+                >
+                  <Share size={20} aria-hidden />
+                </FlowButton>
+              ) : null}
+              <FlowButton
+                kind={FlowButtonKind.Icon}
+                onClick={onOpenTaskPage}
+                aria-label={taskFlow.taskDetails}
+              >
+                <ArrowRight size={20} aria-hidden />
+              </FlowButton>
+            </>
+          }
+        />
+        {import.meta.env.DEV ? (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <NextTaskDevSwitch />
+          </div>
+        ) : null}
+      </div>
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
-          <div className={cn(FLOW_COLUMN, "pt-12 pb-12")}>
+          <div className={cn(FLOW_COLUMN, "pt-4 pb-12")}>
             <ModalTitle
-              className={cn(
-                "text-4xl font-semibold",
-                palette.title,
-                REDUCED_MOTION,
-              )}
-              style={recolor}
+              className="text-4xl font-semibold text-green"
               {...KEEPS_OPEN}
             >
               {taskFlow.complete}
             </ModalTitle>
-            <p
-              className={cn("mt-3 text-base", palette.text, REDUCED_MOTION)}
-              style={recolor}
-              {...KEEPS_OPEN}
-            >
+            <p className="mt-3 text-base text-zinc-900" {...KEEPS_OPEN}>
               {completionSubtitle(schema)}
             </p>
             <TaskAnswersCard
-              className={cn("mt-6 border", palette.card, REDUCED_MOTION)}
-              style={recolor}
+              className="mt-6 border border-zinc-200"
               submission={submission}
               user={user}
               {...KEEPS_OPEN}
@@ -206,36 +169,31 @@ export default function TaskFlowComplete({
         </div>
         <div
           aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t to-transparent",
-            palette.fade,
-            REDUCED_MOTION,
-          )}
-          style={recolor}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white to-transparent"
         />
       </div>
-      <div className={cn(FLOW_COLUMN, "flex flex-col gap-y-3 py-4")}>
-        <FlowButton
-          kind={palette.close}
-          className={REDUCED_MOTION}
-          style={recolor}
-          onClick={onClose}
-          iconLeft={leavesToTasks ? ListTodo : X}
-        >
-          {leavesToTasks ? taskFlow.viewTasks : taskFlow.closeTask}
-        </FlowButton>
-        {invite ? (
-          <FlowButton
-            kind={palette.invite}
-            className={REDUCED_MOTION}
-            style={recolor}
-            onClick={invite.onClick}
-            iconLeft={UserPlus}
-          >
-            {invite.label}
-          </FlowButton>
-        ) : null}
+      {next === undefined ? null : next || leavesToTasks ? (
+        <NextTaskCard
+          next={next}
+          swipes={!wide}
+          surface={surface}
+          onOpen={next ? next.onOpen : onGoHome}
+        />
+      ) : (
+        <div className={cn(FLOW_COLUMN, "flex flex-col gap-y-3 py-4")}>
+          {closeButton(FlowButtonKind.Secondary)}
+          {inviteButton(FlowButtonKind.Primary)}
+        </div>
+      )}
+    </div>
+  );
+  if (!sweeps) return screen;
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col" data-reveals-below>
+      <div className="absolute inset-0">
+        <TasksHomePreview completedActionId={actionId} />
       </div>
+      {screen}
     </div>
   );
 }

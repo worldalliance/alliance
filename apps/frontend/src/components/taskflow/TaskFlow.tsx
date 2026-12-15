@@ -9,10 +9,7 @@ import {
   completionSubmission,
   usePostedSubmission,
 } from "@alliance/shared/forms/postedOutput";
-import {
-  useFlowPosition,
-  type FlowPositionStorage,
-} from "@alliance/shared/forms/useFlowPosition";
+import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import {
   FlowStage,
   TASK_FLOW_MODE_RULES,
@@ -25,6 +22,7 @@ import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
+import { useNextTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { StickyAccordionTitles } from "@alliance/sharedweb/forms/accordionStyles";
 import { formBlockedView } from "@alliance/sharedweb/forms/FormElements";
@@ -34,20 +32,17 @@ import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { ArrowRight } from "lucide-react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { href, matchPath, useLocation, useNavigate } from "react-router";
+import { href, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../lib/AuthContext";
-import { ImmersiveTone } from "../../lib/NavbarOptionsContext";
 import PhoneConfirm from "../phone/PhoneConfirm";
 import ProgressBar from "../system/ProgressBar";
 import { CardMenuSlotContext } from "./CardMenuSlot";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import { afterMotion, flowMotion, transition } from "./flowMotion";
-import FlowPanel, { useFlowPanel } from "./FlowPanel";
+import FlowPanel, { isTaskPage, useFlowPanel } from "./FlowPanel";
+import { localFlowStorage } from "./localFlowStorage";
 import TaskAnswersCard from "./TaskAnswersCard";
-import TaskFlowComplete, {
-  COMPLETION_TONE,
-  useCompletionPhase,
-} from "./TaskFlowComplete";
+import TaskFlowComplete from "./TaskFlowComplete";
 import TaskFlowHeader, {
   TaskFlowWithdrawMenu,
   type FlowWithdrawHandler,
@@ -61,15 +56,6 @@ import TaskOutline from "./TaskOutline";
 
 const PROGRESS_TRANSITION = transition(flowMotion.progress, "width");
 const TASKS_PATH = href("/tasks");
-
-const isTaskPage = (path: string, actionId: number) =>
-  matchPath("/actions/:id", path)?.params.id === String(actionId);
-
-const localFlowStorage: FlowPositionStorage = {
-  getItem: async (key) => window.localStorage.getItem(key),
-  setItem: async (key, value) => window.localStorage.setItem(key, value),
-  removeItem: async (key) => window.localStorage.removeItem(key),
-};
 
 type TaskFlowProps = {
   action: ActionDto;
@@ -214,7 +200,7 @@ export default function TaskFlow({
   });
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { leaveTask } = useTaskFlowReturn();
+  const { leaveTask, continueInto, continueHome } = useTaskFlowReturn();
 
   // Navigating away mid-task (the browser's Back, say) unmounts the flow.
   // Only the task's own page reopens it, as on mobile.
@@ -236,23 +222,32 @@ export default function TaskFlow({
     [action.id, leaveTask],
   );
 
-  useReopenLeftTask({
+  // A flow the member swiped into from the last task's completion screen
+  // closes back to their tasks, not to a task page they never saw.
+  const continued = useRef(false);
+  const opensInPlace = useReopenLeftTask({
     actionId: action.id,
     onTaskPage: isTaskPage(pathname, action.id),
     ready: position.loaded && form.visibilitySettled,
     begin: flow.begin,
+    onContinued: () => {
+      continued.current = true;
+    },
   });
 
   const closing = useRef(false);
   const [recoloring, setRecoloring] = useState(false);
   const shown = flow.stage !== FlowStage.Closed;
   const complete = flow.stage === FlowStage.Complete;
-  const completionPhase = useCompletionPhase(complete);
-  const tone =
-    complete && !recoloring
-      ? COMPLETION_TONE[completionPhase]
-      : ImmersiveTone.Plain;
-  const { anchorRef, panel, panelRef, leave } = useFlowPanel({ shown, tone });
+  const { anchorRef, panel, panelRef, leave } = useFlowPanel({
+    shown,
+    opensInPlace,
+  });
+  const next = useNextTask({
+    finishedActionId: action.id,
+    loads: shown && isAuthenticated && records && !publicAction,
+    complete,
+  });
 
   // A submit that lands mid-close would complete the task behind a closed flow.
   const close = async (then?: () => void) => {
@@ -274,6 +269,28 @@ export default function TaskFlow({
       completeAction();
       then?.();
     });
+  const dismiss = () => {
+    const toTasks = continued.current && isAuthenticated;
+    continued.current = false;
+    return close(toTasks ? () => navigate(TASKS_PATH) : undefined);
+  };
+  // The panel stays up: a cover replaces it until the next task's flow opens.
+  const continueToNext = (nextActionId: number) => {
+    if (closing.current) return;
+    continueInto(nextActionId);
+    flow.close();
+    completeAction();
+    navigate(href("/actions/:id", { id: String(nextActionId) }));
+  };
+
+  // A cover shows the tasks page while this panel goes and the page changes.
+  const continueToHome = () => {
+    if (closing.current) return;
+    continueHome();
+    flow.close();
+    completeAction();
+    if (pathname !== TASKS_PATH) navigate(TASKS_PATH);
+  };
 
   const onWithdraw: FlowWithdrawHandler | null = withdraw
     ? (withdrawal) => {
@@ -324,14 +341,29 @@ export default function TaskFlow({
                 : { formId, answers: flow.submittedAnswers ?? {} },
             })}
             user={user}
-            phase={completionPhase}
             fading={recoloring}
             leavesToTasks={isAuthenticated}
+            next={
+              next && {
+                ...next,
+                onOpen: () => continueToNext(next.action.id),
+              }
+            }
             onClose={() =>
               void finish(
                 isAuthenticated && pathname !== TASKS_PATH
                   ? () => navigate(TASKS_PATH)
                   : undefined,
+              )
+            }
+            actionId={action.id}
+            onGoHome={continueToHome}
+            onOpenTaskPage={() =>
+              void finish(
+                isTaskPage(pathname, action.id)
+                  ? undefined
+                  : () =>
+                      navigate(href("/actions/:id", { id: String(action.id) })),
               )
             }
             onInvite={isAuthenticated ? () => navigate(href("/invites")) : null}
@@ -397,7 +429,7 @@ export default function TaskFlow({
         panel={panel}
         panelRef={panelRef}
         onEscape={() =>
-          void (flow.stage === FlowStage.Complete ? finish() : close())
+          void (flow.stage === FlowStage.Complete ? finish() : dismiss())
         }
       >
         {flow.open ? (
@@ -411,7 +443,7 @@ export default function TaskFlow({
               />
             </div>
             <TaskFlowHeader
-              onClose={() => void close()}
+              onClose={() => void dismiss()}
               disabled={form.submitting}
               progressSaved={
                 blocked === null && !form.saveFailed && flow.progressSaved

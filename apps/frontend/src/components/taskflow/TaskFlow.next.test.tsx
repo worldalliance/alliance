@@ -1,0 +1,229 @@
+import { actionsQuery } from "@alliance/shared/lib/actionsListPage";
+import { taskFlow, taskFlowFallbackTitle } from "@alliance/shared/lib/copy";
+import {
+  KORA_INTRO_PAGES,
+  koraIntroSeenKey,
+} from "@alliance/shared/lib/koraIntro";
+import { makeAction } from "@alliance/shared/lib/testFixtures";
+import { QueryClient } from "@tanstack/react-query";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { useLocation } from "react-router";
+import { testAuthUser } from "../../stories/testData";
+import ActionTaskPanelForm from "../ActionTaskPanelForm";
+import {
+  action,
+  CLOSE_TIMEOUT,
+  holdForm,
+  holdTaskList,
+  navModes,
+  openFirstQuestionScreen,
+  renderFlow,
+  requestedTaskList,
+  serveTaskFlow,
+  setServedTasks,
+  submitFlow,
+} from "./TaskFlow.testing";
+
+serveTaskFlow();
+
+const nextAction = makeAction({ id: 2, name: "Write to your MP", priority: 1 });
+const laterAction = makeAction({ id: 3, name: "Share the petition" });
+const koraAction = makeAction({
+  id: 4,
+  name: "Review chatbot transcripts",
+  priority: 1,
+  taskKind: "kora_review",
+  taskFormId: null,
+});
+
+function TaskPage({ onCompleteAction }: { onCompleteAction: () => void }) {
+  const shown = useLocation().pathname === "/actions/2" ? nextAction : action;
+  return (
+    <ActionTaskPanelForm
+      key={shown.id}
+      taskFormId={9}
+      onCompleteAction={onCompleteAction}
+      onFormStarted={() => {}}
+      onDeadlinePassed={() => {}}
+      action={shown}
+    />
+  );
+}
+
+const nextButton = (name: string) =>
+  screen.findByRole("button", { name: `${taskFlow.nextTask}: ${name}` });
+
+it("offers the task the tasks page lists first, leaving invites to the header", async () => {
+  setServedTasks([laterAction, action, nextAction]);
+  renderFlow();
+  await submitFlow();
+
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: taskFlow.viewTasks })).toBeNull();
+  expect(
+    screen.getAllByRole("button", { name: taskFlow.inviteFriend }),
+  ).toHaveLength(1);
+});
+
+it("says nothing of what's next until the task list has loaded", async () => {
+  setServedTasks([action, nextAction]);
+  const release = holdTaskList();
+  renderFlow();
+  await submitFlow();
+
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  expect(
+    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
+
+  release();
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+});
+
+it("picks from the task list as it loads when the flow opens, not as cached before", async () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity } },
+  });
+  setServedTasks([action]);
+  await queryClient.prefetchQuery(actionsQuery);
+  setServedTasks([action, nextAction]);
+  const release = holdTaskList();
+  renderFlow({ queryClient });
+  await submitFlow();
+
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  expect(
+    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
+  ).toBeNull();
+  release();
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+});
+
+it("offers the next task only once its form has loaded, so a swipe finds its page ready", async () => {
+  const withForm = { ...nextAction, taskFormId: 12 };
+  setServedTasks([action, withForm]);
+  const release = holdForm(12);
+  renderFlow();
+  await submitFlow();
+
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
+  ).toBeNull();
+  release();
+  expect(await nextButton(withForm.name)).toBeTruthy();
+});
+
+it("goes straight into the next task's first screen, the panel staying up", async () => {
+  setServedTasks([action, nextAction]);
+  const onCompleteAction = jest.fn();
+  renderFlow({ page: <TaskPage onCompleteAction={onCompleteAction} /> });
+  await submitFlow();
+
+  fireEvent.click(await nextButton(nextAction.name));
+
+  await screen.findByText(/^at \/actions\/2 /, {}, { timeout: CLOSE_TIMEOUT });
+  expect(onCompleteAction).toHaveBeenCalledTimes(1);
+  expect(
+    await screen.findByRole(
+      "heading",
+      { name: taskFlowFallbackTitle.reading },
+      { timeout: CLOSE_TIMEOUT },
+    ),
+  ).toBeTruthy();
+  expect(navModes).toEqual(["nav expanded", "nav collapsed"]);
+});
+
+it("closes a task it went into back to the tasks page, not to that task's page", async () => {
+  setServedTasks([action, nextAction]);
+  renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+  await submitFlow();
+  fireEvent.click(await nextButton(nextAction.name));
+  await screen.findByRole(
+    "heading",
+    { name: taskFlowFallbackTitle.reading },
+    { timeout: CLOSE_TIMEOUT },
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.closeTask }));
+
+  expect(
+    await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
+  ).toBeTruthy();
+});
+
+const swipe = (card: HTMLElement, dy: number) => {
+  fireEvent.pointerDown(card, { clientY: 600, button: 0, isPrimary: true });
+  fireEvent.pointerMove(card, { clientY: 600 + dy, isPrimary: true });
+  fireEvent.pointerUp(card, { clientY: 600 + dy, isPrimary: true });
+  fireEvent.click(card);
+};
+
+it("goes into the next task on a swipe up, and not on a short drag", async () => {
+  setServedTasks([action, nextAction]);
+  renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+  await submitFlow();
+  const card = await nextButton(nextAction.name);
+
+  swipe(card, -20);
+  expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
+
+  swipe(card, -80);
+  await screen.findByText(/^at \/actions\/2 /, {}, { timeout: CLOSE_TIMEOUT });
+});
+
+it("shows the next task only on the success screen", async () => {
+  setServedTasks([action, nextAction]);
+  renderFlow();
+  await openFirstQuestionScreen();
+  await waitFor(() => expect(requestedTaskList()).toBe(true));
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
+});
+
+it("offers the way back home when no other task waits", async () => {
+  setServedTasks([action]);
+  renderFlow();
+  await submitFlow();
+
+  expect(
+    await screen.findByRole("button", {
+      name: taskFlow.allTasksCompleted,
+    }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
+});
+
+it("hangs a Kora review's intro below its card", async () => {
+  setServedTasks([action, koraAction]);
+  renderFlow();
+  await submitFlow();
+
+  await nextButton(koraAction.name);
+  expect(await screen.findByText(KORA_INTRO_PAGES[0].title)).toBeTruthy();
+});
+
+it("hangs a Kora review's loading page below its card once its intro is seen", async () => {
+  setServedTasks([action, koraAction]);
+  renderFlow();
+  localStorage.setItem(
+    koraIntroSeenKey.member({
+      userId: testAuthUser.id,
+      actionId: koraAction.id,
+    }),
+    "true",
+  );
+  await submitFlow();
+
+  await nextButton(koraAction.name);
+  expect(screen.queryByText(KORA_INTRO_PAGES[0].title)).toBeNull();
+});

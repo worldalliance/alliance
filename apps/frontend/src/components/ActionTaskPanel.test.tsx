@@ -15,6 +15,7 @@ import { AuthContext } from "../lib/AuthContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import ActionTaskPanel, { type ActionTaskPanelProps } from "./ActionTaskPanel";
+import { stubTasksHomePreview } from "./taskflow/TaskFlow.testing";
 
 // Only the form and location fetches are routed, so a submit or guest-draft request fails the test.
 const api = serveApi(
@@ -41,6 +42,7 @@ const api = serveApi(
 );
 
 beforeEach(() => localStorage.clear());
+stubTasksHomePreview();
 
 const typeName = async () => {
   fireEvent.click(await screen.findByRole("button", { name: taskFlow.begin }));
@@ -119,6 +121,7 @@ describe("ActionTaskPanel past the deadline", () => {
     api.alsoServing({
       "GET /tasks/draft/:id": () => Response.json({}),
       "GET /tasks/formDraft/:id": () => Response.json({}),
+      "GET /actions/loggedIn": () => Response.json([]),
       "POST /tasks/submitForm/:id": () =>
         Response.json(
           { statusCode: 403, message: MEMBER_ACTION_DEADLINE_PASSED },

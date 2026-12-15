@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   OAUTH_PROVIDER_LABEL,
   OAuthError,
@@ -18,6 +19,23 @@ export const KORA_MORE_PARAM = "more";
 
 export const koraActionMorePath = (actionId: number) =>
   `${koraActionReviewPath(actionId)}?${KORA_MORE_PARAM}`;
+
+/** Marks a review page opened by a mobile app that can open the member's next task from it, so older apps never show a card that does nothing. */
+export const KORA_NEXT_TASK_PARAM = "next_task";
+
+export const koraReviewOpensNextTask = (path: string) =>
+  `${path}${path.includes("?") ? "&" : "?"}${KORA_NEXT_TASK_PARAM}`;
+
+const OPEN_TASK_PREFIX = "kora_open_task:";
+
+/** The message a review page sends the mobile app to open another of the member's tasks in its place. */
+export const koraOpenTaskMessage = (actionId: number) =>
+  `${OPEN_TASK_PREFIX}${actionId}`;
+
+export const koraOpenTaskSchema = z
+  .string()
+  .regex(new RegExp(`^${OPEN_TASK_PREFIX}\\d+$`))
+  .transform((message) => Number(message.slice(OPEN_TASK_PREFIX.length)));
 
 /** What a review page tells the mobile app, when the app's WebView shows it. */
 export enum KoraWebViewMessage {

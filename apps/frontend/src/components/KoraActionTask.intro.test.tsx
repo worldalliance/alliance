@@ -1,4 +1,5 @@
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { KORA_INTRO_PAGES } from "@alliance/shared/lib/koraIntro";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, onTestFinished, test } from "bun:test";
 import { testAuthUser } from "../stories/testData";
@@ -11,7 +12,6 @@ import {
   renderTask,
   serveKoraTask,
 } from "./KoraActionTask.testing";
-import { KORA_INTRO_PAGES } from "./koraIntroPages";
 
 declare const happyDOM: { setViewport: (viewport: { width: number }) => void };
 

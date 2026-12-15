@@ -23,13 +23,14 @@ import {
 import { z } from "zod";
 import { AuthContext, type AuthContextType } from "../../lib/AuthContext";
 import {
-  ImmersiveTone,
   NavbarOptionsContext,
   NavbarOptionsProvider,
 } from "../../lib/NavbarOptionsContext";
 import { testAuthUser } from "../../stories/testData";
 import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
+import TaskFlowContinueCover from "./TaskFlowContinueCover";
+import * as tasksHomePreviewModule from "./TasksHomePreview";
 
 const textInput = (id: string, label: string, required = false) => ({
   id,
@@ -105,6 +106,12 @@ export const action: ActionDto = makeAction({
   reviewers: [{ name: "Sam Reviewer" }],
 });
 let serverAction = action;
+let servedTasks: ActionDto[] = [];
+let taskListRequests = 0;
+let taskListHeld = Promise.resolve();
+let heldForm: { id: string; held: Promise<void> } | null = null;
+/** Whether the flow has asked for the member's tasks since the test began. */
+export const requestedTaskList = () => taskListRequests > 0;
 let servedSchema: unknown = taskSchema;
 let submissions = 0;
 let submitStatus = 201;
@@ -155,16 +162,29 @@ const savedResponse = async (request: Request) => {
 /** Serves the flow's task form and action for every test in the calling file,
  * resetting the served schema and action, the submission count and the
  * submit's status before each test. Call at file scope. */
+/** Stands a marker in for the tasks page beneath the end card, which has its own tests. Call at file scope. */
+export const stubTasksHomePreview = () => {
+  let stub: { mockRestore: () => void } | null = null;
+  beforeEach(() => {
+    stub = jest
+      .spyOn(tasksHomePreviewModule, "default")
+      .mockImplementation(() => <div data-testid="tasks-home-preview" />);
+  });
+  afterEach(() => stub?.mockRestore());
+};
+
 export const serveTaskFlow = () => {
   serveApi(
     routes({
-      "GET /tasks/slug/:id": () =>
-        Response.json({
+      "GET /tasks/slug/:id": async ({ params }) => {
+        if (heldForm?.id === params.id) await heldForm.held;
+        return Response.json({
           id: 9,
           title: "Review",
           formSnapshotId: 3,
           schema: servedSchema,
-        }),
+        });
+      },
       "GET /tasks/draft/:id": () =>
         serveHeldDraft(DraftSource.Guest, (answers) =>
           makeFormResponse({ answers }),
@@ -215,15 +235,25 @@ export const serveTaskFlow = () => {
         });
       },
       "GET /actions/slug/:id": () => Response.json(serverAction),
+      "GET /actions/loggedIn": async () => {
+        taskListRequests += 1;
+        await taskListHeld;
+        return Response.json(servedTasks);
+      },
     }),
   );
+  stubTasksHomePreview();
   beforeEach(() => {
     serverAction = action;
+    servedTasks = [];
+    taskListRequests = 0;
     servedSchema = taskSchema;
     submissions = 0;
     submitStatus = 201;
     draftSaveStatus = 200;
     submitHeld = Promise.resolve();
+    taskListHeld = Promise.resolve();
+    heldForm = null;
     visibilityContextHeld = Promise.resolve();
     visibilityContextRequested = false;
     visibilityContextStatus = 200;
@@ -244,16 +274,16 @@ function CaptureLocation() {
   return <p>{`at ${pathname} ${key}`}</p>;
 }
 
+/** Every nav mode rendered since the test began, in order. */
+export const navModes: string[] = [];
+
 function NavMode() {
   const options = useContext(NavbarOptionsContext)?.options;
+  const mode = options?.immersive ? "nav collapsed" : "nav expanded";
+  if (navModes.at(-1) !== mode) navModes.push(mode);
   return (
     <>
       <p>{options?.immersive ? "nav collapsed" : "nav expanded"}</p>
-      <p>
-        {options?.immersiveTone === ImmersiveTone.Success
-          ? "nav green"
-          : "nav plain"}
-      </p>
     </>
   );
 }
@@ -272,6 +302,7 @@ export function renderFlow({
   auth?: AuthContextType;
 } = {}) {
   window.localStorage.clear();
+  navModes.length = 0;
   const pageElement = page ?? (
     <ActionTaskPanelForm
       taskFormId={9}
@@ -290,6 +321,7 @@ export function renderFlow({
               <TaskFlowReturnProvider>
                 <TaskFlowCompletionProvider>
                   <NavbarOptionsProvider>
+                    <TaskFlowContinueCover />
                     <CaptureNavigate />
                     <CaptureLocation />
                     <NavMode />
@@ -341,6 +373,11 @@ export const submitFlow = async () => {
   await screen.findByRole("heading", { name: taskFlow.complete });
 };
 
+/** Sets the member's tasks the server lists until the next test. */
+export const setServedTasks = (tasks: ActionDto[]) => {
+  servedTasks = tasks;
+};
+
 /** Sets what the server returns for the action until the next test. */
 export const setServerAction = (next: ActionDto) => {
   serverAction = next;
@@ -354,6 +391,27 @@ export const setSubmitStatus = (status: number) => {
 /** Sets the status a draft save answers with until the next test. */
 export const setDraftSaveStatus = (status: number) => {
   draftSaveStatus = status;
+};
+
+/** Holds the task list's responses until the returned release is called. */
+export const holdTaskList = () => {
+  let release = () => {};
+  taskListHeld = new Promise((resolve) => {
+    release = resolve;
+  });
+  return release;
+};
+
+/** Holds form `formId`'s responses until the returned release is called. */
+export const holdForm = (formId: number) => {
+  let release = () => {};
+  heldForm = {
+    id: String(formId),
+    held: new Promise((resolve) => {
+      release = resolve;
+    }),
+  };
+  return release;
 };
 
 /** Holds the submit's response until the returned release is called. */

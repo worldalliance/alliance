@@ -30,7 +30,11 @@ import { AuthContext, type AuthContextType } from "../lib/AuthContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import ActionTaskPanelForm from "./ActionTaskPanelForm";
-import { CLOSE_TIMEOUT, LAZY_PART_TIMEOUT } from "./taskflow/TaskFlow.testing";
+import {
+  CLOSE_TIMEOUT,
+  LAZY_PART_TIMEOUT,
+  stubTasksHomePreview,
+} from "./taskflow/TaskFlow.testing";
 
 const action = makeAction({ id: 1 });
 
@@ -46,6 +50,7 @@ const begin = async () =>
 const reported = recordExceptions();
 
 beforeEach(() => localStorage.clear());
+stubTasksHomePreview();
 
 const api = serveApi(
   routes({
@@ -68,6 +73,7 @@ const api = serveApi(
       }),
     "GET /user/mylocation": () => Response.json({ city: null }),
     "GET /auth/me": () => Response.json({ user: testAuthUser }),
+    "GET /actions/loggedIn": () => Response.json([]),
   }),
 );
 
@@ -288,7 +294,9 @@ const submitNote = async () => {
 const submitAndClose = async () => {
   await submitNote();
   await screen.findByRole("heading", { name: taskFlow.complete });
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  fireEvent.click(
+    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
+  );
 };
 
 const submitRefusedWith = async (

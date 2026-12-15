@@ -30,6 +30,9 @@ const getDevHost = (): string => {
   }
   const url = NativeModules.SourceCode?.getConstants().scriptURL;
   const ip = !!url ? url.split(":")[1].substring(2) : undefined;
+  // The dev web app and its API are on `localhost`; a webview signed in on
+  // 127.0.0.1 holds its cookie for another site and lands signed out.
+  if (ip === "127.0.0.1") return "localhost";
   return ip ?? mobileEnv("EXPO_PUBLIC_DEV_API_URL") ?? "localhost";
 };
 

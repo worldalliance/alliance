@@ -15,7 +15,10 @@ declare global {
 // The mobile app's development web build shows the page in a frame instead.
 const inDevFrame = () => import.meta.env.DEV && window.parent !== window;
 
-const post = (message: KoraWebViewMessage) => {
+const post = (message: KoraWebViewMessage) => postKoraWebViewMessage(message);
+
+/** Tells the mobile app showing the page something; `KoraWebViewMessage` holds what it can be told. */
+export const postKoraWebViewMessage = (message: string) => {
   if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(message);
   else window.parent.postMessage(message, "*");
 };

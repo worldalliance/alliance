@@ -1,21 +1,24 @@
 import { KoraReviewPhase } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
+import { type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
-import Spinner from "@alliance/sharedweb/ui/Spinner";
+import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ListTodo } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
-import KoraIntroGate, { koraIntroSeenKey } from "./KoraActionIntro";
+import KoraIntroGate from "./KoraActionIntro";
 import KoraActionOutput from "./KoraActionOutput";
 import KoraWrapUpGate from "./KoraActionWrapUp";
+import KoraReviewLoading from "./KoraReviewLoading";
 import KoraReviewMoreButton from "./KoraReviewMoreButton";
 import { REVIEW_COPY } from "./projects/safer-chatbots-for-children-26/copy";
 import { KoraAssignmentReview } from "./projects/safer-chatbots-for-children-26/KoraReviewTool";
@@ -24,8 +27,10 @@ import {
   useKoraReview,
 } from "./projects/safer-chatbots-for-children-26/useKoraReview";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
+import NextTaskCard from "./taskflow/NextTaskCard";
+import { WIDE_QUERY } from "./taskflow/TaskFlowComplete";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
-import { FLOW_COLUMN, TaskFlowPage } from "./taskflow/TaskFlowScreen";
+import { TaskFlowPage } from "./taskflow/TaskFlowScreen";
 
 type ReviewProps = {
   actionId: number;
@@ -36,6 +41,8 @@ type ReviewProps = {
   onWithdrawn: () => void;
   /** Opens on the extra review `POST kora/review/more` started, instead of the action's own. */
   extra?: boolean;
+  /** The member's next task, offered once the review is over: null when none is left, undefined while that isn't known. */
+  next: OfferedTask | null | undefined;
 };
 
 /**
@@ -74,6 +81,7 @@ function Review({
   onInfo,
   infoHidden,
   introOpen,
+  next,
   ...props
 }: ReviewProps & {
   userId: number;
@@ -82,6 +90,8 @@ function Review({
   introOpen: boolean;
 }) {
   const queryClient = useQueryClient();
+  const surface = useRef<HTMLDivElement>(null);
+  const wide = useMediaQuery(WIDE_QUERY);
   const [extra, setExtra] = useState(props.extra ?? false);
   const actionReview = useKoraActionReview({ actionId, enabled: !extra });
   const extraReview = useKoraReview(extra);
@@ -115,13 +125,7 @@ function Review({
       <TaskFlowPage footer={footer}>{children}</TaskFlowPage>
     </>
   );
-  if (query.isPending) {
-    return page(
-      <div className={cn(FLOW_COLUMN, "flex justify-center py-12")}>
-        <Spinner />
-      </div>,
-    );
-  }
+  if (query.isPending) return <KoraReviewLoading onClose={onClose} />;
   if (query.isError) {
     return page(
       <p role="alert" className="text-red-500">
@@ -129,28 +133,61 @@ function Review({
       </p>,
     );
   }
-  const done = (note?: ReactNode) =>
-    page(
+  const done = (note?: ReactNode) => {
+    const closeButton = (kind: FlowButtonKind) => (
+      <FlowButton
+        kind={kind}
+        onClick={onViewTasks ?? onClose}
+        iconLeft={onViewTasks ? ListTodo : Check}
+      >
+        {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
+      </FlowButton>
+    );
+    const body = (
       <>
         <h1 className="pt-4 text-4xl font-semibold text-green">
           {taskFlow.complete}
         </h1>
         {note && <p className="mt-3 text-base text-zinc-900">{note}</p>}
+        {next !== null ? (
+          <div
+            className={cn("mt-6 grid gap-x-3", more.available && "grid-cols-2")}
+          >
+            {closeButton(FlowButtonKind.Secondary)}
+            <KoraReviewMoreButton more={more} kind={FlowButtonKind.Secondary} />
+          </div>
+        ) : null}
         <KoraActionOutput actionId={actionId} shareToggle className="mt-6" />
-      </>,
-      <>
-        <FlowButton
-          kind={
-            more.available ? FlowButtonKind.Secondary : FlowButtonKind.Primary
-          }
-          onClick={onViewTasks ?? onClose}
-          iconLeft={onViewTasks ? ListTodo : Check}
-        >
-          {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
-        </FlowButton>
-        <KoraReviewMoreButton more={more} kind={FlowButtonKind.Primary} />
-      </>,
+      </>
     );
+    if (next === null) {
+      return page(
+        body,
+        <>
+          {closeButton(
+            more.available ? FlowButtonKind.Secondary : FlowButtonKind.Primary,
+          )}
+          <KoraReviewMoreButton more={more} kind={FlowButtonKind.Primary} />
+        </>,
+      );
+    }
+    return (
+      <div
+        ref={surface}
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
+        {page(body)}
+        {next ? (
+          <NextTaskCard
+            next={next}
+            swipes={!wide}
+            surface={surface}
+            onOpen={next.onOpen}
+          />
+        ) : null}
+      </div>
+    );
+  };
   const state = query.data;
   const phase = z.enum(KoraReviewPhase).parse(state.phase);
   switch (phase) {

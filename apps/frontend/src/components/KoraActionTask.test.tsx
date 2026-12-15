@@ -112,6 +112,21 @@ test("says the task is complete, and leads back to the tasks", async () => {
   );
 });
 
+test("offers the member's next task on the completion screen, and goes to it", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  const next = makeAction({ id: action.id + 1, name: "Write to your MP" });
+  kora.todo = [action, next];
+  renderTask(action);
+  await begin();
+  const card = await screen.findByRole("button", {
+    name: `${taskFlow.nextTask}: ${next.name}`,
+  });
+  fireEvent.click(card);
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe(`/actions/${next.id}`),
+  );
+});
+
 test("says when there is nothing to review, and leads back to the tasks", async () => {
   kora.phase = KoraReviewPhase.NoneLeft;
   renderTask(action);

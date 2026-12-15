@@ -13,7 +13,6 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { testAuthUser } from "../../stories/testData";
 import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
-import { flowMotion, SUCCESS_HOLD_MS } from "./flowMotion";
 import {
   action,
   CLOSE_TIMEOUT,
@@ -47,7 +46,7 @@ const narrowViewport = () =>
 const completionBackground = () => {
   const background = screen
     .getByText(taskFlow.completeUpdate)
-    .closest(".bg-green, .bg-white");
+    .closest(".bg-white");
   if (!background) throw new Error("completion text has no background");
   return background;
 };
@@ -83,7 +82,9 @@ it("completes the action only once the member closes the completion card", async
     "completed",
   );
 
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  fireEvent.click(
+    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
+  );
 
   await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
     timeout: CLOSE_TIMEOUT,
@@ -161,12 +162,14 @@ it("completes the action when the member leaves through the nav mid-submit", asy
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("goes to the tasks homepage from the completion card's View tasks", async () => {
+it("goes to the tasks homepage from the completion screen's all-tasks-completed card", async () => {
   const onCompleteAction = jest.fn();
   renderFlow({ onCompleteAction });
   await submitFlow();
 
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  fireEvent.click(
+    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
+  );
 
   expect(
     await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
@@ -174,12 +177,14 @@ it("goes to the tasks homepage from the completion card's View tasks", async () 
   expect(onCompleteAction).toHaveBeenCalledTimes(1);
 });
 
-it("only closes on the tasks homepage from the completion card's View tasks", async () => {
+it("only closes on the tasks homepage from the completion screen's all-tasks-completed card", async () => {
   const onCompleteAction = jest.fn();
   renderFlow({ onCompleteAction, path: "/tasks" });
   await submitFlow();
 
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  fireEvent.click(
+    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
+  );
 
   await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
     timeout: CLOSE_TIMEOUT,
@@ -188,12 +193,14 @@ it("only closes on the tasks homepage from the completion card's View tasks", as
   expect(screen.getByText("at /tasks default")).toBeTruthy();
 });
 
-it("goes to the tasks homepage from the completion card's View tasks", async () => {
+it("goes to the tasks homepage from the completion screen's all-tasks-completed card", async () => {
   const onCompleteAction = jest.fn();
   renderFlow({ onCompleteAction });
   await submitFlow();
 
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  fireEvent.click(
+    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
+  );
 
   await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
     timeout: CLOSE_TIMEOUT,
@@ -299,59 +306,42 @@ it("keeps the completion screen open when a selection drag ends on it", async ()
   expect(onCompleteAction).not.toHaveBeenCalled();
 });
 
-it("turns the nav back from green before the completion card shrinks away", async () => {
-  narrowViewport();
+it("hangs the tasks page beneath the completion screen when no task is left", async () => {
   renderFlow();
   await submitFlow();
-  expect(await screen.findByText("nav green")).toBeTruthy();
 
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
-
-  expect(await screen.findByText("nav plain")).toBeTruthy();
-  expect(screen.getByText("nav collapsed")).toBeTruthy();
-  expect(screen.getByRole("dialog")).toBeTruthy();
-  expect(
-    await screen.findByText("nav expanded", {}, { timeout: CLOSE_TIMEOUT }),
-  ).toBeTruthy();
-  expect(screen.getByRole("dialog")).toBeTruthy();
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByTestId("tasks-home-preview")).toBeTruthy();
 });
 
-it("holds the completion screen and the nav green on a narrow screen, then turns them white with a green title, staying open", async () => {
+it("widens the nav once the completion screen has swept away", async () => {
   narrowViewport();
   renderFlow();
   await submitFlow();
-  const title = screen.getByRole("heading", { name: taskFlow.complete });
-  expect(await screen.findByText("nav green")).toBeTruthy();
-  expect(title.classList.contains("text-white")).toBe(true);
 
-  await act(
-    () =>
-      new Promise((resolve) =>
-        setTimeout(
-          resolve,
-          flowMotion.success.durationMs + SUCCESS_HOLD_MS * 0.75,
-        ),
-      ),
+  fireEvent.click(
+    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
   );
-  expect(screen.getByText("nav green")).toBeTruthy();
 
-  expect(
-    await screen.findByText("nav plain", {}, { timeout: SUCCESS_HOLD_MS }),
-  ).toBeTruthy();
-  expect(title.classList.contains("text-green")).toBe(true);
-  expect(screen.getByRole("dialog")).toBeTruthy();
   expect(screen.getByText("nav collapsed")).toBeTruthy();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
+    timeout: CLOSE_TIMEOUT,
+  });
+  expect(await screen.findByText("nav expanded")).toBeTruthy();
 });
 
-it("shows the completion screen in its white colours on a wide screen, without the green", async () => {
-  renderFlow();
-  await submitFlow();
-  const title = screen.getByRole("heading", { name: taskFlow.complete });
+it.each([
+  ["narrow", true],
+  ["wide", false],
+])(
+  "shows the completion screen white with a green title on a %s screen",
+  async (_width, narrow) => {
+    if (narrow) narrowViewport();
+    renderFlow();
+    await submitFlow();
+    const title = screen.getByRole("heading", { name: taskFlow.complete });
 
-  expect(title.classList.contains("text-green")).toBe(true);
-  expect(completionBackground().classList.contains("bg-white")).toBe(true);
-  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
-  expect(screen.getByText("nav plain")).toBeTruthy();
-  expect(title.classList.contains("text-green")).toBe(true);
-});
+    expect(title.classList.contains("text-green")).toBe(true);
+    expect(completionBackground().classList.contains("bg-white")).toBe(true);
+    expect(screen.getByText("nav collapsed")).toBeTruthy();
+  },
+);

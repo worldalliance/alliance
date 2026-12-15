@@ -1,4 +1,10 @@
-import { KORA_MORE_PARAM } from "@alliance/common/kora";
+import {
+  KORA_MORE_PARAM,
+  KORA_NEXT_TASK_PARAM,
+  koraOpenTaskMessage,
+} from "@alliance/common/kora";
+import { useTaskFlowReturn } from "@alliance/shared/lib/TaskFlowReturnContext";
+import { useNextTask } from "@alliance/shared/lib/useNextTask";
 import {
   href,
   Navigate,
@@ -12,6 +18,7 @@ import { KoraWebViewCloseStatus } from "../../components/projects/safer-chatbots
 import { useAuth } from "../../lib/AuthContext";
 import {
   closeKoraWebViewNow,
+  postKoraWebViewMessage,
   useKoraWebViewClose,
   useKoraWebViewKeyboard,
 } from "../../lib/koraWebView";
@@ -25,6 +32,14 @@ export default function KoraActionReviewPage() {
   const closeWebView = useKoraWebViewClose(auth.isAuthenticated);
   useKoraWebViewKeyboard();
   const actionPath = href("/actions/:id", { id: String(actionId) });
+  const { continueInto } = useTaskFlowReturn();
+  // An app that didn't ask can't open another task.
+  const offersNext = !closeWebView || search.has(KORA_NEXT_TASK_PARAM);
+  const next = useNextTask({
+    finishedActionId: actionId,
+    loads: auth.isAuthenticated && offersNext,
+    complete: true,
+  });
 
   if (!auth.loading && !auth.isAuthenticated) {
     return <Navigate to={actionPath} replace />;
@@ -45,6 +60,21 @@ export default function KoraActionReviewPage() {
           }
           onWithdrawn={
             closeWebView ? closeKoraWebViewNow : () => void navigate(actionPath)
+          }
+          next={
+            next && {
+              ...next,
+              onOpen: () => {
+                if (closeWebView) {
+                  postKoraWebViewMessage(koraOpenTaskMessage(next.action.id));
+                  return;
+                }
+                continueInto(next.action.id);
+                void navigate(
+                  href("/actions/:id", { id: String(next.action.id) }),
+                );
+              },
+            }
           }
         />
       )}
