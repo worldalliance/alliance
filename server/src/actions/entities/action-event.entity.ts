@@ -28,6 +28,7 @@ export enum ActionStatus {
   Draft = "draft",
   Planned = "planned",
   OfficeAction = "office_action",
+  ExpertAction = "expert_action",
   MemberAction = "member_action", // members start doing the action
   Resolution = "resolution", // member action done, office working on resolution
   Completed = "completed", // resolution done
@@ -38,7 +39,8 @@ export enum ActionStatus {
 export const readableActionStatus: Record<ActionStatus, string> = {
   [ActionStatus.Draft]: "Draft",
   [ActionStatus.Planned]: "Planned",
-  [ActionStatus.OfficeAction]: "Office action",
+  [ActionStatus.OfficeAction]: "Staff taking action",
+  [ActionStatus.ExpertAction]: "Experts taking action",
   [ActionStatus.MemberAction]: "Members taking action",
   [ActionStatus.Resolution]: "Resolution ongoing",
   [ActionStatus.Completed]: "Completed",

@@ -227,6 +227,8 @@ describe("Action and project slugs (e2e)", () => {
         name: "Found",
         slug: "found",
         category: [],
+        summary: null,
+        image: null,
       });
 
       await asAdmin(request(server()).delete(`/projects/${project.id}`)).expect(

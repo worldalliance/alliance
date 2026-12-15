@@ -27,6 +27,8 @@ export const exampleMemberTaskAction: ActionWithAwayStatus = {
   customStatValue: null,
   customStatLabel: null,
   customStatGoal: null,
+  availability: "weekly",
+  relaunchedAt: [],
   visibilityMode: "public",
   optional: false,
   usersJoined: 120,

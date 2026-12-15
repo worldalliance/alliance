@@ -1,5 +1,5 @@
 import { type CohortExpression } from "@alliance/common/cohort-expression";
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { Allow, IsDefined, IsOptional } from "class-validator";
 import {
@@ -8,6 +8,7 @@ import {
 } from "../entities/action.entity";
 import { ActionDto, type ActionDtoExtra } from "./action.dto";
 import { AdminFollowUpFormDto } from "./follow-up-form.dto";
+import { ProjectTaskRefDto } from "./project-task.dto";
 
 /**
  * An action as an admin sees it. A cohort expression names the members an
@@ -58,6 +59,11 @@ export class AdminActionDto extends ActionDto {
   @IsDefined()
   staffPreview: boolean;
 
+  @ApiPropertyOptional({ type: () => ProjectTaskRefDto, nullable: true })
+  @Type(() => ProjectTaskRefDto)
+  @IsOptional()
+  projectTask?: ProjectTaskRefDto | null;
+
   @ApiProperty({ type: Number, isArray: true })
   @IsDefined()
   prerequisiteActionIds: number[];
@@ -93,5 +99,7 @@ export class AdminActionDto extends ActionDto {
     );
     this.storedImage = action.image;
     this.storedSquareThumbnailImage = action.squareThumbnailImage;
+    this.projectTask =
+      action.projectTask && new ProjectTaskRefDto(action.projectTask);
   }
 }

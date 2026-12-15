@@ -8,6 +8,7 @@ const ACTION_STATUSES: Record<ActionStatus, true> = {
   planned: true,
   member_action: true,
   office_action: true,
+  expert_action: true,
   resolution: true,
   completed: true,
   failed: true,

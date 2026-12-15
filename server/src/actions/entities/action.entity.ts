@@ -1,3 +1,4 @@
+/* alliance/max-lines 550 -- one entity: the action table's columns and relations, with the helpers that read them */
 import {
   eventInEffectAt,
   memberActionPhase,
@@ -39,6 +40,7 @@ import {
   Column,
   Entity,
   Index,
+  JoinColumn,
   JoinTable,
   ManyToMany,
   ManyToOne,
@@ -57,11 +59,18 @@ import {
   parseFollowUpForm,
   type ParsedFollowUpForm,
 } from "./follow-up-form.entity";
+import { ProjectTask } from "./project-task.entity";
 import { Project } from "./project.entity";
 
 export enum CustomActionStat {
   NONE = "none",
   USERS_INVITED = "users_invited",
+}
+
+/** Weekly actions run in a launch-to-deadline window; always-on ones stay open with no deadline. */
+export enum ActionAvailability {
+  Weekly = "weekly",
+  AlwaysOn = "always_on",
 }
 
 export enum VisibilityMode {
@@ -262,6 +271,24 @@ export class Action {
   @Allow()
   usersCompleted: number;
 
+  @Column({
+    type: "enum",
+    enum: ActionAvailability,
+    enumName: "ActionAvailability",
+    default: ActionAvailability.Weekly,
+  })
+  @ApiProperty({ enum: ActionAvailability, enumName: "ActionAvailability" })
+  @IsOptional()
+  @IsEnum(ActionAvailability)
+  availability: ActionAvailability;
+
+  /** When staff relaunched an always-on action, oldest first. */
+  @Column({ type: "timestamptz", array: true, default: [] })
+  @ApiProperty({ type: Date, isArray: true })
+  @Type(() => Date)
+  @IsEmpty()
+  relaunchedAt: Date[];
+
   @Column({ default: false })
   @ApiProperty({
     description:
@@ -451,6 +478,21 @@ export class Action {
   @Type(() => Project)
   @IsOptional()
   project?: Relation<Project> | null;
+
+  /** Set exactly when `project` is, once the task backfill has run: the project task this action is a variant of. */
+  @Column({ type: "int", nullable: true })
+  @IsOptional()
+  @IsEmpty()
+  projectTaskId: number | null;
+
+  @ManyToOne(() => ProjectTask, (task) => task.actions, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  @JoinColumn({ name: "projectTaskId" })
+  @IsOptional()
+  @IsEmpty()
+  projectTask?: Relation<ProjectTask> | null;
 
   @ManyToMany(() => User, (user) => user.authoredActions)
   @JoinTable()

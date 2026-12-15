@@ -22,6 +22,8 @@ const project = (id: number, name: string): AdminProjectDto => ({
   name,
   slug: `project-${id}`,
   category: [],
+  summary: null,
+  image: null,
 });
 
 const live = project(1, "Clean air");

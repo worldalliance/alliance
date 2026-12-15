@@ -10,14 +10,20 @@ import { isUniqueViolation } from "src/utils/db-errors";
 import { type EntityManager, Repository } from "typeorm";
 import type { ActionCategory } from "./action-category";
 import { Action } from "./entities/action.entity";
+import { ProjectTask } from "./entities/project-task.entity";
 import { Project, PROJECT_SLUG_INDEX } from "./entities/project.entity";
 import {
   byProjectStepOrder,
   type ProjectStep,
   toProjectStep,
 } from "./project-steps";
+import { ProjectTasksService } from "./project-tasks.service";
 
-export type ProjectWithSteps = { project: Project; steps: ProjectStep[] };
+export type ProjectWithSteps = {
+  project: Project;
+  steps: ProjectStep[];
+  tasks: ProjectTask[];
+};
 
 @Injectable()
 export class ProjectsService {
@@ -26,6 +32,7 @@ export class ProjectsService {
     private readonly projectRepository: Repository<Project>,
     @InjectRepository(Action)
     private readonly actionRepository: Repository<Action>,
+    private readonly projectTasks: ProjectTasksService,
   ) {}
 
   findAll(): Promise<Project[]> {
@@ -41,14 +48,22 @@ export class ProjectsService {
   async findOneWithSteps(id: number): Promise<ProjectWithSteps> {
     const project = await this.projectRepository.findOne({
       where: { id },
-      relations: { actions: { events: true } },
+      relations: { actions: { events: true }, tasks: { actions: true } },
     });
     if (!project) throw new NotFoundException(`Project ${id} not found`);
 
     const steps = (project.actions ?? [])
       .map(toProjectStep)
       .sort(byProjectStepOrder);
-    return { project, steps };
+    const stepIndex = new Map(steps.map((step, i) => [step.action.id, i]));
+    const firstStep = (task: ProjectTask) =>
+      Math.min(
+        ...(task.actions ?? []).map((a) => stepIndex.get(a.id) ?? Infinity),
+      );
+    const tasks = (project.tasks ?? []).sort(
+      (a, b) => firstStep(a) - firstStep(b) || a.id - b.id,
+    );
+    return { project, steps, tasks };
   }
 
   async create(params: { name: string; slug?: string }): Promise<Project> {
@@ -60,6 +75,8 @@ export class ProjectsService {
     name?: string;
     category?: ActionCategory[];
     slug?: string;
+    summary?: string | null;
+    image?: string | null;
   }): Promise<Project> {
     return this.projectRepository.manager.transaction(async (em) => {
       const project = await em.findOne(Project, {
@@ -72,6 +89,8 @@ export class ProjectsService {
       if (params.name !== undefined) project.name = params.name;
       if (params.category !== undefined) project.category = params.category;
       if (params.slug !== undefined) project.slug = params.slug;
+      if (params.summary !== undefined) project.summary = params.summary;
+      if (params.image !== undefined) project.image = params.image;
       return this.saveName(project, em);
     });
   }
@@ -92,11 +111,12 @@ export class ProjectsService {
     const { actionId, projectId } = params;
     await this.actionRepository.manager.transaction(async (em) => {
       // Locked so a deletion of either cannot commit before the assignment.
-      const actionExists = await em.exists(Action, {
+      const action = await em.findOne(Action, {
         where: { id: actionId },
-        lock: { mode: "for_no_key_update" },
+        relations: { project: true },
+        lock: { mode: "for_no_key_update", tables: ["action"] },
       });
-      if (!actionExists) {
+      if (!action) {
         throw new NotFoundException(`Action ${actionId} not found`);
       }
       if (projectId !== null) {
@@ -105,9 +125,11 @@ export class ProjectsService {
           gone: () => new NotFoundException(`Project ${projectId} not found`),
         });
       }
+      if ((action.project?.id ?? null) === projectId) return;
       await em.update(Action, actionId, {
         project: projectId === null ? null : { id: projectId },
       });
+      await this.projectTasks.moveToNewTask(em, { action, projectId });
     });
   }
 

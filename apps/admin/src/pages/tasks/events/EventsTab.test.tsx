@@ -33,7 +33,7 @@ const renderTab = (
 it("labels an event's status with its phase's words", () => {
   renderTab({ events: [makeEvent({ newStatus: "office_action" })] });
 
-  expect(screen.getByText("Office taking action")).toBeTruthy();
+  expect(screen.getByText("Staff taking action")).toBeTruthy();
 });
 
 it("lists events newest first without reordering the action's events", () => {

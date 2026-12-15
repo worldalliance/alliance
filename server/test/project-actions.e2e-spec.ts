@@ -59,7 +59,7 @@ describe("Project actions (e2e)", () => {
       date: launchAt.toISOString(),
     },
     deadline: {
-      title: "Office taking action",
+      title: "Staff taking action",
       description: "",
       newStatus: ActionStatus.OfficeAction,
       date: addDays(launchAt, 7).toISOString(),

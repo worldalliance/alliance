@@ -28,6 +28,7 @@ const LISTS_INCOMPLETE_USERS: Record<ActionStatus, boolean> = {
   draft: false,
   planned: false,
   office_action: true,
+  expert_action: true,
   member_action: false,
   resolution: true,
   completed: true,

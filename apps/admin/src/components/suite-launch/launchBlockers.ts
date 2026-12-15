@@ -38,7 +38,7 @@ export function existingLaunchEvent(
     return "This suite already has a members taking action event.";
   }
   if (events.some((event) => event.newStatus === "office_action")) {
-    return "This suite already has an office taking action event. Delete it from the suite's events, then launch.";
+    return "This suite already has an staff taking action event. Delete it from the suite's events, then launch.";
   }
   return null;
 }
@@ -57,7 +57,7 @@ export function eventBeforeDeadline(
     return date >= schedule.memberActionAt && date <= schedule.officeActionAt;
   });
   return early
-    ? `This suite has a "${ACTION_STATUS_LABELS[early.newStatus]}" event before the office deadline, which would end members' time early. Move office taking action before it, or delete it on the suite's Events tab.`
+    ? `This suite has a "${ACTION_STATUS_LABELS[early.newStatus]}" event before the office deadline, which would end members' time early. Move staff taking action before it, or delete it on the suite's Events tab.`
     : null;
 }
 
@@ -159,7 +159,7 @@ export function launchBlockers(params: {
   if (early.length > 0) {
     block(
       LaunchSection.Reminders,
-      `${plural(early.length, "reminder would", "reminders would")} send before members start. Move office taking action later.`,
+      `${plural(early.length, "reminder would", "reminders would")} send before members start. Move staff taking action later.`,
     );
   }
   if (data.recipientCount === 0) {

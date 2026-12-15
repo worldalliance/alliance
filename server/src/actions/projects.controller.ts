@@ -13,18 +13,27 @@ import {
 import { ApiOkResponse } from "@nestjs/swagger";
 import { AdminGuard } from "src/auth/guards/admin.guard";
 import {
+  MoveToProjectTaskDto,
+  ProjectTaskDto,
+  UpdateProjectTaskDto,
+} from "./dto/project-task.dto";
+import {
   AdminProjectDto,
   AssignProjectDto,
   CreateProjectDto,
   ProjectWithStepsDto,
   UpdateProjectDto,
 } from "./dto/project.dto";
+import { ProjectTasksService } from "./project-tasks.service";
 import { ProjectsService } from "./projects.service";
 
 @Controller("projects")
 @UseGuards(AdminGuard)
 export class ProjectsController {
-  constructor(private readonly projectsService: ProjectsService) {}
+  constructor(
+    private readonly projectsService: ProjectsService,
+    private readonly projectTasks: ProjectTasksService,
+  ) {}
 
   @Get()
   @ApiOkResponse({ type: AdminProjectDto, isArray: true })
@@ -71,6 +80,8 @@ export class ProjectsController {
         name: body.name,
         category: body.category,
         slug: body.slug,
+        summary: body.summary,
+        image: body.image,
       }),
     );
   }
@@ -91,5 +102,31 @@ export class ProjectsController {
       actionId,
       projectId: body.projectId,
     });
+  }
+
+  @Patch("tasks/:taskId")
+  @ApiOkResponse({ type: ProjectTaskDto })
+  async updateTaskAdmin(
+    @Param("taskId", ParseIntPipe) taskId: number,
+    @Body() body: UpdateProjectTaskDto,
+  ): Promise<ProjectTaskDto> {
+    return new ProjectTaskDto(
+      await this.projectTasks.rename({ taskId, name: body.name }),
+    );
+  }
+
+  @Put("actions/:actionId/task")
+  @ApiOkResponse({ type: ProjectWithStepsDto })
+  async moveToTaskAdmin(
+    @Param("actionId", ParseIntPipe) actionId: number,
+    @Body() body: MoveToProjectTaskDto,
+  ): Promise<ProjectWithStepsDto> {
+    const projectId = await this.projectTasks.moveAction({
+      actionId,
+      taskId: body.taskId,
+    });
+    return new ProjectWithStepsDto(
+      await this.projectsService.findOneWithSteps(projectId),
+    );
   }
 }

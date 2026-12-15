@@ -233,7 +233,7 @@ describe("launchBlockers", () => {
         suiteEvents: [{ newStatus: "office_action", date: past }],
       }),
     ).toEqual([
-      "This suite already has an office taking action event. Delete it from the suite's events, then launch.",
+      "This suite already has an staff taking action event. Delete it from the suite's events, then launch.",
     ]);
   });
 
@@ -249,7 +249,7 @@ describe("launchBlockers", () => {
     ).toEqual([
       {
         message:
-          "This suite has a \"Resolution\" event before the office deadline, which would end members' time early. Move office taking action before it, or delete it on the suite's Events tab.",
+          "This suite has a \"Resolution\" event before the office deadline, which would end members' time early. Move staff taking action before it, or delete it on the suite's Events tab.",
         section: LaunchSection.Schedule,
       },
     ]);
@@ -340,7 +340,7 @@ describe("launchBlockers", () => {
         ],
       }),
     ).toEqual([
-      "1 reminder would send before members start. Move office taking action later.",
+      "1 reminder would send before members start. Move staff taking action later.",
     ]);
   });
 
@@ -383,7 +383,7 @@ describe("launchBlockers", () => {
       }),
     ).toEqual([
       "Members taking action must start in the future.",
-      "Office taking action must come after members start.",
+      "Staff taking action must come after members start.",
       "No member is assigned any task.",
     ]);
   });

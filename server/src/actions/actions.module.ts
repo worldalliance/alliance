@@ -91,6 +91,7 @@ import { Action } from "./entities/action.entity";
 import { FollowUpForm } from "./entities/follow-up-form.entity";
 import { GeneralUpdateActivity } from "./entities/general-update-activity.entity";
 import { GeneralUpdate } from "./entities/general-update.entity";
+import { ProjectTask } from "./entities/project-task.entity";
 import { Project } from "./entities/project.entity";
 import { ReminderGroup } from "./entities/reminder-group.entity";
 import { FeedMembersService } from "./feed-members.service";
@@ -106,6 +107,9 @@ import { KoraActionListener } from "./kora-action.listener";
 import { MemberActionsService } from "./member-actions.service";
 import { ProjectActionsController } from "./project-actions.controller";
 import { ProjectActionsService } from "./project-actions.service";
+import { ProjectPageController } from "./project-page.controller";
+import { ProjectPageService } from "./project-page.service";
+import { ProjectTasksService } from "./project-tasks.service";
 import { ProjectsController } from "./projects.controller";
 import { ProjectsService } from "./projects.service";
 import { ReloadUsersJoinedWorker } from "./reload-users-joined.worker";
@@ -143,6 +147,7 @@ import { WelcomeQueueService } from "./welcome-queue.service";
       OnetimeInvite,
       Post,
       Project,
+      ProjectTask,
       ReminderGroup,
       Tag,
       Community,
@@ -177,6 +182,7 @@ import { WelcomeQueueService } from "./welcome-queue.service";
     CohortDecisionsController,
     ProjectsController,
     ProjectActionsController,
+    ProjectPageController,
   ],
   providers: [
     ActionsService,
@@ -185,6 +191,8 @@ import { WelcomeQueueService } from "./welcome-queue.service";
     ActionResponseCountsService,
     ProjectsService,
     ProjectActionsService,
+    ProjectTasksService,
+    ProjectPageService,
     ActionFormVariantService,
     ActionsGateway,
     ActionEventNotifWorker,

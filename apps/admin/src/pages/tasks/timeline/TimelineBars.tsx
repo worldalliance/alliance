@@ -22,6 +22,7 @@ const PHASE_CLASS: Record<ActionStatus, string> = {
   planned: NEUTRAL,
   member_action: "",
   office_action: NEUTRAL,
+  expert_action: NEUTRAL,
   resolution: NEUTRAL,
   completed: NEUTRAL,
   failed: "border-danger bg-danger-soft text-danger",

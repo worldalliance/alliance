@@ -5,6 +5,7 @@ type TaskBadgeStatus =
   | "draft"
   | "planned"
   | "office_action"
+  | "expert_action"
   | "member_action"
   | "resolution"
   | "completed"
@@ -37,6 +38,7 @@ const statusCounts: Record<TaskBadgeStatus, boolean> = {
   draft: false,
   planned: false,
   office_action: false,
+  expert_action: false,
   member_action: true,
   resolution: false,
   completed: false,

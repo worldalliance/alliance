@@ -84,6 +84,8 @@ export function makeAction(
     customStatValue: null,
     customStatLabel: null,
     customStatGoal: null,
+    availability: "weekly",
+    relaunchedAt: [],
     createdAt: new Date(0).toISOString(),
     updatedAt: new Date(0).toISOString(),
     isContractSigningAction: false,

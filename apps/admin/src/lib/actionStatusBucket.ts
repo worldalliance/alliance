@@ -31,6 +31,7 @@ export const actionStatusBucket = (
       return ActionStatusBucket.Completed;
     case "planned":
     case "office_action":
+    case "expert_action":
     case "resolution":
     case "failed":
     case "abandoned":

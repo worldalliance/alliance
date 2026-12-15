@@ -28,6 +28,21 @@ import {
 } from "./entities/action.entity";
 import { PrerequisiteProgressService } from "./prerequisite-progress.service";
 
+/** Unique participants across each task's actions; every action of a task must be among `actions`. */
+export function membersJoinedByTask(params: {
+  actions: Pick<Action, "id" | "projectTaskId">[];
+  participantIds: ReadonlyMap<number, number[]>;
+}): { id: number; membersJoined: number }[] {
+  const members = new Map<number, Set<number>>();
+  for (const action of params.actions) {
+    if (action.projectTaskId === null) continue;
+    const set = members.get(action.projectTaskId) ?? new Set<number>();
+    for (const id of params.participantIds.get(action.id) ?? []) set.add(id);
+    members.set(action.projectTaskId, set);
+  }
+  return [...members].map(([id, set]) => ({ id, membersJoined: set.size }));
+}
+
 @Injectable()
 export class ActionParticipantsService {
   constructor(
@@ -231,8 +246,17 @@ export class ActionParticipantsService {
     });
   }
 
+  private startMembersJoinedComputation(): Promise<string> {
+    return startComputation({
+      manager: this.actionRepository.manager,
+      table: "project_task",
+      column: "membersJoinedComputation",
+    });
+  }
+
   async reloadAllActionUsersJoined(): Promise<void> {
     const computation = await this.startUsersJoinedComputation();
+    const taskComputation = await this.startMembersJoinedComputation();
     const actions = (
       await this.actionRepository.find({ relations: { events: true } })
     ).map(parseAction);
@@ -246,19 +270,63 @@ export class ActionParticipantsService {
         usersJoined: participantIds.get(action.id)?.length ?? 0,
       })),
     });
+    await this.publishMembersJoined({
+      computation: taskComputation,
+      counts: membersJoinedByTask({ actions, participantIds }),
+    });
   }
 
   async reloadUsersJoinedForAction(actionId: number): Promise<void> {
     const computation = await this.startUsersJoinedComputation();
-    const usersJoined = (
-      await this.findParticipantIdsForActionById(actionId, {
-        undecided: UndecidedMembers.LiveWhileOpen,
-      })
-    ).length;
+    const taskComputation = await this.startMembersJoinedComputation();
+    const action = await this.findParticipantAction(actionId);
+    const variants =
+      action.projectTaskId === null
+        ? [action]
+        : (
+            await this.actionRepository.find({
+              where: { projectTaskId: action.projectTaskId },
+              relations: { events: true },
+            })
+          ).map(parseAction);
+    const participantIds = await this.findParticipantIdsForActions(variants, {
+      undecided: UndecidedMembers.LiveWhileOpen,
+    });
     await this.publishUsersJoined({
       computation,
-      counts: [{ id: actionId, usersJoined }],
+      counts: [
+        {
+          id: actionId,
+          usersJoined: participantIds.get(actionId)?.length ?? 0,
+        },
+      ],
     });
+    await this.publishMembersJoined({
+      computation: taskComputation,
+      counts: membersJoinedByTask({ actions: variants, participantIds }),
+    });
+  }
+
+  /** Every count is written, changed or not, so it fences out older ones. */
+  private async publishMembersJoined(params: {
+    computation: string;
+    counts: { id: number; membersJoined: number }[];
+  }): Promise<void> {
+    const { computation, counts } = params;
+    if (counts.length === 0) return;
+    await this.actionRepository.query(
+      `UPDATE project_task
+       SET "membersJoined" = counted."membersJoined",
+         "membersJoinedComputation" = $3::bigint
+       FROM unnest($1::int[], $2::int[]) AS counted(id, "membersJoined")
+       WHERE project_task.id = counted.id
+         AND project_task."membersJoinedComputation" < $3::bigint`,
+      [
+        counts.map((count) => count.id),
+        counts.map((count) => count.membersJoined),
+        computation,
+      ],
+    );
   }
 
   /** Every count is written, changed or not, so it fences out older ones. */

@@ -88,6 +88,10 @@ export class ActionImportExportService {
       followUpForms: _followUpForms,
       reviewers,
       project: _project,
+      projectTask: _projectTask,
+      projectTaskId: _projectTaskId,
+      // Relaunches happened to the source action, not the imported copy.
+      relaunchedAt: _relaunchedAt,
       // Ids name different rows in another environment; `taskForm` carries the form itself.
       prerequisiteActionIds: _prerequisiteActionIds,
       taskFormId: _taskFormId,

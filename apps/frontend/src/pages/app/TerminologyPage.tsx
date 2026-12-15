@@ -107,8 +107,12 @@ const TerminologyPage: React.FC = () => {
         <ul className="list-disc list-inside pl-4 space-y-2">
           <li>Members taking action: when members are completing tasks.</li>
           <li>
-            Office taking action: when the office is following up on an action
-            by taking additional steps.
+            Staff taking action: when staff are following up on an action by
+            taking additional steps.
+          </li>
+          <li>
+            Experts taking action: when experts are following up on an action by
+            taking additional steps.
           </li>
           <li>Completed: when all parts of an action is complete.</li>
         </ul>

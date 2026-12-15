@@ -48,6 +48,7 @@ const STATUS_META: Record<
   draft: null,
   planned: { label: "Planned", className: "bg-blue-50 text-blue-700" },
   office_action: { label: "Underway", className: "bg-amber-50 text-amber-700" },
+  expert_action: { label: "Underway", className: "bg-amber-50 text-amber-700" },
   member_action: { label: "Open now", className: "bg-green/10 text-green" },
   resolution: {
     label: "In resolution",

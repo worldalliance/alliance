@@ -36,6 +36,7 @@ export const STEP_COUNT_BUCKET: Record<ActionStatus, StepCountBucket> = {
   planned: StepCountBucket.Planned,
   draft: StepCountBucket.Draft,
   office_action: StepCountBucket.WrappingUp,
+  expert_action: StepCountBucket.WrappingUp,
   resolution: StepCountBucket.WrappingUp,
   completed: StepCountBucket.Done,
   failed: StepCountBucket.Done,
@@ -172,7 +173,9 @@ const stepFlags = (step: ProjectStep, now: Date): ProjectFlag[] => {
   const enteredAt = entered ? new Date(entered.date) : null;
 
   if (
-    (step.status === "office_action" || step.status === "resolution") &&
+    (step.status === "office_action" ||
+      step.status === "expert_action" ||
+      step.status === "resolution") &&
     enteredAt &&
     !isAfter(enteredAt, staleBefore) &&
     !posted.some((at) => !isBefore(at, enteredAt))

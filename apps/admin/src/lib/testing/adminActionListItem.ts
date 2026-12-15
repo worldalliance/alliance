@@ -21,6 +21,8 @@ export const adminActionListItem = (
   customStatValue: null,
   customStatLabel: null,
   customStatGoal: null,
+  availability: "weekly",
+  relaunchedAt: [],
   cohortExpression: null,
   createdAt: "2026-01-02T00:00:00.000Z",
   updatedAt: "2026-01-02T00:00:00.000Z",

@@ -63,7 +63,7 @@ export function LaunchSummary({
               </span>
             </li>
             <li>
-              The office taking action event, members' deadline,{" "}
+              The staff taking action event, members' deadline,{" "}
               <span className="font-medium">
                 {inPacific(schedule.officeActionAt)}
               </span>

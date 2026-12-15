@@ -129,7 +129,7 @@ it("asks for the launch phrase before pasting a task with events, and sends noth
   );
   expect(
     within(dialog).getByText(
-      /^It is “Office taking action” as soon as it is created/,
+      /^It is “Staff taking action” as soon as it is created/,
     ),
   ).toBeTruthy();
 

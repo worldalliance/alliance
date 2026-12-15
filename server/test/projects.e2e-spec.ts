@@ -89,6 +89,8 @@ describe("Projects (e2e)", () => {
       name: "Water quality",
       slug: "water-quality",
       category: [],
+      summary: null,
+      image: null,
     });
 
     const list = await asAdmin(request(server()).get("/projects")).expect(200);
@@ -119,6 +121,8 @@ describe("Projects (e2e)", () => {
       name: "A2",
       slug: "a",
       category: [],
+      summary: null,
+      image: null,
     });
 
     await asAdmin(request(server()).patch(`/projects/${a.id}`))
@@ -142,6 +146,8 @@ describe("Projects (e2e)", () => {
       name: "Categorized",
       slug: "categorized",
       category: [ActionCategory.Poverty, ActionCategory.Meta],
+      summary: null,
+      image: null,
     });
 
     await patch()
@@ -157,6 +163,25 @@ describe("Projects (e2e)", () => {
     expect((await projectRepo.findOneByOrFail({ id: project.id })).name).toBe(
       "Categorized",
     );
+  });
+
+  it("sets and clears a project's header summary and image", async () => {
+    const project = await projectRepo.save({ name: "Header" });
+    const patch = () =>
+      asAdmin(request(server()).patch(`/projects/${project.id}`));
+
+    const set = await patch()
+      .send({ summary: "  Clean water  ", image: "https://example.com/a.png" })
+      .expect(200);
+    expect(set.body).toMatchObject({
+      summary: "Clean water",
+      image: "https://example.com/a.png",
+    });
+
+    const cleared = await patch()
+      .send({ summary: null, image: "  " })
+      .expect(200);
+    expect(cleared.body).toMatchObject({ summary: null, image: null });
   });
 
   it("assigns and clears an action's project", async () => {

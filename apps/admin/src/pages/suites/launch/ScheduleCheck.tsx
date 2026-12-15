@@ -25,9 +25,9 @@ const FIELDS: {
   },
   {
     key: "officeActionAt",
-    label: `Office taking action (${ZONE})`,
+    label: `Staff taking action (${ZONE})`,
     help: "Members' deadline. Staff act from then.",
-    problem: "Office taking action must come after members start.",
+    problem: "Staff taking action must come after members start.",
   },
 ];
 

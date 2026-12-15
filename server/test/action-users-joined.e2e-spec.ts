@@ -9,6 +9,8 @@ import { UndecidedMembers } from "../src/actions/cohort-resolver.service";
 import { ActionActivity } from "../src/actions/entities/action-activity.entity";
 import { ActionCohortDecision } from "../src/actions/entities/action-cohort-decision.entity";
 import { Action, parseAction } from "../src/actions/entities/action.entity";
+import { ProjectTask } from "../src/actions/entities/project-task.entity";
+import { Project } from "../src/actions/entities/project.entity";
 import {
   UserAwayRange,
   UserAwayRangeReason,
@@ -39,6 +41,7 @@ describe("Action.usersJoined recomputation (e2e)", () => {
     jest.restoreAllMocks();
     await ctx.dataSource.query("DELETE FROM user_away_range");
     await fixtures.cleanUp();
+    await ctx.dataSource.query("DELETE FROM project");
   });
 
   afterAll(async () => {
@@ -190,6 +193,41 @@ describe("Action.usersJoined recomputation (e2e)", () => {
       );
     },
   );
+
+  it("counts a project task's members once across its variants", async () => {
+    const signedAt = addDays(now, -30);
+    await fixtures.createUser({ signedAt });
+    await fixtures.createUser({ signedAt });
+    const window = { start: addDays(now, -2), deadline: addDays(now, 5) };
+    const first = await fixtures.createAction(window);
+    const second = await fixtures.createAction(window);
+    await saveLiveCohortDecisions(ctx);
+    const project = await ctx.dataSource
+      .getRepository(Project)
+      .save({ name: "Shared" });
+    const tasks = ctx.dataSource.getRepository(ProjectTask);
+    const task = await tasks.save({ projectId: project.id, name: "Shared" });
+    await ctx.dataSource
+      .getRepository(Action)
+      .update([first.id, second.id], { projectTaskId: task.id });
+
+    await participants.reloadAllActionUsersJoined();
+    const perAction = (
+      await ctx.dataSource
+        .getRepository(Action)
+        .findOneByOrFail({ id: first.id })
+    ).usersJoined;
+    expect(perAction).toBeGreaterThan(0);
+    expect((await tasks.findOneByOrFail({ id: task.id })).membersJoined).toBe(
+      perAction,
+    );
+
+    await tasks.query(`UPDATE project_task SET "membersJoined" = 0`);
+    await participants.reloadUsersJoinedForAction(second.id);
+    expect((await tasks.findOneByOrFail({ id: task.id })).membersJoined).toBe(
+      perAction,
+    );
+  });
 
   it("leaves a closed action's undecided member out when reading undecided members live", async () => {
     const signedAt = addDays(now, -30);

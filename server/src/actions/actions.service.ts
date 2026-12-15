@@ -308,6 +308,7 @@ export class ActionsService {
         updates: { schemaSnapshot: true },
         suite: true,
         project: true,
+        projectTask: true,
         authors: true,
         followUpForms: { form: true },
         reviewers: true,

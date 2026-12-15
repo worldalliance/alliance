@@ -75,12 +75,14 @@ export type ActionTaskKind = 'form' | 'kora_review';
 
 export type VisibilityMode = 'public' | 'all_members' | 'participating_groups';
 
+export type ActionAvailability = 'weekly' | 'always_on';
+
 export type CustomActionStat = 'none' | 'users_invited';
 
 /**
  * New status of the action after the event
  */
-export type ActionStatus = 'draft' | 'planned' | 'office_action' | 'member_action' | 'resolution' | 'completed' | 'failed' | 'abandoned';
+export type ActionStatus = 'draft' | 'planned' | 'office_action' | 'expert_action' | 'member_action' | 'resolution' | 'completed' | 'failed' | 'abandoned';
 
 export type ActionEvent = {
     /**
@@ -356,6 +358,14 @@ export type Project = {
      * Alliance goals the project works towards, or meta
      */
     category: Array<ActionCategory>;
+    /**
+     * Header summary; unset falls back to the latest launched task's short description
+     */
+    summary: string | null;
+    /**
+     * Header image URL; unset falls back to the latest launched task's image
+     */
+    image: string | null;
     createdAt: string;
     updatedAt: string;
     actions?: Array<Action>;
@@ -457,6 +467,8 @@ export type Action = {
      * Number of users who have completed the action
      */
     usersCompleted: number;
+    availability: ActionAvailability;
+    relaunchedAt: Array<string>;
     /**
      * Whether the action is an onboarding action (hide for existing members)
      */
@@ -2752,6 +2764,8 @@ export type ActionDto = {
     isContractSigningAction: boolean;
     visibilityMode: VisibilityMode;
     usersJoined: number;
+    availability: ActionAvailability;
+    relaunchedAt: Array<string>;
     /**
      * Whether the action is an onboarding action (hide for existing members)
      */
@@ -2859,6 +2873,11 @@ export type AdminFollowUpFormDto = {
     } | null;
 };
 
+export type ProjectTaskRefDto = {
+    id: number;
+    name: string;
+};
+
 export type AdminActionListItemDto = {
     /**
      * Unique identifier for the action
@@ -2915,6 +2934,8 @@ export type AdminActionListItemDto = {
     isContractSigningAction: boolean;
     visibilityMode: VisibilityMode;
     usersJoined: number;
+    availability: ActionAvailability;
+    relaunchedAt: Array<string>;
     /**
      * Whether the action is an onboarding action (hide for existing members)
      */
@@ -2991,6 +3012,7 @@ export type AdminActionListItemDto = {
      */
     storedSquareThumbnailImage: string | null;
     staffPreview: boolean;
+    projectTask?: ProjectTaskRefDto | null;
     prerequisiteActionIds: Array<number>;
     /**
      * The latest member_action event, when the action opens to members.
@@ -3087,6 +3109,8 @@ export type AdminActionDto = {
     isContractSigningAction: boolean;
     visibilityMode: VisibilityMode;
     usersJoined: number;
+    availability: ActionAvailability;
+    relaunchedAt: Array<string>;
     /**
      * Whether the action is an onboarding action (hide for existing members)
      */
@@ -3163,6 +3187,7 @@ export type AdminActionDto = {
      */
     storedSquareThumbnailImage: string | null;
     staffPreview: boolean;
+    projectTask?: ProjectTaskRefDto | null;
     prerequisiteActionIds: Array<number>;
     /**
      * The latest member_action event, when the action opens to members.
@@ -3519,6 +3544,8 @@ export type ExportActionDto = {
      */
     isContractSigningAction: boolean;
     visibilityMode: VisibilityMode;
+    availability: ActionAvailability;
+    relaunchedAt: Array<string>;
     /**
      * Whether the action is an onboarding action (hide for existing members)
      */
@@ -4138,6 +4165,14 @@ export type AdminProjectDto = {
      * Alliance goals the project works towards, or meta
      */
     category: Array<ActionCategory>;
+    /**
+     * Header summary; unset falls back to the latest launched task's short description
+     */
+    summary: string | null;
+    /**
+     * Header image URL; unset falls back to the latest launched task's image
+     */
+    image: string | null;
     slug: string;
 };
 
@@ -4145,6 +4180,19 @@ export type ProjectStepDto = {
     actionId: number;
     actionName: string;
     memberActionAt: string | null;
+    /**
+     * Null only for an action the task backfill hasn't grouped yet
+     */
+    projectTaskId: number | null;
+};
+
+export type ProjectTaskDto = {
+    id: number;
+    name: string;
+    /**
+     * The task's variant actions, by id
+     */
+    actionIds: Array<number>;
 };
 
 export type ProjectWithStepsDto = {
@@ -4154,11 +4202,23 @@ export type ProjectWithStepsDto = {
      * Alliance goals the project works towards, or meta
      */
     category: Array<ActionCategory>;
+    /**
+     * Header summary; unset falls back to the latest launched task's short description
+     */
+    summary: string | null;
+    /**
+     * Header image URL; unset falls back to the latest launched task's image
+     */
+    image: string | null;
     slug: string;
     /**
      * The project's actions, ordered by member-action start
      */
     steps: Array<ProjectStepDto>;
+    /**
+     * The project's tasks, each grouping one or more steps
+     */
+    tasks: Array<ProjectTaskDto>;
 };
 
 export type CreateProjectDto = {
@@ -4176,6 +4236,14 @@ export type UpdateProjectDto = {
      */
     category?: Array<ActionCategory>;
     /**
+     * Header summary; unset falls back to the latest launched task's short description
+     */
+    summary?: string | null;
+    /**
+     * Header image URL; unset falls back to the latest launched task's image
+     */
+    image?: string | null;
+    /**
      * Stable, human-readable identifier for tooling
      */
     slug?: string;
@@ -4183,6 +4251,17 @@ export type UpdateProjectDto = {
 
 export type AssignProjectDto = {
     projectId: number | null;
+};
+
+export type UpdateProjectTaskDto = {
+    name: string;
+};
+
+export type MoveToProjectTaskDto = {
+    /**
+     * A task of the action's own project, or null to give the action a task of its own
+     */
+    taskId: number | null;
 };
 
 export type CreateProjectActionDto = {
@@ -4205,6 +4284,73 @@ export type ScheduleReleaseDto = {
 export type RescheduleReleaseDto = {
     launch?: string;
     deadline?: string;
+};
+
+export type ProjectPageHeaderDto = {
+    /**
+     * Null when the action is in no project; the header is then the action
+     */
+    id: number | null;
+    name: string;
+    /**
+     * The project's summary, else the latest launched task's short description
+     */
+    summary: string;
+    /**
+     * The project's image, else the latest launched task's
+     */
+    image: string | null;
+};
+
+export type ProjectPageTaskDto = {
+    /**
+     * Null for an action in no project, or one the task backfill hasn't grouped yet
+     */
+    id: number | null;
+    name: string;
+    /**
+     * Every variant action of the task, including ones the viewer can't see
+     */
+    actionIds: Array<number>;
+    /**
+     * The variant the viewer sees: the one they're assigned or took part in, else the one the URL names, else the earliest launched
+     */
+    action: ActionDto;
+    /**
+     * Unique members admitted to any variant
+     */
+    membersJoined: number;
+    /**
+     * Unique members who completed any variant
+     */
+    membersCompleted: number;
+};
+
+export type ProjectPageContentDto = {
+    header: ProjectPageHeaderDto;
+    /**
+     * The tasks the viewer sees, oldest launch first, unlaunched last
+     */
+    tasks: Array<ProjectPageTaskDto>;
+    /**
+     * Started general updates attached to a suite of a shown task; none for a signed-out viewer
+     */
+    generalUpdates: Array<GeneralUpdateDto>;
+};
+
+export type ProjectPageDto = {
+    /**
+     * Whether this viewer gets the project layout: staff always, members once the release switch is on. When false, render the action page as before from `openAction`
+     */
+    projectLayout: boolean;
+    /**
+     * The open task's action. With the project layout, the variant the viewer sees; without, the action the URL names
+     */
+    openAction: ActionDto;
+    /**
+     * Set exactly when `projectLayout` is
+     */
+    content?: ProjectPageContentDto;
 };
 
 export type CreateEditableContentDto = {
@@ -14290,6 +14436,54 @@ export type ProjectsAssignActionAdminResponses = {
 
 export type ProjectsAssignActionAdminResponse = ProjectsAssignActionAdminResponses[keyof ProjectsAssignActionAdminResponses];
 
+export type ProjectsUpdateTaskAdminData = {
+    body: UpdateProjectTaskDto;
+    path: {
+        taskId: number;
+    };
+    query?: never;
+    url: '/projects/tasks/{taskId}';
+};
+
+export type ProjectsUpdateTaskAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ProjectsUpdateTaskAdminError = ProjectsUpdateTaskAdminErrors[keyof ProjectsUpdateTaskAdminErrors];
+
+export type ProjectsUpdateTaskAdminResponses = {
+    200: ProjectTaskDto;
+};
+
+export type ProjectsUpdateTaskAdminResponse = ProjectsUpdateTaskAdminResponses[keyof ProjectsUpdateTaskAdminResponses];
+
+export type ProjectsMoveToTaskAdminData = {
+    body: MoveToProjectTaskDto;
+    path: {
+        actionId: number;
+    };
+    query?: never;
+    url: '/projects/actions/{actionId}/task';
+};
+
+export type ProjectsMoveToTaskAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ProjectsMoveToTaskAdminError = ProjectsMoveToTaskAdminErrors[keyof ProjectsMoveToTaskAdminErrors];
+
+export type ProjectsMoveToTaskAdminResponses = {
+    200: ProjectWithStepsDto;
+};
+
+export type ProjectsMoveToTaskAdminResponse = ProjectsMoveToTaskAdminResponses[keyof ProjectsMoveToTaskAdminResponses];
+
 export type ProjectActionsCreateAdminData = {
     body: CreateProjectActionDto;
     path: {
@@ -14387,6 +14581,27 @@ export type ProjectActionsScheduleReleaseAdminResponses = {
 };
 
 export type ProjectActionsScheduleReleaseAdminResponse = ProjectActionsScheduleReleaseAdminResponses[keyof ProjectActionsScheduleReleaseAdminResponses];
+
+export type ProjectPageFindOneData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/actions/{id}/project-page';
+};
+
+export type ProjectPageFindOneErrors = {
+    401: HeyApiError;
+};
+
+export type ProjectPageFindOneError = ProjectPageFindOneErrors[keyof ProjectPageFindOneErrors];
+
+export type ProjectPageFindOneResponses = {
+    200: ProjectPageDto;
+};
+
+export type ProjectPageFindOneResponse = ProjectPageFindOneResponses[keyof ProjectPageFindOneResponses];
 
 export type ForumFindAllPostsData = {
     body?: never;

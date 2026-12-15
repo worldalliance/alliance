@@ -71,7 +71,7 @@ describe("launchSuite", () => {
         date: "2026-01-16T03:00:00.000Z",
       },
       {
-        title: "Office taking action",
+        title: "Staff taking action",
         description: "",
         newStatus: "office_action",
         date: "2026-01-23T07:59:00.000Z",
@@ -153,7 +153,7 @@ describe("launchSuite", () => {
     });
 
     expect(!result.ok && result.error).toStartWith(
-      "Created the members taking action event, but not the office taking action event",
+      "Created the members taking action event, but not the staff taking action event",
     );
     expect(createReminders).not.toHaveBeenCalled();
   });
@@ -219,7 +219,7 @@ describe("launchSuite", () => {
 
   it("refuses a suite that gained a deadline event since the page loaded", async () => {
     const officeEvent = event(2, {
-      title: "Office taking action",
+      title: "Staff taking action",
       description: "",
       newStatus: "office_action",
       date: "2026-01-23T07:59:00Z",

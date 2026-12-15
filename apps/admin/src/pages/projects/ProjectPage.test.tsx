@@ -23,6 +23,8 @@ const cleanAir: AdminProjectDto = {
   name: "Clean air",
   slug: "clean-air",
   category: [],
+  summary: null,
+  image: null,
 };
 
 const actionUpdate = (
@@ -63,6 +65,8 @@ const rivers: AdminProjectDto = {
   name: "Rivers",
   slug: "rivers",
   category: [],
+  summary: null,
+  image: null,
 };
 
 const suite = (id: number, name: string) => ({

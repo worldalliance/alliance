@@ -80,7 +80,7 @@ export const ACTION_EXAMPLES: ActionExample[] = [
       },
       {
         kind: TimelineEntryKind.Event,
-        title: "Office taking action",
+        title: "Staff taking action",
         time: "9 days ago",
       },
     ],

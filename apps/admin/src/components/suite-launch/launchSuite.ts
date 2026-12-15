@@ -64,7 +64,7 @@ export async function launchSuite(params: {
   );
   if (!memberEvent) {
     return R.failure(
-      "Created the members taking action event but couldn't find it on the suite. Reload, then add the office taking action event and default reminders by hand.",
+      "Created the members taking action event but couldn't find it on the suite. Reload, then add the staff taking action event and default reminders by hand.",
     );
   }
 
@@ -81,7 +81,7 @@ export async function launchSuite(params: {
       ? "it was cancelled"
       : adminRefusalMessage(withOfficeEvent.error, "it failed");
     return R.failure(
-      `Created the members taking action event, but not the office taking action event (${reason}). Add it and the default reminders by hand.`,
+      `Created the members taking action event, but not the staff taking action event (${reason}). Add it and the default reminders by hand.`,
     );
   }
 

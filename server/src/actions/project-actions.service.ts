@@ -33,6 +33,7 @@ import { GeneralUpdatesService } from "./general-updates.service";
 import { assertLaunchAllowed } from "./launch-guards";
 import { assertPrerequisitesValid } from "./prerequisite-validation";
 import { previousProjectStep } from "./project-steps";
+import { ProjectTasksService } from "./project-tasks.service";
 import { sharesSuite } from "./sole-action-suite";
 
 const ALREADY_SCHEDULED = "This action is already scheduled";
@@ -66,6 +67,7 @@ export class ProjectActionsService {
     private readonly reminderGroupService: ReminderGroupService,
     private readonly formSnapshotService: FormSnapshotService,
     private readonly cohortDecisionStaff: CohortDecisionStaffService,
+    private readonly projectTasks: ProjectTasksService,
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
     @InjectRepository(Action)
@@ -123,6 +125,10 @@ export class ProjectActionsService {
         cohortExpression,
       });
       await em.update(Action, inserted.id, { project: { id: projectId } });
+      await this.projectTasks.moveToNewTask(em, {
+        action: inserted,
+        projectId,
+      });
       return inserted;
     });
     await this.actionsService.afterActionInserted(action);

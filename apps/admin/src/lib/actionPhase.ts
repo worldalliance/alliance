@@ -17,6 +17,7 @@ const CLOSES_UNLAUNCHED: Record<ActionStatus, boolean> = {
   planned: false,
   member_action: false,
   office_action: false,
+  expert_action: false,
   resolution: false,
   completed: true,
   failed: true,

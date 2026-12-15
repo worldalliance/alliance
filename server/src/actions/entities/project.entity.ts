@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
   Allow,
   ArrayUnique,
@@ -8,6 +8,7 @@ import {
   IsEmpty,
   IsEnum,
   IsOptional,
+  IsString,
 } from "class-validator";
 import {
   CreateDateColumnTz,
@@ -16,6 +17,7 @@ import {
 } from "src/datasources/basecolumns";
 import { SlugColumn } from "src/datasources/slug-column";
 import type { Relation } from "src/utils/Repository";
+import { trimToNull } from "src/utils/transforms";
 import {
   Column,
   Entity,
@@ -25,6 +27,7 @@ import {
 } from "typeorm";
 import { ActionCategory } from "../action-category";
 import { Action } from "./action.entity";
+import { ProjectTask } from "./project-task.entity";
 
 export const PROJECT_SLUG_INDEX = "IDX_project_slug_live";
 
@@ -68,6 +71,30 @@ export class Project {
   @IsEnum(ActionCategory, { each: true })
   category: ActionCategory[];
 
+  @Column({ type: "text", nullable: true })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      "Header summary; unset falls back to the latest launched task's short description",
+  })
+  @IsOptional()
+  @IsString()
+  @Transform(trimToNull)
+  summary: string | null;
+
+  @Column({ type: "varchar", nullable: true })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      "Header image URL; unset falls back to the latest launched task's image",
+  })
+  @IsOptional()
+  @IsString()
+  @Transform(trimToNull)
+  image: string | null;
+
   @CreateDateColumnTz()
   @ApiProperty()
   @Type(() => Date)
@@ -87,6 +114,12 @@ export class Project {
   @Type(() => Action)
   @IsOptional()
   actions?: Relation<Action>[];
+
+  @OneToMany(() => ProjectTask, (task) => task.project)
+  @Type(() => ProjectTask)
+  @IsOptional()
+  @IsEmpty()
+  tasks?: Relation<ProjectTask>[];
 
   @DeleteDateColumnTz()
   @IsOptional()

@@ -65,6 +65,8 @@ export const testActions: ActionDto[] = [
     computedAutocompleteAt: null,
     followUpForms: [],
     reviewers: [],
+    availability: "weekly",
+    relaunchedAt: [],
   },
   {
     name: "Make Target end stocking of Coca-Cola single-use plastic bottles",
@@ -106,6 +108,8 @@ export const testActions: ActionDto[] = [
     computedAutocompleteAt: null,
     followUpForms: [],
     reviewers: [],
+    availability: "weekly",
+    relaunchedAt: [],
   },
 ];
 

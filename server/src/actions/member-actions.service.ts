@@ -43,7 +43,7 @@ import {
   type ViewerCohort,
 } from "./user-action-status";
 
-const MEMBER_FEED_RELATIONS = {
+export const MEMBER_FEED_RELATIONS = {
   events: true,
   followUpForms: true,
   reviewers: true,
@@ -178,7 +178,8 @@ export class MemberActionsService {
     );
   }
 
-  private async buildMemberFeed(
+  /** The viewer's DTOs for `actions`, keeping the ones their feed lists; each needs its {@link MEMBER_FEED_RELATIONS} loaded. */
+  async buildMemberFeed(
     actions: ParsedAction[],
     userId?: number,
   ): Promise<ActionDto[]> {

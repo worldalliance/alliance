@@ -118,7 +118,7 @@ export function AddEventForm({
           error={errors.status}
           help={
             <>
-              Members taking action, Office taking action and Completed are the
+              Members taking action, Staff taking action and Completed are the
               statuses in use.{" "}
               {!showMore && (
                 <button

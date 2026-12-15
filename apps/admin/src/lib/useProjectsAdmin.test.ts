@@ -18,7 +18,14 @@ import {
 } from "./useProjectsAdmin";
 
 const project = (id: number, name: string) =>
-  ({ id, name, slug: `project-${id}`, category: [] }) satisfies AdminProjectDto;
+  ({
+    id,
+    name,
+    slug: `project-${id}`,
+    category: [],
+    summary: null,
+    image: null,
+  }) satisfies AdminProjectDto;
 
 const ACTION_ID = 10;
 
@@ -26,12 +33,14 @@ const step = {
   actionId: ACTION_ID,
   actionName: "Call your representative",
   memberActionAt: "2026-01-02T00:00:00.000Z",
+  projectTaskId: null,
 };
 
 const withSteps = (stored: AdminProjectDto) =>
   ({
     ...stored,
     steps: stored.id === assignedProjectId ? [step] : [],
+    tasks: [],
   }) satisfies ProjectWithStepsDto;
 
 let stored: AdminProjectDto[] = [];

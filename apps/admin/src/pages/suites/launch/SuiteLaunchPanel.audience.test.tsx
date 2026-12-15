@@ -48,7 +48,7 @@ it("leaves out members away during the launch", async () => {
   ).toBeTruthy();
 });
 
-it("counts members away only before members start or after office taking action", async () => {
+it("counts members away only before members start or after staff taking action", async () => {
   api.awayRanges = [
     { userId: 10, fromDay: -10, toDay: -1 },
     { userId: 11, fromDay: 10, toDay: 20 },

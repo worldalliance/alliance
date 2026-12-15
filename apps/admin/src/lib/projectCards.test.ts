@@ -26,6 +26,8 @@ const project = (id: number, name = `Project ${id}`): AdminProjectDto => ({
   name,
   slug: `project-${id}`,
   category: [],
+  summary: null,
+  image: null,
 });
 
 const event = (newStatus: ActionStatus, date: string): ActionEventDto => ({

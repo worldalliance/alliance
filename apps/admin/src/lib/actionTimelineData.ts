@@ -73,6 +73,7 @@ const SHOWS_BAR: Record<ActionStatus, boolean> = {
   draft: true,
   planned: true,
   office_action: true,
+  expert_action: true,
   member_action: true,
   resolution: true,
   completed: false,

@@ -236,7 +236,7 @@ export function SuiteEventsTab({
         ) : (
           <EmptyState
             title="No shared events yet"
-            description="Launching the suite creates its members taking action and office taking action events, after its checks."
+            description="Launching the suite creates its members taking action and staff taking action events, after its checks."
             action={
               <Link
                 to={`${suiteHref(suite.id)}?${TabParam.Tab}=launch`}

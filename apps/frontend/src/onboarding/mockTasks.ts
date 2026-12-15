@@ -26,6 +26,8 @@ function mockTask(
     customStatValue: null,
     customStatLabel: null,
     customStatGoal: null,
+    availability: "weekly",
+    relaunchedAt: [],
     taskFormId: null,
     taskKind: "form",
     status: "member_action",

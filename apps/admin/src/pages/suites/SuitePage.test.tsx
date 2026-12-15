@@ -157,12 +157,12 @@ it("opens the launch page from the suite and goes back", async () => {
   expect(await screen.findByRole("link", { name: "Launch…" })).toBeTruthy();
 });
 
-it("says why a suite with an office taking action event can't launch", async () => {
+it("says why a suite with an staff taking action event can't launch", async () => {
   suiteLoad = unlaunchedSuite([makeEvent({ newStatus: "office_action" })]);
   renderPage();
 
   expect(
-    await screen.findByText(/already has an office taking action event/),
+    await screen.findByText(/already has an staff taking action event/),
   ).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Launch…" })).toBeNull();
 });

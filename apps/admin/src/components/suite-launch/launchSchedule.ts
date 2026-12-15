@@ -26,7 +26,7 @@ export const scheduleProblems = (
     ? ["Members taking action must start in the future."]
     : []),
   ...(schedule.officeActionAt <= schedule.memberActionAt
-    ? ["Office taking action must come after members start."]
+    ? ["Staff taking action must come after members start."]
     : []),
 ];
 

@@ -118,6 +118,8 @@ export class ActionDto extends PickType(Action, [
   "customStatLabel",
   "customStatValue",
   "customStatGoal",
+  "availability",
+  "relaunchedAt",
   "suite",
 ]) {
   @ApiProperty({
@@ -213,6 +215,8 @@ export class ActionDto extends PickType(Action, [
     this.customStatLabel = action.customStatLabel;
     this.customStatValue = action.customStatValue;
     this.customStatGoal = action.customStatGoal;
+    this.availability = action.availability;
+    this.relaunchedAt = action.relaunchedAt;
     this.followUpForms = action.followUpForms?.map(
       (form) => new FollowUpFormDto(form),
     );
