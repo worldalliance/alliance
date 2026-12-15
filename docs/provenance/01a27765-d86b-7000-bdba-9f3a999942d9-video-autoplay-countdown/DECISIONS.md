@@ -8,3 +8,4 @@
 - **Mobile measures the video on a timer.** React Native's IntersectionObserver is behind a flag that is off by default. The timer runs only while a video could count down or holds the turn.
 - **Leaving a mobile screen pauses its video**, so sound the member didn't start doesn't follow them.
 - **`video_started` carries `automatic`**, so starts by countdown can be told apart from presses of play.
+- **The one-row countdown also shows in phone-width browsers** (under 640 px), where the video is as small as in the app. Wider screens keep the ring above the buttons.

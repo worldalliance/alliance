@@ -37,11 +37,11 @@ export function AutoplayCountdown({
       ref={rootRef}
       className="pointer-events-none absolute inset-0 flex items-center justify-center"
     >
-      <div className="pointer-events-auto flex flex-col items-center gap-3 rounded-lg bg-black/80 p-4 text-white">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-lg bg-black/80 p-2 text-white sm:flex-col sm:gap-3 sm:p-4">
         <p role="status" className="sr-only">
           {autoplayLabels.announcement}
         </p>
-        <div aria-hidden className="relative size-16">
+        <div aria-hidden className="relative size-10 shrink-0 sm:size-16">
           <svg viewBox="0 0 64 64" className="size-full -rotate-90">
             <circle
               cx="32"
@@ -61,7 +61,7 @@ export function AutoplayCountdown({
               />
             </circle>
           </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-2xl font-semibold tabular-nums">
+          <span className="absolute inset-0 flex items-center justify-center font-semibold sm:text-2xl tabular-nums">
             {secondsLeft}
           </span>
         </div>

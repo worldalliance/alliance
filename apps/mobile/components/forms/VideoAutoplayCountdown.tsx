@@ -14,8 +14,8 @@ import Animated, {
 import Svg, { Circle } from "react-native-svg";
 import Text, { FontWeight } from "../system/Text";
 
-const RING_SIZE = 64;
-const RING_RADIUS = 28;
+const RING_SIZE = 40;
+const RING_RADIUS = 18;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -45,7 +45,7 @@ export default function VideoAutoplayCountdown({
       pointerEvents="box-none"
       className="absolute inset-0 items-center justify-center"
     >
-      <View className="items-center gap-y-3 rounded-lg bg-black/80 p-4">
+      <View className="max-w-full flex-row flex-wrap items-center justify-center gap-2 rounded-lg bg-black/80 p-2">
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -63,13 +63,13 @@ export default function VideoAutoplayCountdown({
               r={RING_RADIUS}
               fill="none"
               stroke="white"
-              strokeWidth={4}
+              strokeWidth={3}
               strokeDasharray={RING_LENGTH}
               animatedProps={ringProps}
             />
           </Svg>
           <Text
-            className="text-2xl text-white"
+            className="text-base text-white"
             weight={FontWeight.Semibold}
             maxFontSizeMultiplier={1.3}
           >
