@@ -235,9 +235,17 @@ describe("Unreadable stored cohorts (e2e)", () => {
         cohortExpression: notMissed,
       });
 
+      const logWarn = jest
+        .spyOn(Logger.prototype, "warn")
+        .mockImplementation(() => {});
       await service.resolveAll(now);
       const listed = (await feed(member)).find(({ id }) => id === reader.id);
 
+      expect(logError).not.toHaveBeenCalled();
+      expect(logWarn).not.toHaveBeenCalledWith(
+        expect.stringContaining("Skipped deciding cohort"),
+      );
+      logWarn.mockRestore();
       expect((await fixtures.decisionsFor(reader.id)).size).toBe(0);
       expect(listed?.shouldParticipate).toBe(false);
       await asAdmin(request(server()).post("/actions/evaluate-cohort"))

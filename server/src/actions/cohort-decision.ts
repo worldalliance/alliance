@@ -233,7 +233,7 @@ export function decisionReadActionIds(
 /** Whether the expression reads the decisions of any of `actionIds`. */
 export function readsDecisionsOf(
   expr: StoredCohort | undefined,
-  actionIds: ReadonlySet<number>,
+  actionIds: Pick<ReadonlySet<number>, "has">,
 ): boolean {
   return decisionReadActionIds(expr).some((id) => actionIds.has(id));
 }
