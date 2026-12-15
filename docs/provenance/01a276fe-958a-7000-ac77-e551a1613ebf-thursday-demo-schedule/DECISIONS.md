@@ -20,3 +20,8 @@
 - **Server stopped, one transaction, the deploy's host lock.** The script takes `/run/lock/run-on-host-deploy-nest-backend`, the lock run-on-host holds for deploy-environment.yaml's `deploy-nest-backend` job, so it never overlaps a deploy, migration or reseed; renaming that job changes the lock and needs this script updated. It runs on whatever branch thursday serves, since it is a deliberate action and testers of date features need it most.
 - **No retry guard.** A run ID recorded in the database was considered for retries; with a person at the terminal seeing the result and `~/thursday-date-shifts.log` on the host, it isn't worth a table in the app's schema.
 - **Worker side effects** of a backward shift are documented, not prevented: on thursday the contract-suspension, contract-reminder and notification crons skip their work, but cohort decisions and forum auto-completion act on passed deadlines and a forward shift doesn't undo them.
+
+## Thursday → local loader
+
+- **Dump over SSH, restore with `restore_staging_data.sh`.** The loader mirrors `load_staging_data.sh`, but sends the dump command from the checkout instead of calling the host's `with_db_env.sh`, which only knows the RDS databases and is whatever release thursday deployed. The restore drops the local database, restores, and clears push tokens, as for staging.
+- **No local → thursday copy.** The user asked about one; the agent advised against it because a local database loaded from staging holds anonymized production data (`user<id>@example.com` from `scripts/anonymize/anonymize.sql`), and thursday's passwordless login is allowed only because it holds no real data. The user asked for the loader only.

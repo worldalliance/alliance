@@ -13,3 +13,4 @@ task: Make a thursday variant of the demo-action and demo-engagement skills. Run
 - The runs use the existing `ci/review/CLAUDE_CODE_OAUTH_TOKEN`, not a new API key. (user-originated)
 - The same PR adds a date-shift tool that moves the dates in thursday's database by a given number of days, forward or backward. (user-originated)
 - Someone with AWS admin access runs the date shift as a script from their own machine; no CI workflow or widened CI access runs it. (agent-proposed, user-approved)
+- A loader replaces the local database with a copy of thursday's. (user-originated)

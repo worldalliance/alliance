@@ -37,6 +37,8 @@ While thursday serves `main`, **Thursday demo** (`.github/workflows/thursday-dem
 
 Every reseed moves the seed's dates up to the day it loads. To move thursday's dates as they stand, demo activity included, by a number of days, forward or (negative) backward, run `scripts/thursday_shift_dates.sh <days>` from your machine. It goes over SSH to a host alias `thursday`, set up like `staging` and `prod` in `docs/backend-secrets.md` with `THURSDAY_INSTANCE_ID`, so it needs the admins' EC2 key. It waits for any running deploy, stops the server, shifts every timestamp and date column in one transaction and restarts it; logins, used-token records, job locks and daily stats keep real time, and dates inside JSON, such as answers to a form's date field, stay put. Shifting back can pass deadlines, and what the server does when it sees that, such as cohort decisions, stays done after shifting forward again. Each shift is logged in `~/thursday-date-shifts.log` on the host.
 
+`scripts/load_thursday_data.sh` replaces your checkout's local database with a copy of thursday's, through the same `thursday` SSH alias, restoring it with `scripts/restore_staging_data.sh`, so the same `LOCAL_PG*` variables set the local login when yours isn't a passwordless `postgres`. Thursday's schema is that of the branch it serves, so check out a branch with the same migrations first. Copying a local database to thursday has no script: a local database loaded from staging holds anonymized production data, which thursday, open to the whole team without passwords, must not.
+
 ### Setting it up
 
 Needs an AWS admin login, a GitHub repository admin's `gh` login (for `terraform/github.tf`), and access to both domains' DNS.

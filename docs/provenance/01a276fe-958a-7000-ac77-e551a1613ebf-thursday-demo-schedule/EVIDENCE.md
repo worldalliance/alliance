@@ -23,3 +23,7 @@ Checked 2026-12-14 by a research subagent.
 ## Shift test on the local db, 2026-12-14
 
 Ran `citesting/src/shift-timestamps.sql` on the local dev db inside a rolled-back transaction with the script's settings. Column-at-a-time updates failed on `reminder_group`'s check constraint; per-table updates passed at −3 and +5 days, every `action_event.date` moved by exactly the interval and `lease` rows were unchanged. The reseed path (`citesting/src/seed-database.ts` into a throwaway database) shifted 1109 seed rows and left the newest action event 12 days after today.
+
+## Loader run, 2026-12-15
+
+`scripts/load_thursday_data.sh` dumped thursday's database (577 KB, pg_dump 17.12 on the host) and `restore_staging_data.sh` restored it with local pg_restore 17.10 into a throwaway database, holding thursday's 51 seed members and demo actions 109 and 110. The first restore attempt failed on the default passwordless `postgres` login; setting `LOCAL_PG*` from `server/.env` fixed it.
