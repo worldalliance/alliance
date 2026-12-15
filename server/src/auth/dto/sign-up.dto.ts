@@ -22,7 +22,7 @@ export class SignUpDto {
   readonly name: string;
 
   @IsDefined()
-  @Transform(({ value }) => value?.trim())
+  @Transform(trim)
   @IsEmail()
   //   @Validate(IsUserAlreadyExist)
   @ApiProperty()
