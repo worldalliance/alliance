@@ -1,13 +1,19 @@
 import { ExceptionEvent } from "@alliance/common/analytics";
 import { randomUUID } from "node:crypto";
 import request from "supertest";
+import { ActionVisibilityService } from "../src/actions/action-visibility.service";
+import { CohortAdmissionService } from "../src/actions/cohort-admission.service";
 import { CohortDecisionService } from "../src/actions/cohort-decision.service";
 import { ActionCohortDecision } from "../src/actions/entities/action-cohort-decision.entity";
 import {
   ActionEvent,
   ActionStatus,
 } from "../src/actions/entities/action-event.entity";
-import { Action, parseAction } from "../src/actions/entities/action.entity";
+import {
+  Action,
+  parseAction,
+  VisibilityMode,
+} from "../src/actions/entities/action.entity";
 import { CohortDecisionReason } from "../src/actions/entities/cohort-decision-reason";
 import { MemberActionsService } from "../src/actions/member-actions.service";
 import { FormulasModule } from "../src/formulas/formulas.module";
@@ -25,6 +31,7 @@ import { addDays, cohortDecisionFixtures } from "./cohort-decision-fixtures";
 import {
   closeTestApp,
   createTestApp,
+  signAccessToken,
   type TestContext,
 } from "./e2e-test-utils";
 import {
@@ -174,6 +181,65 @@ describe("Suite partition decisions (e2e)", () => {
         ["Write", true],
       ]),
     );
+  });
+
+  it("shows a Participating groups task to the members the partition assigns it, and to no others", async () => {
+    const [assigned, other] = [
+      await createUser({ signedAt }),
+      await createUser({ signedAt }),
+    ];
+    const list = await fx.createList(`Assigned ${randomUUID()}`, [assigned.id]);
+    const { actions } = await fx.createPartition({
+      actionNames: ["Call"],
+      parts: ([call]) => [
+        part("Assigned", `isOnList("${list.name}")`, [required(call.id)]),
+      ],
+    });
+    const [call] = actions;
+    await ctx.dataSource
+      .getRepository(Action)
+      .update(call.id, { visibilityMode: VisibilityMode.ParticipatingGroups });
+    await Bun.sleep(5);
+    await goLive(actions, new Date());
+    await ctx.app.get(CohortDecisionService).resolveAll(new Date());
+
+    const openPage = (user: typeof assigned) =>
+      request(ctx.app.getHttpServer())
+        .get(`/actions/slug/${call.id}`)
+        .set(
+          "Authorization",
+          `Bearer ${signAccessToken(ctx.jwtService, user)}`,
+        );
+    await openPage(assigned).expect(200);
+    await openPage(other).expect(404);
+
+    const homeIds = async (userId: number) =>
+      (
+        await ctx.app.get(MemberActionsService).findUncompletedTasks(userId)
+      ).map((task) => task.id);
+    expect(await homeIds(assigned.id)).toContain(call.id);
+    expect(await homeIds(other.id)).not.toContain(call.id);
+
+    const prefetch = jest.spyOn(
+      ctx.app.get(CohortAdmissionService),
+      "prefetchAdmittedActionIds",
+    );
+    try {
+      const openable = await ctx.app
+        .get(ActionVisibilityService)
+        .openableActionIdsForUsers({
+          actionIdsByUser: new Map([
+            [assigned.id, [call.id]],
+            [other.id, [call.id]],
+          ]),
+          now: new Date(),
+        });
+      expect(openable.get(assigned.id)).toEqual(new Set([call.id]));
+      expect(openable.get(other.id)).toEqual(new Set());
+      expect(prefetch).toHaveBeenCalledTimes(1);
+    } finally {
+      prefetch.mockRestore();
+    }
   });
 
   it("pins each formula the partition reads, through another formula too, as saved by go-live", async () => {
