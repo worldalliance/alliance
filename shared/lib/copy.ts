@@ -362,7 +362,6 @@ export const taskFlow = {
   inviteFriend: "Invite friends",
   /** Labels the next task's card on the completion screen. */
   nextTask: "Next task",
-  /** Counts the next task itself. */
   tasksLeft: (count: number) =>
     `${count} optional ${forCount(count, "task")} left`,
   swipeUp: "Swipe up",

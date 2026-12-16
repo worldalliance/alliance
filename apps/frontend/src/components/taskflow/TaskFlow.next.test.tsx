@@ -4,7 +4,8 @@ import {
   KORA_INTRO_PAGES,
   koraIntroSeenKey,
 } from "@alliance/shared/lib/koraIntro";
-import { makeAction } from "@alliance/shared/lib/testFixtures";
+import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useLocation } from "react-router";
@@ -71,7 +72,14 @@ it("offers the task the tasks page lists first, leaving invites to the header", 
 });
 
 it("tells screen readers what the card shows besides the title", async () => {
-  setServedTasks([action, { ...nextAction, timeEstimate: 15 }]);
+  setServedTasks([
+    action,
+    makeAction({
+      ...nextAction,
+      viewer: makeViewer({ optional: true }),
+      timeEstimate: 15,
+    }),
+  ]);
   renderFlow();
   await submitFlow();
 
@@ -145,9 +153,7 @@ it("says nothing of what's next until the task list has loaded", async () => {
   await submitFlow();
 
   await screen.findByRole("heading", { name: taskFlow.complete });
-  expect(
-    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
-  ).toBeNull();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
   expect(
     screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
   ).toBeNull();
@@ -168,9 +174,7 @@ it("picks from the task list as it loads when the flow opens, not as cached befo
   await submitFlow();
 
   await screen.findByRole("heading", { name: taskFlow.complete });
-  expect(
-    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
-  ).toBeNull();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
   release();
   expect(await nextButton(nextAction.name)).toBeTruthy();
 });
@@ -186,9 +190,7 @@ it("offers the next task only once its form has loaded, so a swipe finds its pag
   expect(
     screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
   ).toBeNull();
-  expect(
-    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
-  ).toBeNull();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
   release();
   expect(await nextButton(withForm.name)).toBeTruthy();
 });
@@ -340,7 +342,7 @@ it("offers the way back home when no other task waits", async () => {
 
   expect(
     await screen.findByRole("button", {
-      name: taskFlow.allTasksCompleted,
+      name: END_CARD_NAME,
     }),
   ).toBeTruthy();
   expect(

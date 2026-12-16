@@ -3,7 +3,9 @@ import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import {
   describeNextTask,
+  END_CARD_NAME,
   type NextTask,
+  nextTaskName,
 } from "@alliance/shared/lib/useNextTask";
 import { useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
@@ -280,19 +282,21 @@ export default function NextTaskCard({
             style={hintStyle}
           >
             <Text className="text-xs text-zinc-500">{taskFlow.nextTask}</Text>
-            <Text className="text-xs text-zinc-500">
-              {taskFlow.tasksLeft(next.left)}
-            </Text>
+            {next.optionalLeft > 0 ? (
+              <Text className="text-xs text-zinc-500">
+                {taskFlow.tasksLeft(next.optionalLeft)}
+              </Text>
+            ) : null}
           </Animated.View>
         ) : null}
         <Pressable
           accessibilityRole="button"
+          // In the label, since VoiceOver skips hints when they are turned off.
           accessibilityLabel={
             next
-              ? `${taskFlow.nextTask}: ${next.action.name}`
-              : taskFlow.allTasksCompleted
+              ? `${nextTaskName(next)}. ${describeNextTask(next)}`
+              : END_CARD_NAME
           }
-          accessibilityHint={next ? describeNextTask(next) : taskFlow.exit}
           className="bg-white px-4 pt-2.5"
           style={[FACE_STYLE, { paddingBottom: bottomInset + 16 }]}
           onPress={() => void open()}

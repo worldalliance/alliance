@@ -1,4 +1,4 @@
-import { makeAction, makeViewer } from "./testFixtures";
+import { makeAction, makeEvent, makeViewer } from "./testFixtures";
 import { describeNextTask, nextTask } from "./useNextTask";
 
 const top = makeAction({ id: 1, priority: 3 });
@@ -16,13 +16,43 @@ it("describes what the card shows besides the title, for screen readers", () => 
     timeEstimate: 15,
     project: { id: 1, name: "AI laws", category: [] },
   });
-  expect(describeNextTask({ action, left: 13 })).toBe(
+  expect(describeNextTask({ action, optionalLeft: 13 })).toBe(
     "AI laws. 15 minutes. 13 optional tasks left",
   );
 });
 
-it("counts the tasks left, the next one included", () => {
-  expect(nextTask([second, kora, top], 1)?.left).toBe(2);
+it("says when the task is due, between its time and the count", () => {
+  jest.useFakeTimers();
+  try {
+    jest.setSystemTime(new Date("2026-03-01T12:00:00.000Z"));
+    const action = makeAction({
+      id: 9,
+      timeEstimate: 15,
+      events: [
+        makeEvent({
+          newStatus: "office_action",
+          date: "2026-03-09T13:00:00.000Z",
+        }),
+      ],
+    });
+    expect(describeNextTask({ action, optionalLeft: 2 })).toBe(
+      "15 minutes. 8 days left. 2 optional tasks left",
+    );
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("counts the optional tasks left, the next one included, and not the required", () => {
+  const optional = (id: number) => makeAction({ id, optional: true });
+  expect(nextTask([top, optional(7), optional(8)], 2)?.optionalLeft).toBe(2);
+  expect(nextTask([optional(7), optional(8)], 8)?.optionalLeft).toBe(1);
+});
+
+it("counts and describes no optional tasks when only required ones are left", () => {
+  const next = nextTask([second, kora, top], 1);
+  expect(next?.optionalLeft).toBe(0);
+  expect(next && describeNextTask(next)).toBe("");
 });
 
 it("offers a Kora review task like any other", () => {

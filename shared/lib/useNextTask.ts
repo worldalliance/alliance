@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { type ActionDto } from "../client";
 import { useActionsQuery } from "./actionsListPage";
+import { isActionOptional } from "./actionUtils";
 import { taskFlow } from "./copy";
 import { orderTodoActions } from "./homePage";
 import { getNextEvent } from "./largeActionCard";
@@ -13,8 +14,8 @@ import { useTaskForm } from "./useTaskForm";
 
 export interface NextTask {
   action: ActionDto;
-  /** The tasks still to do, this one included. */
-  left: number;
+  /** How many optional tasks are still to do, this one included if it is one. */
+  optionalLeft: number;
 }
 
 /** A next task as the completion screen offers it. */
@@ -39,6 +40,12 @@ export const offerNext = (
     ? pick
     : { ...pick, onOpen: () => onOpen(pick.action.id) };
 
+/** The end card's accessible name, shown when no task is left. */
+export const END_CARD_NAME = `${taskFlow.allTasksCompleted}. ${taskFlow.exit}`;
+
+export const nextTaskName = (next: NextTask): string =>
+  `${taskFlow.nextTask}: ${next.action.name}`;
+
 /** What the next-task card shows besides the title it is named by, for screen readers. */
 export const describeNextTask = (next: NextTask): string => {
   const due = getNextEvent(next.action);
@@ -48,7 +55,7 @@ export const describeNextTask = (next: NextTask): string => {
       ? withCount(next.action.timeEstimate, "minute")
       : null,
     due ? timeLeft(due.date) : null,
-    taskFlow.tasksLeft(next.left),
+    next.optionalLeft > 0 ? taskFlow.tasksLeft(next.optionalLeft) : null,
   ]
     .filter(Boolean)
     .join(". ");
@@ -62,7 +69,9 @@ export function nextTask(
     // A staff member's preview of an unpublished task isn't one to do next.
     (action) => action.id !== finishedActionId && !action.viewer?.staffPreview,
   );
-  return todo[0] ? { action: todo[0], left: todo.length } : null;
+  return todo[0]
+    ? { action: todo[0], optionalLeft: todo.filter(isActionOptional).length }
+    : null;
 }
 
 /**

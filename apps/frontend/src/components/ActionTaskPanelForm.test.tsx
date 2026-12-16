@@ -20,6 +20,7 @@ import {
   serveApi,
   type RouteTable,
 } from "@alliance/shared/lib/testing/serveApi";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -294,9 +295,7 @@ const submitNote = async () => {
 const submitAndClose = async () => {
   await submitNote();
   await screen.findByRole("heading", { name: taskFlow.complete });
-  fireEvent.click(
-    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
-  );
+  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
 };
 
 const submitRefusedWith = async (

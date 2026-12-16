@@ -2,7 +2,9 @@ import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import {
   describeNextTask,
+  END_CARD_NAME,
   type NextTask,
+  nextTaskName,
 } from "@alliance/shared/lib/useNextTask";
 import { useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
@@ -271,7 +273,9 @@ export default function NextTaskCard({
             style={{ transition: transition(flowMotion.fade, "opacity") }}
           >
             <span>{taskFlow.nextTask}</span>
-            <span>{taskFlow.tasksLeft(next.left)}</span>
+            {next.optionalLeft > 0 ? (
+              <span>{taskFlow.tasksLeft(next.optionalLeft)}</span>
+            ) : null}
           </p>
         ) : null}
         <div
@@ -293,12 +297,8 @@ export default function NextTaskCard({
         <button
           ref={face}
           type="button"
-          aria-label={
-            next
-              ? `${taskFlow.nextTask}: ${next.action.name}`
-              : taskFlow.allTasksCompleted
-          }
-          aria-describedby={descriptionId}
+          aria-label={next ? nextTaskName(next) : END_CARD_NAME}
+          aria-describedby={next ? descriptionId : undefined}
           className={cn(
             swipes ? "touch-none pt-2.5" : "cursor-pointer pt-4",
             "relative block w-full rounded-t-2xl bg-white pb-[max(1rem,env(safe-area-inset-bottom))] text-left shadow-[0_-6px_20px_rgba(0,0,0,0.08)] select-none",
@@ -315,9 +315,11 @@ export default function NextTaskCard({
         >
           <CardFace next={next} swipes={swipes} />
         </button>
-        <span id={descriptionId} hidden>
-          {next ? describeNextTask(next) : taskFlow.exit}
-        </span>
+        {next ? (
+          <span id={descriptionId} hidden>
+            {describeNextTask(next)}
+          </span>
+        ) : null}
         {hinting ? (
           // Fills in under the bob, so the card grows rather than lifts.
           <span

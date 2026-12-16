@@ -8,6 +8,7 @@ import { outputFieldPublicToggle, taskFlow } from "@alliance/shared/lib/copy";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { seedActions } from "@alliance/shared/lib/testing/seedActions";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { testAuthUser } from "../../stories/testData";
@@ -82,9 +83,7 @@ it("completes the action only once the member closes the completion card", async
     "completed",
   );
 
-  fireEvent.click(
-    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
-  );
+  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
 
   await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
     timeout: CLOSE_TIMEOUT,
@@ -167,9 +166,7 @@ it("goes to the tasks homepage from the completion screen's all-tasks-completed 
   renderFlow({ onCompleteAction });
   await submitFlow();
 
-  fireEvent.click(
-    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
-  );
+  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
 
   expect(
     await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
@@ -182,9 +179,7 @@ it("only closes on the tasks homepage from the completion screen's all-tasks-com
   renderFlow({ onCompleteAction, path: "/tasks" });
   await submitFlow();
 
-  fireEvent.click(
-    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
-  );
+  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
 
   await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
     timeout: CLOSE_TIMEOUT,
@@ -316,9 +311,7 @@ it("widens the nav once the completion screen has swept away", async () => {
   renderFlow();
   await submitFlow();
 
-  fireEvent.click(
-    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
-  );
+  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
 
   expect(screen.getByText("nav collapsed")).toBeTruthy();
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
