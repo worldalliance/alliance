@@ -284,7 +284,7 @@ export default function TaskFlow({
         </View>
       ) : (
         <>
-          {flow.outline.length > 0 ? (
+          {flow.outline.length > 1 ? (
             <TaskOutline steps={flow.outline} className="mb-6" />
           ) : null}
           <View className="flex-row items-center gap-x-3">

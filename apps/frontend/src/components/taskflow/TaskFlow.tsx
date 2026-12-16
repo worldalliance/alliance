@@ -342,7 +342,7 @@ export default function TaskFlow({
         </div>
       ) : (
         <>
-          {flow.outline.length > 0 ? (
+          {flow.outline.length > 1 ? (
             <TaskOutline
               steps={flow.outline}
               className={cn("mb-6", complete && "invisible")}
