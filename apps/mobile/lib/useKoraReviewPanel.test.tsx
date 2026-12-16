@@ -18,7 +18,7 @@ const setup = () => {
   jest
     .spyOn(expoRouter, "useLocalSearchParams")
     .mockReturnValue({ id: String(ACTION_ID) });
-  const navigate = jest.spyOn(expoRouter.router, "navigate");
+  const dismissTo = jest.spyOn(expoRouter.router, "dismissTo");
   const push = jest.spyOn(expoRouter.router, "push");
   const { wrapper: Queries } = queryWrapper();
   const { result } = renderHook(
@@ -34,45 +34,45 @@ const setup = () => {
       ),
     },
   );
-  return { navigate, push, result };
+  return { dismissTo, push, result };
 };
 
 afterEach(() => jest.restoreAllMocks());
 
 it("closes a review opened from its own page onto that page", () => {
-  const { navigate, result } = setup();
+  const { dismissTo, result } = setup();
   act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
   act(() => result.current.panel.close());
   expect(result.current.panel.open).toBeNull();
-  expect(navigate).not.toHaveBeenCalled();
+  expect(dismissTo).not.toHaveBeenCalled();
 });
 
 it("closes a review the member swiped into back to their tasks", () => {
-  const { navigate, result } = setup();
+  const { dismissTo, result } = setup();
   act(() => result.current.flow.continueInto(ACTION_ID));
   expect(result.current.panel.open).toBe(koraActionReviewPath(ACTION_ID));
   expect(result.current.panel.inPlace).toBe(true);
 
   act(() => result.current.panel.close());
   expect(result.current.panel.open).toBeNull();
-  expect(navigate).toHaveBeenCalledWith("/");
+  expect(dismissTo).toHaveBeenCalledWith("/");
 });
 
 it("opens the next task behind a cover, leaving a review swiped into without a stop at the tasks", () => {
-  const { navigate, push, result } = setup();
+  const { dismissTo, push, result } = setup();
   act(() => result.current.flow.continueInto(ACTION_ID));
   act(() => result.current.panel.openTask(7));
   expect(result.current.panel.open).toBeNull();
   expect(result.current.flow.continuingActionId).toBe(7);
   expect(push).toHaveBeenCalledWith("/actions/7");
-  expect(navigate).not.toHaveBeenCalled();
+  expect(dismissTo).not.toHaveBeenCalled();
 });
 
 it("goes to the tasks page behind a cover", () => {
-  const { navigate, result } = setup();
+  const { dismissTo, result } = setup();
   act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
   act(() => result.current.panel.goHome());
   expect(result.current.panel.open).toBeNull();
   expect(result.current.flow.continuingHome).toBe(true);
-  expect(navigate).toHaveBeenCalledWith("/");
+  expect(dismissTo).toHaveBeenCalledWith("/");
 });

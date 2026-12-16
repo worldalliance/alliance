@@ -196,7 +196,7 @@ export default function TaskFlow({
     mode,
     form,
     position,
-    onExit: () => void close(),
+    onExit: () => void dismiss(),
   });
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -297,6 +297,8 @@ export default function TaskFlow({
         form.handleAbandon(withdrawal);
         position.clear();
         flow.close();
+        if (continued.current) navigate(TASKS_PATH);
+        continued.current = false;
       }
     : null;
 

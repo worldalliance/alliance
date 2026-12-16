@@ -103,7 +103,7 @@ mock.module("expo-router", () => ({
   usePathname: () => "/",
   useRouter: () => ({ replace: () => {} }),
   useUnstableGlobalHref: () => "/",
-  router: { push: () => {}, navigate: () => {} },
+  router: { push: () => {}, navigate: () => {}, dismissTo: () => {} },
 }));
 mock.module("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),

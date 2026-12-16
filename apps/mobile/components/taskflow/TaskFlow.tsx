@@ -141,7 +141,7 @@ export default function TaskFlow({
     mode,
     form,
     position,
-    onExit: () => void close(),
+    onExit: () => void dismiss(),
   });
   const isFocused = useIsFocused();
   const pathname = usePathname();
@@ -232,7 +232,7 @@ export default function TaskFlow({
       then?.();
     });
   const dismiss = () => {
-    const then = continued.current ? () => router.navigate("/") : undefined;
+    const then = continued.current ? () => router.dismissTo("/") : undefined;
     return flow.stage === FlowStage.Complete ? finish(then) : close(then);
   };
   // A cover takes over from this panel until the next task's flow opens.
@@ -249,7 +249,7 @@ export default function TaskFlow({
     continueHome();
     flow.close();
     if (records) onCompleteAction();
-    if (pathname !== "/") router.navigate("/");
+    if (pathname !== "/") router.dismissTo("/");
   };
   const next = useNextTask({
     finishedActionId: action.id,
@@ -350,6 +350,8 @@ export default function TaskFlow({
           position.clear();
           setWithdrawOpen(false);
           flow.close();
+          if (continued.current) router.dismissTo("/");
+          continued.current = false;
         }}
       />
     ) : null;

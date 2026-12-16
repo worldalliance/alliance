@@ -92,6 +92,19 @@ test("withdraws from inside the review, closing it", async () => {
   await waitFor(() => expect(document.querySelector(".kr-app")).toBeNull());
 });
 
+test("withdraws from a review the member swiped into, back to their tasks", async () => {
+  renderTask(action, { path: `/actions/${action.id}`, continuing: true });
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  fireEvent.click(
+    screen.getAllByRole("button", { name: withdrawFromAction })[0]!,
+  );
+  await withdrawOutOfTime();
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+  );
+  expect(kora.withdrawn).toBe(1);
+});
+
 test("says so when a withdrawal fails, and stays", async () => {
   kora.withdrawRefused = true;
   renderTask(action);

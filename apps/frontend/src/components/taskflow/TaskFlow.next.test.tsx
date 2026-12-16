@@ -1,5 +1,10 @@
 import { actionsQuery } from "@alliance/shared/lib/actionsListPage";
-import { taskFlow, taskFlowFallbackTitle } from "@alliance/shared/lib/copy";
+import {
+  taskFlow,
+  taskFlowFallbackTitle,
+  withdrawalOptions,
+  withdrawFromAction,
+} from "@alliance/shared/lib/copy";
 import {
   KORA_INTRO_PAGES,
   koraIntroSeenKey,
@@ -52,6 +57,7 @@ function TaskPage({ onCompleteAction }: { onCompleteAction: () => void }) {
       onCompleteAction={onCompleteAction}
       onFormStarted={() => {}}
       onDeadlinePassed={() => {}}
+      onAbandonAction={() => {}}
       action={shown}
     />
   );
@@ -275,23 +281,41 @@ it("goes straight into the next task's first screen, the panel staying up", asyn
   expect(navModes).toEqual(["nav expanded", "nav collapsed"]);
 });
 
-it("closes a task it went into back to the tasks page, not to that task's page", async () => {
-  setServedTasks([action, nextAction]);
-  renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
-  await submitFlow();
-  fireEvent.click(await nextButton(nextAction.name));
-  await screen.findByRole(
-    "heading",
-    { name: taskFlowFallbackTitle.reading },
-    { timeout: CLOSE_TIMEOUT },
-  );
+const press = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
 
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.closeTask }));
+it.each([
+  ["its X", async () => press(taskFlow.closeTask)],
+  ["Back on its first screen", async () => press(taskFlow.back)],
+  [
+    "withdrawing",
+    async () => {
+      press(withdrawFromAction);
+      await screen.findByRole("heading", { name: withdrawalOptions });
+      fireEvent.click(screen.getByRole("button", { name: /more than/ }));
+      press("Withdraw");
+    },
+  ],
+])(
+  "closes a task it went into back to the tasks page with %s, not to that task's page",
+  async (_control, leave) => {
+    setServedTasks([action, nextAction]);
+    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+    await submitFlow();
+    fireEvent.click(await nextButton(nextAction.name));
+    await screen.findByRole(
+      "heading",
+      { name: taskFlowFallbackTitle.reading },
+      { timeout: CLOSE_TIMEOUT },
+    );
 
-  expect(
-    await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
-  ).toBeTruthy();
-});
+    await leave();
+
+    expect(
+      await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
+    ).toBeTruthy();
+  },
+);
 
 it.each([
   [

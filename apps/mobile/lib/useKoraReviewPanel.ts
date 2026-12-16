@@ -55,7 +55,7 @@ export function useKoraReviewPanel({
     inPlace,
     close: () => {
       leave();
-      if (inPlace) router.navigate("/");
+      if (inPlace) router.dismissTo("/");
     },
     // A cover takes over from the review until the next task's flow opens.
     openTask: (nextActionId: number) => {
@@ -67,7 +67,7 @@ export function useKoraReviewPanel({
     goHome: () => {
       continueHome();
       leave();
-      if (pathname !== "/") router.navigate("/");
+      if (pathname !== "/") router.dismissTo("/");
     },
   };
 }

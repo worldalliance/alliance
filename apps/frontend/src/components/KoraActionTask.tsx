@@ -155,7 +155,13 @@ export default function KoraActionTask({
             setOpen(false);
             if (pathname !== TASKS_PATH) goToTasks();
           }}
-          onWithdrawn={() => void close(onWithdrawn)}
+          onWithdrawn={() => {
+            const then = continued.current ? goToTasks : undefined;
+            void close(() => {
+              onWithdrawn();
+              then?.();
+            });
+          }}
           // The panel stays up: a cover replaces it until the next task's flow opens.
           next={offerNext(next, (nextId) => {
             if (closing.current) return;
