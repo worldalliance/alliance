@@ -2,7 +2,6 @@ import { type ActionDto } from "@alliance/shared/client";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import { TaskFlowMode, useTaskFlow } from "@alliance/shared/forms/useTaskFlow";
 import { useActionsQuery } from "@alliance/shared/lib/actionsListPage";
-import { useAction } from "@alliance/shared/lib/useAction";
 import { useKoraBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
 import {
   previewPosition,
@@ -86,14 +85,10 @@ function KoraReviewPreview({
   onReady?: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { seen } = useKoraIntroSeen(actionId);
+  const { seen } = useKoraIntroSeen({ actionId, userId: useAuth().user?.id });
   const builtIn = useKoraBuiltInIntro(actionId);
-  const details = useAction(actionId);
-  const form = useTaskForm(details.data?.taskFormId ?? null);
-  // A failed load leaves the spinner, which is what the review shows then too.
-  const failed = details.isError || form.isError;
   useReportReady(
-    seen === true || (seen === false && (builtIn !== null || failed)),
+    seen === true || (seen === false && builtIn !== null),
     onReady,
   );
   return (

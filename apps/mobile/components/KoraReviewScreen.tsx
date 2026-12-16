@@ -12,6 +12,7 @@ import { ActivityIndicator, Modal, Platform, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
+import { useAuth } from "../lib/AuthContext";
 import { getApiUrl } from "../lib/config";
 import { koraWebViewKeeps } from "../lib/koraWebViewNavigation";
 import { useBlockResumeRestart } from "../lib/resumeRestarts";
@@ -89,7 +90,7 @@ function KoraReviewScreen({
   });
   // The review tool's unsaved answers live in the WebView.
   useBlockResumeRestart(true);
-  const intro = useKoraIntroSeen(actionId);
+  const intro = useKoraIntroSeen({ actionId, userId: useAuth().user?.id });
   const builtInIntro = useKoraBuiltInIntro(actionId);
   const { markSeen } = intro;
   useEffect(() => {
