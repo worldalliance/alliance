@@ -4,10 +4,7 @@ import {
   describeNextTask,
   type NextTask,
 } from "@alliance/shared/lib/useNextTask";
-import {
-  type HintStorage,
-  useOnceHint,
-} from "@alliance/shared/lib/useOnceHint";
+import { useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
 import { prefersReducedMotion } from "@alliance/sharedweb/lib/reducedMotion";
 import CheckIcon from "@alliance/sharedweb/ui/icons/CheckIcon";
@@ -23,6 +20,7 @@ import {
 } from "react";
 import TaskTimeInfo from "../../pages/app/TaskTimeInfo";
 import { afterMotion, flowMotion, transition } from "./flowMotion";
+import { localFlowStorage } from "./localFlowStorage";
 import TaskFlowPreview from "./TaskFlowPreview";
 import { FLOW_COLUMN } from "./TaskFlowScreen";
 
@@ -30,10 +28,6 @@ const SWIPE_OPENS_PX = 48;
 const TAP_SLOP_PX = 6;
 
 const SWIPE_HINT_KEY = "next-task-swipe-hint";
-const hintStorage: HintStorage = {
-  getItem: async (key) => window.localStorage.getItem(key),
-  setItem: async (key, value) => window.localStorage.setItem(key, value),
-};
 const BOB = {
   keyframes: [
     { transform: "translateY(0)" },
@@ -138,7 +132,7 @@ export default function NextTaskCard({
   const [frame, setFrame] = useState({ left: 0, width: 0, height: 0 });
   const hint = useOnceHint({
     key: SWIPE_HINT_KEY,
-    storage: hintStorage,
+    storage: localFlowStorage,
     enabled: swipes && shown,
   });
   const hinting = swipes && hint.showing && !dragging && lift === 0;

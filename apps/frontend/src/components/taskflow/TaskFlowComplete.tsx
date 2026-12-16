@@ -136,34 +136,32 @@ export default function TaskFlowComplete({
       <div className={cn(FLOW_COLUMN, "pt-8")}>
         <ProgressBar progress={100} total={100} label={taskFlow.progress} />
       </div>
-      <div className="relative">
-        <TaskFlowHeader
-          onClose={onClose}
-          disabled={false}
-          progressSaved={false}
-          onWithdraw={null}
-          actions={
-            <>
-              {onInvite ? (
-                <FlowButton
-                  kind={FlowButtonKind.Icon}
-                  onClick={onInvite}
-                  aria-label={taskFlow.inviteFriend}
-                >
-                  <Share size={20} aria-hidden />
-                </FlowButton>
-              ) : null}
+      <TaskFlowHeader
+        onClose={onClose}
+        disabled={false}
+        progressSaved={false}
+        onWithdraw={null}
+        actions={
+          <>
+            {onInvite ? (
               <FlowButton
                 kind={FlowButtonKind.Icon}
-                onClick={onOpenTaskPage}
-                aria-label={taskFlow.taskDetails}
+                onClick={onInvite}
+                aria-label={taskFlow.inviteFriend}
               >
-                <ArrowRight size={20} aria-hidden />
+                <Share size={20} aria-hidden />
               </FlowButton>
-            </>
-          }
-        />
-      </div>
+            ) : null}
+            <FlowButton
+              kind={FlowButtonKind.Icon}
+              onClick={onOpenTaskPage}
+              aria-label={taskFlow.taskDetails}
+            >
+              <ArrowRight size={20} aria-hidden />
+            </FlowButton>
+          </>
+        }
+      />
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
           <div className={cn(FLOW_COLUMN, "pt-4 pb-12")}>

@@ -8,15 +8,11 @@ export const TASK_FLOW_ORIGIN = "task-flow-origin";
 const OPEN = "inset(0px round 0px)";
 
 /** A clip-path that shows only the part of `panel` over `origin`. */
-export function clipTo(
-  panel: Element,
-  origin: Element,
-  corners = "6px",
-): string {
+function clipTo(panel: Element, origin: Element): string {
   const p = panel.getBoundingClientRect();
   const o = origin.getBoundingClientRect();
   const px = (n: number) => `${Math.max(0, n)}px`;
-  return `inset(${px(o.top - p.top)} ${px(p.right - o.right)} ${px(p.bottom - o.bottom)} ${px(o.left - p.left)} round ${corners})`;
+  return `inset(${px(o.top - p.top)} ${px(p.right - o.right)} ${px(p.bottom - o.bottom)} ${px(o.left - p.left)} round 6px)`;
 }
 
 /**

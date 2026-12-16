@@ -121,34 +121,32 @@ export default function TaskFlowComplete({
       <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
         <ProgressBar percentage={100} />
       </View>
-      <View>
-        <TaskFlowHeader
-          onClose={onClose}
-          disabled={false}
-          progressSaved={false}
-          onWithdraw={null}
-          actions={
-            <>
-              <FlowButton
-                kind={FlowButtonKind.Icon}
-                onPress={onInvite}
-                accessibilityLabel={taskFlow.inviteFriend}
-                hitSlop={8}
-              >
-                <Share size={20} color={colors.text.icon} />
-              </FlowButton>
-              <FlowButton
-                kind={FlowButtonKind.Icon}
-                onPress={onOpenTaskPage}
-                accessibilityLabel={taskFlow.taskDetails}
-                hitSlop={8}
-              >
-                <ArrowRight size={20} color={colors.text.icon} />
-              </FlowButton>
-            </>
-          }
-        />
-      </View>
+      <TaskFlowHeader
+        onClose={onClose}
+        disabled={false}
+        progressSaved={false}
+        onWithdraw={null}
+        actions={
+          <>
+            <FlowButton
+              kind={FlowButtonKind.Icon}
+              onPress={onInvite}
+              accessibilityLabel={taskFlow.inviteFriend}
+              hitSlop={8}
+            >
+              <Share size={20} color={colors.text.icon} />
+            </FlowButton>
+            <FlowButton
+              kind={FlowButtonKind.Icon}
+              onPress={onOpenTaskPage}
+              accessibilityLabel={taskFlow.taskDetails}
+              hitSlop={8}
+            >
+              <ArrowRight size={20} color={colors.text.icon} />
+            </FlowButton>
+          </>
+        }
+      />
       <View className="flex-1">
         <ScrollView
           contentContainerStyle={{
