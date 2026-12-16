@@ -213,6 +213,7 @@ function Review({
         {page(body)}
         {offered || sweeps ? (
           <NextTaskCard
+            key={offered?.action.id}
             next={offered}
             swipes={!wide}
             surface={surface}

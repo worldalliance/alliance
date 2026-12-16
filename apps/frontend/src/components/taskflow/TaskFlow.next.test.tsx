@@ -18,6 +18,7 @@ import { testAuthUser } from "../../stories/testData";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
+  allowForm,
   CLOSE_TIMEOUT,
   holdActionDetails,
   holdForm,
@@ -201,6 +202,15 @@ it("offers a Kora review next only once its details have loaded, as its intro ne
 const withoutRetries = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
+const answerAndSubmit = async () => {
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+  await screen.findByRole("heading", { name: taskFlow.complete });
+};
+
 const settle = () => act(() => new Promise((r) => setTimeout(r, 300)));
 
 it("offers nothing, not even its old buttons, when the task list can't load, until a later load succeeds", async () => {
@@ -248,6 +258,70 @@ it("offers a task assigned while the member worked on the last one", async () =>
   expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
 });
 
+it("doesn't say all tasks are done from a list asked for before the task was completed", async () => {
+  setServedTasks([action]);
+  const release = holdTaskList();
+  renderFlow();
+  await openFirstQuestionScreen();
+  await waitFor(() => expect(requestedTaskList()).toBe(true));
+  setServedTasks([action, nextAction]);
+  await answerAndSubmit();
+  await settle();
+  release();
+
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+});
+
+it("replaces an offered task the list no longer has", async () => {
+  setServedTasks([action, nextAction, laterAction]);
+  const queryClient = withoutRetries();
+  renderFlow({ queryClient });
+  await submitFlow();
+  await nextButton(nextAction.name);
+
+  setServedTasks([action, laterAction]);
+  await act(() => queryClient.refetchQueries(actionsQuery));
+  expect(await nextButton(laterAction.name)).toBeTruthy();
+});
+
+it("keeps the offered task when another comes before it", async () => {
+  setServedTasks([action, laterAction]);
+  const queryClient = withoutRetries();
+  renderFlow({ queryClient });
+  await submitFlow();
+  await nextButton(laterAction.name);
+
+  setServedTasks([action, nextAction, laterAction]);
+  await act(() => queryClient.refetchQueries(actionsQuery));
+  expect(await nextButton(laterAction.name)).toBeTruthy();
+});
+
+it("offers a task assigned after all were said to be done", async () => {
+  setServedTasks([action]);
+  const queryClient = withoutRetries();
+  renderFlow({ queryClient });
+  await submitFlow();
+  await screen.findByRole("button", { name: END_CARD_NAME });
+
+  setServedTasks([action, nextAction]);
+  await act(() => queryClient.refetchQueries(actionsQuery));
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+});
+
+it("loads a next task's form again on completion when it failed before", async () => {
+  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
+  const refusals = refuseForm(12);
+  renderFlow({ queryClient: withoutRetries() });
+  await openFirstQuestionScreen();
+  await waitFor(() => expect(refusals()).toBe(1));
+  allowForm();
+  await answerAndSubmit();
+
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+});
+
 it("doesn't offer a task whose form can't load, nor keep asking for it", async () => {
   setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
   const refusals = refuseForm(12);
@@ -255,7 +329,7 @@ it("doesn't offer a task whose form can't load, nor keep asking for it", async (
   await submitFlow();
 
   await settle();
-  expect(refusals()).toBe(1);
+  expect(refusals()).toBe(2);
   expect(
     screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
   ).toBeNull();

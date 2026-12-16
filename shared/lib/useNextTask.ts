@@ -61,14 +61,17 @@ export const describeNextTask = (next: NextTask): string => {
     .join(". ");
 };
 
+const todoAfter = (actions: ActionDto[], finishedActionId: number) =>
+  orderTodoActions(actions).filter(
+    // A staff member's preview of an unpublished task isn't one to do next.
+    (action) => action.id !== finishedActionId && !action.viewer?.staffPreview,
+  );
+
 export function nextTask(
   actions: ActionDto[],
   finishedActionId: number,
 ): NextTask | null {
-  const todo = orderTodoActions(actions).filter(
-    // A staff member's preview of an unpublished task isn't one to do next.
-    (action) => action.id !== finishedActionId && !action.viewer?.staffPreview,
-  );
+  const todo = todoAfter(actions, finishedActionId);
   return todo[0]
     ? { action: todo[0], optionalLeft: todo.filter(isActionOptional).length }
     : null;
@@ -79,10 +82,11 @@ export function nextTask(
  * passing over staff previews.
  * The list reloads as the flow opens (`loads`), and the likely next task's
  * details and form load while the member works on the task. Once `complete`,
- * a task found is fixed, so a refetch can't swap the card under the member's
- * finger, and offered once its details and form have loaded. None left is
- * said only after a reload since completing succeeds, as a task may have been
- * assigned meanwhile.
+ * a task found stays the pick while the list still has it, so a refetch can't
+ * swap the card under the member's finger, and is offered once its details
+ * and form have loaded. None left is said only after a reload since completing
+ * succeeds, as a task may have been assigned meanwhile, and only until the
+ * list has one.
  */
 export function useNextTask(params: {
   finishedActionId: number;
@@ -117,18 +121,25 @@ export function useNextTask(params: {
     !list.isFetching &&
     list.isSuccess &&
     list.dataUpdatedAt >= completedAt;
-  if (picks && picked === null && (likely || confirmedEmpty)) {
+  const stillListed = (id: number) =>
+    known === null ||
+    todoAfter(known, finishedActionId).some((action) => action.id === id);
+  const stands =
+    picked !== null &&
+    (picked.next ? stillListed(picked.next.action.id) : likely === null);
+  if (picks && !stands && (likely || confirmedEmpty)) {
     setPicked({ next: likely });
   }
   if (!picks && picked !== null) setPicked(null);
-  const unpicked = picks && picked === null;
-  const unpickedRef = useRef(unpicked);
-  unpickedRef.current = unpicked;
   useEffect(() => {
     if (!picks) return setCompletedAt(null);
-    if (!unpickedRef.current) return;
     setCompletedAt(Date.now());
-    void queryClient.invalidateQueries({ queryKey: queryKeys.actions() });
+    const queryKey = queryKeys.actions();
+    // A first load still running would be joined rather than restarted, and
+    // its answer may be from before the task was completed.
+    void queryClient
+      .cancelQueries({ queryKey, exact: true })
+      .then(() => queryClient.invalidateQueries({ queryKey }));
   }, [picks, queryClient]);
   const next = picks ? picked?.next : likely;
 
@@ -136,6 +147,15 @@ export function useNextTask(params: {
   const details = useAction(nextId, { enabled: nextId !== null });
   const nextFormId = next?.action.taskFormId ?? null;
   const form = useTaskForm(nextFormId, { enabled: nextFormId !== null });
+  const retryFailed = useRef(() => {});
+  retryFailed.current = () => {
+    for (const query of [details, form]) {
+      if (query.isError && query.data === undefined) void query.refetch();
+    }
+  };
+  useEffect(() => {
+    if (picks) retryFailed.current();
+  }, [picks]);
   if (!loads) return NoNextTask.NotOffered;
   if (!picks) return NoNextTask.Pending;
   if (!picked) {

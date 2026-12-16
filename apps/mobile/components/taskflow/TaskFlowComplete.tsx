@@ -85,20 +85,23 @@ export default function TaskFlowComplete({
     transform: [{ translateY: sweep.value }],
   }));
 
-  const [belowReady, setBelowReady] = useState(false);
+  const leadsTo = typeof next === "object" ? next.action.id : next;
+  const [drawnBelow, setDrawnBelow] = useState<typeof leadsTo | null>(null);
+  const onReady = () => setDrawnBelow(leadsTo);
   const card = (shown: OfferedTask | null) => (
     <NextTaskCard
+      key={leadsTo}
       next={shown}
       below={
         shown ? (
           <TaskFlowPreview
             copy={DrawnCopy.First}
             actionId={shown.action.id}
-            onReady={() => setBelowReady(true)}
+            onReady={onReady}
           />
         ) : null
       }
-      belowReady={belowReady}
+      belowReady={drawnBelow === leadsTo}
       sweep={shown ? undefined : sweep}
       bottomInset={insets.bottom}
       onOpen={shown ? shown.onOpen : onGoHome}
@@ -188,7 +191,7 @@ export default function TaskFlowComplete({
         <TasksHomePreview
           copy={DrawnCopy.First}
           completedActionId={actionId}
-          onReady={() => setBelowReady(true)}
+          onReady={onReady}
         />
       </View>
       <Animated.View

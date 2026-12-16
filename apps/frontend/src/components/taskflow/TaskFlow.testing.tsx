@@ -266,8 +266,9 @@ export const serveTaskFlow = () => {
       },
       "GET /actions/loggedIn": async () => {
         taskListRequests += 1;
+        const listed = servedTasks;
         await taskListHeld;
-        return Response.json(servedTasks, { status: taskListStatus });
+        return Response.json(listed, { status: taskListStatus });
       },
     }),
   );
@@ -461,6 +462,11 @@ export const setNextForm = (formId: number, schema: unknown) => {
 export const refuseForm = (formId: number) => {
   refusedForm = String(formId);
   return () => formRefusals;
+};
+
+/** Serves again what `refuseForm` refused. */
+export const allowForm = () => {
+  refusedForm = null;
 };
 
 /** Holds action `actionId`'s details until the returned release is called. */

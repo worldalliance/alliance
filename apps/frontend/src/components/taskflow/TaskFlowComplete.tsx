@@ -69,6 +69,7 @@ export default function TaskFlowComplete({
 
   const card = (shown: OfferedTask | null) => (
     <NextTaskCard
+      key={shown?.action.id}
       next={shown}
       swipes={!wide}
       surface={surface}
