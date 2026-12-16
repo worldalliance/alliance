@@ -67,6 +67,18 @@ it("offers the task the tasks page lists first, leaving invites to the header", 
   ).toHaveLength(1);
 });
 
+it("tells screen readers what the card shows besides the title", async () => {
+  setServedTasks([action, { ...nextAction, timeEstimate: 15 }]);
+  renderFlow();
+  await submitFlow();
+
+  const card = await nextButton(nextAction.name);
+  const description = document.getElementById(
+    card.getAttribute("aria-describedby") ?? "",
+  );
+  expect(description?.textContent).toBe("15 minutes. 1 optional task left");
+});
+
 it("says nothing of what's next until the task list has loaded", async () => {
   setServedTasks([action, nextAction]);
   const release = holdTaskList();

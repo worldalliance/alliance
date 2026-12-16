@@ -2,12 +2,15 @@ import { flowMotion } from "@alliance/shared/forms/flowStyle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
-import { type NextTask } from "@alliance/shared/lib/useNextTask";
+import {
+  describeNextTask,
+  type NextTask,
+} from "@alliance/shared/lib/useNextTask";
 import { useOnceHint } from "@alliance/shared/lib/useOnceHint";
-import { ArrowRight } from "lucide-react-native";
 import { cn } from "@alliance/shared/styles/util";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
+import { ArrowRight } from "lucide-react-native";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -267,6 +270,8 @@ export default function NextTaskCard({
         {next ? (
           <Animated.View
             pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
             className="flex-row justify-between px-4 pb-1.5"
             style={hintStyle}
           >
@@ -283,6 +288,7 @@ export default function NextTaskCard({
               ? `${taskFlow.nextTask}: ${next.action.name}`
               : taskFlow.allTasksCompleted
           }
+          accessibilityHint={next ? describeNextTask(next) : taskFlow.exit}
           className="bg-white px-4 pt-2.5"
           style={[FACE_STYLE, { paddingBottom: bottomInset + 16 }]}
           onPress={() => void open()}

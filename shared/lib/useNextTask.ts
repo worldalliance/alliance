@@ -1,9 +1,13 @@
+import { withCount } from "@alliance/common/plural";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { type ActionDto } from "../client";
 import { useActionsQuery } from "./actionsListPage";
+import { taskFlow } from "./copy";
 import { orderTodoActions } from "./homePage";
+import { getNextEvent } from "./largeActionCard";
 import { queryKeys } from "./queryKeys";
+import { timeLeft } from "./taskTimeInfo";
 import { useAction } from "./useAction";
 import { useTaskForm } from "./useTaskForm";
 
@@ -34,6 +38,21 @@ export const offerNext = (
   typeof pick === "string"
     ? pick
     : { ...pick, onOpen: () => onOpen(pick.action.id) };
+
+/** What the next-task card shows besides the title it is named by, for screen readers. */
+export const describeNextTask = (next: NextTask): string => {
+  const due = getNextEvent(next.action);
+  return [
+    next.action.project?.name,
+    next.action.timeEstimate
+      ? withCount(next.action.timeEstimate, "minute")
+      : null,
+    due ? timeLeft(due.date) : null,
+    taskFlow.tasksLeft(next.left),
+  ]
+    .filter(Boolean)
+    .join(". ");
+};
 
 export function nextTask(
   actions: ActionDto[],

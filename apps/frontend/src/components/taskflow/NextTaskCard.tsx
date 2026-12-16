@@ -1,7 +1,10 @@
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
-import { type NextTask } from "@alliance/shared/lib/useNextTask";
+import {
+  describeNextTask,
+  type NextTask,
+} from "@alliance/shared/lib/useNextTask";
 import {
   type HintStorage,
   useOnceHint,
@@ -14,6 +17,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -126,6 +130,7 @@ export default function NextTaskCard({
   const dragged = useRef(false);
   const opening = useRef(false);
   const [lift, setLift] = useState(0);
+  const descriptionId = useId();
   const [dragging, setDragging] = useState(false);
   const [rising, setRising] = useState(false);
   const [frame, setFrame] = useState({ left: 0, width: 0, height: 0 });
@@ -294,6 +299,7 @@ export default function NextTaskCard({
               ? `${taskFlow.nextTask}: ${next.action.name}`
               : taskFlow.allTasksCompleted
           }
+          aria-describedby={descriptionId}
           className={cn(
             swipes ? "touch-none pt-2.5" : "cursor-pointer pt-4",
             "relative block w-full rounded-t-2xl bg-white pb-[max(1rem,env(safe-area-inset-bottom))] text-left shadow-[0_-6px_20px_rgba(0,0,0,0.08)] select-none",
@@ -310,6 +316,9 @@ export default function NextTaskCard({
         >
           <CardFace next={next} swipes={swipes} />
         </button>
+        <span id={descriptionId} hidden>
+          {next ? describeNextTask(next) : taskFlow.exit}
+        </span>
         {hinting ? (
           // Fills in under the bob, so the card grows rather than lifts.
           <span
