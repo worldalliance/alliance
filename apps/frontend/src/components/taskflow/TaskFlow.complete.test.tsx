@@ -18,6 +18,7 @@ import {
   action,
   CLOSE_TIMEOUT,
   holdSubmit,
+  holdTasksHome,
   navigate,
   openFirstQuestionScreen,
   outputTaskSchema,
@@ -199,6 +200,15 @@ it("closes the completion screen with its X onto the page the task was opened fr
     timeout: CLOSE_TIMEOUT,
   });
   expect(screen.getByText("at /actions/1 default")).toBeTruthy();
+});
+
+it("shows the end card only once the tasks page beneath has loaded", async () => {
+  holdTasksHome();
+  renderFlow();
+  await submitFlow();
+
+  await screen.findByTestId("tasks-home-preview");
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
 });
 
 it("goes straight to the invites page from the completion card, completing the task", async () => {

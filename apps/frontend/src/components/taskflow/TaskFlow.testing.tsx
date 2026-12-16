@@ -7,6 +7,7 @@ import {
   makeFormResponse,
 } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -164,13 +165,24 @@ const savedResponse = async (request: Request) => {
   });
 };
 
+let tasksHomeReady = true;
+/** Keeps the tasks page beneath the end card from finishing loading until the next test. */
+export const holdTasksHome = () => {
+  tasksHomeReady = false;
+};
+
+function StubTasksHome({ onReady }: { onReady?: () => void }) {
+  useReportReady(tasksHomeReady, onReady);
+  return <div data-testid="tasks-home-preview" />;
+}
+
 /** Stands a marker in for the tasks page beneath the end card, which has its own tests. Call at file scope. */
 export const stubTasksHomePreview = () => {
   let stub: { mockRestore: () => void } | null = null;
   beforeEach(() => {
     stub = jest
       .spyOn(tasksHomePreviewModule, "default")
-      .mockImplementation(() => <div data-testid="tasks-home-preview" />);
+      .mockImplementation(StubTasksHome);
   });
   afterEach(() => stub?.mockRestore());
 };
@@ -275,6 +287,7 @@ export const serveTaskFlow = () => {
     refusedForm = null;
     formRefusals = 0;
     heldDetails = null;
+    tasksHomeReady = true;
     taskListStatus = 200;
     visibilityContextHeld = Promise.resolve();
     visibilityContextRequested = false;

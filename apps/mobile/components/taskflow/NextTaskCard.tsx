@@ -146,7 +146,7 @@ export default function NextTaskCard({
 }: {
   next: NextTask | null;
   below: ReactNode;
-  /** Whether `below` has drawn; the card stays hidden until it has, so no swipe uncovers a blank page. */
+  /** Whether what the swipe uncovers has drawn; the card stays hidden until it has, so no swipe uncovers a blank page. */
   belowReady: boolean;
   /** The offset of the screen the card sits on, which the drag moves in place of the card. */
   sweep?: SharedValue<number>;

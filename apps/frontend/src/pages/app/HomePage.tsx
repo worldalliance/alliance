@@ -18,6 +18,7 @@ import {
 import { useBoundedIndex } from "@alliance/shared/lib/useBoundedIndex";
 import { unreadGeneralUpdatesQuery } from "@alliance/shared/lib/useGeneralUpdates";
 import { useResetHomeFeed } from "@alliance/shared/lib/useHomeFeed";
+import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { cn } from "@alliance/shared/styles/util";
 import { prefetchFromLoader } from "@alliance/sharedweb/lib/queryClient";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
@@ -66,7 +67,12 @@ export const shouldRevalidate = () => false;
 const SECTION = "pb-4 lg:pb-8";
 
 /** The tasks page itself, which a task's completion screen also draws a copy of. */
-export const HomePageContent = () => {
+export const HomePageContent = ({
+  onReady,
+}: {
+  /** Called once the page shows the member's tasks, or that they couldn't load. */
+  onReady?: () => void;
+}) => {
   const resetHomeFeed = useResetHomeFeed();
   const invalidateActions = useInvalidateActions();
   const { warning, error: toastError } = useToast();
@@ -78,6 +84,8 @@ export const HomePageContent = () => {
     handleDismissAction,
     handleDismissGeneralUpdate,
   } = useTaskActionsData();
+
+  useReportReady(liveActions !== null || actionsFailure !== null, onReady);
 
   const mocked = useMockTasks();
   const actions = mocked ? MOCK_TASKS : liveActions;

@@ -24,6 +24,7 @@ import { useUnreadGeneralUpdates } from "@alliance/shared/lib/useGeneralUpdates"
 import useHomeFeed, {
   useResetHomeFeed,
 } from "@alliance/shared/lib/useHomeFeed";
+import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { useInvalidateTaskForms } from "@alliance/shared/lib/useTaskForm";
 import { LegendList, type LegendListRef } from "@legendapp/list";
 import { router } from "expo-router";
@@ -69,7 +70,12 @@ const renderKeyboardAwareScrollComponent = (props: ScrollViewProps) => (
   <KeyboardAwareScrollView {...props} />
 );
 
-export default function HomeScreen() {
+export default function HomeScreen({
+  onReady,
+}: {
+  /** Called once the page shows the member's tasks, or that they couldn't load; the route passes none. */
+  onReady?: () => void;
+}) {
   const tabBarInset = useTabBarInset();
   const tabBarScrollInsets = useTabBarScrollInsets();
   const resetHomeFeed = useResetHomeFeed();
@@ -121,6 +127,7 @@ export default function HomeScreen() {
   const loading =
     (isPending && !didActionsFail) ||
     (generalUpdatesPending && !didGeneralUpdatesFail);
+  useReportReady(!loading, onReady);
 
   const actionsWithAwayStatus = useMemo((): ActionWithAwayStatus[] => {
     if (!actions) return [];

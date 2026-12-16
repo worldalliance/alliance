@@ -111,10 +111,13 @@ export default function NextTaskCard({
   next,
   swipes,
   surface,
+  ready,
   onOpen,
 }: {
   next: NextTask | null;
   swipes: boolean;
+  /** Whether everything the swipe uncovers outside this card has drawn. */
+  ready: boolean;
   surface: RefObject<HTMLElement | null>;
   onOpen: () => void;
 }) {
@@ -128,7 +131,7 @@ export default function NextTaskCard({
   const [lift, setLift] = useState(0);
   // Hidden until the page beneath has drawn, so no swipe uncovers a blank one.
   const [belowReady, setBelowReady] = useState(false);
-  const shown = !next || belowReady;
+  const shown = ready && (!next || belowReady);
   const descriptionId = useId();
   const [dragging, setDragging] = useState(false);
   const [rising, setRising] = useState(false);

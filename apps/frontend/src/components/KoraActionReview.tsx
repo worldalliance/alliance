@@ -191,6 +191,7 @@ function Review({
             next={next}
             swipes={!wide}
             surface={surface}
+            ready
             onOpen={next.onOpen}
           />
         ) : null}

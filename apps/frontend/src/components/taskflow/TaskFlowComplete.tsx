@@ -5,21 +5,20 @@ import {
 } from "@alliance/shared/client";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
 import { ArrowRight, Share, UserPlus, X } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import ProgressBar from "../system/ProgressBar";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import { flowMotion, REDUCED_MOTION, transition } from "./flowMotion";
 import NextTaskCard from "./NextTaskCard";
+import OverTasksHome, { SWEPT_SHADOW } from "./OverTasksHome";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowHeader from "./TaskFlowHeader";
 import { FLOW_COLUMN, FLOW_SCROLL } from "./TaskFlowScreen";
-import TasksHomePreview from "./TasksHomePreview";
 
 const KEEPS_OPEN = { "data-keeps-open": true };
 // `button` so the screen's own buttons don't also close it as a background tap.
@@ -64,6 +63,7 @@ export default function TaskFlowComplete({
   const pressStartedInside = useRef(false);
   const surface = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery(WIDE_QUERY);
+  const [homeReady, setHomeReady] = useState(false);
   // With no task left, the card carries this screen away over the tasks page.
   const sweeps = next === NoNextTask.NoneLeft;
 
@@ -72,6 +72,7 @@ export default function TaskFlowComplete({
       next={shown}
       swipes={!wide}
       surface={surface}
+      ready={shown !== null || homeReady}
       onOpen={shown ? shown.onOpen : onGoHome}
     />
   );
@@ -115,7 +116,7 @@ export default function TaskFlowComplete({
       ref={surface}
       className={cn(
         "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
-        sweeps && "shadow-[0_8px_24px_rgba(0,0,0,0.12)]",
+        sweeps && SWEPT_SHADOW,
         fading && "opacity-0",
         REDUCED_MOTION,
       )}
@@ -187,16 +188,14 @@ export default function TaskFlowComplete({
       {footer()}
     </div>
   );
-  if (!sweeps) return screen;
-  return (
-    <div className="relative flex min-h-0 flex-1 flex-col" data-reveals-below>
-      <div className="absolute inset-0">
-        <TasksHomePreview
-          copy={DrawnCopy.First}
-          completedActionId={actionId}
-        />
-      </div>
+  return sweeps ? (
+    <OverTasksHome
+      completedActionId={actionId}
+      onReady={() => setHomeReady(true)}
+    >
       {screen}
-    </div>
+    </OverTasksHome>
+  ) : (
+    screen
   );
 }

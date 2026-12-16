@@ -18,9 +18,12 @@ import { HomePageContent } from "../../pages/app/HomePage";
 export default function TasksHomePreview({
   copy,
   completedActionId,
+  onReady,
 }: {
   copy: DrawnCopy;
   completedActionId: number | null;
+  /** Called once the page shows its tasks, or that they couldn't load. */
+  onReady?: () => void;
 }) {
   return (
     <DrawnCopyContext.Provider value={copy}>
@@ -34,7 +37,7 @@ export default function TasksHomePreview({
             className="h-full overflow-hidden pt-[var(--navbar-top-bar-height)] md:pt-0 lg:in-data-flow-panel:[scrollbar-gutter:stable]"
           >
             <div className="relative isolate flex h-full flex-col overflow-hidden bg-white">
-              <HomePageContent />
+              <HomePageContent onReady={onReady} />
             </div>
           </div>
         </ShownCompletedContext.Provider>

@@ -22,9 +22,12 @@ import TabBar from "../TabBar";
 export default function TasksHomePreview({
   copy,
   completedActionId,
+  onReady,
 }: {
   copy: DrawnCopy;
   completedActionId: number | null;
+  /** Called once the page shows its tasks, or that they couldn't load. */
+  onReady?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   return (
@@ -45,7 +48,7 @@ export default function TasksHomePreview({
                   backgroundColor: colors.grey[0],
                 }}
               >
-                <HomeScreen />
+                <HomeScreen onReady={onReady} />
               </View>
               <TabBar />
             </WithoutWalkthrough>

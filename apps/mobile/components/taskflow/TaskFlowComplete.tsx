@@ -98,7 +98,7 @@ export default function TaskFlowComplete({
           />
         ) : null
       }
-      belowReady={!shown || belowReady}
+      belowReady={belowReady}
       sweep={shown ? undefined : sweep}
       bottomInset={insets.bottom}
       onOpen={shown ? shown.onOpen : onGoHome}
@@ -188,6 +188,7 @@ export default function TaskFlowComplete({
         <TasksHomePreview
           copy={DrawnCopy.First}
           completedActionId={actionId}
+          onReady={() => setBelowReady(true)}
         />
       </View>
       <Animated.View

@@ -114,6 +114,31 @@ describe("HomePage shared links", () => {
 });
 
 describe("a copy of HomePage", () => {
+  const renderCopy = (onReady?: () => void) =>
+    renderHomePage(
+      <TasksHomePreview
+        copy={DrawnCopy.First}
+        completedActionId={null}
+        onReady={onReady}
+      />,
+    );
+
+  it("says it is ready once the tasks have loaded, or failed to", () => {
+    const onReady = jest.fn();
+    actions = null;
+    renderCopy(onReady).unmount();
+    expect(onReady).not.toHaveBeenCalled();
+
+    actionsFailure = { onRetry: () => {}, retrying: false };
+    renderCopy(onReady).unmount();
+    expect(onReady).toHaveBeenCalledTimes(1);
+
+    actionsFailure = null;
+    actions = [];
+    renderCopy(onReady);
+    expect(onReady).toHaveBeenCalledTimes(2);
+  });
+
   it("tracks no view of a follow-up form the page itself would, nor saves a draft of it", async () => {
     const capture = jest.spyOn(analyticsModule, "captureEvent");
     const queryClient = new QueryClient({
