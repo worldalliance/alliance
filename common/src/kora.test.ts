@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import {
   KORA_NEXT_TASK_PARAM,
+  koraNextTask,
   koraOAuthErrorMessage,
-  koraOpenTaskMessage,
-  koraOpenTaskSchema,
+  koraOpenTask,
   koraReviewOpensNextTask,
   KoraWebViewMessage,
 } from "./kora";
@@ -27,12 +27,16 @@ describe("koraOAuthErrorMessage", () => {
   });
 });
 
-it("round-trips the message asking the app to open another task, and rejects anything else", () => {
-  expect(koraOpenTaskSchema.parse(koraOpenTaskMessage(190))).toBe(190);
-  expect(koraOpenTaskSchema.safeParse("kora_open_task:").success).toBe(false);
-  expect(koraOpenTaskSchema.safeParse(KoraWebViewMessage.Close).success).toBe(
-    false,
-  );
+it("round-trips the messages naming a task to the app, and tells them from each other and the rest", () => {
+  expect(koraOpenTask.schema.parse(koraOpenTask.message(190))).toBe(190);
+  expect(koraNextTask.schema.parse(koraNextTask.message(190))).toBe(190);
+  for (const message of [
+    "kora_open_task:",
+    koraNextTask.message(190),
+    KoraWebViewMessage.Close,
+  ]) {
+    expect(koraOpenTask.schema.safeParse(message).success).toBe(false);
+  }
 });
 
 it("flags a review path, with or without a query, as able to open the next task", () => {

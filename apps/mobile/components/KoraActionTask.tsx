@@ -39,7 +39,7 @@ export default function KoraActionTask({
   const completed = action.viewer?.relation === "completed";
   const canBegin = !completed && canCompleteAction(action);
   const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
-  const { open, setOpen, inPlace, close, openTask } =
+  const { open, setOpen, inPlace, close, openTask, goHome } =
     useKoraReviewPanel({
       actionId: action.id,
       ready: canBegin && label !== null,
@@ -126,6 +126,7 @@ export default function KoraActionTask({
         opensInPlace={inPlace}
         onClose={close}
         onOpenTask={openTask}
+        onGoHome={goHome}
       />
     </View>
   );

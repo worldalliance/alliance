@@ -10,6 +10,7 @@ import {
   router,
   useIsFocused,
   useLocalSearchParams,
+  usePathname,
 } from "expo-router";
 import { useState } from "react";
 
@@ -28,7 +29,8 @@ export function useKoraReviewPanel({
   const [inPlace, setInPlace] = useState(false);
   const queryClient = useQueryClient();
   const invalidateActions = useInvalidateActions();
-  const { continueInto } = useTaskFlowReturn();
+  const { continueInto, continueHome } = useTaskFlowReturn();
+  const pathname = usePathname();
   const isFocused = useIsFocused();
   const { id: pageActionId } = useLocalSearchParams<{ id?: string }>();
   useReopenLeftTask({
@@ -60,6 +62,12 @@ export function useKoraReviewPanel({
       continueInto(nextActionId);
       leave();
       router.push(`/actions/${nextActionId}`);
+    },
+    // A cover shows the tasks page while the review goes and the app moves there.
+    goHome: () => {
+      continueHome();
+      leave();
+      if (pathname !== "/") router.navigate("/");
     },
   };
 }

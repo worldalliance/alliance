@@ -1,5 +1,5 @@
-import { koraOpenTaskSchema, KoraWebViewMessage } from "@alliance/common/kora";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useKoraBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
 import {
   useEffect,
@@ -8,16 +8,26 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ActivityIndicator, Modal, Platform, View } from "react-native";
+import {
+  ActivityIndicator,
+  Modal,
+  Platform,
+  StyleSheet,
+  View,
+} from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
 import { getApiUrl } from "../lib/config";
 import { koraWebViewKeeps } from "../lib/koraWebViewNavigation";
 import { useBlockResumeRestart } from "../lib/resumeRestarts";
 import { colors } from "../lib/style/colors";
 import { useKoraIntroSeen } from "../lib/useKoraIntroSeen";
+import {
+  useKoraReviewMessages,
+  type KoraReviewBelow,
+} from "../lib/useKoraReviewMessages";
 import { useKoraWebViewBack } from "../lib/useKoraWebViewBack";
 import { useWebHandoffCode } from "../lib/useWebHandoff";
 import KoraIntroFirstPage from "./KoraIntroFirstPage";
@@ -25,8 +35,8 @@ import { KoraWebView, type KoraWebViewHandle } from "./KoraWebView";
 import Text from "./system/Text";
 import FlowButton from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
-
-const messageSchema = z.enum(KoraWebViewMessage);
+import TaskFlowPreview from "./taskflow/TaskFlowPreview";
+import TasksHomePreview from "./taskflow/TasksHomePreview";
 
 type ReviewProps = {
   /** An action's review page, or that page opened on the member's extra review. */
@@ -36,6 +46,8 @@ type ReviewProps = {
   onClose: () => void;
   /** Opens another task, the member's next, which the page offers once the review is over. */
   onOpenTask: (actionId: number) => void;
+  /** Goes to the tasks page, which the review has swept itself away over. */
+  onGoHome: () => void;
 };
 
 /** A Kora review in a webview sliding up over the app, signed in with a single-use handoff code. */
@@ -49,25 +61,33 @@ export function KoraReviewModal({
   opensInPlace: boolean;
 }) {
   const back = useRef(props.onClose);
-  // The page has slid the next task's card up over itself, so the review goes at once, leaving the cover that matches it.
-  const [leavingForTask, setLeavingForTask] = useState(false);
+  // The page has moved aside for where its card leads, so the review goes at once, leaving the cover that matches it.
+  const [leavingForCover, setLeavingForCover] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setLeavingForTask(false);
+    if (open) setLeavingForCover(false);
   }
-  const { onOpenTask } = props;
-  const openTask = (actionId: number) => {
-    setLeavingForTask(true);
-    requestAnimationFrame(() => onOpenTask(actionId));
+  const { onOpenTask, onGoHome } = props;
+  const leaveForCover = (then: () => void) => {
+    setLeavingForCover(true);
+    requestAnimationFrame(then);
   };
   return (
     <Modal
       visible={open}
-      animationType={leavingForTask ? "none" : opensInPlace ? "fade" : "slide"}
+      animationType={leavingForCover ? "none" : opensInPlace ? "fade" : "slide"}
       onRequestClose={() => back.current()}
     >
-      <KoraReviewScreen {...props} onOpenTask={openTask} back={back} />
+      {/* A modal is outside the app's gesture root on Android, and the page drawn beneath may use gestures. */}
+      <GestureHandlerRootView className="flex-1">
+        <KoraReviewScreen
+          {...props}
+          onOpenTask={(id) => leaveForCover(() => onOpenTask(id))}
+          onGoHome={() => leaveForCover(onGoHome)}
+          back={back}
+        />
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -77,6 +97,7 @@ function KoraReviewScreen({
   actionId,
   onClose,
   onOpenTask,
+  onGoHome,
   back,
 }: ReviewProps & { back: RefObject<() => void> }) {
   const insets = useSafeAreaInsets();
@@ -92,36 +113,14 @@ function KoraReviewScreen({
   useBlockResumeRestart(true);
   const intro = useKoraIntroSeen({ actionId, userId: useAuth().user?.id });
   const builtInIntro = useKoraBuiltInIntro(actionId);
-  const { markSeen } = intro;
-  useEffect(() => {
-    if (pageReady) markSeen();
-  }, [pageReady, markSeen]);
-
-  const onMessage = (data: string) => {
-    const openTask = koraOpenTaskSchema.safeParse(data);
-    if (openTask.success) {
-      onOpenTask(openTask.data);
-      return;
-    }
-    const { success, data: message } = messageSchema.safeParse(data);
-    if (!success) return;
-    switch (message) {
-      case KoraWebViewMessage.Ready:
-        setPageReady(true);
-        return;
-      case KoraWebViewMessage.Gone:
-        setPageReady(false);
-        return;
-      case KoraWebViewMessage.Close:
-        closer.pageClosed();
-        return;
-      case KoraWebViewMessage.CloseHandled:
-        closer.pageHandled();
-        return;
-      default:
-        message satisfies never;
-    }
-  };
+  const { below, onMessage } = useKoraReviewMessages({
+    onPageReady: setPageReady,
+    onClosed: closer.pageClosed,
+    onCloseHandled: closer.pageHandled,
+    onIntroSeen: intro.markSeen,
+    onOpenTask,
+    onGoHome,
+  });
 
   const centered = (children: ReactNode) => (
     <View className="flex-1 items-center justify-center gap-y-4 p-5">
@@ -161,6 +160,14 @@ function KoraReviewScreen({
       className="flex-1 bg-white"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
+      {below ? (
+        <PageBelow
+          key={below.message}
+          below={below}
+          completedActionId={actionId}
+          onReady={() => webView.current?.tellBelowReady(below.message)}
+        />
+      ) : null}
       {/* iOS's WebView scrolls the focused field above the keyboard itself. */}
       <KeyboardAvoidingView
         behavior="padding"
@@ -189,6 +196,48 @@ function KoraReviewScreen({
           <KoraIntroFirstPage onClose={onClose} />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** Covers the safe areas, which the WebView leaves to the app, so the page shows only where the review uncovers it. */
+function PageBelow({
+  below,
+  completedActionId,
+  onReady,
+}: {
+  below: KoraReviewBelow;
+  completedActionId: number | null;
+  onReady: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  if (below.taskId !== null) {
+    // Only loads it: the review slides its own copy up, then the cover draws this one again.
+    return (
+      <View style={[StyleSheet.absoluteFill, { opacity: 0 }]}>
+        <TaskFlowPreview
+          copy={DrawnCopy.First}
+          actionId={below.taskId}
+          onReady={onReady}
+        />
+      </View>
+    );
+  }
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <TasksHomePreview
+        copy={DrawnCopy.First}
+        completedActionId={completedActionId}
+        onReady={onReady}
+      />
+      <View
+        className="absolute inset-x-0 top-0 bg-white"
+        style={{ height: insets.top }}
+      />
+      <View
+        className="absolute inset-x-0 bottom-0 bg-white"
+        style={{ height: insets.bottom }}
+      />
     </View>
   );
 }

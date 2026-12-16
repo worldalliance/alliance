@@ -67,3 +67,12 @@ it("opens the next task behind a cover, leaving a review swiped into without a s
   expect(push).toHaveBeenCalledWith("/actions/7");
   expect(navigate).not.toHaveBeenCalled();
 });
+
+it("goes to the tasks page behind a cover", () => {
+  const { navigate, result } = setup();
+  act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
+  act(() => result.current.panel.goHome());
+  expect(result.current.panel.open).toBeNull();
+  expect(result.current.flow.continuingHome).toBe(true);
+  expect(navigate).toHaveBeenCalledWith("/");
+});

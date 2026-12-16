@@ -1,10 +1,18 @@
 import {
   KORA_MORE_PARAM,
   KORA_NEXT_TASK_PARAM,
-  koraOpenTaskMessage,
+  koraNextTask,
+  koraOpenTask,
+  KoraWebViewMessage,
 } from "@alliance/common/kora";
 import { useTaskFlowReturn } from "@alliance/shared/lib/TaskFlowReturnContext";
-import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
+import {
+  NoNextTask,
+  offerNext,
+  useNextTask,
+  type NextTask,
+} from "@alliance/shared/lib/useNextTask";
+import { useState } from "react";
 import {
   href,
   Navigate,
@@ -19,9 +27,16 @@ import { useAuth } from "../../lib/AuthContext";
 import {
   closeKoraWebViewNow,
   postKoraWebViewMessage,
+  useKoraAppBelow,
   useKoraWebViewClose,
   useKoraWebViewKeyboard,
 } from "../../lib/koraWebView";
+
+/** Names to the mobile app the page `next` leads to, or null when it leads nowhere yet. */
+const nextMessage = (next: NextTask | NoNextTask): string | null => {
+  if (typeof next === "object") return koraNextTask.message(next.action.id);
+  return next === NoNextTask.NoneLeft ? KoraWebViewMessage.NextHome : null;
+};
 
 /** A Kora review action's review on a page of its own, which the mobile app shows in a WebView. */
 export default function KoraActionReviewPage() {
@@ -32,14 +47,16 @@ export default function KoraActionReviewPage() {
   const closeWebView = useKoraWebViewClose(auth.isAuthenticated);
   useKoraWebViewKeyboard();
   const actionPath = href("/actions/:id", { id: String(actionId) });
-  const { continueInto } = useTaskFlowReturn();
+  const { continueInto, continueHome } = useTaskFlowReturn();
+  const [over, setOver] = useState(false);
   // An app that didn't ask can't open another task.
   const offersNext = !closeWebView || search.has(KORA_NEXT_TASK_PARAM);
   const next = useNextTask({
     finishedActionId: actionId,
     loads: auth.isAuthenticated && offersNext,
-    complete: true,
+    complete: over,
   });
+  const appReady = useKoraAppBelow(closeWebView ? nextMessage(next) : null);
 
   if (!auth.loading && !auth.isAuthenticated) {
     return <Navigate to={actionPath} replace />;
@@ -47,7 +64,7 @@ export default function KoraActionReviewPage() {
   return (
     <main
       aria-busy={auth.loading || undefined}
-      className="flex h-dvh flex-col bg-white pt-(--impersonation-bar-height)"
+      className="flex h-dvh flex-col bg-white pt-(--impersonation-bar-height) has-data-reveals-below:bg-transparent"
     >
       {closeWebView && <KoraWebViewCloseStatus />}
       {!auth.loading && (
@@ -61,9 +78,24 @@ export default function KoraActionReviewPage() {
           onWithdrawn={
             closeWebView ? closeKoraWebViewNow : () => void navigate(actionPath)
           }
+          onOver={setOver}
+          onIntroSeen={
+            closeWebView
+              ? () => postKoraWebViewMessage(KoraWebViewMessage.IntroSeen)
+              : undefined
+          }
+          appBelow={closeWebView ? { ready: appReady } : undefined}
+          onGoHome={() => {
+            if (closeWebView) {
+              postKoraWebViewMessage(KoraWebViewMessage.GoHome);
+              return;
+            }
+            continueHome();
+            void navigate(href("/tasks"));
+          }}
           next={offerNext(next, (nextId) => {
             if (closeWebView) {
-              postKoraWebViewMessage(koraOpenTaskMessage(nextId));
+              postKoraWebViewMessage(koraOpenTask.message(nextId));
               return;
             }
             continueInto(nextId);

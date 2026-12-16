@@ -1,9 +1,10 @@
 import {
+  KORA_BELOW_READY_EVENT,
   KORA_CLOSE_REQUEST_EVENT,
   KORA_CLOSE_SAVE_TIMEOUT_MS,
   KoraWebViewMessage,
 } from "@alliance/common/kora";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 declare global {
   interface Window {
@@ -208,6 +209,30 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
     };
   }, [inApp, shown]);
   return inApp ? () => void closeKoraWebView() : null;
+}
+
+/**
+ * Posts `message`, which names the page the end of the review leads to, and
+ * returns whether the mobile app has drawn that page beneath its WebView. The
+ * app's development web build can't answer, so it counts as ready.
+ */
+export function useKoraAppBelow(message: string | null): boolean {
+  const [drawn, setDrawn] = useState<string | null>(null);
+  useEffect(() => {
+    if (message === null) return;
+    const onReady = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail === message) {
+        setDrawn(message);
+      }
+    };
+    window.addEventListener(KORA_BELOW_READY_EVENT, onReady);
+    postKoraWebViewMessage(message);
+    return () => window.removeEventListener(KORA_BELOW_READY_EVENT, onReady);
+  }, [message]);
+  return (
+    message !== null &&
+    (drawn === message || window.ReactNativeWebView === undefined)
+  );
 }
 
 /**

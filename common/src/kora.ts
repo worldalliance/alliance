@@ -26,16 +26,22 @@ export const KORA_NEXT_TASK_PARAM = "next_task";
 export const koraReviewOpensNextTask = (path: string) =>
   `${path}${path.includes("?") ? "&" : "?"}${KORA_NEXT_TASK_PARAM}`;
 
-const OPEN_TASK_PREFIX = "kora_open_task:";
+const taskMessage = (prefix: string) => ({
+  message: (actionId: number) => `${prefix}${actionId}`,
+  schema: z
+    .string()
+    .regex(new RegExp(`^${prefix}\\d+$`))
+    .transform((message) => Number(message.slice(prefix.length))),
+});
 
-/** The message a review page sends the mobile app to open another of the member's tasks in its place. */
-export const koraOpenTaskMessage = (actionId: number) =>
-  `${OPEN_TASK_PREFIX}${actionId}`;
+/** A finished review page names the task its next-task card will open, for the mobile app to draw; the card shows once the app answers with `KORA_BELOW_READY_EVENT`. */
+export const koraNextTask = taskMessage("kora_next_task:");
 
-export const koraOpenTaskSchema = z
-  .string()
-  .regex(new RegExp(`^${OPEN_TASK_PREFIX}\\d+$`))
-  .transform((message) => Number(message.slice(OPEN_TASK_PREFIX.length)));
+/** The review page asks the mobile app to open another of the member's tasks in its place. */
+export const koraOpenTask = taskMessage("kora_open_task:");
+
+/** The event the mobile app dispatches on a review page's window once it has drawn the page the end of the review leads to, with the message that named it as its `detail`. */
+export const KORA_BELOW_READY_EVENT = "kora:below-ready";
 
 /** What a review page tells the mobile app, when the app's WebView shows it. */
 export enum KoraWebViewMessage {
@@ -46,6 +52,12 @@ export enum KoraWebViewMessage {
   Close = "kora_close",
   /** The page took the app's close request and handles it itself, so the app stops waiting to close on its own. The page posts `Close` only if it closes. */
   CloseHandled = "kora_close_handled",
+  /** The member has seen the intro, so the review opens without it from now on. */
+  IntroSeen = "kora_intro_seen",
+  /** The finished review leaves the member no task, so the app draws their tasks page beneath it and answers as for `koraNextTask`. */
+  NextHome = "kora_next_home",
+  /** The page has swept itself away over the tasks page, so the app goes there. */
+  GoHome = "kora_go_home",
 }
 
 /** The event the mobile app dispatches on a review page's window, as by Android's back button, asking the page to leave fullscreen video, or else to save and close. */

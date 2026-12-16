@@ -7,8 +7,10 @@ import {
   withdrawFromAction,
 } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "bun:test";
 import {
   action,
@@ -125,6 +127,36 @@ test("offers the member's next task on the completion screen, and goes to it", a
   await waitFor(() =>
     expect(screen.getByTestId("where").textContent).toBe(`/actions/${next.id}`),
   );
+});
+
+test("shows the end card when no task is left, which goes to the tasks page", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  kora.todo = [action];
+  renderTask(action);
+  await begin();
+  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+  );
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("offers a task assigned while the member was reviewing", async () => {
+  kora.todo = [action];
+  const { queryClient } = renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  const next = makeAction({ id: action.id + 1, name: "Write to your MP" });
+  kora.todo = [action, next];
+  kora.phase = KoraReviewPhase.Finished;
+  await act(() =>
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.koraActionReview(action.id),
+    }),
+  );
+  await screen.findByRole("button", {
+    name: `${taskFlow.nextTask}: ${next.name}`,
+  });
 });
 
 test.each(["X", "Escape"])(

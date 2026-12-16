@@ -6,12 +6,13 @@ import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ListTodo } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
@@ -28,6 +29,7 @@ import {
 } from "./projects/safer-chatbots-for-children-26/useKoraReview";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import NextTaskCard from "./taskflow/NextTaskCard";
+import OverTasksHome, { SWEPT_SHADOW } from "./taskflow/OverTasksHome";
 import { WIDE_QUERY } from "./taskflow/TaskFlowComplete";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 import { TaskFlowPage } from "./taskflow/TaskFlowScreen";
@@ -43,10 +45,18 @@ type ReviewProps = {
   extra?: boolean;
   /** The member's next task, offered once the review is over. */
   next: OfferedTask | NoNextTask;
+  /** Told whether the review is over, and false as it goes. Referentially stable. */
+  onOver: (over: boolean) => void;
+  /** Takes the member to their tasks page from the card shown when none are left. */
+  onGoHome: () => void;
+  /** Called once the member has seen the intro. */
+  onIntroSeen?: () => void;
+  /** Set in the mobile app's WebView, beneath which the app draws the page the card leads to: whether it has. */
+  appBelow?: { ready: boolean };
 };
 
 const BUTTONS_BELOW_WITHOUT_CARD: Record<NoNextTask, boolean> = {
-  [NoNextTask.NoneLeft]: true,
+  [NoNextTask.NoneLeft]: false,
   [NoNextTask.Pending]: false,
   [NoNextTask.NotOffered]: true,
 };
@@ -88,6 +98,10 @@ function Review({
   infoHidden,
   introOpen,
   next,
+  onOver,
+  onGoHome,
+  onIntroSeen,
+  appBelow,
   ...props
 }: ReviewProps & {
   userId: number;
@@ -104,12 +118,18 @@ function Review({
   const query = extra ? extraReview.query : actionReview;
   const withdrawal = useKoraActionWithdraw({ actionId, onWithdrawn });
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const over =
+    query.data !== undefined && query.data.phase !== KoraReviewPhase.Reviewing;
+  useEffect(() => {
+    onOver(over);
+    return () => onOver(false);
+  }, [over, onOver]);
+  useReportReady(!introOpen, onIntroSeen);
+  const [homeReady, setHomeReady] = useState(false);
   // Asked once the review is over, so the answer counts the review just finished.
   const more = useKoraReviewMore({
     actionId,
-    enabled:
-      query.data !== undefined &&
-      query.data.phase !== KoraReviewPhase.Reviewing,
+    enabled: over,
     onStarted: () => {
       setExtra(true);
       void extraReview.refresh();
@@ -149,6 +169,7 @@ function Review({
         {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
       </FlowButton>
     );
+    const sweeps = next === NoNextTask.NoneLeft;
     // Without a card coming, the buttons sit at the foot of the page.
     const buttonsBelow =
       typeof next === "string" && BUTTONS_BELOW_WITHOUT_CARD[next];
@@ -180,22 +201,43 @@ function Review({
         </>,
       );
     }
-    return (
+    const offered = typeof next === "object" ? next : null;
+    const screen = (
       <div
         ref={surface}
-        className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+        className={cn(
+          "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
+          sweeps && SWEPT_SHADOW,
+        )}
       >
         {page(body)}
-        {typeof next === "object" ? (
+        {offered || sweeps ? (
           <NextTaskCard
-            next={next}
+            next={offered}
             swipes={!wide}
             surface={surface}
-            ready
-            onOpen={next.onOpen}
+            ready={appBelow ? appBelow.ready : offered !== null || homeReady}
+            onOpen={offered ? offered.onOpen : onGoHome}
           />
         ) : null}
       </div>
+    );
+    if (!sweeps) return screen;
+    return appBelow ? (
+      <div
+        className="relative flex min-h-0 flex-1 flex-col"
+        data-reveals-below
+        data-reveals-app={appBelow.ready || undefined}
+      >
+        {screen}
+      </div>
+    ) : (
+      <OverTasksHome
+        completedActionId={actionId}
+        onReady={() => setHomeReady(true)}
+      >
+        {screen}
+      </OverTasksHome>
     );
   };
   const state = query.data;

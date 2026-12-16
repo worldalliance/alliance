@@ -38,6 +38,7 @@ export default function KoraActionTask({
   const [open, setOpen] = useState(false);
   /** Whether the panel opens on the extra review "Review more transcripts" started. */
   const [extra, setExtra] = useState(false);
+  const [over, setOver] = useState(false);
   const closing = useRef(false);
   // A review the member swiped into from the last task's completion screen
   // closes back to their tasks, not to a task page they never saw.
@@ -78,11 +79,11 @@ export default function KoraActionTask({
   };
   const goToTasks = () => void navigate(TASKS_PATH);
   const dismiss = () => void close(continued.current ? goToTasks : undefined);
-  const { continueInto } = useTaskFlowReturn();
+  const { continueInto, continueHome } = useTaskFlowReturn();
   const next = useNextTask({
     finishedActionId: action.id,
     loads: open,
-    complete: open,
+    complete: open && over,
   });
   const more = useKoraReviewMore({
     actionId: action.id,
@@ -146,6 +147,14 @@ export default function KoraActionTask({
           extra={extra}
           onClose={dismiss}
           onViewTasks={() => void close(goToTasks)}
+          onOver={setOver}
+          // A cover shows the tasks page while this panel goes and the page changes.
+          onGoHome={() => {
+            if (closing.current) return;
+            continueHome();
+            setOpen(false);
+            if (pathname !== TASKS_PATH) goToTasks();
+          }}
           onWithdrawn={() => void close(onWithdrawn)}
           // The panel stays up: a cover replaces it until the next task's flow opens.
           next={offerNext(next, (nextId) => {

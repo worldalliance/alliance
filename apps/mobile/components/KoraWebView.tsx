@@ -1,4 +1,7 @@
-import { KORA_CLOSE_REQUEST_EVENT } from "@alliance/common/kora";
+import {
+  KORA_BELOW_READY_EVENT,
+  KORA_CLOSE_REQUEST_EVENT,
+} from "@alliance/common/kora";
 import { useImperativeHandle, useRef, type Ref } from "react";
 import { Linking } from "react-native";
 import { WebView } from "react-native-webview";
@@ -6,6 +9,8 @@ import { WebView } from "react-native-webview";
 export type KoraWebViewHandle = {
   /** Asks a listening page to save and close; the page's messages say what it did. */
   requestClose: () => void;
+  /** Tells the page the app has drawn beneath it what `message` named. */
+  tellBelowReady: (message: string) => void;
 };
 
 export type KoraWebViewProps = {
@@ -28,12 +33,17 @@ export function KoraWebView({
       webView.current?.injectJavaScript(
         `window.dispatchEvent(new Event(${JSON.stringify(KORA_CLOSE_REQUEST_EVENT)}));true;`,
       ),
+    tellBelowReady: (message) =>
+      webView.current?.injectJavaScript(
+        `window.dispatchEvent(new CustomEvent(${JSON.stringify(KORA_BELOW_READY_EVENT)},{detail:${JSON.stringify(message)}}));true;`,
+      ),
   }));
   return (
     <WebView
       ref={webView}
       source={{ uri }}
-      style={{ flex: 1 }}
+      // Clear, so a finished review can sweep itself away over what the app draws beneath.
+      style={{ flex: 1, backgroundColor: "transparent" }}
       bounces={false}
       allowsFullscreenVideo
       onShouldStartLoadWithRequest={(request) => {

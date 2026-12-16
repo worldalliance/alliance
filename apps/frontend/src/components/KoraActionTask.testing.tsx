@@ -23,6 +23,7 @@ import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import KoraActionTask from "./KoraActionTask";
+import { stubTasksHomePreview } from "./taskflow/TaskFlow.testing";
 
 const passingValidator = (): Response | Promise<Response> =>
   Response.json({ isValid: true }, { status: 201 });
@@ -246,6 +247,7 @@ export function serveKoraTask() {
     }),
   );
 
+  stubTasksHomePreview();
   beforeEach(() => {
     Object.assign(kora, {
       phase: KoraReviewPhase.Reviewing,
