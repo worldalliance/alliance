@@ -6,6 +6,7 @@ import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowComplet
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -108,12 +109,10 @@ describe("ActionTaskPanel in staff preview", () => {
       await screen.findByRole("heading", { name: taskFlow.complete }),
     ).toBeTruthy();
     expect(onCompleteAction).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
+      screen.queryByRole("button", { name: taskFlow.viewTasks }),
     ).toBeNull();
-    expect(
-      screen.getByRole("button", { name: taskFlow.viewTasks }),
-    ).toBeTruthy();
     expect(localStorage.length).toBe(0);
     expect(captureEvent).not.toHaveBeenCalledWith(
       AnalyticsEvent.FormStarted,

@@ -9,7 +9,7 @@ import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
-import { ArrowRight, ListTodo, Share, UserPlus, X } from "lucide-react";
+import { ArrowRight, Share, UserPlus, X } from "lucide-react";
 import { useRef } from "react";
 import ProgressBar from "../system/ProgressBar";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
@@ -34,7 +34,7 @@ export default function TaskFlowComplete({
   submission,
   user,
   fading,
-  leavesToTasks,
+  guest,
   next,
   actionId,
   onClose,
@@ -47,8 +47,7 @@ export default function TaskFlowComplete({
   submission: FormResponseOutputDto | null;
   user: UserDto | undefined;
   fading: boolean;
-  /** Whether closing takes the member to the tasks homepage; a guest is sent elsewhere. */
-  leavesToTasks: boolean;
+  guest: boolean;
   next: OfferedTask | NoNextTask;
   /** The task this screen completes. */
   actionId: number;
@@ -65,25 +64,7 @@ export default function TaskFlowComplete({
   const surface = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery(WIDE_QUERY);
   // With no task left, the card carries this screen away over the tasks page.
-  const sweeps = next === NoNextTask.NoneLeft && leavesToTasks;
-  const invite = onInvite
-    ? { onClick: onInvite, label: taskFlow.inviteFriend }
-    : onSignUp && { onClick: onSignUp, label: taskFlow.joinAlliance };
-  const closeButton = (kind: FlowButtonKind) => (
-    <FlowButton
-      kind={kind}
-      onClick={onClose}
-      iconLeft={leavesToTasks ? ListTodo : X}
-    >
-      {leavesToTasks ? taskFlow.viewTasks : taskFlow.closeTask}
-    </FlowButton>
-  );
-  const inviteButton = (kind: FlowButtonKind) =>
-    invite ? (
-      <FlowButton kind={kind} onClick={invite.onClick} iconLeft={UserPlus}>
-        {invite.label}
-      </FlowButton>
-    ) : null;
+  const sweeps = next === NoNextTask.NoneLeft;
 
   const card = (shown: OfferedTask | null) => (
     <NextTaskCard
@@ -93,21 +74,36 @@ export default function TaskFlowComplete({
       onOpen={shown ? shown.onOpen : onGoHome}
     />
   );
-  const buttons = (
+  // A member leaves by the header; a guest is also offered a way to sign up.
+  const guestButtons = (
     <div className={cn(FLOW_COLUMN, "flex flex-col gap-y-3 py-4")}>
-      {closeButton(FlowButtonKind.Secondary)}
-      {inviteButton(FlowButtonKind.Primary)}
+      <FlowButton
+        kind={FlowButtonKind.Secondary}
+        onClick={onClose}
+        iconLeft={X}
+      >
+        {taskFlow.closeTask}
+      </FlowButton>
+      {onSignUp ? (
+        <FlowButton
+          kind={FlowButtonKind.Primary}
+          onClick={onSignUp}
+          iconLeft={UserPlus}
+        >
+          {taskFlow.joinAlliance}
+        </FlowButton>
+      ) : null}
     </div>
   );
   const footer = () => {
     if (typeof next === "object") return card(next);
     switch (next) {
       case NoNextTask.NoneLeft:
-        return leavesToTasks ? card(null) : buttons;
+        return card(null);
       case NoNextTask.Pending:
         return null;
       case NoNextTask.NotOffered:
-        return buttons;
+        return guest ? guestButtons : null;
       default:
         throw new Error(`unknown next task state: ${next satisfies never}`);
     }

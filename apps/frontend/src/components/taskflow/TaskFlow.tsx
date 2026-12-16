@@ -342,7 +342,7 @@ export default function TaskFlow({
             })}
             user={user}
             fading={recoloring}
-            leavesToTasks={isAuthenticated}
+            guest={!isAuthenticated}
             next={offerNext(next, continueToNext)}
             onClose={() => void dismiss()}
             actionId={action.id}

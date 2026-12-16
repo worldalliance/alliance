@@ -209,7 +209,7 @@ it("offers a Kora review next only once its details have loaded, as its intro ne
   expect(await nextButton(koraAction.name)).toBeTruthy();
 });
 
-it("falls back to its buttons when the task list can't load, rather than saying all are done", async () => {
+it("offers nothing, not even its old buttons, when the task list can't load", async () => {
   setServedTasks([action, nextAction]);
   setTaskListStatus(500);
   renderFlow({
@@ -219,12 +219,10 @@ it("falls back to its buttons when the task list can't load, rather than saying 
   });
   await submitFlow();
 
-  expect(
-    await screen.findByRole("button", { name: taskFlow.viewTasks }),
-  ).toBeTruthy();
-  expect(
-    screen.queryByRole("button", { name: taskFlow.allTasksCompleted }),
-  ).toBeNull();
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  await act(() => new Promise((r) => setTimeout(r, 300)));
+  expect(screen.queryByRole("button", { name: taskFlow.viewTasks })).toBeNull();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
 });
 
 it("goes straight into the next task's first screen, the panel staying up", async () => {
