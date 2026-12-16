@@ -1,7 +1,6 @@
 import { flowMotion } from "@alliance/shared/forms/flowStyle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
-import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
 import {
   describeNextTask,
   type NextTask,
@@ -11,7 +10,7 @@ import { cn } from "@alliance/shared/styles/util";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
 import { ArrowRight } from "lucide-react-native";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -152,10 +151,7 @@ export default function NextTaskCard({
   const reduceMotion = useReducedMotion();
   const { height } = useWindowDimensions();
   const hint = useOnceHint({ key: SWIPE_HINT_KEY, storage: AsyncStorage });
-  const { hintReplays } = useNextTaskDevSwitch(AsyncStorage);
-  const [hintReplaysSeen, setHintReplaysSeen] = useState(hintReplays);
-  const replayingHint = hintReplays !== hintReplaysSeen;
-  const showsHint = hint.showing || replayingHint;
+  const showsHint = hint.showing;
   const opening = useRef(false);
   const ownLift = useSharedValue(0);
   const lift = sweep ?? ownLift;
@@ -180,14 +176,12 @@ export default function NextTaskCard({
       cancelAnimation(bob);
       bob.value = 0;
     };
-    // A replay restarts the bob even while the first-time hint shows.
-  }, [showsHint, reduceMotion, bob, hintReplays]);
+  }, [showsHint, reduceMotion, bob]);
 
   const open = async () => {
     if (opening.current) return;
     opening.current = true;
     hint.used();
-    setHintReplaysSeen(hintReplays);
     if (reduceMotion) {
       onOpen();
       return;

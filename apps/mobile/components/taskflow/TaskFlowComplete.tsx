@@ -6,9 +6,7 @@ import {
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ArrowRight, Share } from "lucide-react-native";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
@@ -22,7 +20,6 @@ import ProgressBar from "../system/ProgressBar";
 import Text, { FontWeight } from "../system/Text";
 import FlowButton from "./FlowButton";
 import NextTaskCard from "./NextTaskCard";
-import NextTaskDevSwitch from "./NextTaskDevSwitch";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowHeader from "./TaskFlowHeader";
 import TaskFlowPreview from "./TaskFlowPreview";
@@ -64,7 +61,7 @@ export default function TaskFlowComplete({
   onGoHome,
   onOpenTaskPage,
   onInvite,
-  next: offered,
+  next,
   actionId,
 }: {
   schema: FormSchema;
@@ -80,8 +77,6 @@ export default function TaskFlowComplete({
   actionId: number;
 }) {
   const insets = useSafeAreaInsets();
-  const { noNext } = useNextTaskDevSwitch(AsyncStorage);
-  const next = __DEV__ && noNext ? NoNextTask.NoneLeft : offered;
   // With no task left, the drag carries this screen away over the tasks page.
   const sweep = useSharedValue(0);
   const sweepStyle = useAnimatedStyle(() => ({
@@ -143,14 +138,6 @@ export default function TaskFlowComplete({
             </>
           }
         />
-        {__DEV__ ? (
-          <View
-            pointerEvents="box-none"
-            className="absolute inset-0 items-center justify-center"
-          >
-            <NextTaskDevSwitch />
-          </View>
-        ) : null}
       </View>
       <View className="flex-1">
         <ScrollView

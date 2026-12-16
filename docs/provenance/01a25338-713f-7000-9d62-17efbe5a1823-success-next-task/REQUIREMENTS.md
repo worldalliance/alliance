@@ -34,6 +34,6 @@ task: Change the buttons on the task success screen so a member with another ass
 - The card is white and stands apart from the screen by a drop shadow, without an outline. (user-originated; the owner rejected a grey tonal card, which replaced a white card with a green outline, itself chosen over a green strip that whitened as it was pulled, and an inset white sheet that widened into the page)
 - "Swipe up" is green, and shows only on the first success screen where the card swipes. (user-originated)
 - The next task is loaded before the member can begin a swipe, and the screen never says all tasks are completed while tasks remain. (user-originated)
-- A development-only switch, centred in the success screen's header row, shows the screen with no next task and replays the swipe hint. (user-originated)
+- The success screen ships without the development-only None/Hint switch used while reviewing it. (user-originated; replaces a switch centred in the header row that showed the screen with no next task and replayed the swipe hint)
 - The next task is never a staff member's preview of an unpublished task, even where the tasks page lists one first. (user-originated: the owner, a staff member, was offered a draft "Finish setting up your account" ahead of the published chatbot review)
 - What hangs below the card is the first page the next task opens on, whatever kind of task it is, a Kora review included, and the task opens on that same page. (user-originated)

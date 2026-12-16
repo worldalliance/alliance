@@ -1,6 +1,5 @@
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
-import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
 import {
   describeNextTask,
   type NextTask,
@@ -139,11 +138,7 @@ export default function NextTaskCard({
     storage: hintStorage,
     enabled: swipes,
   });
-  const { hintReplays } = useNextTaskDevSwitch(hintStorage);
-  const [hintReplaysSeen, setHintReplaysSeen] = useState(hintReplays);
-  const replayingHint = hintReplays !== hintReplaysSeen;
-  const hinting =
-    swipes && (hint.showing || replayingHint) && !dragging && lift === 0;
+  const hinting = swipes && hint.showing && !dragging && lift === 0;
 
   // The preview spans the surface, offset so its column lines up with the
   // panel's once it reaches the top. A passive effect, since the
@@ -171,14 +166,12 @@ export default function NextTaskCard({
     if (!hinting || !element || prefersReducedMotion()) return;
     const bob = element.animate(BOB.keyframes, BOB.options);
     return () => bob.cancel();
-    // A replay restarts the bob even while the first-time hint shows.
-  }, [hinting, hintReplays]);
+  }, [hinting]);
 
   const open = async () => {
     if (opening.current) return;
     opening.current = true;
     if (swipes) hint.used();
-    setHintReplaysSeen(hintReplays);
     const element = face.current;
     const over = surface.current;
     if (!element || !over || prefersReducedMotion()) {
@@ -205,7 +198,6 @@ export default function NextTaskCard({
           dragged.current = false;
           event.currentTarget.setPointerCapture(event.pointerId);
           setDragging(true);
-          setHintReplaysSeen(hintReplays);
         },
         onPointerMove: (event: ReactPointerEvent<HTMLButtonElement>) => {
           const current = drag.current;

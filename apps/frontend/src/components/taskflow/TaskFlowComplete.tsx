@@ -5,7 +5,6 @@ import {
 } from "@alliance/shared/client";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { useNextTaskDevSwitch } from "@alliance/shared/lib/nextTaskDevSwitch";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
@@ -15,9 +14,7 @@ import { useRef } from "react";
 import ProgressBar from "../system/ProgressBar";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import { flowMotion, REDUCED_MOTION, transition } from "./flowMotion";
-import { localFlowStorage } from "./localFlowStorage";
 import NextTaskCard from "./NextTaskCard";
-import NextTaskDevSwitch from "./NextTaskDevSwitch";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowHeader from "./TaskFlowHeader";
 import { FLOW_COLUMN, FLOW_SCROLL } from "./TaskFlowScreen";
@@ -38,7 +35,7 @@ export default function TaskFlowComplete({
   user,
   fading,
   leavesToTasks,
-  next: offered,
+  next,
   actionId,
   onClose,
   onGoHome,
@@ -67,8 +64,6 @@ export default function TaskFlowComplete({
   const pressStartedInside = useRef(false);
   const surface = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery(WIDE_QUERY);
-  const { noNext } = useNextTaskDevSwitch(localFlowStorage);
-  const next = import.meta.env.DEV && noNext ? NoNextTask.NoneLeft : offered;
   // With no task left, the card carries this screen away over the tasks page.
   const sweeps = next === NoNextTask.NoneLeft && leavesToTasks;
   const invite = onInvite
@@ -168,11 +163,6 @@ export default function TaskFlowComplete({
             </>
           }
         />
-        {import.meta.env.DEV ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <NextTaskDevSwitch />
-          </div>
-        ) : null}
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
