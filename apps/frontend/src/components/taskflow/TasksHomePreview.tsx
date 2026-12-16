@@ -1,6 +1,6 @@
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { ShownCompletedContext } from "@alliance/shared/lib/actionsListPage";
-import HomePage from "../../pages/app/HomePage";
+import { HomePageContent } from "../../pages/app/HomePage";
 
 /**
  * The member's tasks page, drawn by that page's own code where the flow
@@ -27,7 +27,7 @@ export default function TasksHomePreview({
           className="h-full overflow-hidden pt-[var(--navbar-top-bar-height)] md:pt-0 lg:in-data-flow-panel:[scrollbar-gutter:stable]"
         >
           <div className="relative isolate flex h-full flex-col overflow-hidden bg-white">
-            <HomePage />
+            <HomePageContent />
           </div>
         </div>
       </ShownCompletedContext.Provider>

@@ -24,7 +24,7 @@ import * as taskActionsDataModule from "../../lib/useTaskActionsData";
 import * as utilsModule from "../../lib/utils";
 import { testAuthUser } from "../../stories/testData";
 import { authValue } from "../../testing/authValue";
-import HomePage from "./HomePage";
+import HomePage, { HomePageContent } from "./HomePage";
 import * as largeActionCardModule from "./LargeActionCard";
 import * as taskNavigatorRowModule from "./TaskNavigatorRow";
 
@@ -78,7 +78,7 @@ const deadlineInDays = (days: number) => [
   }),
 ];
 
-const renderHomePage = () =>
+const renderHomePage = (page = <HomePage />) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
@@ -87,13 +87,21 @@ const renderHomePage = () =>
             user: { ...testAuthUser, hasActiveContract: true },
           })}
         >
-          <ToastProvider>
-            <HomePage />
-          </ToastProvider>
+          <ToastProvider>{page}</ToastProvider>
         </AuthContext.Provider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
+
+describe("HomePage shared links", () => {
+  it("counts a shared link's visit on the page itself, but not in a copy of it", () => {
+    const sid = jest.spyOn(utilsModule, "useSidFromParams");
+    renderHomePage(<HomePageContent />);
+    expect(sid).not.toHaveBeenCalled();
+    renderHomePage();
+    expect(sid).toHaveBeenCalled();
+  });
+});
 
 describe("HomePage task list", () => {
   it("lists the upcoming tasks when every task sits past the current week", () => {
