@@ -19,6 +19,7 @@ import {
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
+import { useNextTask } from "@alliance/shared/lib/useNextTask";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { ArrowRight } from "lucide-react-native";
@@ -51,6 +52,13 @@ export default function KoraActionTask({
   useMarkTaskCompleting({
     actionId: action.id,
     completing: open === actionPath,
+  });
+  // The page offers the next task by the same pick; loading it here too readies
+  // the app's own copy of that task's first page, which shows after the swipe.
+  useNextTask({
+    finishedActionId: action.id,
+    loads: open !== null,
+    complete: false,
   });
   const queryClient = useQueryClient();
   const invalidateActions = useInvalidateActions();
