@@ -20,6 +20,7 @@ import {
   holdVisibilityContext,
   navModes,
   openFirstQuestionScreen,
+  refuseForm,
   renderFlow,
   requestedTaskList,
   serveTaskFlow,
@@ -191,20 +192,67 @@ it("offers a Kora review next only once its details have loaded, as its intro ne
   expect(await nextButton(koraAction.name)).toBeTruthy();
 });
 
-it("offers nothing, not even its old buttons, when the task list can't load", async () => {
+const withoutRetries = () =>
+  new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+const settle = () => act(() => new Promise((r) => setTimeout(r, 300)));
+
+it("offers nothing, not even its old buttons, when the task list can't load, until a later load succeeds", async () => {
   setServedTasks([action, nextAction]);
   setTaskListStatus(500);
-  renderFlow({
-    queryClient: new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    }),
-  });
+  const queryClient = withoutRetries();
+  renderFlow({ queryClient });
   await submitFlow();
 
-  await screen.findByRole("heading", { name: taskFlow.complete });
-  await act(() => new Promise((r) => setTimeout(r, 300)));
+  await settle();
   expect(screen.queryByRole("button", { name: taskFlow.viewTasks })).toBeNull();
   expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+
+  setTaskListStatus(200);
+  await act(() => queryClient.refetchQueries(actionsQuery));
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+});
+
+it("doesn't say all tasks are done from a cached list when the reload fails", async () => {
+  const queryClient = withoutRetries();
+  setServedTasks([action]);
+  await queryClient.prefetchQuery(actionsQuery);
+  setServedTasks([action, nextAction]);
+  setTaskListStatus(500);
+  renderFlow({ queryClient });
+  await submitFlow();
+
+  await settle();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+});
+
+it("offers a task assigned while the member worked on the last one", async () => {
+  setServedTasks([action]);
+  renderFlow();
+  await openFirstQuestionScreen();
+  await settle();
+  setServedTasks([action, nextAction]);
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+});
+
+it("doesn't offer a task whose form can't load, nor keep asking for it", async () => {
+  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
+  const refusals = refuseForm(12);
+  renderFlow({ queryClient: withoutRetries() });
+  await submitFlow();
+
+  await settle();
+  expect(refusals()).toBe(1);
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
 });
 
 it("goes straight into the next task's first screen, the panel staying up", async () => {

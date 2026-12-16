@@ -1,6 +1,6 @@
 import { withCount } from "@alliance/common/plural";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { type ActionDto } from "../client";
 import { useActionsQuery } from "./actionsListPage";
 import { isActionOptional } from "./actionUtils";
@@ -27,7 +27,7 @@ export enum NoNextTask {
   NoneLeft = "noneLeft",
   /** Not known yet. */
   Pending = "pending",
-  /** The screen offers none: its flow doesn't pick, or the task list couldn't load. */
+  /** The screen offers none: its flow doesn't pick, or the list or the task couldn't load. */
   NotOffered = "notOffered",
 }
 
@@ -76,14 +76,13 @@ export function nextTask(
 
 /**
  * The task the tasks page would list first once `finishedActionId` leaves it,
- * passing over staff previews, so the screen never says all are done before
- * it knows.
- * The list reloads as the flow opens (`loads`), and the pick waits for that
- * load, so a list cached from before can't decide it. While the member works
- * on the task, the likely next task's details and form load too. The pick is
- * fixed once `complete`, so a refetch can't swap the card under the member's
- * finger, and it is offered only once its details and form have loaded, so
- * the page beneath the card and the flow it opens are ready before a swipe.
+ * passing over staff previews.
+ * The list reloads as the flow opens (`loads`), and the likely next task's
+ * details and form load while the member works on the task. Once `complete`,
+ * a task found is fixed, so a refetch can't swap the card under the member's
+ * finger, and offered once its details and form have loaded. None left is
+ * said only after a reload since completing succeeds, as a task may have been
+ * assigned meanwhile.
  */
 export function useNextTask(params: {
   finishedActionId: number;
@@ -99,7 +98,7 @@ export function useNextTask(params: {
     setOpenedAt(Date.now());
     void queryClient.invalidateQueries({ queryKey: queryKeys.actions() });
   }, [loads, queryClient]);
-  // A failed reload falls back to what is cached, rather than to nothing.
+  // A failed reload falls back to a task in the cached list.
   const settled =
     openedAt !== null &&
     !list.isFetching &&
@@ -111,9 +110,26 @@ export function useNextTask(params: {
   );
 
   const [picked, setPicked] = useState<{ next: NextTask | null } | null>(null);
+  const [completedAt, setCompletedAt] = useState<number | null>(null);
   const picks = loads && complete;
-  if (picks && picked === null && known) setPicked({ next: likely });
+  const confirmedEmpty =
+    completedAt !== null &&
+    !list.isFetching &&
+    list.isSuccess &&
+    list.dataUpdatedAt >= completedAt;
+  if (picks && picked === null && (likely || confirmedEmpty)) {
+    setPicked({ next: likely });
+  }
   if (!picks && picked !== null) setPicked(null);
+  const unpicked = picks && picked === null;
+  const unpickedRef = useRef(unpicked);
+  unpickedRef.current = unpicked;
+  useEffect(() => {
+    if (!picks) return setCompletedAt(null);
+    if (!unpickedRef.current) return;
+    setCompletedAt(Date.now());
+    void queryClient.invalidateQueries({ queryKey: queryKeys.actions() });
+  }, [picks, queryClient]);
   const next = picks ? picked?.next : likely;
 
   const nextId = next?.action.id ?? null;
@@ -122,11 +138,20 @@ export function useNextTask(params: {
   const form = useTaskForm(nextFormId, { enabled: nextFormId !== null });
   if (!loads) return NoNextTask.NotOffered;
   if (!picks) return NoNextTask.Pending;
-  if (settled && !list.data) return NoNextTask.NotOffered;
-  if (!picked) return NoNextTask.Pending;
-  if (!picked.next) return NoNextTask.NoneLeft;
-  if (details.isPending || (nextFormId !== null && form.isPending)) {
-    return NoNextTask.Pending;
+  if (!picked) {
+    // Stays so while a failed list loads again.
+    return completedAt !== null && list.errorUpdatedAt >= completedAt
+      ? NoNextTask.NotOffered
+      : NoNextTask.Pending;
   }
-  return picked.next;
+  if (!picked.next) return NoNextTask.NoneLeft;
+  const missing = [details, ...(nextFormId === null ? [] : [form])].filter(
+    (query) => query.data === undefined,
+  );
+  if (missing.length === 0) return picked.next;
+  // A preview mounted without them would load them again as it mounts, and
+  // each failure would unmount it.
+  return missing.some((query) => query.errorUpdatedAt > 0)
+    ? NoNextTask.NotOffered
+    : NoNextTask.Pending;
 }
