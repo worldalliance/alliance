@@ -193,19 +193,17 @@ it("only closes on the tasks homepage from the completion screen's all-tasks-com
   expect(screen.getByText("at /tasks default")).toBeTruthy();
 });
 
-it("goes to the tasks homepage from the completion screen's all-tasks-completed card", async () => {
+it("closes the completion screen with its X onto the page the task was opened from", async () => {
   const onCompleteAction = jest.fn();
   renderFlow({ onCompleteAction });
   await submitFlow();
 
-  fireEvent.click(
-    screen.getByRole("button", { name: taskFlow.allTasksCompleted }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.closeTask }));
 
   await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
     timeout: CLOSE_TIMEOUT,
   });
-  expect(await screen.findByText("Tasks home")).toBeTruthy();
+  expect(screen.getByText("at /actions/1 default")).toBeTruthy();
 });
 
 it("goes straight to the invites page from the completion card, completing the task", async () => {

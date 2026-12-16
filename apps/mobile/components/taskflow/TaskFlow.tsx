@@ -222,19 +222,19 @@ export default function TaskFlow({
     }
     await animateTo({ value: offset, to: 1, motion: flowMotion.collapse });
     closing.current = false;
+    continued.current = false;
     flow.close();
     then?.();
-  };
-  const dismiss = () => {
-    const toTasks = continued.current;
-    continued.current = false;
-    return close(toTasks ? () => router.navigate("/") : undefined);
   };
   const finish = (then?: () => void) =>
     close(() => {
       if (records) onCompleteAction();
       then?.();
     });
+  const dismiss = () => {
+    const then = continued.current ? () => router.navigate("/") : undefined;
+    return flow.stage === FlowStage.Complete ? finish(then) : close(then);
+  };
   // A cover takes over from this panel until the next task's flow opens.
   const continueToNext = (nextActionId: number) => {
     if (closing.current) return;
@@ -319,11 +319,7 @@ export default function TaskFlow({
                   : { formId, answers: flow.submittedAnswers ?? {} },
               })}
               user={user}
-              onClose={() =>
-                void finish(
-                  pathname === "/" ? undefined : () => router.navigate("/"),
-                )
-              }
+              onClose={() => void dismiss()}
               actionId={action.id}
               onGoHome={continueToHome}
               onOpenTaskPage={() =>
@@ -399,9 +395,7 @@ export default function TaskFlow({
         visible={shown}
         transparent
         animationType="none"
-        onRequestClose={() =>
-          void (flow.stage === FlowStage.Complete ? finish() : dismiss())
-        }
+        onRequestClose={() => void dismiss()}
       >
         {/* A modal is outside the app's gesture root on Android. */}
         <GestureHandlerRootView className="flex-1">

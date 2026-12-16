@@ -6,7 +6,7 @@ import {
 } from "@alliance/shared/lib/koraIntro";
 import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { QueryClient } from "@tanstack/react-query";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { testAuthUser } from "../../stories/testData";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
@@ -262,6 +262,46 @@ it("closes a task it went into back to the tasks page, not to that task's page",
     await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
   ).toBeTruthy();
 });
+
+it.each([
+  [
+    "its X",
+    () => screen.getByRole("button", { name: taskFlow.closeTask }).click(),
+  ],
+  [
+    "Escape",
+    () => void fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" }),
+  ],
+])(
+  "closes the completion screen of a task it went into back to the tasks page with %s",
+  async (_control, close) => {
+    setServedTasks([action, nextAction]);
+    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+    await submitFlow();
+    fireEvent.click(await nextButton(nextAction.name));
+    await screen.findByText(
+      /^at \/actions\/2 /,
+      {},
+      { timeout: CLOSE_TIMEOUT },
+    );
+    fireEvent.click(await screen.findByRole("button", { name: taskFlow.next }));
+    fireEvent.change(
+      await screen.findByRole("textbox", { name: /First impression/ }),
+      { target: { value: "Helpful" } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: taskFlow.submit }),
+    );
+    await screen.findByRole("heading", { name: taskFlow.complete });
+
+    act(close);
+
+    expect(
+      await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
+    ).toBeTruthy();
+  },
+);
 
 const swipe = (card: HTMLElement, dy: number) => {
   fireEvent.pointerDown(card, { clientY: 600, button: 0, isPrimary: true });

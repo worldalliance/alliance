@@ -127,6 +127,26 @@ test("offers the member's next task on the completion screen, and goes to it", a
   );
 });
 
+test.each(["X", "Escape"])(
+  "closes a review the member swiped into back to their tasks with its %s",
+  async (control) => {
+    renderTask(action, { path: `/actions/${action.id}`, continuing: true });
+    await waitFor(() =>
+      expect(document.querySelector(".kr-app")).not.toBeNull(),
+    );
+    if (control === "Escape") {
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    } else {
+      fireEvent.click(
+        screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
+      );
+    }
+    await waitFor(() =>
+      expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+    );
+  },
+);
+
 test("says when there is nothing to review, and leads back to the tasks", async () => {
   kora.phase = KoraReviewPhase.NoneLeft;
   renderTask(action);

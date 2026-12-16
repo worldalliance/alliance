@@ -99,10 +99,11 @@ mock.module("react-native", () => ({
 }));
 mock.module("expo-router", () => ({
   useIsFocused: () => true,
+  useLocalSearchParams: () => ({}),
   usePathname: () => "/",
   useRouter: () => ({ replace: () => {} }),
   useUnstableGlobalHref: () => "/",
-  router: { push: () => {} },
+  router: { push: () => {}, navigate: () => {} },
 }));
 mock.module("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),

@@ -6,25 +6,18 @@ import {
 } from "@alliance/common/kora";
 import type { ActionDto } from "@alliance/shared/client";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
-import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
-import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
-import {
-  useReopenLeftTask,
-  useTaskFlowReturn,
-} from "@alliance/shared/lib/TaskFlowReturnContext";
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
 import { useNextTask } from "@alliance/shared/lib/useNextTask";
-import { useQueryClient } from "@tanstack/react-query";
-import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { View } from "react-native";
+import { useKoraReviewPanel } from "../lib/useKoraReviewPanel";
 import WithdrawalModal from "./forms/WithdrawalModal";
 import KoraActionOutput from "./KoraActionOutput";
 import { KoraReviewModal } from "./KoraReviewScreen";
@@ -43,10 +36,14 @@ export default function KoraActionTask({
   onWithdrawn: () => void;
 }) {
   const actionPath = koraActionReviewPath(action.id);
-  /** The web path the review modal shows, or null while it's closed. */
-  const [open, setOpen] = useState<string | null>(null);
-  /** Whether the review opens over the cover another task's next-task card left. */
-  const [inPlace, setInPlace] = useState(false);
+  const completed = action.viewer?.relation === "completed";
+  const canBegin = !completed && canCompleteAction(action);
+  const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
+  const { open, setOpen, inPlace, close, openTask } =
+    useKoraReviewPanel({
+      actionId: action.id,
+      ready: canBegin && label !== null,
+    });
   // The server completes the action once the last conversation is saved, with
   // the exit survey still open.
   useMarkTaskCompleting({
@@ -59,36 +56,6 @@ export default function KoraActionTask({
     finishedActionId: action.id,
     loads: open !== null,
     complete: false,
-  });
-  const queryClient = useQueryClient();
-  const invalidateActions = useInvalidateActions();
-  const close = () => {
-    setOpen(null);
-    setInPlace(false);
-    void queryClient.invalidateQueries({
-      queryKey: queryKeys.koraActionProgress(action.id),
-    });
-    // The reviews may have completed the action or the member withdrawn from it.
-    invalidateActions();
-  };
-  const { continueInto } = useTaskFlowReturn();
-  // A cover takes over from the review until the next task's flow opens.
-  const openTask = (nextActionId: number) => {
-    continueInto(nextActionId);
-    close();
-    router.push(`/actions/${nextActionId}`);
-  };
-  const completed = action.viewer?.relation === "completed";
-  const canBegin = !completed && canCompleteAction(action);
-  const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
-  const isFocused = useIsFocused();
-  const { id: pageActionId } = useLocalSearchParams<{ id?: string }>();
-  useReopenLeftTask({
-    actionId: action.id,
-    onTaskPage: isFocused && pageActionId === String(action.id),
-    ready: canBegin && label !== null,
-    begin: () => setOpen(actionPath),
-    onContinued: () => setInPlace(true),
   });
   const more = useKoraReviewMore({
     actionId: action.id,

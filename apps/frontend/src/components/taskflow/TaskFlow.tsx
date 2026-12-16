@@ -259,6 +259,7 @@ export default function TaskFlow({
     }
     await leave(() => {
       closing.current = false;
+      continued.current = false;
       setRecoloring(false);
       flow.close();
       then?.();
@@ -270,9 +271,8 @@ export default function TaskFlow({
       then?.();
     });
   const dismiss = () => {
-    const toTasks = continued.current && isAuthenticated;
-    continued.current = false;
-    return close(toTasks ? () => navigate(TASKS_PATH) : undefined);
+    const then = continued.current ? () => navigate(TASKS_PATH) : undefined;
+    return complete ? finish(then) : close(then);
   };
   // The panel stays up: a cover replaces it until the next task's flow opens.
   const continueToNext = (nextActionId: number) => {
@@ -344,13 +344,7 @@ export default function TaskFlow({
             fading={recoloring}
             leavesToTasks={isAuthenticated}
             next={offerNext(next, continueToNext)}
-            onClose={() =>
-              void finish(
-                isAuthenticated && pathname !== TASKS_PATH
-                  ? () => navigate(TASKS_PATH)
-                  : undefined,
-              )
-            }
+            onClose={() => void dismiss()}
             actionId={action.id}
             onGoHome={continueToHome}
             onOpenTaskPage={() =>
@@ -423,9 +417,7 @@ export default function TaskFlow({
         shown={shown}
         panel={panel}
         panelRef={panelRef}
-        onEscape={() =>
-          void (flow.stage === FlowStage.Complete ? finish() : dismiss())
-        }
+        onEscape={() => void dismiss()}
       >
         {flow.open ? (
           <>

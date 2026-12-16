@@ -5,14 +5,17 @@ import {
   TaskFlowCompletionProvider,
   useHeldWhileTaskCompletes,
 } from "@alliance/shared/lib/TaskFlowCompletionContext";
-import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
+import {
+  TaskFlowReturnProvider,
+  useTaskFlowReturn,
+} from "@alliance/shared/lib/TaskFlowReturnContext";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect } from "bun:test";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import sampleTranscript from "../../../../kora-review/samples/transcript.json";
 import { AuthContext } from "../lib/AuthContext";
@@ -295,18 +298,31 @@ function Tasks({ action: shown }: { action: ReturnType<typeof makeAction> }) {
   );
 }
 
-export const renderTask = (shown: ReturnType<typeof makeAction>) =>
-  render(
-    <MemoryRouter initialEntries={["/start"]}>
+/** Leaves another task's completion screen for `actionId`, as its next-task card does. */
+function Continue({ actionId }: { actionId: number }) {
+  const { continueInto } = useTaskFlowReturn();
+  useEffect(() => continueInto(actionId), [continueInto, actionId]);
+  return null;
+}
+
+export const renderTask = (
+  shown: ReturnType<typeof makeAction>,
+  {
+    path = "/start",
+    continuing = false,
+  }: { path?: string; continuing?: boolean } = {},
+) => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const view = render(
+    <MemoryRouter initialEntries={[path]}>
       <SiteAppProvider>
-        <QueryClientProvider
-          client={
-            new QueryClient({ defaultOptions: { queries: { retry: false } } })
-          }
-        >
+        <QueryClientProvider client={queryClient}>
           <AuthContext.Provider value={authValue({ user: kora.member })}>
             <NavbarOptionsProvider>
               <TaskFlowReturnProvider>
+                {continuing ? <Continue actionId={shown.id} /> : null}
                 <TaskFlowCompletionProvider>
                   <Tasks action={shown} />
                 </TaskFlowCompletionProvider>
@@ -318,6 +334,8 @@ export const renderTask = (shown: ReturnType<typeof makeAction>) =>
       </SiteAppProvider>
     </MemoryRouter>,
   );
+  return { ...view, queryClient };
+};
 export const beginButton = () =>
   waitFor(() => {
     const button = screen.getByRole("button", { name: taskFlow.begin });

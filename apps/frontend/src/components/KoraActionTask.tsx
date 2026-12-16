@@ -22,6 +22,8 @@ import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import FlowPanel, { isTaskPage, useFlowPanel } from "./taskflow/FlowPanel";
 import { TaskFlowWithdrawMenu } from "./taskflow/TaskFlowHeader";
 
+const TASKS_PATH = href("/tasks");
+
 /** The task panel of a Kora review action: the review opens in the same panel as a task form. */
 export default function KoraActionTask({
   action,
@@ -37,6 +39,9 @@ export default function KoraActionTask({
   /** Whether the panel opens on the extra review "Review more transcripts" started. */
   const [extra, setExtra] = useState(false);
   const closing = useRef(false);
+  // A review the member swiped into from the last task's completion screen
+  // closes back to their tasks, not to a task page they never saw.
+  const continued = useRef(false);
   // The server completes the action once the last conversation is saved, with
   // the exit survey still open.
   useMarkTaskCompleting({ actionId: action.id, completing: open && !extra });
@@ -53,6 +58,9 @@ export default function KoraActionTask({
     onTaskPage: isTaskPage(pathname, action.id),
     ready: canBegin && label !== null,
     begin,
+    onContinued: () => {
+      continued.current = true;
+    },
   });
   const { anchorRef, panel, panelRef, leave } = useFlowPanel({
     shown: open,
@@ -63,10 +71,13 @@ export default function KoraActionTask({
     closing.current = true;
     await leave(() => {
       closing.current = false;
+      continued.current = false;
       setOpen(false);
       then?.();
     });
   };
+  const goToTasks = () => void navigate(TASKS_PATH);
+  const dismiss = () => void close(continued.current ? goToTasks : undefined);
   const { continueInto } = useTaskFlowReturn();
   const next = useNextTask({
     finishedActionId: action.id,
@@ -127,14 +138,14 @@ export default function KoraActionTask({
         shown={open}
         panel={panel}
         panelRef={panelRef}
-        onEscape={() => void close()}
+        onEscape={dismiss}
       >
         <KoraActionReview
           key={extra ? "extra" : "action"}
           actionId={action.id}
           extra={extra}
-          onClose={() => void close()}
-          onViewTasks={() => void close(() => void navigate(href("/tasks")))}
+          onClose={dismiss}
+          onViewTasks={() => void close(goToTasks)}
           onWithdrawn={() => void close(onWithdrawn)}
           // The panel stays up: a cover replaces it until the next task's flow opens.
           next={offerNext(next, (nextId) => {
