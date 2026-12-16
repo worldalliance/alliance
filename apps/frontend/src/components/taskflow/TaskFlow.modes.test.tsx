@@ -22,6 +22,7 @@ import {
   holdDraft,
   holdVisibilityContext,
   openFirstQuestionScreen,
+  outputTaskSchema,
   refuseVisibilityContext,
   renderFlow,
   serveTaskFlow,
@@ -346,16 +347,7 @@ it("shows a submitted task's answers card under its View task button", async () 
           formId: 9,
           formSnapshotId: 3,
           createdAt: completedAt,
-          schemaSnapshot: {
-            ...taskSchema,
-            outputViews: [
-              {
-                type: "default",
-                id: "v1",
-                blocks: [{ id: "b1", fieldId: "a", showLabel: true }],
-              },
-            ],
-          },
+          schemaSnapshot: outputTaskSchema,
           answers: { a: "Helpful" },
         })}
         action={action}
@@ -386,7 +378,7 @@ it("resolves a random-backed variable in the answers card it shows", async () =>
           formId: 9,
           formSnapshotId: 3,
           schemaSnapshot: {
-            ...taskSchema,
+            ...outputTaskSchema,
             variables: [
               {
                 name: "pick",

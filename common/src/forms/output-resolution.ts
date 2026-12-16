@@ -185,6 +185,24 @@ export const savedOutputAnswers = ({
   return { answers, visibleAnswers };
 };
 
+/** A response's answers to the questions marked for output that its saved visibility shows. */
+export const outputAnswers = (
+  params: Pick<
+    ResolveOutputParams,
+    "schema" | "answers" | "validatorResults" | "deviceType" | "publicAnswers"
+  >,
+): OutputAnswer[] => {
+  const fieldLookup = collectOutputFieldMap(params.schema);
+  const { visibleAnswers } = savedOutputAnswers(params);
+  return Object.entries(visibleAnswers)
+    .map(([fieldId, value]) => ({
+      isPublic: params.publicAnswers?.[fieldId],
+      field: fieldLookup.get(fieldId),
+      value,
+    }))
+    .filter((answer) => answer.field?.output?.output === true);
+};
+
 export const resolveOutputBlocks = ({
   schema,
   answers: storedAnswers,

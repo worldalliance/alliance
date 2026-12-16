@@ -1,8 +1,5 @@
 import type { AnyField } from "@alliance/common/forms/form-schema";
-import {
-  plainAnswer,
-  type ResolvedOutputFieldItem,
-} from "@alliance/shared/outputrenderer";
+import { type ResolvedOutputFieldItem } from "@alliance/shared/outputrenderer";
 import { cn } from "@alliance/shared/styles/util";
 import { staticFieldContext } from "@alliance/shared/useFormRenderer";
 import {
@@ -18,8 +15,6 @@ import Text, { FontWeight } from "./system/Text";
 
 type OutputRendererProps = OutputSource & {
   className?: string;
-  /** Answers as bare text and uploads as thumbnails, without the card or labels. */
-  plain?: boolean;
 };
 
 const canUseMobileFieldRenderer = (field: AnyField): boolean =>
@@ -64,95 +59,79 @@ const renderFormattedOutputFieldValue = (item: ResolvedOutputFieldItem) => {
   return <Text className="text-base text-zinc-900">{item.formattedValue}</Text>;
 };
 
-function PlainOutputFieldValue({ item }: { item: ResolvedOutputFieldItem }) {
-  const { text, uploads } = plainAnswer(item);
-  return (
-    <>
-      {text !== "" && <Text className="text-base text-zinc-900">{text}</Text>}
-      {uploads.length > 0 && <UploadGrid uploads={uploads} />}
-    </>
-  );
-}
-
-function OutputRenderer({
-  className = "",
-  plain = false,
-  ...source
-}: OutputRendererProps) {
+function OutputRenderer({ className = "", ...source }: OutputRendererProps) {
   const items = useOutputItems(source);
   if (items.length === 0) {
     return null;
   }
 
-  const answers = (
-    <View className={cn("gap-2", className)}>
-      {items.map((item, index) => {
-        if (item.type === "display") {
+  return (
+    <Card cardStyle={CardStyle.Grey}>
+      <View className={cn("gap-2", className)}>
+        {items.map((item, index) => {
+          if (item.type === "display") {
+            return (
+              <View
+                key={item.key}
+                className={cn(
+                  item.block.kind === "header" && index > 0 && "pt-4",
+                )}
+              >
+                <RenderDisplayBlockMobile block={item.block} />
+              </View>
+            );
+          }
+
+          if (item.format === "card") {
+            return (
+              <Card key={item.key}>
+                {item.showLabel && (
+                  <Text className="mb-1 text-xs uppercase tracking-wide text-zinc-500">
+                    {item.label}
+                  </Text>
+                )}
+                <View>{renderFormattedOutputFieldValue(item)}</View>
+              </Card>
+            );
+          }
+
+          if (item.format === "textonly") {
+            return (
+              <View key={item.key} className="flex-row flex-wrap items-center">
+                {item.showLabel && (
+                  <Text className="text-zinc-700" weight={FontWeight.Medium}>
+                    {item.label}:{" "}
+                  </Text>
+                )}
+                <View>{renderFormattedOutputFieldValue(item)}</View>
+              </View>
+            );
+          }
+
+          if (!item.renderField) {
+            return null;
+          }
+
           return (
-            <View
-              key={item.key}
-              className={cn(
-                item.block.kind === "header" && index > 0 && "pt-4",
+            <View key={item.key} className="gap-1">
+              {item.renderField &&
+              canUseMobileFieldRenderer(item.renderField) ? (
+                <RenderField
+                  field={item.renderField}
+                  value={item.value}
+                  disabled
+                  isOutputView
+                  fieldContext={staticFieldContext}
+                />
+              ) : (
+                renderFormattedOutputFieldValue(item)
               )}
-            >
-              <RenderDisplayBlockMobile block={item.block} />
             </View>
           );
-        }
-
-        if (plain) {
-          return <PlainOutputFieldValue key={item.key} item={item} />;
-        }
-
-        if (item.format === "card") {
-          return (
-            <Card key={item.key}>
-              {item.showLabel && (
-                <Text className="mb-1 text-xs uppercase tracking-wide text-zinc-500">
-                  {item.label}
-                </Text>
-              )}
-              <View>{renderFormattedOutputFieldValue(item)}</View>
-            </Card>
-          );
-        }
-
-        if (item.format === "textonly") {
-          return (
-            <View key={item.key} className="flex-row flex-wrap items-center">
-              {item.showLabel && (
-                <Text className="text-zinc-700" weight={FontWeight.Medium}>
-                  {item.label}:{" "}
-                </Text>
-              )}
-              <View>{renderFormattedOutputFieldValue(item)}</View>
-            </View>
-          );
-        }
-
-        if (!item.renderField) {
-          return null;
-        }
-
-        return (
-          <View key={item.key} className="gap-1">
-            {item.renderField && canUseMobileFieldRenderer(item.renderField) ? (
-              <RenderField
-                field={item.renderField}
-                value={item.value}
-                disabled
-                isOutputView
-                fieldContext={staticFieldContext}
-              />
-            ) : (
-              renderFormattedOutputFieldValue(item)
-            )}
-          </View>
-        );
-      })}
-    </View>
+        })}
+      </View>
+    </Card>
   );
-  return plain ? answers : <Card cardStyle={CardStyle.Grey}>{answers}</Card>;
 }
 
 export default OutputRenderer;

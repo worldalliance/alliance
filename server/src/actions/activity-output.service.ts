@@ -1,5 +1,4 @@
 import { ExceptionEvent } from "@alliance/common/analytics";
-import { type FormSchema } from "@alliance/common/forms/form-schema";
 import {
   schemaWithSavedChoices,
   selectedFormulaChoices,
@@ -9,12 +8,10 @@ import {
   type ResolvedOptions,
 } from "@alliance/common/forms/formula-options";
 import {
-  collectOutputFieldMap,
   isMalformedListAnswer,
   isOutputAnswerShown,
+  outputAnswers,
   redactToOutput,
-  savedOutputAnswers,
-  type OutputAnswer,
 } from "@alliance/common/forms/output-resolution";
 import { Injectable, Logger } from "@nestjs/common";
 import { PosthogService } from "src/posthog/posthog.service";
@@ -32,29 +29,6 @@ export class ActivityOutputService {
   private readonly logger = new Logger(ActivityOutputService.name);
 
   constructor(private readonly posthogService: PosthogService) {}
-
-  private outputAnswers(
-    schema: FormSchema,
-    response: ParsedFormResponse,
-  ): OutputAnswer[] {
-    const fieldLookup = collectOutputFieldMap(schema);
-
-    const { visibleAnswers: answers } = savedOutputAnswers({
-      schema,
-      answers: response.answers,
-      validatorResults: response.visibilityValidatorResults,
-      deviceType: response.deviceType ?? undefined,
-    });
-    const publicAnswers = response.publicAnswers ?? {};
-
-    return Object.entries(answers)
-      .map(([key, value]) => ({
-        isPublic: publicAnswers[key],
-        field: fieldLookup.get(key),
-        value,
-      }))
-      .filter((answer) => answer.field?.output?.output === true);
-  }
 
   buildOutputFormResponse(
     activity: ActionActivity,
@@ -79,10 +53,16 @@ export class ActivityOutputService {
       formSchemaOf(snapshot),
       savedChoices,
     );
-    const outputAnswers = this.outputAnswers(schema, response);
-    const isAnswerShown = outputAnswers.some(isOutputAnswerShown);
+    const shownCandidates = outputAnswers({
+      schema,
+      answers: response.answers,
+      validatorResults: response.visibilityValidatorResults,
+      deviceType: response.deviceType ?? undefined,
+      publicAnswers: response.publicAnswers ?? {},
+    });
+    const isAnswerShown = shownCandidates.some(isOutputAnswerShown);
     // A malformed list alone still builds the output, so it gets reported.
-    if (!isAnswerShown && !outputAnswers.some(isMalformedListAnswer)) {
+    if (!isAnswerShown && !shownCandidates.some(isMalformedListAnswer)) {
       return undefined;
     }
     const output = redactToOutput({

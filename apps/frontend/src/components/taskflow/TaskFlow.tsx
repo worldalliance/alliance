@@ -372,6 +372,7 @@ export default function TaskFlow({
             schema,
             submission: completedFormResponse,
             submitterId: user?.id,
+            ownView: true,
           }}
           user={user}
           completedAt={completedFormResponse.createdAt}

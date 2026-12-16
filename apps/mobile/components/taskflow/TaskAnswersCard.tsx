@@ -10,23 +10,19 @@ import OutputRenderer from "../OutputRenderer";
 import ProfileImage from "../ProfileImage";
 import Text, { FontWeight } from "../system/Text";
 
-/** The member's own answers through the form's output view; nothing when it shows nothing. */
+/** The member's answers through the form's output view, as Activity draws them; nothing when it shows nothing. */
 export default function TaskAnswersCard({
   output,
   user,
-  plain = false,
   completedAt,
   className,
   ...props
 }: ViewProps & {
-  output: Omit<OutputSource, "ownView">;
+  output: OutputSource;
   user: Omit<UserDto, "email"> | undefined;
-  /** The completion screen's look: a larger photo and answers as bare text. */
-  plain?: boolean;
   completedAt?: string;
 }) {
-  const source = { ...output, ownView: true };
-  const outputItems = useOutputItems(source);
+  const outputItems = useOutputItems(output);
   if (outputItems.length === 0) return null;
 
   return (
@@ -36,10 +32,7 @@ export default function TaskAnswersCard({
     >
       {user ? (
         <View className="flex-row items-center gap-x-3">
-          <ProfileImage
-            pfp={user.profilePicture}
-            size={plain ? "larger" : "medium"}
-          />
+          <ProfileImage pfp={user.profilePicture} size="medium" />
           <View className="flex-1">
             <Text
               className="text-base text-zinc-900"
@@ -55,7 +48,7 @@ export default function TaskAnswersCard({
           </View>
         </View>
       ) : null}
-      <OutputRenderer {...source} plain={plain} />
+      <OutputRenderer {...output} />
     </View>
   );
 }

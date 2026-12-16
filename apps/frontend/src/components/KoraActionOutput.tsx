@@ -23,7 +23,6 @@ export default function KoraActionOutput({
         className="border border-zinc-200"
         output={{ submission: kora.output }}
         user={user}
-        plain
       />
       {shareToggle && (
         <>

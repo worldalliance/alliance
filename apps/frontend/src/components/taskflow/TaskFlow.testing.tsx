@@ -80,6 +80,24 @@ export const taskSchema = {
   outputViews: [],
 };
 
+/** `taskSchema` with "First impression" marked for output and drawn by its output view. */
+export const outputTaskSchema = {
+  ...taskSchema,
+  pages: taskSchema.pages.map((page) => ({
+    ...page,
+    fields: page.fields.map((field) =>
+      field.id === "a" ? { ...field, output: { output: true } } : field,
+    ),
+  })),
+  outputViews: [
+    {
+      type: "default",
+      id: "v1",
+      blocks: [{ id: "b1", fieldId: "a", showLabel: true }],
+    },
+  ],
+};
+
 export const action: ActionDto = makeAction({
   id: 1,
   name: "Review chatbot transcripts",

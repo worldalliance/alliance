@@ -198,9 +198,8 @@ export default function TaskFlowComplete({
             <TaskAnswersCard
               className={cn("mt-6 border", palette.card, REDUCED_MOTION)}
               style={recolor}
-              output={{ schema, answers }}
+              output={{ schema, answers, ownView: true }}
               user={user}
-              plain
               {...KEEPS_OPEN}
             />
           </div>

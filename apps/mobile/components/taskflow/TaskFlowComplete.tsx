@@ -87,9 +87,8 @@ export default function TaskFlowComplete({
           </View>
           <TaskAnswersCard
             className="mt-6"
-            output={{ schema, answers }}
+            output={{ schema, answers, ownView: true }}
             user={user}
-            plain
             {...KEEPS_OPEN}
           />
         </ScrollView>
