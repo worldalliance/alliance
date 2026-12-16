@@ -53,8 +53,8 @@ describe("useVideoAnalytics", () => {
     const { result } = mountAnalytics({ src: "videos/abc", videoId: 1 });
 
     act(() => {
-      result.current.trackPlay();
-      result.current.trackPlay();
+      result.current.trackPlay({ automatic: false });
+      result.current.trackPlay({ automatic: false });
     });
 
     expect(countOf(AnalyticsEvent.VideoStarted)).toBe(1);
@@ -95,9 +95,9 @@ describe("useVideoAnalytics", () => {
       videoId: 1,
     });
 
-    act(() => result.current.trackPlay());
+    act(() => result.current.trackPlay({ automatic: false }));
     rerender({ src: "videos/def", videoId: 2 });
-    act(() => result.current.trackPlay());
+    act(() => result.current.trackPlay({ automatic: false }));
 
     expect(countOf(AnalyticsEvent.VideoStarted)).toBe(2);
   });

@@ -17,6 +17,7 @@ import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
+import { FlowVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   router,
@@ -348,7 +349,11 @@ export default function TaskFlow({
               />
             </>
           ) : null}
-          <View className="flex-1">{renderStage()}</View>
+          <View className="flex-1">
+            {shown ? (
+              <FlowVideoAutoplay>{renderStage()}</FlowVideoAutoplay>
+            ) : null}
+          </View>
         </Animated.View>
         {withdrawalModal(withdrawOpen && shown)}
       </Modal>

@@ -4,10 +4,14 @@ import {
   type AnalyticsBackend,
 } from "@alliance/shared/lib/analytics";
 import {
+  autoplayLabels,
+  PageVideoAutoplay,
+} from "@alliance/shared/lib/useVideoAutoplay";
+import {
   VIDEO_LOAD_FAILED_MESSAGE,
   VIDEO_RETRY_LABEL,
 } from "@alliance/shared/lib/useVideoSource";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import VideoPlayer from "./VideoPlayer";
 
 const SRC = "https://cdn.test/v/abc";
@@ -137,5 +141,66 @@ describe("VideoPlayer", () => {
     fireEvent.play(video);
 
     expect(startsTracked()).toBe(1);
+  });
+
+  describe("when the browser blocks sound", () => {
+    const realPlay = HTMLMediaElement.prototype.play;
+    const realObserver = window.IntersectionObserver;
+    let mutedAtPlay: boolean[];
+
+    beforeEach(() => {
+      window.localStorage.clear();
+      globalThis.IntersectionObserver = class extends realObserver {
+        constructor(callback: IntersectionObserverCallback) {
+          super(callback);
+          this.observe = (target) => {
+            const box = target.getBoundingClientRect();
+            const entry: IntersectionObserverEntry = {
+              target,
+              time: 0,
+              isIntersecting: true,
+              intersectionRatio: 1,
+              boundingClientRect: box,
+              intersectionRect: box,
+              rootBounds: null,
+            };
+            callback([entry], this);
+          };
+        }
+      };
+      mutedAtPlay = [];
+      HTMLMediaElement.prototype.play = async function () {
+        mutedAtPlay.push(this.muted);
+        if (!this.muted && mutedAtPlay.length === 1) {
+          throw new DOMException("blocked", "NotAllowedError");
+        }
+      };
+    });
+    afterEach(() => {
+      HTMLMediaElement.prototype.play = realPlay;
+      globalThis.IntersectionObserver = realObserver;
+    });
+
+    it("plays muted and restarts with sound on request", async () => {
+      render(
+        <PageVideoAutoplay>
+          <VideoPlayer src={SRC} />
+        </PageVideoAutoplay>,
+      );
+      fireEvent.loadedData(videoElement());
+      await act(async () => {});
+      fireEvent.click(
+        screen.getByRole("button", { name: autoplayLabels.playNow }),
+      );
+      await act(async () => {});
+      expect(mutedAtPlay).toEqual([false, true]);
+
+      videoElement().currentTime = 5;
+      fireEvent.click(
+        screen.getByRole("button", { name: autoplayLabels.unmute }),
+      );
+      expect(mutedAtPlay).toEqual([false, true, false]);
+      expect(videoElement().currentTime).toBe(0);
+    });
   });
 });

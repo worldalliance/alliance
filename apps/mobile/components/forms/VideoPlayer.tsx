@@ -1,4 +1,5 @@
 import { useVideoAnalytics } from "@alliance/shared/lib/useVideoAnalytics";
+import { useVideoAutoplay } from "@alliance/shared/lib/useVideoAutoplay";
 import {
   SHOWS_SPINNER,
   useVideoSource,
@@ -6,18 +7,23 @@ import {
   VIDEO_RETRY_LABEL,
   VideoLoadState,
 } from "@alliance/shared/lib/useVideoSource";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useIsFocused } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { RotateCcw } from "lucide-react-native";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { getApiUrl } from "../../lib/config";
 import { colors } from "../../lib/style/colors";
+import { useMostlyOnScreen } from "../../lib/useMostlyOnScreen";
 import Text from "../system/Text";
+import VideoAutoplayCountdown from "./VideoAutoplayCountdown";
 
 type VideoPlayerProps = {
   src: string;
@@ -45,6 +51,33 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
     instance.keepScreenOnWhilePlaying = true;
   });
 
+  const frameRef = useRef<View>(null);
+  const focused = useIsFocused();
+  const [watching, setWatching] = useState(false);
+  const onScreen = useMostlyOnScreen({
+    ref: frameRef,
+    watching: watching && focused,
+  });
+  const startedAutomatically = useRef(false);
+  const autoplay = useVideoAutoplay({
+    videoKey: String(videoId ?? src),
+    ready: state === VideoLoadState.Ready,
+    visible: onScreen,
+    reduceMotion: useReducedMotion(),
+    storage: AsyncStorage,
+    play: ({ automatic }) => {
+      startedAutomatically.current = automatic;
+      player.play();
+    },
+    pause: () => player.pause(),
+  });
+  const { watchesVisibility, onPlay, onPause, onEnded } = autoplay;
+  useEffect(() => setWatching(watchesVisibility), [watchesVisibility]);
+
+  useEffect(() => {
+    if (!focused) player.pause();
+  }, [focused, player]);
+
   // A retry reuses the player the source built, and AVPlayer and ExoPlayer both
   // need an explicit reload to leave a fatal error behind.
   useEffect(() => {
@@ -71,7 +104,12 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
     const playingSubscription = player.addListener(
       "playingChange",
       ({ isPlaying }) => {
-        if (isPlaying) trackPlay();
+        if (isPlaying) {
+          trackPlay({ automatic: startedAutomatically.current });
+          onPlay();
+        } else {
+          onPause();
+        }
       },
     );
 
@@ -82,7 +120,10 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
       },
     );
 
-    const endSubscription = player.addListener("playToEnd", trackComplete);
+    const endSubscription = player.addListener("playToEnd", () => {
+      trackComplete();
+      onEnded();
+    });
 
     return () => {
       statusSubscription.remove();
@@ -90,7 +131,17 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
       timeSubscription.remove();
       endSubscription.remove();
     };
-  }, [player, onReady, onError, trackPlay, trackComplete, trackTimeUpdate]);
+  }, [
+    player,
+    onReady,
+    onError,
+    trackPlay,
+    trackComplete,
+    trackTimeUpdate,
+    onPlay,
+    onPause,
+    onEnded,
+  ]);
 
   if (state === VideoLoadState.Failed) {
     return (
@@ -126,6 +177,8 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
   return (
     <View className="items-center">
       <View
+        ref={frameRef}
+        collapsable={false}
         className="w-full overflow-hidden rounded-lg bg-zinc-950"
         style={{ aspectRatio: 16 / 9 }}
       >
@@ -138,6 +191,13 @@ const VideoPlayer = ({ src, videoId, caption }: VideoPlayerProps) => {
           style={{ flex: 1 }}
           surfaceType={Platform.OS === "android" ? "textureView" : undefined}
         />
+        {autoplay.secondsLeft !== null ? (
+          <VideoAutoplayCountdown
+            secondsLeft={autoplay.secondsLeft}
+            onPlayNow={autoplay.playNow}
+            onCancel={autoplay.cancel}
+          />
+        ) : null}
         {SHOWS_SPINNER[state] ? (
           <View
             pointerEvents="none"
