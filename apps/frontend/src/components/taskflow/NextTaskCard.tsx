@@ -1,4 +1,5 @@
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import {
   describeNextTask,
@@ -288,6 +289,7 @@ export default function NextTaskCard({
           >
             {next ? (
               <TaskFlowPreview
+                copy={DrawnCopy.First}
                 actionId={next.action.id}
                 onReady={() => setBelowReady(true)}
               />

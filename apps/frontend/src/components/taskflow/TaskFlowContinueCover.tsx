@@ -1,3 +1,4 @@
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   useContinueCover,
   useHeldContinuation,
@@ -39,7 +40,7 @@ function HomeCover() {
   return createPortal(
     <div className={cn(zIndex.drawer, FLOW_PANEL_PLACEMENT)}>
       {/* The flow recorded its completion as it handed over to this cover. */}
-      <TasksHomePreview completedActionId={null} />
+      <TasksHomePreview copy={DrawnCopy.Repeat} completedActionId={null} />
     </div>,
     document.body,
   );
@@ -58,7 +59,7 @@ function Cover({ actionId, leaving }: { actionId: number; leaving: boolean }) {
   });
   return createPortal(
     <div className={cn(zIndex.drawer, FLOW_PANEL_PLACEMENT, "bg-white")}>
-      <TaskFlowPreview actionId={actionId} />
+      <TaskFlowPreview copy={DrawnCopy.Repeat} actionId={actionId} />
       {slow && !leaving ? (
         <div className="absolute inset-0 flex items-center justify-center">
           <Spinner />

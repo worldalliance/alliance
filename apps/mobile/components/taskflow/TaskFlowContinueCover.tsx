@@ -1,4 +1,5 @@
 import { flowMotion } from "@alliance/shared/forms/flowStyle";
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   useContinueCover,
   useHeldContinuation,
@@ -34,7 +35,7 @@ function HomeCover() {
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       {/* The flow recorded its completion as it handed over to this cover. */}
-      <TasksHomePreview completedActionId={null} />
+      <TasksHomePreview copy={DrawnCopy.Repeat} completedActionId={null} />
     </View>
   );
 }
@@ -47,7 +48,7 @@ function Cover({ actionId, leaving }: { actionId: number; leaving: boolean }) {
   });
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
-      <TaskFlowPreview actionId={actionId} />
+      <TaskFlowPreview copy={DrawnCopy.Repeat} actionId={actionId} />
       {slow && !leaving ? (
         <View
           style={StyleSheet.absoluteFill}

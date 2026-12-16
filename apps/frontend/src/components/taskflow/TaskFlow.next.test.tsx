@@ -128,24 +128,6 @@ it("offers the next task only once the page beneath the card has read the member
   expect(await nextButton(nextAction.name)).toBeTruthy();
 });
 
-it("draws the next task's page from the member's values already loaded, without waiting on them again", async () => {
-  setServedSchema(cityPageSchema);
-  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
-  renderFlow();
-  await openFirstQuestionScreen();
-  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
-    target: { value: "Helpful" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-  await screen.findByRole("textbox", { name: /Anything else/ });
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-  const submit = await screen.findByRole("button", { name: taskFlow.submit });
-  holdVisibilityContext();
-  fireEvent.click(submit);
-
-  expect(await nextButton(nextAction.name)).toBeTruthy();
-});
-
 it("says nothing of what's next until the task list has loaded", async () => {
   setServedTasks([action, nextAction]);
   const release = holdTaskList();

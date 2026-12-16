@@ -6,6 +6,7 @@ import {
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { ArrowRight, Share } from "lucide-react-native";
 import { useState } from "react";
@@ -91,6 +92,7 @@ export default function TaskFlowComplete({
       below={
         shown ? (
           <TaskFlowPreview
+            copy={DrawnCopy.First}
             actionId={shown.action.id}
             onReady={() => setBelowReady(true)}
           />
@@ -183,7 +185,10 @@ export default function TaskFlowComplete({
   return (
     <View className="flex-1">
       <View style={StyleSheet.absoluteFill}>
-        <TasksHomePreview completedActionId={actionId} />
+        <TasksHomePreview
+          copy={DrawnCopy.First}
+          completedActionId={actionId}
+        />
       </View>
       <Animated.View
         className="flex-1"

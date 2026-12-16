@@ -1,17 +1,17 @@
 import { type ActionDto } from "@alliance/shared/client";
-import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
-import { TaskFlowMode, useTaskFlow } from "@alliance/shared/forms/useTaskFlow";
-import { useActionsQuery } from "@alliance/shared/lib/actionsListPage";
+import {
+  DrawnCopyContext,
+  type DrawnCopy,
+} from "@alliance/shared/lib/drawnCopy";
 import { useKoraBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
 import {
-  previewPosition,
-  type TaskFlowSource,
+  useListedTask,
+  usePreviewedFlow,
   useReportReady,
   useTaskFlowSource,
+  type TaskFlowSource,
 } from "@alliance/shared/lib/useTaskFlowSource";
-import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../lib/AuthContext";
@@ -30,19 +30,33 @@ const blank = <View className="flex-1 bg-white" />;
 /**
  * The screen the task `actionId` opens on, drawn by that task's own code and
  * laid out as its modal lays it out, so the modal opens over it without a
- * jump. Nothing in it responds or saves. Blank until the task loads.
+ * jump. Nothing in it responds. Blank until the task loads.
  */
 export default function TaskFlowPreview({
-  actionId,
-  onReady,
+  copy,
+  ...props
 }: {
+  copy: DrawnCopy;
   actionId: number;
   /** Called once the first screen has drawn, or once it can't be. */
   onReady?: () => void;
 }) {
-  const { data: actions } = useActionsQuery({ enabled: true });
-  const action = actions?.find((candidate) => candidate.id === actionId);
-  useReportReady(actions !== undefined && !action, onReady);
+  return (
+    <DrawnCopyContext.Provider value={copy}>
+      <TaskPreview {...props} />
+    </DrawnCopyContext.Provider>
+  );
+}
+
+function TaskPreview({
+  actionId,
+  onReady,
+}: {
+  actionId: number;
+  onReady?: () => void;
+}) {
+  const { action, missing } = useListedTask(actionId);
+  useReportReady(missing, onReady);
   if (!action) return blank;
   switch (action.taskKind) {
     case "form":
@@ -62,12 +76,8 @@ function FormPreview({
   action: ActionDto;
   onReady?: () => void;
 }) {
-  const source = useTaskFlowSource(action.id);
-  const form = useTaskForm(action.taskFormId);
-  useReportReady(
-    !source && (action.taskFormId === null || form.isError),
-    onReady,
-  );
+  const { source, unavailable } = useTaskFlowSource(action);
+  useReportReady(unavailable, onReady);
   return source ? <FirstScreen source={source} onReady={onReady} /> : blank;
 }
 
@@ -133,39 +143,20 @@ function FirstScreen({
     id: formId,
     formSnapshotId,
     actionId: action.id,
-    persistKey: null,
+    persistKey: String(taskFormId),
+    syncDraftToServer: isAuthenticated,
     userId: user?.id,
     user,
     userLoading: isLoading,
     loadCurrentUserLocation: !!user && isAuthenticated,
-    acceptsCachedContext: true,
     onSubmit: null,
   });
-  const position = useFlowPosition({
-    taskFormId,
-    formSnapshotId,
-    storage: AsyncStorage,
-  });
-  const flow = useTaskFlow({
-    actionId: action.id,
-    mode: TaskFlowMode.Live,
+  const flow = usePreviewedFlow({
+    source,
     form,
-    position: previewPosition(position),
-    onExit: noop,
-  });
-  const begun = useRef(false);
-  const beginRef = useRef(flow.begin);
-  beginRef.current = flow.begin;
-  const ready = position.loaded && form.visibilitySettled;
-  useEffect(() => {
-    if (!ready || begun.current) return;
-    begun.current = true;
-    beginRef.current();
-  }, [ready]);
-  useReportReady(
-    (ready && flow.screen !== null) || form.visibilityFailed,
+    storage: AsyncStorage,
     onReady,
-  );
+  });
 
   return (
     <View

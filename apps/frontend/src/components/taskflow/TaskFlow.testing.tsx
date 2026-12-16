@@ -110,6 +110,9 @@ let servedTasks: ActionDto[] = [];
 let taskListRequests = 0;
 let taskListHeld = Promise.resolve();
 let heldForm: { id: string; held: Promise<void> } | null = null;
+let nextForm: { id: string; schema: unknown } | null = null;
+let refusedForm: string | null = null;
+let formRefusals = 0;
 let heldDetails: { id: string; held: Promise<void> } | null = null;
 let taskListStatus = 200;
 /** Whether the flow has asked for the member's tasks since the test began. */
@@ -180,11 +183,15 @@ export const serveTaskFlow = () => {
     routes({
       "GET /tasks/slug/:id": async ({ params }) => {
         if (heldForm?.id === params.id) await heldForm.held;
+        if (refusedForm === params.id) {
+          formRefusals += 1;
+          return Response.json({ message: "nope" }, { status: 404 });
+        }
         return Response.json({
-          id: 9,
+          id: Number(params.id),
           title: "Review",
           formSnapshotId: 3,
-          schema: servedSchema,
+          schema: nextForm?.id === params.id ? nextForm.schema : servedSchema,
         });
       },
       "GET /tasks/draft/:id": () =>
@@ -231,14 +238,19 @@ export const serveTaskFlow = () => {
           userHasCity: true,
           userPropertyHasValue: {},
           firstContractSignedAt: null,
-          completedActionCount: 0,
+          completedActionCount: submissions,
           groupIds: [],
           reviewedKoraTranscript: false,
         });
       },
       "GET /actions/slug/:id": async ({ params }) => {
         if (heldDetails?.id === params.id) await heldDetails.held;
-        return Response.json(serverAction);
+        const listed = servedTasks.find(({ id }) => String(id) === params.id);
+        return Response.json(
+          params.id === String(serverAction.id)
+            ? serverAction
+            : (listed ?? serverAction),
+        );
       },
       "GET /actions/loggedIn": async () => {
         taskListRequests += 1;
@@ -259,6 +271,9 @@ export const serveTaskFlow = () => {
     submitHeld = Promise.resolve();
     taskListHeld = Promise.resolve();
     heldForm = null;
+    nextForm = null;
+    refusedForm = null;
+    formRefusals = 0;
     heldDetails = null;
     taskListStatus = 200;
     visibilityContextHeld = Promise.resolve();
@@ -422,6 +437,17 @@ export const holdForm = (formId: number) => {
   const { held, release } = hold(formId);
   heldForm = held;
   return release;
+};
+
+/** Serves form `formId` with a schema of its own until the next test. */
+export const setNextForm = (formId: number, schema: unknown) => {
+  nextForm = { id: String(formId), schema };
+};
+
+/** Refuses form `formId` until the next test. Returns how often it has been asked for. */
+export const refuseForm = (formId: number) => {
+  refusedForm = String(formId);
+  return () => formRefusals;
 };
 
 /** Holds action `actionId`'s details until the returned release is called. */

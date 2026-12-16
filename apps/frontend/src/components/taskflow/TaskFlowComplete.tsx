@@ -5,6 +5,7 @@ import {
 } from "@alliance/shared/client";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
@@ -190,7 +191,10 @@ export default function TaskFlowComplete({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col" data-reveals-below>
       <div className="absolute inset-0">
-        <TasksHomePreview completedActionId={actionId} />
+        <TasksHomePreview
+          copy={DrawnCopy.First}
+          completedActionId={actionId}
+        />
       </div>
       {screen}
     </div>

@@ -1,6 +1,7 @@
 import { AnalyticsEvent } from "@alliance/common/analytics";
 import { useCallback, useEffect, useRef } from "react";
 import { captureEvent } from "./analytics";
+import { useDrawnCopy } from "./drawnCopy";
 
 const PROGRESS_INTERVAL_S = 5;
 const COMPLETE_WITHIN_S = 3;
@@ -26,11 +27,13 @@ export const useVideoAnalytics = ({
     hasTrackedCompleteRef.current = false;
   }, [src, videoId]);
 
+  const drawnCopy = useDrawnCopy();
+  const tracks = enabled && drawnCopy === null;
   useEffect(() => {
-    if (!enabled) return;
+    if (!tracks) return;
 
     captureEvent(AnalyticsEvent.VideoSeen, { videoId });
-  }, [enabled, videoId]);
+  }, [tracks, videoId]);
 
   const trackPlay = useCallback(() => {
     if (hasTrackedPlayRef.current) return;

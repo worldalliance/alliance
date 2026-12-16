@@ -1,5 +1,9 @@
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { ShownCompletedContext } from "@alliance/shared/lib/actionsListPage";
+import {
+  DrawnCopyContext,
+  type DrawnCopy,
+} from "@alliance/shared/lib/drawnCopy";
 import { HomePageContent } from "../../pages/app/HomePage";
 
 /**
@@ -12,25 +16,29 @@ import { HomePageContent } from "../../pages/app/HomePage";
  * through. Nothing in it responds or is announced.
  */
 export default function TasksHomePreview({
+  copy,
   completedActionId,
 }: {
+  copy: DrawnCopy;
   completedActionId: number | null;
 }) {
   return (
-    <TaskFlowCompletionProvider>
-      <ShownCompletedContext.Provider value={completedActionId}>
-        <div
-          aria-hidden
-          inert
-          // The page drops its scrollbar gutter while a flow panel is open; this
-          // keeps the one the tasks page will have.
-          className="h-full overflow-hidden pt-[var(--navbar-top-bar-height)] md:pt-0 lg:in-data-flow-panel:[scrollbar-gutter:stable]"
-        >
-          <div className="relative isolate flex h-full flex-col overflow-hidden bg-white">
-            <HomePageContent />
+    <DrawnCopyContext.Provider value={copy}>
+      <TaskFlowCompletionProvider>
+        <ShownCompletedContext.Provider value={completedActionId}>
+          <div
+            aria-hidden
+            inert
+            // The page drops its scrollbar gutter while a flow panel is open; this
+            // keeps the one the tasks page will have.
+            className="h-full overflow-hidden pt-[var(--navbar-top-bar-height)] md:pt-0 lg:in-data-flow-panel:[scrollbar-gutter:stable]"
+          >
+            <div className="relative isolate flex h-full flex-col overflow-hidden bg-white">
+              <HomePageContent />
+            </div>
           </div>
-        </div>
-      </ShownCompletedContext.Provider>
-    </TaskFlowCompletionProvider>
+        </ShownCompletedContext.Provider>
+      </TaskFlowCompletionProvider>
+    </DrawnCopyContext.Provider>
   );
 }

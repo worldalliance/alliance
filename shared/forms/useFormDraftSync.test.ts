@@ -2,6 +2,8 @@ import { type FormValue } from "@alliance/common/forms/form-schema";
 import { onlineManager } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { milliseconds } from "date-fns";
+import { createElement, type ReactNode } from "react";
+import { DrawnCopy, DrawnCopyContext } from "../lib/drawnCopy";
 import { queryWrapper } from "../lib/testing/queryWrapper";
 import { routes, serveApi } from "../lib/testing/serveApi";
 import { useFormDraftSync } from "./useFormDraftSync";
@@ -400,5 +402,27 @@ describe("useFormDraftSync", () => {
     await settle();
 
     expect(saves[1]?.formId).toBe("7");
+  });
+
+  it("shows a repeated drawn copy the draft the first one read, at once", async () => {
+    fetchDraft = async () => Response.json({ draft: storedDraft });
+    const { wrapper: Queries } = cachingWrapper();
+    const copy = (value: DrawnCopy) =>
+      renderHook(
+        () => useFormDraftSync({ ...draftArgs(typedOnPhone), edited: false }),
+        {
+          wrapper: ({ children }: { children: ReactNode }) =>
+            createElement(
+              DrawnCopyContext.Provider,
+              { value },
+              createElement(Queries, null, children),
+            ),
+        },
+      ).result;
+    copy(DrawnCopy.First);
+    await settle();
+    expect(copy(DrawnCopy.Repeat).current.settled).toBe(true);
+    await settle();
+    expect(fetches).toBe(1);
   });
 });

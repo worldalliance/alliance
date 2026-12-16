@@ -8,6 +8,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { userMyVisibilityContext, userVisibilityContextAdmin } from "../client";
 import { schemaNeedsVisibilityContext } from "../formrenderer";
 import { previewedMemberId } from "../forms/previewedMemberId";
+import { DrawnCopy, useDrawnCopy } from "./drawnCopy";
 import { queryKeys } from "./queryKeys";
 import { retryUnlessRefused } from "./retryQuery";
 
@@ -19,7 +20,7 @@ export type VisibilityContext = {
   groupIds: number[];
   reviewedKoraTranscript: boolean;
   isLoading: boolean;
-  /** This mount's fetch failed, so the values above are stale or defaults. */
+  /** The fetch this mount waited for failed, so the values above are stale or defaults. */
   failed: boolean;
 };
 
@@ -67,21 +68,21 @@ export function hasSettledSinceMount(
  * guest/never-signed evaluation semantics.
  *
  * `isLoading` means "this mount hasn't seen fresh values yet", not react-query's
- * "there is no data" — see below. Callers gate the whole form on it.
+ * "there is no data" — see `hasSettledSinceMount`. A repeated drawn copy
+ * (`DrawnCopy.Repeat`) settles on values already cached instead. Callers gate
+ * the whole form on it.
  */
 export function useVisibilityContext(
   schema: FormSchema,
   {
     enabled,
     previewUserId,
-    acceptsCached = false,
   }: {
     enabled: boolean;
     previewUserId?: string | number;
-    /** Settles on values already cached, for a drawn copy of a form, which nothing submits. */
-    acceptsCached?: boolean;
   },
 ): VisibilityContext {
+  const acceptsCached = useDrawnCopy() === DrawnCopy.Repeat;
   const needsContext = useMemo(
     () => schemaNeedsVisibilityContext(schema),
     [schema],

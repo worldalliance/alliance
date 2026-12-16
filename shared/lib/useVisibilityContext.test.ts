@@ -1,5 +1,8 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
+import { DrawnCopy, DrawnCopyContext } from "./drawnCopy";
+import { queryKeys } from "./queryKeys";
 import { queryWrapper } from "./testing/queryWrapper";
 import { routes, serveApi } from "./testing/serveApi";
 import {
@@ -114,5 +117,32 @@ describe("useVisibilityContext", () => {
   it("reads the viewer's own account without a member to preview", async () => {
     expect(await countFor()).toBe(1);
     expect(await countFor("preview")).toBe(1);
+  });
+
+  it("settles a repeated drawn copy on cached values, and a first one only on fresh ones", async () => {
+    const copyOf = (copy: DrawnCopy) => {
+      const { client, wrapper: Queries } = queryWrapper();
+      client.setQueryData(
+        queryKeys.myVisibilityContext(),
+        { completedActionCount: 5 },
+        { updatedAt: Date.now() - 1000 },
+      );
+      return renderHook(() => useVisibilityContext(schema, { enabled: true }), {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(
+            DrawnCopyContext.Provider,
+            { value: copy },
+            createElement(Queries, null, children),
+          ),
+      }).result;
+    };
+    const repeat = copyOf(DrawnCopy.Repeat);
+    expect(repeat.current.isLoading).toBe(false);
+    expect(repeat.current.completedActionCount).toBe(5);
+
+    const first = copyOf(DrawnCopy.First);
+    expect(first.current.isLoading).toBe(true);
+    await waitFor(() => expect(first.current.isLoading).toBe(false));
+    expect(first.current.completedActionCount).toBe(1);
   });
 });

@@ -1,5 +1,9 @@
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { ShownCompletedContext } from "@alliance/shared/lib/actionsListPage";
+import {
+  DrawnCopyContext,
+  type DrawnCopy,
+} from "@alliance/shared/lib/drawnCopy";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import HomeScreen from "../../app/(app)/index";
@@ -16,8 +20,10 @@ import TabBar from "../TabBar";
  * responds.
  */
 export default function TasksHomePreview({
+  copy,
   completedActionId,
 }: {
+  copy: DrawnCopy;
   completedActionId: number | null;
 }) {
   const insets = useSafeAreaInsets();
@@ -28,22 +34,24 @@ export default function TasksHomePreview({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <TaskFlowCompletionProvider>
-        <ShownCompletedContext.Provider value={completedActionId}>
-          <WithoutWalkthrough>
-            <View
-              className="flex-1"
-              style={{
-                paddingTop: insets.top,
-                backgroundColor: colors.grey[0],
-              }}
-            >
-              <HomeScreen />
-            </View>
-            <TabBar />
-          </WithoutWalkthrough>
-        </ShownCompletedContext.Provider>
-      </TaskFlowCompletionProvider>
+      <DrawnCopyContext.Provider value={copy}>
+        <TaskFlowCompletionProvider>
+          <ShownCompletedContext.Provider value={completedActionId}>
+            <WithoutWalkthrough>
+              <View
+                className="flex-1"
+                style={{
+                  paddingTop: insets.top,
+                  backgroundColor: colors.grey[0],
+                }}
+              >
+                <HomeScreen />
+              </View>
+              <TabBar />
+            </WithoutWalkthrough>
+          </ShownCompletedContext.Provider>
+        </TaskFlowCompletionProvider>
+      </DrawnCopyContext.Provider>
     </View>
   );
 }

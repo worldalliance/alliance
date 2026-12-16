@@ -76,10 +76,7 @@ function koraIntroPagesFor(
 }
 
 /** A Kora review action's intro pages for the signed-in member. Remount to retry a failed load. */
-export function useKoraIntroPages(
-  form: FormSchema,
-  { acceptsCachedContext = false }: { acceptsCachedContext?: boolean } = {},
-): KoraIntroPages {
+export function useKoraIntroPages(form: FormSchema): KoraIntroPages {
   // Without the questions, or the pages that hold only questions, whose conditions the intro never evaluates, so what only they need isn't loaded.
   const schema = useMemo(
     () => ({
@@ -94,10 +91,7 @@ export function useKoraIntroPages(
     [form],
   );
   const { effectiveDeviceType } = useDeviceType({ readOnly: false });
-  const context = useVisibilityContext(schema, {
-    enabled: true,
-    acceptsCached: acceptsCachedContext,
-  });
+  const context = useVisibilityContext(schema, { enabled: true });
   const validators = useVisibilityValidatorResults({
     schema,
     readOnly: false,

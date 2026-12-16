@@ -7,6 +7,7 @@ import {
   type FormDraftDto,
   type SaveFormDraftDto,
 } from "../client";
+import { DrawnCopy, useDrawnCopy } from "../lib/drawnCopy";
 import { queryKeys } from "../lib/queryKeys";
 import { draftFetchState, type DraftFetchState } from "./draftFetchState";
 
@@ -57,6 +58,7 @@ export function useFormDraftSync(args: {
     edited,
     onSaved,
   } = args;
+  const drawnCopy = useDrawnCopy();
   const [saveFailed, setSaveFailed] = useState(false);
   const [paused, setPaused] = useState(false);
 
@@ -70,7 +72,8 @@ export function useFormDraftSync(args: {
     // Each mount or re-enable reads the server again, and `fetched` waits for
     // that read, including one paused offline: another device may have saved
     // since, and a save opened on a cached copy overwrites it.
-    staleTime: 0,
+    // A repeated drawn copy saves nothing and shows what the first one read.
+    staleTime: drawnCopy === DrawnCopy.Repeat ? Infinity : 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });

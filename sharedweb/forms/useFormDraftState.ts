@@ -17,6 +17,7 @@ import {
 import { useDraftSettled } from "@alliance/shared/forms/useDraftSettled";
 import { useFormDraftSync } from "@alliance/shared/forms/useFormDraftSync";
 import { type useFormSchemaMaps } from "@alliance/shared/forms/useFormSchemaMaps";
+import { useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type SchemaMaps = ReturnType<typeof useFormSchemaMaps>;
@@ -61,6 +62,7 @@ export function useFormDraftState({
   | "outputFieldIds"
   | "maxPageIndex"
 >) {
+  const drawnCopy = useDrawnCopy() !== null;
   const storageKey = computeFormStorageKey({
     formId,
     instanceId: persistKey ?? undefined,
@@ -244,7 +246,7 @@ export function useFormDraftState({
   }, [draftFormResponse, readOnly, fieldLookup, defaultValueMap]);
 
   useEffect(() => {
-    if (readOnly) return;
+    if (readOnly || drawnCopy) return;
     if (!persistKey || typeof window === "undefined") return;
     window.localStorage.setItem(
       storageKey,
@@ -263,6 +265,7 @@ export function useFormDraftState({
     persistKey,
     storageKey,
     readOnly,
+    drawnCopy,
     syncedUpdatedAt,
     edited,
     initialLocalDraft,
