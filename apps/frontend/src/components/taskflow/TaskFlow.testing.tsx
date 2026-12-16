@@ -161,9 +161,6 @@ const savedResponse = async (request: Request) => {
   });
 };
 
-/** Serves the flow's task form and action for every test in the calling file,
- * resetting the served schema and action, the submission count and the
- * submit's status before each test. Call at file scope. */
 /** Stands a marker in for the tasks page beneath the end card, which has its own tests. Call at file scope. */
 export const stubTasksHomePreview = () => {
   let stub: { mockRestore: () => void } | null = null;
@@ -175,6 +172,9 @@ export const stubTasksHomePreview = () => {
   afterEach(() => stub?.mockRestore());
 };
 
+/** Serves the flow's task form and action for every test in the calling file,
+ * resetting the served schema and action, the submission count and the
+ * submit's status before each test. Call at file scope. */
 export const serveTaskFlow = () => {
   serveApi(
     routes({

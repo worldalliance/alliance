@@ -45,16 +45,16 @@ type ReviewProps = {
   next: OfferedTask | NoNextTask;
 };
 
-/**
- * A Kora review action's task, filling the container it's in, such as the task panel or the mobile app's WebView.
- * Its intro pages show first until the member has read them, and again from the review's Info button.
- */
 const BUTTONS_BELOW_WITHOUT_CARD: Record<NoNextTask, boolean> = {
   [NoNextTask.NoneLeft]: true,
   [NoNextTask.Pending]: false,
   [NoNextTask.NotOffered]: true,
 };
 
+/**
+ * A Kora review action's task, filling the container it's in, such as the task panel or the mobile app's WebView.
+ * Its intro pages show first until the member has read them, and again from the review's Info button.
+ */
 export default function KoraActionReview(props: ReviewProps) {
   const userId = useAuth().user?.id;
   if (userId === undefined) {
