@@ -23,6 +23,7 @@ export function useFormInputs({
   adminPreviewUserId,
   completedFormResponse,
   loadUserLocation,
+  acceptsCachedContext = false,
 }: {
   schema: FormSchema;
   formId: number;
@@ -33,6 +34,7 @@ export function useFormInputs({
   adminPreviewUserId?: string | number;
   completedFormResponse?: FormResponseDto;
   loadUserLocation: boolean;
+  acceptsCachedContext?: boolean;
 }) {
   const userLocation = useCurrentUserLocation({
     enabled: loadUserLocation,
@@ -42,6 +44,7 @@ export function useFormInputs({
   const visibilityContext = useVisibilityContext(schema, {
     enabled: !!user || adminPreviewUserId !== undefined,
     previewUserId: adminPreviewUserId,
+    acceptsCached: acceptsCachedContext,
   });
 
   const visibilityValidators = useVisibilityValidatorResults({

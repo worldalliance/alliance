@@ -1,12 +1,16 @@
+import { type ActionDto } from "@alliance/shared/client";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import { TaskFlowMode, useTaskFlow } from "@alliance/shared/forms/useTaskFlow";
 import { useActionsQuery } from "@alliance/shared/lib/actionsListPage";
+import { useAction } from "@alliance/shared/lib/useAction";
 import { useKoraBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
 import {
   previewPosition,
   type TaskFlowSource,
+  useReportReady,
   useTaskFlowSource,
 } from "@alliance/shared/lib/useTaskFlowSource";
+import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -29,24 +33,43 @@ const blank = <View className="flex-1 bg-white" />;
  * laid out as its modal lays it out, so the modal opens over it without a
  * jump. Nothing in it responds or saves. Blank until the task loads.
  */
-export default function TaskFlowPreview({ actionId }: { actionId: number }) {
+export default function TaskFlowPreview({
+  actionId,
+  onReady,
+}: {
+  actionId: number;
+  /** Called once the first screen has drawn, or once it can't be. */
+  onReady?: () => void;
+}) {
   const { data: actions } = useActionsQuery({ enabled: true });
   const action = actions?.find((candidate) => candidate.id === actionId);
+  useReportReady(actions !== undefined && !action, onReady);
   if (!action) return blank;
   switch (action.taskKind) {
     case "form":
-      return <FormPreview actionId={actionId} />;
+      return <FormPreview action={action} onReady={onReady} />;
     case "kora_review":
-      return <KoraReviewPreview actionId={actionId} />;
+      return <KoraReviewPreview actionId={actionId} onReady={onReady} />;
     default:
       action.taskKind satisfies never;
       return blank;
   }
 }
 
-function FormPreview({ actionId }: { actionId: number }) {
-  const source = useTaskFlowSource(actionId);
-  return source ? <FirstScreen source={source} /> : blank;
+function FormPreview({
+  action,
+  onReady,
+}: {
+  action: ActionDto;
+  onReady?: () => void;
+}) {
+  const source = useTaskFlowSource(action.id);
+  const form = useTaskForm(action.taskFormId);
+  useReportReady(
+    !source && (action.taskFormId === null || form.isError),
+    onReady,
+  );
+  return source ? <FirstScreen source={source} onReady={onReady} /> : blank;
 }
 
 /**
@@ -55,10 +78,24 @@ function FormPreview({ actionId }: { actionId: number }) {
  * as for a review whose intro is its task form's. Its review isn't loaded,
  * since loading one starts it.
  */
-function KoraReviewPreview({ actionId }: { actionId: number }) {
+function KoraReviewPreview({
+  actionId,
+  onReady,
+}: {
+  actionId: number;
+  onReady?: () => void;
+}) {
   const insets = useSafeAreaInsets();
   const { seen } = useKoraIntroSeen(actionId);
   const builtIn = useKoraBuiltInIntro(actionId);
+  const details = useAction(actionId);
+  const form = useTaskForm(details.data?.taskFormId ?? null);
+  // A failed load leaves the spinner, which is what the review shows then too.
+  const failed = details.isError || form.isError;
+  useReportReady(
+    seen === true || (seen === false && (builtIn !== null || failed)),
+    onReady,
+  );
   return (
     <View
       className="flex-1 bg-white"
@@ -86,7 +123,13 @@ function KoraReviewPreview({ actionId }: { actionId: number }) {
   );
 }
 
-function FirstScreen({ source }: { source: TaskFlowSource }) {
+function FirstScreen({
+  source,
+  onReady,
+}: {
+  source: TaskFlowSource;
+  onReady?: () => void;
+}) {
   const { action, schema, formId, taskFormId, formSnapshotId } = source;
   const { user, isAuthenticated, isLoading } = useAuth();
   const insets = useSafeAreaInsets();
@@ -100,6 +143,7 @@ function FirstScreen({ source }: { source: TaskFlowSource }) {
     user,
     userLoading: isLoading,
     loadCurrentUserLocation: !!user && isAuthenticated,
+    acceptsCachedContext: true,
     onSubmit: null,
   });
   const position = useFlowPosition({
@@ -123,6 +167,10 @@ function FirstScreen({ source }: { source: TaskFlowSource }) {
     begun.current = true;
     beginRef.current();
   }, [ready]);
+  useReportReady(
+    (ready && flow.screen !== null) || form.visibilityFailed,
+    onReady,
+  );
 
   return (
     <View

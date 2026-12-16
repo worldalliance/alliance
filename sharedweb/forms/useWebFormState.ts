@@ -65,6 +65,8 @@ export type WebFormStateParams = {
   adminPreviewUserId?: string | number;
   /** When true, fetch the logged-in viewer's saved city for userLocation display blocks. */
   loadCurrentUserLocation?: boolean;
+  /** For a drawn copy of the form: its conditions read the member's cached values rather than waiting for fresh ones. */
+  acceptsCachedContext?: boolean;
   onSubmit: ((data: SubmitFormDto) => Promise<boolean>) | null; // null for admin preview
   scrollContainerRef?: RefObject<HTMLElement | null>;
 };
@@ -90,6 +92,7 @@ export function useWebFormState({
   syncDraftToServer,
   adminPreviewUserId,
   loadCurrentUserLocation,
+  acceptsCachedContext,
   onSubmit,
   scrollContainerRef,
 }: WebFormStateParams) {
@@ -193,6 +196,7 @@ export function useWebFormState({
     adminPreviewUserId,
     completedFormResponse,
     loadUserLocation: !!loadCurrentUserLocation && hasUserLocationDisplayBlock,
+    acceptsCachedContext,
   });
   const { previousAnswerSchemas, previousAnswerData } = previousAnswers;
 

@@ -129,6 +129,9 @@ export default function NextTaskCard({
   const dragged = useRef(false);
   const opening = useRef(false);
   const [lift, setLift] = useState(0);
+  // Hidden until the page beneath has drawn, so no swipe uncovers a blank one.
+  const [belowReady, setBelowReady] = useState(false);
+  const shown = !next || belowReady;
   const descriptionId = useId();
   const [dragging, setDragging] = useState(false);
   const [rising, setRising] = useState(false);
@@ -136,7 +139,7 @@ export default function NextTaskCard({
   const hint = useOnceHint({
     key: SWIPE_HINT_KEY,
     storage: hintStorage,
-    enabled: swipes,
+    enabled: swipes && shown,
   });
   const hinting = swipes && hint.showing && !dragging && lift === 0;
 
@@ -242,7 +245,12 @@ export default function NextTaskCard({
       .join(", ");
   });
   return (
-    <div ref={bobber} className={cn(!swipes && FLOW_COLUMN)} data-keeps-open>
+    <div
+      ref={bobber}
+      className={cn(!swipes && FLOW_COLUMN)}
+      style={shown ? undefined : { visibility: "hidden" }}
+      data-keeps-open
+    >
       <div
         ref={card}
         className="relative z-10"
@@ -280,7 +288,12 @@ export default function NextTaskCard({
             className="absolute top-0 h-full"
             style={{ left: -frame.left, width: frame.width }}
           >
-            {next ? <TaskFlowPreview actionId={next.action.id} /> : null}
+            {next ? (
+              <TaskFlowPreview
+                actionId={next.action.id}
+                onReady={() => setBelowReady(true)}
+              />
+            ) : null}
           </div>
         </div>
         <button

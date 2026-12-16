@@ -8,6 +8,7 @@ import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { ArrowRight, Share } from "lucide-react-native";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -83,10 +84,19 @@ export default function TaskFlowComplete({
     transform: [{ translateY: sweep.value }],
   }));
 
+  const [belowReady, setBelowReady] = useState(false);
   const card = (shown: OfferedTask | null) => (
     <NextTaskCard
       next={shown}
-      below={shown ? <TaskFlowPreview actionId={shown.action.id} /> : null}
+      below={
+        shown ? (
+          <TaskFlowPreview
+            actionId={shown.action.id}
+            onReady={() => setBelowReady(true)}
+          />
+        ) : null
+      }
+      belowReady={!shown || belowReady}
       sweep={shown ? undefined : sweep}
       bottomInset={insets.bottom}
       onOpen={shown ? shown.onOpen : onGoHome}

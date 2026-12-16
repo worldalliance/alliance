@@ -65,6 +65,8 @@ export type MobileFormStateParams = {
    */
   userLoading?: boolean;
   loadCurrentUserLocation?: boolean;
+  /** For a drawn copy of the form: its conditions read the member's cached values rather than waiting for fresh ones. */
+  acceptsCachedContext?: boolean;
   onFormStarted?: () => void;
   onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
   renderFormAsCompleted?: boolean;
@@ -89,6 +91,7 @@ export function useMobileFormState({
   user,
   userLoading = false,
   loadCurrentUserLocation,
+  acceptsCachedContext,
   onFormStarted,
   onAbandonAction,
   renderFormAsCompleted,
@@ -185,6 +188,7 @@ export function useMobileFormState({
     failed: visibilityContextFailed,
   } = useVisibilityContext(schema, {
     enabled: !!user,
+    acceptsCached: acceptsCachedContext,
   });
 
   const {

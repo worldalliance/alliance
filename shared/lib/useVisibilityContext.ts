@@ -74,7 +74,13 @@ export function useVisibilityContext(
   {
     enabled,
     previewUserId,
-  }: { enabled: boolean; previewUserId?: string | number },
+    acceptsCached = false,
+  }: {
+    enabled: boolean;
+    previewUserId?: string | number;
+    /** Settles on values already cached, for a drawn copy of a form, which nothing submits. */
+    acceptsCached?: boolean;
+  },
 ): VisibilityContext {
   const needsContext = useMemo(
     () => schemaNeedsVisibilityContext(schema),
@@ -98,19 +104,20 @@ export function useVisibilityContext(
       return response.data ?? null;
     },
     enabled: enabled && needsContext,
-    refetchOnMount: "always",
+    refetchOnMount: acceptsCached ? true : "always",
     // Whole form is gated on this, and failure only settles once react-query
     // stops retrying.
     retry: retryUnlessRefused(1),
   });
 
   const mountedAt = useRef(Date.now()).current;
+  // An update at any time counts when cached values are accepted.
+  const since = acceptsCached ? 1 : mountedAt;
   const isLoading =
     enabled &&
     needsContext &&
-    !hasSettledSinceMount({ dataUpdatedAt, errorUpdatedAt }, mountedAt);
-  const failed =
-    enabled && needsContext && !isLoading && dataUpdatedAt < mountedAt;
+    !hasSettledSinceMount({ dataUpdatedAt, errorUpdatedAt }, since);
+  const failed = enabled && needsContext && !isLoading && dataUpdatedAt < since;
 
   return useMemo(
     () => ({

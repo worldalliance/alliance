@@ -1,3 +1,4 @@
+import { type ActionDto } from "@alliance/shared/client";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import { TaskFlowMode, useTaskFlow } from "@alliance/shared/forms/useTaskFlow";
 import { useActionsQuery } from "@alliance/shared/lib/actionsListPage";
@@ -6,8 +7,10 @@ import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
 import {
   previewPosition,
   type TaskFlowSource,
+  useReportReady,
   useTaskFlowSource,
 } from "@alliance/shared/lib/useTaskFlowSource";
+import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { cn } from "@alliance/shared/styles/util";
 import { StickyAccordionTitles } from "@alliance/sharedweb/forms/accordionStyles";
 import { useWebFormState } from "@alliance/sharedweb/forms/useWebFormState";
@@ -31,24 +34,43 @@ const blank = <div className="h-full bg-white" />;
  * jump. Nothing in it responds, saves or is tracked. Blank until the task
  * loads.
  */
-export default function TaskFlowPreview({ actionId }: { actionId: number }) {
+export default function TaskFlowPreview({
+  actionId,
+  onReady,
+}: {
+  actionId: number;
+  /** Called once the first screen has drawn, or once it can't be. */
+  onReady?: () => void;
+}) {
   const { data: actions } = useActionsQuery({ enabled: true });
   const action = actions?.find((candidate) => candidate.id === actionId);
+  useReportReady(actions !== undefined && !action, onReady);
   if (!action) return blank;
   switch (action.taskKind) {
     case "form":
-      return <FormPreview actionId={actionId} />;
+      return <FormPreview action={action} onReady={onReady} />;
     case "kora_review":
-      return <KoraReviewPreview actionId={actionId} />;
+      return <KoraReviewPreview actionId={actionId} onReady={onReady} />;
     default:
       action.taskKind satisfies never;
       return blank;
   }
 }
 
-function FormPreview({ actionId }: { actionId: number }) {
-  const source = useTaskFlowSource(actionId);
-  return source ? <FirstScreen source={source} /> : blank;
+function FormPreview({
+  action,
+  onReady,
+}: {
+  action: ActionDto;
+  onReady?: () => void;
+}) {
+  const source = useTaskFlowSource(action.id);
+  const form = useTaskForm(action.taskFormId);
+  useReportReady(
+    !source && (action.taskFormId === null || form.isError),
+    onReady,
+  );
+  return source ? <FirstScreen source={source} onReady={onReady} /> : blank;
 }
 
 /**
@@ -56,14 +78,23 @@ function FormPreview({ actionId }: { actionId: number }) {
  * from the task's form or built in, until seen, else the review's loading
  * page. Its review isn't loaded, since loading one starts it.
  */
-function KoraReviewPreview({ actionId }: { actionId: number }) {
+function KoraReviewPreview({
+  actionId,
+  onReady,
+}: {
+  actionId: number;
+  onReady?: () => void;
+}) {
   const userId = useAuth().user?.id;
+  useReportReady(userId === undefined, onReady);
   if (userId === undefined) return blank;
   return (
     <div aria-hidden inert className="flex h-full flex-col bg-white">
       <KoraIntroGate
         seenKey={koraIntroSeenKey.member({ userId, actionId })}
         introActionId={actionId}
+        acceptsCachedContext
+        onKnown={onReady}
       >
         {() => <KoraReviewLoading onClose={noop} />}
       </KoraIntroGate>
@@ -71,7 +102,13 @@ function KoraReviewPreview({ actionId }: { actionId: number }) {
   );
 }
 
-function FirstScreen({ source }: { source: TaskFlowSource }) {
+function FirstScreen({
+  source,
+  onReady,
+}: {
+  source: TaskFlowSource;
+  onReady?: () => void;
+}) {
   const { action, schema, formId, taskFormId, formSnapshotId } = source;
   const { user, isAuthenticated, loading } = useAuth();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -85,6 +122,7 @@ function FirstScreen({ source }: { source: TaskFlowSource }) {
     user,
     userLoading: loading,
     loadCurrentUserLocation: !!user && isAuthenticated,
+    acceptsCachedContext: true,
     onSubmit: null,
     scrollContainerRef: scrollRef,
   });
@@ -109,6 +147,10 @@ function FirstScreen({ source }: { source: TaskFlowSource }) {
     begun.current = true;
     beginRef.current();
   }, [ready]);
+  useReportReady(
+    (ready && flow.screen !== null) || form.visibilityFailed,
+    onReady,
+  );
 
   return (
     <div aria-hidden inert className="flex h-full flex-col bg-white">

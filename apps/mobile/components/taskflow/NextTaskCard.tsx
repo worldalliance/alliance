@@ -137,12 +137,15 @@ function CardFace({ next }: { next: NextTask | null }) {
 export default function NextTaskCard({
   next,
   below,
+  belowReady,
   sweep,
   bottomInset,
   onOpen,
 }: {
   next: NextTask | null;
   below: ReactNode;
+  /** Whether `below` has drawn; the card stays hidden until it has, so no swipe uncovers a blank page. */
+  belowReady: boolean;
   /** The offset of the screen the card sits on, which the drag moves in place of the card. */
   sweep?: SharedValue<number>;
   bottomInset: number;
@@ -150,7 +153,11 @@ export default function NextTaskCard({
 }) {
   const reduceMotion = useReducedMotion();
   const { height } = useWindowDimensions();
-  const hint = useOnceHint({ key: SWIPE_HINT_KEY, storage: AsyncStorage });
+  const hint = useOnceHint({
+    key: SWIPE_HINT_KEY,
+    storage: AsyncStorage,
+    enabled: belowReady,
+  });
   const showsHint = hint.showing;
   const opening = useRef(false);
   const ownLift = useSharedValue(0);
@@ -246,7 +253,10 @@ export default function NextTaskCard({
   return (
     <GestureDetector gesture={pan}>
       <Animated.View
-        style={cardStyle}
+        style={[cardStyle, !belowReady && { opacity: 0 }]}
+        pointerEvents={belowReady ? "auto" : "none"}
+        accessibilityElementsHidden={!belowReady}
+        importantForAccessibility={belowReady ? "auto" : "no-hide-descendants"}
         onLayout={(event) => {
           cardTop.value = event.nativeEvent.layout.y;
           cardHeight.value = event.nativeEvent.layout.height;

@@ -16,14 +16,17 @@ import {
   holdActionDetails,
   holdForm,
   holdTaskList,
+  holdVisibilityContext,
   navModes,
   openFirstQuestionScreen,
   renderFlow,
   requestedTaskList,
   serveTaskFlow,
+  setServedSchema,
   setServedTasks,
   setTaskListStatus,
   submitFlow,
+  taskSchema,
 } from "./TaskFlow.testing";
 
 serveTaskFlow();
@@ -77,6 +80,62 @@ it("tells screen readers what the card shows besides the title", async () => {
     card.getAttribute("aria-describedby") ?? "",
   );
   expect(description?.textContent).toBe("15 minutes. 1 optional task left");
+});
+
+const cityPageSchema = {
+  ...taskSchema,
+  pages: [
+    ...taskSchema.pages,
+    {
+      id: "p4",
+      visibleIfFormula: {
+        conditions: { c1: { kind: "userHasCity", userHasCity: true } },
+        formula: "c1",
+      },
+      fields: [{ id: "h3", type: "display", kind: "header", text: "City" }],
+    },
+  ],
+};
+
+it("offers the next task only once the page beneath the card has read the member's values its form's conditions use", async () => {
+  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
+  const releaseForm = holdForm(12);
+  renderFlow();
+  await openFirstQuestionScreen();
+  setServedSchema(cityPageSchema);
+  releaseForm();
+  const releaseValues = holdVisibilityContext();
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+  await screen.findByRole("heading", { name: taskFlow.complete });
+
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
+  releaseValues();
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+});
+
+it("draws the next task's page from the member's values already loaded, without waiting on them again", async () => {
+  setServedSchema(cityPageSchema);
+  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
+  renderFlow();
+  await openFirstQuestionScreen();
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  await screen.findByRole("textbox", { name: /Anything else/ });
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  const submit = await screen.findByRole("button", { name: taskFlow.submit });
+  holdVisibilityContext();
+  fireEvent.click(submit);
+
+  expect(await nextButton(nextAction.name)).toBeTruthy();
 });
 
 it("says nothing of what's next until the task list has loaded", async () => {

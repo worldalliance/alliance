@@ -12,6 +12,7 @@ import {
   KoraIntroMedia,
 } from "@alliance/shared/lib/koraIntro";
 import { useAction } from "@alliance/shared/lib/useAction";
+import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import FormPage from "@alliance/sharedweb/forms/FormPage";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
@@ -154,11 +155,17 @@ const koraIntroSeen = (seenKey: string) =>
 export default function KoraIntroGate({
   seenKey,
   introActionId,
+  acceptsCachedContext,
+  onKnown,
   children,
 }: {
   seenKey: string;
   /** The action whose task form is the intro when it has display blocks; null for the built-in pages. */
   introActionId: number | null;
+  /** For a drawn copy of the review: the intro's conditions read the member's cached values rather than waiting for fresh ones. */
+  acceptsCachedContext?: boolean;
+  /** Called once it is known which intro pages the reader gets. */
+  onKnown?: () => void;
   children: (intro: {
     open: boolean;
     show: () => void;
@@ -171,6 +178,7 @@ export default function KoraIntroGate({
   const [hasPages, setHasPages] = useState<boolean | null>(
     introActionId === null ? true : null,
   );
+  useReportReady(hasPages !== null, onKnown);
   const ref = useRef<HTMLDivElement>(null);
   const done = useCallback(() => {
     localStorage.setItem(seenKey, "true");
@@ -191,6 +199,7 @@ export default function KoraIntroGate({
           open={open}
           onDone={done}
           onPagesKnown={setHasPages}
+          acceptsCachedContext={acceptsCachedContext}
         />
       )}
       <div ref={ref} className={open ? "hidden" : "contents"}>
@@ -212,6 +221,7 @@ type ActionIntroProps = {
   onDone: () => void;
   /** Called with whether the intro has a page for the reader, null while that's loading. */
   onPagesKnown: (hasPages: boolean | null) => void;
+  acceptsCachedContext?: boolean;
 };
 
 /** Loads while closed too, so the gate knows whether the intro has a page to reopen. */
@@ -220,6 +230,7 @@ function ActionIntroPages({
   open,
   onDone,
   onPagesKnown,
+  acceptsCachedContext,
 }: ActionIntroProps & { actionId: number }) {
   const action = useAction(actionId);
   const taskFormId = action.data?.taskFormId ?? null;
@@ -258,6 +269,7 @@ function ActionIntroPages({
       open={open}
       onDone={onDone}
       onPagesKnown={onPagesKnown}
+      acceptsCachedContext={acceptsCachedContext}
       onRetry={() => setAttempt(attempt + 1)}
     />
   );
@@ -282,10 +294,11 @@ function FormIntroPages({
   open,
   onDone,
   onPagesKnown,
+  acceptsCachedContext,
   onRetry,
 }: ActionIntroProps & { schema: FormSchema; onRetry: () => void }) {
   const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
-  const intro = useKoraIntroPages(schema);
+  const intro = useKoraIntroPages(schema, { acceptsCachedContext });
   const { status } = intro;
   const hasPages = introHasPages(intro);
   useEffect(() => onPagesKnown(hasPages), [hasPages, onPagesKnown]);

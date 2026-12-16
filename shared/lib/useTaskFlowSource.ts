@@ -1,5 +1,5 @@
 import { type FormSchema } from "@alliance/common/forms/form-schema";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { type ActionDto } from "../client";
 import { type FlowPosition } from "../forms/useFlowPosition";
 import { useActionsQuery } from "./actionsListPage";
@@ -49,3 +49,15 @@ export const previewPosition = (position: FlowPosition): FlowPosition => ({
   save: () => {},
   clear: () => {},
 });
+
+/** Calls `onReady` once, when `ready` first holds, for a preview of a task's first screen to say it has drawn. */
+export function useReportReady(ready: boolean, onReady?: () => void) {
+  const reported = useRef(false);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
+  useEffect(() => {
+    if (!ready || reported.current) return;
+    reported.current = true;
+    onReadyRef.current?.();
+  }, [ready]);
+}
