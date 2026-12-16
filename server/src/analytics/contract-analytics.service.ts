@@ -1,5 +1,5 @@
 import { ActionActivityType } from "@alliance/common/actionActivity";
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { millisecondsInDay } from "date-fns/constants";
 import { ActionActivity } from "src/actions/entities/action-activity.entity";
@@ -13,6 +13,13 @@ import { User } from "src/user/entities/user.entity";
 import { findLeast } from "src/utils/filter";
 import { type Repository } from "typeorm";
 import { AggregateStats } from "./aggregatestats.dto";
+import {
+  contractRetention,
+  firstSignedAt,
+  parseSignRange,
+  type ContractRetentionCohort,
+  type RetentionMember,
+} from "./contract-retention";
 import { ContractStatusPoint } from "./contract-status-history.dto";
 import { formatDateKey } from "./date-key";
 
@@ -181,5 +188,29 @@ export class ContractAnalyticsService {
     }
 
     return results;
+  }
+
+  async getContractRetention(input: {
+    startDate: string;
+    endDate: string;
+    now?: Date;
+  }): Promise<ContractRetentionCohort> {
+    const range = parseSignRange(input.startDate, input.endDate);
+    if (!range.ok) {
+      throw new BadRequestException(
+        range.error === "end-before-start"
+          ? "endDate must be on or after startDate"
+          : "startDate and endDate must be calendar dates",
+      );
+    }
+
+    const userEvents = await this.contractEventsByUser();
+    const members: RetentionMember[] = [];
+    for (const events of userEvents.values()) {
+      const signedAt = firstSignedAt(events);
+      if (!signedAt) continue;
+      members.push({ signedAt, events });
+    }
+    return contractRetention(members, range.value, input.now ?? new Date());
   }
 }

@@ -5842,6 +5842,19 @@ export type TimeToChurnSampleDto = {
     daysToChurn: number;
 };
 
+export type ContractRetentionPointDto = {
+    day: number;
+    retainedCount: number;
+    rate: number;
+};
+
+export type ContractRetentionCohortDto = {
+    startDate: string;
+    endDate: string;
+    cohortSize: number;
+    points: Array<ContractRetentionPointDto>;
+};
+
 export type AggregateStatsDto = {
     signedUsers: number;
 };
@@ -18125,6 +18138,31 @@ export type AnalyticsGetTimeToChurnSamplesAdminResponses = {
 };
 
 export type AnalyticsGetTimeToChurnSamplesAdminResponse = AnalyticsGetTimeToChurnSamplesAdminResponses[keyof AnalyticsGetTimeToChurnSamplesAdminResponses];
+
+export type AnalyticsGetContractRetentionAdminData = {
+    body?: never;
+    path?: never;
+    query: {
+        startDate: string;
+        endDate: string;
+    };
+    url: '/analytics/contract-retention';
+};
+
+export type AnalyticsGetContractRetentionAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type AnalyticsGetContractRetentionAdminError = AnalyticsGetContractRetentionAdminErrors[keyof AnalyticsGetContractRetentionAdminErrors];
+
+export type AnalyticsGetContractRetentionAdminResponses = {
+    200: ContractRetentionCohortDto;
+};
+
+export type AnalyticsGetContractRetentionAdminResponse = AnalyticsGetContractRetentionAdminResponses[keyof AnalyticsGetContractRetentionAdminResponses];
 
 export type AnalyticsGetAggregateStatsAdminData = {
     body?: never;

@@ -180,12 +180,14 @@ export function DateRangeFields({
   onChange,
   startLabel = "From",
   endLabel = "To",
+  help,
   error,
 }: {
   range: DateRange;
   onChange: (range: DateRange) => void;
   startLabel?: string;
   endLabel?: string;
+  help?: ReactNode;
   /** What is wrong with the range as a whole, shown under its start. */
   error?: string | null;
 }) {
@@ -195,7 +197,12 @@ export function DateRangeFields({
     label: string,
     fieldError?: string | null,
   ) => (
-    <Field label={label} error={fieldError} className="w-40">
+    <Field
+      label={label}
+      help={key === "start" ? help : undefined}
+      error={fieldError}
+      className="w-40"
+    >
       {(control) => (
         <DateField
           {...control}

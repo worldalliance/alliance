@@ -16,6 +16,7 @@ import { ActionStatsWithOnboardingDto } from "./actionstats-with-onboarding.dto"
 import { AggregateStatsDto } from "./aggregatestats.dto";
 import { AnalyticsService } from "./analytics.service";
 import { ContractAnalyticsService } from "./contract-analytics.service";
+import { ContractRetentionCohortDto } from "./contract-retention.dto";
 import { ContractStatusPointDto } from "./contract-status-history.dto";
 import { DailyStatsDto } from "./dailystats.dto";
 import { InviteFunnelDto } from "./invite-funnel.dto";
@@ -206,6 +207,22 @@ export class AnalyticsController {
   async getTimeToChurnSamplesAdmin(): Promise<TimeToChurnSampleDto[]> {
     const samples = await this.contractAnalyticsService.getTimeToChurnSamples();
     return samples.map((sample) => new TimeToChurnSampleDto(sample));
+  }
+
+  @UseGuards(AdminGuard)
+  @Get("contract-retention")
+  @ApiOkResponse({ type: ContractRetentionCohortDto })
+  @ApiQuery({ name: "startDate", required: true, type: String })
+  @ApiQuery({ name: "endDate", required: true, type: String })
+  async getContractRetentionAdmin(
+    @Query("startDate") startDate?: string,
+    @Query("endDate") endDate?: string,
+  ): Promise<ContractRetentionCohortDto> {
+    const cohort = await this.contractAnalyticsService.getContractRetention({
+      startDate: startDate ?? "",
+      endDate: endDate ?? "",
+    });
+    return new ContractRetentionCohortDto(cohort);
   }
 
   @UseGuards(AdminGuard)

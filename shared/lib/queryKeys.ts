@@ -386,6 +386,9 @@ export const queryKeys = {
     ["analyticsGetTimeSpentPerUserTotalAdmin"] as const,
   timeToChurnSamplesAdmin: () =>
     ["analyticsGetTimeToChurnSamplesAdmin"] as const,
+  contractRetentionAdmin: (
+    query: { startDate: string; endDate: string } | null,
+  ) => ["analyticsGetContractRetentionAdmin", query] as const,
   userActionRelationsAdmin: (userId: number) =>
     ["actionsActionRelationsForUserAdmin", userId] as const,
   userAwayRangesAdmin: (userId: number) =>

@@ -20,6 +20,7 @@ import { MembersOverTimePanel } from "./MembersOverTimePanel";
 import { MissedTasksPanel } from "./MissedTasksPanel";
 import { NeedsYou } from "./NeedsYou";
 import { ReminderClickRatePanel } from "./ReminderClickRatePanel";
+import { RetentionPanel } from "./RetentionPanel";
 import { TaskCompletionBarsPanel } from "./TaskCompletionBarsPanel";
 import { TaskStatsPanel } from "./TaskStatsPanel";
 import { TenureCohortPanel } from "./TenureCohortPanel";
@@ -76,6 +77,7 @@ export default function HomePage() {
             />
             <TimeToChurnPanel className={HALF} />
             <TenureCohortPanel className={HALF} />
+            <RetentionPanel className={FULL} />
             <MissedTasksPanel className={HALF} />
             <MemberReliabilityPanel className={HALF} />
             <CohortCompletionPanel className={FULL} />

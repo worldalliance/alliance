@@ -71,4 +71,43 @@ describe("ContractAnalyticsService", () => {
 
     expect(await service.getTimeToChurnSamples()).toEqual([0]);
   });
+
+  it("reports unbounded retention for the sign range", async () => {
+    const service = await serviceWith();
+
+    const cohort = await service.getContractRetention({
+      startDate: "2026-03-01",
+      endDate: "2026-03-01",
+      now: new Date("2026-03-05T12:00:00Z"),
+    });
+
+    expect(cohort.cohortSize).toBe(1);
+    expect(cohort.points[0]).toMatchObject({
+      day: 0,
+      retainedCount: 0,
+      rate: 0,
+    });
+  });
+
+  it("refuses a sign date that is not a calendar day", async () => {
+    const service = await serviceWith();
+
+    await expect(
+      service.getContractRetention({
+        startDate: "2026-02-31",
+        endDate: "2026-03-01",
+      }),
+    ).rejects.toThrow("startDate and endDate must be calendar dates");
+  });
+
+  it("refuses an end date before the start date", async () => {
+    const service = await serviceWith();
+
+    await expect(
+      service.getContractRetention({
+        startDate: "2026-03-02",
+        endDate: "2026-03-01",
+      }),
+    ).rejects.toThrow("endDate must be on or after startDate");
+  });
 });
