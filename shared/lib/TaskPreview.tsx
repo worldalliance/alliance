@@ -1,6 +1,11 @@
 import { Fragment, type ReactNode } from "react";
 import { type ActionDto } from "../client";
-import { DrawnCopyContext, DrawnOnce, type DrawnCopy } from "./drawnCopy";
+import {
+  DrawnOnce,
+  DrawnPage,
+  useHoldsDrawnCopy,
+  type DrawnCopy,
+} from "./drawnCopy";
 import {
   useListedTask,
   useTaskFlowSource,
@@ -17,23 +22,32 @@ type TaskPreviewViews = {
 /** The name a task's first page is kept under with `KeepDrawn`. */
 export const taskPageName = (actionId: number) => `task-${actionId}`;
 
-/**
- * A drawn copy of the first page the task `actionId` opens on, by its kind.
- * The views say when they have drawn; a task that can't be drawn never does,
- * so no card offers a swipe onto a blank page.
- */
+/** Never counts as drawn, so no card offers a swipe onto a blank page. */
+export function Undrawn({ children }: { children: ReactNode }) {
+  useHoldsDrawnCopy(true);
+  return children;
+}
+
+/** A drawn copy of the first page the task `actionId` opens on, by its kind. */
 export function TaskPreview({
   copy,
   actionId,
-  ...views
-}: TaskPreviewViews & { copy: DrawnCopy; actionId: number }) {
+  onDrawn,
+  blank: blankPage,
+  ...rest
+}: TaskPreviewViews & {
+  copy: DrawnCopy;
+  actionId: number;
+  onDrawn?: (drawn: boolean) => void;
+}) {
   const action = useListedTask(actionId);
+  const views = { ...rest, blank: <Undrawn>{blankPage}</Undrawn> };
   return (
-    <DrawnCopyContext.Provider value={copy}>
+    <DrawnPage copy={copy} onDrawn={onDrawn}>
       <DrawnOnce name={taskPageName(actionId)}>
         {action ? <ListedTask action={action} {...views} /> : views.blank}
       </DrawnOnce>
-    </DrawnCopyContext.Provider>
+    </DrawnPage>
   );
 }
 

@@ -166,7 +166,9 @@ function KoraReviewScreen({
           key={below.message}
           below={below}
           completedActionId={actionId}
-          onReady={() => onBelowDrawn(below.message)}
+          onDrawn={(drawn) => {
+            if (drawn) onBelowDrawn(below.message);
+          }}
         />
       ) : null}
       {/* iOS's WebView scrolls the focused field above the keyboard itself. */}
@@ -205,11 +207,11 @@ function KoraReviewScreen({
 function PageBelow({
   below,
   completedActionId,
-  onReady,
+  onDrawn,
 }: {
   below: KoraReviewBelow;
   completedActionId: number | null;
-  onReady: () => void;
+  onDrawn: (drawn: boolean) => void;
 }) {
   const insets = useSafeAreaInsets();
   if (below.taskId !== null) {
@@ -219,7 +221,7 @@ function PageBelow({
         <TaskFlowPreview
           copy={DrawnCopy.First}
           actionId={below.taskId}
-          onReady={onReady}
+          onDrawn={onDrawn}
         />
       </View>
     );
@@ -229,7 +231,7 @@ function PageBelow({
       <TasksHomePreview
         copy={DrawnCopy.First}
         completedActionId={completedActionId}
-        onReady={onReady}
+        onDrawn={onDrawn}
       />
       <View
         className="absolute inset-x-0 top-0 bg-white"

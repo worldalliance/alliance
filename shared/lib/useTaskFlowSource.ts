@@ -14,6 +14,7 @@ import {
 } from "../forms/useTaskFlow";
 import { parseStoredFormSchema } from "../parsed-dtos";
 import { useActionsQuery } from "./actionsListPage";
+import { useHoldsDrawnCopy } from "./drawnCopy";
 import { useTaskForm } from "./useTaskForm";
 
 export type TaskFlowSource = {
@@ -64,15 +65,14 @@ const previewPosition = (position: FlowPosition): FlowPosition => ({
 
 /**
  * The flow of `source` begun where the member left off, for a drawn copy of
- * its first screen. Calls `onReady` once it has begun.
+ * its first screen. Counts as drawn once it has begun.
  */
 export function usePreviewedFlow(params: {
   source: TaskFlowSource;
   form: TaskFlowFormState;
   storage: FlowPositionStorage;
-  onReady?: () => void;
 }) {
-  const { source, form, storage, onReady } = params;
+  const { source, form, storage } = params;
   const position = useFlowPosition({
     taskFormId: source.taskFormId,
     formSnapshotId: source.formSnapshotId,
@@ -86,7 +86,7 @@ export function usePreviewedFlow(params: {
     onExit: noop,
   });
   useReportReady(position.loaded && flowInputsSettled(form), flow.begin);
-  useReportReady(flow.open, onReady);
+  useHoldsDrawnCopy(!flow.open);
   return flow;
 }
 

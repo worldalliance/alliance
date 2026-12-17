@@ -24,6 +24,7 @@ import {
   DraftSource,
   draftWasRequested,
   holdDraft,
+  holdMyLocation,
   holdSourceAnswers,
   holdVisibilityContext,
   refuseVisibilityContext,
@@ -231,4 +232,28 @@ it("offers no withdrawal above a contract, as its flow doesn't", async () => {
   await submitFlow();
   await card();
   expect(screen.queryByLabelText(withdrawFromAction)).toBeNull();
+});
+
+it("waits for the city the next form's first page names", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, {
+    pages: [
+      {
+        id: "n1",
+        fields: [
+          { id: "city", type: "display", kind: "userLocation", title: "City" },
+        ],
+      },
+    ],
+    outputViews: [],
+  });
+  const release = holdMyLocation();
+  renderFlow();
+  await submitFlow();
+  await pause(300);
+  noCard();
+
+  release();
+  await card();
+  expect(screen.queryByText("Loading location...")).toBeNull();
 });

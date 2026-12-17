@@ -1,3 +1,4 @@
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import useHomeFeed, { HOME_FEED } from "@alliance/shared/lib/useHomeFeed";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useInfiniteScrollSentinel } from "../hooks/useInfiniteScrollSentinel";
@@ -14,6 +15,8 @@ const HomeFeed = () => {
     hasNextPage,
     isFetchingNextPage,
   } = useHomeFeed(HOME_FEED);
+
+  useHoldsDrawnCopy(loading);
 
   const sentinelRef = useInfiniteScrollSentinel({
     fetchNextPage,

@@ -205,7 +205,7 @@ function Review({
       <OverTasksHome
         over={sweeps}
         completedActionId={actionId}
-        onReady={() => setHomeReady(true)}
+        onDrawn={setHomeReady}
         appBelow={appBelow}
       >
         <div

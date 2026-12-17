@@ -156,6 +156,7 @@ const savedResponse = async (request: Request) => {
 let historyHeld = Promise.resolve();
 let historyStatus = 200;
 let validatorHeld = Promise.resolve();
+let locationHeld = Promise.resolve();
 /** Serves the flow's task form and action for every test in the calling file,
  * resetting the served schema and action, the submission count and the
  * submit's status before each test. Call at file scope. */
@@ -221,7 +222,10 @@ export const serveTaskFlow = () => {
         await validatorHeld;
         return Response.json({ isValid: false }, { status: 201 });
       },
-      "GET /user/mylocation": () => Response.json({ city: null }),
+      "GET /user/mylocation": async () => {
+        await locationHeld;
+        return Response.json({ city: null });
+      },
       "GET /auth/me": () => Response.json({ user: testAuthUser }),
       "GET /user/myvisibilitycontext": async () => {
         visibilityContextRequested = true;
@@ -277,6 +281,7 @@ export const serveTaskFlow = () => {
     historyHeld = Promise.resolve();
     historyStatus = 200;
     validatorHeld = Promise.resolve();
+    locationHeld = Promise.resolve();
     taskListStatus = 200;
     visibilityContextHeld = Promise.resolve();
     visibilityContextRequested = false;
@@ -396,6 +401,15 @@ export const setHistoryStatus = (status: number) => {
 export const holdValidators = () => {
   let release = () => {};
   validatorHeld = new Promise((resolve) => {
+    release = resolve;
+  });
+  return release;
+};
+
+/** Holds the member's city until the returned release is called. */
+export const holdMyLocation = () => {
+  let release = () => {};
+  locationHeld = new Promise((resolve) => {
     release = resolve;
   });
   return release;

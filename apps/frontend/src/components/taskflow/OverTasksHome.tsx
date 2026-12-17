@@ -13,13 +13,13 @@ export const SWEPT_SHADOW = "shadow-[0_8px_24px_rgba(0,0,0,0.12)]";
 export default function OverTasksHome({
   over,
   completedActionId,
-  onReady,
+  onDrawn,
   appBelow,
   children,
 }: {
   over: boolean;
   completedActionId: number;
-  onReady: () => void;
+  onDrawn: (drawn: boolean) => void;
   /** Set where the mobile app draws the tasks page instead: whether it has. */
   appBelow?: { ready: boolean };
   children: ReactNode;
@@ -35,7 +35,7 @@ export default function OverTasksHome({
           <TasksHomePreview
             copy={DrawnCopy.First}
             completedActionId={completedActionId}
-            onReady={onReady}
+            onDrawn={onDrawn}
           />
         </div>
       ) : null}

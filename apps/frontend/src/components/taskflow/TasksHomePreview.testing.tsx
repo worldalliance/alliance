@@ -1,4 +1,5 @@
-import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
+import { DrawnCopy, DrawnPage } from "@alliance/shared/lib/drawnCopy";
+import { Undrawn } from "@alliance/shared/lib/TaskPreview";
 import * as tasksHomePreviewModule from "./TasksHomePreview";
 
 let tasksHomeReady = true;
@@ -7,9 +8,13 @@ export const holdTasksHome = () => {
   tasksHomeReady = false;
 };
 
-function StubTasksHome({ onReady }: { onReady?: () => void }) {
-  useReportReady(tasksHomeReady, onReady);
-  return <div data-testid="tasks-home-preview" />;
+function StubTasksHome({ onDrawn }: { onDrawn?: (drawn: boolean) => void }) {
+  return (
+    <DrawnPage copy={DrawnCopy.First} onDrawn={onDrawn}>
+      <div data-testid="tasks-home-preview" />
+      {tasksHomeReady ? null : <Undrawn>{null}</Undrawn>}
+    </DrawnPage>
+  );
 }
 
 /** Stands a marker in for the tasks page beneath the end card, which has its own tests. Call at file scope. */

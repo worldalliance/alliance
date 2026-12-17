@@ -6,7 +6,11 @@ import {
   type DrawnCopy,
 } from "@alliance/shared/lib/drawnCopy";
 import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
-import { TaskPreview, taskPageName } from "@alliance/shared/lib/TaskPreview";
+import {
+  taskPageName,
+  TaskPreview,
+  Undrawn,
+} from "@alliance/shared/lib/TaskPreview";
 import { useLinkedGuestDraft } from "@alliance/shared/lib/useLinkedGuestDraft";
 import {
   usePreviewedFlow,
@@ -44,22 +48,21 @@ const blank = <div className="h-full bg-white" />;
 export default function TaskFlowPreview({
   copy,
   actionId,
-  onReady,
+  onDrawn,
 }: {
   copy: DrawnCopy;
   actionId: number;
-  /** Called once the first screen has drawn; never when it can't be. */
-  onReady?: () => void;
+  /** Hears whether the first screen has drawn, which it never does when it can't be. */
+  onDrawn?: (drawn: boolean) => void;
 }) {
   return (
     <TaskPreview
       copy={copy}
       actionId={actionId}
+      onDrawn={onDrawn}
       blank={blank}
-      renderForm={(source) => <FirstScreen source={source} onReady={onReady} />}
-      renderKoraReview={() => (
-        <KoraReviewPreview actionId={actionId} onReady={onReady} />
-      )}
+      renderForm={(source) => <FirstScreen source={source} />}
+      renderKoraReview={() => <KoraReviewPreview actionId={actionId} />}
     />
   );
 }
@@ -69,15 +72,9 @@ export default function TaskFlowPreview({
  * from the task's form or built in, until seen, else the review's loading
  * page. Its review isn't loaded, since loading one starts it.
  */
-function KoraReviewPreview({
-  actionId,
-  onReady,
-}: {
-  actionId: number;
-  onReady?: () => void;
-}) {
+function KoraReviewPreview({ actionId }: { actionId: number }) {
   const userId = useAuth().user?.id;
-  if (userId === undefined) return blank;
+  if (userId === undefined) return <Undrawn>{blank}</Undrawn>;
   const pageName = koraPageName(actionId);
   return (
     <div aria-hidden inert className="flex h-full flex-col bg-white">
@@ -85,7 +82,6 @@ function KoraReviewPreview({
         <KoraIntroGate
           seenKey={koraIntroSeenKey.member({ userId, actionId })}
           introActionId={actionId}
-          onKnown={onReady}
         >
           {({ open }) =>
             open ? null : (
@@ -100,13 +96,7 @@ function KoraReviewPreview({
   );
 }
 
-function FirstScreen({
-  source,
-  onReady,
-}: {
-  source: TaskFlowSource;
-  onReady?: () => void;
-}) {
+function FirstScreen({ source }: { source: TaskFlowSource }) {
   const { action, schema, formId, taskFormId, formSnapshotId } = source;
   const { user, isAuthenticated, loading } = useAuth();
   const guestDraft = useLinkedGuestDraft({
@@ -135,7 +125,6 @@ function FirstScreen({
     source,
     form,
     storage: localFlowStorage,
-    onReady,
   });
   const blocked = formBlockedView(form);
   const confirmPhone = useFormPhoneConfirm();

@@ -4,6 +4,7 @@ import type {
   SubmitFormDto,
 } from "@alliance/shared/client/types.gen";
 import { useFormulaSourcesRefetch } from "@alliance/shared/forms/useFormulaSourcesRefetch";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   followUpDraftStorageKey,
   followUpFormIntro,
@@ -70,6 +71,8 @@ export default function FollowUpFormPanel({
     },
     [followUpForm, form, submitFollowUp, refetchIfSourcesChanged],
   );
+
+  useHoldsDrawnCopy(isPending);
 
   if (isPending) {
     return (

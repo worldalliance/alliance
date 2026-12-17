@@ -1,0 +1,182 @@
+import { type ActionDto } from "@alliance/shared/client";
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
+import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
+import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
+import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
+import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
+import { act, render, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { AuthContext } from "../../lib/AuthContext";
+import { testAuthUser } from "../../stories/testData";
+import { authValue } from "../../testing/authValue";
+import TasksHomePreview from "./TasksHomePreview";
+
+enum Part {
+  Tasks = "tasks",
+  GeneralUpdates = "general updates",
+  Updates = "recent updates",
+  Feed = "feed",
+  Progress = "progress bars",
+  Form = "form it opens on",
+  Values = "values that form's conditions read",
+}
+
+const FOLLOW_UP = makeAction({
+  id: 11,
+  taskFormId: 130,
+  viewer: makeViewer({ relation: "completed" }),
+  followUpForms: [
+    {
+      id: 31,
+      name: "Follow-up",
+      startDate: "2020-01-01T00:00:00.000Z",
+      endDate: null,
+      instructions: null,
+      actionId: 11,
+      formId: 131,
+    },
+  ],
+});
+const STAFF_DRAFT = makeAction({
+  id: 12,
+  taskFormId: 140,
+  viewer: makeViewer({ staffPreview: true }),
+});
+
+const schema = {
+  pages: [
+    {
+      id: "p1",
+      visibleIfFormula: {
+        conditions: { c1: { kind: "completedActionCount", atLeast: 1 } },
+        formula: "c1",
+      },
+      fields: [],
+    },
+  ],
+  outputViews: [],
+};
+
+let listed: ActionDto[];
+let held: { part: Part | null; status: number; release: Promise<void> };
+const answer = async (part: Part, body: unknown) => {
+  if (held.part !== part) return Response.json(body);
+  await held.release;
+  return Response.json(body, { status: held.status });
+};
+
+serveApi(
+  routes({
+    "GET /actions/loggedIn": () => answer(Part.Tasks, listed),
+    "GET /actions/generalUpdates/unread": () => answer(Part.GeneralUpdates, []),
+    "GET /actions/updates": () => answer(Part.Updates, []),
+    "GET /actions/homeFeed": () => answer(Part.Feed, []),
+    "GET /tasks/aggregateViews/:id": () =>
+      answer(Part.Progress, { aggregateViews: [] }),
+    "GET /tasks/slug/:id": ({ params }) =>
+      answer(Part.Form, {
+        id: Number(params.id),
+        title: "Form",
+        formSnapshotId: 1,
+        schema,
+      }),
+    "GET /user/myvisibilitycontext": () =>
+      answer(Part.Values, {
+        userHasCity: true,
+        userPropertyHasValue: {},
+        firstContractSignedAt: null,
+        completedActionCount: 1,
+        groupIds: [],
+        reviewedKoraTranscript: false,
+      }),
+    "GET /tasks/formDraft/:id": () => Response.json({}),
+    "GET /tasks/myResponse/:id": () => new Response(null, { status: 404 }),
+    "GET /actions/friendActivity/:id": () => Response.json([]),
+    "GET /tasks/draft/:id": () => Response.json({}),
+    "GET /notifs": () => Response.json([]),
+  }),
+);
+
+beforeEach(() => {
+  listed = [FOLLOW_UP];
+  held = { part: null, status: 200, release: Promise.resolve() };
+});
+
+const hold = (part: Part, status: number) => {
+  let release = () => {};
+  held = {
+    part,
+    status,
+    release: new Promise((resolve) => {
+      release = resolve;
+    }),
+  };
+  return release;
+};
+
+const renderCopy = () => {
+  const drawn = { now: false };
+  const { wrapper: Queries } = queryWrapper();
+  const view = render(
+    <Queries>
+      <MemoryRouter>
+        <SiteAppProvider>
+          <AuthContext.Provider
+            value={authValue({
+              user: { ...testAuthUser, hasActiveContract: true },
+            })}
+          >
+            <ToastProvider>
+              <TaskFlowReturnProvider>
+                <TasksHomePreview
+                  copy={DrawnCopy.First}
+                  completedActionId={1}
+                  onDrawn={(now) => {
+                    drawn.now = now;
+                  }}
+                />
+              </TaskFlowReturnProvider>
+            </ToastProvider>
+          </AuthContext.Provider>
+        </SiteAppProvider>
+      </MemoryRouter>
+    </Queries>,
+  );
+  return { ...view, drawn };
+};
+const settle = () => act(() => new Promise((r) => setTimeout(r, 100)));
+
+const parts = Object.values(Part);
+it.each([
+  ...parts.map((part) => ({ part, status: 200, ends: "loads" })),
+  ...parts.map((part) => ({ part, status: 500, ends: "fails" })),
+])("has drawn once the $part $ends", async ({ part, status }) => {
+  const release = hold(part, status);
+  const { drawn } = renderCopy();
+  await settle();
+  expect(drawn.now).toBe(false);
+
+  release();
+  // Past the second try a form's conditions get.
+  await waitFor(() => expect(drawn.now).toBe(true), { timeout: 3000 });
+});
+
+it("waits for the form of a staff draft the page opens on", async () => {
+  listed = [STAFF_DRAFT];
+  const release = hold(Part.Form, 200);
+  const { drawn } = renderCopy();
+  await settle();
+  expect(drawn.now).toBe(false);
+
+  release();
+  await waitFor(() => expect(drawn.now).toBe(true));
+});
+
+it("no longer counts as drawn once it is gone", async () => {
+  const { drawn, unmount } = renderCopy();
+  await waitFor(() => expect(drawn.now).toBe(true));
+  unmount();
+  expect(drawn.now).toBe(false);
+});

@@ -9,6 +9,7 @@ import {
   noTasksContractSuspended,
   noTasksToDoRightNow,
 } from "@alliance/shared/lib/copy";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { homeItemKey, useHomePageActions } from "@alliance/shared/lib/homePage";
 import { getTaskDismissInfo } from "@alliance/shared/lib/largeActionCard";
 import {
@@ -78,6 +79,8 @@ export const HomePageContent = () => {
     handleDismissAction,
     handleDismissGeneralUpdate,
   } = useTaskActionsData();
+
+  useHoldsDrawnCopy(liveActions === null && actionsFailure === null);
 
   const mocked = useMockTasks();
   const actions = mocked ? MOCK_TASKS : liveActions;

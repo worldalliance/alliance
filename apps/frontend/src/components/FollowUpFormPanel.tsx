@@ -6,6 +6,7 @@ import type {
 } from "@alliance/shared/client/types.gen";
 import { formulaSourcesChanged } from "@alliance/shared/forms/formulaChoices";
 import { seedsFromMember } from "@alliance/shared/forms/useFormSchemaMaps";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   followUpDraftStorageKey,
   followUpFormIntro,
@@ -83,6 +84,8 @@ export default function FollowUpFormPanel({
 
   const schema = form?.schema as unknown as FormSchema | undefined;
   const waitsForUser = userLoading && !!schema && seedsFromMember(schema);
+
+  useHoldsDrawnCopy(isPending || waitsForUser);
 
   if (isPending || !form || !schema || waitsForUser) {
     return (

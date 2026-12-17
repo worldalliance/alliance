@@ -13,6 +13,7 @@ import {
   type OfferedTask,
 } from "@alliance/shared/lib/useNextTask";
 import { ArrowRight, Share } from "lucide-react-native";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -21,7 +22,6 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { colors } from "../../lib/style/colors";
-import { useDrawnBelow } from "../../lib/useDrawnBelow";
 import ProgressBar from "../system/ProgressBar";
 import Text, { FontWeight } from "../system/Text";
 import FlowButton from "./FlowButton";
@@ -89,17 +89,17 @@ export default function TaskFlowComplete({
     transform: [{ translateY: sweep.value }],
   }));
 
-  const { leadsTo, belowReady, onReady } = useDrawnBelow(next);
+  const [belowReady, setBelowReady] = useState(false);
   const card = (shown: OfferedTask | null) => (
     <NextTaskCard
-      key={leadsTo}
+      key={shown?.action.id}
       next={shown}
       below={
         shown ? (
           <TaskFlowPreview
             copy={DrawnCopy.First}
             actionId={shown.action.id}
-            onReady={onReady}
+            onDrawn={setBelowReady}
           />
         ) : null
       }
@@ -195,7 +195,7 @@ export default function TaskFlowComplete({
           <TasksHomePreview
             copy={DrawnCopy.First}
             completedActionId={actionId}
-            onReady={onReady}
+            onDrawn={setBelowReady}
           />
         </View>
       ) : null}

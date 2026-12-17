@@ -123,8 +123,7 @@ export function useReopenLeftTask(params: {
   const continuing = continuingActionId === actionId;
   const reason = useRef({ left, continuing });
   reason.current = { left, continuing };
-  const returning =
-    onTaskPage && ready && (left || (continuing && continueReady));
+  const returning = onTaskPage && ready && (continuing ? continueReady : left);
   useEffect(() => {
     if (!returning) return;
     if (reason.current.left) clearLeftTask();

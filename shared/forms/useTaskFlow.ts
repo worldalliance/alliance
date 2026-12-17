@@ -127,6 +127,8 @@ export type TaskFlowFormState = Pick<
   schema: FormSchema;
   draftSettled: boolean;
   draftFailed: boolean;
+  /** Whether the place a page may name is still loading. */
+  currentUserLocationLoading: boolean;
   gate: VariableInputsGate;
   activeUserKey: string | undefined;
   currentPageIndex: number;
@@ -145,7 +147,10 @@ const GATE_SETTLED: Record<SourceHistoriesStatus, boolean> = {
 
 /** Whether everything that picks a flow's first screen, and fills it, has loaded or, for the draft and variables, failed for good. */
 export const flowInputsSettled = (form: TaskFlowFormState): boolean =>
-  form.draftSettled && form.visibilitySettled && GATE_SETTLED[form.gate.status];
+  form.draftSettled &&
+  form.visibilitySettled &&
+  !form.currentUserLocationLoading &&
+  GATE_SETTLED[form.gate.status];
 
 /** The name a form's drawing is kept under with `KeepDrawn`. */
 export const formDrawingName = (form: {

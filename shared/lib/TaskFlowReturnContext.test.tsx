@@ -54,6 +54,36 @@ it("reopens a left task once, on its own page, when the flow is ready", () => {
   expect(hook.result.current.leftActionId).toBeNull();
 });
 
+it("holds a task both left mid-flow and continued into until it would open on the drawn page", () => {
+  const begin = jest.fn();
+  const hook = renderHook(
+    ({ continueReady }) => {
+      useReopenLeftTask({
+        actionId: 7,
+        onTaskPage: true,
+        ready: true,
+        continueReady,
+        begin,
+      });
+      return useTaskFlowReturn();
+    },
+    {
+      wrapper: TaskFlowReturnProvider,
+      initialProps: { continueReady: false },
+    },
+  );
+  act(() => {
+    hook.result.current.leaveTask(7);
+    hook.result.current.continueInto(7);
+  });
+  expect(begin).not.toHaveBeenCalled();
+
+  hook.rerender({ continueReady: true });
+  expect(begin).toHaveBeenCalledTimes(1);
+  expect(hook.result.current.leftActionId).toBeNull();
+  expect(hook.result.current.continuingActionId).toBeNull();
+});
+
 it("opens the task a next-task button continued into, in place, clearing the continuation with it", () => {
   const begin = jest.fn();
   const hook = renderHook(

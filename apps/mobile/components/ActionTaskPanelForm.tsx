@@ -3,6 +3,7 @@ import { ActionDto, FormResponseDto } from "@alliance/shared/client";
 import { taskFlowMode } from "@alliance/shared/forms/useTaskFlow";
 import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
 import { noop } from "@alliance/shared/lib/constants";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { ActivityIndicator, View } from "react-native";
 import { colors } from "../lib/style/colors";
@@ -49,6 +50,8 @@ const ActionTaskPanelForm = ({
     error: formError,
     isPending,
   } = useTaskForm(taskFormId, { enabled: !formResponse });
+
+  useHoldsDrawnCopy(!formResponse && isPending);
 
   const completeAction = onCompleteAction
     ? () => {

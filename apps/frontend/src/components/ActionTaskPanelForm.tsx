@@ -18,6 +18,7 @@ import {
 } from "@alliance/shared/lib/actionTaskPanel";
 import { captureException } from "@alliance/shared/lib/analytics";
 import { noop } from "@alliance/shared/lib/constants";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useLinkedGuestDraft } from "@alliance/shared/lib/useLinkedGuestDraft";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { useTaskFormSubmission } from "@alliance/shared/lib/useTaskFormSubmission";
@@ -78,6 +79,7 @@ const ActionTaskPanelForm = ({
     error: formError,
     isPending,
   } = useTaskForm(taskFormId, { enabled: !formResponse });
+  useHoldsDrawnCopy(!formResponse && (isPending || authLoading));
 
   const draftEnabled =
     !formResponse && !disabled && !publicAction && !preview && isAuthenticated;

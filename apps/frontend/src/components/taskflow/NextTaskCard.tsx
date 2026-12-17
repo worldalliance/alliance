@@ -300,7 +300,7 @@ export default function NextTaskCard({
               <TaskFlowPreview
                 copy={DrawnCopy.First}
                 actionId={next.action.id}
-                onReady={() => setBelowReady(true)}
+                onDrawn={setBelowReady}
               />
             ) : null}
           </div>

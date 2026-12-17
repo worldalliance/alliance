@@ -1,3 +1,4 @@
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { useHomeActionUpdates } from "@alliance/shared/lib/useActionUpdates";
 import { router } from "expo-router";
@@ -63,6 +64,7 @@ export default function HomeUpdatesCarousel() {
   const { query, isNew, markOpened } = useHomeActionUpdates();
   const updates = query.data ?? [];
   const failed = failedToLoad(query);
+  useHoldsDrawnCopy(query.data === undefined && !failed);
   const reduceMotion = useReducedMotion();
 
   const scrollRef = useRef<ScrollView>(null);

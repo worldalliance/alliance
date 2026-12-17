@@ -120,7 +120,7 @@ export default function TaskFlowComplete({
     <OverTasksHome
       over={sweeps}
       completedActionId={actionId}
-      onReady={() => setHomeReady(true)}
+      onDrawn={setHomeReady}
     >
       <div
         ref={surface}

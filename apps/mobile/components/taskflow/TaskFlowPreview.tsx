@@ -1,9 +1,12 @@
 import { TaskPreview, taskPageName } from "@alliance/shared/lib/TaskPreview";
-import { KeepDrawn, type DrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import {
+  KeepDrawn,
+  useHoldsDrawnCopy,
+  type DrawnCopy,
+} from "@alliance/shared/lib/drawnCopy";
 import { useKoraBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
 import {
   usePreviewedFlow,
-  useReportReady,
   type TaskFlowSource,
 } from "@alliance/shared/lib/useTaskFlowSource";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -31,22 +34,21 @@ const blank = <View className="flex-1 bg-white" />;
 export default function TaskFlowPreview({
   copy,
   actionId,
-  onReady,
+  onDrawn,
 }: {
   copy: DrawnCopy;
   actionId: number;
-  /** Called once the first screen has drawn; never when it can't be. */
-  onReady?: () => void;
+  /** Hears whether the first screen has drawn, which it never does when it can't be. */
+  onDrawn?: (drawn: boolean) => void;
 }) {
   return (
     <TaskPreview
       copy={copy}
       actionId={actionId}
+      onDrawn={onDrawn}
       blank={blank}
-      renderForm={(source) => <FirstScreen source={source} onReady={onReady} />}
-      renderKoraReview={() => (
-        <KoraReviewPreview actionId={actionId} onReady={onReady} />
-      )}
+      renderForm={(source) => <FirstScreen source={source} />}
+      renderKoraReview={() => <KoraReviewPreview actionId={actionId} />}
     />
   );
 }
@@ -57,18 +59,12 @@ export default function TaskFlowPreview({
  * as for a review whose intro is its task form's. Its review isn't loaded,
  * since loading one starts it.
  */
-function KoraReviewPreview({
-  actionId,
-  onReady,
-}: {
-  actionId: number;
-  onReady?: () => void;
-}) {
+function KoraReviewPreview({ actionId }: { actionId: number }) {
   const insets = useSafeAreaInsets();
   const { seen } = useKoraIntroSeen({ actionId, userId: useAuth().user?.id });
   const builtIn = useKoraBuiltInIntro(actionId);
   const ready = seen === true || (seen === false && builtIn !== null);
-  useReportReady(ready, onReady);
+  useHoldsDrawnCopy(!ready);
   const page = (
     <View
       className="flex-1 bg-white"
@@ -101,13 +97,7 @@ function KoraReviewPreview({
   );
 }
 
-function FirstScreen({
-  source,
-  onReady,
-}: {
-  source: TaskFlowSource;
-  onReady?: () => void;
-}) {
+function FirstScreen({ source }: { source: TaskFlowSource }) {
   const { action, schema, formId, taskFormId, formSnapshotId } = source;
   const { user, isAuthenticated, isLoading } = useAuth();
   const insets = useSafeAreaInsets();
@@ -128,7 +118,6 @@ function FirstScreen({
     source,
     form,
     storage: AsyncStorage,
-    onReady,
   });
   const blocked = formBlockedView(form);
 

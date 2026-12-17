@@ -1,7 +1,10 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -20,6 +23,53 @@ export enum DrawnCopy {
  * analytics.
  */
 export const DrawnCopyContext = createContext<DrawnCopy | null>(null);
+
+/** Counts one more part still loading, until the returned cleanup runs. */
+const LoadingPartsContext = createContext<(() => () => void) | null>(null);
+
+/**
+ * A drawn copy of `children`, a page. `onDrawn` hears whether the page has
+ * drawn: false while any part of it says it is loading with
+ * `useHoldsDrawnCopy`, and once it unmounts.
+ */
+export function DrawnPage({
+  copy,
+  onDrawn,
+  children,
+}: {
+  copy: DrawnCopy;
+  onDrawn?: (drawn: boolean) => void;
+  children: ReactNode;
+}) {
+  const loadingParts = useRef(0);
+  const [, setCounted] = useState(0);
+  const hold = useCallback(() => {
+    const count = (change: number) => {
+      loadingParts.current += change;
+      setCounted(loadingParts.current);
+    };
+    count(1);
+    return () => count(-1);
+  }, []);
+  const onDrawnRef = useRef(onDrawn);
+  onDrawnRef.current = onDrawn;
+  // Layout effects run child first, so every part has been counted by now.
+  useLayoutEffect(() => onDrawnRef.current?.(loadingParts.current === 0));
+  useLayoutEffect(() => () => onDrawnRef.current?.(false), []);
+  return (
+    <DrawnCopyContext.Provider value={copy}>
+      <LoadingPartsContext.Provider value={hold}>
+        {children}
+      </LoadingPartsContext.Provider>
+    </DrawnCopyContext.Provider>
+  );
+}
+
+/** Keeps the drawn copy this renders in, if any, from counting as drawn while `loading`. */
+export function useHoldsDrawnCopy(loading: boolean) {
+  const hold = useContext(LoadingPartsContext);
+  useLayoutEffect(() => (loading ? hold?.() : undefined), [loading, hold]);
+}
 
 export const useDrawnCopy = () => useContext(DrawnCopyContext);
 

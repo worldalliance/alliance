@@ -2,7 +2,11 @@ import { type FormSchema } from "@alliance/common/forms/form-schema";
 import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
 import { computeActiveUserKey } from "@alliance/shared/formrenderer";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { KeepDrawn, useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import {
+  KeepDrawn,
+  useDrawnCopy,
+  useHoldsDrawnCopy,
+} from "@alliance/shared/lib/drawnCopy";
 import {
   KORA_INTRO_BACK,
   KORA_INTRO_PAGES,
@@ -10,7 +14,6 @@ import {
   KoraIntroMedia,
 } from "@alliance/shared/lib/koraIntro";
 import { useAction } from "@alliance/shared/lib/useAction";
-import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { parseStoredFormSchema } from "@alliance/shared/parsed-dtos";
 import FormPage from "@alliance/sharedweb/forms/FormPage";
@@ -157,14 +160,11 @@ const koraIntroSeen = (seenKey: string) =>
 export default function KoraIntroGate({
   seenKey,
   introActionId,
-  onKnown,
   children,
 }: {
   seenKey: string;
   /** The action whose task form is the intro when it has display blocks; null for the built-in pages. */
   introActionId: number | null;
-  /** Called once it is known which intro pages the reader gets. */
-  onKnown?: () => void;
   children: (intro: {
     open: boolean;
     show: () => void;
@@ -177,7 +177,7 @@ export default function KoraIntroGate({
   const [hasPages, setHasPages] = useState<boolean | null>(
     introActionId === null ? true : null,
   );
-  useReportReady(hasPages !== null, onKnown);
+  useHoldsDrawnCopy(hasPages === null);
   const ref = useRef<HTMLDivElement>(null);
   const drawnCopy = useDrawnCopy() !== null;
   const done = useCallback(() => {

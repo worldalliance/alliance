@@ -2,7 +2,11 @@ import {
   flowInputsSettled,
   formDrawingName,
 } from "@alliance/shared/forms/useTaskFlow";
-import { DrawnOnce, KeepDrawn } from "@alliance/shared/lib/drawnCopy";
+import {
+  DrawnOnce,
+  KeepDrawn,
+  useHoldsDrawnCopy,
+} from "@alliance/shared/lib/drawnCopy";
 import { useState } from "react";
 import { View } from "react-native";
 import { formBlockedView, FormElements } from "./FormElements";
@@ -77,6 +81,9 @@ const LoadedForm = ({
     visiblePageIndices.indexOf(currentPageIndex) + 1,
   );
 
+  const settled = flowInputsSettled(form);
+  useHoldsDrawnCopy(!settled && !form.visibilityFailed);
+
   const blocked = formBlockedView(form);
   const page = blocked ?? (
     <View className="flex flex-col gap-y-8">
@@ -130,10 +137,7 @@ const LoadedForm = ({
     </View>
   );
   return (
-    <KeepDrawn
-      name={formDrawingName(stateParams)}
-      ready={flowInputsSettled(form)}
-    >
+    <KeepDrawn name={formDrawingName(stateParams)} ready={settled}>
       {page}
     </KeepDrawn>
   );

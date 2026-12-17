@@ -341,7 +341,7 @@ export function useWebFormState({
     visibilityContextLoading: visibilityContext.isLoading,
     previousAnswerData,
     previousAnswerSchemas,
-    userLocation,
+    ...userLocation,
     publicAnswers,
     visibilityValidatorResults: visibilityValidators.results,
     deviceType,

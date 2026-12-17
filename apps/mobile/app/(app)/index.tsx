@@ -12,6 +12,7 @@ import {
   type ActionWithAwayStatus,
   withAwayStatus,
 } from "@alliance/shared/lib/actionUtils";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { ParsedHomeFeedItemDto } from "@alliance/shared/lib/feedHelpers";
 import {
@@ -122,6 +123,7 @@ export default function HomeScreen() {
   const loading =
     (isPending && !didActionsFail) ||
     (generalUpdatesPending && !didGeneralUpdatesFail);
+  useHoldsDrawnCopy(loading || homeFeedLoading);
 
   const actionsWithAwayStatus = useMemo((): ActionWithAwayStatus[] => {
     if (!actions) return [];
