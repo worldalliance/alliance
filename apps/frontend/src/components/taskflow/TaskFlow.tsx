@@ -159,10 +159,6 @@ export default function TaskFlow({
   const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
     null,
   );
-  const completedSubmission = usePostedSubmission(
-    completedFormResponse,
-    user?.id,
-  );
   const submit = async (data: SubmitFormDto) => {
     submitInFlight.current = true;
     try {
@@ -200,6 +196,10 @@ export default function TaskFlow({
     onSubmit: records ? submit : null,
     scrollContainerRef: scrollRef,
   });
+  const completedSubmission = usePostedSubmission(
+    completedFormResponse,
+    form.randomizationKey,
+  );
   const position = useFlowPosition({
     taskFormId,
     formSnapshotId,
@@ -318,10 +318,10 @@ export default function TaskFlow({
             schema={form.schema}
             submission={completionSubmission({
               saved: savedResponse,
-              memberId: user?.id,
+              form,
               unsaved: records
                 ? null
-                : { formId, answers: flow.submittedAnswers ?? {}, form },
+                : { formId, answers: flow.submittedAnswers ?? {} },
             })}
             user={user}
             phase={completionPhase}

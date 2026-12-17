@@ -9,7 +9,6 @@ import {
   postedOutput,
   type SavedResponse,
 } from "@alliance/common/forms/posted-output";
-import { formRandomizationKey } from "@alliance/common/forms/randomization-key";
 import type { VisibilityValidatorResults } from "@alliance/common/forms/visibility";
 import { R } from "@alliance/common/result";
 import { useMemo } from "react";
@@ -40,9 +39,9 @@ function postedSubmission(params: {
 }
 
 /** What Activity posts for a saved response the server returned. */
-export function postedSubmissionOf(
+function postedSubmissionOf(
   response: FormResponseDto,
-  memberId: number | undefined,
+  randomizationKey: string,
 ): FormResponseOutputDto | null {
   const schema = parseStoredFormSchema(response.schemaSnapshot);
   if (!schema) return null;
@@ -66,21 +65,18 @@ export function postedSubmissionOf(
       deviceType: deviceVisibilityTargetSchema.safeParse(response.deviceType)
         .data,
       formulaChoices: parseFormulaChoices(response.formulaChoices),
-      randomizationKey: formRandomizationKey({
-        formId: response.formId,
-        activeUserKey: memberId === undefined ? null : String(memberId),
-      }),
+      randomizationKey,
     },
   });
 }
 
 export const usePostedSubmission = (
   response: FormResponseDto | null | undefined,
-  memberId: number | undefined,
+  randomizationKey: string,
 ) =>
   useMemo(
-    () => (response ? postedSubmissionOf(response, memberId) : null),
-    [response, memberId],
+    () => (response ? postedSubmissionOf(response, randomizationKey) : null),
+    [response, randomizationKey],
   );
 
 /** The parts of a flow's form state a post is built from. */
@@ -99,17 +95,13 @@ type FormState = {
  */
 export function completionSubmission(params: {
   saved: FormResponseDto | null;
-  memberId: number | undefined;
-  unsaved: {
-    formId: number;
-    answers: Record<string, FormValue>;
-    form: FormState;
-  } | null;
+  form: FormState;
+  unsaved: { formId: number; answers: Record<string, FormValue> } | null;
 }): FormResponseOutputDto | null {
-  const { saved, memberId, unsaved } = params;
-  if (saved) return postedSubmissionOf(saved, memberId);
+  const { saved, form, unsaved } = params;
+  if (saved) return postedSubmissionOf(saved, form.randomizationKey);
   if (!unsaved) return null;
-  const { formId, answers, form } = unsaved;
+  const { formId, answers } = unsaved;
   return postedSubmission({
     id: 0,
     formId,

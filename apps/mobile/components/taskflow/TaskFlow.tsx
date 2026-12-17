@@ -101,10 +101,6 @@ export default function TaskFlow({
   const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
     null,
   );
-  const completedSubmission = usePostedSubmission(
-    completedFormResponse,
-    user?.id,
-  );
   const submit = async (data: SubmitFormDto) => {
     const saved = await submitTaskForm(data);
     if (saved) setSavedResponse(saved);
@@ -128,6 +124,10 @@ export default function TaskFlow({
     onAbandonAction: withdraw,
     onSubmit: records ? submit : null,
   });
+  const completedSubmission = usePostedSubmission(
+    completedFormResponse,
+    form.randomizationKey,
+  );
   const insets = useSafeAreaInsets();
   const position = useFlowPosition({
     taskFormId,
@@ -264,10 +264,10 @@ export default function TaskFlow({
               schema={form.schema}
               submission={completionSubmission({
                 saved: savedResponse,
-                memberId: user?.id,
+                form,
                 unsaved: records
                   ? null
-                  : { formId, answers: flow.submittedAnswers ?? {}, form },
+                  : { formId, answers: flow.submittedAnswers ?? {} },
               })}
               user={user}
               onClose={() =>

@@ -1,4 +1,5 @@
 import {
+  outputFieldPublicToggle,
   taskFlow,
   taskFlowFallbackTitle,
   withdrawFromAction,
@@ -254,6 +255,71 @@ it("shows a guest the completion card before completing a public task and redire
   } finally {
     happyDOM.setURL(startHref);
   }
+});
+
+it("shows a guest the random pick they saw while answering on the answers card", async () => {
+  const options = Array.from({ length: 50 }, (_, i) => `Pick ${i}`);
+  const pickText = (id: string) => ({
+    id,
+    type: "display",
+    kind: "text",
+    text: "Your #{pick}",
+  });
+  const [intro, questions, last] = outputTaskSchema.pages;
+  setServedSchema({
+    ...outputTaskSchema,
+    pages: [
+      intro,
+      { ...questions, fields: [...questions.fields, pickText("seen")] },
+      last,
+    ],
+    variables: [
+      {
+        name: "pick",
+        inputs: { input1: { kind: "random" } },
+        formula: `${JSON.stringify(options)}[input1 % ${options.length}]`,
+      },
+    ],
+    outputViews: [
+      {
+        type: "default",
+        id: "v1",
+        blocks: [
+          pickText("posted"),
+          { id: "b1", fieldId: "a", showLabel: true },
+        ],
+      },
+    ],
+  });
+  renderFlow({
+    auth: authValue(),
+    page: (
+      <ActionTaskPanelForm
+        taskFormId={9}
+        onCompleteAction={() => {}}
+        onFormStarted={() => {}}
+        onDeadlinePassed={() => {}}
+        publicAction
+        action={action}
+      />
+    ),
+  });
+  await openFirstQuestionScreen();
+  const seen = screen.getByText(/^Your Pick/).textContent;
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(
+    screen.getByRole("checkbox", {
+      name: outputFieldPublicToggle.hidePublicly,
+      checked: true,
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+  await screen.findByRole("heading", { name: taskFlow.complete });
+
+  expect(screen.getByText(/^Your Pick/).textContent).toBe(seen);
 });
 
 it("offers a referred guest signup in place of an invite, completing the task on the way", async () => {
