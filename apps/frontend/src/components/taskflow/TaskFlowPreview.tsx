@@ -3,14 +3,11 @@ import { taskFlow } from "@alliance/shared/lib/copy";
 import {
   DrawnOnce,
   KeepDrawn,
+  Undrawn,
   type DrawnCopy,
 } from "@alliance/shared/lib/drawnCopy";
 import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
-import {
-  taskPageName,
-  TaskPreview,
-  Undrawn,
-} from "@alliance/shared/lib/TaskPreview";
+import { taskPageName, TaskPreview } from "@alliance/shared/lib/TaskPreview";
 import { useLinkedGuestDraft } from "@alliance/shared/lib/useLinkedGuestDraft";
 import {
   usePreviewedFlow,
@@ -121,12 +118,13 @@ function FirstScreen({ source }: { source: TaskFlowSource }) {
     onSubmit: null,
     scrollContainerRef: scrollRef,
   });
-  const flow = usePreviewedFlow({
+  const { flow, drawn } = usePreviewedFlow({
     source,
     form,
     storage: localFlowStorage,
   });
-  const blocked = formBlockedView(form);
+  // A field that fills itself in as it mounts would keep the draft from being restored.
+  const blocked = flow.open ? formBlockedView(form) : null;
   const confirmPhone = useFormPhoneConfirm();
 
   const page = (
@@ -154,7 +152,7 @@ function FirstScreen({ source }: { source: TaskFlowSource }) {
             <TaskFlowTitle>{action.name}</TaskFlowTitle>
             {blocked}
           </TaskFlowPage>
-        ) : flow.screen ? (
+        ) : flow.open && flow.screen ? (
           <StickyAccordionTitles.Provider value>
             <PhoneConfirmSlot.Provider value={confirmPhone}>
               <TaskFlowScreen
@@ -175,7 +173,7 @@ function FirstScreen({ source }: { source: TaskFlowSource }) {
     </div>
   );
   return (
-    <KeepDrawn name={taskPageName(action.id)} ready={flow.open}>
+    <KeepDrawn name={taskPageName(action.id)} ready={drawn}>
       {page}
     </KeepDrawn>
   );

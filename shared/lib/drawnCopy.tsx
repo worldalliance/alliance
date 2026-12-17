@@ -71,6 +71,12 @@ export function useHoldsDrawnCopy(loading: boolean) {
   useLayoutEffect(() => (loading ? hold?.() : undefined), [loading, hold]);
 }
 
+/** Keeps the drawn copy this renders in, if any, from counting as drawn. */
+export function Undrawn({ children }: { children?: ReactNode }) {
+  useHoldsDrawnCopy(true);
+  return children;
+}
+
 export const useDrawnCopy = () => useContext(DrawnCopyContext);
 
 /** What each mounted first copy last drew. */

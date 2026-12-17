@@ -6,7 +6,7 @@ import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
-import { act, render, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { AuthContext } from "../../lib/AuthContext";
 import { testAuthUser } from "../../stories/testData";
@@ -21,6 +21,7 @@ enum Part {
   Progress = "progress bars",
   Form = "form it opens on",
   Values = "values that form's conditions read",
+  City = "member's city",
 }
 
 const FOLLOW_UP = makeAction({
@@ -58,6 +59,30 @@ const schema = {
   ],
   outputViews: [],
 };
+/** Two pages with headers, so the flow's card outlines its steps. */
+const steppedSchema = {
+  pages: ["Step one", "Step two"].map((text) => ({
+    ...schema.pages[0],
+    id: text,
+    fields: [{ id: `h-${text}`, type: "display", kind: "header", text }],
+  })),
+  outputViews: [],
+};
+/** A page for everyone that names the member's city, and one behind a condition. */
+const citySchema = {
+  pages: [
+    {
+      id: "city",
+      fields: [
+        { id: "city", type: "display", kind: "userLocation", title: "City" },
+      ],
+    },
+    schema.pages[0],
+  ],
+  outputViews: [],
+};
+let served: unknown;
+let valuesStatus: number;
 
 let listed: ActionDto[];
 let held: { part: Part | null; status: number; release: Promise<void> };
@@ -80,17 +105,20 @@ serveApi(
         id: Number(params.id),
         title: "Form",
         formSnapshotId: 1,
-        schema,
+        schema: served,
       }),
     "GET /user/myvisibilitycontext": () =>
-      answer(Part.Values, {
-        userHasCity: true,
-        userPropertyHasValue: {},
-        firstContractSignedAt: null,
-        completedActionCount: 1,
-        groupIds: [],
-        reviewedKoraTranscript: false,
-      }),
+      valuesStatus === 200
+        ? answer(Part.Values, {
+            userHasCity: true,
+            userPropertyHasValue: {},
+            firstContractSignedAt: null,
+            completedActionCount: 1,
+            groupIds: [],
+            reviewedKoraTranscript: false,
+          })
+        : Response.json({ message: "nope" }, { status: valuesStatus }),
+    "GET /user/mylocation": () => answer(Part.City, { city: null }),
     "GET /tasks/formDraft/:id": () => Response.json({}),
     "GET /tasks/myResponse/:id": () => new Response(null, { status: 404 }),
     "GET /actions/friendActivity/:id": () => Response.json([]),
@@ -101,6 +129,8 @@ serveApi(
 
 beforeEach(() => {
   listed = [FOLLOW_UP];
+  served = schema;
+  valuesStatus = 200;
   held = { part: null, status: 200, release: Promise.resolve() };
 });
 
@@ -119,7 +149,7 @@ const hold = (part: Part, status: number) => {
 const renderCopy = () => {
   const drawn = { now: false };
   const { wrapper: Queries } = queryWrapper();
-  const view = render(
+  const page = (copy: DrawnCopy) => (
     <Queries>
       <MemoryRouter>
         <SiteAppProvider>
@@ -131,7 +161,8 @@ const renderCopy = () => {
             <ToastProvider>
               <TaskFlowReturnProvider>
                 <TasksHomePreview
-                  copy={DrawnCopy.First}
+                  key={copy}
+                  copy={copy}
                   completedActionId={1}
                   onDrawn={(now) => {
                     drawn.now = now;
@@ -142,13 +173,18 @@ const renderCopy = () => {
           </AuthContext.Provider>
         </SiteAppProvider>
       </MemoryRouter>
-    </Queries>,
+    </Queries>
   );
-  return { ...view, drawn };
+  const view = render(page(DrawnCopy.First));
+  return {
+    ...view,
+    drawn,
+    repeat: () => view.rerender(page(DrawnCopy.Repeat)),
+  };
 };
 const settle = () => act(() => new Promise((r) => setTimeout(r, 100)));
 
-const parts = Object.values(Part);
+const parts = Object.values(Part).filter((part) => part !== Part.City);
 it.each([
   ...parts.map((part) => ({ part, status: 200, ends: "loads" })),
   ...parts.map((part) => ({ part, status: 500, ends: "fails" })),
@@ -172,6 +208,46 @@ it("waits for the form of a staff draft the page opens on", async () => {
 
   release();
   await waitFor(() => expect(drawn.now).toBe(true));
+});
+
+it("waits for the steps of a staff draft the page opens on", async () => {
+  listed = [STAFF_DRAFT];
+  served = steppedSchema;
+  const release = hold(Part.Values, 200);
+  const { drawn } = renderCopy();
+  await settle();
+  expect(drawn.now).toBe(false);
+
+  release();
+  await waitFor(() => expect(drawn.now).toBe(true));
+  expect(screen.getByText("Step one")).toBeTruthy();
+});
+
+it("waits for the city a form names even though its conditions couldn't load", async () => {
+  served = citySchema;
+  valuesStatus = 403;
+  const release = hold(Part.City, 200);
+  const { drawn } = renderCopy();
+  await settle();
+  expect(drawn.now).toBe(false);
+
+  release();
+  await waitFor(() => expect(drawn.now).toBe(true));
+});
+
+it("repeats a form whose conditions couldn't load as it was drawn", async () => {
+  valuesStatus = 403;
+  const { drawn, repeat } = renderCopy();
+  await waitFor(() => expect(drawn.now).toBe(true));
+  const shown = screen.getByRole("button", { name: "Submit", hidden: true });
+
+  valuesStatus = 200;
+  hold(Part.Values, 200);
+  repeat();
+  expect(shown.isConnected).toBe(false);
+  expect(
+    screen.getByRole("button", { name: "Submit", hidden: true }),
+  ).toBeTruthy();
 });
 
 it("no longer counts as drawn once it is gone", async () => {

@@ -4,8 +4,10 @@ import { useLocation } from "react-router";
 import { testAuthUser } from "../../stories/testData";
 import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
+import { KORA_INTRO_LOAD_FAILED } from "../KoraActionIntro";
 import {
   card,
+  cityOnlySchema,
   FORM_ID,
   header,
   next,
@@ -19,6 +21,7 @@ import {
   holdSourceAnswers,
   holdValidators,
   holdVisibilityContext,
+  refuseVisibilityContext,
   serveTaskFlow,
   setHistoryStatus,
   setNextForm,
@@ -173,9 +176,24 @@ it("covers the move with a phone question's code request, as the next form has i
   const offered = await card();
   await screen.findByText("Send code", {}, { timeout: LAZY_PART_TIMEOUT });
 
-  const release = holdVisibilityContext();
+  const release = holdDraft(otherDeviceDraft);
   await follow(offered);
   expect(screen.getByText("Send code")).toBeTruthy();
+  release();
+});
+
+it("covers the move to a Kora review with the notice the card showed", async () => {
+  setServedTasks([action, { ...next, taskKind: "kora_review" }]);
+  setNextForm(FORM_ID, cityOnlySchema);
+  refuseVisibilityContext();
+  renderFlow({ page: <TaskPage /> });
+  await submitFlow();
+  const offered = await card();
+  expect(screen.getByText(KORA_INTRO_LOAD_FAILED)).toBeTruthy();
+
+  const release = holdVisibilityContext();
+  await follow(offered);
+  expect(screen.getByText(KORA_INTRO_LOAD_FAILED)).toBeTruthy();
   release();
 });
 

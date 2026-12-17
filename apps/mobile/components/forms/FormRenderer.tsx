@@ -1,6 +1,6 @@
 import {
-  flowInputsSettled,
   formDrawingName,
+  formInputsSettled,
 } from "@alliance/shared/forms/useTaskFlow";
 import {
   DrawnOnce,
@@ -81,8 +81,8 @@ const LoadedForm = ({
     visiblePageIndices.indexOf(currentPageIndex) + 1,
   );
 
-  const settled = flowInputsSettled(form);
-  useHoldsDrawnCopy(!settled && !form.visibilityFailed);
+  const settled = formInputsSettled(form);
+  useHoldsDrawnCopy(!settled);
 
   const blocked = formBlockedView(form);
   const page = blocked ?? (

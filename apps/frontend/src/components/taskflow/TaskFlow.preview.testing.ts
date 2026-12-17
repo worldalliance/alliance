@@ -49,3 +49,18 @@ export const otherDeviceDraft = {
   answers: { a: "Saved words" },
   pageIndex: 1,
 };
+
+/** A form whose one page only a member with a city sees. */
+export const cityOnlySchema = {
+  pages: [
+    {
+      id: "c1",
+      visibleIfFormula: {
+        conditions: { c1: { kind: "userHasCity", userHasCity: true } },
+        formula: "c1",
+      },
+      fields: [header("For members with a city")],
+    },
+  ],
+  outputViews: [],
+};

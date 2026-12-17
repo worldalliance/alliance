@@ -145,12 +145,16 @@ const GATE_SETTLED: Record<SourceHistoriesStatus, boolean> = {
   [SourceHistoriesStatus.Ready]: true,
 };
 
-/** Whether everything that picks a flow's first screen, and fills it, has loaded or, for the draft and variables, failed for good. */
-export const flowInputsSettled = (form: TaskFlowFormState): boolean =>
+/** Whether everything that fills a form has loaded or failed for good. */
+export const formInputsSettled = (form: TaskFlowFormState): boolean =>
   form.draftSettled &&
-  form.visibilitySettled &&
+  (form.visibilitySettled || form.visibilityFailed) &&
   !form.currentUserLocationLoading &&
   GATE_SETTLED[form.gate.status];
+
+/** Whether everything that picks a flow's first screen, and fills it, has loaded or, for all but visibility, failed for good. */
+export const flowInputsSettled = (form: TaskFlowFormState): boolean =>
+  formInputsSettled(form) && form.visibilitySettled;
 
 /** The name a form's drawing is kept under with `KeepDrawn`. */
 export const formDrawingName = (form: {

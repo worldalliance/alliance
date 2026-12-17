@@ -1,5 +1,4 @@
-import { DrawnCopy, DrawnPage } from "@alliance/shared/lib/drawnCopy";
-import { Undrawn } from "@alliance/shared/lib/TaskPreview";
+import { DrawnCopy, DrawnPage, Undrawn } from "@alliance/shared/lib/drawnCopy";
 import * as tasksHomePreviewModule from "./TasksHomePreview";
 
 let tasksHomeReady = true;
@@ -12,7 +11,7 @@ function StubTasksHome({ onDrawn }: { onDrawn?: (drawn: boolean) => void }) {
   return (
     <DrawnPage copy={DrawnCopy.First} onDrawn={onDrawn}>
       <div data-testid="tasks-home-preview" />
-      {tasksHomeReady ? null : <Undrawn>{null}</Undrawn>}
+      {tasksHomeReady ? null : <Undrawn />}
     </DrawnPage>
   );
 }

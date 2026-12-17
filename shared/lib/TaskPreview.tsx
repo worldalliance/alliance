@@ -1,11 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { type ActionDto } from "../client";
-import {
-  DrawnOnce,
-  DrawnPage,
-  useHoldsDrawnCopy,
-  type DrawnCopy,
-} from "./drawnCopy";
+import { DrawnOnce, DrawnPage, Undrawn, type DrawnCopy } from "./drawnCopy";
 import {
   useListedTask,
   useTaskFlowSource,
@@ -21,12 +16,6 @@ type TaskPreviewViews = {
 
 /** The name a task's first page is kept under with `KeepDrawn`. */
 export const taskPageName = (actionId: number) => `task-${actionId}`;
-
-/** Never counts as drawn, so no card offers a swipe onto a blank page. */
-export function Undrawn({ children }: { children: ReactNode }) {
-  useHoldsDrawnCopy(true);
-  return children;
-}
 
 /** A drawn copy of the first page the task `actionId` opens on, by its kind. */
 export function TaskPreview({

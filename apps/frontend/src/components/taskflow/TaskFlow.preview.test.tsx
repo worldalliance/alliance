@@ -1,3 +1,4 @@
+import { CustomComponentId } from "@alliance/shared/forms/customComponents";
 import { serializeStoredFormDraft } from "@alliance/shared/forms/formDrafts";
 import {
   sourceAnswersLoadFailed,
@@ -5,12 +6,15 @@ import {
   withdrawFromAction,
 } from "@alliance/shared/lib/copy";
 import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
+import { makeFormResponse } from "@alliance/shared/lib/testFixtures";
 import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { testAuthUser } from "../../stories/testData";
 import { KORA_INTRO_LOAD_FAILED } from "../KoraActionIntro";
 import {
   card,
+  cityOnlySchema,
   FORM_ID,
   header,
   next,
@@ -21,10 +25,12 @@ import {
 } from "./TaskFlow.preview.testing";
 import {
   action,
+  draftSaves,
   DraftSource,
   draftWasRequested,
   holdDraft,
   holdMyLocation,
+  holdShareLink,
   holdSourceAnswers,
   holdVisibilityContext,
   refuseVisibilityContext,
@@ -32,6 +38,7 @@ import {
   setHistoryStatus,
   setNextForm,
   setServedTasks,
+  SHARE_LINK,
   taskSchema,
 } from "./TaskFlow.server.testing";
 import {
@@ -268,4 +275,141 @@ it("waits for the city the next form's first page names", async () => {
   release();
   await card();
   expect(screen.queryByText("Loading location...")).toBeNull();
+});
+
+it("draws an answer saved on another device beside a field that fills itself in, saving nothing over it", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, {
+    pages: [
+      {
+        id: "n1",
+        fields: [
+          taskSchema.pages[1].fields[1],
+          {
+            id: "share",
+            type: "input",
+            kind: "custom",
+            label: "Share",
+            componentId: CustomComponentId.ShareInfoPubliclyToggle,
+          },
+        ],
+      },
+    ],
+    outputViews: [],
+  });
+  const release = holdDraft({ ...otherDeviceDraft, pageIndex: 0 });
+  renderFlow();
+  await submitFlow();
+  await pause(300);
+  noCard();
+
+  release();
+  await card();
+  expect(screen.getByDisplayValue("Saved words")).toBeTruthy();
+  // Past the wait before an edit saves.
+  await pause(1700);
+  expect(draftSaves()).toEqual([]);
+});
+
+it("draws a guest visit's answers over an untouched draft on this device", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, { pages: [taskSchema.pages[1]], outputViews: [] });
+  const answers = { a: "Said as a guest" };
+  holdDraft({ source: DraftSource.Guest, formId: FORM_ID, answers })();
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(
+    queryKeys.linkedGuestDraft(FORM_ID),
+    makeFormResponse({ answers }),
+  );
+  renderFlow({ queryClient });
+  localStorage.setItem(
+    `form:${FORM_ID}:${FORM_ID}`,
+    serializeStoredFormDraft({
+      formData: {},
+      publicAnswers: {},
+      currentPageIndex: 0,
+      syncedUpdatedAt: null,
+    }),
+  );
+  await submitFlow();
+  await card();
+  expect(screen.getByDisplayValue("Said as a guest")).toBeTruthy();
+});
+
+it("waits for the share link the next form's first page names", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, {
+    pages: [
+      {
+        id: "n1",
+        fields: [
+          {
+            id: "link",
+            type: "input",
+            kind: "custom",
+            label: "Your link",
+            componentId: CustomComponentId.ShareUrl,
+            componentConfig: { invite: true },
+          },
+        ],
+      },
+    ],
+    outputViews: [],
+  });
+  const release = holdShareLink();
+  renderFlow();
+  await submitFlow();
+  await pause(300);
+  noCard();
+
+  release();
+  await card();
+  expect(screen.getByText(SHARE_LINK)).toBeTruthy();
+});
+
+it("takes the card back while answers that couldn't load are tried again", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, scoredSchema);
+  setHistoryStatus(500);
+  renderFlow();
+  await submitFlow();
+  await card();
+
+  const release = holdSourceAnswers();
+  act(() => void window.dispatchEvent(new Event("visibilitychange")));
+  await waitFor(noCard);
+  release();
+  await card();
+});
+
+describe("a Kora review whose intro only some members see", () => {
+  const kora = { ...next, taskKind: "kora_review" as const };
+  beforeEach(() => {
+    setServedTasks([action, kora]);
+    setNextForm(FORM_ID, cityOnlySchema);
+  });
+
+  it("waits for the values that pick its pages", async () => {
+    const release = holdVisibilityContext();
+    renderFlow();
+    await submitFlow();
+    await pause(300);
+    noCard();
+
+    release();
+    await card();
+    expect(screen.getByText("For members with a city")).toBeTruthy();
+  });
+
+  it("doesn't wait for them once the member has seen it", async () => {
+    const release = holdVisibilityContext();
+    renderFlow();
+    localStorage.setItem(
+      koraIntroSeenKey.member({ userId: testAuthUser.id, actionId: kora.id }),
+      "true",
+    );
+    await submitFlow();
+    await card();
+    release();
+  });
 });

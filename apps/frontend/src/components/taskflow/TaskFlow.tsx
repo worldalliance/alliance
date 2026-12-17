@@ -19,6 +19,7 @@ import {
 } from "@alliance/shared/forms/useTaskFlow";
 import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   useReopenLeftTask,
   useTaskFlowReturn,
@@ -187,6 +188,7 @@ export default function TaskFlow({
     position,
     onExit: () => void dismiss(),
   });
+  useHoldsDrawnCopy(flow.outline === null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { leaveTask, continueInto, continueHome } = useTaskFlowReturn();

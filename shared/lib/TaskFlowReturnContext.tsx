@@ -106,7 +106,7 @@ export function useReopenLeftTask(params: {
   actionId: number;
   onTaskPage: boolean;
   ready: boolean;
-  /** Whether the flow would open on the page its preview drew. A task left mid-flow doesn't wait for it, as this device holds its answers. */
+  /** Whether the flow would open on the page its preview drew. A task only left mid-flow doesn't wait for it, as this device holds its answers. */
   continueReady?: boolean;
   begin: () => void;
   onContinued?: () => void;

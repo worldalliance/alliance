@@ -1,7 +1,7 @@
 import { computeFormStorageKey } from "@alliance/shared/forms/formDrafts";
 import {
-  flowInputsSettled,
   formDrawingName,
+  formInputsSettled,
 } from "@alliance/shared/forms/useTaskFlow";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import {
@@ -69,8 +69,8 @@ const LoadedForm = ({
   const isLastPage = nextVisiblePageIndex === null;
   const isFirstPage = previousVisiblePageIndex === null;
 
-  const settled = flowInputsSettled(form);
-  useHoldsDrawnCopy(!settled && !form.visibilityFailed);
+  const settled = formInputsSettled(form);
+  useHoldsDrawnCopy(!settled);
 
   const blocked = formBlockedView(form, { showDetail, draft });
   const page = blocked ?? (

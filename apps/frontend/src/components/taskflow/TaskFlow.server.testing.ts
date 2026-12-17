@@ -86,6 +86,8 @@ export const readingOnlySchema = {
   outputViews: [],
 };
 
+export const SHARE_LINK = "https://alliance.example/s/abc";
+
 let serverAction = action;
 let servedTasks: ActionDto[] = [];
 let taskListRequests = 0;
@@ -102,6 +104,8 @@ let servedSchema: unknown = taskSchema;
 let submissions = 0;
 let submitStatus = 201;
 let draftSaveStatus = 200;
+let savedDrafts: unknown[] = [];
+let shareLinkHeld = Promise.resolve();
 let submitHeld = Promise.resolve();
 let visibilityContextHeld = Promise.resolve();
 let visibilityContextRequested = false;
@@ -191,8 +195,11 @@ export const serveTaskFlow = () => {
           source: DraftSource.OtherDevice,
           formId: params.id,
           draft: (answers) => ({
-            formId: 9,
-            actionId: 1,
+            formId: Number(params.id),
+            actionId:
+              servedTasks.find(
+                ({ taskFormId }) => String(taskFormId) === params.id,
+              )?.id ?? serverAction.id,
             formSnapshotId: 3,
             answers,
             publicAnswers: {},
@@ -200,10 +207,16 @@ export const serveTaskFlow = () => {
             updatedAt: "2026-10-25T00:00:00.000Z",
           }),
         }),
-      "PUT /tasks/formDraft/:id": () =>
-        draftSaveStatus === 200
+      "PUT /tasks/formDraft/:id": async ({ request }) => {
+        savedDrafts.push(await request.json());
+        return draftSaveStatus === 200
           ? Response.json({ updatedAt: "2026-10-26T00:00:00.000Z" })
-          : Response.json({ message: "nope" }, { status: draftSaveStatus }),
+          : Response.json({ message: "nope" }, { status: draftSaveStatus });
+      },
+      "POST /share-urls/get-share-link": async () => {
+        await shareLinkHeld;
+        return Response.json({ url: SHARE_LINK }, { status: 201 });
+      },
       "POST /tasks/submitForm/:id": async ({ request }) => {
         submissions += 1;
         await submitHeld;
@@ -283,6 +296,8 @@ export const serveTaskFlow = () => {
     submissions = 0;
     submitStatus = 201;
     draftSaveStatus = 200;
+    savedDrafts = [];
+    shareLinkHeld = Promise.resolve();
     submitHeld = Promise.resolve();
     taskListHeld = Promise.resolve();
     heldForm = null;
@@ -320,6 +335,18 @@ export const setSubmitStatus = (status: number) => {
 /** Sets the status a draft save answers with until the next test. */
 export const setDraftSaveStatus = (status: number) => {
   draftSaveStatus = status;
+};
+
+/** Every draft body saved since the test began. */
+export const draftSaves = () => savedDrafts;
+
+/** Holds share links until the returned release is called. */
+export const holdShareLink = () => {
+  let release = () => {};
+  shareLinkHeld = new Promise((resolve) => {
+    release = resolve;
+  });
+  return release;
 };
 
 /** Holds the task list's responses until the returned release is called. */

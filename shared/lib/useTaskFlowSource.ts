@@ -65,7 +65,7 @@ const previewPosition = (position: FlowPosition): FlowPosition => ({
 
 /**
  * The flow of `source` begun where the member left off, for a drawn copy of
- * its first screen. Counts as drawn once it has begun.
+ * its first screen. `drawn` once it has begun, and while nothing on it reloads.
  */
 export function usePreviewedFlow(params: {
   source: TaskFlowSource;
@@ -85,9 +85,11 @@ export function usePreviewedFlow(params: {
     position: previewPosition(position),
     onExit: noop,
   });
-  useReportReady(position.loaded && flowInputsSettled(form), flow.begin);
-  useHoldsDrawnCopy(!flow.open);
-  return flow;
+  const settled = flowInputsSettled(form);
+  useReportReady(position.loaded && settled, flow.begin);
+  const drawn = flow.open && settled;
+  useHoldsDrawnCopy(!drawn);
+  return { flow, drawn };
 }
 
 /** Calls `onReady` once, when `ready` first holds. */

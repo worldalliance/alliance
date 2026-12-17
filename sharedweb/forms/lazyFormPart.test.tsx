@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { DrawnCopy, DrawnPage } from "@alliance/shared/lib/drawnCopy";
+import { render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { holdChunkReloads } from "../lib/lazyOrReload";
@@ -40,5 +41,26 @@ describe("a lazy form part", () => {
     renderInForm(() => <Part />);
 
     expect(await screen.findByText("Form failed")).toBeTruthy();
+  });
+
+  it("keeps a drawn copy from counting as drawn until it loads", async () => {
+    const chunk = Promise.withResolvers<{ default: () => ReactNode }>();
+    const Part = lazyFormPart<object>(() => chunk.promise);
+    const drawn = { now: false };
+    render(
+      <DrawnPage
+        copy={DrawnCopy.First}
+        onDrawn={(now) => {
+          drawn.now = now;
+        }}
+      >
+        <Part />
+      </DrawnPage>,
+    );
+    expect(drawn.now).toBe(false);
+
+    chunk.resolve({ default: () => <p>The part</p> });
+    await waitFor(() => expect(drawn.now).toBe(true));
+    expect(screen.getByText("The part")).toBeTruthy();
   });
 });

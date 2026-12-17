@@ -177,7 +177,8 @@ export default function KoraIntroGate({
   const [hasPages, setHasPages] = useState<boolean | null>(
     introActionId === null ? true : null,
   );
-  useHoldsDrawnCopy(hasPages === null);
+  // Once seen, a review opens on its loading page whatever the intro has.
+  useHoldsDrawnCopy(open && hasPages === null);
   const ref = useRef<HTMLDivElement>(null);
   const drawnCopy = useDrawnCopy() !== null;
   const done = useCallback(() => {
@@ -254,16 +255,24 @@ function ActionIntroPages({
   if (failed) {
     return (
       open && (
-        <IntroLoadFailed
-          onClose={onDone}
-          onRetry={() => void failed.refetch()}
-          retrying={failed.isFetching}
-        />
+        <KeepDrawn name={koraPageName(actionId)} ready>
+          <IntroLoadFailed
+            onClose={onDone}
+            onRetry={() => void failed.refetch()}
+            retrying={failed.isFetching}
+          />
+        </KeepDrawn>
       )
     );
   }
   if (builtIn)
-    return open && <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
+    return (
+      open && (
+        <KeepDrawn name={koraPageName(actionId)} ready>
+          <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />
+        </KeepDrawn>
+      )
+    );
   if (schema === null) return open && <IntroLoading onClose={onDone} />;
   return (
     <FormIntroPages
@@ -313,7 +322,13 @@ function FormIntroPages({
   switch (status) {
     case KoraIntroStatus.Failed:
       return (
-        <IntroLoadFailed onClose={onDone} onRetry={onRetry} retrying={false} />
+        <KeepDrawn name={koraPageName(actionId)} ready>
+          <IntroLoadFailed
+            onClose={onDone}
+            onRetry={onRetry}
+            retrying={false}
+          />
+        </KeepDrawn>
       );
     case KoraIntroStatus.Loading:
       return <IntroLoading onClose={onDone} />;
