@@ -1,26 +1,24 @@
 import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
-import { useMemo } from "react";
-import { parseFormSchema } from "../parsed-dtos";
-import { useAction } from "./useAction";
-import { useTaskForm } from "./useTaskForm";
+import { type KoraForm, KoraFormStatus, useKoraForm } from "./useKoraForm";
 
 /**
  * Whether a Kora review action opens on the built-in intro pages rather than
- * its task form's, as the review's intro gate decides: null while loading, and
- * false when its details or form fail to load or this build can't read the form.
+ * its task form's: null while loading, and false when the form fails.
  */
-export function useKoraBuiltInIntro(actionId: number | null): boolean | null {
-  const action = useAction(actionId);
-  const taskFormId = action.data?.taskFormId ?? null;
-  const form = useTaskForm(taskFormId);
-  const failed =
-    (action.isError && !action.data) || (form.isError && !form.data);
-  return useMemo(() => {
-    if (failed) return false;
-    if (!action.data) return null;
-    if (taskFormId === null) return true;
-    if (!form.data) return null;
-    const schema = parseFormSchema(form.data.schema);
-    return schema !== null && !koraIntroHasContent(schema);
-  }, [failed, action.data, taskFormId, form.data]);
+export function showsBuiltInIntro(koraForm: KoraForm): boolean | null {
+  switch (koraForm.status) {
+    case KoraFormStatus.Loading:
+      return null;
+    case KoraFormStatus.Failed:
+      return false;
+    case KoraFormStatus.NoForm:
+      return true;
+    case KoraFormStatus.Ready:
+      return !koraIntroHasContent(koraForm.schema);
+    default:
+      throw new Error(`unknown status: ${koraForm satisfies never}`);
+  }
 }
+
+export const useKoraBuiltInIntro = (actionId: number | null) =>
+  showsBuiltInIntro(useKoraForm(actionId));

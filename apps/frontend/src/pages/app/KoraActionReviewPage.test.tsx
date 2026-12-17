@@ -22,6 +22,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { KORA_INTRO_LOAD_FAILED } from "../../components/KoraActionIntro";
 import {
   action,
   INTRO_KEY,
@@ -160,4 +161,16 @@ it.each([
   open("");
   fireEvent.click(await screen.findByRole("link", { name }));
   expect((await screen.findByTestId("where")).textContent).toBe(path);
+});
+
+it("doesn't tell the app the intro is seen when the member leaves one that couldn't load", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = [];
+  kora.introFormRefused = true;
+  open();
+  await screen.findByText(KORA_INTRO_LOAD_FAILED);
+  fireEvent.click(screen.getByRole("button", { name: KORA_INTRO_BACK }));
+  await screen.findByRole("button", { name: taskFlow.closeTask });
+  await pause();
+  expect(sent).not.toContain(KoraWebViewMessage.IntroSeen);
 });

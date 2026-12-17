@@ -128,6 +128,32 @@ test("shows only the pages before the review as its intro", async () => {
   await waitFor(() => expect(screen.queryByLabelText(QUESTION)).toBeNull());
 });
 
+test.each(["detailsRefused", "introFormRefused"] as const)(
+  "asks the wrap-up on trying again after %s",
+  async (refused) => {
+    kora[refused] = true;
+    await finished();
+    await screen.findByText(KORA_ACTION_COPY.wrapUpLoadFailed);
+    kora[refused] = false;
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByLabelText(QUESTION);
+  },
+);
+
+test("keeps the answer being typed when the wrap-up's form fails to refetch", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  const { queryClient } = renderTask(action);
+  await begin();
+  fireEvent.change(await screen.findByLabelText(QUESTION), {
+    target: { value: "Fine" },
+  });
+  kora.introFormRefused = true;
+  await act(() => queryClient.refetchQueries());
+  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  expect(screen.getByDisplayValue("Fine")).toBeTruthy();
+  expect(screen.queryByText(KORA_ACTION_COPY.wrapUpLoadFailed)).toBeNull();
+});
+
 test("says when the wrap-up can't load, and lets the member skip it", async () => {
   kora.introFormRefused = true;
   await finished();

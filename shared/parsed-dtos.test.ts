@@ -8,14 +8,19 @@ import {
   parseVisibilityValidatorResults,
 } from "./parsed-dtos";
 
-function withSilencedErrors<T>(fn: () => T): { value: T; logged: number } {
+function withSilencedErrors<T>(fn: () => T): {
+  value: T;
+  logged: number;
+  log: string;
+} {
   const original = console.error;
-  let logged = 0;
-  console.error = () => {
-    logged += 1;
+  const calls: unknown[][] = [];
+  console.error = (...args) => {
+    calls.push(args);
   };
   try {
-    return { value: fn(), logged };
+    const value = fn();
+    return { value, logged: calls.length, log: JSON.stringify(calls) };
   } finally {
     console.error = original;
   }
@@ -110,16 +115,24 @@ describe("parseFollowUpFormDto", () => {
 });
 
 describe("parseFormSchema", () => {
-  it("reads nothing from a form with a block this build doesn't know", () => {
-    const block = { id: "b", type: "display", kind: "hologram" };
-    const { value, logged } = withSilencedErrors(() =>
+  it("fails on a form with a block this build doesn't know, logging where but none of its words", () => {
+    const { value, log } = withSilencedErrors(() =>
       parseFormSchema({
-        pages: [{ id: "p", fields: [block] }],
+        pages: [
+          {
+            id: "p",
+            fields: [
+              { id: "t", type: "display", kind: "text", text: "Dear Sam" },
+              { id: "b", type: "display", kind: "hologram" },
+            ],
+          },
+        ],
         outputViews: [],
       }),
     );
-    expect(value).toBeNull();
-    expect(logged).toBe(1);
+    expect(R.isFailure(value)).toBe(true);
+    expect(log).toContain("pages.0.fields.1");
+    expect(log).not.toContain("Dear Sam");
   });
 });
 
@@ -141,10 +154,11 @@ describe("parseStoredFormSchema", () => {
   });
 
   it("reads nothing from a value without pages of fields", () => {
-    const { value, logged } = withSilencedErrors(() =>
-      parseStoredFormSchema({ pages: "nope" }),
+    const { value, logged, log } = withSilencedErrors(() =>
+      parseStoredFormSchema({ pages: "Dear Sam" }),
     );
     expect(value).toBeNull();
     expect(logged).toBe(1);
+    expect(log).not.toContain("Dear Sam");
   });
 });

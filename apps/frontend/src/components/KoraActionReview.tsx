@@ -81,6 +81,7 @@ export default function KoraActionReview(props: ReviewProps) {
           {...props}
           userId={userId}
           introOpen={intro.open}
+          introSeen={intro.seen}
           onInfo={intro.show}
           infoHidden={intro.infoHidden}
         />
@@ -105,6 +106,7 @@ function Review({
   onInfo,
   infoHidden,
   introOpen,
+  introSeen,
   next,
   onOver,
   onGoHome,
@@ -116,6 +118,7 @@ function Review({
   onInfo: () => void;
   infoHidden: boolean;
   introOpen: boolean;
+  introSeen: boolean;
 }) {
   const queryClient = useQueryClient();
   const [extra, setExtra] = useState(props.extra ?? false);
@@ -126,7 +129,7 @@ function Review({
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const over =
     query.data !== undefined && query.data.phase !== KoraReviewPhase.Reviewing;
-  useReportReady(!introOpen, onIntroSeen);
+  useReportReady(introSeen, onIntroSeen);
   // Asked once the review is over, so the answer counts the review just finished.
   const more = useKoraReviewMore({
     actionId,
