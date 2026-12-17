@@ -22,6 +22,10 @@ import {
   type ResolvedOptions,
 } from "@alliance/common/forms/formula-options";
 import {
+  formRandomizationKey,
+  type RandomizationKeyArgs,
+} from "@alliance/common/forms/randomization-key";
+import {
   emptyUserPropertyPresence,
   type UserPropertyPresence,
 } from "@alliance/common/forms/user-properties";
@@ -38,12 +42,10 @@ import {
 } from "@alliance/common/forms/visibility";
 import { useCallback, useEffect, useMemo } from "react";
 import {
-  formRandomizationKey,
   getFallbackVisiblePageIndex,
   getNextVisiblePageIndex,
   getPreviousVisiblePageIndex,
   getVisiblePageIndices,
-  type RandomizationKeyArgs,
 } from "./formrenderer";
 import { validateFieldValue as validateFieldValueShared } from "./forms/fieldValidation";
 import {

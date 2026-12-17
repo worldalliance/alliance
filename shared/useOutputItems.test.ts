@@ -10,15 +10,7 @@ const schema: FormSchema = {
   pages: [
     {
       id: "p1",
-      fields: [
-        {
-          id: "name",
-          type: "input",
-          kind: "text",
-          label: "Name",
-          output: { output: true },
-        },
-      ],
+      fields: [{ id: "name", type: "input", kind: "text", label: "Name" }],
     },
   ],
   outputViews: [
@@ -109,72 +101,6 @@ describe("useOutputItems", () => {
     const privately = { ...submission, publicAnswers: { name: false } };
     expect(values({ schema, submission: privately })).toEqual([]);
     expect(values({ schema, answers: { name: "Given" } })).toEqual([]);
-  });
-
-  it("shows the member their own answers whatever they shared", () => {
-    const privately = { ...submission, publicAnswers: { name: false } };
-    expect(values({ schema, submission: privately, ownView: true })).toEqual([
-      "Stored",
-    ]);
-    expect(
-      values({ schema, answers: { name: "Given" }, ownView: true }),
-    ).toEqual(["Given"]);
-  });
-
-  describe("for the member's own response", () => {
-    const sentence: FormSchema = {
-      ...schema,
-      outputViews: [
-        {
-          type: "default",
-          id: "v1",
-          blocks: [
-            {
-              id: "t",
-              type: "display",
-              kind: "text",
-              text: "I donated to #{org}.",
-            },
-          ],
-        },
-      ],
-      variables: [
-        {
-          name: "org",
-          inputs: { name: { kind: "field", fieldId: "name" } },
-          formula: "name",
-        },
-      ],
-    };
-
-    it("is empty when no output answer shows, as Activity draws nothing", () => {
-      expect(values({ schema: sentence, answers: {}, ownView: true })).toEqual(
-        [],
-      );
-    });
-
-    it("draws display blocks once an output answer shows", () => {
-      expect(
-        values({ schema: sentence, answers: { name: "Given" }, ownView: true }),
-      ).toEqual(["text"]);
-    });
-
-    it("ignores answers to questions not marked for output", () => {
-      const unmarked: FormSchema = {
-        ...sentence,
-        pages: [
-          {
-            id: "p1",
-            fields: [
-              { id: "name", type: "input", kind: "text", label: "Name" },
-            ],
-          },
-        ],
-      };
-      expect(
-        values({ schema: unmarked, answers: { name: "Given" }, ownView: true }),
-      ).toEqual([]);
-    });
   });
 
   it("is empty without a schema", () => {

@@ -21,16 +21,13 @@ export default function KoraActionOutput({
     <div className={className}>
       <TaskAnswersCard
         className="border border-zinc-200"
-        output={{ submission: kora.output }}
+        submission={kora.output}
         user={user}
       />
       {shareToggle && (
         <>
           <PublicToggleCheckbox
-            toggle={publicToggle({
-              privateByDefault: false,
-              sharePublicly: kora.sharePublicly,
-            })}
+            toggle={publicToggle(kora.sharePublicly)}
             disabled={false}
             onChange={kora.setSharePublicly}
           />

@@ -4,7 +4,7 @@ import {
   hasViewerCompletedAction,
   withOptimisticRelation,
 } from "@alliance/shared/lib/actionUtils";
-import { taskFlow } from "@alliance/shared/lib/copy";
+import { outputFieldPublicToggle, taskFlow } from "@alliance/shared/lib/copy";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { seedActions } from "@alliance/shared/lib/testing/seedActions";
@@ -234,6 +234,26 @@ it("shows the member's answers on completion as Activity draws them", async () =
   expect(screen.getByText("First impression")).toBeTruthy();
   expect(screen.getByDisplayValue("Helpful")).toBeTruthy();
   expect(screen.queryByText("Near the bay")).toBeNull();
+});
+
+it("shows no answers card on completion when the member kept their answer private", async () => {
+  setServedSchema(outputTaskSchema);
+  renderFlow();
+  await openFirstQuestionScreen();
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(
+    screen.getByRole("checkbox", {
+      name: outputFieldPublicToggle.hidePublicly,
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+  await screen.findByRole("heading", { name: taskFlow.complete });
+
+  expect(screen.queryByText(testAuthUser.name)).toBeNull();
+  expect(screen.queryByDisplayValue("Helpful")).toBeNull();
 });
 
 it("shows the form's completion subtitle in place of the default", async () => {

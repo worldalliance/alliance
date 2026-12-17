@@ -4,7 +4,7 @@ import {
 } from "@alliance/common/actionActivity";
 import { ExceptionEvent } from "@alliance/common/analytics";
 import { GUEST_HEADER } from "@alliance/common/guest";
-import { SubmitFormDto } from "@alliance/shared/client";
+import { FormResponseDto, SubmitFormDto } from "@alliance/shared/client";
 import { useFormulaSourcesRefetch } from "@alliance/shared/forms/useFormulaSourcesRefetch";
 import {
   formAlreadySubmitted,
@@ -17,8 +17,8 @@ import { useAuth } from "../lib/AuthContext";
 import { getStoredGuestToken, setStoredGuestToken } from "../lib/guestSession";
 
 /**
- * Submits a task form as the member or guest, resolving whether it was
- * accepted. It defers the completion: the caller marks the action completed
+ * Submits a task form as the member or guest, resolving to the saved response,
+ * or null when it wasn't accepted. It defers the completion: the caller marks the action completed
  * with `recordCompleted`.
  */
 export function useSubmitTaskForm(params: {
@@ -35,7 +35,9 @@ export function useSubmitTaskForm(params: {
   const { submit, recordCompleted: recordActionCompleted } =
     useTaskFormSubmission();
 
-  const submitTaskForm = async (data: SubmitFormDto): Promise<boolean> => {
+  const submitTaskForm = async (
+    data: SubmitFormDto,
+  ): Promise<FormResponseDto | null> => {
     setError(null);
 
     const storedGuestToken = isAuthenticated
@@ -48,33 +50,33 @@ export function useSubmitTaskForm(params: {
       guestToken: storedGuestToken,
       deferCompletion: true,
     });
-    if (response.response.ok) {
+    if (response.response.ok && response.data) {
       if (!isAuthenticated) {
         const issuedGuestToken = response.response.headers.get(GUEST_HEADER);
         if (issuedGuestToken && issuedGuestToken !== storedGuestToken) {
           await setStoredGuestToken(issuedGuestToken);
         }
       }
-      return true;
+      return response.data;
     }
     if (formAlreadySubmitted(response)) {
       setError(FORM_ALREADY_SUBMITTED);
       onAlreadySubmitted();
-      return false;
+      return null;
     }
     if (memberActionDeadlinePassed(response)) {
       setError(MEMBER_ACTION_DEADLINE_PASSED);
       onDeadlinePassed();
-      return false;
+      return null;
     }
-    if (refetchIfSourcesChanged(response)) return false;
+    if (refetchIfSourcesChanged(response)) return null;
     console.error(response.error);
     captureException(ExceptionEvent.FormSubmitError, response.error, {
       actionId,
       $exception_fingerprint: "FormSubmitError",
     });
     setError("Failed to submit action.");
-    return false;
+    return null;
   };
 
   /** Marks the action completed in cached lists, which can unmount the form. */

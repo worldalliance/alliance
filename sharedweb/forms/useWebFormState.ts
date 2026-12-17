@@ -341,6 +341,8 @@ export function useWebFormState({
     previousAnswerSchemas,
     userLocation,
     publicAnswers,
+    visibilityValidatorResults: visibilityValidators.results,
+    deviceType,
     setPublicAnswer,
     currentPageIndex,
     setCurrentPageIndex,

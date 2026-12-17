@@ -2,18 +2,25 @@
 
 ## Cause
 
-The success screen resolved the output view on the client from the live form and the just-submitted answers, with two differences from Activity (agent decision, from reading the code):
+The success screen resolved the output view on the client from the live form and the just-submitted answers, while Activity posts what the server builds from the saved response (agent decision, from reading the code). They differed in four ways:
 
-- It passed `plain` to `OutputRenderer`, which drew each answer as bare text without its question. Activity draws a `field`-format block through `RenderField`, so a radio shows its question, options and choice.
-- Activity's server (`ActivityOutputService.buildOutputFormResponse`) posts no output when no answer to a question marked for output is shown. The client had no such check, so an output view of display blocks alone, such as a sentence interpolating a blank answer, still drew a card.
+- The success screen drew answers as bare text (`plain` mode), so a radio read "Yes" without its question. Activity draws a `field`-format block through `RenderField`.
+- The server posts nothing unless an answer to a question marked for output is given and public. The client had no such check, so it drew cards Activity never posts, such as a sentence interpolating a blank answer, or a view whose questions aren't marked for output.
+- The success screen showed answers the member kept private (`ownView`).
+- It used no saved visibility-validator results, device type, random-input seed or saved formula choices.
 
 ## Fix
 
-- The rule "no shown output answer, no output" moves from the server into `outputAnswers` in `common/src/forms/output-resolution.ts`, used by both the server and `useOutputItems`, so the two can't drift.
-- `useOutputItems` applies it when `ownView` is set, which now marks a member's own raw response. Callers pass `ownView` explicitly instead of `TaskAnswersCard` forcing it, because Kora's output is built by the server as display blocks alone with no answers and has already passed the server's check; forcing the rule on it would hide it.
-- `plain` mode is removed from the web and mobile renderers and answer cards, with `plainAnswer`, since nothing else used it. This reverses the earlier choice to show completion answers as plain text (commit 00ba04fd5 and follow-ups).
+The evidence for the cause and the fix is in `EVIDENCE.md`.
+
+- The server's builder moves into `postedOutput` in `common/src/forms/posted-output.ts`. Activity's `ActivityOutputService` and both success screens call it, so the two can't drift apart.
+- A live flow's success screen draws the response the submit call returns (`submitTaskForm` now resolves to it); the action page's completed card draws `completedFormResponse` the same way. A preview, which saves nothing, builds the response from the flow's own answers, public flags, validator results, device and resolved options (`completionSubmission` in `shared/forms/postedOutput.ts`).
+- `ownView` and `plain` mode are removed, with `plainAnswer`, since nothing else used them. This reverses the earlier choice to show completion answers as plain text (commit 00ba04fd5 and follow-ups).
+- Activity now resolves a `random` input with the submitter's randomization key, so a posted sentence shows the pick the member saw, as their own screens do.
+- Kora's output is already built by the server as display blocks alone, so its card draws it as it comes.
+- `publicToggle` always offers "Don't show my response to other members", checked while the answer is kept; `privateByDefault` now only sets the starting value, through `useFormSchemaMaps`.
 
 ## Assumptions
 
-- The success screen still shows the member their own answers that they chose not to post to Activity (`ownView`, reconstructed from existing code). The user asked for a match with what is posted; hiding a member's private answers from themself on their own success screen is a product change left for the user to decide.
-- The success screen still resolves from the live form and client answers rather than the stored response, so it uses no saved visibility-validator results, device type, random-input seed or saved formula choices (reconstructed from existing code). Forms whose output depends on those can still differ from Activity; rendering from the stored response needs the submit call to return it.
+- The success screen reads `schemaSnapshot` as the server sends it to the member (`memberSnapshotSchema`), while Activity reads the snapshot as stored (reconstructed from existing code). They differ only for forms with per-member content, such as a row list.
+- No code in the server, admin or agent skills creates an output view; one exists only when it is in the form's schema. "Follow up on your climate action plan records request" (form 177) has had one since its first snapshot, drawing a question not marked for output, so with this fix it draws nothing.

@@ -3,15 +3,11 @@ import {
   type DeviceVisibilityTarget,
 } from "@alliance/common/forms/device";
 import type { FormSchema, FormValue } from "@alliance/common/forms/form-schema";
-import {
-  isOutputAnswerShown,
-  outputAnswers,
-} from "@alliance/common/forms/output-resolution";
+import { formRandomizationKey } from "@alliance/common/forms/randomization-key";
 import type { VisibilityValidatorResults } from "@alliance/common/forms/visibility";
 import { R } from "@alliance/common/result";
 import { useMemo } from "react";
 import type { FormResponseDto, FormResponseOutputDto } from "./client";
-import { formRandomizationKey } from "./formrenderer";
 import { resolveOutputItems, type ResolvedOutputItem } from "./outputrenderer";
 import { parseVisibilityValidatorResults } from "./parsed-dtos";
 
@@ -25,11 +21,6 @@ export type OutputSource = {
   deviceType?: DeviceVisibilityTarget;
   /** The member who submitted `submission`, whose pick a `random` input shows. */
   submitterId?: number;
-  /**
-   * The member's own response, drawn as Activity posts it except that their
-   * private answers show too.
-   */
-  ownView?: boolean;
 };
 
 type SubmissionWithPublicAnswers =
@@ -45,7 +36,6 @@ export function useOutputItems({
   validatorResults,
   deviceType,
   submitterId,
-  ownView = false,
 }: OutputSource): ResolvedOutputItem[] {
   const effectiveSchema =
     schema ?? (submission?.schemaSnapshot as unknown as FormSchema | undefined);
@@ -74,18 +64,8 @@ export function useOutputItems({
   const resolvedDeviceType =
     deviceType ??
     deviceVisibilityTargetSchema.safeParse(submission?.deviceType).data;
-  const storedPublicAnswers = (
-    submission as SubmissionWithPublicAnswers | undefined
-  )?.publicAnswers;
-  const resolvedPublicAnswers = useMemo(
-    () =>
-      ownView
-        ? Object.fromEntries(
-            Object.keys(resolvedAnswers).map((fieldId) => [fieldId, true]),
-          )
-        : storedPublicAnswers,
-    [ownView, resolvedAnswers, storedPublicAnswers],
-  );
+  const publicAnswers = (submission as SubmissionWithPublicAnswers | undefined)
+    ?.publicAnswers;
   const randomizationKey =
     submission && submitterId !== undefined
       ? formRandomizationKey({
@@ -94,27 +74,27 @@ export function useOutputItems({
         })
       : undefined;
 
-  return useMemo(() => {
-    if (!effectiveSchema) return [];
-    const params = {
-      schema: effectiveSchema,
-      answers: resolvedAnswers,
-      validatorResults: resolvedValidatorResults,
-      deviceType: resolvedDeviceType,
-      publicAnswers: resolvedPublicAnswers,
-    };
-    // Activity posts nothing for a response with no shown output answer. An
-    // output the server built, Kora's included, has already passed this.
-    if (ownView && !outputAnswers(params).some(isOutputAnswerShown)) return [];
-    return resolveOutputItems({ ...params, viewId, randomizationKey }).items;
-  }, [
-    ownView,
-    effectiveSchema,
-    resolvedAnswers,
-    viewId,
-    resolvedValidatorResults,
-    resolvedDeviceType,
-    resolvedPublicAnswers,
-    randomizationKey,
-  ]);
+  return useMemo(
+    () =>
+      effectiveSchema
+        ? resolveOutputItems({
+            schema: effectiveSchema,
+            answers: resolvedAnswers,
+            viewId,
+            validatorResults: resolvedValidatorResults,
+            deviceType: resolvedDeviceType,
+            publicAnswers,
+            randomizationKey,
+          }).items
+        : [],
+    [
+      effectiveSchema,
+      resolvedAnswers,
+      viewId,
+      resolvedValidatorResults,
+      resolvedDeviceType,
+      publicAnswers,
+      randomizationKey,
+    ],
+  );
 }

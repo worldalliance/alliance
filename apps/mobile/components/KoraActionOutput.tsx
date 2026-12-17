@@ -12,7 +12,7 @@ export default function KoraActionOutput({ actionId }: { actionId: number }) {
     <View>
       <TaskAnswersCard
         className="border border-zinc-200"
-        output={{ submission: kora.output }}
+        submission={kora.output}
         user={user}
       />
     </View>

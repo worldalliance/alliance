@@ -318,6 +318,7 @@ it("opens a submitted response read-only, with the member's answers", async () =
           formSnapshotId: 3,
           schemaSnapshot: taskSchema,
           answers: { a: "Helpful" },
+          publicAnswers: { a: true },
         })}
         action={action}
       />
@@ -349,6 +350,7 @@ it("shows a submitted task's answers card under its View task button", async () 
           createdAt: completedAt,
           schemaSnapshot: outputTaskSchema,
           answers: { a: "Helpful" },
+          publicAnswers: { a: true },
         })}
         action={action}
       />
@@ -402,6 +404,7 @@ it("resolves a random-backed variable in the answers card it shows", async () =>
             ],
           },
           answers: { a: "Helpful" },
+          publicAnswers: { a: true },
         })}
         action={action}
       />

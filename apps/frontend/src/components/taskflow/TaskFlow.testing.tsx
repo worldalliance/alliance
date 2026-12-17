@@ -1,4 +1,4 @@
-import type { ActionDto } from "@alliance/shared/client";
+import type { ActionDto, SubmitFormDto } from "@alliance/shared/client";
 import { taskFlow, taskFlowFallbackTitle } from "@alliance/shared/lib/copy";
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
@@ -20,6 +20,7 @@ import {
   useNavigate,
   type NavigateFunction,
 } from "react-router";
+import { z } from "zod";
 import { AuthContext, type AuthContextType } from "../../lib/AuthContext";
 import {
   ImmersiveTone,
@@ -137,6 +138,20 @@ const serveHeldDraft = async (
   return Response.json({ draft: draft(heldDraft.answers) });
 };
 
+/** The response the server saves for a submit, as it sends it back. */
+const savedResponse = async (request: Request) => {
+  const body: SubmitFormDto = await request.json();
+  return makeFormResponse({
+    formId: 9,
+    formSnapshotId: body.formSnapshotId,
+    answers: body.answers,
+    publicAnswers: body.publicAnswers ?? {},
+    deviceType: body.deviceType ?? null,
+    visibilityValidatorResults: body.visibilityValidatorResults ?? {},
+    schemaSnapshot: z.record(z.string(), z.unknown()).parse(servedSchema),
+  });
+};
+
 /** Serves the flow's task form and action for every test in the calling file,
  * resetting the served schema and action, the submission count and the
  * submit's status before each test. Call at file scope. */
@@ -168,16 +183,16 @@ export const serveTaskFlow = () => {
         draftSaveStatus === 200
           ? Response.json({ updatedAt: "2026-10-26T00:00:00.000Z" })
           : Response.json({ message: "nope" }, { status: draftSaveStatus }),
-      "POST /tasks/submitForm/:id": async () => {
+      "POST /tasks/submitForm/:id": async ({ request }) => {
         submissions += 1;
         await submitHeld;
         return submitStatus === 201
-          ? Response.json(makeFormResponse(), { status: 201 })
+          ? Response.json(await savedResponse(request), { status: 201 })
           : Response.json({ message: "nope" }, { status: submitStatus });
       },
-      "POST /tasks/submitPublicForm/:id": () => {
+      "POST /tasks/submitPublicForm/:id": async ({ request }) => {
         submissions += 1;
-        return Response.json(makeFormResponse(), { status: 201 });
+        return Response.json(await savedResponse(request), { status: 201 });
       },
       "GET /user/mylocation": () => Response.json({ city: null }),
       "GET /auth/me": () => Response.json({ user: testAuthUser }),

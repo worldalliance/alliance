@@ -1,28 +1,30 @@
-import { type UserDto } from "@alliance/shared/client";
+import {
+  type FormResponseOutputDto,
+  type UserDto,
+} from "@alliance/shared/client";
 import { formatTime } from "@alliance/shared/lib/utils";
 import { cn } from "@alliance/shared/styles/util";
-import {
-  useOutputItems,
-  type OutputSource,
-} from "@alliance/shared/useOutputItems";
+import { useOutputItems } from "@alliance/shared/useOutputItems";
 import { View, type ViewProps } from "react-native";
 import OutputRenderer from "../OutputRenderer";
 import ProfileImage from "../ProfileImage";
 import Text, { FontWeight } from "../system/Text";
 
-/** The member's answers through the form's output view, as Activity draws them; nothing when it shows nothing. */
+/** The member's completion as Activity posts it; nothing when it posts nothing. */
 export default function TaskAnswersCard({
-  output,
+  submission,
   user,
   completedAt,
   className,
   ...props
 }: ViewProps & {
-  output: OutputSource;
+  /** What Activity posts, as `postedSubmission` builds it. */
+  submission: FormResponseOutputDto | null;
   user: Omit<UserDto, "email"> | undefined;
   completedAt?: string;
 }) {
-  const outputItems = useOutputItems(output);
+  const source = { submission, submitterId: user?.id };
+  const outputItems = useOutputItems(source);
   if (outputItems.length === 0) return null;
 
   return (
@@ -48,7 +50,7 @@ export default function TaskAnswersCard({
           </View>
         </View>
       ) : null}
-      <OutputRenderer {...output} />
+      <OutputRenderer {...source} />
     </View>
   );
 }
