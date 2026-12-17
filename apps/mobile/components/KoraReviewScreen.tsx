@@ -41,7 +41,8 @@ type ReviewProps = {
   onClose: () => void;
   /** The member's next task, offered once the review is over. */
   next: OfferedTask | NoNextTask;
-  /** Hears whether the page shows its completion screen. */
+  /** Whether the page shows its completion screen, as `onOver` heard. */
+  over: boolean;
   onOver: (over: boolean) => void;
   /** Goes to the tasks page, which the review has swept itself away over. */
   onGoHome: () => void;
@@ -103,6 +104,7 @@ function KoraReviewScreen({
   extra,
   onClose,
   next,
+  over,
   onOver,
   onGoHome,
   onInvite,
@@ -171,7 +173,12 @@ function KoraReviewScreen({
   // The card reaches the foot of the screen itself.
   const hasCard = typeof next === "object" || leadsHome(next);
   return (
-    <CompletionSurface next={next} actionId={actionId} onGoHome={onGoHome}>
+    <CompletionSurface
+      next={next}
+      actionId={actionId}
+      complete={over}
+      onGoHome={onGoHome}
+    >
       <View
         className="flex-1 bg-white"
         style={{

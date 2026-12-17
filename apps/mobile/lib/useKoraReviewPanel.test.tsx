@@ -1,12 +1,10 @@
 import { koraActionReviewPath } from "@alliance/common/kora";
-import { actionStore } from "@alliance/shared/lib/actionStore";
 import {
   TaskFlowReturnProvider,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
-import { seedActions } from "@alliance/shared/lib/testing/seedActions";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import * as expoRouter from "expo-router";
@@ -53,7 +51,7 @@ const setup = ({ onTaskPage = true } = {}) => {
     .mockReturnValue(onTaskPage ? { id: String(ACTION_ID) } : {});
   const dismissTo = jest.spyOn(expoRouter.router, "dismissTo");
   const push = jest.spyOn(expoRouter.router, "push");
-  const { client, wrapper: Queries } = queryWrapper();
+  const { wrapper: Queries } = queryWrapper();
   const { result } = renderHook(
     () => ({
       panel: useKoraReviewPanel({ actionId: ACTION_ID, ready: true }),
@@ -67,7 +65,7 @@ const setup = ({ onTaskPage = true } = {}) => {
       ),
     },
   );
-  return { client, dismissTo, push, result };
+  return { dismissTo, push, result };
 };
 
 afterEach(() => jest.restoreAllMocks());
@@ -105,6 +103,8 @@ it("offers the next task only once the review is over, then opens it behind a co
   await waitFor(() => expect(offered()?.action.id).toBe(7));
   act(() => offered()?.onOpen());
   expect(result.current.panel.open).toBeNull();
+  // Still there to draw while the modal goes.
+  expect(offered()?.action.id).toBe(7);
   expect(result.current.flow.continuingActionId).toBe(7);
   expect(push).toHaveBeenCalledWith("/actions/7");
   expect(dismissTo).not.toHaveBeenCalled();
@@ -151,14 +151,6 @@ it("loads the next task while the review is open", async () => {
   act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
   await waitFor(() => expect(asked).toContain("form 12"));
   expect(asked).toContain("action 7");
-});
-
-it("marks the review completed in the app's list as it goes to the tasks page", () => {
-  const { client, result } = setup();
-  seedActions(client, [review]);
-  act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
-  act(() => result.current.panel.goHome());
-  expect(actionStore(client).get(ACTION_ID)?.userRelation).toBe("completed");
 });
 
 it("reloads the list once as it goes to the tasks page", async () => {

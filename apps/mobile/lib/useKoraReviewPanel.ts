@@ -1,10 +1,6 @@
 import { koraActionReviewPath } from "@alliance/common/kora";
-import {
-  useInvalidateActions,
-  useRecordActionRelation,
-} from "@alliance/shared/lib/actionsListPage";
+import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
-import { currentSession } from "@alliance/shared/lib/sessionStores";
 import {
   useReopenLeftTask,
   useTaskFlowReturn,
@@ -34,7 +30,6 @@ export function useKoraReviewPanel({
   const [inPlace, setInPlace] = useState(false);
   const queryClient = useQueryClient();
   const invalidateActions = useInvalidateActions();
-  const recordRelation = useRecordActionRelation();
   const { continueInto, continueHome } = useTaskFlowReturn();
   const pathname = usePathname();
   const isFocused = useIsFocused();
@@ -48,11 +43,14 @@ export function useKoraReviewPanel({
     onContinued: () => setInPlace(true),
   });
   const [over, setOver] = useState(false);
-  const next = useNextTask({
+  const pick = useNextTask({
     finishedActionId: actionId,
     loads: open !== null,
     complete: over,
   });
+  // iOS keeps drawing the modal as it slides away, so its card stays with it.
+  const [shownPick, setShownPick] = useState(pick);
+  if (open !== null && pick !== shownPick) setShownPick(pick);
   const leave = () => {
     setOpen(null);
     setInPlace(false);
@@ -63,6 +61,7 @@ export function useKoraReviewPanel({
   };
   // A cover takes over from the review until the next task's flow opens.
   const openTask = (nextActionId: number) => {
+    if (open === null) return;
     continueInto(nextActionId);
     leave();
     invalidateActions();
@@ -73,7 +72,8 @@ export function useKoraReviewPanel({
     setOpen,
     inPlace,
     /** The member's next task, offered once the review page says it is `over`. */
-    next: offerNext(next, openTask),
+    next: offerNext(shownPick, openTask),
+    over,
     onOver: setOver,
     close: () => {
       leave();
@@ -93,14 +93,10 @@ export function useKoraReviewPanel({
     },
     // A cover shows the tasks page while the review goes and the app moves there.
     goHome: () => {
-      // The app's own list may not have the completion yet; recording it reloads the list.
-      recordRelation({
-        actionId,
-        relation: "completed",
-        session: currentSession(queryClient),
-      });
+      if (open === null) return;
       continueHome();
       leave();
+      invalidateActions();
       if (pathname !== "/") router.dismissTo("/");
     },
   };

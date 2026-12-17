@@ -23,6 +23,17 @@ it("shows on the first mount only, until used", async () => {
   expect(first.result.current.showing).toBe(false);
 });
 
+it("stays hidden when used before storage answers, and counts as seen", async () => {
+  const { items, storage } = memoryStorage();
+  const answer = Promise.withResolvers<string | null>();
+  const slow: HintStorage = { ...storage, getItem: () => answer.promise };
+  const hook = renderHook(() => useOnceHint({ key: "hint", storage: slow }));
+  act(() => hook.result.current.used());
+  await act(async () => answer.resolve(null));
+  expect(hook.result.current.showing).toBe(false);
+  expect(items.get("hint")).toBe("1");
+});
+
 it("neither shows nor counts as seen until enabled", async () => {
   const { items, storage } = memoryStorage();
   const hook = renderHook(() =>

@@ -43,6 +43,7 @@ export default function KoraActionTask({
     setOpen,
     inPlace,
     next,
+    over,
     onOver,
     close,
     goHome,
@@ -126,6 +127,7 @@ export default function KoraActionTask({
         actionId={action.id}
         extra={open !== actionPath}
         next={next}
+        over={over}
         onOver={onOver}
         opensInPlace={inPlace}
         onClose={close}

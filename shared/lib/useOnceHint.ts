@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type FlowPositionStorage } from "../forms/useFlowPosition";
 
 export const SWIPE_HINT_KEY = "next-task-swipe-hint";
@@ -22,14 +22,16 @@ export function useOnceHint(params: {
 }): OnceHint {
   const { key, storage, enabled = true } = params;
   const [showing, setShowing] = useState(false);
+  const usedSinceAsked = useRef(false);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
+    usedSinceAsked.current = false;
     storage
       .getItem(key)
       .then((seen) => {
         if (!live || seen !== null) return;
-        setShowing(true);
+        setShowing(!usedSinceAsked.current);
         return storage.setItem(key, "1");
       })
       .catch((error: unknown) =>
@@ -39,6 +41,9 @@ export function useOnceHint(params: {
       live = false;
     };
   }, [key, storage, enabled]);
-  const used = useCallback(() => setShowing(false), []);
+  const used = useCallback(() => {
+    usedSinceAsked.current = true;
+    setShowing(false);
+  }, []);
   return { showing, used };
 }

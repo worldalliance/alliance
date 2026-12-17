@@ -6,7 +6,7 @@ import {
 } from "@alliance/shared/lib/useNextTask";
 import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -27,12 +27,15 @@ import TasksHomePreview from "./TasksHomePreview";
 export default function CompletionSurface({
   next,
   actionId,
+  complete = true,
   onGoHome,
   children,
 }: {
   next: OfferedTask | NoNextTask;
   /** The task this screen completes. */
   actionId: number;
+  /** Whether `children` is on its completion screen; the swipe hint ends when it leaves it. */
+  complete?: boolean;
   /** Takes the member to their tasks page from the card shown when none are left. */
   onGoHome: () => void;
   children: ReactNode;
@@ -50,6 +53,8 @@ export default function CompletionSurface({
     storage: AsyncStorage,
     enabled: drawn,
   });
+  const { used: endHint } = hint;
+  useEffect(() => (complete ? endHint : undefined), [complete, endHint]);
   const offered = typeof next === "object" ? next : null;
   const sweeps = leadsHome(next);
   return (
