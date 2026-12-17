@@ -1,17 +1,13 @@
 import {
-  KORA_BELOW_READY_EVENT,
   KORA_CLOSE_REQUEST_EVENT,
   KORA_CLOSE_SAVE_TIMEOUT_MS,
   KoraWebViewMessage,
-  type KoraBelowReady,
 } from "@alliance/common/kora";
-import { SWIPE_HINT_KEY } from "@alliance/shared/lib/useOnceHint";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, jest, test } from "bun:test";
 import {
   KoraCloseState,
   registerKoraWebViewFlush,
-  useKoraAppBelow,
   useKoraCloseState,
   useKoraWebViewClose,
   useKoraWebViewKeyboard,
@@ -99,51 +95,6 @@ test("freezes the page while it saves, closing once however often it's asked", a
   expect(sent).toEqual([KoraWebViewMessage.Ready, KoraWebViewMessage.Close]);
   unregister();
   content.remove();
-});
-
-test("fades the frozen page, except over a page the app has drawn beneath it", async () => {
-  inApp();
-  const content = page();
-  const { result, unmount } = renderHook(() => useKoraWebViewClose(true));
-  result.current?.();
-  expect(content.style.opacity).toBe("0.6");
-  unmount();
-  expect(content.style.opacity).toBe("");
-
-  content.dataset.revealsApp = "true";
-  const over = renderHook(() => useKoraWebViewClose(true));
-  over.result.current?.();
-  expect(content.inert).toBe(true);
-  expect(content.style.opacity).toBe("");
-  over.unmount();
-  content.remove();
-});
-
-test("shares the swipe hint's record with the app", async () => {
-  localStorage.removeItem(SWIPE_HINT_KEY);
-  const sent = inApp();
-  const { result } = renderHook(() =>
-    useKoraAppBelow(KoraWebViewMessage.NextHome),
-  );
-  const answer = (swipeHintSeen: boolean) =>
-    act(
-      () =>
-        void window.dispatchEvent(
-          new CustomEvent<KoraBelowReady>(KORA_BELOW_READY_EVENT, {
-            detail: { message: KoraWebViewMessage.NextHome, swipeHintSeen },
-          }),
-        ),
-    );
-  const { hintStorage } = result.current;
-  answer(false);
-  expect(result.current.ready).toBe(true);
-  expect(await hintStorage.getItem(SWIPE_HINT_KEY)).toBeNull();
-  answer(true);
-  expect(await hintStorage.getItem(SWIPE_HINT_KEY)).not.toBeNull();
-
-  await hintStorage.setItem(SWIPE_HINT_KEY, "1");
-  expect(sent).toContain(KoraWebViewMessage.HintShown);
-  localStorage.removeItem(SWIPE_HINT_KEY);
 });
 
 test("says it's saving once the save takes a second", async () => {

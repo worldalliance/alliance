@@ -1,13 +1,9 @@
 import {
-  KORA_BELOW_READY_EVENT,
   KORA_CLOSE_REQUEST_EVENT,
   KORA_CLOSE_SAVE_TIMEOUT_MS,
-  koraBelowReadySchema,
   KoraWebViewMessage,
 } from "@alliance/common/kora";
-import { type HintStorage } from "@alliance/shared/lib/useOnceHint";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { localFlowStorage } from "../components/taskflow/localFlowStorage";
+import { useEffect, useSyncExternalStore } from "react";
 
 declare global {
   interface Window {
@@ -19,10 +15,8 @@ declare global {
 // The mobile app's development web build shows the page in a frame instead.
 const inDevFrame = () => import.meta.env.DEV && window.parent !== window;
 
-const post = (message: KoraWebViewMessage) => postKoraWebViewMessage(message);
-
-/** Tells the mobile app showing the page something; `KoraWebViewMessage` holds what it can be told. */
-export const postKoraWebViewMessage = (message: string) => {
+/** Tells the mobile app showing the page something. */
+export const postKoraWebViewMessage = (message: KoraWebViewMessage) => {
   if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(message);
   else window.parent.postMessage(message, "*");
 };
@@ -110,18 +104,16 @@ const freeze = () => {
       return status && element.contains(status) ? outside(element) : [element];
     });
   frozen = outside(document.body);
-  // Faded, a screen the app has drawn a page beneath would let it through.
-  const fades = document.querySelector("[data-reveals-app]") === null;
   for (const element of frozen) {
     element.inert = true;
-    if (fades) element.style.opacity = "0.6";
+    element.style.opacity = "0.6";
   }
 };
 
 export const closeKoraWebViewNow = () => {
   freeze();
   setCloseState(KoraCloseState.Closed);
-  post(KoraWebViewMessage.Close);
+  postKoraWebViewMessage(KoraWebViewMessage.Close);
 };
 
 // Bumped when a page's close goes away, so its pending attempt doesn't act on the next page.
@@ -194,70 +186,26 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   );
   useEffect(() => {
     if (!inApp || !shown) return;
-    post(KoraWebViewMessage.Ready);
+    postKoraWebViewMessage(KoraWebViewMessage.Ready);
     // Android's back leaves fullscreen video before it leaves the review.
     const onRequest = () => {
-      post(KoraWebViewMessage.CloseHandled);
+      postKoraWebViewMessage(KoraWebViewMessage.CloseHandled);
       void (document.fullscreenElement
         ? document.exitFullscreen()
         : closeKoraWebView());
     };
     window.addEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
     // A reload, a redirect or a failed load replaces the page without unmounting it.
-    const onPageHide = () => post(KoraWebViewMessage.Gone);
+    const onPageHide = () => postKoraWebViewMessage(KoraWebViewMessage.Gone);
     window.addEventListener("pagehide", onPageHide);
     return () => {
       window.removeEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
       window.removeEventListener("pagehide", onPageHide);
       resetClose();
-      post(KoraWebViewMessage.Gone);
+      postKoraWebViewMessage(KoraWebViewMessage.Gone);
     };
   }, [inApp, shown]);
   return inApp ? () => void closeKoraWebView() : null;
-}
-
-export type KoraAppBelow = {
-  /** Whether the app has drawn the page the end of the review leads to. */
-  ready: boolean;
-  /** The swipe hint's record, shared with the app. Answers rightly once `ready`. */
-  hintStorage: HintStorage;
-};
-
-/**
- * Posts `message`, which names the page the end of the review leads to, for
- * the mobile app to draw beneath its WebView. The app's development web build
- * can't answer, so it counts as ready.
- */
-export function useKoraAppBelow(message: string | null): KoraAppBelow {
-  const [drawn, setDrawn] = useState<string | null>(null);
-  const hintSeenInApp = useRef(false);
-  const [hintStorage] = useState<HintStorage>(() => ({
-    getItem: async (key) =>
-      hintSeenInApp.current ? "1" : localFlowStorage.getItem(key),
-    setItem: (key, value) => {
-      post(KoraWebViewMessage.HintShown);
-      return localFlowStorage.setItem(key, value);
-    },
-  }));
-  useEffect(() => {
-    if (message === null) return;
-    const onReady = (event: Event) => {
-      if (!(event instanceof CustomEvent)) return;
-      const answer = koraBelowReadySchema.safeParse(event.detail);
-      if (!answer.success || answer.data.message !== message) return;
-      hintSeenInApp.current = answer.data.swipeHintSeen;
-      setDrawn(message);
-    };
-    window.addEventListener(KORA_BELOW_READY_EVENT, onReady);
-    postKoraWebViewMessage(message);
-    return () => window.removeEventListener(KORA_BELOW_READY_EVENT, onReady);
-  }, [message]);
-  return {
-    ready:
-      message !== null &&
-      (drawn === message || window.ReactNativeWebView === undefined),
-    hintStorage,
-  };
 }
 
 /**

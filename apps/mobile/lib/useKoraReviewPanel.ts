@@ -9,7 +9,7 @@ import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
-import { useNextTask } from "@alliance/shared/lib/useNextTask";
+import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   router,
@@ -46,39 +46,43 @@ export function useKoraReviewPanel({
     begin: () => setOpen(koraActionReviewPath(actionId)),
     onContinued: () => setInPlace(true),
   });
-  // The page offers the next task by the same pick; loading it here too readies
-  // the app's own copy of that task's first page, which shows after the swipe.
-  useNextTask({
+  const [over, setOver] = useState(false);
+  const next = useNextTask({
     finishedActionId: actionId,
     loads: open !== null,
-    complete: false,
+    complete: over,
   });
   const leave = () => {
     setOpen(null);
     setInPlace(false);
+    setOver(false);
     void queryClient.invalidateQueries({
       queryKey: queryKeys.koraActionProgress(actionId),
     });
-    // The reviews may have completed the action or the member withdrawn from it.
+  };
+  // A cover takes over from the review until the next task's flow opens.
+  const openTask = (nextActionId: number) => {
+    continueInto(nextActionId);
+    leave();
     invalidateActions();
+    router.push(`/actions/${nextActionId}`);
   };
   return {
     open,
     setOpen,
     inPlace,
+    /** The member's next task, offered once the review page says it is `over`. */
+    next: offerNext(next, openTask),
+    onOver: setOver,
     close: () => {
       leave();
+      // The reviews may have completed the action or the member withdrawn from it.
+      invalidateActions();
       if (inPlace) router.dismissTo("/");
-    },
-    // A cover takes over from the review until the next task's flow opens.
-    openTask: (nextActionId: number) => {
-      continueInto(nextActionId);
-      leave();
-      router.push(`/actions/${nextActionId}`);
     },
     // A cover shows the tasks page while the review goes and the app moves there.
     goHome: () => {
-      // The app's own list may not have the completion yet.
+      // The app's own list may not have the completion yet; recording it reloads the list.
       recordRelation({
         actionId,
         relation: "completed",

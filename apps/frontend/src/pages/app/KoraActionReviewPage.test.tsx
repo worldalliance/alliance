@@ -1,11 +1,7 @@
 import {
-  KORA_BELOW_READY_EVENT,
   KORA_NEXT_TASK_PARAM,
-  koraNextTask,
-  koraOpenTask,
   KoraReviewPhase,
   KoraWebViewMessage,
-  type KoraBelowReady,
 } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import {
@@ -80,46 +76,42 @@ const open = (search = `?${KORA_NEXT_TASK_PARAM}`) => {
   );
 };
 
-const appHasDrawn = (message: string) =>
-  act(() => {
-    window.dispatchEvent(
-      new CustomEvent<KoraBelowReady>(KORA_BELOW_READY_EVENT, {
-        detail: { message, swipeHintSeen: false },
-      }),
-    );
-  });
+const pause = () =>
+  act(() => new Promise((resolve) => setTimeout(resolve, 100)));
 
-it("offers the next task only once the app has drawn it, then asks the app to open it", async () => {
-  kora.todo = [action, next];
-  open();
-  await waitFor(() => expect(sent).toContain(koraNextTask.message(next.id)));
-  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
-  expect(screen.queryByRole("button", { name: NEXT_CARD })).toBeNull();
+it.each([
+  { left: "another task", todo: [action, next] },
+  { left: "no task", todo: [action] },
+])(
+  "leaves the card to the app, and its buttons small, with $left left",
+  async ({ todo }) => {
+    kora.todo = todo;
+    open();
+    await waitFor(() => expect(sent).toContain(KoraWebViewMessage.Over));
+    await pause();
+    expect(screen.queryByRole("button", { name: NEXT_CARD })).toBeNull();
+    expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+    const done = screen.getByRole("button", { name: taskFlow.done });
+    expect(done.className).not.toContain("bg-black");
+  },
+);
 
-  appHasDrawn(koraNextTask.message(next.id));
-  fireEvent.click(await screen.findByRole("button", { name: NEXT_CARD }));
-  await waitFor(() => expect(sent).toContain(koraOpenTask.message(next.id)));
-});
-
-it("sweeps away over the tasks page the app has drawn when no task is left", async () => {
-  kora.todo = [action];
-  open();
-  await waitFor(() => expect(sent).toContain(KoraWebViewMessage.NextHome));
-  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
-  expect(screen.queryByTestId("tasks-home-preview")).toBeNull();
-
-  appHasDrawn(KoraWebViewMessage.NextHome);
-  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
-  await waitFor(() => expect(sent).toContain(KoraWebViewMessage.GoHome));
-});
-
-it("keeps its own buttons in an app that can't open the next task", async () => {
+it("makes Done its main button in an app that shows no card", async () => {
   kora.todo = [action, next];
   open("");
-  await screen.findByRole("button", { name: taskFlow.done });
-  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
-  expect(screen.queryByRole("button", { name: NEXT_CARD })).toBeNull();
-  expect(sent).not.toContain(koraNextTask.message(next.id));
+  const done = await screen.findByRole("button", { name: taskFlow.done });
+  await pause();
+  expect(done.className).toContain("bg-black");
+});
+
+it("says the review is over only once the intro is out of the way", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  open();
+  await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0].title });
+  await pause();
+  expect(sent).not.toContain(KoraWebViewMessage.Over);
+  fireEvent.click(screen.getByRole("button", { name: KORA_INTRO_BACK }));
+  await waitFor(() => expect(sent).toContain(KoraWebViewMessage.Over));
 });
 
 it("tells the app the intro is seen only once the member has left it", async () => {

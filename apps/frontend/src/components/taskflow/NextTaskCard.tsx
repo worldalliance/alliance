@@ -8,11 +8,7 @@ import {
   nextTaskName,
   optionalTasksLeft,
 } from "@alliance/shared/lib/useNextTask";
-import {
-  type HintStorage,
-  SWIPE_HINT_KEY,
-  useOnceHint,
-} from "@alliance/shared/lib/useOnceHint";
+import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
 import { prefersReducedMotion } from "@alliance/sharedweb/lib/reducedMotion";
 import CheckIcon from "@alliance/sharedweb/ui/icons/CheckIcon";
@@ -116,7 +112,6 @@ export default function NextTaskCard({
   swipes,
   surface,
   ready,
-  hintStorage = localFlowStorage,
   onOpen,
 }: {
   next: NextTask | null;
@@ -124,7 +119,6 @@ export default function NextTaskCard({
   /** Whether everything the swipe uncovers outside this card has drawn. */
   ready: boolean;
   surface: RefObject<HTMLElement | null>;
-  hintStorage?: HintStorage;
   onOpen: () => void;
 }) {
   const sweeps = next === null;
@@ -144,7 +138,7 @@ export default function NextTaskCard({
   const [frame, setFrame] = useState({ left: 0, width: 0, height: 0 });
   const hint = useOnceHint({
     key: SWIPE_HINT_KEY,
-    storage: hintStorage,
+    storage: localFlowStorage,
     enabled: swipes && shown,
   });
   const hinting = swipes && hint.showing && !dragging && lift === 0;

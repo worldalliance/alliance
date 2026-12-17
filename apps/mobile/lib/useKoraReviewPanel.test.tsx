@@ -18,9 +18,13 @@ const review = makeAction({ id: ACTION_ID, taskKind: "kora_review" });
 const next = makeAction({ id: 7, taskFormId: 12 });
 
 const asked: string[] = [];
+let listLoads = 0;
 serveApi(
   routes({
-    "GET /actions/loggedIn": () => Response.json([review, next]),
+    "GET /actions/loggedIn": () => {
+      listLoads += 1;
+      return Response.json([review, next]);
+    },
     "GET /actions/slug/:id": ({ params }) => {
       asked.push(`action ${params.id}`);
       return Response.json(next);
@@ -87,10 +91,19 @@ it("closes a review the member swiped into back to their tasks", () => {
   expect(dismissTo).toHaveBeenCalledWith("/");
 });
 
-it("opens the next task behind a cover, leaving a review swiped into without a stop at the tasks", () => {
+it("offers the next task only once the review is over, then opens it behind a cover without a stop at the tasks", async () => {
   const { dismissTo, push, result } = setup();
+  const offered = () => {
+    const { next } = result.current.panel;
+    return typeof next === "object" ? next : null;
+  };
   act(() => result.current.flow.continueInto(ACTION_ID));
-  act(() => result.current.panel.openTask(7));
+  await waitFor(() => expect(asked).toContain("form 12"));
+  expect(offered()).toBeNull();
+
+  act(() => result.current.panel.onOver(true));
+  await waitFor(() => expect(offered()?.action.id).toBe(7));
+  act(() => offered()?.onOpen());
   expect(result.current.panel.open).toBeNull();
   expect(result.current.flow.continuingActionId).toBe(7);
   expect(push).toHaveBeenCalledWith("/actions/7");
@@ -106,7 +119,7 @@ it("goes to the tasks page behind a cover", () => {
   expect(dismissTo).toHaveBeenCalledWith("/");
 });
 
-it("loads the next task while the review is open, for the app's own copy of its first page", async () => {
+it("loads the next task while the review is open", async () => {
   const { result } = setup();
   expect(asked).toEqual([]);
   act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
@@ -120,4 +133,14 @@ it("marks the review completed in the app's list as it goes to the tasks page", 
   act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
   act(() => result.current.panel.goHome());
   expect(actionStore(client).get(ACTION_ID)?.userRelation).toBe("completed");
+});
+
+it("reloads the list once as it goes to the tasks page", async () => {
+  const { result } = setup();
+  act(() => result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)));
+  await waitFor(() => expect(asked).toContain("form 12"));
+  const before = listLoads;
+  act(() => result.current.panel.goHome());
+  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  expect(listLoads - before).toBe(1);
 });

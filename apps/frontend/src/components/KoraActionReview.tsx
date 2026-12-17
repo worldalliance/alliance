@@ -19,7 +19,6 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
-import { type KoraAppBelow } from "../lib/koraWebView";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
 import KoraIntroGate from "./KoraActionIntro";
 import KoraActionOutput from "./KoraActionOutput";
@@ -54,8 +53,6 @@ type ReviewProps = {
   onGoHome: () => void;
   /** Called once the member has seen the intro. */
   onIntroSeen?: () => void;
-  /** Set in the mobile app's WebView, beneath which the app draws the page the card leads to: whether it has, and the swipe hint's record the two share. */
-  appBelow?: KoraAppBelow;
 };
 
 const BUTTONS_BELOW_WITHOUT_CARD: Record<NoNextTask, boolean> = {
@@ -111,7 +108,6 @@ function Review({
   onOver,
   onGoHome,
   onIntroSeen,
-  appBelow,
   ...props
 }: ReviewProps & {
   userId: number;
@@ -206,7 +202,6 @@ function Review({
         over={sweeps}
         completedActionId={actionId}
         onDrawn={setHomeReady}
-        appBelow={appBelow}
       >
         <div
           ref={surface}
@@ -222,8 +217,7 @@ function Review({
               next={offered}
               swipes={!wide}
               surface={surface}
-              hintStorage={appBelow?.hintStorage}
-              ready={appBelow ? appBelow.ready : offered !== null || homeReady}
+              ready={offered !== null || homeReady}
               onOpen={offered ? offered.onOpen : onGoHome}
             />
           ) : null}
@@ -233,7 +227,7 @@ function Review({
   };
   const done = (note?: ReactNode) => (
     <>
-      <WhileShown report={onOver} />
+      {introOpen ? null : <WhileShown report={onOver} />}
       {completionScreen(note)}
     </>
   );

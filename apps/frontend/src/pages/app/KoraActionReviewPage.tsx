@@ -1,19 +1,15 @@
 import {
   KORA_MORE_PARAM,
   KORA_NEXT_TASK_PARAM,
-  koraNextTask,
-  koraOpenTask,
   KoraWebViewMessage,
 } from "@alliance/common/kora";
 import { useTaskFlowReturn } from "@alliance/shared/lib/TaskFlowReturnContext";
 import {
-  leadsHome,
+  NoNextTask,
   offerNext,
   useNextTask,
-  type NextTask,
-  type NoNextTask,
 } from "@alliance/shared/lib/useNextTask";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   href,
   Navigate,
@@ -28,15 +24,15 @@ import { useAuth } from "../../lib/AuthContext";
 import {
   closeKoraWebViewNow,
   postKoraWebViewMessage,
-  useKoraAppBelow,
   useKoraWebViewClose,
   useKoraWebViewKeyboard,
 } from "../../lib/koraWebView";
 
-/** Names to the mobile app the page `next` leads to, or null when it leads nowhere yet. */
-const nextMessage = (next: NextTask | NoNextTask): string | null => {
-  if (typeof next === "object") return koraNextTask.message(next.action.id);
-  return leadsHome(next) ? KoraWebViewMessage.NextHome : null;
+/** What the page shows in the app, which draws the card itself: only whether to leave the foot of the screen to it. */
+const IN_APP: Record<NoNextTask, NoNextTask> = {
+  [NoNextTask.NoneLeft]: NoNextTask.Pending,
+  [NoNextTask.Pending]: NoNextTask.Pending,
+  [NoNextTask.NotOffered]: NoNextTask.NotOffered,
 };
 
 /** A Kora review action's review on a page of its own, which the mobile app shows in a WebView. */
@@ -50,14 +46,24 @@ export default function KoraActionReviewPage() {
   const actionPath = href("/actions/:id", { id: String(actionId) });
   const { continueInto, continueHome } = useTaskFlowReturn();
   const [over, setOver] = useState(false);
-  // An app that didn't ask can't open another task.
+  // Older apps show no card, so the page doesn't leave room for one.
   const offersNext = !closeWebView || search.has(KORA_NEXT_TASK_PARAM);
   const next = useNextTask({
     finishedActionId: actionId,
     loads: auth.isAuthenticated && offersNext,
     complete: over,
   });
-  const appBelow = useKoraAppBelow(closeWebView ? nextMessage(next) : null);
+  const inApp = closeWebView !== null;
+  const reportOver = useCallback(
+    (over: boolean) => {
+      setOver(over);
+      if (!inApp) return;
+      postKoraWebViewMessage(
+        over ? KoraWebViewMessage.Over : KoraWebViewMessage.NotOver,
+      );
+    },
+    [inApp],
+  );
 
   if (!auth.loading && !auth.isAuthenticated) {
     return <Navigate to={actionPath} replace />;
@@ -65,7 +71,7 @@ export default function KoraActionReviewPage() {
   return (
     <main
       aria-busy={auth.loading || undefined}
-      className="flex h-dvh flex-col bg-white pt-(--impersonation-bar-height) has-data-reveals-below:bg-transparent"
+      className="flex h-dvh flex-col bg-white pt-(--impersonation-bar-height)"
     >
       {closeWebView && <KoraWebViewCloseStatus />}
       {!auth.loading && (
@@ -76,29 +82,24 @@ export default function KoraActionReviewPage() {
           onWithdrawn={
             closeWebView ? closeKoraWebViewNow : () => void navigate(actionPath)
           }
-          onOver={setOver}
+          onOver={reportOver}
           onIntroSeen={
             closeWebView
               ? () => postKoraWebViewMessage(KoraWebViewMessage.IntroSeen)
               : undefined
           }
-          appBelow={closeWebView ? appBelow : undefined}
           onGoHome={() => {
-            if (closeWebView) {
-              postKoraWebViewMessage(KoraWebViewMessage.GoHome);
-              return;
-            }
             continueHome();
             void navigate(href("/tasks"));
           }}
-          next={offerNext(next, (nextId) => {
-            if (closeWebView) {
-              postKoraWebViewMessage(koraOpenTask.message(nextId));
-              return;
-            }
-            continueInto(nextId);
-            void navigate(href("/actions/:id", { id: String(nextId) }));
-          })}
+          next={
+            inApp
+              ? IN_APP[typeof next === "string" ? next : NoNextTask.Pending]
+              : offerNext(next, (nextId) => {
+                  continueInto(nextId);
+                  void navigate(href("/actions/:id", { id: String(nextId) }));
+                })
+          }
         />
       )}
     </main>

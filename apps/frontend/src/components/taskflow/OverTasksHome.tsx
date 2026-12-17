@@ -14,23 +14,16 @@ export default function OverTasksHome({
   over,
   completedActionId,
   onDrawn,
-  appBelow,
   children,
 }: {
   over: boolean;
   completedActionId: number;
   onDrawn: (drawn: boolean) => void;
-  /** Set where the mobile app draws the tasks page instead: whether it has. */
-  appBelow?: { ready: boolean };
   children: ReactNode;
 }) {
   return (
-    <div
-      className="relative flex min-h-0 flex-1 flex-col"
-      data-reveals-below={over || undefined}
-      data-reveals-app={(over && appBelow?.ready) || undefined}
-    >
-      {over && !appBelow ? (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      {over ? (
         <div className="absolute inset-0">
           <TasksHomePreview
             copy={DrawnCopy.First}

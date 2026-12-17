@@ -38,7 +38,7 @@ export default function KoraActionTask({
   const completed = action.viewer?.relation === "completed";
   const canBegin = !completed && canCompleteAction(action);
   const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
-  const { open, setOpen, inPlace, close, openTask, goHome } =
+  const { open, setOpen, inPlace, next, onOver, close, goHome } =
     useKoraReviewPanel({
       actionId: action.id,
       ready: canBegin && label !== null,
@@ -114,10 +114,12 @@ export default function KoraActionTask({
       <KoraReviewModal
         open={open !== null}
         path={koraReviewOpensNextTask(open ?? actionPath)}
-        actionId={open === actionPath ? action.id : null}
+        actionId={action.id}
+        extra={open !== actionPath}
+        next={next}
+        onOver={onOver}
         opensInPlace={inPlace}
         onClose={close}
-        onOpenTask={openTask}
         onGoHome={goHome}
       />
     </View>

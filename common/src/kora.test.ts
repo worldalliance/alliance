@@ -1,11 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import {
   KORA_NEXT_TASK_PARAM,
-  koraNextTask,
   koraOAuthErrorMessage,
-  koraOpenTask,
   koraReviewOpensNextTask,
-  KoraWebViewMessage,
 } from "./kora";
 import { OAuthError, OAuthProvider } from "./oauth";
 
@@ -25,18 +22,6 @@ describe("koraOAuthErrorMessage", () => {
       "Apple hasn’t verified that email address. Continue with your email or mobile number instead.",
     );
   });
-});
-
-it("round-trips the messages naming a task to the app, and tells them from each other and the rest", () => {
-  expect(koraOpenTask.schema.parse(koraOpenTask.message(190))).toBe(190);
-  expect(koraNextTask.schema.parse(koraNextTask.message(190))).toBe(190);
-  for (const message of [
-    "kora_open_task:",
-    koraNextTask.message(190),
-    KoraWebViewMessage.Close,
-  ]) {
-    expect(koraOpenTask.schema.safeParse(message).success).toBe(false);
-  }
 });
 
 it("flags a review path, with or without a query, as able to open the next task", () => {

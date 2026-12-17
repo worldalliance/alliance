@@ -122,11 +122,6 @@ html.white {
   background-color: white !important;
 }
 
-/* Clear where the mobile app draws the page a finished Kora review sweeps away over. */
-html:has([data-reveals-app]) {
-  background-color: transparent !important;
-}
-
 /* The public site's surface, set by `useSiteBackground`. */
 html.site-surface {
   background-color: var(--site-surface) !important;
