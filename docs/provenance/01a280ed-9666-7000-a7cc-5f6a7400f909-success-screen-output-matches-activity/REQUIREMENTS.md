@@ -14,3 +14,4 @@ task: The output view on the task success screen shows broken cards that don't m
 - The success screen and Activity build the card from one shared function, the success screen from the saved response its submit returns, so the two can't drift apart. A preview, which saves nothing, builds it from the answers it holds. (agent-proposed, user-approved)
 - Every output question's sharing checkbox reads "Don't show my response to other members"; none reads "Post my response to Activity". (user-originated)
 - No answers card appears unless staff built an output view in the admin that draws a question marked for output; a view whose questions aren't marked for output draws nothing, preview included. (user-originated)
+- The completed-task card under "View task" on the action page shows exactly what was posted too, so it hides answers the member kept private. (agent-proposed, user-approved)
