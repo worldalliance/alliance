@@ -9,7 +9,7 @@ import {
   parseFormResponse,
   type ParsedFormResponse,
 } from "src/tasks/entities/formresponse.entity";
-import { formSchemaOf } from "src/tasks/form-snapshot-schema";
+import { memberSnapshotSchema } from "src/tasks/form-snapshot-schema";
 import { ActionActivity } from "./entities/action-activity.entity";
 
 @Injectable()
@@ -30,7 +30,10 @@ export class ActivityOutputService {
     );
     const snapshot = loadedFormResponseSnapshot(activity.taskFormResponse);
     const { output, malformedListFieldIds } = postedOutput({
-      schema: formSchemaOf(snapshot),
+      schema: memberSnapshotSchema(snapshot, {
+        assignedRow: response.assignedRow,
+        userId: null,
+      }),
       answers: response.answers,
       publicAnswers: response.publicAnswers ?? {},
       validatorResults: response.visibilityValidatorResults,

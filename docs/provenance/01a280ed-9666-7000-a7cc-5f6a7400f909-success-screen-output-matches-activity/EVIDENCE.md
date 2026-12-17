@@ -17,3 +17,7 @@ On 2026-12-16, against a staging copy dumped that day, four actions were live to
 - Their 605 completions on staging, run through `postedOutput`: form 3 posts 1 card of 459, form 175 posts 15 of 100, all reading "I donated to <organisation>." with an organisation named, and form 176 posts 39 of 46, each radio drawn with its question. Form 177 had none.
 - Form 177's only output view draws a question not marked for output, so it posts nothing; completing its preview in the browser ended on "Task complete!" with no card.
 - Completing forms 175 and 176 in the browser as a staff member drew the same card on the success screen as on the completion's Activity page: "I donated to Rainforest Trust." for 175, and each question with its options and the chosen answer for 176.
+
+## Row placeholders and per-member content
+
+A level 1 review on 2026-12-16 found that Activity built its post before filling in the member's assigned row, and that the success screen kept the submitter's own display content. With form 177's status question marked for output and a sentence "Status for #{row.displayName}" added to its view, Activity drew both the label and the sentence with `#{row.displayName}` unfilled, while the success screen drew "Alameda County"; after the fix both draw "Alameda County". On the staging copy of 2026-12-16 no completion with an assigned row has a non-empty output view, and no snapshot has per-member content in an output view, so no existing post changes.

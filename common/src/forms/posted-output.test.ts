@@ -141,6 +141,37 @@ describe("postedOutput", () => {
     );
   });
 
+  it("posts no member's own display content", () => {
+    const personal: FormSchema = {
+      ...schema,
+      outputViews: [
+        {
+          type: "default",
+          id: "v1",
+          blocks: [
+            {
+              id: "t",
+              type: "display",
+              kind: "text",
+              text: "Thanks",
+              manualPerUser: true,
+              manualUserContent: { "42": { text: "Thanks, Ana" } },
+            },
+            { id: "b-vote", fieldId: "vote", showLabel: true },
+          ],
+        },
+      ],
+    };
+    const { output } = postedOutput({
+      ...response({ vote: "yes" }, { vote: true }),
+      schema: personal,
+    });
+    expect(output?.schema.outputViews[0].blocks[0]).not.toHaveProperty(
+      "manualUserContent",
+      expect.anything(),
+    );
+  });
+
   it("posts nothing for answers only to questions not marked for output", () => {
     expect(post({ notes: "Call me" }, { notes: true })).toBeNull();
   });

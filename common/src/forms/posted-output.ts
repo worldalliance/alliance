@@ -6,6 +6,7 @@ import {
   type FormulaChoices,
 } from "./formula-choices";
 import { schemaWithResolvedOptions } from "./formula-options";
+import { schemaWithMemberContent } from "./member-content";
 import {
   isMalformedListAnswer,
   isOutputAnswerShown,
@@ -36,7 +37,8 @@ export type PostedOutput = {
 /**
  * What Activity posts for a response, which the member's success screen shows
  * too: null when no answer to a question marked for output is both given and
- * public.
+ * public. `response.schema` comes with the member's assigned row filled in;
+ * the post carries no member's own display content.
  */
 export function postedOutput(response: SavedResponse): {
   output: PostedOutput | null;
@@ -73,7 +75,10 @@ export function postedOutput(response: SavedResponse): {
   });
   return {
     output: {
-      schema: schemaWithSavedChoices(redacted.schema, formulaChoices),
+      schema: schemaWithMemberContent(
+        schemaWithSavedChoices(redacted.schema, formulaChoices),
+        null,
+      ),
       answers: redacted.answers,
       // Web and mobile cards, released app builds included, draw an output
       // only when publicAnswers has an entry. The view id gives it one when

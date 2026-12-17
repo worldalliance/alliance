@@ -17,10 +17,10 @@ The evidence for the cause and the fix is in `EVIDENCE.md`.
 - A live flow's success screen draws the response the submit call returns (`submitTaskForm` now resolves to it); the action page's completed card draws `completedFormResponse` the same way. A preview, which saves nothing, builds the response from the flow's own answers, public flags, validator results, device and resolved options (`completionSubmission` in `shared/forms/postedOutput.ts`).
 - `ownView` and `plain` mode are removed, with `plainAnswer`, since nothing else used them. This reverses the earlier choice to show completion answers as plain text (commit 00ba04fd5 and follow-ups).
 - Activity now resolves a `random` input with the submitter's randomization key, so a posted sentence shows the pick the member saw, as their own screens do.
+- Both build the post from the schema with the member's assigned row filled in, and the post drops every member's own display content (`manualUserContent`). Before, Activity built it from the stored snapshot, so a row placeholder such as `#{row.displayName}` in a drawn label or sentence posted unfilled, and the success screen kept the submitter's own content, which Activity drops so other members never see it.
 - Kora's output is already built by the server as display blocks alone, so its card draws it as it comes.
 - `publicToggle` always offers "Don't show my response to other members", checked while the answer is kept; `privateByDefault` now only sets the starting value, through `useFormSchemaMaps`.
 
 ## Assumptions
 
-- The success screen reads `schemaSnapshot` as the server sends it to the member (`memberSnapshotSchema`), while Activity reads the snapshot as stored (reconstructed from existing code). They differ only for forms with per-member content, such as a row list.
 - No code in the server, admin or agent skills creates an output view; one exists only when it is in the form's schema. "Follow up on your climate action plan records request" (form 177) has had one since its first snapshot, drawing a question not marked for output, so with this fix it draws nothing.
