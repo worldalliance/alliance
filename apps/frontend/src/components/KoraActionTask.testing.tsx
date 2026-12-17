@@ -64,6 +64,8 @@ export const kora = {
   /** The member's task list. */
   todo: [] as ReturnType<typeof makeAction>[],
   todoRefused: false,
+  /** Answers the task list in place of `todo`. */
+  todoReply: null as (() => Promise<Response>) | null,
 };
 
 export const SENTENCE = "I reviewed 2 transcripts about online safety.";
@@ -118,7 +120,8 @@ export function serveKoraTask() {
       "GET /actions/loggedIn": () =>
         kora.todoRefused
           ? new Response(null, { status: 500 })
-          : Response.json(kora.todo),
+          : (kora.todoReply?.().then((reply) => reply.clone()) ??
+            Response.json(kora.todo)),
       [`GET /actions/slug/${action.id}`]: () =>
         kora.detailsRefused
           ? new Response(null, { status: 500 })
@@ -312,6 +315,7 @@ export function serveKoraTask() {
       member: testAuthUser,
       todo: [],
       todoRefused: false,
+      todoReply: null,
     });
     localStorage.setItem(INTRO_KEY, "true");
   });

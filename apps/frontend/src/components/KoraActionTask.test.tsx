@@ -128,31 +128,47 @@ test("says the task is complete, and closes onto the page the member was on", as
 });
 
 test.each([
-  { button: taskFlow.inviteFriend, leads: "/invites" },
-  { button: taskFlow.taskDetails, leads: `/actions/${action.id}` },
+  { name: taskFlow.inviteFriend, leads: "/invites" },
+  { name: taskFlow.taskDetails, leads: `/actions/${action.id}` },
 ])(
-  "leads from the completion screen's header by $button to $leads, with no progress bar",
-  async ({ button, leads }) => {
+  "leads from the completion screen's header by $name to $leads, with no progress bar",
+  async ({ name, leads }) => {
     kora.phase = KoraReviewPhase.Finished;
     renderTask(action);
     await begin();
     await screen.findByRole("heading", { name: taskFlow.complete });
     expect(screen.queryByRole("progressbar")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: button }));
+    const link = screen.getByRole("link", { name });
+    expect(link.getAttribute("href")).toBe(leads);
+    expect(link.title).toBe(name);
+    fireEvent.click(link);
     await waitFor(() =>
       expect(screen.getByTestId("where").textContent).toBe(leads),
     );
   },
 );
 
+test("leaves the completion screen as it is when its details open in another tab", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  renderTask(action);
+  await begin();
+  fireEvent.click(
+    await screen.findByRole("link", { name: taskFlow.taskDetails }),
+    { metaKey: true },
+  );
+  await act(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
 test("goes where the member went last when they press two header buttons in a row", async () => {
   kora.phase = KoraReviewPhase.Finished;
   renderTask(action);
   await begin();
   fireEvent.click(
-    await screen.findByRole("button", { name: taskFlow.taskDetails }),
+    await screen.findByRole("link", { name: taskFlow.taskDetails }),
   );
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.inviteFriend }));
+  fireEvent.click(screen.getByRole("link", { name: taskFlow.inviteFriend }));
   await act(() => new Promise((resolve) => setTimeout(resolve, 1000)));
   expect(screen.getByTestId("where").textContent).toBe("/invites");
 });
@@ -170,12 +186,14 @@ test("closes onto the task's page when its details are asked for there", async (
 
 test("keeps the completion screen mounted as its card arrives", async () => {
   kora.phase = KoraReviewPhase.Finished;
-  kora.todo = [action];
+  const list = Promise.withResolvers<Response>();
+  kora.todoReply = () => list.promise;
   renderTask(action);
   await begin();
   const heading = await screen.findByRole("heading", {
     name: taskFlow.complete,
   });
+  list.resolve(Response.json([action]));
   await screen.findByRole("button", { name: END_CARD_NAME });
   expect(heading.isConnected).toBe(true);
 });

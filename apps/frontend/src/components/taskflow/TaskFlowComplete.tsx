@@ -5,13 +5,16 @@ import {
 } from "@alliance/shared/client";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import {
+  type NoNextTask,
+  type OfferedTask,
+} from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
 import { UserPlus, X } from "lucide-react";
 import { useRef } from "react";
 import ProgressBar from "../system/ProgressBar";
-import CompletionActions from "./CompletionActions";
+import CompletionActions, { type CompletionExit } from "./CompletionActions";
 import CompletionSurface from "./CompletionSurface";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import TaskAnswersCard from "./TaskAnswersCard";
@@ -19,8 +22,8 @@ import TaskFlowHeader from "./TaskFlowHeader";
 import { FLOW_COLUMN, FLOW_SCROLL } from "./TaskFlowScreen";
 
 const KEEPS_OPEN = { "data-keeps-open": true };
-// `button` so the screen's own buttons don't also close it as a background tap.
-const KEEPS_OPEN_SELECTOR = "button, [data-keeps-open]";
+// `button` and `a` so the screen's own controls don't also close it as a background tap.
+const KEEPS_OPEN_SELECTOR = "button, a, [data-keeps-open]";
 const keepsOpen = (target: EventTarget | null) =>
   target instanceof Element && target.closest(KEEPS_OPEN_SELECTOR) !== null;
 
@@ -34,8 +37,8 @@ export default function TaskFlowComplete({
   actionId,
   onClose,
   onGoHome,
-  onOpenTaskPage,
-  onInvite,
+  taskPage,
+  invite,
   onSignUp,
 }: {
   schema: FormSchema;
@@ -49,14 +52,13 @@ export default function TaskFlowComplete({
   onClose: () => void;
   /** Takes the member to their tasks page from the card shown when none are left. */
   onGoHome: () => void;
-  onOpenTaskPage: () => void;
+  taskPage: CompletionExit;
   /** Null for a guest, who has no one to invite. */
-  onInvite: (() => void) | null;
+  invite: CompletionExit | null;
   /** Offered to a guest in place of the invite. */
   onSignUp: (() => void) | null;
 }) {
   const pressStartedInside = useRef(false);
-  // A member leaves by the header; a guest is also offered a way to sign up.
   const guestButtons = (
     <div className={cn(FLOW_COLUMN, "flex flex-col gap-y-3 py-4")}>
       <FlowButton
@@ -101,12 +103,7 @@ export default function TaskFlowComplete({
         disabled={false}
         progressSaved={false}
         onWithdraw={null}
-        actions={
-          <CompletionActions
-            onInvite={onInvite}
-            onOpenTaskPage={onOpenTaskPage}
-          />
-        }
+        actions={<CompletionActions invite={invite} taskPage={taskPage} />}
       />
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
@@ -133,7 +130,7 @@ export default function TaskFlowComplete({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white to-transparent"
         />
       </div>
-      {guest && next === NoNextTask.NotOffered ? guestButtons : null}
+      {guest ? guestButtons : null}
     </CompletionSurface>
   );
 }

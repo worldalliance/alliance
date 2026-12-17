@@ -244,7 +244,7 @@ it("shows a guest the completion card before completing a public task and redire
     expect(onCompleteAction).not.toHaveBeenCalled();
     expect(window.location.pathname).toBe("/actions/1");
     expect(
-      screen.queryByRole("button", { name: taskFlow.inviteFriend }),
+      screen.queryByRole("link", { name: taskFlow.inviteFriend }),
     ).toBeNull();
     expect(
       screen.getByText(taskFlow.completeUpdate).nextElementSibling,
@@ -350,7 +350,7 @@ it("offers a referred guest signup in place of an invite, completing the task on
   });
   await submitFlow();
   expect(
-    screen.queryByRole("button", { name: taskFlow.inviteFriend }),
+    screen.queryByRole("link", { name: taskFlow.inviteFriend }),
   ).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: taskFlow.joinAlliance }));

@@ -236,7 +236,7 @@ it("stays where the member went while the card was rising", async () => {
   renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
   await submitFlow();
   fireEvent.click(await nextButton(nextAction.name));
-  press(taskFlow.inviteFriend);
+  fireEvent.click(screen.getByRole("link", { name: taskFlow.inviteFriend }));
   await screen.findByText("Invites");
   await pastRise();
   expect(screen.getByText("Invites")).toBeTruthy();

@@ -80,6 +80,8 @@ export default function KoraActionTask({
     });
   };
   const goToTasks = () => void navigate(TASKS_PATH);
+  const taskPath = href("/actions/:id", { id: String(action.id) });
+  const goToTaskPage = () => void navigate(taskPath);
   const dismiss = () => close(continued.current ? goToTasks : undefined);
   const { continueInto, continueHome } = useTaskFlowReturn();
   const next = useNextTask({
@@ -157,16 +159,10 @@ export default function KoraActionTask({
             if (pathname !== TASKS_PATH) goToTasks();
           }}
           completionActions={{
-            onInvite: () => void navigate(href("/invites")),
-            onOpenTaskPage: () =>
-              void close(
-                isTaskPage(pathname, action.id)
-                  ? undefined
-                  : () =>
-                      void navigate(
-                        href("/actions/:id", { id: String(action.id) }),
-                      ),
-              ),
+            invite: { to: href("/invites") },
+            taskPage: isTaskPage(pathname, action.id)
+              ? { onPress: () => void close() }
+              : { to: taskPath, onFollow: () => void close(goToTaskPage) },
           }}
           onWithdrawn={() => void dismiss().then(onWithdrawn)}
           // The panel stays up: a cover replaces it until the next task's flow opens.

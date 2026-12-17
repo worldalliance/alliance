@@ -65,7 +65,7 @@ it("offers the task the tasks page lists first, leaving invites to the header", 
     screen.getAllByRole("button", { name: taskFlow.closeTask }),
   ).toHaveLength(1);
   expect(
-    screen.getAllByRole("button", { name: taskFlow.inviteFriend }),
+    screen.getAllByRole("link", { name: taskFlow.inviteFriend }),
   ).toHaveLength(1);
 });
 
@@ -202,7 +202,7 @@ it("offers nothing, not even its old buttons, when the task list can't load, unt
   expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
   expect(screen.queryByText("View tasks")).toBeNull();
   expect(
-    screen.getAllByRole("button", { name: taskFlow.inviteFriend }),
+    screen.getAllByRole("link", { name: taskFlow.inviteFriend }),
   ).toHaveLength(1);
 
   setTaskListStatus(200);

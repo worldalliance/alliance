@@ -3,6 +3,7 @@ import { cn } from "@alliance/shared/styles/util";
 import BaseButton, {
   BaseButtonSize,
   BaseButtonVariant,
+  baseButtonVariants,
   type BaseButtonProps,
 } from "@alliance/sharedweb/ui/BaseButton";
 import { LoaderCircle } from "lucide-react";
@@ -25,6 +26,22 @@ const KINDS: Record<
   },
 };
 
+const flowButtonClass = (kind: FlowButtonKind) =>
+  cn(
+    "h-11 rounded-md border-transparent text-base font-medium",
+    KINDS[kind].className,
+  );
+
+/** The look of a `FlowButton`, for a link. */
+export const flowLinkClass = (kind: FlowButtonKind) =>
+  cn(
+    baseButtonVariants({
+      variant: KINDS[kind].variant,
+      size: BaseButtonSize.Medium,
+    }),
+    flowButtonClass(kind),
+  );
+
 /** Every control in the task flow: borderless, with one radius and weight. */
 export default function FlowButton({
   kind,
@@ -38,14 +55,12 @@ export default function FlowButton({
   kind: FlowButtonKind;
   loading?: boolean;
 }) {
-  const { variant, className: kindClassName } = KINDS[kind];
   return (
     <BaseButton
-      variant={variant}
+      variant={KINDS[kind].variant}
       size={BaseButtonSize.Medium}
       className={cn(
-        "h-11 rounded-md border-transparent text-base font-medium",
-        kindClassName,
+        flowButtonClass(kind),
         loading && "disabled:opacity-100",
         className,
       )}

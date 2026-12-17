@@ -153,11 +153,11 @@ it("tells the app the intro is seen only once the member has left it", async () 
 });
 
 it.each([
-  { button: taskFlow.inviteFriend, path: "/invites" },
-  { button: taskFlow.taskDetails, path: `/actions/${action.id}` },
-])("takes '$button' to $path in a browser", async ({ button, path }) => {
+  { name: taskFlow.inviteFriend, path: "/invites" },
+  { name: taskFlow.taskDetails, path: `/actions/${action.id}` },
+])("links '$name' to $path in a browser", async ({ name, path }) => {
   delete window.ReactNativeWebView;
   open("");
-  fireEvent.click(await screen.findByRole("button", { name: button }));
+  fireEvent.click(await screen.findByRole("link", { name }));
   expect((await screen.findByTestId("where")).textContent).toBe(path);
 });

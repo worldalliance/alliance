@@ -218,7 +218,7 @@ it("goes straight to the invites page from the completion card, completing the t
   renderFlow({ onCompleteAction });
   await submitFlow();
 
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.inviteFriend }));
+  fireEvent.click(screen.getByRole("link", { name: taskFlow.inviteFriend }));
 
   expect(screen.getByText("Invites")).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();

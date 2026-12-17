@@ -82,14 +82,18 @@ export default function KoraActionReviewPage() {
               ? null
               : inApp
                 ? {
-                    onInvite: () =>
-                      postKoraWebViewMessage(KoraWebViewMessage.Invite),
-                    onOpenTaskPage: () =>
-                      postKoraWebViewMessage(KoraWebViewMessage.TaskPage),
+                    invite: {
+                      onPress: () =>
+                        postKoraWebViewMessage(KoraWebViewMessage.Invite),
+                    },
+                    taskPage: {
+                      onPress: () =>
+                        postKoraWebViewMessage(KoraWebViewMessage.TaskPage),
+                    },
                   }
                 : {
-                    onInvite: () => void navigate(href("/invites")),
-                    onOpenTaskPage: () => void navigate(actionPath),
+                    invite: { to: href("/invites") },
+                    taskPage: { to: actionPath },
                   }
           }
           onIntroSeen={
