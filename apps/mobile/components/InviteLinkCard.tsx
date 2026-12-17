@@ -192,7 +192,7 @@ function GroupPicker({
                 key={community.id}
                 onPress={() => void pick(community.id)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                accessibilityState={{ checked: selected }}
                 className="py-3 border-b border-zinc-100 flex-row items-center justify-between"
                 activeOpacity={0.7}
               >
