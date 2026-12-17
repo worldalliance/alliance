@@ -272,7 +272,8 @@ export function useFormDraftState({
   ]);
 
   useEffect(() => {
-    if (readOnly) return;
+    // A drawn copy stores nothing, so what's stored may be older than what it shows.
+    if (readOnly || drawnCopy) return;
     if (!persistKey || typeof window === "undefined") return;
     const raw = window.localStorage.getItem(storageKey);
     if (!raw) return;
@@ -294,6 +295,7 @@ export function useFormDraftState({
   }, [
     persistKey,
     readOnly,
+    drawnCopy,
     fieldLookup,
     storageKey,
     maxPageIndex,
