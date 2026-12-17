@@ -156,7 +156,8 @@ it("shows a live task's begin and withdraw controls without an outline when its 
   expect(screen.queryByRole("group", { name: taskFlow.outline })).toBeNull();
 });
 
-it("runs a staff preview through to the completion card without submitting or storing a draft", async () => {
+it("runs a staff preview through to the completion card, with its answers, without submitting or storing a draft", async () => {
+  setServedSchema(outputTaskSchema);
   renderFlow({
     page: (
       <ActionTaskPanelForm
@@ -180,6 +181,8 @@ it("runs a staff preview through to the completion card without submitting or st
   expect(
     await screen.findByRole("heading", { name: taskFlow.complete }),
   ).toBeTruthy();
+  expect(screen.getByText(testAuthUser.name)).toBeTruthy();
+  expect(screen.getByDisplayValue("Helpful")).toBeTruthy();
   expect(submissionCount()).toBe(0);
   expect(storedDraftKeys()).toEqual([]);
 });
