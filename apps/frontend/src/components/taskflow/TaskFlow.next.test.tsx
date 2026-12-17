@@ -4,6 +4,7 @@ import {
   KORA_INTRO_PAGES,
   koraIntroSeenKey,
 } from "@alliance/shared/lib/koraIntro";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { QueryClient } from "@tanstack/react-query";
@@ -222,6 +223,64 @@ it("doesn't say all tasks are done from a cached list when the reload fails", as
   expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
 });
 
+it("offers a task from the cached list when the reload fails", async () => {
+  const queryClient = withoutRetries();
+  setServedTasks([action, nextAction]);
+  await queryClient.prefetchQuery(actionsQuery);
+  setTaskListStatus(500);
+  renderFlow({ queryClient });
+  await submitFlow();
+
+  expect(await nextButton(nextAction.name)).toBeTruthy();
+});
+
+it.each([
+  { reload: "is still loading", status: 200 },
+  { reload: "fails", status: 500 },
+])(
+  "doesn't say all tasks are done from a list that loaded in the millisecond the task was completed, while the reload $reload",
+  async ({ status }) => {
+    const queryClient = withoutRetries();
+    setServedTasks([action]);
+    renderFlow({ queryClient });
+    await openFirstQuestionScreen();
+    await settle();
+    const loadedAt = queryClient.getQueryState(
+      actionsQuery.queryKey,
+    )!.dataUpdatedAt;
+    const clock = jest.spyOn(Date, "now").mockReturnValue(loadedAt);
+    try {
+      setServedTasks([action, nextAction]);
+      setTaskListStatus(status);
+      const release = holdTaskList();
+      await answerAndSubmit();
+      if (status !== 200) release();
+      await settle();
+      expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+
+      setTaskListStatus(200);
+      release();
+      if (status !== 200) {
+        await act(() => queryClient.refetchQueries(actionsQuery));
+      }
+      expect(await nextButton(nextAction.name)).toBeTruthy();
+    } finally {
+      clock.mockRestore();
+    }
+  },
+);
+
+it("loads no next task for a flow that isn't open, however much is cached", async () => {
+  const queryClient = withoutRetries();
+  setServedTasks([action, nextAction]);
+  await queryClient.prefetchQuery(actionsQuery);
+  renderFlow({ queryClient });
+  await screen.findByRole("button", { name: taskFlow.begin });
+  await settle();
+  expect(queryClient.getQueryState(queryKeys.action(2))).toBeUndefined();
+  expect(queryClient.getQueryState(queryKeys.taskForm(12))).toBeUndefined();
+});
+
 it("offers a task assigned while the member worked on the last one", async () => {
   setServedTasks([action]);
   renderFlow();
@@ -270,6 +329,7 @@ it("keeps the offered task when another comes before it", async () => {
 
   setServedTasks([action, nextAction, laterAction]);
   await act(() => queryClient.refetchQueries(actionsQuery));
+  await settle();
   expect(await nextButton(laterAction.name)).toBeTruthy();
 });
 

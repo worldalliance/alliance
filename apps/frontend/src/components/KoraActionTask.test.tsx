@@ -190,6 +190,13 @@ test.each([
     "the next task's form",
     () => (kora.todo = [action, { ...nextTask, taskFormId: 99 }]),
   ],
+  [
+    "the next task's details",
+    () => {
+      kora.todo = [action, nextTask];
+      kora.nextDetailsRefused = true;
+    },
+  ],
 ])(
   "makes Done the main button, with no card, when %s can't load",
   async (_part, refuse) => {

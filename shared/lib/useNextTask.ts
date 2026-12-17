@@ -1,5 +1,5 @@
 import { withCount } from "@alliance/common/plural";
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type ActionDto } from "../client";
 import { invalidateActions, useActionsQuery } from "./actionsListPage";
@@ -98,6 +98,17 @@ export function nextTask(params: {
     : null;
 }
 
+type ListAnswers = { loaded: number; failed: number };
+
+/** How often the task list has loaded and failed. Counts rather than times, as two answers can share a millisecond. */
+const listAnswers = (queryClient: QueryClient): ListAnswers => {
+  const state = queryClient.getQueryState(queryKeys.actions());
+  return {
+    loaded: state?.dataUpdateCount ?? 0,
+    failed: state?.errorUpdateCount ?? 0,
+  };
+};
+
 /**
  * The task the tasks page would list first once `finishedActionId` leaves it,
  * passing over staff previews.
@@ -122,25 +133,40 @@ export function useNextTask(params: {
   }, [loads, queryClient]);
 
   const picks = loads && complete;
-  const [completedAt, setCompletedAt] = useState<number | null>(null);
+  const [before, setBefore] = useState<ListAnswers | null>(null);
   useEffect(() => {
-    if (!picks) return setCompletedAt(null);
-    setCompletedAt(Date.now());
+    if (!picks) return setBefore(null);
+    let live = true;
     // A first load still running would be joined rather than restarted, and
     // its answer may be from before the task was completed.
     void queryClient
       .cancelQueries({ queryKey: queryKeys.actions(), exact: true })
-      .then(() => invalidateActions(queryClient));
+      .then(() => {
+        if (!live) return;
+        setBefore(listAnswers(queryClient));
+        invalidateActions(queryClient);
+      });
+    return () => {
+      live = false;
+    };
   }, [picks, queryClient]);
-  const since = (updatedAt: number) =>
-    picks && completedAt !== null && updatedAt >= completedAt;
-  const reloaded = since(list.dataUpdatedAt);
-  const picked = reloaded || since(list.errorUpdatedAt);
+  // Reading `isFetching` renders this on every answer, even one that changes
+  // nothing else about the list.
+  void list.isFetching;
+  const now = listAnswers(queryClient);
+  const asked = picks && before !== null;
+  const reloaded = asked && now.loaded > before.loaded;
+  const picked = reloaded || (asked && now.failed > before.failed);
 
   const [offeredId, setOfferedId] = useState<number | null>(null);
   const next = useMemo(
-    () => nextTask({ actions: list.data ?? [], finishedActionId, offeredId }),
-    [list.data, finishedActionId, offeredId],
+    () =>
+      // A disabled list still has what's cached, which would load a next task
+      // for a flow that offers none.
+      loads
+        ? nextTask({ actions: list.data ?? [], finishedActionId, offeredId })
+        : null,
+    [loads, list.data, finishedActionId, offeredId],
   );
   const nextId = next?.action.id ?? null;
   const nowOffered = picked ? nextId : null;
