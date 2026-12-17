@@ -285,7 +285,9 @@ it("starts closed on another action's page rather than carrying the flow over", 
   act(() => navigate("/actions/2"));
 
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(screen.getByRole("button", { name: taskFlow.continue })).toBeTruthy();
+  expect(
+    await screen.findByRole("button", { name: taskFlow.continue }),
+  ).toBeTruthy();
 });
 
 const renderWithdrawable = (

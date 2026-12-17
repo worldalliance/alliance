@@ -1,16 +1,21 @@
+import type { ActionDto } from "@alliance/shared/client";
 import { taskFlow, taskFlowFallbackTitle } from "@alliance/shared/lib/copy";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { QueryClient } from "@tanstack/react-query";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, jest, onTestFinished } from "bun:test";
 import { useLocation } from "react-router";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import { nextAction, nextButton } from "./TaskFlow.next.testing";
+import { noCard, scoredSchema } from "./TaskFlow.preview.testing";
 import {
   action,
+  holdSourceAnswers,
   holdTaskList,
   serveTaskFlow,
+  setHistoryStatus,
+  setNextForm,
   setServedTasks,
 } from "./TaskFlow.server.testing";
 import {
@@ -251,4 +256,48 @@ it("keeps the completion screen mounted as its card arrives", async () => {
   release();
   await endCard();
   expect(heading.isConnected).toBe(true);
+});
+
+it("doesn't go into a task dropped from the list while its card was rising", async () => {
+  const other = { ...nextAction, id: 3, name: "Call your council" };
+  const queryClient = new QueryClient();
+  const list = (task: ActionDto) => {
+    setServedTasks([action, task]);
+    return act(() =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.actions() }),
+    );
+  };
+  setServedTasks([action, other]);
+  renderFlow({ queryClient });
+  await submitFlow();
+  await nextButton(other.name);
+  await list(nextAction);
+  fireEvent.click(await nextButton(nextAction.name));
+
+  // Loaded before, so its card takes over at once.
+  await list(other);
+  await nextButton(other.name);
+  await pastRise();
+  expect(screen.getByRole("heading", { name: taskFlow.complete })).toBeTruthy();
+  expect(screen.getByText(/^at \/actions\/1 /)).toBeTruthy();
+});
+
+it("goes nowhere on a swipe let go after the page beneath started loading again", async () => {
+  narrowScreen();
+  setServedTasks([action, nextAction]);
+  setNextForm(12, scoredSchema);
+  setHistoryStatus(500);
+  renderFlow();
+  await submitFlow();
+  const card = await nextButton(nextAction.name);
+  fireEvent.pointerDown(card, { clientY: 600, button: 0, isPrimary: true });
+  fireEvent.pointerMove(card, { clientY: 500, isPrimary: true });
+
+  const release = holdSourceAnswers();
+  act(() => void window.dispatchEvent(new Event("visibilitychange")));
+  await waitFor(noCard);
+  fireEvent.pointerUp(card, { clientY: 500, isPrimary: true });
+  await pastRise();
+  expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
+  release();
 });

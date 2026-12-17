@@ -22,7 +22,7 @@ import { AuthContext } from "../lib/AuthContext";
 import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
-import KoraActionTask from "./KoraActionTask";
+import ActionTaskPanel from "./ActionTaskPanel";
 import { stubTasksHomePreview } from "./taskflow/TasksHomePreview.testing";
 
 const passingValidator = (): Response | Promise<Response> =>
@@ -211,7 +211,7 @@ export function serveKoraTask() {
                 }
               : undefined,
         }),
-      [`GET /actions/${action.id}/kora-review/progress`]: () =>
+      "GET /actions/:id/kora-review/progress": () =>
         Response.json({
           started: kora.started,
           moreAvailable: kora.moreAvailable,
@@ -335,9 +335,12 @@ function Tasks({ action: shown }: { action: ReturnType<typeof makeAction> }) {
         Refetch
       </button>
       {listed && (
-        <KoraActionTask
+        <ActionTaskPanel
           action={shown}
-          onWithdrawn={() => (kora.withdrawn += 1)}
+          userRelation="none"
+          onCompleteAction={() => {}}
+          onOptOutAction={() => (kora.withdrawn += 1)}
+          onDeadlinePassed={() => {}}
         />
       )}
     </>
@@ -361,7 +364,7 @@ export const renderTask = (
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const view = render(
+  const page = (shown: ReturnType<typeof makeAction>) => (
     <MemoryRouter initialEntries={[path]}>
       <SiteAppProvider>
         <QueryClientProvider client={queryClient}>
@@ -381,9 +384,14 @@ export const renderTask = (
           </AuthContext.Provider>
         </QueryClientProvider>
       </SiteAppProvider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
-  return { ...view, queryClient };
+  const view = render(page(shown));
+  return {
+    ...view,
+    queryClient,
+    show: (other: ReturnType<typeof makeAction>) => view.rerender(page(other)),
+  };
 };
 export const beginButton = () =>
   waitFor(() => {

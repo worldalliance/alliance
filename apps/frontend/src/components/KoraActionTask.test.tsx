@@ -64,6 +64,14 @@ test("stays open when the action completes behind it, and leaves with it on clos
   );
 });
 
+test("starts closed on another review's page rather than carrying the open one over", async () => {
+  const { show } = renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  show({ ...action, id: action.id + 1 });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
 const withdrawOutOfTime = async () => {
   await screen.findByRole("heading", { name: withdrawalOptions });
   fireEvent.click(screen.getByRole("button", { name: /more than 15 minutes/ }));
