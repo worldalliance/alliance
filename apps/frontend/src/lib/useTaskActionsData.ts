@@ -31,7 +31,7 @@ export function useTaskActionsData(): {
   const didActionsFail = failedToLoad(actionsQuery);
   const {
     generalUpdates: generalUpdatesData,
-    isLoading: generalUpdatesLoading,
+    isPending: generalUpdatesPending,
     isFetching: generalUpdatesFetching,
     didFail: didGeneralUpdatesFail,
     refetch: refetchGeneralUpdates,
@@ -40,7 +40,7 @@ export function useTaskActionsData(): {
 
   const loading =
     (actionsLoading && !didActionsFail) ||
-    (generalUpdatesLoading && !didGeneralUpdatesFail);
+    (generalUpdatesPending && !didGeneralUpdatesFail);
 
   const actions = useMemo<ActionWithAwayStatus[] | null>(() => {
     if (loading || !actionsData) {

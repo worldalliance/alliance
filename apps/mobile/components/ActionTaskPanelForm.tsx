@@ -4,6 +4,7 @@ import { taskFlowMode } from "@alliance/shared/forms/useTaskFlow";
 import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import { noop } from "@alliance/shared/lib/constants";
 import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { ActivityIndicator, View } from "react-native";
 import { colors } from "../lib/style/colors";
@@ -45,13 +46,11 @@ const ActionTaskPanelForm = ({
       onAlreadySubmitted,
     });
 
-  const {
-    data: form,
-    error: formError,
-    isPending,
-  } = useTaskForm(taskFormId, { enabled: !formResponse });
+  const formQuery = useTaskForm(taskFormId, { enabled: !formResponse });
+  const { data: form, error: formError } = formQuery;
+  const formLoading = formQuery.isPending && !failedToLoad(formQuery);
 
-  useHoldsDrawnCopy(!formResponse && isPending);
+  useHoldsDrawnCopy(!formResponse && formLoading);
 
   const completeAction = onCompleteAction
     ? () => {
@@ -99,7 +98,7 @@ const ActionTaskPanelForm = ({
     });
   }
 
-  if (isPending) {
+  if (formLoading) {
     return (
       <View className="items-center justify-center py-6">
         <ActivityIndicator color={colors.green} />

@@ -6,7 +6,9 @@ import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
+import { onlineManager } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, it, onTestFinished } from "bun:test";
 import { MemoryRouter } from "react-router";
 import { AuthContext } from "../../lib/AuthContext";
 import { testAuthUser } from "../../stories/testData";
@@ -146,9 +148,9 @@ const hold = (part: Part, status: number) => {
   return release;
 };
 
-const renderCopy = () => {
+const renderCopy = (queries?: Parameters<typeof queryWrapper>[0]) => {
   const drawn = { now: false };
-  const { wrapper: Queries } = queryWrapper();
+  const { wrapper: Queries } = queryWrapper(queries);
   const page = (copy: DrawnCopy) => (
     <Queries>
       <MemoryRouter>
@@ -198,6 +200,45 @@ it.each([
   // Past the second try a form's conditions get.
   await waitFor(() => expect(drawn.now).toBe(true), { timeout: 3000 });
 });
+
+it.each([
+  ...parts.map((part) => ({ part, name: part, action: FOLLOW_UP })),
+  { part: Part.Form, name: "staff draft's form", action: STAFF_DRAFT },
+])(
+  "stays drawn while a failed $name is tried again as the member comes back",
+  async ({ part, action }) => {
+    listed = [action];
+    hold(part, 500)();
+    const { drawn } = renderCopy();
+    await waitFor(() => expect(drawn.now).toBe(true), { timeout: 3000 });
+
+    const release = hold(part, 200);
+    act(() => void window.dispatchEvent(new Event("visibilitychange")));
+    await settle();
+    expect(drawn.now).toBe(true);
+    release();
+    await settle();
+  },
+);
+
+it.each([Part.Feed, Part.GeneralUpdates])(
+  "waits for the %s while the member is offline",
+  async (part) => {
+    onTestFinished(() => onlineManager.setOnline(true));
+    const release = hold(part, 200);
+    const { drawn } = renderCopy({ retry: 1, retryDelay: 0 });
+    await settle();
+    onlineManager.setOnline(false);
+    held = { ...held, status: 500 };
+    release();
+    await settle();
+    expect(drawn.now).toBe(false);
+
+    held = { part: null, status: 200, release: Promise.resolve() };
+    act(() => onlineManager.setOnline(true));
+    await waitFor(() => expect(drawn.now).toBe(true));
+  },
+);
 
 it("waits for the form of a staff draft the page opens on", async () => {
   listed = [STAFF_DRAFT];

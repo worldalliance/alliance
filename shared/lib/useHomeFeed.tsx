@@ -8,7 +8,7 @@ export type UseHomeFeedProps = {
   limit?: number;
 };
 
-/** The feed as the tasks page shows it, for every reader of it to share one load. */
+/** The feed as the tasks page shows it, on web and in the app. */
 export const HOME_FEED: UseHomeFeedProps = { comments: true, limit: 5 };
 
 const QUERY_KEY_ROOT = "useHomeFeed";
@@ -27,6 +27,11 @@ export function useResetHomeFeed(): () => void {
           pageParams: data.pageParams.slice(0, 1),
         },
     );
+    // Invalidating would keep a first load already running, which may predate the completion.
+    void queryClient.resetQueries({
+      queryKey,
+      predicate: (query) => query.state.data === undefined,
+    });
     void queryClient.invalidateQueries({ queryKey });
   }, [queryClient]);
 }
