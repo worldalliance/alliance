@@ -6,6 +6,7 @@ import {
   END_CARD_NAME,
   type NextTask,
   nextTaskName,
+  optionalTasksLeft,
 } from "@alliance/shared/lib/useNextTask";
 import {
   type HintStorage,
@@ -282,8 +283,8 @@ export default function NextTaskCard({
             style={{ transition: transition(flowMotion.fade, "opacity") }}
           >
             <span>{taskFlow.nextTask}</span>
-            {next.optionalLeft > 0 ? (
-              <span>{taskFlow.tasksLeft(next.optionalLeft)}</span>
+            {optionalTasksLeft(next) ? (
+              <span>{optionalTasksLeft(next)}</span>
             ) : null}
           </p>
         ) : null}

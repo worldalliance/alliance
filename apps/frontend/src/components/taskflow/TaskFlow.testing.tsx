@@ -127,14 +127,18 @@ export const CLOSE_TIMEOUT = 3000;
 /** Long enough for a lazy form part, such as the phone input, to load and render. */
 export const LAZY_PART_TIMEOUT = 4000;
 
-export const submitFlow = async () => {
-  await openFirstQuestionScreen();
+export const answerAndSubmit = async () => {
   fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
     target: { value: "Helpful" },
   });
   fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
   fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
   await screen.findByRole("heading", { name: taskFlow.complete });
+};
+
+export const submitFlow = async () => {
+  await openFirstQuestionScreen();
+  await answerAndSubmit();
 };
 
 /** localStorage keys other than the flow's own resume position. */

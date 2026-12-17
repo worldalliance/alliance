@@ -3,6 +3,7 @@ import {
   describedNextTaskName,
   describeNextTask,
   nextTask,
+  optionalTasksLeft,
 } from "./useNextTask";
 
 const top = makeAction({ id: 1, priority: 3 });
@@ -10,8 +11,18 @@ const second = makeAction({ id: 2, priority: 2 });
 const kora = makeAction({ id: 3, priority: 1, taskKind: "kora_review" });
 
 it("picks the task the tasks page lists first, leaving out the finished one", () => {
-  expect(nextTask([second, kora, top], 2)?.action.id).toBe(1);
-  expect(nextTask([second, kora, top], 1)?.action.id).toBe(2);
+  expect(
+    nextTask({ actions: [second, kora, top], finishedActionId: 2 })?.action.id,
+  ).toBe(1);
+  expect(
+    nextTask({ actions: [second, kora, top], finishedActionId: 1 })?.action.id,
+  ).toBe(2);
+});
+
+it("keeps to the task already offered while it is still to do", () => {
+  const offered = { finishedActionId: 1, offeredId: 3 };
+  expect(nextTask({ actions: [second, kora], ...offered })?.action.id).toBe(3);
+  expect(nextTask({ actions: [second], ...offered })?.action.id).toBe(2);
 });
 
 it("describes what the card shows besides the title, for screen readers", () => {
@@ -60,18 +71,27 @@ it("says when the task is due, between its time and the count", () => {
 
 it("counts the optional tasks left, the next one included, and not the required", () => {
   const optional = (id: number) => makeAction({ id, optional: true });
-  expect(nextTask([top, optional(7), optional(8)], 2)?.optionalLeft).toBe(2);
-  expect(nextTask([optional(7), optional(8)], 8)?.optionalLeft).toBe(1);
+  expect(
+    nextTask({ actions: [top, optional(7), optional(8)], finishedActionId: 2 })
+      ?.optionalLeft,
+  ).toBe(2);
+  expect(
+    nextTask({ actions: [optional(7), optional(8)], finishedActionId: 8 })
+      ?.optionalLeft,
+  ).toBe(1);
 });
 
 it("counts and describes no optional tasks when only required ones are left", () => {
-  const next = nextTask([second, kora, top], 1);
+  const next = nextTask({ actions: [second, kora, top], finishedActionId: 1 });
   expect(next?.optionalLeft).toBe(0);
   expect(next && describeNextTask(next)).toBe("");
+  expect(next && optionalTasksLeft(next)).toBeNull();
 });
 
 it("offers a Kora review task like any other", () => {
-  expect(nextTask([kora, top], 1)?.action.id).toBe(3);
+  expect(
+    nextTask({ actions: [kora, top], finishedActionId: 1 })?.action.id,
+  ).toBe(3);
 });
 
 it("skips tasks the tasks page doesn't list, and puts deferred ones last", () => {
@@ -85,8 +105,14 @@ it("skips tasks the tasks page doesn't list, and puts deferred ones last", () =>
     priority: 9,
     viewer: makeViewer({ optional: true, optionalReason: "contract_gap" }),
   });
-  expect(nextTask([done, deferred, kora, top], 1)?.action.id).toBe(3);
-  expect(nextTask([done, deferred, top], 1)?.action.id).toBe(5);
+  expect(
+    nextTask({ actions: [done, deferred, kora, top], finishedActionId: 1 })
+      ?.action.id,
+  ).toBe(3);
+  expect(
+    nextTask({ actions: [done, deferred, top], finishedActionId: 1 })?.action
+      .id,
+  ).toBe(5);
 });
 
 it("passes over a staff member's preview of an unpublished task", () => {
@@ -96,10 +122,12 @@ it("passes over a staff member's preview of an unpublished task", () => {
     status: "draft",
     viewer: makeViewer({ staffPreview: true }),
   });
-  expect(nextTask([preview, kora, top], 1)?.action.id).toBe(3);
+  expect(
+    nextTask({ actions: [preview, kora, top], finishedActionId: 1 })?.action.id,
+  ).toBe(3);
 });
 
 it("finds none when the finished task was the last", () => {
-  expect(nextTask([top], 1)).toBeNull();
-  expect(nextTask([], 1)).toBeNull();
+  expect(nextTask({ actions: [top], finishedActionId: 1 })).toBeNull();
+  expect(nextTask({ actions: [], finishedActionId: 1 })).toBeNull();
 });

@@ -155,6 +155,31 @@ test("offers the member's next task on the completion screen, and goes to it", a
   );
 });
 
+test.each([
+  ["the task list", () => (kora.todoRefused = true)],
+  [
+    "the next task's form",
+    () => (kora.todo = [action, { ...nextTask, taskFormId: 99 }]),
+  ],
+])(
+  "makes Done the main button, with no card, when %s can't load",
+  async (_part, refuse) => {
+    kora.phase = KoraReviewPhase.Finished;
+    refuse();
+    renderTask(action);
+    await begin();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: taskFlow.done }).className,
+      ).toContain("bg-black"),
+    );
+    expect(
+      screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+  },
+);
+
 test("shows the end card when no task is left, which goes to the tasks page", async () => {
   kora.phase = KoraReviewPhase.Finished;
   kora.todo = [action];

@@ -61,6 +61,7 @@ export const kora = {
   member: testAuthUser,
   /** The member's task list. */
   todo: [] as ReturnType<typeof makeAction>[],
+  todoRefused: false,
 };
 
 export const SENTENCE = "I reviewed 2 transcripts about online safety.";
@@ -112,7 +113,10 @@ export const INTRO_KEY = `kora-intro-seen:${testAuthUser.id}:${action.id}`;
 export function serveKoraTask() {
   serveApi(
     routes({
-      "GET /actions/loggedIn": () => Response.json(kora.todo),
+      "GET /actions/loggedIn": () =>
+        kora.todoRefused
+          ? new Response(null, { status: 500 })
+          : Response.json(kora.todo),
       [`GET /actions/slug/${action.id}`]: () =>
         Response.json({
           ...action,
@@ -300,6 +304,7 @@ export function serveKoraTask() {
       sourceAnswersReply: noSourceAnswers,
       member: testAuthUser,
       todo: [],
+      todoRefused: false,
     });
     localStorage.setItem(INTRO_KEY, "true");
   });

@@ -2,7 +2,7 @@ import { withCount } from "@alliance/common/plural";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type ActionDto } from "../client";
-import { useActionsQuery } from "./actionsListPage";
+import { invalidateActions, useActionsQuery } from "./actionsListPage";
 import { isActionOptional } from "./actionUtils";
 import { taskFlow } from "./copy";
 import { orderTodoActions } from "./homePage";
@@ -38,7 +38,7 @@ const LEADS_HOME: Record<NoNextTask, boolean> = {
 };
 
 /** Whether the completion screen shows the end card, which carries it away over the tasks page. */
-export const leadsHome = (next: NextTask | NoNextTask): next is NoNextTask =>
+export const leadsHome = (next: NextTask | NoNextTask): boolean =>
   typeof next === "string" && LEADS_HOME[next];
 
 /** `pick`, with `onOpen` opening its task. */
@@ -56,6 +56,10 @@ export const END_CARD_NAME = `${taskFlow.allTasksCompleted}. ${taskFlow.exit}`;
 export const nextTaskName = (next: NextTask): string =>
   `${taskFlow.nextTask}: ${next.action.name}`;
 
+/** How many optional tasks are left, as the card says it; null when none are. */
+export const optionalTasksLeft = ({ optionalLeft }: NextTask): string | null =>
+  optionalLeft > 0 ? taskFlow.tasksLeft(optionalLeft) : null;
+
 /** What the next-task card shows besides the title it is named by, for screen readers. */
 export const describeNextTask = (next: NextTask): string => {
   const due = getNextEvent(next.action);
@@ -65,7 +69,7 @@ export const describeNextTask = (next: NextTask): string => {
       ? withCount(next.action.timeEstimate, "minute")
       : null,
     due ? timeLeft(due.date) : null,
-    next.optionalLeft > 0 ? taskFlow.tasksLeft(next.optionalLeft) : null,
+    optionalTasksLeft(next),
   ]
     .filter(Boolean)
     .join(". ");
@@ -81,13 +85,16 @@ const todoAfter = (actions: ActionDto[], finishedActionId: number) =>
     (action) => action.id !== finishedActionId && !action.viewer?.staffPreview,
   );
 
-export function nextTask(
-  actions: ActionDto[],
-  finishedActionId: number,
-): NextTask | null {
-  const todo = todoAfter(actions, finishedActionId);
-  return todo[0]
-    ? { action: todo[0], optionalLeft: todo.filter(isActionOptional).length }
+/** The task `offeredId` while it is still to do, else the first one to do. */
+export function nextTask(params: {
+  actions: ActionDto[];
+  finishedActionId: number;
+  offeredId?: number | null;
+}): NextTask | null {
+  const todo = todoAfter(params.actions, params.finishedActionId);
+  const action = todo.find(({ id }) => id === params.offeredId) ?? todo[0];
+  return action
+    ? { action, optionalLeft: todo.filter(isActionOptional).length }
     : null;
 }
 
@@ -95,12 +102,12 @@ export function nextTask(
  * The task the tasks page would list first once `finishedActionId` leaves it,
  * passing over staff previews.
  * The list reloads as the flow opens (`loads`), and the likely next task's
- * details and form load while the member works on the task. Once `complete`,
- * a task found stays the pick while the list still has it, so a refetch can't
- * swap the card under the member's finger, and is offered once its details
- * and form have loaded. None left is said only after a reload since completing
- * succeeds, as a task may have been assigned meanwhile, and only until the
- * list has one.
+ * details and form load while the member works on the task. The pick is made
+ * from a reload since `complete`, as a task may have been assigned meanwhile,
+ * or from the list as it was if that reload fails, which can't say none are
+ * left. It then stays on the same task while the list has it, so a refetch
+ * can't swap the card under the member's finger, and everything else about it
+ * follows the list.
  */
 export function useNextTask(params: {
   finishedActionId: number;
@@ -110,79 +117,53 @@ export function useNextTask(params: {
   const { finishedActionId, loads, complete } = params;
   const queryClient = useQueryClient();
   const list = useActionsQuery({ enabled: loads });
-  const [openedAt, setOpenedAt] = useState<number | null>(null);
   useEffect(() => {
-    if (!loads) return setOpenedAt(null);
-    setOpenedAt(Date.now());
-    void queryClient.invalidateQueries({ queryKey: queryKeys.actions() });
+    if (loads) invalidateActions(queryClient);
   }, [loads, queryClient]);
-  // A failed reload falls back to a task in the cached list.
-  const settled =
-    openedAt !== null &&
-    !list.isFetching &&
-    Math.max(list.dataUpdatedAt, list.errorUpdatedAt) >= openedAt;
-  const known = settled && list.data ? list.data : null;
-  const likely = useMemo(
-    () => (known ? nextTask(known, finishedActionId) : null),
-    [known, finishedActionId],
-  );
 
-  const [picked, setPicked] = useState<{ next: NextTask | null } | null>(null);
-  const [completedAt, setCompletedAt] = useState<number | null>(null);
   const picks = loads && complete;
-  const confirmedEmpty =
-    completedAt !== null &&
-    !list.isFetching &&
-    list.isSuccess &&
-    list.dataUpdatedAt >= completedAt;
-  const stillListed = (id: number) =>
-    known === null ||
-    todoAfter(known, finishedActionId).some((action) => action.id === id);
-  const stands =
-    picked !== null &&
-    (picked.next ? stillListed(picked.next.action.id) : likely === null);
-  if (picks && !stands && (likely || confirmedEmpty)) {
-    setPicked({ next: likely });
-  }
-  if (!picks && picked !== null) setPicked(null);
+  const [completedAt, setCompletedAt] = useState<number | null>(null);
   useEffect(() => {
     if (!picks) return setCompletedAt(null);
     setCompletedAt(Date.now());
-    const queryKey = queryKeys.actions();
     // A first load still running would be joined rather than restarted, and
     // its answer may be from before the task was completed.
     void queryClient
-      .cancelQueries({ queryKey, exact: true })
-      .then(() => queryClient.invalidateQueries({ queryKey }));
+      .cancelQueries({ queryKey: queryKeys.actions(), exact: true })
+      .then(() => invalidateActions(queryClient));
   }, [picks, queryClient]);
-  const next = picks ? picked?.next : likely;
+  const since = (updatedAt: number) =>
+    picks && completedAt !== null && updatedAt >= completedAt;
+  const reloaded = since(list.dataUpdatedAt);
+  const picked = reloaded || since(list.errorUpdatedAt);
 
+  const [offeredId, setOfferedId] = useState<number | null>(null);
+  const next = useMemo(
+    () => nextTask({ actions: list.data ?? [], finishedActionId, offeredId }),
+    [list.data, finishedActionId, offeredId],
+  );
   const nextId = next?.action.id ?? null;
+  const nowOffered = picked ? nextId : null;
+  if (offeredId !== nowOffered) setOfferedId(nowOffered);
+
   const details = useAction(nextId, { enabled: nextId !== null });
   const nextFormId = next?.action.taskFormId ?? null;
   const form = useTaskForm(nextFormId, { enabled: nextFormId !== null });
-  const retryFailed = useRef(() => {});
-  retryFailed.current = () => {
-    for (const query of [details, form]) {
-      if (query.isError && query.data === undefined) void query.refetch();
-    }
+  const retryForm = useRef(() => {});
+  retryForm.current = () => {
+    if (form.isError && form.data === undefined) void form.refetch();
   };
   useEffect(() => {
-    if (picks) retryFailed.current();
+    if (picks) retryForm.current();
   }, [picks]);
+
   if (!loads) return NoNextTask.NotOffered;
-  if (!picks) return NoNextTask.Pending;
-  if (!picked) {
-    // Stays so while a failed list loads again.
-    return completedAt !== null && list.errorUpdatedAt >= completedAt
-      ? NoNextTask.NotOffered
-      : NoNextTask.Pending;
-  }
-  if (!picked.next) return NoNextTask.NoneLeft;
+  if (!picked) return NoNextTask.Pending;
+  if (!next) return reloaded ? NoNextTask.NoneLeft : NoNextTask.NotOffered;
   const missing = [details, ...(nextFormId === null ? [] : [form])].filter(
     (query) => query.data === undefined,
   );
-  if (missing.length === 0) return picked.next;
+  if (missing.length === 0) return next;
   // A preview mounted without them would load them again as it mounts, and
   // each failure would unmount it.
   return missing.some((query) => query.errorUpdatedAt > 0)

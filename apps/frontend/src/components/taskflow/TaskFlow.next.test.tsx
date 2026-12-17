@@ -1,10 +1,5 @@
 import { actionsQuery } from "@alliance/shared/lib/actionsListPage";
-import {
-  taskFlow,
-  taskFlowFallbackTitle,
-  withdrawalOptions,
-  withdrawFromAction,
-} from "@alliance/shared/lib/copy";
+import { taskFlow } from "@alliance/shared/lib/copy";
 import {
   KORA_INTRO_PAGES,
   koraIntroSeenKey,
@@ -12,10 +7,15 @@ import {
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { QueryClient } from "@tanstack/react-query";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { useLocation } from "react-router";
+import { act, screen, waitFor } from "@testing-library/react";
 import { testAuthUser } from "../../stories/testData";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
+import {
+  nextAction,
+  nextButton,
+  settle,
+  withoutRetries,
+} from "./TaskFlow.next.testing";
 import {
   action,
   allowForm,
@@ -32,25 +32,14 @@ import {
   taskSchema,
 } from "./TaskFlow.server.testing";
 import {
-  CLOSE_TIMEOUT,
-  navModes,
+  answerAndSubmit,
   openFirstQuestionScreen,
   renderFlow,
   submitFlow,
 } from "./TaskFlow.testing";
 
-declare const happyDOM: {
-  setViewport: (viewport: { width: number }) => void;
-};
-
 serveTaskFlow();
 
-const nextAction = makeAction({
-  id: 2,
-  name: "Write to your MP",
-  priority: 1,
-  taskFormId: 12,
-});
 const laterAction = makeAction({
   id: 3,
   name: "Share the petition",
@@ -63,24 +52,6 @@ const koraAction = makeAction({
   taskKind: "kora_review",
   taskFormId: null,
 });
-
-function TaskPage({ onCompleteAction }: { onCompleteAction: () => void }) {
-  const shown = useLocation().pathname === "/actions/2" ? nextAction : action;
-  return (
-    <ActionTaskPanelForm
-      key={shown.id}
-      taskFormId={shown.taskFormId ?? 9}
-      onCompleteAction={onCompleteAction}
-      onFormStarted={() => {}}
-      onDeadlinePassed={() => {}}
-      onAbandonAction={() => {}}
-      action={shown}
-    />
-  );
-}
-
-const nextButton = (name: string) =>
-  screen.findByRole("button", { name: `${taskFlow.nextTask}: ${name}` });
 
 it("offers the task the tasks page lists first, leaving invites to the header", async () => {
   setServedTasks([laterAction, action, nextAction]);
@@ -138,12 +109,7 @@ it("offers the next task only once the page beneath the card has read the member
   setServedSchema(cityPageSchema);
   releaseForm();
   const releaseValues = holdVisibilityContext();
-  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
-    target: { value: "Helpful" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
-  await screen.findByRole("heading", { name: taskFlow.complete });
+  await answerAndSubmit();
 
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(
@@ -215,20 +181,6 @@ it("offers a Kora review next only once its details have loaded, as its intro ne
   expect(await nextButton(koraAction.name)).toBeTruthy();
 });
 
-const withoutRetries = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
-const answerAndSubmit = async () => {
-  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
-    target: { value: "Helpful" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
-  await screen.findByRole("heading", { name: taskFlow.complete });
-};
-
-const settle = () => act(() => new Promise((r) => setTimeout(r, 300)));
-
 it("offers nothing, not even its old buttons, when the task list can't load, until a later load succeeds", async () => {
   setServedTasks([action, nextAction]);
   setTaskListStatus(500);
@@ -271,11 +223,7 @@ it("offers a task assigned while the member worked on the last one", async () =>
   await openFirstQuestionScreen();
   await settle();
   setServedTasks([action, nextAction]);
-  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
-    target: { value: "Helpful" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+  await answerAndSubmit();
 
   expect(await nextButton(nextAction.name)).toBeTruthy();
   expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
@@ -320,6 +268,66 @@ it("keeps the offered task when another comes before it", async () => {
   expect(await nextButton(laterAction.name)).toBeTruthy();
 });
 
+it("offers a more urgent task assigned while the member worked, not the one listed as the flow opened", async () => {
+  setServedTasks([action, laterAction]);
+  const queryClient = withoutRetries();
+  renderFlow({ queryClient });
+  await openFirstQuestionScreen();
+  await settle();
+  setServedTasks([action, nextAction, laterAction]);
+  await answerAndSubmit();
+
+  const first = await screen.findByRole("button", {
+    name: new RegExp(taskFlow.nextTask),
+  });
+  expect(first.getAttribute("aria-label")).toContain(nextAction.name);
+});
+
+it("picks nothing for a member who finishes a public task", async () => {
+  setServedTasks([action]);
+  renderFlow({
+    page: (
+      <ActionTaskPanelForm
+        publicAction
+        redirectOnComplete={false}
+        taskFormId={9}
+        onCompleteAction={() => {}}
+        onFormStarted={() => {}}
+        onDeadlinePassed={() => {}}
+        action={action}
+      />
+    ),
+  });
+  await submitFlow();
+  await settle();
+  expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+  expect(requestedTaskList()).toBe(false);
+});
+
+it("counts the optional tasks of the latest list while it keeps the offered task", async () => {
+  const optional = { viewer: makeViewer({ optional: true }) };
+  setServedTasks([
+    action,
+    nextAction,
+    makeAction({ ...laterAction, ...optional }),
+  ]);
+  const queryClient = withoutRetries();
+  renderFlow({ queryClient });
+  await submitFlow();
+  const card = await nextButton(nextAction.name);
+  const description = () =>
+    document.getElementById(card.getAttribute("aria-describedby") ?? "")
+      ?.textContent;
+  const counts = () => screen.queryAllByText(/optional tasks? left/).length;
+  expect(description()).toBe("1 optional task left");
+  expect(counts()).toBe(2);
+
+  setServedTasks([action, nextAction]);
+  await act(() => queryClient.refetchQueries(actionsQuery));
+  await waitFor(() => expect(description()).toBe(""));
+  expect(counts()).toBe(0);
+});
+
 it("offers a task assigned after all were said to be done", async () => {
   setServedTasks([action]);
   const queryClient = withoutRetries();
@@ -356,133 +364,6 @@ it("doesn't offer a task whose form can't load, nor keep asking for it", async (
   expect(
     screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
   ).toBeNull();
-});
-
-it("goes straight into the next task's first screen, the panel staying up", async () => {
-  setServedTasks([action, nextAction]);
-  const onCompleteAction = jest.fn();
-  renderFlow({ page: <TaskPage onCompleteAction={onCompleteAction} /> });
-  await submitFlow();
-
-  fireEvent.click(await nextButton(nextAction.name));
-
-  await screen.findByText(/^at \/actions\/2 /, {}, { timeout: CLOSE_TIMEOUT });
-  expect(onCompleteAction).toHaveBeenCalledTimes(1);
-  expect(
-    await screen.findByRole(
-      "heading",
-      { name: taskFlowFallbackTitle.reading },
-      { timeout: CLOSE_TIMEOUT },
-    ),
-  ).toBeTruthy();
-  expect(navModes).toEqual(["nav expanded", "nav collapsed"]);
-});
-
-const press = (name: string) =>
-  fireEvent.click(screen.getByRole("button", { name }));
-
-it.each([
-  ["its X", async () => press(taskFlow.closeTask)],
-  ["Back on its first screen", async () => press(taskFlow.back)],
-  [
-    "withdrawing",
-    async () => {
-      press(withdrawFromAction);
-      await screen.findByRole("heading", { name: withdrawalOptions });
-      fireEvent.click(screen.getByRole("button", { name: /more than/ }));
-      press("Withdraw");
-    },
-  ],
-])(
-  "closes a task it went into back to the tasks page with %s, not to that task's page",
-  async (_control, leave) => {
-    setServedTasks([action, nextAction]);
-    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
-    await submitFlow();
-    fireEvent.click(await nextButton(nextAction.name));
-    await screen.findByRole(
-      "heading",
-      { name: taskFlowFallbackTitle.reading },
-      { timeout: CLOSE_TIMEOUT },
-    );
-
-    await leave();
-
-    expect(
-      await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
-    ).toBeTruthy();
-  },
-);
-
-it.each([
-  [
-    "its X",
-    () => screen.getByRole("button", { name: taskFlow.closeTask }).click(),
-  ],
-  [
-    "Escape",
-    () => void fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" }),
-  ],
-])(
-  "closes the completion screen of a task it went into back to the tasks page with %s",
-  async (_control, close) => {
-    setServedTasks([action, nextAction]);
-    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
-    await submitFlow();
-    fireEvent.click(await nextButton(nextAction.name));
-    await screen.findByText(
-      /^at \/actions\/2 /,
-      {},
-      { timeout: CLOSE_TIMEOUT },
-    );
-    fireEvent.click(await screen.findByRole("button", { name: taskFlow.next }));
-    fireEvent.change(
-      await screen.findByRole("textbox", { name: /First impression/ }),
-      { target: { value: "Helpful" } },
-    );
-    fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: taskFlow.submit }),
-    );
-    await screen.findByRole("heading", { name: taskFlow.complete });
-
-    act(close);
-
-    expect(
-      await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
-    ).toBeTruthy();
-  },
-);
-
-const swipe = (card: HTMLElement, dy: number) => {
-  fireEvent.pointerDown(card, { clientY: 600, button: 0, isPrimary: true });
-  fireEvent.pointerMove(card, { clientY: 600 + dy, isPrimary: true });
-  fireEvent.pointerUp(card, { clientY: 600 + dy, isPrimary: true });
-};
-
-it("goes into the next task on a swipe up, and not on a short drag", async () => {
-  happyDOM.setViewport({ width: 390 });
-  try {
-    setServedTasks([action, nextAction]);
-    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
-    await submitFlow();
-    const card = await nextButton(nextAction.name);
-
-    swipe(card, -20);
-    // The click a browser sends as the drag ends.
-    fireEvent.click(card);
-    await act(() => new Promise((r) => setTimeout(r, 1000)));
-    expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
-
-    swipe(card, -80);
-    await screen.findByText(
-      /^at \/actions\/2 /,
-      {},
-      { timeout: CLOSE_TIMEOUT },
-    );
-  } finally {
-    happyDOM.setViewport({ width: 1024 });
-  }
 });
 
 it("shows the next task only on the success screen", async () => {
