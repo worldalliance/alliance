@@ -58,3 +58,26 @@ it("stays hidden for a member who has used it", async () => {
   await waitFor(() => expect(reads).toBe(1));
   expect(hook.result.current.showing).toBe(false);
 });
+
+it.each([
+  { fails: "read", shown: false },
+  { fails: "recorded", shown: true },
+])(
+  "logs, and breaks nothing, when the hint can't be $fails",
+  async ({ fails, shown }) => {
+    const error = jest.spyOn(console, "error").mockImplementation(() => {});
+    const refuse = async () => {
+      throw new Error("storage is full");
+    };
+    const { storage } = memoryStorage();
+    const refusing: HintStorage = {
+      ...storage,
+      [fails === "read" ? "getItem" : "setItem"]: refuse,
+    };
+    const hook = renderHook(() =>
+      useOnceHint({ key: "hint", storage: refusing }),
+    );
+    await waitFor(() => expect(error).toHaveBeenCalled());
+    expect(hook.result.current.showing).toBe(shown);
+  },
+);

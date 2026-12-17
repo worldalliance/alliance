@@ -5,6 +5,8 @@ export const SWIPE_HINT_KEY = "next-task-swipe-hint";
 
 export type HintStorage = Pick<FlowPositionStorage, "getItem" | "setItem">;
 
+export type OnceHint = { showing: boolean; used: () => void };
+
 /**
  * Whether a hint the member sees once is showing. The first mount to find it
  * unseen shows it and records it as seen at once, so later mounts never
@@ -17,20 +19,22 @@ export function useOnceHint(params: {
   key: string;
   storage: HintStorage;
   enabled?: boolean;
-}): {
-  showing: boolean;
-  used: () => void;
-} {
+}): OnceHint {
   const { key, storage, enabled = true } = params;
   const [showing, setShowing] = useState(false);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
-    void storage.getItem(key).then((seen) => {
-      if (!live || seen !== null) return;
-      setShowing(true);
-      void storage.setItem(key, "1");
-    });
+    storage
+      .getItem(key)
+      .then((seen) => {
+        if (!live || seen !== null) return;
+        setShowing(true);
+        return storage.setItem(key, "1");
+      })
+      .catch((error: unknown) =>
+        console.error("Failed to read or record a hint as seen", error),
+      );
     return () => {
       live = false;
     };

@@ -47,7 +47,7 @@ export default function TasksHomePreview({
               >
                 <HomeScreen />
               </View>
-              <TabBar />
+              <TabBar pathname="/" />
             </WithoutWalkthrough>
           </ShownCompletedContext.Provider>
         </TaskFlowCompletionProvider>

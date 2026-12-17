@@ -7,9 +7,8 @@ import {
   type NextTask,
   optionalTasksLeft,
 } from "@alliance/shared/lib/useNextTask";
-import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
+import { type OnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
 import { ArrowRight } from "lucide-react-native";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -33,26 +32,25 @@ import { colors } from "../../lib/style/colors";
 import CheckIcon from "../system/CheckIcon";
 import Text, { FontFamily, FontWeight } from "../system/Text";
 import TaskTimeInfo from "../TaskTimeInfo";
+import { DRAG_OPENS_PX, opensOnRelease } from "./cardRelease";
 import { animateTo } from "./flowMotion";
-
-/** How far up, in finger travel, a drag must go before letting go opens the task. */
-const DRAG_OPENS_PX = 110;
-/** An upward flick this fast opens the task from a shorter drag. */
-const FLICK_OPENS_PX_PER_S = 700;
-const FLICK_MIN_PX = 16;
 
 const BOB_PX = 6;
 const BOB_EASING = Easing.inOut(Easing.ease);
 
 const bobbing = () => {
   "worklet";
-  return withRepeat(
-    withSequence(
-      withTiming(-BOB_PX, { duration: 480, easing: BOB_EASING }),
-      withTiming(0, { duration: 480, easing: BOB_EASING }),
-      withTiming(0, { duration: 1440 }),
+  return withSequence(
+    // From wherever the last bob was cut off.
+    withTiming(0, { duration: 120 }),
+    withRepeat(
+      withSequence(
+        withTiming(-BOB_PX, { duration: 480, easing: BOB_EASING }),
+        withTiming(0, { duration: 480, easing: BOB_EASING }),
+        withTiming(0, { duration: 1440 }),
+      ),
+      -1,
     ),
-    -1,
   );
 };
 
@@ -60,14 +58,6 @@ const bobbing = () => {
 const rubberBand = (distance: number, ratio: number, limit: number) => {
   "worklet";
   return (1 - 1 / ((Math.abs(distance) * ratio) / limit + 1)) * limit;
-};
-
-const opensOnRelease = (travel: number, velocity: number) => {
-  "worklet";
-  return (
-    travel <= -DRAG_OPENS_PX ||
-    (travel <= -FLICK_MIN_PX && velocity <= -FLICK_OPENS_PX_PER_S)
-  );
 };
 
 const tick = () => void impactAsync(ImpactFeedbackStyle.Light);
@@ -150,7 +140,8 @@ function CardFace({ next }: { next: NextTask | null }) {
 export default function NextTaskCard({
   next,
   below,
-  belowReady,
+  drawn,
+  hint,
   sweep,
   bottomInset,
   onOpen,
@@ -158,7 +149,8 @@ export default function NextTaskCard({
   next: NextTask | null;
   below: ReactNode;
   /** Whether what the swipe uncovers has drawn; the card stays hidden until it has, so no swipe uncovers a blank page. */
-  belowReady: boolean;
+  drawn: boolean;
+  hint: OnceHint;
   /** The offset of the screen the card sits on, which the drag moves in place of the card. */
   sweep?: SharedValue<number>;
   bottomInset: number;
@@ -166,19 +158,18 @@ export default function NextTaskCard({
 }) {
   const reduceMotion = useReducedMotion();
   const { height } = useWindowDimensions();
-  const hint = useOnceHint({
-    key: SWIPE_HINT_KEY,
-    storage: AsyncStorage,
-    enabled: belowReady,
-  });
   const bobs = hint.showing && !reduceMotion;
   const opening = useRef(false);
+  const opened = useRef(false);
+  const unmounted = useRef(false);
   const ownLift = useSharedValue(0);
   const lift = sweep ?? ownLift;
   const sweeps = sweep !== undefined;
   const bob = useSharedValue(0);
   const dragStart = useSharedValue(0);
   const armed = useSharedValue(false);
+  /** Set once the card is on its way out, when a touch no longer moves it. */
+  const leaving = useSharedValue(false);
   const cardTop = useSharedValue(0);
   const cardHeight = useSharedValue(0);
 
@@ -191,11 +182,25 @@ export default function NextTaskCard({
     };
   }, [bobs, bob]);
 
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
+      // A card replaced mid-drag leaves the screen it was carrying behind. One
+      // that opened is going with its screen, which must not jump back first.
+      if (opened.current) return;
+      cancelAnimation(lift);
+      lift.value = 0;
+    };
+  }, [lift]);
+
   const open = async () => {
     if (opening.current) return;
     opening.current = true;
+    leaving.value = true;
     hint.used();
     if (reduceMotion) {
+      opened.current = true;
       onOpen();
       return;
     }
@@ -204,6 +209,8 @@ export default function NextTaskCard({
       to: sweeps ? -height : -(cardTop.value + cardHeight.value),
       motion: flowMotion.rise,
     });
+    if (unmounted.current) return;
+    opened.current = true;
     onOpen();
   };
 
@@ -216,6 +223,7 @@ export default function NextTaskCard({
   const pan = Gesture.Pan()
     .activeOffsetY([-6, 6])
     .onBegin(() => {
+      if (leaving.value) return;
       cancelAnimation(lift);
       cancelAnimation(bob);
       bob.value = withTiming(0, { duration: 120 });
@@ -223,6 +231,7 @@ export default function NextTaskCard({
       armed.value = false;
     })
     .onUpdate((event) => {
+      if (leaving.value) return;
       const travel = event.translationY;
       lift.value =
         dragStart.value +
@@ -238,16 +247,16 @@ export default function NextTaskCard({
         scheduleOnRN(tick);
       }
     })
-    .onEnd((event) => {
-      if (opensOnRelease(event.translationY, event.velocityY)) {
+    // Runs for a touch that never became a drag too, which may have caught the card mid-spring.
+    .onFinalize((event, released) => {
+      if (leaving.value) return;
+      const { translationY: travel, velocityY: velocity } = event;
+      if (drawn && opensOnRelease({ released, travel, velocity })) {
+        leaving.value = true;
         scheduleOnRN(open);
       } else {
-        settle(event.velocityY);
+        settle(released ? velocity : 0);
       }
-    })
-    .onFinalize((_event, success) => {
-      // A touch that caught the card mid-spring and never became a drag.
-      if (!success) settle(0);
     });
 
   const cardStyle = useAnimatedStyle(() => ({
@@ -260,10 +269,10 @@ export default function NextTaskCard({
   return (
     <GestureDetector gesture={pan}>
       <Animated.View
-        style={[cardStyle, !belowReady && { opacity: 0 }]}
-        pointerEvents={belowReady ? "auto" : "none"}
-        accessibilityElementsHidden={!belowReady}
-        importantForAccessibility={belowReady ? "auto" : "no-hide-descendants"}
+        style={[cardStyle, !drawn && { opacity: 0 }]}
+        pointerEvents={drawn ? "auto" : "none"}
+        accessibilityElementsHidden={!drawn}
+        importantForAccessibility={drawn ? "auto" : "no-hide-descendants"}
         onLayout={(event) => {
           cardTop.value = event.nativeEvent.layout.y;
           cardHeight.value = event.nativeEvent.layout.height;

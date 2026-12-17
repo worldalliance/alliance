@@ -6,30 +6,21 @@ import {
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
-  leadsHome,
-  NoNextTask,
+  type NoNextTask,
   type OfferedTask,
 } from "@alliance/shared/lib/useNextTask";
 import { ArrowRight, Share } from "lucide-react-native";
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { colors } from "../../lib/style/colors";
 import ProgressBar from "../system/ProgressBar";
 import Text, { FontWeight } from "../system/Text";
+import CompletionSurface from "./CompletionSurface";
 import FlowButton from "./FlowButton";
-import NextTaskCard from "./NextTaskCard";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowHeader from "./TaskFlowHeader";
-import TaskFlowPreview from "./TaskFlowPreview";
-import TasksHomePreview from "./TasksHomePreview";
 
 const FADE_HEIGHT = 48;
 
@@ -83,131 +74,72 @@ export default function TaskFlowComplete({
   actionId: number;
 }) {
   const insets = useSafeAreaInsets();
-  // With no task left, the drag carries this screen away over the tasks page.
-  const sweep = useSharedValue(0);
-  const sweepStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: sweep.value }],
-  }));
-
-  const [belowReady, setBelowReady] = useState(false);
-  const card = (shown: OfferedTask | null) => (
-    <NextTaskCard
-      key={shown?.action.id}
-      next={shown}
-      below={
-        shown ? (
-          <TaskFlowPreview
-            copy={DrawnCopy.First}
-            actionId={shown.action.id}
-            onDrawn={setBelowReady}
-          />
-        ) : null
-      }
-      belowReady={belowReady}
-      sweep={shown ? undefined : sweep}
-      bottomInset={insets.bottom}
-      onOpen={shown ? shown.onOpen : onGoHome}
-    />
-  );
-  // Without a card, the screen closes by its header or a tap.
-  const footer = () => {
-    if (typeof next === "object") return card(next);
-    switch (next) {
-      case NoNextTask.NoneLeft:
-        return card(null);
-      case NoNextTask.Pending:
-      case NoNextTask.NotOffered:
-        return null;
-      default:
-        throw new Error(`unknown next task state: ${next satisfies never}`);
-    }
-  };
-
-  const screen = (
-    <Pressable className="flex-1 bg-white" onPress={onClose} accessible={false}>
-      <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
-        <ProgressBar percentage={100} />
-      </View>
-      <TaskFlowHeader
-        onClose={onClose}
-        disabled={false}
-        progressSaved={false}
-        onWithdraw={null}
-        actions={
-          <>
-            <FlowButton
-              kind={FlowButtonKind.Icon}
-              onPress={onInvite}
-              accessibilityLabel={taskFlow.inviteFriend}
-              hitSlop={8}
-            >
-              <Share size={20} color={colors.text.icon} />
-            </FlowButton>
-            <FlowButton
-              kind={FlowButtonKind.Icon}
-              onPress={onOpenTaskPage}
-              accessibilityLabel={taskFlow.taskDetails}
-              hitSlop={8}
-            >
-              <ArrowRight size={20} color={colors.text.icon} />
-            </FlowButton>
-          </>
-        }
-      />
-      <View className="flex-1">
-        <ScrollView
-          contentContainerStyle={{
-            padding: 16,
-            paddingTop: 8,
-            paddingBottom: FADE_HEIGHT,
-          }}
-        >
-          <View {...KEEPS_OPEN}>
-            <Text
-              accessibilityRole="header"
-              className="text-4xl text-green"
-              weight={FontWeight.Semibold}
-            >
-              {taskFlow.complete}
-            </Text>
-            <Text className="text-base text-zinc-900 mt-3">
-              {completionSubtitle(schema)}
-            </Text>
-          </View>
-          <TaskAnswersCard
-            className="mt-6 border border-zinc-200"
-            submission={submission}
-            user={user}
-            {...KEEPS_OPEN}
-          />
-        </ScrollView>
-        <BottomFade />
-      </View>
-      {footer()}
-    </Pressable>
-  );
-  const sweeps = leadsHome(next);
-  // One tree either way, so the screen stays mounted as its card arrives.
   return (
-    <View className="flex-1">
-      {sweeps ? (
-        <View style={StyleSheet.absoluteFill}>
-          <TasksHomePreview
-            copy={DrawnCopy.First}
-            completedActionId={actionId}
-            onDrawn={setBelowReady}
-          />
-        </View>
-      ) : null}
-      <Animated.View
-        className="flex-1"
-        style={[
-          sweeps && { boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)" },
-          sweepStyle,
-        ]}
+    <CompletionSurface next={next} actionId={actionId} onGoHome={onGoHome}>
+      <Pressable
+        className="flex-1 bg-white"
+        onPress={onClose}
+        accessible={false}
       >
-        {screen}
-      </Animated.View>
-    </View>
+        <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
+          <ProgressBar percentage={100} />
+        </View>
+        <TaskFlowHeader
+          onClose={onClose}
+          disabled={false}
+          progressSaved={false}
+          onWithdraw={null}
+          actions={
+            <>
+              <FlowButton
+                kind={FlowButtonKind.Icon}
+                onPress={onInvite}
+                accessibilityLabel={taskFlow.inviteFriend}
+                hitSlop={8}
+              >
+                <Share size={20} color={colors.text.icon} />
+              </FlowButton>
+              <FlowButton
+                kind={FlowButtonKind.Icon}
+                onPress={onOpenTaskPage}
+                accessibilityLabel={taskFlow.taskDetails}
+                hitSlop={8}
+              >
+                <ArrowRight size={20} color={colors.text.icon} />
+              </FlowButton>
+            </>
+          }
+        />
+        <View className="flex-1">
+          <ScrollView
+            contentContainerStyle={{
+              padding: 16,
+              paddingTop: 8,
+              paddingBottom: FADE_HEIGHT,
+            }}
+          >
+            <View {...KEEPS_OPEN}>
+              <Text
+                accessibilityRole="header"
+                className="text-4xl text-green"
+                weight={FontWeight.Semibold}
+              >
+                {taskFlow.complete}
+              </Text>
+              <Text className="text-base text-zinc-900 mt-3">
+                {completionSubtitle(schema)}
+              </Text>
+            </View>
+            <TaskAnswersCard
+              className="mt-6 border border-zinc-200"
+              submission={submission}
+              user={user}
+              {...KEEPS_OPEN}
+            />
+          </ScrollView>
+          <BottomFade />
+        </View>
+      </Pressable>
+    </CompletionSurface>
   );
 }
