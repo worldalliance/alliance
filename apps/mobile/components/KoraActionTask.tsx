@@ -13,7 +13,6 @@ import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionCo
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
-import { useNextTask } from "@alliance/shared/lib/useNextTask";
 import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { View } from "react-native";
@@ -49,13 +48,6 @@ export default function KoraActionTask({
   useMarkTaskCompleting({
     actionId: action.id,
     completing: open === actionPath,
-  });
-  // The page offers the next task by the same pick; loading it here too readies
-  // the app's own copy of that task's first page, which shows after the swipe.
-  useNextTask({
-    finishedActionId: action.id,
-    loads: open !== null,
-    complete: false,
   });
   const more = useKoraReviewMore({
     actionId: action.id,

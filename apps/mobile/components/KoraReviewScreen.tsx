@@ -113,13 +113,14 @@ function KoraReviewScreen({
   useBlockResumeRestart(true);
   const intro = useKoraIntroSeen({ actionId, userId: useAuth().user?.id });
   const builtInIntro = useKoraBuiltInIntro(actionId);
-  const { below, onMessage } = useKoraReviewMessages({
+  const { below, onBelowDrawn, onMessage } = useKoraReviewMessages({
     onPageReady: setPageReady,
     onClosed: closer.pageClosed,
     onCloseHandled: closer.pageHandled,
     onIntroSeen: intro.markSeen,
     onOpenTask,
     onGoHome,
+    onBelowReady: (answer) => webView.current?.tellBelowReady(answer),
   });
 
   const centered = (children: ReactNode) => (
@@ -165,7 +166,7 @@ function KoraReviewScreen({
           key={below.message}
           below={below}
           completedActionId={actionId}
-          onReady={() => webView.current?.tellBelowReady(below.message)}
+          onReady={() => onBelowDrawn(below.message)}
         />
       ) : null}
       {/* iOS's WebView scrolls the focused field above the keyboard itself. */}

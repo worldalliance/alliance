@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { type FlowPositionStorage } from "../forms/useFlowPosition";
 
+/** Names the next-task card's swipe hint, on either platform. */
+export const SWIPE_HINT_KEY = "next-task-swipe-hint";
+
 export type HintStorage = Pick<FlowPositionStorage, "getItem" | "setItem">;
 
 /**

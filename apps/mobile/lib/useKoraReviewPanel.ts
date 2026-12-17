@@ -1,10 +1,15 @@
 import { koraActionReviewPath } from "@alliance/common/kora";
-import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
+import {
+  useInvalidateActions,
+  useRecordActionRelation,
+} from "@alliance/shared/lib/actionsListPage";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
+import { currentSession } from "@alliance/shared/lib/sessionStores";
 import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
+import { useNextTask } from "@alliance/shared/lib/useNextTask";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   router,
@@ -29,6 +34,7 @@ export function useKoraReviewPanel({
   const [inPlace, setInPlace] = useState(false);
   const queryClient = useQueryClient();
   const invalidateActions = useInvalidateActions();
+  const recordRelation = useRecordActionRelation();
   const { continueInto, continueHome } = useTaskFlowReturn();
   const pathname = usePathname();
   const isFocused = useIsFocused();
@@ -39,6 +45,13 @@ export function useKoraReviewPanel({
     ready,
     begin: () => setOpen(koraActionReviewPath(actionId)),
     onContinued: () => setInPlace(true),
+  });
+  // The page offers the next task by the same pick; loading it here too readies
+  // the app's own copy of that task's first page, which shows after the swipe.
+  useNextTask({
+    finishedActionId: actionId,
+    loads: open !== null,
+    complete: false,
   });
   const leave = () => {
     setOpen(null);
@@ -65,6 +78,12 @@ export function useKoraReviewPanel({
     },
     // A cover shows the tasks page while the review goes and the app moves there.
     goHome: () => {
+      // The app's own list may not have the completion yet.
+      recordRelation({
+        actionId,
+        relation: "completed",
+        session: currentSession(queryClient),
+      });
       continueHome();
       leave();
       if (pathname !== "/") router.dismissTo("/");

@@ -28,3 +28,14 @@ it("settles when storage can't be read, rather than waiting for good", async () 
   await waitFor(() => expect(result.current.seen).toBe(true));
   expect(logged).toHaveBeenCalled();
 });
+
+it("keeps the intro seen on this screen when that can't be recorded", async () => {
+  const logged = jest.spyOn(console, "error").mockImplementation(() => {});
+  jest.spyOn(AsyncStorage, "setItem").mockRejectedValue(new Error("disk"));
+  const { result } = render();
+  await waitFor(() => expect(result.current.seen).toBe(false));
+
+  act(() => result.current.markSeen());
+  await waitFor(() => expect(logged).toHaveBeenCalled());
+  expect(result.current.seen).toBe(true);
+});

@@ -57,7 +57,7 @@ export default function KoraActionReviewPage() {
     loads: auth.isAuthenticated && offersNext,
     complete: over,
   });
-  const appReady = useKoraAppBelow(closeWebView ? nextMessage(next) : null);
+  const appBelow = useKoraAppBelow(closeWebView ? nextMessage(next) : null);
 
   if (!auth.loading && !auth.isAuthenticated) {
     return <Navigate to={actionPath} replace />;
@@ -82,7 +82,7 @@ export default function KoraActionReviewPage() {
               ? () => postKoraWebViewMessage(KoraWebViewMessage.IntroSeen)
               : undefined
           }
-          appBelow={closeWebView ? { ready: appReady } : undefined}
+          appBelow={closeWebView ? appBelow : undefined}
           onGoHome={() => {
             if (closeWebView) {
               postKoraWebViewMessage(KoraWebViewMessage.GoHome);

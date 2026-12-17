@@ -6,12 +6,16 @@ import { useKoraBuiltInIntro } from "./useKoraBuiltInIntro";
 
 let schema: unknown;
 let formStatus = 200;
+let actionStatus = 200;
 let taskFormId: number | null;
 
 serveApi(
   routes({
     "GET /actions/slug/:id": () =>
-      Response.json(makeAction({ id: 4, taskKind: "kora_review", taskFormId })),
+      Response.json(
+        makeAction({ id: 4, taskKind: "kora_review", taskFormId }),
+        { status: actionStatus },
+      ),
     "GET /tasks/slug/:id": () =>
       Response.json(
         { id: 12, title: "Intro", formSnapshotId: 1, schema },
@@ -23,6 +27,7 @@ serveApi(
 beforeEach(() => {
   schema = { pages: [{ id: "p", fields: [] }], outputViews: [] };
   formStatus = 200;
+  actionStatus = 200;
   taskFormId = 12;
 });
 
@@ -56,5 +61,10 @@ it("settles when this build can't read the form, rather than loading for good", 
 
 it("settles when the form can't load", async () => {
   formStatus = 500;
+  await settlesOn(false);
+});
+
+it("settles when the action can't load", async () => {
+  actionStatus = 500;
   await settlesOn(false);
 });

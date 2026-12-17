@@ -5,6 +5,7 @@ import {
   koraOpenTask,
   KoraReviewPhase,
   KoraWebViewMessage,
+  type KoraBelowReady,
 } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import {
@@ -82,7 +83,9 @@ const open = (search = `?${KORA_NEXT_TASK_PARAM}`) => {
 const appHasDrawn = (message: string) =>
   act(() => {
     window.dispatchEvent(
-      new CustomEvent(KORA_BELOW_READY_EVENT, { detail: message }),
+      new CustomEvent<KoraBelowReady>(KORA_BELOW_READY_EVENT, {
+        detail: { message, swipeHintSeen: false },
+      }),
     );
   });
 

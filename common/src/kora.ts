@@ -40,8 +40,16 @@ export const koraNextTask = taskMessage("kora_next_task:");
 /** The review page asks the mobile app to open another of the member's tasks in its place. */
 export const koraOpenTask = taskMessage("kora_open_task:");
 
-/** The event the mobile app dispatches on a review page's window once it has drawn the page the end of the review leads to, with the message that named it as its `detail`. */
+/** The event the mobile app dispatches on a review page's window once it has drawn the page the end of the review leads to, with `koraBelowReadySchema` as its `detail`. */
 export const KORA_BELOW_READY_EVENT = "kora:below-ready";
+
+export const koraBelowReadySchema = z.object({
+  /** The message that named the page. */
+  message: z.string(),
+  /** Whether the member has seen the app's swipe hint, whose record the page shares. */
+  swipeHintSeen: z.boolean(),
+});
+export type KoraBelowReady = z.infer<typeof koraBelowReadySchema>;
 
 /** What a review page tells the mobile app, when the app's WebView shows it. */
 export enum KoraWebViewMessage {
@@ -58,6 +66,8 @@ export enum KoraWebViewMessage {
   NextHome = "kora_next_home",
   /** The page has swept itself away over the tasks page, so the app goes there. */
   GoHome = "kora_go_home",
+  /** The page has shown the swipe hint, so the app doesn't show it again. */
+  HintShown = "kora_hint_shown",
 }
 
 /** The event the mobile app dispatches on a review page's window, as by Android's back button, asking the page to leave fullscreen video, or else to save and close. */

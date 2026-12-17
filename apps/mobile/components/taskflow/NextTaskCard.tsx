@@ -7,7 +7,7 @@ import {
   type NextTask,
   nextTaskName,
 } from "@alliance/shared/lib/useNextTask";
-import { useOnceHint } from "@alliance/shared/lib/useOnceHint";
+import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
@@ -41,7 +41,6 @@ const DRAG_OPENS_PX = 110;
 const FLICK_OPENS_PX_PER_S = 700;
 const FLICK_MIN_PX = 16;
 
-const SWIPE_HINT_KEY = "next-task-swipe-hint";
 const BOB_PX = 6;
 const BOB_EASING = Easing.inOut(Easing.ease);
 
