@@ -1,5 +1,6 @@
 import { mock } from "bun:test";
 import { createElement } from "react";
+import "./lib/testing/motionStandIns";
 
 // Metro defines this and bun doesn't. It runs as a preload, rather than per
 // test file, because `bun test` shares one `globalThis` across the run: a file
@@ -33,11 +34,15 @@ mock.module("react-native", () => ({
     children,
     className,
     accessibilityRole,
+    accessibilityLabel,
+    onPress,
     onLayout,
   }: {
     children?: React.ReactNode;
     className?: string;
     accessibilityRole?: string;
+    accessibilityLabel?: string;
+    onPress?: () => void;
     onLayout?: (event: { nativeEvent: { layout: { width: number } } }) => void;
   }) =>
     createElement(
@@ -45,6 +50,8 @@ mock.module("react-native", () => ({
       {
         className,
         role: accessibilityRole,
+        "aria-label": accessibilityLabel,
+        onClick: onPress,
         ref: (node: HTMLDivElement | null) => {
           if (!node || !onLayout || node.dataset.layoutBound) return;
           node.dataset.layoutBound = "true";
@@ -96,6 +103,7 @@ mock.module("react-native", () => ({
   Linking: { openURL: async () => {} },
   Dimensions: { addEventListener: () => ({ remove: () => {} }) },
   PixelRatio: { getFontScale: () => 1 },
+  useWindowDimensions: () => ({ width: 400, height: 800 }),
 }));
 mock.module("expo-router", () => ({
   useIsFocused: () => true,
@@ -120,6 +128,12 @@ mock.module("expo-device", () => ({
   DeviceType: { UNKNOWN: 0, PHONE: 1, TABLET: 2, DESKTOP: 3, TV: 4 },
   deviceType: 1,
 }));
+mock.module("expo", () => ({
+  requireNativeModule: () => ({ clearAsync: async () => true }),
+}));
+mock.module("expo-notifications", () => ({
+  setBadgeCountAsync: async () => true,
+}));
 mock.module("expo-localization", () => ({
   useLocales: () => [{ decimalSeparator: "." }],
 }));
@@ -135,7 +149,9 @@ mock.module("expo-secure-store", () => ({
 mock.module("lucide-react-native", () => ({
   ArrowRight: () => null,
   BookText: () => null,
+  Calendar: () => null,
   ClipboardList: () => null,
+  ClockIcon: () => null,
   ExternalLink: () => null,
   FileText: () => null,
   Globe: () => null,

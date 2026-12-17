@@ -195,7 +195,8 @@ export default function NextTaskCard({
   }, [lift]);
 
   const open = async () => {
-    if (opening.current) return;
+    // A release reaches here from the UI thread, by when the card may be gone.
+    if (opening.current || unmounted.current) return;
     opening.current = true;
     leaving.value = true;
     hint.used();
