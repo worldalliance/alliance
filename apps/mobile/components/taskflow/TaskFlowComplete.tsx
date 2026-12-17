@@ -13,7 +13,6 @@ import {
   type OfferedTask,
 } from "@alliance/shared/lib/useNextTask";
 import { ArrowRight, Share } from "lucide-react-native";
-import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -22,6 +21,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { colors } from "../../lib/style/colors";
+import { useDrawnBelow } from "../../lib/useDrawnBelow";
 import ProgressBar from "../system/ProgressBar";
 import Text, { FontWeight } from "../system/Text";
 import FlowButton from "./FlowButton";
@@ -89,9 +89,7 @@ export default function TaskFlowComplete({
     transform: [{ translateY: sweep.value }],
   }));
 
-  const leadsTo = typeof next === "object" ? next.action.id : next;
-  const [drawnBelow, setDrawnBelow] = useState<typeof leadsTo | null>(null);
-  const onReady = () => setDrawnBelow(leadsTo);
+  const { leadsTo, belowReady, onReady } = useDrawnBelow(next);
   const card = (shown: OfferedTask | null) => (
     <NextTaskCard
       key={leadsTo}
@@ -105,7 +103,7 @@ export default function TaskFlowComplete({
           />
         ) : null
       }
-      belowReady={drawnBelow === leadsTo}
+      belowReady={belowReady}
       sweep={shown ? undefined : sweep}
       bottomInset={insets.bottom}
       onOpen={shown ? shown.onOpen : onGoHome}

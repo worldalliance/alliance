@@ -24,12 +24,7 @@ import {
 } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  router,
-  useIsFocused,
-  useLocalSearchParams,
-  usePathname,
-} from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
@@ -46,6 +41,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../lib/AuthContext";
 import { colors } from "../../lib/style/colors";
+import { useTaskFlowExits } from "../../lib/useTaskFlowExits";
 import { formBlockedView } from "../forms/FormElements";
 import { useMobileFormState } from "../forms/useMobileFormState";
 import WithdrawalModal from "../forms/WithdrawalModal";
@@ -145,10 +141,9 @@ export default function TaskFlow({
     onExit: () => void dismiss(),
   });
   const isFocused = useIsFocused();
-  const pathname = usePathname();
   const { id: pageActionId } = useLocalSearchParams<{ id?: string }>();
   const onTaskPage = pageActionId === String(action.id);
-  const { leaveTask, continueInto, continueHome } = useTaskFlowReturn();
+  const { leaveTask } = useTaskFlowReturn();
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const placeWithdraw = useContext(CardWithdrawContext);
   const openWithdraw = useCallback(() => setWithdrawOpen(true), []);
@@ -161,18 +156,13 @@ export default function TaskFlow({
     return () => placeWithdraw(null);
   }, [placeWithdraw, cardCanWithdraw, openWithdraw]);
 
-  // A flow the member swiped into from the last task's completion screen
-  // closes back to their tasks, not to a task page they never saw.
-  const continued = useRef(false);
   const opensInPlace = useReopenLeftTask({
     actionId: action.id,
     onTaskPage: isFocused && onTaskPage,
     ready: position.loaded && form.visibilitySettled,
     continueReady: flowInputsSettled(form),
     begin: flow.begin,
-    onContinued: () => {
-      continued.current = true;
-    },
+    onContinued: () => onContinued(),
   });
 
   const { height } = useWindowDimensions();
@@ -216,7 +206,7 @@ export default function TaskFlow({
 
   const closing = useRef(false);
   // A submit that lands mid-close would complete the task behind a closed flow.
-  const close = async (then?: () => void) => {
+  const close = async (then: () => void) => {
     if (closing.current || form.submitting) return;
     closing.current = true;
     if (flow.stage === FlowStage.Complete) {
@@ -224,35 +214,17 @@ export default function TaskFlow({
     }
     await animateTo({ value: offset, to: 1, motion: flowMotion.collapse });
     closing.current = false;
-    continued.current = false;
     flow.close();
-    then?.();
+    then();
   };
-  const finish = (then?: () => void) =>
-    close(() => {
-      if (records) onCompleteAction();
-      then?.();
+  const { dismiss, finish, openTask, goHome, onContinued, onWithdrawn } =
+    useTaskFlowExits({
+      complete: flow.stage === FlowStage.Complete,
+      onComplete: records ? onCompleteAction : null,
+      close,
+      closeNow: flow.close,
+      isClosing: () => closing.current,
     });
-  const dismiss = () => {
-    const then = continued.current ? () => router.dismissTo("/") : undefined;
-    return flow.stage === FlowStage.Complete ? finish(then) : close(then);
-  };
-  // A cover takes over from this panel until the next task's flow opens.
-  const continueToNext = (nextActionId: number) => {
-    if (closing.current) return;
-    continueInto(nextActionId);
-    flow.close();
-    if (records) onCompleteAction();
-    router.push(`/actions/${nextActionId}`);
-  };
-  // A cover shows the tasks page while this panel goes and the app moves there.
-  const continueToHome = () => {
-    if (closing.current) return;
-    continueHome();
-    flow.close();
-    if (records) onCompleteAction();
-    if (pathname !== "/") router.dismissTo("/");
-  };
   const next = useNextTask({
     finishedActionId: action.id,
     loads: flow.stage !== FlowStage.Closed && isAuthenticated && records,
@@ -323,7 +295,7 @@ export default function TaskFlow({
               user={user}
               onClose={() => void dismiss()}
               actionId={action.id}
-              onGoHome={continueToHome}
+              onGoHome={goHome}
               onOpenTaskPage={() =>
                 void finish(
                   onTaskPage
@@ -332,7 +304,7 @@ export default function TaskFlow({
                 )
               }
               onInvite={() => router.push("/invites")}
-              next={offerNext(next, continueToNext)}
+              next={offerNext(next, openTask)}
             />
           </Animated.View>
         );
@@ -351,9 +323,7 @@ export default function TaskFlow({
           form.handleAbandon(withdrawal);
           position.clear();
           setWithdrawOpen(false);
-          flow.close();
-          if (continued.current) router.dismissTo("/");
-          continued.current = false;
+          onWithdrawn();
         }}
       />
     ) : null;
