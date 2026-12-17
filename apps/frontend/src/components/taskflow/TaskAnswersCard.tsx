@@ -17,7 +17,6 @@ export default function TaskAnswersCard({
   className,
   ...props
 }: ComponentProps<"div"> & {
-  /** What Activity posts, as `postedSubmission` builds it. */
   submission: FormResponseOutputDto | null;
   user: UserDto | undefined;
   completedAt?: string;

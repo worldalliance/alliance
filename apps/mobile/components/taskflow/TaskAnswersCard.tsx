@@ -18,7 +18,6 @@ export default function TaskAnswersCard({
   className,
   ...props
 }: ViewProps & {
-  /** What Activity posts, as `postedSubmission` builds it. */
   submission: FormResponseOutputDto | null;
   user: Omit<UserDto, "email"> | undefined;
   completedAt?: string;
