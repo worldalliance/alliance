@@ -2,13 +2,12 @@ import {
   isMaxCapacityRequired,
   validateCommunitySettings,
 } from "@alliance/common/community";
-import { nameParts } from "@alliance/common/nameParts";
 import { R, type Result } from "@alliance/common/result";
 import type {
   CommunityDto,
   CreateCommunityDto,
 } from "@alliance/shared/client/types.gen";
-import { NEW_COMMUNITY_SETTINGS } from "@alliance/shared/lib/constants";
+import { newGroupDraft } from "@alliance/shared/lib/constants";
 import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
 import {
   CREATE_GROUP_SESSION_EXPIRED,
@@ -19,23 +18,14 @@ import { useCallback, useMemo, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { useBlockResumeRestart } from "./resumeRestarts";
 
-function initialCommunity(memberName: string | undefined): CreateCommunityDto {
-  const firstName = memberName && nameParts(memberName).firstname;
-  return {
-    name: firstName ? `${firstName}'s Group` : "",
-    description: firstName
-      ? `Reminder and discussion group for ${firstName}'s friends`
-      : "",
-    photo: "",
-    ...NEW_COMMUNITY_SETTINGS,
-  };
-}
-
 /** Draft state and submit for `CreateGroupForm`. A failure also lands in `error`. */
 export function useCreateGroup() {
   const { user, refreshUser } = useAuth();
   const { createCommunity } = useMyCommunities({});
-  const initial = useMemo(() => initialCommunity(user?.name), [user?.name]);
+  const initial = useMemo(
+    () => ({ ...newGroupDraft(user?.name), photo: "" }),
+    [user?.name],
+  );
   const [newCommunity, setNewCommunity] = useState<CreateCommunityDto>(initial);
   useBlockResumeRestart(!isEqual(newCommunity, initial));
   const [error, setError] = useState<string | null>(null);

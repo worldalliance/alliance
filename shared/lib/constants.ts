@@ -1,3 +1,4 @@
+import { nameParts } from "@alliance/common/nameParts";
 import type { CreateCommunityDto } from "../client";
 
 export const GROUP_MAX_CAPACITY_DEFAULT = 10;
@@ -11,6 +12,20 @@ export const NEW_COMMUNITY_SETTINGS: Pick<
   allowStaffAssignments: true,
   maxCapacity: GROUP_MAX_CAPACITY_DEFAULT,
 };
+
+/** A member's new group, prefilled from their first name. */
+export function newGroupDraft(
+  memberName: string | undefined,
+): CreateCommunityDto {
+  const firstName = memberName && nameParts(memberName).firstname;
+  return {
+    name: firstName ? `${firstName}'s Group` : "",
+    description: firstName
+      ? `Reminder and discussion group for ${firstName}'s friends`
+      : "",
+    ...NEW_COMMUNITY_SETTINGS,
+  };
+}
 
 /** Alliance-wide member count target shown on invites and growth messaging. */
 export const MEMBER_GOAL = 250;
