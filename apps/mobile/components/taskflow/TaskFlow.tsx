@@ -11,6 +11,7 @@ import {
 } from "@alliance/shared/forms/postedOutput";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import {
+  flowInputsSettled,
   FlowStage,
   TASK_FLOW_MODE_RULES,
   type TaskFlowMode,
@@ -167,6 +168,7 @@ export default function TaskFlow({
     actionId: action.id,
     onTaskPage: isFocused && onTaskPage,
     ready: position.loaded && form.visibilitySettled,
+    continueReady: flowInputsSettled(form),
     begin: flow.begin,
     onContinued: () => {
       continued.current = true;

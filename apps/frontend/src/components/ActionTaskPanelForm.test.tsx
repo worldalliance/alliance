@@ -31,11 +31,8 @@ import { AuthContext, type AuthContextType } from "../lib/AuthContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import ActionTaskPanelForm from "./ActionTaskPanelForm";
-import {
-  CLOSE_TIMEOUT,
-  LAZY_PART_TIMEOUT,
-  stubTasksHomePreview,
-} from "./taskflow/TaskFlow.testing";
+import { CLOSE_TIMEOUT, LAZY_PART_TIMEOUT } from "./taskflow/TaskFlow.testing";
+import { stubTasksHomePreview } from "./taskflow/TasksHomePreview.testing";
 
 const action = makeAction({ id: 1 });
 

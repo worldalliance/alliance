@@ -18,6 +18,7 @@ import {
   beginButton,
   completedAction,
   kora,
+  nextTask,
   renderTask,
   SENTENCE,
   serveKoraTask,
@@ -129,16 +130,17 @@ test("says the task is complete, and leads back to the tasks", async () => {
 
 test("offers the member's next task on the completion screen, and goes to it", async () => {
   kora.phase = KoraReviewPhase.Finished;
-  const next = makeAction({ id: action.id + 1, name: "Write to your MP" });
-  kora.todo = [action, next];
+  kora.todo = [action, nextTask];
   renderTask(action);
   await begin();
   const card = await screen.findByRole("button", {
-    name: `${taskFlow.nextTask}: ${next.name}`,
+    name: `${taskFlow.nextTask}: ${nextTask.name}`,
   });
   fireEvent.click(card);
   await waitFor(() =>
-    expect(screen.getByTestId("where").textContent).toBe(`/actions/${next.id}`),
+    expect(screen.getByTestId("where").textContent).toBe(
+      `/actions/${nextTask.id}`,
+    ),
   );
 });
 
@@ -159,8 +161,7 @@ test("offers a task assigned while the member was reviewing", async () => {
   const { queryClient } = renderTask(action);
   await begin();
   await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
-  const next = makeAction({ id: action.id + 1, name: "Write to your MP" });
-  kora.todo = [action, next];
+  kora.todo = [action, nextTask];
   kora.phase = KoraReviewPhase.Finished;
   await act(() =>
     queryClient.invalidateQueries({
@@ -168,7 +169,7 @@ test("offers a task assigned while the member was reviewing", async () => {
     }),
   );
   await screen.findByRole("button", {
-    name: `${taskFlow.nextTask}: ${next.name}`,
+    name: `${taskFlow.nextTask}: ${nextTask.name}`,
   });
 });
 

@@ -7,6 +7,7 @@ import {
   type FlowPositionStorage,
 } from "../forms/useFlowPosition";
 import {
+  flowInputsSettled,
   TaskFlowMode,
   useTaskFlow,
   type TaskFlowFormState,
@@ -23,34 +24,21 @@ export type TaskFlowSource = {
   formSnapshotId: number;
 };
 
-/** The member's task `actionId` from the cached list; `missing` once the list has loaded without it. */
-export function useListedTask(actionId: number): {
-  action: ActionDto | null;
-  missing: boolean;
-} {
-  const { data: actions, isFetching } = useActionsQuery({ enabled: true });
-  const action = actions?.find((candidate) => candidate.id === actionId);
-  return {
-    action: action ?? null,
-    missing: actions !== undefined && !isFetching && !action,
-  };
+/** The member's task `actionId` from the cached list. */
+export function useListedTask(actionId: number): ActionDto | null {
+  const { data: actions } = useActionsQuery({ enabled: true });
+  return actions?.find((candidate) => candidate.id === actionId) ?? null;
 }
 
-/**
- * What the flow of `action` opens with, from its cached form: null until that
- * loads, and for good when `unavailable`, its form missing, refused or unreadable.
- */
-export function useTaskFlowSource(action: ActionDto): {
-  source: TaskFlowSource | null;
-  unavailable: boolean;
-} {
+/** What the flow of `action` opens with, from its cached form: null until that loads, and while it is missing, refused or unreadable. */
+export function useTaskFlowSource(action: ActionDto): TaskFlowSource | null {
   const { taskFormId } = action;
-  const { data: form, isError } = useTaskForm(taskFormId);
+  const { data: form } = useTaskForm(taskFormId);
   const schema = useMemo(
     () => (form ? parseStoredFormSchema(form.schema) : null),
     [form],
   );
-  const source = useMemo(
+  return useMemo(
     () =>
       form && schema && taskFormId !== null
         ? {
@@ -63,11 +51,6 @@ export function useTaskFlowSource(action: ActionDto): {
         : null,
     [action, form, schema, taskFormId],
   );
-  return {
-    source,
-    unavailable:
-      source === null && (taskFormId === null || isError || form !== undefined),
-  };
 }
 
 const noop = () => {};
@@ -81,7 +64,7 @@ const previewPosition = (position: FlowPosition): FlowPosition => ({
 
 /**
  * The flow of `source` begun where the member left off, for a drawn copy of
- * its first screen. Calls `onReady` once it has begun, or can't.
+ * its first screen. Calls `onReady` once it has begun.
  */
 export function usePreviewedFlow(params: {
   source: TaskFlowSource;
@@ -102,16 +85,12 @@ export function usePreviewedFlow(params: {
     position: previewPosition(position),
     onExit: noop,
   });
-  const ready =
-    position.loaded &&
-    (form.draftSettled || form.draftFailed) &&
-    form.visibilitySettled;
-  useReportReady(ready, flow.begin);
-  useReportReady(ready || form.visibilityFailed, onReady);
+  useReportReady(position.loaded && flowInputsSettled(form), flow.begin);
+  useReportReady(flow.open, onReady);
   return flow;
 }
 
-/** Calls `onReady` once, when `ready` first holds, for a preview of a task's first screen to say it has drawn. */
+/** Calls `onReady` once, when `ready` first holds. */
 export function useReportReady(ready: boolean, onReady?: () => void) {
   const reported = useRef(false);
   const onReadyRef = useRef(onReady);

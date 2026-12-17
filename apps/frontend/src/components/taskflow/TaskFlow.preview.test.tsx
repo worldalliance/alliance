@@ -1,20 +1,38 @@
 import { serializeStoredFormDraft } from "@alliance/shared/forms/formDrafts";
-import { taskFlow } from "@alliance/shared/lib/copy";
+import { sourceAnswersLoadFailed, taskFlow } from "@alliance/shared/lib/copy";
 import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
 import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { nextTaskName } from "@alliance/shared/lib/useNextTask";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { QueryClient } from "@tanstack/react-query";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useLocation } from "react-router";
 import { testAuthUser } from "../../stories/testData";
+import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
+  DraftSource,
+  draftWasRequested,
+  holdDraft,
+  holdSourceAnswers,
   holdVisibilityContext,
-  openFirstQuestionScreen,
-  renderFlow,
+  refuseVisibilityContext,
   serveTaskFlow,
+  setHistoryStatus,
   setNextForm,
   setServedTasks,
-  submitFlow,
   taskSchema,
+} from "./TaskFlow.server.testing";
+import {
+  CLOSE_TIMEOUT,
+  openFirstQuestionScreen,
+  renderFlow,
+  submitFlow,
 } from "./TaskFlow.testing";
 
 serveTaskFlow();
@@ -29,6 +47,28 @@ const card = () =>
   screen.findByRole("button", {
     name: nextTaskName({ action: next, optionalLeft: 0 }),
   });
+
+const noCard = () =>
+  expect(
+    screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+  ).toBeNull();
+const pause = (ms: number) =>
+  act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+
+/** The panel of whichever of the two tasks the route shows. */
+function TaskPage() {
+  const shown = useLocation().pathname === "/actions/2" ? next : action;
+  return (
+    <ActionTaskPanelForm
+      key={shown.id}
+      taskFormId={shown.taskFormId ?? 9}
+      onCompleteAction={() => {}}
+      onFormStarted={() => {}}
+      onDeadlinePassed={() => {}}
+      action={shown}
+    />
+  );
+}
 
 const header = (text: string) => ({
   id: `h-${text}`,
@@ -125,4 +165,126 @@ it("doesn't mark a Kora review's intro as seen when it has no page to draw", asy
       koraIntroSeenKey.member({ userId: testAuthUser.id, actionId: kora.id }),
     ),
   ).toBeNull();
+});
+
+it("offers no card onto a form whose conditions can't load", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, afterOneSchema);
+  refuseVisibilityContext();
+  renderFlow();
+  await submitFlow();
+  await pause(300);
+  noCard();
+});
+
+it("offers no card onto a form this build can't read", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, { pages: "from a newer server" });
+  renderFlow();
+  await submitFlow();
+  await pause(300);
+  noCard();
+});
+
+/** A form whose first page shows a value from the member's answers to form 50. */
+const scoredSchema = {
+  variables: [
+    {
+      name: "v",
+      inputs: {
+        s: { kind: "sourceField", fieldId: "score", sourceFormId: 50 },
+      },
+      formula: "0",
+    },
+  ],
+  pages: [{ id: "n1", fields: [header("You scored #{v}")] }],
+  outputViews: [],
+};
+
+it("waits for the answers the next form's variables read", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, scoredSchema);
+  const release = holdSourceAnswers();
+  renderFlow();
+  await submitFlow();
+  await pause(300);
+  noCard();
+
+  release();
+  await card();
+  expect(screen.queryByText(/#\{v\}/)).toBeNull();
+});
+
+it("draws the notice the next form opens on when those answers can't load", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, scoredSchema);
+  setHistoryStatus(500);
+  renderFlow();
+  await submitFlow();
+  await card();
+  expect(screen.getByText(sourceAnswersLoadFailed)).toBeTruthy();
+  expect(screen.queryByText(/#\{v\}/)).toBeNull();
+});
+
+it("shows the answers a guest visit left, as the next form does", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, { pages: [taskSchema.pages[1]], outputViews: [] });
+  holdDraft({
+    source: DraftSource.Guest,
+    formId: FORM_ID,
+    answers: { a: "Said as a guest" },
+  })();
+  renderFlow();
+  await submitFlow();
+  await card();
+  expect(screen.getByDisplayValue("Said as a guest")).toBeTruthy();
+});
+
+const otherDeviceDraft = {
+  source: DraftSource.OtherDevice,
+  formId: FORM_ID,
+  answers: { a: "Saved words" },
+  pageIndex: 1,
+};
+
+it("opens the next task on the screen its draft was left on, however long the draft takes to load again", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, taskSchema);
+  holdDraft(otherDeviceDraft)();
+  renderFlow({ page: <TaskPage /> });
+  await submitFlow();
+  const offered = await card();
+
+  const release = holdDraft(otherDeviceDraft);
+  fireEvent.click(offered);
+  await screen.findByText(/^at \/actions\/2 /, {}, { timeout: CLOSE_TIMEOUT });
+  await pause(300);
+  expect(screen.queryByRole("dialog")).toBeNull();
+
+  release();
+  const panel = await screen.findByRole(
+    "dialog",
+    {},
+    { timeout: CLOSE_TIMEOUT },
+  );
+  expect(await within(panel).findByDisplayValue("Saved words")).toBeTruthy();
+});
+
+it("waits out a failed draft load that is being tried again", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, taskSchema);
+  holdDraft({ ...otherDeviceDraft, status: 503 })();
+  renderFlow({
+    queryClient: new QueryClient({
+      defaultOptions: { queries: { retry: 1, retryDelay: 500 } },
+    }),
+  });
+  await submitFlow();
+  await waitFor(() => expect(draftWasRequested()).toBe(true));
+  await pause(200);
+  noCard();
+
+  holdDraft(otherDeviceDraft)();
+  await card();
+  expect(screen.getByDisplayValue("Saved words")).toBeTruthy();
 });

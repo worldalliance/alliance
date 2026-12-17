@@ -1,19 +1,16 @@
-import { type ActionDto } from "@alliance/shared/client";
+import { draftFetchState } from "@alliance/shared/forms/draftFetchState";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import {
-  DrawnCopyContext,
-  type DrawnCopy,
-} from "@alliance/shared/lib/drawnCopy";
+import { type DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
+import { TaskPreview } from "@alliance/shared/lib/TaskPreview";
+import { useLinkedGuestDraft } from "@alliance/shared/lib/useLinkedGuestDraft";
 import {
-  useListedTask,
   usePreviewedFlow,
-  useReportReady,
-  useTaskFlowSource,
   type TaskFlowSource,
 } from "@alliance/shared/lib/useTaskFlowSource";
 import { cn } from "@alliance/shared/styles/util";
 import { StickyAccordionTitles } from "@alliance/sharedweb/forms/accordionStyles";
+import { formBlockedView } from "@alliance/sharedweb/forms/FormElements";
 import { useWebFormState } from "@alliance/sharedweb/forms/useWebFormState";
 import { Dialog } from "@base-ui/react/dialog";
 import { useRef } from "react";
@@ -23,7 +20,11 @@ import KoraReviewLoading from "../KoraReviewLoading";
 import ProgressBar from "../system/ProgressBar";
 import { localFlowStorage } from "./localFlowStorage";
 import TaskFlowHeader from "./TaskFlowHeader";
-import TaskFlowScreen, { FLOW_COLUMN } from "./TaskFlowScreen";
+import TaskFlowScreen, {
+  FLOW_COLUMN,
+  TaskFlowPage,
+  TaskFlowTitle,
+} from "./TaskFlowScreen";
 
 const noop = () => {};
 
@@ -36,51 +37,25 @@ const blank = <div className="h-full bg-white" />;
  */
 export default function TaskFlowPreview({
   copy,
-  ...props
-}: {
-  copy: DrawnCopy;
-  actionId: number;
-  /** Called once the first screen has drawn, or once it can't be. */
-  onReady?: () => void;
-}) {
-  return (
-    <DrawnCopyContext.Provider value={copy}>
-      <TaskPreview {...props} />
-    </DrawnCopyContext.Provider>
-  );
-}
-
-function TaskPreview({
   actionId,
   onReady,
 }: {
+  copy: DrawnCopy;
   actionId: number;
+  /** Called once the first screen has drawn; never when it can't be. */
   onReady?: () => void;
 }) {
-  const { action, missing } = useListedTask(actionId);
-  useReportReady(missing, onReady);
-  if (!action) return blank;
-  switch (action.taskKind) {
-    case "form":
-      return <FormPreview action={action} onReady={onReady} />;
-    case "kora_review":
-      return <KoraReviewPreview actionId={actionId} onReady={onReady} />;
-    default:
-      action.taskKind satisfies never;
-      return blank;
-  }
-}
-
-function FormPreview({
-  action,
-  onReady,
-}: {
-  action: ActionDto;
-  onReady?: () => void;
-}) {
-  const { source, unavailable } = useTaskFlowSource(action);
-  useReportReady(unavailable, onReady);
-  return source ? <FirstScreen source={source} onReady={onReady} /> : blank;
+  return (
+    <TaskPreview
+      copy={copy}
+      actionId={actionId}
+      blank={blank}
+      renderForm={(source) => <FirstScreen source={source} onReady={onReady} />}
+      renderKoraReview={() => (
+        <KoraReviewPreview actionId={actionId} onReady={onReady} />
+      )}
+    />
+  );
 }
 
 /**
@@ -96,7 +71,6 @@ function KoraReviewPreview({
   onReady?: () => void;
 }) {
   const userId = useAuth().user?.id;
-  useReportReady(userId === undefined, onReady);
   if (userId === undefined) return blank;
   return (
     <div aria-hidden inert className="flex h-full flex-col bg-white">
@@ -120,6 +94,11 @@ function FirstScreen({
 }) {
   const { action, schema, formId, taskFormId, formSnapshotId } = source;
   const { user, isAuthenticated, loading } = useAuth();
+  const guestDraft = useLinkedGuestDraft({
+    taskFormId,
+    actionId: action.id,
+    enabled: isAuthenticated,
+  });
   const scrollRef = useRef<HTMLDivElement>(null);
   const form = useWebFormState({
     form: schema,
@@ -132,6 +111,8 @@ function FirstScreen({
     user,
     userLoading: loading,
     loadCurrentUserLocation: !!user && isAuthenticated,
+    draftFormResponse: guestDraft.data,
+    guestDraftFetch: isAuthenticated ? draftFetchState(guestDraft) : undefined,
     onSubmit: null,
     scrollContainerRef: scrollRef,
   });
@@ -141,6 +122,7 @@ function FirstScreen({
     storage: localFlowStorage,
     onReady,
   });
+  const blocked = formBlockedView(form);
 
   return (
     <div aria-hidden inert className="flex h-full flex-col bg-white">
@@ -155,12 +137,17 @@ function FirstScreen({
         onClose={noop}
         disabled={false}
         progressSaved={false}
-        onWithdraw={noop}
+        onWithdraw={blocked === null ? noop : null}
       />
-      {flow.screen ? (
-        // The screen's title is a dialog title: its own closed dialog keeps it
-        // from naming the panel it shows over, and the cover has no other.
-        <Dialog.Root open={false}>
+      {/* The page's title is a dialog title: its own closed dialog keeps it
+          from naming the panel it shows over, and the cover has no other. */}
+      <Dialog.Root open={false}>
+        {blocked ? (
+          <TaskFlowPage>
+            <TaskFlowTitle>{action.name}</TaskFlowTitle>
+            {blocked}
+          </TaskFlowPage>
+        ) : flow.screen ? (
           <StickyAccordionTitles.Provider value>
             <TaskFlowScreen
               form={form}
@@ -174,8 +161,8 @@ function FirstScreen({
               onNext={noop}
             />
           </StickyAccordionTitles.Provider>
-        </Dialog.Root>
-      ) : null}
+        ) : null}
+      </Dialog.Root>
     </div>
   );
 }

@@ -25,6 +25,7 @@ import {
 import { type SubmitOutcome } from "./submitOutcome";
 import { type FlowPosition } from "./useFlowPosition";
 import { useTaskOutline } from "./useTaskOutline";
+import { SourceHistoriesStatus } from "./useVariableSourceHistories";
 import { type VariableInputsGate } from "./variableInputsGate";
 
 export enum FlowStage {
@@ -134,6 +135,12 @@ export type TaskFlowFormState = Pick<
   validateScreenFields: (fields: AnyField[]) => Promise<boolean>;
   submit: () => Promise<SubmitOutcome>;
 };
+
+/** Whether everything that picks a flow's first screen, and fills it, has loaded or, for the draft and variables, failed for good. */
+export const flowInputsSettled = (form: TaskFlowFormState): boolean =>
+  form.draftSettled &&
+  form.visibilitySettled &&
+  form.gate.status !== SourceHistoriesStatus.Loading;
 
 /**
  * The full-screen task flow's stage and screen, over the form's own answer

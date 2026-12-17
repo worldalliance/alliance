@@ -17,22 +17,24 @@ import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
-  CLOSE_TIMEOUT,
   DraftSource,
   draftWasRequested,
   holdDraft,
   holdVisibilityContext,
-  openFirstQuestionScreen,
   outputTaskSchema,
   refuseVisibilityContext,
-  renderFlow,
   serveTaskFlow,
   setServedSchema,
-  storedDraftKeys,
   submissionCount,
-  submitFlow,
   taskSchema,
   visibilityContextWasRequested,
+} from "./TaskFlow.server.testing";
+import {
+  CLOSE_TIMEOUT,
+  openFirstQuestionScreen,
+  renderFlow,
+  storedDraftKeys,
+  submitFlow,
 } from "./TaskFlow.testing";
 
 declare const happyDOM: { setURL: (url: string) => void };

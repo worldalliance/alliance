@@ -13,7 +13,6 @@ import {
 } from "@alliance/shared/lib/koraIntro";
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
-import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
@@ -30,6 +29,7 @@ import {
   action,
   INTRO_KEY,
   kora,
+  nextTask as next,
   serveKoraTask,
 } from "../../components/KoraActionTask.testing";
 import { AuthContext } from "../../lib/AuthContext";
@@ -39,7 +39,6 @@ import KoraActionReviewPage from "./KoraActionReviewPage";
 
 serveKoraTask();
 
-const next = makeAction({ id: action.id + 1, name: "Write to your MP" });
 const NEXT_CARD = `${taskFlow.nextTask}: ${next.name}`;
 
 let sent: string[] = [];

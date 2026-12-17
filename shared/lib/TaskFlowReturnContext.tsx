@@ -96,7 +96,8 @@ export function useTaskFlowReturn(): TaskFlowReturnValue {
 /**
  * Calls `begin` once when the member is back on the task's own page after
  * leaving its flow mid-task, or arrives there from another task's next-task
- * card, as soon as the flow is `ready`. The returned ref turns true when the
+ * card, as soon as the flow is `ready`; for that card, only once it is
+ * `continueReady` too. The returned ref turns true when the
  * flow begins for that card, so the panel opens in place of the cover; the
  * panel resets it once it has opened. `onContinued` runs as the flow begins
  * for that card.
@@ -105,10 +106,12 @@ export function useReopenLeftTask(params: {
   actionId: number;
   onTaskPage: boolean;
   ready: boolean;
+  /** Whether the flow would open on the page its preview drew. A task left mid-flow doesn't wait for it, as this device holds its answers. */
+  continueReady?: boolean;
   begin: () => void;
   onContinued?: () => void;
 }): RefObject<boolean> {
-  const { actionId, onTaskPage, ready } = params;
+  const { actionId, onTaskPage, ready, continueReady = true } = params;
   const { leftActionId, clearLeftTask, continuingActionId, clearContinuing } =
     useTaskFlowReturn();
   const beginRef = useRef(params.begin);
@@ -120,7 +123,8 @@ export function useReopenLeftTask(params: {
   const continuing = continuingActionId === actionId;
   const reason = useRef({ left, continuing });
   reason.current = { left, continuing };
-  const returning = onTaskPage && ready && (left || continuing);
+  const returning =
+    onTaskPage && ready && (left || (continuing && continueReady));
   useEffect(() => {
     if (!returning) return;
     if (reason.current.left) clearLeftTask();

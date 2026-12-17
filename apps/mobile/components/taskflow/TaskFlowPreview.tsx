@@ -1,14 +1,9 @@
-import { type ActionDto } from "@alliance/shared/client";
-import {
-  DrawnCopyContext,
-  type DrawnCopy,
-} from "@alliance/shared/lib/drawnCopy";
+import { TaskPreview } from "@alliance/shared/lib/TaskPreview";
+import { type DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useKoraBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
 import {
-  useListedTask,
   usePreviewedFlow,
   useReportReady,
-  useTaskFlowSource,
   type TaskFlowSource,
 } from "@alliance/shared/lib/useTaskFlowSource";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -18,10 +13,11 @@ import { useAuth } from "../../lib/AuthContext";
 import { colors } from "../../lib/style/colors";
 import { useKoraIntroSeen } from "../../lib/useKoraIntroSeen";
 import KoraIntroFirstPage from "../KoraIntroFirstPage";
+import { formBlockedView } from "../forms/FormElements";
 import { useMobileFormState } from "../forms/useMobileFormState";
 import ProgressBar from "../system/ProgressBar";
 import TaskFlowHeader from "./TaskFlowHeader";
-import TaskFlowScreen from "./TaskFlowScreen";
+import TaskFlowScreen, { TaskFlowPage, TaskFlowTitle } from "./TaskFlowScreen";
 
 const noop = () => {};
 
@@ -34,51 +30,25 @@ const blank = <View className="flex-1 bg-white" />;
  */
 export default function TaskFlowPreview({
   copy,
-  ...props
-}: {
-  copy: DrawnCopy;
-  actionId: number;
-  /** Called once the first screen has drawn, or once it can't be. */
-  onReady?: () => void;
-}) {
-  return (
-    <DrawnCopyContext.Provider value={copy}>
-      <TaskPreview {...props} />
-    </DrawnCopyContext.Provider>
-  );
-}
-
-function TaskPreview({
   actionId,
   onReady,
 }: {
+  copy: DrawnCopy;
   actionId: number;
+  /** Called once the first screen has drawn; never when it can't be. */
   onReady?: () => void;
 }) {
-  const { action, missing } = useListedTask(actionId);
-  useReportReady(missing, onReady);
-  if (!action) return blank;
-  switch (action.taskKind) {
-    case "form":
-      return <FormPreview action={action} onReady={onReady} />;
-    case "kora_review":
-      return <KoraReviewPreview actionId={actionId} onReady={onReady} />;
-    default:
-      action.taskKind satisfies never;
-      return blank;
-  }
-}
-
-function FormPreview({
-  action,
-  onReady,
-}: {
-  action: ActionDto;
-  onReady?: () => void;
-}) {
-  const { source, unavailable } = useTaskFlowSource(action);
-  useReportReady(unavailable, onReady);
-  return source ? <FirstScreen source={source} onReady={onReady} /> : blank;
+  return (
+    <TaskPreview
+      copy={copy}
+      actionId={actionId}
+      blank={blank}
+      renderForm={(source) => <FirstScreen source={source} onReady={onReady} />}
+      renderKoraReview={() => (
+        <KoraReviewPreview actionId={actionId} onReady={onReady} />
+      )}
+    />
+  );
 }
 
 /**
@@ -157,6 +127,7 @@ function FirstScreen({
     storage: AsyncStorage,
     onReady,
   });
+  const blocked = formBlockedView(form);
 
   return (
     <View
@@ -172,10 +143,15 @@ function FirstScreen({
         onClose={noop}
         disabled={false}
         progressSaved={false}
-        onWithdraw={noop}
+        onWithdraw={blocked === null ? noop : null}
       />
       <View className="flex-1">
-        {flow.screen ? (
+        {blocked ? (
+          <TaskFlowPage>
+            <TaskFlowTitle>{action.name}</TaskFlowTitle>
+            {blocked}
+          </TaskFlowPage>
+        ) : flow.screen ? (
           <TaskFlowScreen
             form={form}
             screen={flow.screen}

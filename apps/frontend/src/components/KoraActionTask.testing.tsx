@@ -23,7 +23,7 @@ import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import KoraActionTask from "./KoraActionTask";
-import { stubTasksHomePreview } from "./taskflow/TaskFlow.testing";
+import { stubTasksHomePreview } from "./taskflow/TasksHomePreview.testing";
 
 const passingValidator = (): Response | Promise<Response> =>
   Response.json({ isValid: true }, { status: 201 });
@@ -97,6 +97,14 @@ export const completedAction = () =>
   });
 
 const INTRO_FORM_ID = 7;
+const NEXT_FORM_ID = 8;
+
+/** Another task of the member's, with a form the API serves. */
+export const nextTask = makeAction({
+  id: action.id + 1,
+  name: "Write to your MP",
+  taskFormId: NEXT_FORM_ID,
+});
 
 export const INTRO_KEY = `kora-intro-seen:${testAuthUser.id}:${action.id}`;
 
@@ -143,7 +151,27 @@ export function serveKoraTask() {
               reviewedKoraTranscript: kora.reviewedKoraTranscript,
             }),
       "POST /tasks/runValidator/:id": () => kora.validatorReply(),
-      "GET /tasks/slug/:id": () => new Response(null, { status: 404 }),
+      "GET /tasks/slug/:id": ({ params }) =>
+        params.id === String(NEXT_FORM_ID)
+          ? Response.json({
+              id: NEXT_FORM_ID,
+              title: "Next",
+              formSnapshotId: 1,
+              schema: {
+                ...emptyTaskFormSchema(),
+                pages: [
+                  {
+                    id: "n",
+                    fields: [
+                      { id: "t", type: "display", kind: "text", text: "Why" },
+                    ],
+                  },
+                ],
+              },
+            })
+          : new Response(null, { status: 404 }),
+      "GET /tasks/draft/:id": () => Response.json({}),
+      "GET /tasks/formDraft/:id": () => Response.json({}),
       "GET /tasks/myResponse/:id": () => kora.sourceAnswersReply(),
       [`GET /actions/${action.id}/kora-review`]: () =>
         Response.json({

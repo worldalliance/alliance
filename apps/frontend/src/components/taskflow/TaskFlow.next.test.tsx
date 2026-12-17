@@ -19,28 +19,39 @@ import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
   allowForm,
-  CLOSE_TIMEOUT,
   holdActionDetails,
   holdForm,
   holdTaskList,
   holdVisibilityContext,
-  navModes,
-  openFirstQuestionScreen,
   refuseForm,
-  renderFlow,
   requestedTaskList,
   serveTaskFlow,
   setServedSchema,
   setServedTasks,
   setTaskListStatus,
-  submitFlow,
   taskSchema,
+} from "./TaskFlow.server.testing";
+import {
+  CLOSE_TIMEOUT,
+  navModes,
+  openFirstQuestionScreen,
+  renderFlow,
+  submitFlow,
 } from "./TaskFlow.testing";
 
 serveTaskFlow();
 
-const nextAction = makeAction({ id: 2, name: "Write to your MP", priority: 1 });
-const laterAction = makeAction({ id: 3, name: "Share the petition" });
+const nextAction = makeAction({
+  id: 2,
+  name: "Write to your MP",
+  priority: 1,
+  taskFormId: 12,
+});
+const laterAction = makeAction({
+  id: 3,
+  name: "Share the petition",
+  taskFormId: 13,
+});
 const koraAction = makeAction({
   id: 4,
   name: "Review chatbot transcripts",
@@ -54,7 +65,7 @@ function TaskPage({ onCompleteAction }: { onCompleteAction: () => void }) {
   return (
     <ActionTaskPanelForm
       key={shown.id}
-      taskFormId={9}
+      taskFormId={shown.taskFormId ?? 9}
       onCompleteAction={onCompleteAction}
       onFormStarted={() => {}}
       onDeadlinePassed={() => {}}
@@ -114,7 +125,7 @@ const cityPageSchema = {
 };
 
 it("offers the next task only once the page beneath the card has read the member's values its form's conditions use", async () => {
-  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
+  setServedTasks([action, nextAction]);
   const releaseForm = holdForm(12);
   renderFlow();
   await openFirstQuestionScreen();
@@ -170,8 +181,7 @@ it("picks from the task list as it loads when the flow opens, not as cached befo
 });
 
 it("offers the next task only once its form has loaded, so a swipe finds its page ready", async () => {
-  const withForm = { ...nextAction, taskFormId: 12 };
-  setServedTasks([action, withForm]);
+  setServedTasks([action, nextAction]);
   const release = holdForm(12);
   renderFlow();
   await submitFlow();
@@ -182,7 +192,7 @@ it("offers the next task only once its form has loaded, so a swipe finds its pag
   ).toBeNull();
   expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
   release();
-  expect(await nextButton(withForm.name)).toBeTruthy();
+  expect(await nextButton(nextAction.name)).toBeTruthy();
 });
 
 it("offers a Kora review next only once its details have loaded, as its intro needs them", async () => {
@@ -311,7 +321,7 @@ it("offers a task assigned after all were said to be done", async () => {
 });
 
 it("loads a next task's form again on completion when it failed before", async () => {
-  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
+  setServedTasks([action, nextAction]);
   const refusals = refuseForm(12);
   renderFlow({ queryClient: withoutRetries() });
   await openFirstQuestionScreen();
@@ -323,7 +333,7 @@ it("loads a next task's form again on completion when it failed before", async (
 });
 
 it("doesn't offer a task whose form can't load, nor keep asking for it", async () => {
-  setServedTasks([action, { ...nextAction, taskFormId: 12 }]);
+  setServedTasks([action, nextAction]);
   const refusals = refuseForm(12);
   renderFlow({ queryClient: withoutRetries() });
   await submitFlow();
