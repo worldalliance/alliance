@@ -39,33 +39,21 @@ describe("outputPublicToggle", () => {
   );
 
   it.each([
-    { sharePublicly: true, checked: false },
-    { sharePublicly: false, checked: true },
+    { privateByDefault: false, sharePublicly: true, checked: false },
+    { privateByDefault: false, sharePublicly: false, checked: true },
+    { privateByDefault: true, sharePublicly: true, checked: false },
+    { privateByDefault: true, sharePublicly: false, checked: true },
   ])(
-    "offers to hide a public-by-default response, checked when hidden (sharePublicly=$sharePublicly)",
-    ({ sharePublicly, checked }) => {
-      const toggle = outputPublicToggle(field({ output: true }), sharePublicly);
+    "offers to hide every response, checked when hidden (privateByDefault=$privateByDefault, sharePublicly=$sharePublicly)",
+    ({ privateByDefault, sharePublicly, checked }) => {
+      const toggle = outputPublicToggle(
+        field({ output: true, privateByDefault }),
+        sharePublicly,
+      );
       expect(toggle?.label).toBe(outputFieldPublicToggle.hidePublicly);
       expect(toggle?.checked).toBe(checked);
       expect(toggle?.sharePubliclyWhen(true)).toBe(false);
       expect(toggle?.sharePubliclyWhen(false)).toBe(true);
-    },
-  );
-
-  it.each([
-    { sharePublicly: true, checked: true },
-    { sharePublicly: false, checked: false },
-  ])(
-    "offers to show a private-by-default response, checked when shown (sharePublicly=$sharePublicly)",
-    ({ sharePublicly, checked }) => {
-      const toggle = outputPublicToggle(
-        field({ output: true, privateByDefault: true }),
-        sharePublicly,
-      );
-      expect(toggle?.label).toBe(outputFieldPublicToggle.showPublicly);
-      expect(toggle?.checked).toBe(checked);
-      expect(toggle?.sharePubliclyWhen(true)).toBe(true);
-      expect(toggle?.sharePubliclyWhen(false)).toBe(false);
     },
   );
 });

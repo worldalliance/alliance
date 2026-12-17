@@ -1,8 +1,8 @@
+import { type FormSchema } from "@alliance/common/forms/form-schema";
 import {
-  type FormSchema,
-  type FormValue,
-} from "@alliance/common/forms/form-schema";
-import { type UserDto } from "@alliance/shared/client";
+  type FormResponseOutputDto,
+  type UserDto,
+} from "@alliance/shared/client";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
@@ -45,13 +45,13 @@ function BottomFade() {
 
 export default function TaskFlowComplete({
   schema,
-  answers,
+  submission,
   user,
   onClose,
   onInvite,
 }: {
   schema: FormSchema;
-  answers: Record<string, FormValue>;
+  submission: FormResponseOutputDto | null;
   user?: Omit<UserDto, "email">;
   onClose: () => void;
   onInvite: () => void;
@@ -87,9 +87,8 @@ export default function TaskFlowComplete({
           </View>
           <TaskAnswersCard
             className="mt-6"
-            output={{ schema, answers }}
+            submission={submission}
             user={user}
-            plain
             {...KEEPS_OPEN}
           />
         </ScrollView>

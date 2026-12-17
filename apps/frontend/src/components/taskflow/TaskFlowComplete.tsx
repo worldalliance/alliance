@@ -1,8 +1,8 @@
+import { type FormSchema } from "@alliance/common/forms/form-schema";
 import {
-  type FormSchema,
-  type FormValue,
-} from "@alliance/common/forms/form-schema";
-import { type UserDto } from "@alliance/shared/client";
+  type FormResponseOutputDto,
+  type UserDto,
+} from "@alliance/shared/client";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { cn } from "@alliance/shared/styles/util";
@@ -113,7 +113,7 @@ const PALETTES: Record<
 
 export default function TaskFlowComplete({
   schema,
-  answers,
+  submission,
   user,
   phase,
   fading,
@@ -123,7 +123,7 @@ export default function TaskFlowComplete({
   onSignUp,
 }: {
   schema: FormSchema;
-  answers: Record<string, FormValue>;
+  submission: FormResponseOutputDto | null;
   user: UserDto | undefined;
   phase: CompletionPhase;
   fading: boolean;
@@ -198,9 +198,8 @@ export default function TaskFlowComplete({
             <TaskAnswersCard
               className={cn("mt-6 border", palette.card, REDUCED_MOTION)}
               style={recolor}
-              output={{ schema, answers }}
+              submission={submission}
               user={user}
-              plain
               {...KEEPS_OPEN}
             />
           </div>

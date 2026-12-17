@@ -46,16 +46,16 @@ it("hides a public-by-default response when checked", () => {
   expect(onChange).toHaveBeenCalledWith(false);
 });
 
-it("shows a private-by-default response when checked", () => {
+it("offers a private-by-default response the same checkbox, checked", () => {
   const { onChange } = renderToggle(
     field({ output: true, privateByDefault: true }),
     false,
   );
   const checkbox = screen.getByRole("checkbox", {
-    name: outputFieldPublicToggle.showPublicly,
+    name: outputFieldPublicToggle.hidePublicly,
   });
 
-  expect(checkbox).toHaveProperty("checked", false);
+  expect(checkbox).toHaveProperty("checked", true);
   fireEvent.click(checkbox);
 
   expect(onChange).toHaveBeenCalledWith(true);

@@ -7,18 +7,12 @@ export type PublicToggle = {
   sharePubliclyWhen: (checked: boolean) => boolean;
 };
 
-/** The checkbox that decides whether other members see an output: it shows it when private by default, and hides it otherwise. */
-export function publicToggle(params: {
-  privateByDefault: boolean;
-  sharePublicly: boolean;
-}): PublicToggle {
-  const makePublic = params.privateByDefault;
+/** The checkbox that keeps an output from other members, checked while it's kept. */
+export function publicToggle(sharePublicly: boolean): PublicToggle {
   return {
-    label: makePublic
-      ? outputFieldPublicToggle.showPublicly
-      : outputFieldPublicToggle.hidePublicly,
-    checked: makePublic ? params.sharePublicly : !params.sharePublicly,
-    sharePubliclyWhen: (checked) => (makePublic ? checked : !checked),
+    label: outputFieldPublicToggle.hidePublicly,
+    checked: !sharePublicly,
+    sharePubliclyWhen: (checked) => !checked,
   };
 }
 
@@ -37,8 +31,5 @@ export function outputPublicToggle(
   sharePublicly: boolean,
 ): PublicToggle | null {
   if (!field.output?.output || writesToProfile(field)) return null;
-  return publicToggle({
-    privateByDefault: !!field.output.privateByDefault,
-    sharePublicly,
-  });
+  return publicToggle(sharePublicly);
 }

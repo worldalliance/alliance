@@ -1,4 +1,5 @@
 import {
+  outputFieldPublicToggle,
   taskFlow,
   taskFlowFallbackTitle,
   withdrawFromAction,
@@ -22,6 +23,7 @@ import {
   holdDraft,
   holdVisibilityContext,
   openFirstQuestionScreen,
+  outputTaskSchema,
   refuseVisibilityContext,
   renderFlow,
   serveTaskFlow,
@@ -154,7 +156,8 @@ it("shows a live task's begin and withdraw controls without an outline when its 
   expect(screen.queryByRole("group", { name: taskFlow.outline })).toBeNull();
 });
 
-it("runs a staff preview through to the completion card without submitting or storing a draft", async () => {
+it("runs a staff preview through to the completion card, with its answers, without submitting or storing a draft", async () => {
+  setServedSchema(outputTaskSchema);
   renderFlow({
     page: (
       <ActionTaskPanelForm
@@ -178,6 +181,8 @@ it("runs a staff preview through to the completion card without submitting or st
   expect(
     await screen.findByRole("heading", { name: taskFlow.complete }),
   ).toBeTruthy();
+  expect(screen.getByText(testAuthUser.name)).toBeTruthy();
+  expect(screen.getByDisplayValue("Helpful")).toBeTruthy();
   expect(submissionCount()).toBe(0);
   expect(storedDraftKeys()).toEqual([]);
 });
@@ -255,6 +260,71 @@ it("shows a guest the completion card before completing a public task and redire
   }
 });
 
+it("shows a guest the random pick they saw while answering on the answers card", async () => {
+  const options = Array.from({ length: 50 }, (_, i) => `Pick ${i}`);
+  const pickText = (id: string) => ({
+    id,
+    type: "display",
+    kind: "text",
+    text: "Your #{pick}",
+  });
+  const [intro, questions, last] = outputTaskSchema.pages;
+  setServedSchema({
+    ...outputTaskSchema,
+    pages: [
+      intro,
+      { ...questions, fields: [...questions.fields, pickText("seen")] },
+      last,
+    ],
+    variables: [
+      {
+        name: "pick",
+        inputs: { input1: { kind: "random" } },
+        formula: `${JSON.stringify(options)}[input1 % ${options.length}]`,
+      },
+    ],
+    outputViews: [
+      {
+        type: "default",
+        id: "v1",
+        blocks: [
+          pickText("posted"),
+          { id: "b1", fieldId: "a", showLabel: true },
+        ],
+      },
+    ],
+  });
+  renderFlow({
+    auth: authValue(),
+    page: (
+      <ActionTaskPanelForm
+        taskFormId={9}
+        onCompleteAction={() => {}}
+        onFormStarted={() => {}}
+        onDeadlinePassed={() => {}}
+        publicAction
+        action={action}
+      />
+    ),
+  });
+  await openFirstQuestionScreen();
+  const seen = screen.getByText(/^Your Pick/).textContent;
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(
+    screen.getByRole("checkbox", {
+      name: outputFieldPublicToggle.hidePublicly,
+      checked: true,
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+  await screen.findByRole("heading", { name: taskFlow.complete });
+
+  expect(screen.getByText(/^Your Pick/).textContent).toBe(seen);
+});
+
 it("offers a referred guest signup in place of an invite, completing the task on the way", async () => {
   const onSubmitted = jest.fn();
   renderFlow({
@@ -317,6 +387,7 @@ it("opens a submitted response read-only, with the member's answers", async () =
           formSnapshotId: 3,
           schemaSnapshot: taskSchema,
           answers: { a: "Helpful" },
+          publicAnswers: { a: true },
         })}
         action={action}
       />
@@ -346,17 +417,9 @@ it("shows a submitted task's answers card under its View task button", async () 
           formId: 9,
           formSnapshotId: 3,
           createdAt: completedAt,
-          schemaSnapshot: {
-            ...taskSchema,
-            outputViews: [
-              {
-                type: "default",
-                id: "v1",
-                blocks: [{ id: "b1", fieldId: "a", showLabel: true }],
-              },
-            ],
-          },
+          schemaSnapshot: outputTaskSchema,
           answers: { a: "Helpful" },
+          publicAnswers: { a: true },
         })}
         action={action}
       />
@@ -386,7 +449,7 @@ it("resolves a random-backed variable in the answers card it shows", async () =>
           formId: 9,
           formSnapshotId: 3,
           schemaSnapshot: {
-            ...taskSchema,
+            ...outputTaskSchema,
             variables: [
               {
                 name: "pick",
@@ -410,6 +473,7 @@ it("resolves a random-backed variable in the answers card it shows", async () =>
             ],
           },
           answers: { a: "Helpful" },
+          publicAnswers: { a: true },
         })}
         action={action}
       />

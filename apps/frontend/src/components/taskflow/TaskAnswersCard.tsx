@@ -1,30 +1,27 @@
-import { type UserDto } from "@alliance/shared/client";
+import {
+  type FormResponseOutputDto,
+  type UserDto,
+} from "@alliance/shared/client";
 import { formatTime } from "@alliance/shared/lib/utils";
 import { cn } from "@alliance/shared/styles/util";
-import {
-  useOutputItems,
-  type OutputSource,
-} from "@alliance/shared/useOutputItems";
+import { useOutputItems } from "@alliance/shared/useOutputItems";
 import { OutputRenderer } from "@alliance/sharedweb/forms/OutputRenderer";
 import { AvatarProfile } from "@alliance/sharedweb/ui/Avatar";
 import { type ComponentProps } from "react";
 
-/** The member's own answers through the form's output view; nothing when it shows nothing. */
+/** The member's completion as Activity posts it; nothing when it posts nothing. */
 export default function TaskAnswersCard({
-  output,
+  submission,
   user,
-  plain = false,
   completedAt,
   className,
   ...props
 }: ComponentProps<"div"> & {
-  output: Omit<OutputSource, "ownView">;
+  submission: FormResponseOutputDto | null;
   user: UserDto | undefined;
-  /** The completion screen's look: a larger photo and answers as bare text. */
-  plain?: boolean;
   completedAt?: string;
 }) {
-  const source = { ...output, ownView: true };
+  const source = { submission, submitterId: user?.id };
   const outputItems = useOutputItems(source);
   if (outputItems.length === 0) return null;
 
@@ -38,8 +35,7 @@ export default function TaskAnswersCard({
           <AvatarProfile
             pfp={user.profilePicture}
             alt={user.name}
-            size={plain ? "override" : "medium"}
-            className={plain ? "size-12 rounded-md" : undefined}
+            size="medium"
           />
           <div className="flex-1">
             <p className="text-base font-semibold text-zinc-900">{user.name}</p>
@@ -51,7 +47,7 @@ export default function TaskAnswersCard({
           </div>
         </div>
       ) : null}
-      <OutputRenderer {...source} plain={plain} />
+      <OutputRenderer {...source} />
     </div>
   );
 }

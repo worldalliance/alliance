@@ -5,6 +5,10 @@ import {
   type SubmitFormDto,
 } from "@alliance/shared/client";
 import { FlowButtonKind, flowMotion } from "@alliance/shared/forms/flowStyle";
+import {
+  completionSubmission,
+  usePostedSubmission,
+} from "@alliance/shared/forms/postedOutput";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import {
   FlowStage,
@@ -63,7 +67,8 @@ type TaskFlowProps = {
   formId: number;
   taskFormId: number;
   formSnapshotId: number;
-  submitTaskForm: (data: SubmitFormDto) => Promise<boolean>;
+  /** The saved response, or null when the submit failed. */
+  submitTaskForm: (data: SubmitFormDto) => Promise<FormResponseDto | null>;
   submitError: string | null;
   reloadSourceHistories: number;
   onCompleteAction: () => void;
@@ -93,6 +98,14 @@ export default function TaskFlow({
   const { user, isAuthenticated, isLoading: userLoading } = useAuth();
   const { records, readOnly, withdraws } = TASK_FLOW_MODE_RULES[mode];
   const withdraw = withdraws ? onAbandonAction : undefined;
+  const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
+    null,
+  );
+  const submit = async (data: SubmitFormDto) => {
+    const saved = await submitTaskForm(data);
+    if (saved) setSavedResponse(saved);
+    return saved !== null;
+  };
   const form = useMobileFormState({
     form: schema,
     id: formId,
@@ -109,8 +122,12 @@ export default function TaskFlow({
     completedFormResponse,
     onFormStarted,
     onAbandonAction: withdraw,
-    onSubmit: records ? submitTaskForm : null,
+    onSubmit: records ? submit : null,
   });
+  const completedSubmission = usePostedSubmission(
+    completedFormResponse,
+    form.randomizationKey,
+  );
   const insets = useSafeAreaInsets();
   const position = useFlowPosition({
     taskFormId,
@@ -245,7 +262,13 @@ export default function TaskFlow({
           <Animated.View className="flex-1" style={completeStyle}>
             <TaskFlowComplete
               schema={form.schema}
-              answers={flow.submittedAnswers ?? {}}
+              submission={completionSubmission({
+                saved: savedResponse,
+                form,
+                unsaved: records
+                  ? null
+                  : { formId, answers: flow.submittedAnswers ?? {} },
+              })}
               user={user}
               onClose={() =>
                 void finish(
@@ -307,11 +330,7 @@ export default function TaskFlow({
       {completedFormResponse ? (
         <TaskAnswersCard
           className="mt-4 border border-zinc-200"
-          output={{
-            schema,
-            submission: completedFormResponse,
-            submitterId: user?.id,
-          }}
+          submission={completedSubmission}
           user={user}
           completedAt={completedFormResponse.createdAt}
         />

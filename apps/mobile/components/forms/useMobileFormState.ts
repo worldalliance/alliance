@@ -363,6 +363,8 @@ export function useMobileFormState({
     userLocationDisplayValue,
     currentUserLocationLoading,
     publicAnswers,
+    visibilityValidatorResults,
+    deviceType: DEVICE_TYPE,
     currentPageIndex,
     setCurrentPageIndex,
     draftSettled,

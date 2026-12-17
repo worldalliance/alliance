@@ -89,7 +89,9 @@ const ActionTaskPanelForm = ({
 
   const submittedRef = useRef<FormResponseDto | null>(null);
 
-  const submitTaskForm = async (data: SubmitFormDto): Promise<boolean> => {
+  const submitTaskForm = async (
+    data: SubmitFormDto,
+  ): Promise<FormResponseDto | null> => {
     setError(null);
 
     const response = await submit({
@@ -98,8 +100,8 @@ const ActionTaskPanelForm = ({
       isMember: isAuthenticated,
       deferCompletion: true,
     });
-    if (response.response.ok) {
-      submittedRef.current = response.data ?? null;
+    if (response.response.ok && response.data) {
+      submittedRef.current = response.data;
       if (typeof window !== "undefined" && form) {
         const storageKey = computeFormStorageKey({
           formId: form.id,
@@ -107,20 +109,20 @@ const ActionTaskPanelForm = ({
         });
         window.localStorage.removeItem(storageKey);
       }
-      return true;
+      return response.data;
     }
     if (formAlreadySubmitted(response)) {
       window.location.reload();
-      return false;
+      return null;
     }
     if (memberActionDeadlinePassed(response)) {
       setError(MEMBER_ACTION_DEADLINE_PASSED);
       onDeadlinePassed();
-      return false;
+      return null;
     }
     if (formulaSourcesChanged(response)) {
       setError(FORMULA_SOURCES_CHANGED);
-      return false;
+      return null;
     }
     console.error(response.error);
     captureException(ExceptionEvent.FormSubmitError, response.error, {
@@ -128,7 +130,7 @@ const ActionTaskPanelForm = ({
       $exception_fingerprint: "FormSubmitError",
     });
     setError("Failed to submit action.");
-    return false;
+    return null;
   };
 
   /** Marks the submitted action completed, which can unmount this form. */

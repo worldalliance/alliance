@@ -1,8 +1,4 @@
-import type {
-  AnyField,
-  FormSchema,
-  FormValue,
-} from "@alliance/common/forms/form-schema";
+import type { FormSchema, FormValue } from "@alliance/common/forms/form-schema";
 import type { FormResponseOutputDto } from "@alliance/shared/client";
 import { captureErrors } from "@alliance/shared/lib/testing/captureErrors";
 import { render, screen } from "@testing-library/react";
@@ -61,14 +57,6 @@ const schema: FormSchema = {
     },
     {
       type: "default",
-      id: "plain",
-      blocks: [
-        { id: "b2", fieldId: "note", showLabel: true },
-        { id: "b3", fieldId: "people", showLabel: true },
-      ],
-    },
-    {
-      type: "default",
       id: "headers",
       blocks: [
         { type: "display", kind: "header", id: "h1", text: "About" },
@@ -84,20 +72,15 @@ const submission: FormResponseOutputDto = {
   formId: 1,
   answers: {},
   publicAnswers: { note: true, people: true, sig: true },
-  deviceType: null,
-  schemaSnapshot: {},
+  deviceType: "desktop",
+  schemaSnapshot: schema,
   visibilityValidatorResults: {},
 };
 
 const renderSubmission = (stored: FormResponseOutputDto) =>
   render(
     <SiteAppProvider>
-      <OutputRenderer
-        schema={schema}
-        viewId="v1"
-        deviceType="desktop"
-        submission={stored}
-      />
+      <OutputRenderer viewId="v1" submission={stored} />
     </SiteAppProvider>,
   );
 
@@ -159,102 +142,28 @@ describe("OutputRenderer list rows", () => {
   });
 
   it("draws a device-gated cell when the response recorded no device", () => {
-    const fromApi: FormResponseOutputDto = {
+    renderSubmission({
       ...submission,
+      deviceType: null,
       answers: { people: [{ name: "Ada", phone: "typed on a phone" }] },
-    };
-    render(
-      <SiteAppProvider>
-        <OutputRenderer schema={schema} viewId="v1" submission={fromApi} />
-      </SiteAppProvider>,
-    );
+    });
 
     expect(screen.getByDisplayValue("typed on a phone")).toBeTruthy();
   });
 });
 
-describe("OutputRenderer plain", () => {
-  const renderPlain = (
-    answers: Record<string, FormValue>,
-    { viewId = "plain", from = schema } = {},
-  ) =>
-    render(
-      <SiteAppProvider>
-        <OutputRenderer
-          schema={from}
-          viewId={viewId}
-          deviceType="desktop"
-          submission={{ ...submission, answers }}
-          plain
-        />
-      </SiteAppProvider>,
-    );
+it("keeps the space above a header that follows an answer", () => {
+  render(
+    <SiteAppProvider>
+      <OutputRenderer
+        viewId="headers"
+        submission={{ ...submission, answers: { note: "Hello" } }}
+      />
+    </SiteAppProvider>,
+  );
 
-  it("shows a written answer as body text that keeps its line breaks", () => {
-    renderPlain({ note: "line one\nline two" });
-
-    const note = screen.getByText(/line one/);
-    expect(note.textContent).toBe("line one\nline two");
-    expect(note.className).toContain("whitespace-pre-line");
-    expect(note.className).toContain("text-base");
-    expect(screen.queryByText("Note")).toBeNull();
-  });
-
-  it("shows a list's rows as text, leaving out cells the response hides", () => {
-    renderPlain({
-      joined: "yes",
-      people: [
-        { name: "Ada", secret: "kept" },
-        { name: "Grace", phone: "typed on a phone" },
-      ],
-    });
-
-    expect(screen.getByText(/Ada/).textContent).toBe("Ada, kept\nGrace");
-    expect(screen.queryByText("People")).toBeNull();
-  });
-
-  it("shows the uploads in a list's rows, a row with only an upload included", () => {
-    renderPlain({
-      people: [
-        { scan: "uploads/b.png" },
-        { name: "Lease", scan: "uploads/a.png" },
-        { name: "Ada" },
-      ],
-    });
-
-    expect(screen.getByText(/Lease/).textContent).toBe("Lease\nAda");
-    expect(screen.getAllByRole("img")).toHaveLength(2);
-  });
-
-  it("keeps the space above a header that follows an answer", () => {
-    renderPlain({ note: "Hello" }, { viewId: "headers" });
-
-    const wrapper = (text: string) =>
-      screen.getByText(text).closest(".space-y-2 > *");
-    expect(wrapper("About")?.classList.contains("pt-4")).toBe(false);
-    expect(wrapper("More")?.classList.contains("pt-4")).toBe(true);
-  });
-
-  it("shows an answer of a field kind this build doesn't know as text", () => {
-    const future: AnyField = JSON.parse(
-      '{ "id": "sig", "type": "input", "kind": "future", "label": "Sig" }',
-    );
-    renderPlain(
-      { sig: "Ada L." },
-      {
-        from: {
-          pages: [{ id: "p1", fields: [future] }],
-          outputViews: [
-            {
-              type: "default",
-              id: "plain",
-              blocks: [{ id: "b1", fieldId: "sig" }],
-            },
-          ],
-        },
-      },
-    );
-
-    expect(screen.getByText("Ada L.")).toBeTruthy();
-  });
+  const wrapper = (text: string) =>
+    screen.getByText(text).closest(".space-y-2 > *");
+  expect(wrapper("About")?.classList.contains("pt-4")).toBe(false);
+  expect(wrapper("More")?.classList.contains("pt-4")).toBe(true);
 });

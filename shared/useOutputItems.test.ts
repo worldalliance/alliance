@@ -28,7 +28,7 @@ const submission: FormResponseOutputDto = {
   answers: { name: "Stored" },
   publicAnswers: { name: true },
   deviceType: null,
-  schemaSnapshot: {},
+  schemaSnapshot: schema,
   visibilityValidatorResults: {},
 };
 
@@ -60,7 +60,7 @@ const values = (source: OutputSource) =>
 
 describe("useOutputItems", () => {
   it("reads the answers stored on the submission", () => {
-    expect(values({ schema, submission, viewId: "v1" })).toEqual(["Stored"]);
+    expect(values({ submission, viewId: "v1" })).toEqual(["Stored"]);
   });
 
   it("reads the schema and device stored on the submission", () => {
@@ -80,52 +80,38 @@ describe("useOutputItems", () => {
   it("reads the validator results stored on the submission", () => {
     const gated = gatedOn({ kind: "validator", validatorId: 7 });
     const stored = (verdict: boolean) => ({
-      schema: gated,
-      submission: { ...submission, visibilityValidatorResults: { 7: verdict } },
+      submission: {
+        ...submission,
+        schemaSnapshot: gated,
+        visibilityValidatorResults: { 7: verdict },
+      },
     });
 
     expect(values(stored(true))).toEqual(["Stored"]);
     expect(values(stored(false))).toEqual([]);
-    expect(values({ ...stored(true), validatorResults: { 7: false } })).toEqual(
-      [],
-    );
-  });
-
-  it("prefers explicit answers over the submission's", () => {
-    expect(
-      values({ schema, submission, viewId: "v1", answers: { name: "Given" } }),
-    ).toEqual(["Given"]);
   });
 
   it("hides answers the member didn't make public", () => {
     const privately = { ...submission, publicAnswers: { name: false } };
-    expect(values({ schema, submission: privately })).toEqual([]);
-    expect(values({ schema, answers: { name: "Given" } })).toEqual([]);
+    expect(values({ submission: privately })).toEqual([]);
   });
 
-  it("shows the member their own answers whatever they shared", () => {
-    const privately = { ...submission, publicAnswers: { name: false } };
-    expect(values({ schema, submission: privately, ownView: true })).toEqual([
-      "Stored",
-    ]);
-    expect(
-      values({ schema, answers: { name: "Given" }, ownView: true }),
-    ).toEqual(["Given"]);
-  });
-
-  it("is empty without a schema", () => {
+  it("is empty without a submission", () => {
     expect(values({ submission: null, viewId: "v1" })).toEqual([]);
   });
 
   it("falls back to the default view for an unknown view id", () => {
-    expect(values({ schema, submission, viewId: "missing" })).toEqual([
-      "Stored",
-    ]);
+    expect(values({ submission, viewId: "missing" })).toEqual(["Stored"]);
   });
 
   it("is empty for a schema without output views", () => {
     expect(
-      values({ schema: { ...schema, outputViews: [] }, submission }),
+      values({
+        submission: {
+          ...submission,
+          schemaSnapshot: { ...schema, outputViews: [] },
+        },
+      }),
     ).toEqual([]);
   });
 
@@ -146,6 +132,7 @@ describe("useOutputItems", () => {
       ],
       variables: [pick],
     };
+    const picked = { ...submission, schemaSnapshot: picking };
     const text = (source: OutputSource) => {
       const [item] = renderHook(() => useOutputItems(source)).result.current;
       return item.type === "display" && item.block.kind === "text"
@@ -161,11 +148,11 @@ describe("useOutputItems", () => {
           randomizationKey: "form:1:user:42",
         }),
       );
-      expect(text({ schema: picking, submission, submitterId: 42 })).toBe(seen);
+      expect(text({ submission: picked, submitterId: 42 })).toBe(seen);
     });
 
     it("leaves it unresolved without a submitter", () => {
-      expect(text({ schema: picking, submission })).toBe("#{pick}");
+      expect(text({ submission: picked })).toBe("#{pick}");
     });
   });
 });

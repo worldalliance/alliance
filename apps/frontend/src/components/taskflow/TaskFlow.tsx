@@ -6,6 +6,10 @@ import {
 } from "@alliance/shared/client";
 import { type DraftFetchState } from "@alliance/shared/forms/draftFetchState";
 import {
+  completionSubmission,
+  usePostedSubmission,
+} from "@alliance/shared/forms/postedOutput";
+import {
   useFlowPosition,
   type FlowPositionStorage,
 } from "@alliance/shared/forms/useFlowPosition";
@@ -81,7 +85,8 @@ type TaskFlowProps = {
   guestDraftFetch?: DraftFetchState;
   phDistinctId: string;
   sessionReplayUrl: string | undefined;
-  submitTaskForm: (data: SubmitFormDto) => Promise<boolean>;
+  /** The saved response, or null when the submit failed. */
+  submitTaskForm: (data: SubmitFormDto) => Promise<FormResponseDto | null>;
   submitError: string | null;
   onCompleteAction: () => void;
   onFormStarted: () => void;
@@ -151,15 +156,19 @@ export default function TaskFlow({
       completeAction();
     };
   }, [completeAction]);
+  const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
+    null,
+  );
   const submit = async (data: SubmitFormDto) => {
     submitInFlight.current = true;
     try {
-      const submitted = await submitTaskForm(data);
-      if (submitted) {
+      const saved = await submitTaskForm(data);
+      if (saved) {
+        setSavedResponse(saved);
         completionPending.current = true;
         if (unmounted.current) completeAction();
       }
-      return submitted;
+      return saved !== null;
     } finally {
       submitInFlight.current = false;
     }
@@ -187,6 +196,10 @@ export default function TaskFlow({
     onSubmit: records ? submit : null,
     scrollContainerRef: scrollRef,
   });
+  const completedSubmission = usePostedSubmission(
+    completedFormResponse,
+    form.randomizationKey,
+  );
   const position = useFlowPosition({
     taskFormId,
     formSnapshotId,
@@ -303,7 +316,13 @@ export default function TaskFlow({
         return (
           <TaskFlowComplete
             schema={form.schema}
-            answers={flow.submittedAnswers ?? {}}
+            submission={completionSubmission({
+              saved: savedResponse,
+              form,
+              unsaved: records
+                ? null
+                : { formId, answers: flow.submittedAnswers ?? {} },
+            })}
             user={user}
             phase={completionPhase}
             fading={recoloring}
@@ -368,11 +387,7 @@ export default function TaskFlow({
       {completedFormResponse ? (
         <TaskAnswersCard
           className="mt-4 border border-zinc-200"
-          output={{
-            schema,
-            submission: completedFormResponse,
-            submitterId: user?.id,
-          }}
+          submission={completedSubmission}
           user={user}
           completedAt={completedFormResponse.createdAt}
         />

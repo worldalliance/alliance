@@ -4,7 +4,7 @@ import {
   hasViewerCompletedAction,
   withOptimisticRelation,
 } from "@alliance/shared/lib/actionUtils";
-import { taskFlow } from "@alliance/shared/lib/copy";
+import { outputFieldPublicToggle, taskFlow } from "@alliance/shared/lib/copy";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { makeAction } from "@alliance/shared/lib/testFixtures";
 import { seedActions } from "@alliance/shared/lib/testing/seedActions";
@@ -20,6 +20,7 @@ import {
   holdSubmit,
   navigate,
   openFirstQuestionScreen,
+  outputTaskSchema,
   renderFlow,
   serveTaskFlow,
   setServedSchema,
@@ -221,17 +222,8 @@ it("hides the member's answers card on completion without an output view", async
   expect(screen.queryByText(testAuthUser.name)).toBeNull();
 });
 
-it("shows the member's answers on completion as plain text, without labels", async () => {
-  setServedSchema({
-    ...taskSchema,
-    outputViews: [
-      {
-        type: "default",
-        id: "v1",
-        blocks: [{ id: "b1", fieldId: "a", showLabel: true }],
-      },
-    ],
-  });
+it("shows the member's answers on completion as Activity draws them", async () => {
+  setServedSchema(outputTaskSchema);
   renderFlow({
     auth: authValue({
       user: { ...testAuthUser, customCityString: "Near the bay" },
@@ -239,9 +231,29 @@ it("shows the member's answers on completion as plain text, without labels", asy
   });
   await submitFlow();
   expect(screen.getByText(testAuthUser.name)).toBeTruthy();
-  expect(screen.getByText("Helpful")).toBeTruthy();
-  expect(screen.queryByText("First impression")).toBeNull();
+  expect(screen.getByText("First impression")).toBeTruthy();
+  expect(screen.getByDisplayValue("Helpful")).toBeTruthy();
   expect(screen.queryByText("Near the bay")).toBeNull();
+});
+
+it("shows no answers card on completion when the member kept their answer private", async () => {
+  setServedSchema(outputTaskSchema);
+  renderFlow();
+  await openFirstQuestionScreen();
+  fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
+    target: { value: "Helpful" },
+  });
+  fireEvent.click(
+    screen.getByRole("checkbox", {
+      name: outputFieldPublicToggle.hidePublicly,
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.submit }));
+  await screen.findByRole("heading", { name: taskFlow.complete });
+
+  expect(screen.queryByText(testAuthUser.name)).toBeNull();
+  expect(screen.queryByDisplayValue("Helpful")).toBeNull();
 });
 
 it("shows the form's completion subtitle in place of the default", async () => {
@@ -257,16 +269,7 @@ it("shows the form's completion subtitle in place of the default", async () => {
 
 it("closes the completion screen on a tap on its background, not its content", async () => {
   const onCompleteAction = jest.fn();
-  setServedSchema({
-    ...taskSchema,
-    outputViews: [
-      {
-        type: "default",
-        id: "v1",
-        blocks: [{ id: "b1", fieldId: "a", showLabel: true }],
-      },
-    ],
-  });
+  setServedSchema(outputTaskSchema);
   renderFlow({ onCompleteAction, path: "/tasks" });
   await submitFlow();
 
