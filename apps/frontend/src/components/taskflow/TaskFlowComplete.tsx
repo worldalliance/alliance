@@ -116,91 +116,87 @@ export default function TaskFlowComplete({
     }
   };
 
-  const screen = (
-    <div
-      ref={surface}
-      className={cn(
-        "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
-        sweeps && SWEPT_SHADOW,
-        fading && "opacity-0",
-        REDUCED_MOTION,
-      )}
-      style={{ transition: transition(flowMotion.recolor, "opacity") }}
-      onPointerDown={(event) => {
-        pressStartedInside.current = keepsOpen(event.target);
-      }}
-      onClick={(event) => {
-        // A drag that starts on the card and ends on the background is a text
-        // selection, not a dismissal.
-        if (pressStartedInside.current || keepsOpen(event.target)) return;
-        onClose();
-      }}
-    >
-      <div className={cn(FLOW_COLUMN, "pt-8")}>
-        <ProgressBar progress={100} total={100} label={taskFlow.progress} />
-      </div>
-      <TaskFlowHeader
-        onClose={onClose}
-        disabled={false}
-        progressSaved={false}
-        onWithdraw={null}
-        actions={
-          <>
-            {onInvite ? (
-              <FlowButton
-                kind={FlowButtonKind.Icon}
-                onClick={onInvite}
-                aria-label={taskFlow.inviteFriend}
-              >
-                <Share size={20} aria-hidden />
-              </FlowButton>
-            ) : null}
-            <FlowButton
-              kind={FlowButtonKind.Icon}
-              onClick={onOpenTaskPage}
-              aria-label={taskFlow.taskDetails}
-            >
-              <ArrowRight size={20} aria-hidden />
-            </FlowButton>
-          </>
-        }
-      />
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
-          <div className={cn(FLOW_COLUMN, "pt-4 pb-12")}>
-            <ModalTitle
-              className="text-4xl font-semibold text-green"
-              {...KEEPS_OPEN}
-            >
-              {taskFlow.complete}
-            </ModalTitle>
-            <p className="mt-3 text-base text-zinc-900" {...KEEPS_OPEN}>
-              {completionSubtitle(schema)}
-            </p>
-            <TaskAnswersCard
-              className="mt-6 border border-zinc-200"
-              submission={submission}
-              user={user}
-              {...KEEPS_OPEN}
-            />
-          </div>
-        </div>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white to-transparent"
-        />
-      </div>
-      {footer()}
-    </div>
-  );
-  return sweeps ? (
+  return (
     <OverTasksHome
+      over={sweeps}
       completedActionId={actionId}
       onReady={() => setHomeReady(true)}
     >
-      {screen}
+      <div
+        ref={surface}
+        className={cn(
+          "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
+          sweeps && SWEPT_SHADOW,
+          fading && "opacity-0",
+          REDUCED_MOTION,
+        )}
+        style={{ transition: transition(flowMotion.recolor, "opacity") }}
+        onPointerDown={(event) => {
+          pressStartedInside.current = keepsOpen(event.target);
+        }}
+        onClick={(event) => {
+          // A drag that starts on the card and ends on the background is a text
+          // selection, not a dismissal.
+          if (pressStartedInside.current || keepsOpen(event.target)) return;
+          onClose();
+        }}
+      >
+        <div className={cn(FLOW_COLUMN, "pt-8")}>
+          <ProgressBar progress={100} total={100} label={taskFlow.progress} />
+        </div>
+        <TaskFlowHeader
+          onClose={onClose}
+          disabled={false}
+          progressSaved={false}
+          onWithdraw={null}
+          actions={
+            <>
+              {onInvite ? (
+                <FlowButton
+                  kind={FlowButtonKind.Icon}
+                  onClick={onInvite}
+                  aria-label={taskFlow.inviteFriend}
+                >
+                  <Share size={20} aria-hidden />
+                </FlowButton>
+              ) : null}
+              <FlowButton
+                kind={FlowButtonKind.Icon}
+                onClick={onOpenTaskPage}
+                aria-label={taskFlow.taskDetails}
+              >
+                <ArrowRight size={20} aria-hidden />
+              </FlowButton>
+            </>
+          }
+        />
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
+            <div className={cn(FLOW_COLUMN, "pt-4 pb-12")}>
+              <ModalTitle
+                className="text-4xl font-semibold text-green"
+                {...KEEPS_OPEN}
+              >
+                {taskFlow.complete}
+              </ModalTitle>
+              <p className="mt-3 text-base text-zinc-900" {...KEEPS_OPEN}>
+                {completionSubtitle(schema)}
+              </p>
+              <TaskAnswersCard
+                className="mt-6 border border-zinc-200"
+                submission={submission}
+                user={user}
+                {...KEEPS_OPEN}
+              />
+            </div>
+          </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-white to-transparent"
+          />
+        </div>
+        {footer()}
+      </div>
     </OverTasksHome>
-  ) : (
-    screen
   );
 }

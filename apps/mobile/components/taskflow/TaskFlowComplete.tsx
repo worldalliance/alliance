@@ -188,19 +188,25 @@ export default function TaskFlowComplete({
       {footer()}
     </Pressable>
   );
-  if (!leadsHome(next)) return screen;
+  const sweeps = leadsHome(next);
+  // One tree either way, so the screen stays mounted as its card arrives.
   return (
     <View className="flex-1">
-      <View style={StyleSheet.absoluteFill}>
-        <TasksHomePreview
-          copy={DrawnCopy.First}
-          completedActionId={actionId}
-          onReady={onReady}
-        />
-      </View>
+      {sweeps ? (
+        <View style={StyleSheet.absoluteFill}>
+          <TasksHomePreview
+            copy={DrawnCopy.First}
+            completedActionId={actionId}
+            onReady={onReady}
+          />
+        </View>
+      ) : null}
       <Animated.View
         className="flex-1"
-        style={[{ boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)" }, sweepStyle]}
+        style={[
+          sweeps && { boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)" },
+          sweepStyle,
+        ]}
       >
         {screen}
       </Animated.View>

@@ -191,54 +191,41 @@ function Review({
         <KoraActionOutput actionId={actionId} shareToggle className="mt-6" />
       </>
     );
-    if (buttonsBelow) {
-      return page(
-        body,
-        <>
-          {closeButton(
-            more.available ? FlowButtonKind.Secondary : FlowButtonKind.Primary,
-          )}
-          <KoraReviewMoreButton more={more} kind={FlowButtonKind.Primary} />
-        </>,
-      );
-    }
-    const offered = typeof next === "object" ? next : null;
-    const screen = (
-      <div
-        ref={surface}
-        className={cn(
-          "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
-          sweeps && SWEPT_SHADOW,
+    const footer = (
+      <>
+        {closeButton(
+          more.available ? FlowButtonKind.Secondary : FlowButtonKind.Primary,
         )}
-      >
-        {page(body)}
-        {offered || sweeps ? (
-          <NextTaskCard
-            key={offered?.action.id}
-            next={offered}
-            swipes={!wide}
-            surface={surface}
-            ready={appBelow ? appBelow.ready : offered !== null || homeReady}
-            onOpen={offered ? offered.onOpen : onGoHome}
-          />
-        ) : null}
-      </div>
+        <KoraReviewMoreButton more={more} kind={FlowButtonKind.Primary} />
+      </>
     );
-    if (!sweeps) return screen;
-    return appBelow ? (
-      <div
-        className="relative flex min-h-0 flex-1 flex-col"
-        data-reveals-below
-        data-reveals-app={appBelow.ready || undefined}
-      >
-        {screen}
-      </div>
-    ) : (
+    const offered = typeof next === "object" ? next : null;
+    return (
       <OverTasksHome
+        over={sweeps}
         completedActionId={actionId}
         onReady={() => setHomeReady(true)}
+        appBelow={appBelow}
       >
-        {screen}
+        <div
+          ref={surface}
+          className={cn(
+            "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
+            sweeps && SWEPT_SHADOW,
+          )}
+        >
+          {page(body, buttonsBelow ? footer : undefined)}
+          {offered || sweeps ? (
+            <NextTaskCard
+              key={offered?.action.id}
+              next={offered}
+              swipes={!wide}
+              surface={surface}
+              ready={appBelow ? appBelow.ready : offered !== null || homeReady}
+              onOpen={offered ? offered.onOpen : onGoHome}
+            />
+          ) : null}
+        </div>
       </OverTasksHome>
     );
   };

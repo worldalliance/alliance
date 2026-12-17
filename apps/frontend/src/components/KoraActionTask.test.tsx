@@ -127,6 +127,18 @@ test("says the task is complete, and closes onto the page the member was on", as
   expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
+test("keeps the completion screen mounted as its card arrives", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  kora.todo = [action];
+  renderTask(action);
+  await begin();
+  const heading = await screen.findByRole("heading", {
+    name: taskFlow.complete,
+  });
+  await screen.findByRole("button", { name: END_CARD_NAME });
+  expect(heading.isConnected).toBe(true);
+});
+
 test("offers the member's next task on the completion screen, and goes to it", async () => {
   kora.phase = KoraReviewPhase.Finished;
   kora.todo = [action, nextTask];
