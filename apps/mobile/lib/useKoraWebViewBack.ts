@@ -16,7 +16,7 @@ export function useKoraWebViewBack({
   onClose,
 }: {
   pageReady: boolean;
-  webView: RefObject<Pick<KoraWebViewHandle, "requestClose"> | null>;
+  webView: RefObject<KoraWebViewHandle | null>;
   onClose: () => void;
 }) {
   const fallback = useRef<ReturnType<typeof setTimeout>>(undefined);

@@ -117,6 +117,7 @@ function KoraReviewScreen({
   const [pageReady, setPageReady] = useState(false);
   const webView = useRef<KoraWebViewHandle>(null);
   const closer = useKoraWebViewBack({ pageReady, webView, onClose });
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     back.current = closer.back;
   });
@@ -137,16 +138,17 @@ function KoraReviewScreen({
     onOpenTaskPage,
   });
 
+  const failed = handoff.isError || loadFailed;
   const centered = (children: ReactNode) => (
     <View className="flex-1 items-center justify-center gap-y-4 p-5">
       {children}
     </View>
   );
   const content = () => {
-    if (handoff.isPending) {
+    if (handoff.isPending || handoff.isRefetching) {
       return centered(<ActivityIndicator color={colors.green} />);
     }
-    if (handoff.isError) {
+    if (failed) {
       return centered(
         <>
           <Text className="text-center text-red-500">
@@ -155,7 +157,11 @@ function KoraReviewScreen({
           <FlowButton
             kind={FlowButtonKind.Primary}
             title="Try again"
-            onPress={() => void handoff.refetch()}
+            onPress={() => {
+              setLoadFailed(false);
+              // A fresh code, as the last may be spent.
+              void handoff.refetch();
+            }}
           />
         </>,
       );
@@ -166,6 +172,10 @@ function KoraReviewScreen({
         ref={webView}
         uri={`${redeemUrl}?code=${encodeURIComponent(handoff.data)}&next=${encodeURIComponent(path)}`}
         onMessage={onMessage}
+        onLoadFailed={() => {
+          setLoadFailed(true);
+          setPageReady(false);
+        }}
         keepsUrl={(url) => koraWebViewKeeps({ url, redeemUrl, path })}
       />
     );
@@ -206,7 +216,7 @@ function KoraReviewScreen({
         {!pageReady &&
         intro.seen === false &&
         builtInIntro === true &&
-        !handoff.isError ? (
+        !failed ? (
           <View
             className="absolute inset-0 bg-white"
             style={{ paddingTop: insets.top }}
