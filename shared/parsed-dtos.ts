@@ -144,16 +144,24 @@ const storedSchemaShapeSchema = z.looseObject({
   pages: z.array(z.looseObject({ fields: z.array(z.unknown()) })),
 });
 
+/** A task form's schema, null when this build can't read every part of it. */
+export function parseFormSchema(value: unknown): FormSchema | null {
+  const parsed = formSchema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  console.error("Form schema is unreadable", parsed.error, value);
+  return null;
+}
+
 /**
- * A response's `schemaSnapshot` as members are shown it. A snapshot can fail
- * rules added after it was written; the server serves it as stored, so this
- * does too. Null only when it isn't a form with pages of fields.
+ * A stored form schema, live or a response's snapshot, as members are shown
+ * it. It can fail rules added after it was written; the server serves it as
+ * stored, so this does too. Null only when it isn't a form with pages of fields.
  */
 export function parseStoredFormSchema(value: unknown): FormSchema | null {
   const parsed = formSchema.safeParse(value);
   if (parsed.success) return parsed.data;
   if (!storedSchemaShapeSchema.safeParse(value).success) {
-    console.error("Saved form snapshot is unreadable", parsed.error, value);
+    console.error("Stored form schema is unreadable", parsed.error, value);
     return null;
   }
   // Safe as far as the server's own `formSchemaOf` is: it has a form's shape.

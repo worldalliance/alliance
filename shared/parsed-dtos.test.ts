@@ -2,6 +2,7 @@ import { R } from "@alliance/common/result";
 import type { AdminFollowUpFormDto } from "./client/types.gen";
 import {
   parseFollowUpFormDto,
+  parseFormSchema,
   parseFormulaChoices,
   parseStoredFormSchema,
   parseVisibilityValidatorResults,
@@ -104,6 +105,20 @@ describe("parseFollowUpFormDto", () => {
     );
     expect(value.followUpForm.cohortExpression).toBeNull();
     expect(value.cohortExpressionError).not.toBeNull();
+    expect(logged).toBe(1);
+  });
+});
+
+describe("parseFormSchema", () => {
+  it("reads nothing from a form with a block this build doesn't know", () => {
+    const block = { id: "b", type: "display", kind: "hologram" };
+    const { value, logged } = withSilencedErrors(() =>
+      parseFormSchema({
+        pages: [{ id: "p", fields: [block] }],
+        outputViews: [],
+      }),
+    );
+    expect(value).toBeNull();
     expect(logged).toBe(1);
   });
 });

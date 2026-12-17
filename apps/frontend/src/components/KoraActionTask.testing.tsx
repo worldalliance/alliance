@@ -52,6 +52,7 @@ export const kora = {
     | { fields: unknown[]; visibleIfFormula?: unknown; koraReview?: true }[]
     | null,
   introFormRefused: false,
+  detailsRefused: false,
   reviewedKoraTranscript: false,
   contextRefused: false,
   /** The reply to any validator a condition runs. */
@@ -118,10 +119,12 @@ export function serveKoraTask() {
           ? new Response(null, { status: 500 })
           : Response.json(kora.todo),
       [`GET /actions/slug/${action.id}`]: () =>
-        Response.json({
-          ...action,
-          taskFormId: kora.introForm === null ? null : INTRO_FORM_ID,
-        }),
+        kora.detailsRefused
+          ? new Response(null, { status: 500 })
+          : Response.json({
+              ...action,
+              taskFormId: kora.introForm === null ? null : INTRO_FORM_ID,
+            }),
       "GET /actions/slug/:id": ({ params }) => {
         const listed = kora.todo.find((task) => String(task.id) === params.id);
         return listed
@@ -298,6 +301,7 @@ export function serveKoraTask() {
       wrapUpRefused: false,
       introForm: null,
       introFormRefused: false,
+      detailsRefused: false,
       reviewedKoraTranscript: false,
       contextRefused: false,
       validatorReply: passingValidator,

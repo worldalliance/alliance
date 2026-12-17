@@ -1,6 +1,7 @@
 import { KoraReviewPhase } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import {
   act,
   cleanup,
@@ -135,4 +136,41 @@ test("says when the wrap-up can't load, and lets the member skip it", async () =
     screen.getByRole("button", { name: KORA_ACTION_COPY.wrapUpSkip }),
   );
   await complete();
+});
+
+test("asks an unreadable wrap-up again once this build can read it", async () => {
+  const readable = kora.introForm;
+  kora.introForm = [
+    { koraReview: true, fields: [] },
+    {
+      fields: [{ type: "input", kind: "hologram", id: "how", label: QUESTION }],
+    },
+  ];
+  await finished();
+  await screen.findByText(KORA_ACTION_COPY.wrapUpLoadFailed);
+  expect(localStorage.getItem(WRAP_UP_KEY)).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: KORA_ACTION_COPY.wrapUpSkip }),
+  );
+  await complete();
+  cleanup();
+
+  kora.introForm = readable;
+  renderTask(action);
+  await begin();
+  await screen.findByLabelText(QUESTION);
+});
+
+test("keeps the completion screen when the task's details fail to refetch", async () => {
+  kora.introForm = [{ koraReview: true, fields: [] }];
+  kora.phase = KoraReviewPhase.Finished;
+  const { queryClient } = renderTask(action);
+  await begin();
+  await complete();
+  kora.detailsRefused = true;
+  const details = queryKeys.action(action.id);
+  await act(() => queryClient.refetchQueries({ queryKey: details }));
+  expect(queryClient.getQueryState(details)?.status).toBe("error");
+  await complete();
+  expect(screen.queryByText(KORA_ACTION_COPY.wrapUpLoadFailed)).toBeNull();
 });

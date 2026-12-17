@@ -1,6 +1,6 @@
-import { formSchema } from "@alliance/common/forms/form-schema";
 import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
 import { useMemo } from "react";
+import { parseFormSchema } from "../parsed-dtos";
 import { useAction } from "./useAction";
 import { useTaskForm } from "./useTaskForm";
 
@@ -20,7 +20,7 @@ export function useKoraBuiltInIntro(actionId: number | null): boolean | null {
     if (!action.data) return null;
     if (taskFormId === null) return true;
     if (!form.data) return null;
-    const schema = formSchema.safeParse(form.data.schema);
-    return schema.success && !koraIntroHasContent(schema.data);
+    const schema = parseFormSchema(form.data.schema);
+    return schema !== null && !koraIntroHasContent(schema);
   }, [failed, action.data, taskFormId, form.data]);
 }

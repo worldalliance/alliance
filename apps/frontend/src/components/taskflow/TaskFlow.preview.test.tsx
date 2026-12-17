@@ -137,11 +137,23 @@ it("doesn't mark a Kora review's intro as seen when it has no page to draw", asy
 
 it("draws the notice an unreadable Kora intro opens on", async () => {
   setServedTasks([action, { ...next, taskKind: "kora_review" }]);
-  setNextForm(FORM_ID, { pages: "from a newer server" });
+  setNextForm(FORM_ID, {
+    pages: [
+      {
+        id: "p",
+        fields: [
+          { id: "t", type: "display", kind: "text", text: "Known" },
+          { id: "b", type: "display", kind: "hologram" },
+        ],
+      },
+    ],
+    outputViews: [],
+  });
   renderFlow();
   await submitFlow();
   await card();
   expect(screen.getByText(KORA_INTRO_LOAD_FAILED)).toBeTruthy();
+  expect(screen.queryByText("Known")).toBeNull();
 });
 
 it("offers no card onto a form whose conditions can't load", async () => {

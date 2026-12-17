@@ -15,7 +15,7 @@ import {
 } from "@alliance/shared/lib/koraIntro";
 import { useAction } from "@alliance/shared/lib/useAction";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
-import { parseStoredFormSchema } from "@alliance/shared/parsed-dtos";
+import { parseFormSchema } from "@alliance/shared/parsed-dtos";
 import FormPage from "@alliance/sharedweb/forms/FormPage";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
@@ -234,15 +234,16 @@ function ActionIntroPages({
   const form = useTaskForm(taskFormId);
   const [attempt, setAttempt] = useState(0);
   const schema = useMemo(
-    () => (form.data ? parseStoredFormSchema(form.data.schema) : null),
+    () => (form.data ? parseFormSchema(form.data.schema) : null),
     [form.data],
   );
   const unreadable = form.data !== undefined && schema === null;
-  const failed = action.isError
-    ? action
-    : form.isError || unreadable
-      ? form
-      : null;
+  const failed =
+    action.isError && !action.data
+      ? action
+      : (form.isError && !form.data) || unreadable
+        ? form
+        : null;
   const builtIn =
     (action.data !== undefined && taskFormId === null) ||
     (schema !== null && !koraIntroHasContent(schema));
