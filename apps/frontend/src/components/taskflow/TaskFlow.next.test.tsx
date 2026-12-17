@@ -39,6 +39,10 @@ import {
   submitFlow,
 } from "./TaskFlow.testing";
 
+declare const happyDOM: {
+  setViewport: (viewport: { width: number }) => void;
+};
+
 serveTaskFlow();
 
 const nextAction = makeAction({
@@ -232,7 +236,12 @@ it("offers nothing, not even its old buttons, when the task list can't load, unt
   renderFlow({ queryClient });
   await submitFlow();
 
-  await settle();
+  // Once as the flow opens, and once as the task completes.
+  await waitFor(() =>
+    expect(
+      queryClient.getQueryState(actionsQuery.queryKey)?.errorUpdateCount,
+    ).toBeGreaterThanOrEqual(2),
+  );
   expect(
     screen.getAllByRole("button", { name: taskFlow.closeTask }),
   ).toHaveLength(1);
@@ -449,20 +458,31 @@ const swipe = (card: HTMLElement, dy: number) => {
   fireEvent.pointerDown(card, { clientY: 600, button: 0, isPrimary: true });
   fireEvent.pointerMove(card, { clientY: 600 + dy, isPrimary: true });
   fireEvent.pointerUp(card, { clientY: 600 + dy, isPrimary: true });
-  fireEvent.click(card);
 };
 
 it("goes into the next task on a swipe up, and not on a short drag", async () => {
-  setServedTasks([action, nextAction]);
-  renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
-  await submitFlow();
-  const card = await nextButton(nextAction.name);
+  happyDOM.setViewport({ width: 390 });
+  try {
+    setServedTasks([action, nextAction]);
+    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+    await submitFlow();
+    const card = await nextButton(nextAction.name);
 
-  swipe(card, -20);
-  expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
+    swipe(card, -20);
+    // The click a browser sends as the drag ends.
+    fireEvent.click(card);
+    await act(() => new Promise((r) => setTimeout(r, 1000)));
+    expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
 
-  swipe(card, -80);
-  await screen.findByText(/^at \/actions\/2 /, {}, { timeout: CLOSE_TIMEOUT });
+    swipe(card, -80);
+    await screen.findByText(
+      /^at \/actions\/2 /,
+      {},
+      { timeout: CLOSE_TIMEOUT },
+    );
+  } finally {
+    happyDOM.setViewport({ width: 1024 });
+  }
 });
 
 it("shows the next task only on the success screen", async () => {
@@ -480,11 +500,10 @@ it("offers the way back home when no other task waits", async () => {
   renderFlow();
   await submitFlow();
 
-  expect(
-    await screen.findByRole("button", {
-      name: END_CARD_NAME,
-    }),
-  ).toBeTruthy();
+  const card = await screen.findByRole("button", {
+    name: "All tasks completed. Exit",
+  });
+  expect(card.textContent).toBe("All tasks completedExit");
   expect(
     screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
   ).toBeNull();
