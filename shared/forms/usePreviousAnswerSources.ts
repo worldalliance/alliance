@@ -5,13 +5,14 @@ import {
   type FormSchema,
 } from "@alliance/common/forms/form-schema";
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
-import { useCallback, useId, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import {
   tasksGetForm,
   tasksGetFormResponsesAdmin,
   tasksGetMyFormResponse,
 } from "../client";
 import { collectManualSourceFormIds } from "../formrenderer";
+import { useFormInstance } from "../lib/drawnCopy";
 import { completedFormSchema } from "./formulaChoices";
 import { openFormQueryOptions } from "./openFormQueryOptions";
 
@@ -127,7 +128,7 @@ export function usePreviousAnswerSources(args: {
 
   // Each open form loads its own sources, so a form opened later never shows
   // answers another open form loaded before a submission.
-  const instance = useId();
+  const instance = useFormInstance();
   const previewId =
     previewUserId === undefined || previewUserId === null
       ? null

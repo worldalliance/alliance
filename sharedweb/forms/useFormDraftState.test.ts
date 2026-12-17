@@ -3,10 +3,12 @@ import { type FormResponseDto } from "@alliance/shared/client";
 import { type DraftFetchState } from "@alliance/shared/forms/draftFetchState";
 import { serializeStoredFormDraft } from "@alliance/shared/forms/formDrafts";
 import { useFormSchemaMaps } from "@alliance/shared/forms/useFormSchemaMaps";
+import { DrawnCopy, DrawnCopyContext } from "@alliance/shared/lib/drawnCopy";
 import { makeFormResponse } from "@alliance/shared/lib/testFixtures";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { useFormDraftState } from "./useFormDraftState";
 
 const schema: FormSchema = {
@@ -101,6 +103,7 @@ const renderDraftState = (
     timeZone?: string;
     profilePhoneNumber?: string | null;
   } = {},
+  wrapper = queryWrapper().wrapper,
 ) =>
   renderHook(
     ({
@@ -131,7 +134,7 @@ const renderDraftState = (
       renders.push({ settled: state.draftSettled, name: state.formData.name });
       return state;
     },
-    { initialProps: props, ...queryWrapper() },
+    { initialProps: props, wrapper },
   );
 
 beforeEach(() => {
@@ -407,4 +410,31 @@ it("keeps the local draft when the account's draft is this device's own save", a
   await act(async () => {});
   expect(hook.result.current.formData.name).toBe("Local");
   expect(hook.result.current.currentPageIndex).toBe(0);
+});
+
+it("draws a copy from the account's newer draft when that has already loaded", async () => {
+  storeDraft({ name: "Local" }, 0, "2026-01-01T00:00:00.000Z");
+  const { client, wrapper } = queryWrapper();
+  const first = renderDraftState({ syncDraftToServer: true }, wrapper);
+  await waitFor(() =>
+    expect(first.result.current.formData.name).toBe("Server"),
+  );
+  first.unmount();
+  storeDraft({ name: "Local" }, 0, "2026-01-01T00:00:00.000Z");
+
+  const repeated = renderDraftState(
+    { syncDraftToServer: true },
+    ({ children }: { children: ReactNode }) =>
+      wrapper({
+        children: createElement(
+          DrawnCopyContext.Provider,
+          { value: DrawnCopy.Repeat },
+          children,
+        ),
+      }),
+  );
+
+  expect(client.isFetching()).toBe(0);
+  expect(repeated.result.current.formData.name).toBe("Server");
+  expect(repeated.result.current.currentPageIndex).toBe(1);
 });

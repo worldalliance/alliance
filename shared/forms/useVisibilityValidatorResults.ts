@@ -1,7 +1,8 @@
 import { forEachCondition } from "@alliance/common/forms/form-conditions";
 import { type FormSchema } from "@alliance/common/forms/form-schema";
 import { R } from "@alliance/common/result";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useKeepForRepeat, useKeptFromFirst } from "../lib/drawnCopy";
 import { parseVisibilityValidatorResults } from "../parsed-dtos";
 import { runCustomValidator } from "./runCustomValidator";
 
@@ -41,7 +42,10 @@ export function useVisibilityValidatorResults(args: {
     [schema],
   );
 
-  const [results, setResults] = useState<Record<number, boolean>>({});
+  const keptName = ["validatorVerdicts", ...visibilityValidatorIds];
+  const kept = useKeptFromFirst<Record<number, boolean>>(keptName);
+  const [results, setResults] = useState<Record<number, boolean>>(kept ?? {});
+  useKeepForRepeat(keptName, results);
   const [failedIds, setFailedIds] = useState<ReadonlySet<number>>(new Set());
 
   // A response saved before a validator was added has no verdict for it, and a
@@ -83,7 +87,10 @@ export function useVisibilityValidatorResults(args: {
 
   // Verdicts belong to the user they ran for. Keeping an empty `prev` matters
   // for the same reason as above.
+  const ranFor = useRef(previewUserId);
   useEffect(() => {
+    if (ranFor.current === previewUserId) return;
+    ranFor.current = previewUserId;
     setResults((prev) => (Object.keys(prev).length ? {} : prev));
     setFailedIds((prev) => (prev.size ? new Set() : prev));
   }, [previewUserId]);

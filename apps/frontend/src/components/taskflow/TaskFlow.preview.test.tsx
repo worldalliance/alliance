@@ -20,6 +20,7 @@ import {
   draftWasRequested,
   holdDraft,
   holdSourceAnswers,
+  holdValidators,
   holdVisibilityContext,
   refuseVisibilityContext,
   serveTaskFlow,
@@ -287,4 +288,45 @@ it("waits out a failed draft load that is being tried again", async () => {
   holdDraft(otherDeviceDraft)();
   await card();
   expect(screen.getByDisplayValue("Saved words")).toBeTruthy();
+});
+
+/** A form whose first page only a member who passes validator 7 sees. */
+const validatedSchema = {
+  pages: [
+    {
+      id: "n1",
+      visibleIfFormula: {
+        conditions: { c1: { kind: "validator", validatorId: 7 } },
+        formula: "c1",
+      },
+      fields: [header("For members who pass")],
+    },
+    {
+      id: "n2",
+      fields: [header("For everyone"), header("You scored #{v}")],
+    },
+  ],
+  variables: scoredSchema.variables,
+  outputViews: [],
+};
+
+it("covers the move with the screen the card showed while the task loads its own inputs again", async () => {
+  setServedTasks([action, next]);
+  setNextForm(FORM_ID, validatedSchema);
+  renderFlow({ page: <TaskPage /> });
+  await submitFlow();
+  const offered = await card();
+  const shown = screen.getByText(/^You scored/).textContent;
+
+  const releases = [holdValidators(), holdSourceAnswers()];
+  fireEvent.click(offered);
+  await screen.findByText(/^at \/actions\/2 /, {}, { timeout: CLOSE_TIMEOUT });
+  expect(screen.getByText("For everyone")).toBeTruthy();
+  expect(screen.getByText(/^You scored/).textContent).toBe(shown);
+  expect(screen.queryByText("For members who pass")).toBeNull();
+
+  for (const release of releases) release();
+  expect(
+    await screen.findByRole("dialog", {}, { timeout: CLOSE_TIMEOUT }),
+  ).toBeTruthy();
 });

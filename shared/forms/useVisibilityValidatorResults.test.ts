@@ -1,5 +1,6 @@
 import { type FormSchema } from "@alliance/common/forms/form-schema";
 import { renderHook, waitFor } from "@testing-library/react";
+import { queryWrapper } from "../lib/testing/queryWrapper";
 import { routes, serveApi } from "../lib/testing/serveApi";
 import { useVisibilityValidatorResults } from "./useVisibilityValidatorResults";
 
@@ -21,13 +22,15 @@ describe("useVisibilityValidatorResults", () => {
   };
 
   it("replays a completed response's saved verdicts", () => {
-    const { result } = renderHook(() =>
-      useVisibilityValidatorResults({
-        schema: gatedSchema,
-        readOnly: true,
-        signedIn: true,
-        savedResults: { 42: false },
-      }),
+    const { result } = renderHook(
+      () =>
+        useVisibilityValidatorResults({
+          schema: gatedSchema,
+          readOnly: true,
+          signedIn: true,
+          savedResults: { 42: false },
+        }),
+      queryWrapper(),
     );
     expect(result.current.results[42]).toBe(false);
   });
@@ -36,13 +39,15 @@ describe("useVisibilityValidatorResults", () => {
   // missing verdict evaluates as hidden, which would blank out a page the
   // submitter actually filled in.
   it("treats a validator the saved response never recorded as passing", () => {
-    const { result } = renderHook(() =>
-      useVisibilityValidatorResults({
-        schema: gatedSchema,
-        readOnly: true,
-        signedIn: true,
-        savedResults: {},
-      }),
+    const { result } = renderHook(
+      () =>
+        useVisibilityValidatorResults({
+          schema: gatedSchema,
+          readOnly: true,
+          signedIn: true,
+          savedResults: {},
+        }),
+      queryWrapper(),
     );
     expect(result.current.results[42]).toBe(true);
   });
@@ -55,12 +60,14 @@ describe("useVisibilityValidatorResults", () => {
         "POST /tasks/runValidator/:id": () =>
           Response.json({ message: "down" }, { status: 500 }),
       });
-      const { result } = renderHook(() =>
-        useVisibilityValidatorResults({
-          schema: gatedSchema,
-          readOnly: false,
-          signedIn: true,
-        }),
+      const { result } = renderHook(
+        () =>
+          useVisibilityValidatorResults({
+            schema: gatedSchema,
+            readOnly: false,
+            signedIn: true,
+          }),
+        queryWrapper(),
       );
 
       expect(result.current.failed).toBe(false);
@@ -91,7 +98,7 @@ describe("useVisibilityValidatorResults", () => {
             readOnly: false,
             signedIn: true,
           }),
-        { initialProps: { schema: gatedSchema } },
+        { initialProps: { schema: gatedSchema }, ...queryWrapper() },
       );
       await waitFor(() => expect(result.current.failed).toBe(true));
 
@@ -113,12 +120,14 @@ describe("useVisibilityValidatorResults", () => {
         return Response.json({ isValid: true });
       },
     });
-    const { result } = renderHook(() =>
-      useVisibilityValidatorResults({
-        schema: gatedSchema,
-        readOnly: false,
-        signedIn: false,
-      }),
+    const { result } = renderHook(
+      () =>
+        useVisibilityValidatorResults({
+          schema: gatedSchema,
+          readOnly: false,
+          signedIn: false,
+        }),
+      queryWrapper(),
     );
 
     expect(result.current).toEqual({ results: { 42: false }, failed: false });
@@ -130,13 +139,15 @@ describe("useVisibilityValidatorResults", () => {
     const original = console.error;
     console.error = (...args: unknown[]) => logged.push(args);
     try {
-      const { result } = renderHook(() =>
-        useVisibilityValidatorResults({
-          schema: gatedSchema,
-          readOnly: true,
-          signedIn: true,
-          savedResults: { 42: "not a boolean" },
-        }),
+      const { result } = renderHook(
+        () =>
+          useVisibilityValidatorResults({
+            schema: gatedSchema,
+            readOnly: true,
+            signedIn: true,
+            savedResults: { 42: "not a boolean" },
+          }),
+        queryWrapper(),
       );
       expect(result.current.results[42]).toBe(true);
       expect(logged).toHaveLength(1);
@@ -165,7 +176,7 @@ describe("useVisibilityValidatorResults", () => {
           signedIn: true,
           previewUserId,
         }),
-      { initialProps: { previewUserId: 7 } },
+      { initialProps: { previewUserId: 7 }, ...queryWrapper() },
     );
     await waitFor(() => expect(result.current.results[42]).toBe(true));
 
