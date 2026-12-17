@@ -5,18 +5,13 @@ import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
-import {
-  leadsHome,
-  NoNextTask,
-  type OfferedTask,
-} from "@alliance/shared/lib/useNextTask";
+import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
-import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
@@ -31,10 +26,8 @@ import {
   useKoraActionReview,
   useKoraReview,
 } from "./projects/safer-chatbots-for-children-26/useKoraReview";
+import CompletionSurface from "./taskflow/CompletionSurface";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
-import NextTaskCard from "./taskflow/NextTaskCard";
-import OverTasksHome, { SWEPT_SHADOW } from "./taskflow/OverTasksHome";
-import { WIDE_QUERY } from "./taskflow/TaskFlowComplete";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
 import { TaskFlowPage } from "./taskflow/TaskFlowScreen";
 
@@ -116,8 +109,6 @@ function Review({
   introOpen: boolean;
 }) {
   const queryClient = useQueryClient();
-  const surface = useRef<HTMLDivElement>(null);
-  const wide = useMediaQuery(WIDE_QUERY);
   const [extra, setExtra] = useState(props.extra ?? false);
   const actionReview = useKoraActionReview({ actionId, enabled: !extra });
   const extraReview = useKoraReview(extra);
@@ -127,7 +118,6 @@ function Review({
   const over =
     query.data !== undefined && query.data.phase !== KoraReviewPhase.Reviewing;
   useReportReady(!introOpen, onIntroSeen);
-  const [homeReady, setHomeReady] = useState(false);
   // Asked once the review is over, so the answer counts the review just finished.
   const more = useKoraReviewMore({
     actionId,
@@ -167,7 +157,6 @@ function Review({
         {taskFlow.done}
       </FlowButton>
     );
-    const sweeps = leadsHome(next);
     // Without a card coming, the buttons sit at the foot of the page.
     const buttonsBelow =
       typeof next === "string" && BUTTONS_BELOW_WITHOUT_CARD[next];
@@ -196,33 +185,10 @@ function Review({
         <KoraReviewMoreButton more={more} kind={FlowButtonKind.Primary} />
       </>
     );
-    const offered = typeof next === "object" ? next : null;
     return (
-      <OverTasksHome
-        over={sweeps}
-        completedActionId={actionId}
-        onDrawn={setHomeReady}
-      >
-        <div
-          ref={surface}
-          className={cn(
-            "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white",
-            sweeps && SWEPT_SHADOW,
-          )}
-        >
-          {page(body, buttonsBelow ? footer : undefined)}
-          {offered || sweeps ? (
-            <NextTaskCard
-              key={offered?.action.id}
-              next={offered}
-              swipes={!wide}
-              surface={surface}
-              ready={offered !== null || homeReady}
-              onOpen={offered ? offered.onOpen : onGoHome}
-            />
-          ) : null}
-        </div>
-      </OverTasksHome>
+      <CompletionSurface next={next} actionId={actionId} onGoHome={onGoHome}>
+        {page(body, buttonsBelow ? footer : undefined)}
+      </CompletionSurface>
     );
   };
   const done = (note?: ReactNode) => (

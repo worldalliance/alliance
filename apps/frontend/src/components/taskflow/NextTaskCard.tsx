@@ -8,7 +8,7 @@ import {
   nextTaskName,
   optionalTasksLeft,
 } from "@alliance/shared/lib/useNextTask";
-import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
+import { type OnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
 import { prefersReducedMotion } from "@alliance/sharedweb/lib/reducedMotion";
 import CheckIcon from "@alliance/sharedweb/ui/icons/CheckIcon";
@@ -24,12 +24,14 @@ import {
 } from "react";
 import TaskTimeInfo from "../../pages/app/TaskTimeInfo";
 import { afterMotion, flowMotion, transition } from "./flowMotion";
-import { localFlowStorage } from "./localFlowStorage";
 import TaskFlowPreview from "./TaskFlowPreview";
 import { FLOW_COLUMN } from "./TaskFlowScreen";
 
 const SWIPE_OPENS_PX = 48;
 const TAP_SLOP_PX = 6;
+
+/** The surface's own fade as its flow closes, which the sweep adds its motion to. */
+export const SURFACE_FADE = transition(flowMotion.recolor, "opacity");
 
 const BOB = {
   keyframes: [
@@ -111,14 +113,19 @@ export default function NextTaskCard({
   next,
   swipes,
   surface,
-  ready,
+  drawn,
+  onDrawn,
+  hint,
   onOpen,
 }: {
   next: NextTask | null;
   swipes: boolean;
-  /** Whether everything the swipe uncovers outside this card has drawn. */
-  ready: boolean;
   surface: RefObject<HTMLElement | null>;
+  /** Whether what the swipe uncovers has drawn; the card stays hidden until it has, so no swipe uncovers a blank page. */
+  drawn: boolean;
+  /** Hears whether the next task's first screen has drawn. */
+  onDrawn: (drawn: boolean) => void;
+  hint: OnceHint;
   onOpen: () => void;
 }) {
   const sweeps = next === null;
@@ -129,18 +136,10 @@ export default function NextTaskCard({
   const dragged = useRef(false);
   const opening = useRef(false);
   const [lift, setLift] = useState(0);
-  // Hidden until the page beneath has drawn, so no swipe uncovers a blank one.
-  const [belowReady, setBelowReady] = useState(false);
-  const shown = ready && (!next || belowReady);
   const descriptionId = useId();
   const [dragging, setDragging] = useState(false);
   const [rising, setRising] = useState(false);
   const [frame, setFrame] = useState({ left: 0, width: 0, height: 0 });
-  const hint = useOnceHint({
-    key: SWIPE_HINT_KEY,
-    storage: localFlowStorage,
-    enabled: swipes && shown,
-  });
   const hinting = swipes && hint.showing && !dragging && lift === 0;
 
   // The preview spans the surface, offset so its column lines up with the
@@ -171,6 +170,14 @@ export default function NextTaskCard({
     return () => bob.cancel();
   }, [hinting]);
 
+  const unmounted = useRef(false);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
+    };
+  }, []);
+
   const open = async () => {
     if (opening.current) return;
     opening.current = true;
@@ -188,7 +195,7 @@ export default function NextTaskCard({
     setRising(true);
     setLift(lift - top);
     await afterMotion(flowMotion.rise);
-    onOpen();
+    if (!unmounted.current) onOpen();
   };
 
   const swipeHandlers = swipes
@@ -215,8 +222,9 @@ export default function NextTaskCard({
           setDragging(false);
           if (!current?.moved) return;
           dragged.current = true;
-          if (event.clientY - current.startY <= -SWIPE_OPENS_PX) void open();
-          else setLift(0);
+          if (event.clientY - current.startY <= -SWIPE_OPENS_PX && drawn) {
+            void open();
+          } else setLift(0);
         },
         onPointerCancel: () => {
           drag.current = null;
@@ -236,19 +244,24 @@ export default function NextTaskCard({
     const over = surface.current;
     if (!sweeps || !over) return;
     over.style.transform = liftStyle.transform;
-    // Keeps the surface's own fade for closing.
-    over.style.transition = [
-      liftStyle.transition,
-      transition(flowMotion.recolor, "opacity"),
-    ]
+    over.style.transition = [liftStyle.transition, SURFACE_FADE]
       .filter(Boolean)
       .join(", ");
   });
+  // A card replaced mid-drag leaves the screen it was carrying behind.
+  useLayoutEffect(() => {
+    const over = surface.current;
+    if (!sweeps || !over) return;
+    return () => {
+      over.style.transform = "";
+      over.style.transition = SURFACE_FADE;
+    };
+  }, [sweeps, surface]);
   return (
     <div
       ref={bobber}
       className={cn(!swipes && FLOW_COLUMN)}
-      style={shown ? undefined : { visibility: "hidden" }}
+      style={drawn ? undefined : { visibility: "hidden" }}
       data-keeps-open
     >
       <div
@@ -294,7 +307,7 @@ export default function NextTaskCard({
               <TaskFlowPreview
                 copy={DrawnCopy.First}
                 actionId={next.action.id}
-                onDrawn={setBelowReady}
+                onDrawn={onDrawn}
               />
             ) : null}
           </div>

@@ -95,7 +95,13 @@ const ActionTaskPanel: React.FC<ActionTaskPanelProps> = ({
 
   switch (action.taskKind) {
     case "kora_review":
-      return <KoraActionTask action={action} onWithdrawn={onOptOutAction} />;
+      return (
+        <KoraActionTask
+          key={action.id}
+          action={action}
+          onWithdrawn={onOptOutAction}
+        />
+      );
     case "form":
       break;
     default:

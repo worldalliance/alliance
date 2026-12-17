@@ -4,12 +4,17 @@ import {
   withdrawalOptions,
   withdrawFromAction,
 } from "@alliance/shared/lib/copy";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
+import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react";
+import { expect, it, jest, onTestFinished } from "bun:test";
 import { useLocation } from "react-router";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import { nextAction, nextButton } from "./TaskFlow.next.testing";
 import {
   action,
+  holdTaskList,
   serveTaskFlow,
   setServedTasks,
 } from "./TaskFlow.server.testing";
@@ -143,27 +148,93 @@ const swipe = (card: HTMLElement, dy: number) => {
   fireEvent.pointerUp(card, { clientY: 600 + dy, isPrimary: true });
 };
 
-it("goes into the next task on a swipe up, and not on a short drag", async () => {
+const narrowScreen = () => {
+  const width = window.innerWidth;
+  onTestFinished(() => happyDOM.setViewport({ width }));
   happyDOM.setViewport({ width: 390 });
-  try {
-    setServedTasks([action, nextAction]);
-    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
-    await submitFlow();
-    const card = await nextButton(nextAction.name);
+};
+/** Past the card's whole rise, in which a tap or swipe that worked has navigated. */
+const pastRise = () => act(() => new Promise((r) => setTimeout(r, 1000)));
+const endCard = () => screen.findByRole("button", { name: END_CARD_NAME });
 
-    swipe(card, -20);
-    // The click a browser sends as the drag ends.
-    fireEvent.click(card);
-    await act(() => new Promise((r) => setTimeout(r, 1000)));
-    expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
+it("goes into the next task on a swipe up, and not on a short drag", async () => {
+  narrowScreen();
+  setServedTasks([action, nextAction]);
+  renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+  await submitFlow();
+  const card = await nextButton(nextAction.name);
 
-    swipe(card, -80);
-    await screen.findByText(
-      /^at \/actions\/2 /,
-      {},
-      { timeout: CLOSE_TIMEOUT },
-    );
-  } finally {
-    happyDOM.setViewport({ width: 1024 });
-  }
+  swipe(card, -20);
+  // The click a browser sends as the drag ends.
+  fireEvent.click(card);
+  await pastRise();
+  expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
+
+  swipe(card, -80);
+  await screen.findByText(/^at \/actions\/2 /, {}, { timeout: CLOSE_TIMEOUT });
+});
+
+it("goes back to the tasks page on a swipe up with no task left", async () => {
+  narrowScreen();
+  setServedTasks([action]);
+  renderFlow();
+  await submitFlow();
+  swipe(await endCard(), -80);
+  await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT });
+});
+
+it("takes no swipe on a wide screen", async () => {
+  setServedTasks([action, nextAction]);
+  renderFlow();
+  await submitFlow();
+  swipe(await nextButton(nextAction.name), -80);
+  await pastRise();
+  expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
+});
+
+it("puts the screen back, hint and all, when a task arrives mid-drag on the last card", async () => {
+  narrowScreen();
+  setServedTasks([action]);
+  const queryClient = new QueryClient();
+  renderFlow({ queryClient });
+  await submitFlow();
+  const card = await endCard();
+  const heading = screen.getByRole("heading", { name: taskFlow.complete });
+  const moved = () => heading.closest('[style*="translateY(-120px)"]');
+  fireEvent.pointerDown(card, { clientY: 600, button: 0, isPrimary: true });
+  fireEvent.pointerMove(card, { clientY: 480, isPrimary: true });
+  expect(moved()).not.toBeNull();
+
+  setServedTasks([action, nextAction]);
+  await act(() =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.actions() }),
+  );
+  await nextButton(nextAction.name);
+  expect(heading.isConnected).toBe(true);
+  expect(moved()).toBeNull();
+  expect(screen.getByText(taskFlow.swipeUp).className).not.toContain(
+    "opacity-0",
+  );
+});
+
+it("stays where the member went while the card was rising", async () => {
+  setServedTasks([action, nextAction]);
+  renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+  await submitFlow();
+  fireEvent.click(await nextButton(nextAction.name));
+  press(taskFlow.inviteFriend);
+  await screen.findByText("Invites");
+  await pastRise();
+  expect(screen.getByText("Invites")).toBeTruthy();
+});
+
+it("keeps the completion screen mounted as its card arrives", async () => {
+  setServedTasks([action]);
+  const release = holdTaskList();
+  renderFlow();
+  await submitFlow();
+  const heading = screen.getByRole("heading", { name: taskFlow.complete });
+  release();
+  await endCard();
+  expect(heading.isConnected).toBe(true);
 });
