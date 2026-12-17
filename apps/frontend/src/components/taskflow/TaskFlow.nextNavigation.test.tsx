@@ -1,17 +1,10 @@
-import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
-import {
-  taskFlow,
-  taskFlowFallbackTitle,
-  withdrawalOptions,
-  withdrawFromAction,
-} from "@alliance/shared/lib/copy";
+import { taskFlow, taskFlowFallbackTitle } from "@alliance/shared/lib/copy";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, it, jest, onTestFinished } from "bun:test";
 import { useLocation } from "react-router";
-import ActionTaskPanel from "../ActionTaskPanel";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import { nextAction, nextButton } from "./TaskFlow.next.testing";
 import {
@@ -22,7 +15,9 @@ import {
 } from "./TaskFlow.server.testing";
 import {
   CLOSE_TIMEOUT,
+  navigate,
   navModes,
+  press,
   renderFlow,
   submitFlow,
 } from "./TaskFlow.testing";
@@ -42,7 +37,6 @@ function TaskPage({ onCompleteAction }: { onCompleteAction: () => void }) {
       onCompleteAction={onCompleteAction}
       onFormStarted={() => {}}
       onDeadlinePassed={() => {}}
-      onAbandonAction={async () => true}
       action={shown}
     />
   );
@@ -68,32 +62,13 @@ it("goes straight into the next task's first screen, the panel staying up", asyn
   expect(navModes).toEqual(["nav expanded", "nav collapsed"]);
 });
 
-const press = (name: string) =>
-  fireEvent.click(screen.getByRole("button", { name }));
-
-const withdraw = async () => {
-  press(withdrawFromAction);
-  await screen.findByRole("heading", { name: withdrawalOptions });
-  fireEvent.click(screen.getByRole("button", { name: /more than/ }));
-  press("Withdraw");
-};
-
 it.each([
   ["its X", async () => press(taskFlow.closeTask)],
   ["Back on its first screen", async () => press(taskFlow.back)],
-  ["withdrawing", withdraw],
 ])(
   "closes a task it went into back to the tasks page with %s, not to that task's page",
   async (_control, leave) => {
-    setServedTasks([action, nextAction]);
-    renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
-    await submitFlow();
-    fireEvent.click(await nextButton(nextAction.name));
-    await screen.findByRole(
-      "heading",
-      { name: taskFlowFallbackTitle.reading },
-      { timeout: CLOSE_TIMEOUT },
-    );
+    await goIntoNext();
 
     await leave();
 
@@ -102,41 +77,6 @@ it.each([
     ).toBeTruthy();
   },
 );
-
-it("stays on the page of a task it went into, with the error, when a withdrawal is refused", async () => {
-  setServedTasks([action, nextAction]);
-  const Panel = () => {
-    const shown =
-      useLocation().pathname === "/actions/2"
-        ? nextAction
-        : { ...action, taskFormId: 9 };
-    return (
-      <ActionTaskPanel
-        key={shown.id}
-        action={shown}
-        userRelation="none"
-        forceRenderTask
-        onCompleteAction={() => {}}
-        onOptOutAction={() => {}}
-        onDeadlinePassed={() => {}}
-      />
-    );
-  };
-  renderFlow({ page: <Panel /> });
-  await submitFlow();
-  fireEvent.click(await nextButton(nextAction.name));
-  await screen.findByRole(
-    "heading",
-    { name: taskFlowFallbackTitle.reading },
-    { timeout: CLOSE_TIMEOUT },
-  );
-
-  await withdraw();
-
-  expect(await screen.findByText(GENERIC_FAILURE)).toBeTruthy();
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByText(/^at \/actions\/2 /)).toBeTruthy();
-});
 
 it.each([
   [
@@ -177,6 +117,44 @@ it.each([
     ).toBeTruthy();
   },
 );
+
+/** Swipes from the first task into the second, stopping on its first screen. */
+const goIntoNext = async () => {
+  setServedTasks([action, nextAction]);
+  renderFlow({ page: <TaskPage onCompleteAction={() => {}} /> });
+  await submitFlow();
+  fireEvent.click(await nextButton(nextAction.name));
+  await screen.findByRole(
+    "heading",
+    { name: taskFlowFallbackTitle.reading },
+    { timeout: CLOSE_TIMEOUT },
+  );
+};
+
+it("stays where the member went while a task it went into was closing", async () => {
+  await goIntoNext();
+  press(taskFlow.closeTask);
+  act(() => navigate("/forum"));
+  await screen.findByText("Forum");
+  await pastRise();
+  expect(screen.getByText("Forum")).toBeTruthy();
+});
+
+it("closes a task it went into back to the tasks page after the member left it and came back", async () => {
+  await goIntoNext();
+  act(() => navigate("/forum"));
+  await screen.findByText("Forum");
+  act(() => navigate(-1));
+  await screen.findByRole(
+    "heading",
+    { name: taskFlowFallbackTitle.reading },
+    { timeout: CLOSE_TIMEOUT },
+  );
+  press(taskFlow.closeTask);
+  expect(
+    await screen.findByText("Tasks home", {}, { timeout: CLOSE_TIMEOUT }),
+  ).toBeTruthy();
+});
 
 const swipe = (card: HTMLElement, dy: number) => {
   fireEvent.pointerDown(card, { clientY: 600, button: 0, isPrimary: true });

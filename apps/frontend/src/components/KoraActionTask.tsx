@@ -70,15 +70,17 @@ export default function KoraActionTask({
   const close = async (then?: () => void) => {
     if (closing.current) return;
     closing.current = true;
-    await leave(() => {
-      closing.current = false;
-      continued.current = false;
-      setOpen(false);
-      then?.();
+    await leave({
+      hide: () => {
+        closing.current = false;
+        continued.current = false;
+        setOpen(false);
+      },
+      then,
     });
   };
   const goToTasks = () => void navigate(TASKS_PATH);
-  const dismiss = () => void close(continued.current ? goToTasks : undefined);
+  const dismiss = () => close(continued.current ? goToTasks : undefined);
   const { continueInto, continueHome } = useTaskFlowReturn();
   const next = useNextTask({
     finishedActionId: action.id,
@@ -139,13 +141,13 @@ export default function KoraActionTask({
         shown={open}
         panel={panel}
         panelRef={panelRef}
-        onEscape={dismiss}
+        onEscape={() => void dismiss()}
       >
         <KoraActionReview
           key={extra ? "extra" : "action"}
           actionId={action.id}
           extra={extra}
-          onClose={dismiss}
+          onClose={() => void dismiss()}
           onOver={setOver}
           // A cover shows the tasks page while this panel goes and the page changes.
           onGoHome={() => {
@@ -166,13 +168,7 @@ export default function KoraActionTask({
                       ),
               ),
           }}
-          onWithdrawn={() => {
-            const then = continued.current ? goToTasks : undefined;
-            void close(() => {
-              onWithdrawn();
-              then?.();
-            });
-          }}
+          onWithdrawn={() => void dismiss().then(onWithdrawn)}
           // The panel stays up: a cover replaces it until the next task's flow opens.
           next={offerNext(next, (nextId) => {
             if (closing.current) return;

@@ -12,13 +12,13 @@ it("remembers the task left mid-flow until it's cleared", () => {
   const hook = renderHook(() => useTaskFlowReturn(), {
     wrapper: TaskFlowReturnProvider,
   });
-  expect(hook.result.current.leftActionId).toBeNull();
+  expect(hook.result.current.leftTask).toBeNull();
 
-  act(() => hook.result.current.leaveTask(7));
-  expect(hook.result.current.leftActionId).toBe(7);
+  act(() => hook.result.current.leaveTask({ actionId: 7, continued: false }));
+  expect(hook.result.current.leftTask?.actionId).toBe(7);
 
   act(() => hook.result.current.clearLeftTask());
-  expect(hook.result.current.leftActionId).toBeNull();
+  expect(hook.result.current.leftTask).toBeNull();
 });
 
 it("throws outside the provider", () => {
@@ -41,7 +41,7 @@ it("reopens a left task once, on its own page, when the flow is ready", () => {
       initialProps: { actionId: 7, onTaskPage: false, ready: false },
     },
   );
-  act(() => hook.result.current.leaveTask(7));
+  act(() => hook.result.current.leaveTask({ actionId: 7, continued: false }));
 
   hook.rerender({ actionId: 8, onTaskPage: true, ready: true });
   hook.rerender({ actionId: 7, onTaskPage: false, ready: true });
@@ -51,7 +51,7 @@ it("reopens a left task once, on its own page, when the flow is ready", () => {
   hook.rerender({ actionId: 7, onTaskPage: true, ready: true });
   hook.rerender({ actionId: 7, onTaskPage: true, ready: true });
   expect(begin).toHaveBeenCalledTimes(1);
-  expect(hook.result.current.leftActionId).toBeNull();
+  expect(hook.result.current.leftTask).toBeNull();
 });
 
 it("holds a task both left mid-flow and continued into until it would open on the drawn page", () => {
@@ -73,14 +73,14 @@ it("holds a task both left mid-flow and continued into until it would open on th
     },
   );
   act(() => {
-    hook.result.current.leaveTask(7);
+    hook.result.current.leaveTask({ actionId: 7, continued: false });
     hook.result.current.continueInto(7);
   });
   expect(begin).not.toHaveBeenCalled();
 
   hook.rerender({ continueReady: true });
   expect(begin).toHaveBeenCalledTimes(1);
-  expect(hook.result.current.leftActionId).toBeNull();
+  expect(hook.result.current.leftTask).toBeNull();
   expect(hook.result.current.continuingActionId).toBeNull();
 });
 
@@ -109,6 +109,32 @@ it("opens the task a next-task button continued into, in place, clearing the con
   expect(begin).toHaveBeenCalledTimes(1);
   expect(hook.result.current.opensInPlace.current).toBe(true);
   expect(hook.result.current.flowReturn.continuingActionId).toBeNull();
+});
+
+it("says a left task was continued into as it reopens, without opening it in place", () => {
+  const onContinued = jest.fn();
+  const hook = renderHook(
+    () => ({
+      opensInPlace: useReopenLeftTask({
+        actionId: 7,
+        onTaskPage: true,
+        ready: true,
+        begin: () => {},
+        onContinued,
+      }),
+      flowReturn: useTaskFlowReturn(),
+    }),
+    { wrapper: TaskFlowReturnProvider },
+  );
+  act(() =>
+    hook.result.current.flowReturn.leaveTask({ actionId: 7, continued: false }),
+  );
+  expect(onContinued).not.toHaveBeenCalled();
+  act(() =>
+    hook.result.current.flowReturn.leaveTask({ actionId: 7, continued: true }),
+  );
+  expect(onContinued).toHaveBeenCalledTimes(1);
+  expect(hook.result.current.opensInPlace.current).toBe(false);
 });
 
 it("gives up on a continuation whose task never opens", () => {

@@ -1,4 +1,9 @@
-import { taskFlow, taskFlowFallbackTitle } from "@alliance/shared/lib/copy";
+import {
+  taskFlow,
+  taskFlowFallbackTitle,
+  withdrawalOptions,
+  withdrawFromAction,
+} from "@alliance/shared/lib/copy";
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
@@ -146,3 +151,14 @@ export const storedDraftKeys = () =>
   Array.from({ length: window.localStorage.length }, (_, i) =>
     window.localStorage.key(i),
   ).filter((key) => !key?.startsWith("taskflow-step:"));
+
+export const press = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+
+/** Withdraws from the open task as out of time. */
+export const withdraw = async () => {
+  press(withdrawFromAction);
+  await screen.findByRole("heading", { name: withdrawalOptions });
+  fireEvent.click(screen.getByRole("button", { name: /more than/ }));
+  press("Withdraw");
+};

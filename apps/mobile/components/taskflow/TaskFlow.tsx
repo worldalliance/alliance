@@ -219,14 +219,21 @@ export default function TaskFlow({
     flow.close();
     then();
   };
-  const { dismiss, finish, openTask, goHome, onContinued, onWithdrawal } =
-    useTaskFlowExits({
-      complete: flow.stage === FlowStage.Complete,
-      onComplete: records ? onCompleteAction : null,
-      close,
-      closeNow: flow.close,
-      isClosing: () => closing.current,
-    });
+  const {
+    dismiss,
+    finish,
+    openTask,
+    goHome,
+    onContinued,
+    takeContinued,
+    onWithdrawal,
+  } = useTaskFlowExits({
+    complete: flow.stage === FlowStage.Complete,
+    onComplete: records ? onCompleteAction : null,
+    close,
+    closeNow: flow.close,
+    isClosing: () => closing.current,
+  });
   const next = useNextTask({
     finishedActionId: action.id,
     loads: flow.stage !== FlowStage.Closed && isAuthenticated && records,
@@ -240,7 +247,8 @@ export default function TaskFlow({
     if (form.submitting || closing.current) return;
     closeFlow();
     if (stage !== FlowStage.Complete) {
-      if (onTaskPage) leaveTask(action.id);
+      const continued = takeContinued();
+      if (onTaskPage) leaveTask({ actionId: action.id, continued });
     } else if (records) onCompleteAction();
   }, [
     isFocused,
@@ -252,6 +260,7 @@ export default function TaskFlow({
     onTaskPage,
     action.id,
     leaveTask,
+    takeContinued,
   ]);
 
   const blocked = formBlockedView(form);

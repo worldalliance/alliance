@@ -145,6 +145,18 @@ test.each([
   },
 );
 
+test("goes where the member went last when they press two header buttons in a row", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  renderTask(action);
+  await begin();
+  fireEvent.click(
+    await screen.findByRole("button", { name: taskFlow.taskDetails }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.inviteFriend }));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+  expect(screen.getByTestId("where").textContent).toBe("/invites");
+});
+
 test("closes onto the task's page when its details are asked for there", async () => {
   kora.phase = KoraReviewPhase.Finished;
   const path = `/actions/${action.id}`;

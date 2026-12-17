@@ -193,6 +193,10 @@ export default function TaskFlow({
   const { pathname } = useLocation();
   const { leaveTask, continueInto, continueHome } = useTaskFlowReturn();
 
+  // A flow the member swiped into from the last task's completion screen
+  // closes back to their tasks, not to a task page they never saw.
+  const continued = useRef(false);
+
   // Navigating away mid-task (the browser's Back, say) unmounts the flow.
   // Only the task's own page reopens it, as on mobile.
   const openRef = useRef(flow.open);
@@ -207,15 +211,12 @@ export default function TaskFlow({
         isTaskPage(mountedPath, action.id) &&
         window.location.pathname !== mountedPath
       ) {
-        leaveTask(action.id);
+        leaveTask({ actionId: action.id, continued: continued.current });
       }
     },
     [action.id, leaveTask],
   );
 
-  // A flow the member swiped into from the last task's completion screen
-  // closes back to their tasks, not to a task page they never saw.
-  const continued = useRef(false);
   const opensInPlace = useReopenLeftTask({
     actionId: action.id,
     onTaskPage: isTaskPage(pathname, action.id),
@@ -249,23 +250,19 @@ export default function TaskFlow({
       setRecoloring(true);
       await afterMotion(flowMotion.recolor);
     }
-    await leave(() => {
-      closing.current = false;
-      continued.current = false;
-      setRecoloring(false);
-      flow.close();
-      then?.();
+    await leave({
+      hide: () => {
+        closing.current = false;
+        continued.current = false;
+        setRecoloring(false);
+        flow.close();
+        completeAction();
+      },
+      then,
     });
   };
-  const finish = (then?: () => void) =>
-    close(() => {
-      completeAction();
-      then?.();
-    });
-  const dismiss = () => {
-    const then = continued.current ? () => navigate(TASKS_PATH) : undefined;
-    return complete ? finish(then) : close(then);
-  };
+  const goToTasks = () => void navigate(TASKS_PATH);
+  const dismiss = () => close(continued.current ? goToTasks : undefined);
   // The panel stays up: a cover replaces it until the next task's flow opens.
   const continueToNext = (nextActionId: number) => {
     if (closing.current) return;
@@ -295,7 +292,7 @@ export default function TaskFlow({
     if (withdrawn) position.clear();
     if (unmounted.current) return;
     flow.close();
-    if (withdrawn && continued.current) navigate(TASKS_PATH);
+    if (withdrawn && continued.current) goToTasks();
     continued.current = false;
   };
   const onWithdraw: FlowWithdrawHandler | null = withdraw
@@ -351,7 +348,7 @@ export default function TaskFlow({
             actionId={action.id}
             onGoHome={continueToHome}
             onOpenTaskPage={() =>
-              void finish(
+              void close(
                 isTaskPage(pathname, action.id)
                   ? undefined
                   : () =>

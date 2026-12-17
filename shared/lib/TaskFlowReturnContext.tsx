@@ -10,10 +10,16 @@ import {
   type RefObject,
 } from "react";
 
+type LeftTask = {
+  actionId: number;
+  /** Whether the member had come to it from another task's next-task card. */
+  continued: boolean;
+};
+
 type TaskFlowReturnValue = {
-  /** The action whose flow closed because the member navigated away mid-task. */
-  leftActionId: number | null;
-  leaveTask: (actionId: number) => void;
+  /** The task whose flow closed because the member navigated away mid-task. */
+  leftTask: LeftTask | null;
+  leaveTask: (task: LeftTask) => void;
   clearLeftTask: () => void;
   /**
    * The action a completion screen's next-task card is opening. A cover
@@ -37,8 +43,8 @@ export const CONTINUE_TIMEOUT_MS = 10_000;
 const TaskFlowReturnContext = createContext<TaskFlowReturnValue | null>(null);
 
 export function TaskFlowReturnProvider({ children }: { children: ReactNode }) {
-  const [leftActionId, setLeftActionId] = useState<number | null>(null);
-  const clearLeftTask = useCallback(() => setLeftActionId(null), []);
+  const [leftTask, leaveTask] = useState<LeftTask | null>(null);
+  const clearLeftTask = useCallback(() => leaveTask(null), []);
   const [continuingActionId, setContinuingActionId] = useState<number | null>(
     null,
   );
@@ -58,8 +64,8 @@ export function TaskFlowReturnProvider({ children }: { children: ReactNode }) {
   }, [continuingHome, clearHome]);
   const value = useMemo(
     () => ({
-      leftActionId,
-      leaveTask: setLeftActionId,
+      leftTask,
+      leaveTask,
       clearLeftTask,
       continuingActionId,
       continueInto: setContinuingActionId,
@@ -69,7 +75,7 @@ export function TaskFlowReturnProvider({ children }: { children: ReactNode }) {
       clearHome,
     }),
     [
-      leftActionId,
+      leftTask,
       clearLeftTask,
       continuingActionId,
       clearContinuing,
@@ -100,7 +106,7 @@ export function useTaskFlowReturn(): TaskFlowReturnValue {
  * `continueReady` too. The returned ref turns true when the
  * flow begins for that card, so the panel opens in place of the cover; the
  * panel resets it once it has opened. `onContinued` runs as the flow begins
- * for that card.
+ * for that card, and as it reopens if it had.
  */
 export function useReopenLeftTask(params: {
   actionId: number;
@@ -112,28 +118,30 @@ export function useReopenLeftTask(params: {
   onContinued?: () => void;
 }): RefObject<boolean> {
   const { actionId, onTaskPage, ready, continueReady = true } = params;
-  const { leftActionId, clearLeftTask, continuingActionId, clearContinuing } =
+  const { leftTask, clearLeftTask, continuingActionId, clearContinuing } =
     useTaskFlowReturn();
   const beginRef = useRef(params.begin);
   beginRef.current = params.begin;
   const onContinuedRef = useRef(params.onContinued);
   onContinuedRef.current = params.onContinued;
   const opensInPlace = useRef(false);
-  const left = leftActionId === actionId;
+  const left = leftTask?.actionId === actionId ? leftTask : null;
   const continuing = continuingActionId === actionId;
   const reason = useRef({ left, continuing });
   reason.current = { left, continuing };
-  const returning = onTaskPage && ready && (continuing ? continueReady : left);
+  const returning =
+    onTaskPage && ready && (continuing ? continueReady : left !== null);
   useEffect(() => {
     if (!returning) return;
-    if (reason.current.left) clearLeftTask();
-    if (reason.current.continuing) {
+    const { left, continuing } = reason.current;
+    if (left) clearLeftTask();
+    if (continuing) {
       opensInPlace.current = true;
       // In the same render as `begin`, so the cover's cleanup runs before the
       // panel's effects claim the immersive nav.
       clearContinuing();
-      onContinuedRef.current?.();
     }
+    if (continuing || left?.continued) onContinuedRef.current?.();
     beginRef.current();
   }, [returning, clearLeftTask, clearContinuing]);
   return opensInPlace;

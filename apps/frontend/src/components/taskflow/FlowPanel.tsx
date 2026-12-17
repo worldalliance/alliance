@@ -1,7 +1,13 @@
 import { cn } from "@alliance/shared/styles/util";
 import { zIndex } from "@alliance/sharedweb/ui/zIndex";
 import { Dialog } from "@base-ui/react/dialog";
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { matchPath } from "react-router";
 import { useImmersiveNavbar } from "../../lib/NavbarOptionsContext";
 import { afterMotion, flowMotion } from "./flowMotion";
@@ -29,8 +35,24 @@ export function useFlowPanel({
     immersive: shown && !navReleased,
     panelUp: shown,
   });
-  /** Plays the closing motion, then calls `hide`, which unmounts the panel. */
-  const leave = async (hide: () => void) => {
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  /**
+   * Plays the closing motion, calls `hide`, which unmounts the panel, and goes
+   * where `then` leads unless the member has gone elsewhere meanwhile.
+   */
+  const leave = async ({
+    hide,
+    then,
+  }: {
+    hide: () => void;
+    then?: () => void;
+  }) => {
     // The nav widens before the panel shrinks, so the panel shrinks into the
     // card where it will rest, and completing the task, which re-renders the
     // page behind, can't stall the nav's width transition.
@@ -39,6 +61,7 @@ export function useFlowPanel({
     await collapse();
     setNavReleased(false);
     hide();
+    if (mounted.current) then?.();
   };
   return { anchorRef, panel, panelRef, leave };
 }

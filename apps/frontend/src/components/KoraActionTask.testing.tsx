@@ -16,7 +16,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect } from "bun:test";
 import { useEffect, useState } from "react";
-import { MemoryRouter, useLocation } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import sampleTranscript from "../../../../kora-review/samples/transcript.json";
 import { AuthContext } from "../lib/AuthContext";
 import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
@@ -366,7 +366,10 @@ export const renderTask = (
               <TaskFlowReturnProvider>
                 {continuing ? <Continue actionId={shown.id} /> : null}
                 <TaskFlowCompletionProvider>
-                  <Tasks action={shown} />
+                  <Routes>
+                    <Route path="/invites" element={null} />
+                    <Route path="*" element={<Tasks action={shown} />} />
+                  </Routes>
                 </TaskFlowCompletionProvider>
               </TaskFlowReturnProvider>
               <Where />

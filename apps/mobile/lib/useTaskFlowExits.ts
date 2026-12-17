@@ -1,14 +1,14 @@
 import { useTaskFlowReturn } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { router, usePathname } from "expo-router";
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 
-/** Where each way out of a task form's flow leads, its completion screen's included. */
+/** Where closing, withdrawing from and moving on from a task form's flow lead, its completion screen included. */
 export function useTaskFlowExits(params: {
   /** Whether the flow shows its completion screen. */
   complete: boolean;
   /** Records the completion as that screen closes; null when the flow records nothing. */
   onComplete: (() => void) | null;
-  /** Animates the flow closed, then calls `then`; does nothing while it is already closing. */
+  /** Animates the flow closed, then calls `then`; does nothing while it is already closing or a submit or withdrawal is in flight. */
   close: (then: () => void) => Promise<void>;
   /** Closes the flow at once, where a cover takes over from it. */
   closeNow: () => void;
@@ -20,14 +20,13 @@ export function useTaskFlowExits(params: {
   // A flow the member swiped into from the last task's completion screen
   // closes back to their tasks, not to a task page they never saw.
   const continued = useRef(false);
-  const takeWayBack = () => {
-    const goesHome = continued.current;
+  const takeContinued = useCallback(() => {
+    const was = continued.current;
     continued.current = false;
-    return goesHome ? () => router.dismissTo("/") : undefined;
-  };
+    return was;
+  }, []);
   const finish = (then?: () => void) =>
     close(() => {
-      continued.current = false;
       onComplete?.();
       then?.();
     });
@@ -36,23 +35,23 @@ export function useTaskFlowExits(params: {
     onContinued: () => {
       continued.current = true;
     },
+    /** Whether the flow was opened so, asked once as it closes. */
+    takeContinued,
     /** The X, Android's back button, and Back on the first screen. */
     dismiss: () =>
       close(() => {
-        const goBack = takeWayBack();
+        const goesHome = takeContinued();
         if (complete) onComplete?.();
-        goBack?.();
+        if (goesHome) router.dismissTo("/");
       }),
     finish,
     /** Call once the member's withdrawal has gone through or been refused, which the task's own page says. */
     onWithdrawal: (withdrawn: boolean) => {
       closeNow();
-      const goBack = takeWayBack();
-      if (withdrawn) goBack?.();
+      if (takeContinued() && withdrawn) router.dismissTo("/");
     },
     openTask: (actionId: number) => {
       if (isClosing()) return;
-      continued.current = false;
       continueInto(actionId);
       closeNow();
       onComplete?.();
@@ -60,7 +59,6 @@ export function useTaskFlowExits(params: {
     },
     goHome: () => {
       if (isClosing()) return;
-      continued.current = false;
       continueHome();
       closeNow();
       onComplete?.();
