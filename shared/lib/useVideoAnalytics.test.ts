@@ -51,14 +51,23 @@ describe("useVideoAnalytics", () => {
     expect(countOf(AnalyticsEvent.VideoSeen)).toBe(0);
   });
 
-  it("doesn't report a video in a drawn copy of a page as seen", () => {
-    renderHook(() => useVideoAnalytics({ src: "videos/abc", enabled: true }), {
-      wrapper: ({ children }: { children: ReactNode }) =>
-        createElement(
-          DrawnCopyContext.Provider,
-          { value: DrawnCopy.First },
-          children,
-        ),
+  it("reports nothing of a video in a drawn copy of a page", () => {
+    const { result } = renderHook(
+      () => useVideoAnalytics({ src: "videos/abc", enabled: true }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(
+            DrawnCopyContext.Provider,
+            { value: DrawnCopy.First },
+            children,
+          ),
+      },
+    );
+    act(() => {
+      result.current.trackPlay();
+      result.current.trackTimeUpdate({ currentTime: 50, duration: 100 });
+      result.current.trackTimeUpdate({ currentTime: 98, duration: 100 });
+      result.current.trackComplete();
     });
     expect(captured).toEqual([]);
   });

@@ -27,8 +27,8 @@ export const useVideoAnalytics = ({
     hasTrackedCompleteRef.current = false;
   }, [src, videoId]);
 
-  const drawnCopy = useDrawnCopy();
-  const tracks = enabled && drawnCopy === null;
+  const drawnCopy = useDrawnCopy() !== null;
+  const tracks = enabled && !drawnCopy;
   useEffect(() => {
     if (!tracks) return;
 
@@ -36,22 +36,22 @@ export const useVideoAnalytics = ({
   }, [tracks, videoId]);
 
   const trackPlay = useCallback(() => {
-    if (hasTrackedPlayRef.current) return;
+    if (drawnCopy || hasTrackedPlayRef.current) return;
 
     hasTrackedPlayRef.current = true;
     captureEvent(AnalyticsEvent.VideoStarted, { videoId, src });
-  }, [videoId, src]);
+  }, [drawnCopy, videoId, src]);
 
   const trackComplete = useCallback(() => {
-    if (hasTrackedCompleteRef.current) return;
+    if (drawnCopy || hasTrackedCompleteRef.current) return;
 
     hasTrackedCompleteRef.current = true;
     captureEvent(AnalyticsEvent.VideoFullyWatched, { videoId, src });
-  }, [videoId, src]);
+  }, [drawnCopy, videoId, src]);
 
   const trackTimeUpdate = useCallback(
     ({ currentTime, duration }: { currentTime: number; duration: number }) => {
-      if (!Number.isFinite(duration) || duration <= 0) return;
+      if (drawnCopy || !Number.isFinite(duration) || duration <= 0) return;
 
       if (duration - currentTime <= COMPLETE_WITHIN_S) {
         trackComplete();
@@ -67,7 +67,7 @@ export const useVideoAnalytics = ({
         });
       }
     },
-    [videoId, src, trackComplete],
+    [drawnCopy, videoId, src, trackComplete],
   );
 
   return { trackPlay, trackComplete, trackTimeUpdate };
