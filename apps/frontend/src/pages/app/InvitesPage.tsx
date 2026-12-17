@@ -1,5 +1,6 @@
 import type { CommunityDto } from "@alliance/shared/client";
 import { isLedBy } from "@alliance/shared/lib/communityUtils";
+import { inviteLinkCopy } from "@alliance/shared/lib/copy";
 import { getInviteLandingUrl } from "@alliance/shared/lib/inviteUrls";
 import { acceptedInviteCountLabel } from "@alliance/shared/lib/inviteUtils";
 import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
@@ -13,6 +14,7 @@ import BaseButton, {
 } from "@alliance/sharedweb/ui/BaseButton";
 import CenterLayout from "@alliance/sharedweb/ui/CenterLayout";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
+import { useToast } from "@alliance/sharedweb/ui/ToastProvider";
 import { Plus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import AmbassadorInviteGoalCard from "../../components/AmbassadorInviteGoalCard";
@@ -28,6 +30,7 @@ const InvitesPage = () => {
   const reusableInvites = useReusableInvites({ enabled: Boolean(user) });
   const { communities } = useMyCommunities({});
   const [creatingGroup, setCreatingGroup] = useState(false);
+  const { error: errorToast } = useToast();
 
   const referralLink =
     user?.referralCode != null
@@ -54,9 +57,11 @@ const InvitesPage = () => {
   const handleGroupCreated = useCallback(
     (community: CommunityDto) => {
       setCreatingGroup(false);
-      fillNewGroup(community.id);
+      fillNewGroup(community.id).catch(() =>
+        errorToast(inviteLinkCopy.pickFailed),
+      );
     },
-    [fillNewGroup],
+    [fillNewGroup, errorToast],
   );
 
   if (!user || onetimeInvites.isLoading) {

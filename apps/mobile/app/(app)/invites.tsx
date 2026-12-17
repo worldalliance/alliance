@@ -1,5 +1,6 @@
 import type { CommunityDto } from "@alliance/shared/client";
 import { isLedBy } from "@alliance/shared/lib/communityUtils";
+import { inviteLinkCopy } from "@alliance/shared/lib/copy";
 import { acceptedInviteCountLabel } from "@alliance/shared/lib/inviteUtils";
 import { useAmbassadorInviteDashboard } from "@alliance/shared/lib/useAmbassadorInviteDashboard";
 import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
@@ -9,7 +10,7 @@ import { useReusableInvites } from "@alliance/shared/lib/useReusableInvites";
 import { useFocusEffect } from "expo-router";
 import { Plus, UserCheck } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import { RefreshControl, View } from "react-native";
+import { Alert, RefreshControl, View } from "react-native";
 import AmbassadorInviteGoalCard from "../../components/AmbassadorInviteGoalCard";
 import CreateGroupModal from "../../components/groups/CreateGroupModal";
 import InviteLinkCard from "../../components/InviteLinkCard";
@@ -87,7 +88,9 @@ export default function InvitesScreen() {
   const handleGroupCreated = useCallback(
     (community: CommunityDto) => {
       setCreatingGroup(false);
-      fillNewGroup(community.id);
+      fillNewGroup(community.id).catch(() =>
+        Alert.alert("Error", inviteLinkCopy.pickFailed),
+      );
     },
     [fillNewGroup],
   );

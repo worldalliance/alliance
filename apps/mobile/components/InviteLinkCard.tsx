@@ -148,7 +148,7 @@ function GroupPicker({
     try {
       await onPick(communityId);
     } catch {
-      Alert.alert("Error", "Couldn't change the group your link fills.");
+      Alert.alert("Error", inviteLinkCopy.pickFailed);
     }
   };
 

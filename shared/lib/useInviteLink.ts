@@ -44,7 +44,10 @@ export function useInviteLink() {
   /** A group created from the Invites page becomes the one the link fills. */
   const fillNewGroup = useCallback(
     (communityId: number) =>
-      void pickCommunity(communityId).catch(() => refetch()),
+      pickCommunity(communityId).catch((error: unknown) => {
+        void refetch();
+        throw error;
+      }),
     [pickCommunity, refetch],
   );
 

@@ -209,6 +209,7 @@ export const inviteLinkCopy = {
   destinationFailed: "Couldn't load which group your link fills.",
   pickerLabel: "Invite them to the",
   pickerTitle: "Choose a group",
+  pickFailed: "Couldn't change the group your link fills.",
   olderLinks: "Older links",
 } as const;
 

@@ -256,7 +256,7 @@ const GroupPicker = ({
     try {
       await pickCommunity(communityId);
     } catch {
-      errorToast("Couldn't change the group your link fills.");
+      errorToast(inviteLinkCopy.pickFailed);
     }
   };
 
