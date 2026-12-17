@@ -332,6 +332,7 @@ export default function TaskFlow({
         disabled={form.submitting}
         onWithdraw={(withdrawal) => {
           setWithdrawOpen(false);
+          if (form.submitting) return;
           void form.handleAbandon(withdrawal).then((withdrawn) => {
             if (withdrawn) position.clear();
             onWithdrawal(withdrawn);
@@ -357,7 +358,7 @@ export default function TaskFlow({
                 readOnly ? FlowButtonKind.Secondary : FlowButtonKind.Primary
               }
               onPress={flow.begin}
-              loading={!position.loaded}
+              loading={!position.loaded || form.submitting}
               title={flow.beginLabel}
               iconRight={ArrowRight}
               className="flex-1"

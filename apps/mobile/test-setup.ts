@@ -116,6 +116,10 @@ mock.module("expo-application", () => ({
 }));
 mock.module("uniwind", () => ({ useResolveClassNames: () => ({}) }));
 mock.module("react-native-markdown-display", () => ({ default: Host }));
+mock.module("expo-device", () => ({
+  DeviceType: { UNKNOWN: 0, PHONE: 1, TABLET: 2, DESKTOP: 3, TV: 4 },
+  deviceType: 1,
+}));
 mock.module("expo-localization", () => ({
   useLocales: () => [{ decimalSeparator: "." }],
 }));

@@ -116,18 +116,24 @@ export function useFormSubmission({
   const handleAbandon = async (
     choice: Omit<ActionWithdrawal, "partialFormData">,
   ): Promise<boolean> => {
+    if (submitting) return false;
     if (formSnapshotId === null) {
       throw new Error(
         "FormRenderer: formSnapshotId is required to abandon a form",
       );
     }
+    setSubmitting(true);
     pauseSyncing();
-    const withdrawn = await onAbandonAction?.({
-      ...choice,
-      partialFormData: payloadFor(formData, formSnapshotId),
-    });
-    if (!withdrawn) resumeSyncing();
-    return withdrawn ?? false;
+    try {
+      const withdrawn = await onAbandonAction?.({
+        ...choice,
+        partialFormData: payloadFor(formData, formSnapshotId),
+      });
+      if (!withdrawn) resumeSyncing();
+      return withdrawn ?? false;
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return { submitting, submit, handleAbandon };

@@ -9,7 +9,7 @@ import { useCallback } from "react";
 import { View } from "react-native";
 import ActionTaskPanelForm from "./ActionTaskPanelForm";
 import KoraActionTask from "./KoraActionTask";
-import Text from "./system/Text";
+import InlineError from "./system/InlineError";
 
 export type ActionTaskPanelProps = ActionTaskPanelPropsShared & {
   onAlreadySubmitted: () => void;
@@ -101,9 +101,7 @@ const ActionTaskPanel = ({
           action={action}
           disabled={disabled}
         />
-        {actionError ? (
-          <Text className="mt-2 text-red-500">{actionError}</Text>
-        ) : null}
+        <InlineError message={actionError} className="mt-2" />
       </View>
     );
   }

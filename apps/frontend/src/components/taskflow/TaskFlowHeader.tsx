@@ -26,6 +26,7 @@ export function TaskFlowWithdrawMenu({
         <FlowButton
           kind={FlowButtonKind.Icon}
           onClick={show}
+          disabled={disabled}
           aria-label={withdrawFromAction}
         >
           <Ellipsis size={20} aria-hidden />

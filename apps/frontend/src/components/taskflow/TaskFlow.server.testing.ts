@@ -2,6 +2,7 @@ import type { ActionDto, SubmitFormDto } from "@alliance/shared/client";
 import {
   makeAction,
   makeFormResponse,
+  makeViewer,
 } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { z } from "zod";
@@ -107,6 +108,7 @@ let draftSaveStatus = 200;
 let savedDrafts: unknown[] = [];
 let shareLinkHeld = Promise.resolve();
 let submitHeld = Promise.resolve();
+let withdrawal = { held: Promise.resolve(), status: 500 };
 let visibilityContextHeld = Promise.resolve();
 let visibilityContextRequested = false;
 let visibilityContextStatus = 200;
@@ -224,8 +226,20 @@ export const serveTaskFlow = () => {
           ? Response.json(await savedResponse(request), { status: 201 })
           : Response.json({ message: "nope" }, { status: submitStatus });
       },
-      "POST /tasks/optout/:id": () =>
-        Response.json({ message: "nope" }, { status: 500 }),
+      "POST /tasks/optout/:id": async ({ request }) => {
+        const { held, status } = withdrawal;
+        await held;
+        if (status === 201) {
+          const { actionId } = await request.json();
+          const recorded = (task: ActionDto) =>
+            task.id === actionId
+              ? { ...task, viewer: makeViewer({ relation: "withdrawn" }) }
+              : task;
+          serverAction = recorded(serverAction);
+          servedTasks = servedTasks.map(recorded);
+        }
+        return Response.json({}, { status });
+      },
       "POST /tasks/submitPublicForm/:id": async ({ request }) => {
         submissions += 1;
         return Response.json(await savedResponse(request), { status: 201 });
@@ -299,6 +313,7 @@ export const serveTaskFlow = () => {
     savedDrafts = [];
     shareLinkHeld = Promise.resolve();
     submitHeld = Promise.resolve();
+    withdrawal = { held: Promise.resolve(), status: 500 };
     taskListHeld = Promise.resolve();
     heldForm = null;
     nextForm = null;
@@ -339,6 +354,16 @@ export const setDraftSaveStatus = (status: number) => {
 
 /** Every draft body saved since the test began. */
 export const draftSaves = () => savedDrafts;
+
+/** Holds withdrawals until the returned release is called, then answers them with `status`. */
+export const holdWithdrawal = (status: number) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  withdrawal = { held, status };
+  return release;
+};
 
 /** Holds share links until the returned release is called. */
 export const holdShareLink = () => {

@@ -20,6 +20,7 @@ import {
 import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import {
   useReopenLeftTask,
   useTaskFlowReturn,
@@ -281,14 +282,20 @@ export default function TaskFlow({
     if (pathname !== TASKS_PATH) navigate(TASKS_PATH);
   };
 
+  // The task's page shows the withdrawal, which unmounts this flow, only once
+  // the flow has closed.
+  const [withdrawing, setWithdrawing] = useState(false);
+  useMarkTaskCompleting({ actionId: action.id, completing: withdrawing });
   // A refused withdrawal closes onto the task's page, which says so.
   const leaveWithdrawn = async (
     withdrawal: Parameters<FlowWithdrawHandler>[0],
   ) => {
-    if (closing.current) return;
+    if (closing.current || form.submitting) return;
     closing.current = true;
+    setWithdrawing(true);
     const withdrawn = await form.handleAbandon(withdrawal);
     closing.current = false;
+    setWithdrawing(false);
     if (withdrawn) position.clear();
     if (unmounted.current) return;
     flow.close();
@@ -395,7 +402,7 @@ export default function TaskFlow({
               }
               className="flex-1"
               onClick={flow.begin}
-              disabled={!position.loaded}
+              disabled={!position.loaded || form.submitting}
               iconRight={ArrowRight}
             >
               {flow.beginLabel}
