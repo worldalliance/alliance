@@ -74,6 +74,15 @@ it("sweeps its screen away, then opens, once dragged far enough", async () => {
   expect(used).toHaveBeenCalled();
 });
 
+it("opens at once under Reduce Motion", async () => {
+  motion.reduceMotion = true;
+  renderCard();
+  drag(-200);
+  expect(onOpen).not.toHaveBeenCalled();
+  act(() => motion.runQueued());
+  expect(onOpen).toHaveBeenCalledTimes(1);
+});
+
 it("ignores a touch once it is leaving", async () => {
   renderCard();
   drag(-200);
