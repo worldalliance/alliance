@@ -31,6 +31,16 @@ export enum NoNextTask {
   NotOffered = "notOffered",
 }
 
+const LEADS_HOME: Record<NoNextTask, boolean> = {
+  [NoNextTask.NoneLeft]: true,
+  [NoNextTask.Pending]: false,
+  [NoNextTask.NotOffered]: false,
+};
+
+/** Whether the completion screen shows the end card, which carries it away over the tasks page. */
+export const leadsHome = (next: NextTask | NoNextTask): next is NoNextTask =>
+  typeof next === "string" && LEADS_HOME[next];
+
 /** `pick`, with `onOpen` opening its task. */
 export const offerNext = (
   pick: NextTask | NoNextTask,

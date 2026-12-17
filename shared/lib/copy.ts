@@ -357,7 +357,6 @@ export const taskFlow = {
     "We'll share a progress update on this project with all members in the coming weeks.",
   closeTask: "Close task",
   taskDetails: "Details",
-  viewTasks: "View tasks",
   progressSaved: "Progress auto-saved",
   inviteFriend: "Invite friends",
   /** Labels the next task's card on the completion screen. */

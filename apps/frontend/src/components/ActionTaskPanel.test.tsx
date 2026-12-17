@@ -111,8 +111,8 @@ describe("ActionTaskPanel in staff preview", () => {
     expect(onCompleteAction).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: taskFlow.viewTasks }),
-    ).toBeNull();
+      screen.getAllByRole("button", { name: taskFlow.closeTask }),
+    ).toHaveLength(1);
     expect(localStorage.length).toBe(0);
     expect(captureEvent).not.toHaveBeenCalledWith(
       AnalyticsEvent.FormStarted,

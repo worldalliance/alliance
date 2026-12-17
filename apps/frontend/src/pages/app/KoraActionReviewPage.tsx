@@ -7,10 +7,11 @@ import {
 } from "@alliance/common/kora";
 import { useTaskFlowReturn } from "@alliance/shared/lib/TaskFlowReturnContext";
 import {
-  NoNextTask,
+  leadsHome,
   offerNext,
   useNextTask,
   type NextTask,
+  type NoNextTask,
 } from "@alliance/shared/lib/useNextTask";
 import { useState } from "react";
 import {
@@ -35,7 +36,7 @@ import {
 /** Names to the mobile app the page `next` leads to, or null when it leads nowhere yet. */
 const nextMessage = (next: NextTask | NoNextTask): string | null => {
   if (typeof next === "object") return koraNextTask.message(next.action.id);
-  return next === NoNextTask.NoneLeft ? KoraWebViewMessage.NextHome : null;
+  return leadsHome(next) ? KoraWebViewMessage.NextHome : null;
 };
 
 /** A Kora review action's review on a page of its own, which the mobile app shows in a WebView. */
@@ -72,9 +73,6 @@ export default function KoraActionReviewPage() {
           actionId={actionId}
           extra={search.has(KORA_MORE_PARAM)}
           onClose={closeWebView ?? (() => void navigate(actionPath))}
-          onViewTasks={
-            closeWebView ? null : () => void navigate(href("/tasks"))
-          }
           onWithdrawn={
             closeWebView ? closeKoraWebViewNow : () => void navigate(actionPath)
           }

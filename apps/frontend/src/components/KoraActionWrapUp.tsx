@@ -1,4 +1,3 @@
-import { formSchema } from "@alliance/common/forms/form-schema";
 import { FORMULA_SOURCES_CHANGED } from "@alliance/common/forms/formula-options";
 import {
   koraWrapUpHasQuestions,
@@ -11,6 +10,7 @@ import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
 import { useAction } from "@alliance/shared/lib/useAction";
 import { useKoraWrapUpSubmit } from "@alliance/shared/lib/useKoraWrapUpSubmit";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
+import { parseStoredFormSchema } from "@alliance/shared/parsed-dtos";
 import FormRenderer from "@alliance/sharedweb/forms/FormRenderer";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -50,7 +50,7 @@ export default function KoraWrapUpGate({
   const taskFormId = action.data?.taskFormId ?? null;
   const form = useTaskForm(taskFormId, { enabled: !done });
   const schema = useMemo(
-    () => (form.data ? formSchema.parse(form.data.schema) : null),
+    () => (form.data ? parseStoredFormSchema(form.data.schema) : null),
     [form.data],
   );
   const asks = schema !== null && koraWrapUpHasQuestions(schema);
@@ -61,7 +61,12 @@ export default function KoraWrapUpGate({
   }, [asks, seenKey]);
 
   if (done || (action.data && taskFormId === null)) return children;
-  const failed = action.isError ? action : form.isError ? form : null;
+  const unreadable = form.data !== undefined && schema === null;
+  const failed = action.isError
+    ? action
+    : form.isError || unreadable
+      ? form
+      : null;
   const skip = (
     <FlowButton kind={FlowButtonKind.Secondary} onClick={() => setDone(true)}>
       {KORA_ACTION_COPY.wrapUpSkip}

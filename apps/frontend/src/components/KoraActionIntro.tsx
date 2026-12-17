@@ -1,7 +1,4 @@
-import {
-  formSchema,
-  type FormSchema,
-} from "@alliance/common/forms/form-schema";
+import { type FormSchema } from "@alliance/common/forms/form-schema";
 import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
 import { computeActiveUserKey } from "@alliance/shared/formrenderer";
 import { taskFlow } from "@alliance/shared/lib/copy";
@@ -15,6 +12,7 @@ import {
 import { useAction } from "@alliance/shared/lib/useAction";
 import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
+import { parseStoredFormSchema } from "@alliance/shared/parsed-dtos";
 import FormPage from "@alliance/sharedweb/forms/FormPage";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
@@ -233,10 +231,15 @@ function ActionIntroPages({
   const form = useTaskForm(taskFormId);
   const [attempt, setAttempt] = useState(0);
   const schema = useMemo(
-    () => (form.data ? formSchema.parse(form.data.schema) : null),
+    () => (form.data ? parseStoredFormSchema(form.data.schema) : null),
     [form.data],
   );
-  const failed = action.isError ? action : form.isError ? form : null;
+  const unreadable = form.data !== undefined && schema === null;
+  const failed = action.isError
+    ? action
+    : form.isError || unreadable
+      ? form
+      : null;
   const builtIn =
     (action.data !== undefined && taskFormId === null) ||
     (schema !== null && !koraIntroHasContent(schema));

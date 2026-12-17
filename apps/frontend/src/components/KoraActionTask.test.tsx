@@ -116,16 +116,15 @@ test("says so when a withdrawal fails, and stays", async () => {
   expect(kora.withdrawn).toBe(0);
 });
 
-test("says the task is complete, and leads back to the tasks", async () => {
+test("says the task is complete, and closes onto the page the member was on", async () => {
   kora.phase = KoraReviewPhase.Finished;
   renderTask(action);
   await begin();
   await screen.findByRole("heading", { name: taskFlow.complete });
   expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
-  await waitFor(() =>
-    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
-  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.done }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
 test("offers the member's next task on the completion screen, and goes to it", async () => {
@@ -193,15 +192,14 @@ test.each(["X", "Escape"])(
   },
 );
 
-test("says when there is nothing to review, and leads back to the tasks", async () => {
+test("says when there is nothing to review, and closes onto the page the member was on", async () => {
   kora.phase = KoraReviewPhase.NoneLeft;
   renderTask(action);
   await begin();
   await screen.findByText(KORA_ACTION_COPY.noneLeft);
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
-  await waitFor(() =>
-    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
-  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.done }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
 test("shows the output once the action is complete, offering no more and no choice of who sees it", async () => {
@@ -236,7 +234,7 @@ test("ends an extra review on the completion screen, without saying the task fou
   );
   await screen.findByRole("heading", { name: taskFlow.complete });
   expect(screen.queryByText(KORA_ACTION_COPY.noneLeft)).toBeNull();
-  screen.getByRole("button", { name: taskFlow.viewTasks });
+  screen.getByRole("button", { name: taskFlow.done });
 });
 
 test("offers more reviews on a completed task while there are some, reviewing them in the task's panel", async () => {

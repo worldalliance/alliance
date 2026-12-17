@@ -5,7 +5,11 @@ import {
 } from "@alliance/shared/client";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import {
+  leadsHome,
+  NoNextTask,
+  type OfferedTask,
+} from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
@@ -65,7 +69,7 @@ export default function TaskFlowComplete({
   const wide = useMediaQuery(WIDE_QUERY);
   const [homeReady, setHomeReady] = useState(false);
   // With no task left, the card carries this screen away over the tasks page.
-  const sweeps = next === NoNextTask.NoneLeft;
+  const sweeps = leadsHome(next);
 
   const card = (shown: OfferedTask | null) => (
     <NextTaskCard

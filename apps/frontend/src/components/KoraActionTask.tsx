@@ -146,7 +146,6 @@ export default function KoraActionTask({
           actionId={action.id}
           extra={extra}
           onClose={dismiss}
-          onViewTasks={() => void close(goToTasks)}
           onOver={setOver}
           // A cover shows the tasks page while this panel goes and the page changes.
           onGoHome={() => {

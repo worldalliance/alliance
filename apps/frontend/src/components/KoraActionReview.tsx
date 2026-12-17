@@ -5,13 +5,17 @@ import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
-import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import {
+  leadsHome,
+  NoNextTask,
+  type OfferedTask,
+} from "@alliance/shared/lib/useNextTask";
 import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ListTodo } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
@@ -37,15 +41,13 @@ import { TaskFlowPage } from "./taskflow/TaskFlowScreen";
 type ReviewProps = {
   actionId: number;
   onClose: () => void;
-  /** Null where closing returns to the action instead. */
-  onViewTasks: (() => void) | null;
   /** Leaves the review once the member has withdrawn from the action. */
   onWithdrawn: () => void;
   /** Opens on the extra review `POST kora/review/more` started, instead of the action's own. */
   extra?: boolean;
   /** The member's next task, offered once the review is over. */
   next: OfferedTask | NoNextTask;
-  /** Told whether the review is over, and false as it goes. Referentially stable. */
+  /** Told true as the completion screen shows, after any wrap-up, and false as it goes. Referentially stable. */
   onOver: (over: boolean) => void;
   /** Takes the member to their tasks page from the card shown when none are left. */
   onGoHome: () => void;
@@ -88,11 +90,18 @@ export default function KoraActionReview(props: ReviewProps) {
   );
 }
 
+function WhileShown({ report }: { report: (shown: boolean) => void }) {
+  useEffect(() => {
+    report(true);
+    return () => report(false);
+  }, [report]);
+  return null;
+}
+
 function Review({
   actionId,
   userId,
   onClose,
-  onViewTasks,
   onWithdrawn,
   onInfo,
   infoHidden,
@@ -120,10 +129,6 @@ function Review({
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const over =
     query.data !== undefined && query.data.phase !== KoraReviewPhase.Reviewing;
-  useEffect(() => {
-    onOver(over);
-    return () => onOver(false);
-  }, [over, onOver]);
   useReportReady(!introOpen, onIntroSeen);
   const [homeReady, setHomeReady] = useState(false);
   // Asked once the review is over, so the answer counts the review just finished.
@@ -159,17 +164,13 @@ function Review({
       </p>,
     );
   }
-  const done = (note?: ReactNode) => {
+  const completionScreen = (note?: ReactNode) => {
     const closeButton = (kind: FlowButtonKind) => (
-      <FlowButton
-        kind={kind}
-        onClick={onViewTasks ?? onClose}
-        iconLeft={onViewTasks ? ListTodo : Check}
-      >
-        {onViewTasks ? taskFlow.viewTasks : taskFlow.done}
+      <FlowButton kind={kind} onClick={onClose} iconLeft={Check}>
+        {taskFlow.done}
       </FlowButton>
     );
-    const sweeps = next === NoNextTask.NoneLeft;
+    const sweeps = leadsHome(next);
     // Without a card coming, the buttons sit at the foot of the page.
     const buttonsBelow =
       typeof next === "string" && BUTTONS_BELOW_WITHOUT_CARD[next];
@@ -241,6 +242,12 @@ function Review({
       </OverTasksHome>
     );
   };
+  const done = (note?: ReactNode) => (
+    <>
+      <WhileShown report={onOver} />
+      {completionScreen(note)}
+    </>
+  );
   const state = query.data;
   const phase = z.enum(KoraReviewPhase).parse(state.phase);
   switch (phase) {

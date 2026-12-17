@@ -250,9 +250,9 @@ it("shows a guest the completion card before completing a public task and redire
       screen.getByText(taskFlow.completeUpdate).nextElementSibling,
     ).toBeNull();
 
-    const [headerClose] = screen.getAllByRole("button", {
-      name: taskFlow.closeTask,
-    });
+    const closes = screen.getAllByRole("button", { name: taskFlow.closeTask });
+    expect(closes).toHaveLength(2);
+    const [headerClose] = closes;
     fireEvent.click(headerClose);
     await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
       timeout: CLOSE_TIMEOUT,

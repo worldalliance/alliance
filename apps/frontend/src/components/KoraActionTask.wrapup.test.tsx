@@ -1,7 +1,13 @@
 import { KoraReviewPhase } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, expect, test } from "bun:test";
 import { testAuthUser } from "../stories/testData";
 import {
@@ -9,6 +15,7 @@ import {
   begin,
   INTRO_KEY,
   kora,
+  nextTask,
   renderTask,
   serveKoraTask,
 } from "./KoraActionTask.testing";
@@ -72,6 +79,22 @@ test("offers the wrap-up once: skipping it or coming back leads to the completio
   expect(screen.queryByLabelText(QUESTION)).toBeNull();
   expect(kora.wrapUps).toEqual([]);
 });
+
+test.each([taskFlow.submit, KORA_ACTION_COPY.wrapUpSkip])(
+  "offers a task assigned while the wrap-up showed, left with %s",
+  async (leave) => {
+    kora.todo = [action];
+    await finished();
+    await screen.findByLabelText(QUESTION);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    kora.todo = [action, nextTask];
+    fireEvent.click(screen.getByRole("button", { name: leave }));
+    await complete();
+    await screen.findByRole("button", {
+      name: `${taskFlow.nextTask}: ${nextTask.name}`,
+    });
+  },
+);
 
 test("keeps the wrap-up open with an error when sending fails", async () => {
   kora.wrapUpRefused = true;

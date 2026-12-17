@@ -7,7 +7,11 @@ import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
-import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
+import {
+  leadsHome,
+  NoNextTask,
+  type OfferedTask,
+} from "@alliance/shared/lib/useNextTask";
 import { ArrowRight, Share } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -184,7 +188,7 @@ export default function TaskFlowComplete({
       {footer()}
     </Pressable>
   );
-  if (next !== NoNextTask.NoneLeft) return screen;
+  if (!leadsHome(next)) return screen;
   return (
     <View className="flex-1">
       <View style={StyleSheet.absoluteFill}>

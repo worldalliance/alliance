@@ -14,6 +14,7 @@ import {
 import { useLocation } from "react-router";
 import { testAuthUser } from "../../stories/testData";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
+import { KORA_INTRO_LOAD_FAILED } from "../KoraActionIntro";
 import {
   action,
   DraftSource,
@@ -166,6 +167,15 @@ it("doesn't mark a Kora review's intro as seen when it has no page to draw", asy
       koraIntroSeenKey.member({ userId: testAuthUser.id, actionId: kora.id }),
     ),
   ).toBeNull();
+});
+
+it("draws the notice an unreadable Kora intro opens on", async () => {
+  setServedTasks([action, { ...next, taskKind: "kora_review" }]);
+  setNextForm(FORM_ID, { pages: "from a newer server" });
+  renderFlow();
+  await submitFlow();
+  await card();
+  expect(screen.getByText(KORA_INTRO_LOAD_FAILED)).toBeTruthy();
 });
 
 it("offers no card onto a form whose conditions can't load", async () => {
