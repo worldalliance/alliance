@@ -2,10 +2,9 @@ import { flowMotion } from "@alliance/shared/forms/flowStyle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import {
-  describeNextTask,
+  describedNextTaskName,
   END_CARD_NAME,
   type NextTask,
-  nextTaskName,
 } from "@alliance/shared/lib/useNextTask";
 import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
@@ -43,6 +42,18 @@ const FLICK_MIN_PX = 16;
 
 const BOB_PX = 6;
 const BOB_EASING = Easing.inOut(Easing.ease);
+
+const bobbing = () => {
+  "worklet";
+  return withRepeat(
+    withSequence(
+      withTiming(-BOB_PX, { duration: 480, easing: BOB_EASING }),
+      withTiming(0, { duration: 480, easing: BOB_EASING }),
+      withTiming(0, { duration: 1440 }),
+    ),
+    -1,
+  );
+};
 
 /** Follows the finger at `ratio` at first, then ever more stiffly, never passing `limit`. */
 const rubberBand = (distance: number, ratio: number, limit: number) => {
@@ -159,7 +170,7 @@ export default function NextTaskCard({
     storage: AsyncStorage,
     enabled: belowReady,
   });
-  const showsHint = hint.showing;
+  const bobs = hint.showing && !reduceMotion;
   const opening = useRef(false);
   const ownLift = useSharedValue(0);
   const lift = sweep ?? ownLift;
@@ -171,20 +182,13 @@ export default function NextTaskCard({
   const cardHeight = useSharedValue(0);
 
   useEffect(() => {
-    if (!showsHint || reduceMotion) return;
-    bob.value = withRepeat(
-      withSequence(
-        withTiming(-BOB_PX, { duration: 480, easing: BOB_EASING }),
-        withTiming(0, { duration: 480, easing: BOB_EASING }),
-        withTiming(0, { duration: 1440 }),
-      ),
-      -1,
-    );
+    if (!bobs) return;
+    bob.value = bobbing();
     return () => {
       cancelAnimation(bob);
       bob.value = 0;
     };
-  }, [showsHint, reduceMotion, bob]);
+  }, [bobs, bob]);
 
   const open = async () => {
     if (opening.current) return;
@@ -205,6 +209,7 @@ export default function NextTaskCard({
   const settle = (velocity: number) => {
     "worklet";
     lift.value = withSpring(0, { duration: 450, dampingRatio: 0.7, velocity });
+    if (bobs) bob.value = bobbing();
   };
 
   const pan = Gesture.Pan()
@@ -263,9 +268,11 @@ export default function NextTaskCard({
           cardHeight.value = event.nativeEvent.layout.height;
         }}
       >
-        {showsHint ? (
+        {hint.showing ? (
           <Animated.View
             pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
             className="absolute inset-x-0 bottom-full items-center pb-2"
             style={hintStyle}
           >
@@ -290,11 +297,8 @@ export default function NextTaskCard({
         ) : null}
         <Pressable
           accessibilityRole="button"
-          // In the label, since VoiceOver skips hints when they are turned off.
           accessibilityLabel={
-            next
-              ? `${nextTaskName(next)}. ${describeNextTask(next)}`
-              : END_CARD_NAME
+            next ? describedNextTaskName(next) : END_CARD_NAME
           }
           className="bg-white px-4 pt-2.5"
           style={[FACE_STYLE, { paddingBottom: bottomInset + 16 }]}
@@ -309,7 +313,7 @@ export default function NextTaskCard({
         >
           {below}
         </View>
-        {showsHint ? (
+        {hint.showing ? (
           // Fills in under the bob, so the card grows rather than lifts.
           <Animated.View
             pointerEvents="none"

@@ -71,6 +71,10 @@ export const describeNextTask = (next: NextTask): string => {
     .join(". ");
 };
 
+/** The next-task card's whole accessible name in the app, whose hints VoiceOver skips when they are turned off. */
+export const describedNextTaskName = (next: NextTask): string =>
+  [nextTaskName(next), describeNextTask(next)].filter(Boolean).join(". ");
+
 const todoAfter = (actions: ActionDto[], finishedActionId: number) =>
   orderTodoActions(actions).filter(
     // A staff member's preview of an unpublished task isn't one to do next.

@@ -1,5 +1,9 @@
 import { makeAction, makeEvent, makeViewer } from "./testFixtures";
-import { describeNextTask, nextTask } from "./useNextTask";
+import {
+  describedNextTaskName,
+  describeNextTask,
+  nextTask,
+} from "./useNextTask";
 
 const top = makeAction({ id: 1, priority: 3 });
 const second = makeAction({ id: 2, priority: 2 });
@@ -18,6 +22,17 @@ it("describes what the card shows besides the title, for screen readers", () => 
   });
   expect(describeNextTask({ action, optionalLeft: 13 })).toBe(
     "AI laws. 15 minutes. 13 optional tasks left",
+  );
+});
+
+it("names the app's card by its title, then what else it shows, if anything", () => {
+  const plain = makeAction({ id: 9, name: "Write to your MP" });
+  expect(describedNextTaskName({ action: plain, optionalLeft: 0 })).toBe(
+    "Next task: Write to your MP",
+  );
+  const timed = { ...plain, timeEstimate: 15 };
+  expect(describedNextTaskName({ action: timed, optionalLeft: 0 })).toBe(
+    "Next task: Write to your MP. 15 minutes",
   );
 });
 
