@@ -2,8 +2,8 @@ import { acceptsAutomatedMember, freeSlots } from "@alliance/common/community";
 import { isCommunityLedBy } from "src/community/community.utils";
 import type { Community } from "src/community/entities/community.entity";
 import type { Relation } from "src/utils/Repository";
-import { loadedUserCommunities } from "./user.utils";
 import type { User } from "./entities/user.entity";
+import { loadedUserCommunities } from "./user.utils";
 
 /**
  * Ordering only: prefer the roomiest group. An uncapped group sorts last
