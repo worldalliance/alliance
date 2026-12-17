@@ -221,6 +221,75 @@ describe("Forms with a row list (e2e)", () => {
       expect(mine.body.schemaSnapshot.rowList).toBeUndefined();
     });
 
+    it("posts the member's row filled in on every Activity endpoint", async () => {
+      const base = schemaWithRows([websiteRow]);
+      const created = await createAction({
+        ...base,
+        pages: [
+          {
+            id: "p1",
+            fields: [
+              {
+                id: "status",
+                type: "input",
+                kind: "text",
+                label: "Status of #{row.jurisdiction}",
+                output: { output: true },
+              },
+            ],
+          },
+        ],
+        outputViews: [
+          {
+            type: "default",
+            id: "v1",
+            blocks: [
+              {
+                id: "sentence",
+                type: "display",
+                kind: "text",
+                text: "Filed with #{row.jurisdiction} #{row.type}",
+              },
+              { id: "b1", fieldId: "status", showLabel: true },
+            ],
+          },
+        ],
+      });
+      await fetchAs(created.formId, ctx.accessToken).expect(200);
+      await request(server())
+        .post(`/tasks/submitForm/${created.formId}`)
+        .set("Authorization", `Bearer ${ctx.accessToken}`)
+        .send({
+          answers: { status: "Sent" },
+          publicAnswers: { status: true },
+          formSnapshotId: created.formSnapshotId,
+          actionId: created.actionId,
+          deviceType: "desktop" as const,
+        })
+        .expect(201);
+
+      const get = (path: string) =>
+        request(server())
+          .get(path)
+          .set("Authorization", `Bearer ${ctx.accessToken}`)
+          .expect(200);
+      const feed = await get(
+        `/actions/${created.actionId}/activities?comments=true`,
+      );
+      const [posted] = feed.body;
+      const detail = await get(`/actions/activities/${posted.id}`);
+
+      for (const activity of [posted, detail.body]) {
+        const { schemaSnapshot } = activity.formResponseOutput;
+        expect(schemaSnapshot.outputViews[0].blocks[0].text).toBe(
+          "Filed with Springfield City",
+        );
+        expect(schemaSnapshot.pages[0].fields[0].label).toBe(
+          "Status of Springfield",
+        );
+      }
+    });
+
     it("accepts a build that echoes the schema it was served", async () => {
       const created = await createAction(schemaWithRows([emailRow]));
       const served = await fetchAs(created.formId, ctx.accessToken).expect(200);
