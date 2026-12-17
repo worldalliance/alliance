@@ -72,20 +72,15 @@ const submission: FormResponseOutputDto = {
   formId: 1,
   answers: {},
   publicAnswers: { note: true, people: true, sig: true },
-  deviceType: null,
-  schemaSnapshot: {},
+  deviceType: "desktop",
+  schemaSnapshot: schema,
   visibilityValidatorResults: {},
 };
 
 const renderSubmission = (stored: FormResponseOutputDto) =>
   render(
     <SiteAppProvider>
-      <OutputRenderer
-        schema={schema}
-        viewId="v1"
-        deviceType="desktop"
-        submission={stored}
-      />
+      <OutputRenderer viewId="v1" submission={stored} />
     </SiteAppProvider>,
   );
 
@@ -147,15 +142,11 @@ describe("OutputRenderer list rows", () => {
   });
 
   it("draws a device-gated cell when the response recorded no device", () => {
-    const fromApi: FormResponseOutputDto = {
+    renderSubmission({
       ...submission,
+      deviceType: null,
       answers: { people: [{ name: "Ada", phone: "typed on a phone" }] },
-    };
-    render(
-      <SiteAppProvider>
-        <OutputRenderer schema={schema} viewId="v1" submission={fromApi} />
-      </SiteAppProvider>,
-    );
+    });
 
     expect(screen.getByDisplayValue("typed on a phone")).toBeTruthy();
   });
@@ -165,9 +156,7 @@ it("keeps the space above a header that follows an answer", () => {
   render(
     <SiteAppProvider>
       <OutputRenderer
-        schema={schema}
         viewId="headers"
-        deviceType="desktop"
         submission={{ ...submission, answers: { note: "Hello" } }}
       />
     </SiteAppProvider>,
