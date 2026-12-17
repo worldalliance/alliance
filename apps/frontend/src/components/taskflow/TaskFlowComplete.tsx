@@ -107,6 +107,7 @@ export default function TaskFlowComplete({
                 kind={FlowButtonKind.Icon}
                 onClick={onInvite}
                 aria-label={taskFlow.inviteFriend}
+                title={taskFlow.inviteFriend}
               >
                 <Share size={20} aria-hidden />
               </FlowButton>

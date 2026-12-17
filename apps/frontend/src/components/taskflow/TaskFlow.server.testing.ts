@@ -120,11 +120,15 @@ let heldDraft: {
   requested: boolean;
 } | null = null;
 
-const serveHeldDraft = async (
-  source: DraftSource,
-  formId: string,
-  draft: (answers: Record<string, unknown>) => unknown,
-) => {
+const serveHeldDraft = async ({
+  source,
+  formId,
+  draft,
+}: {
+  source: DraftSource;
+  formId: string;
+  draft: (answers: Record<string, unknown>) => unknown;
+}) => {
   if (
     heldDraft?.source !== source ||
     String(heldDraft.formId ?? formId) !== formId
@@ -177,19 +181,25 @@ export const serveTaskFlow = () => {
         });
       },
       "GET /tasks/draft/:id": ({ params }) =>
-        serveHeldDraft(DraftSource.Guest, params.id, (answers) =>
-          makeFormResponse({ answers }),
-        ),
+        serveHeldDraft({
+          source: DraftSource.Guest,
+          formId: params.id,
+          draft: (answers) => makeFormResponse({ answers }),
+        }),
       "GET /tasks/formDraft/:id": ({ params }) =>
-        serveHeldDraft(DraftSource.OtherDevice, params.id, (answers) => ({
-          formId: 9,
-          actionId: 1,
-          formSnapshotId: 3,
-          answers,
-          publicAnswers: {},
-          currentPageIndex: heldDraft?.pageIndex ?? 0,
-          updatedAt: "2026-10-25T00:00:00.000Z",
-        })),
+        serveHeldDraft({
+          source: DraftSource.OtherDevice,
+          formId: params.id,
+          draft: (answers) => ({
+            formId: 9,
+            actionId: 1,
+            formSnapshotId: 3,
+            answers,
+            publicAnswers: {},
+            currentPageIndex: heldDraft?.pageIndex ?? 0,
+            updatedAt: "2026-10-25T00:00:00.000Z",
+          }),
+        }),
       "PUT /tasks/formDraft/:id": () =>
         draftSaveStatus === 200
           ? Response.json({ updatedAt: "2026-10-26T00:00:00.000Z" })

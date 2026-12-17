@@ -110,6 +110,10 @@ describe("ActionTaskPanel in staff preview", () => {
     ).toBeTruthy();
     expect(onCompleteAction).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+    expect(screen.queryByText("View tasks")).toBeNull();
+    expect(
+      screen.getAllByRole("button", { name: taskFlow.inviteFriend }),
+    ).toHaveLength(1);
     expect(
       screen.getAllByRole("button", { name: taskFlow.closeTask }),
     ).toHaveLength(1);

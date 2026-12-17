@@ -12,8 +12,16 @@ const setup = ({
   complete = false,
   continued = false,
   closing = false,
-}: { complete?: boolean; continued?: boolean; closing?: boolean } = {}) => {
-  jest.spyOn(expoRouter, "usePathname").mockReturnValue("/actions/4");
+  pathname = "/actions/4",
+  closed = Promise.resolve(),
+}: {
+  complete?: boolean;
+  continued?: boolean;
+  closing?: boolean;
+  pathname?: string;
+  closed?: Promise<void>;
+} = {}) => {
+  jest.spyOn(expoRouter, "usePathname").mockReturnValue(pathname);
   const steps: string[] = [];
   jest
     .spyOn(expoRouter.router, "dismissTo")
@@ -27,6 +35,7 @@ const setup = ({
         complete,
         onComplete: () => void steps.push("completed"),
         close: async (then) => {
+          await closed;
           steps.push("closed");
           then();
         },
@@ -87,6 +96,29 @@ it("moves on behind a cover, into the next task or to the tasks page", () => {
   act(() => home.result.current.exits.goHome());
   expect(home.steps).toEqual(["closed", "completed", "back to /"]);
   expect(home.result.current.flow.continuingHome).toBe(true);
+});
+
+it("stays on the tasks page when the flow was opened there", () => {
+  const { result, steps } = setup({ complete: true, pathname: "/" });
+  act(() => result.current.exits.goHome());
+  expect(steps).toEqual(["closed", "completed"]);
+});
+
+it("completes, then opens the task's details, once the flow has closed", async () => {
+  const closed = Promise.withResolvers<void>();
+  const { result, steps } = setup({
+    complete: true,
+    continued: true,
+    closed: closed.promise,
+  });
+  const finished = result.current.exits.finish(() =>
+    expoRouter.router.push("/actions/4"),
+  );
+  expect(steps).toEqual([]);
+
+  closed.resolve();
+  await act(() => finished);
+  expect(steps).toEqual(["closed", "completed", "on to /actions/4"]);
 });
 
 it("ignores the card while the flow is already closing", () => {
