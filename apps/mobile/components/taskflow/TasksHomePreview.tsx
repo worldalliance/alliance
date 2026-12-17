@@ -4,12 +4,20 @@ import {
   DrawnCopyContext,
   type DrawnCopy,
 } from "@alliance/shared/lib/drawnCopy";
+import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
+import { useTasksHomeLoaded } from "@alliance/shared/lib/useTasksHomeLoaded";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import HomeScreen from "../../app/(app)/index";
 import { WithoutWalkthrough } from "../../lib/onboarding/walkthrough";
 import { colors } from "../../lib/style/colors";
 import TabBar from "../TabBar";
+
+/** Within the copy's contexts, so it reads what the copy shows. */
+function ReportLoaded({ onReady }: { onReady?: () => void }) {
+  useReportReady(useTasksHomeLoaded(), onReady);
+  return null;
+}
 
 /**
  * The member's tasks page with its tab bar, drawn by that page's own code and
@@ -26,7 +34,7 @@ export default function TasksHomePreview({
 }: {
   copy: DrawnCopy;
   completedActionId: number | null;
-  /** Called once the page shows its tasks, or that they couldn't load. */
+  /** Called once everything the page opens with has loaded, or failed to. */
   onReady?: () => void;
 }) {
   const insets = useSafeAreaInsets();
@@ -40,6 +48,7 @@ export default function TasksHomePreview({
       <DrawnCopyContext.Provider value={copy}>
         <TaskFlowCompletionProvider>
           <ShownCompletedContext.Provider value={completedActionId}>
+            <ReportLoaded onReady={onReady} />
             <WithoutWalkthrough>
               <View
                 className="flex-1"
@@ -48,7 +57,7 @@ export default function TasksHomePreview({
                   backgroundColor: colors.grey[0],
                 }}
               >
-                <HomeScreen onReady={onReady} />
+                <HomeScreen />
               </View>
               <TabBar />
             </WithoutWalkthrough>

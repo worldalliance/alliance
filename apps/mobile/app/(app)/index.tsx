@@ -8,7 +8,10 @@ import {
   useActionsQuery,
   useDismissActionMutation,
 } from "@alliance/shared/lib/actionsListPage";
-import { type ActionWithAwayStatus } from "@alliance/shared/lib/actionUtils";
+import {
+  type ActionWithAwayStatus,
+  withAwayStatus,
+} from "@alliance/shared/lib/actionUtils";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { ParsedHomeFeedItemDto } from "@alliance/shared/lib/feedHelpers";
 import {
@@ -22,9 +25,9 @@ import { useInvalidateHomeActionUpdates } from "@alliance/shared/lib/useActionUp
 import { useBoundedIndex } from "@alliance/shared/lib/useBoundedIndex";
 import { useUnreadGeneralUpdates } from "@alliance/shared/lib/useGeneralUpdates";
 import useHomeFeed, {
+  HOME_FEED,
   useResetHomeFeed,
 } from "@alliance/shared/lib/useHomeFeed";
-import { useReportReady } from "@alliance/shared/lib/useTaskFlowSource";
 import { useInvalidateTaskForms } from "@alliance/shared/lib/useTaskForm";
 import { LegendList, type LegendListRef } from "@legendapp/list";
 import { router } from "expo-router";
@@ -70,12 +73,7 @@ const renderKeyboardAwareScrollComponent = (props: ScrollViewProps) => (
   <KeyboardAwareScrollView {...props} />
 );
 
-export default function HomeScreen({
-  onReady,
-}: {
-  /** Called once the page shows the member's tasks, or that they couldn't load; the route passes none. */
-  onReady?: () => void;
-}) {
+export default function HomeScreen() {
   const tabBarInset = useTabBarInset();
   const tabBarScrollInsets = useTabBarScrollInsets();
   const resetHomeFeed = useResetHomeFeed();
@@ -100,10 +98,7 @@ export default function HomeScreen({
     fetchNextPage: fetchNextHomeFeedPage,
     hasNextPage: homeFeedHasNextPage,
     isFetchingNextPage: homeFeedFetchingNextPage,
-  } = useHomeFeed({
-    comments: true,
-    limit: 5,
-  });
+  } = useHomeFeed(HOME_FEED);
 
   const {
     generalUpdates,
@@ -127,15 +122,11 @@ export default function HomeScreen({
   const loading =
     (isPending && !didActionsFail) ||
     (generalUpdatesPending && !didGeneralUpdatesFail);
-  useReportReady(!loading, onReady);
 
   const actionsWithAwayStatus = useMemo((): ActionWithAwayStatus[] => {
     if (!actions) return [];
 
-    return actions.map((action) => ({
-      ...action,
-      awayStatus: action.awayStatus ?? "not_away",
-    }));
+    return actions.map(withAwayStatus);
   }, [actions]);
 
   const { todoActions, activeCompletableFollowUpForms } = useHomePageActions(

@@ -2,7 +2,10 @@ import {
   useActionsQuery,
   useDismissActionMutation,
 } from "@alliance/shared/lib/actionsListPage";
-import { ActionWithAwayStatus } from "@alliance/shared/lib/actionUtils";
+import {
+  type ActionWithAwayStatus,
+  withAwayStatus,
+} from "@alliance/shared/lib/actionUtils";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { type ParsedGeneralUpdate } from "@alliance/shared/lib/generalUpdates";
 import { useUnreadGeneralUpdates } from "@alliance/shared/lib/useGeneralUpdates";
@@ -44,10 +47,7 @@ export function useTaskActionsData(): {
       return null;
     }
 
-    return actionsData.map((action) => ({
-      ...action,
-      awayStatus: action.awayStatus ?? "not_away",
-    }));
+    return actionsData.map(withAwayStatus);
   }, [actionsData, loading]);
 
   const generalUpdates = useMemo<ParsedGeneralUpdate[] | null>(() => {

@@ -8,6 +8,9 @@ export type UseHomeFeedProps = {
   limit?: number;
 };
 
+/** The feed as the tasks page shows it, for every reader of it to share one load. */
+export const HOME_FEED: UseHomeFeedProps = { comments: true, limit: 5 };
+
 const QUERY_KEY_ROOT = "useHomeFeed";
 
 // Surface a just-completed action / follow-up in the user's own feed.
