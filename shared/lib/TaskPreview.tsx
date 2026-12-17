@@ -1,6 +1,6 @@
-import { type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { type ActionDto } from "../client";
-import { DrawnCopyContext, type DrawnCopy } from "./drawnCopy";
+import { DrawnCopyContext, DrawnOnce, type DrawnCopy } from "./drawnCopy";
 import {
   useListedTask,
   useTaskFlowSource,
@@ -13,6 +13,9 @@ type TaskPreviewViews = {
   renderForm: (source: TaskFlowSource) => ReactNode;
   renderKoraReview: () => ReactNode;
 };
+
+/** The name a task's first page is kept under with `KeepDrawn`. */
+export const taskPageName = (actionId: number) => `task-${actionId}`;
 
 /**
  * A drawn copy of the first page the task `actionId` opens on, by its kind.
@@ -27,7 +30,9 @@ export function TaskPreview({
   const action = useListedTask(actionId);
   return (
     <DrawnCopyContext.Provider value={copy}>
-      {action ? <ListedTask action={action} {...views} /> : views.blank}
+      <DrawnOnce name={taskPageName(actionId)}>
+        {action ? <ListedTask action={action} {...views} /> : views.blank}
+      </DrawnOnce>
     </DrawnCopyContext.Provider>
   );
 }
@@ -53,5 +58,10 @@ function FormTask({
   renderForm,
 }: Pick<TaskPreviewViews, "blank" | "renderForm"> & { action: ActionDto }) {
   const source = useTaskFlowSource(action);
-  return source ? renderForm(source) : blank;
+  // A new version of the form starts over, as its flow does.
+  return source ? (
+    <Fragment key={source.formSnapshotId}>{renderForm(source)}</Fragment>
+  ) : (
+    blank
+  );
 }

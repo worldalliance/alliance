@@ -1,5 +1,10 @@
 import { computeFormStorageKey } from "@alliance/shared/forms/formDrafts";
+import {
+  flowInputsSettled,
+  formDrawingName,
+} from "@alliance/shared/forms/useTaskFlow";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import { DrawnOnce, KeepDrawn } from "@alliance/shared/lib/drawnCopy";
 import { cn } from "@alliance/shared/styles/util";
 import React from "react";
 import { formBlockedView, FormElements } from "./FormElements";
@@ -21,7 +26,13 @@ type FormRendererProps = WebFormStateParams & {
 
 export { computeFormStorageKey };
 
-const FormRenderer = ({
+const FormRenderer = (props: FormRendererProps) => (
+  <DrawnOnce name={formDrawingName(props)}>
+    <LoadedForm {...props} />
+  </DrawnOnce>
+);
+
+const LoadedForm = ({
   publicAction,
   createAccountHref,
   disableOptionRandomization,
@@ -55,9 +66,7 @@ const FormRenderer = ({
   const isFirstPage = previousVisiblePageIndex === null;
 
   const blocked = formBlockedView(form, { showDetail, draft });
-  if (blocked !== null) return blocked;
-
-  return (
+  const page = blocked ?? (
     <div ref={form.formTopRef} className="mx-auto scroll-mt-24">
       <form
         ref={form.formRef}
@@ -112,6 +121,14 @@ const FormRenderer = ({
         </FormNavigation>
       </form>
     </div>
+  );
+  return (
+    <KeepDrawn
+      name={formDrawingName(stateParams)}
+      ready={flowInputsSettled(form)}
+    >
+      {page}
+    </KeepDrawn>
   );
 };
 

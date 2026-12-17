@@ -8,7 +8,6 @@ import { useCallback, useMemo, useRef } from "react";
 import { userMyVisibilityContext, userVisibilityContextAdmin } from "../client";
 import { schemaNeedsVisibilityContext } from "../formrenderer";
 import { previewedMemberId } from "../forms/previewedMemberId";
-import { DrawnCopy, useDrawnCopy } from "./drawnCopy";
 import { queryKeys } from "./queryKeys";
 import { retryUnlessRefused } from "./retryQuery";
 
@@ -20,7 +19,7 @@ export type VisibilityContext = {
   groupIds: number[];
   reviewedKoraTranscript: boolean;
   isLoading: boolean;
-  /** The fetch this mount waited for failed, so the values above are stale or defaults. */
+  /** This mount's fetch failed, so the values above are stale or defaults. */
   failed: boolean;
 };
 
@@ -68,21 +67,15 @@ export function hasSettledSinceMount(
  * guest/never-signed evaluation semantics.
  *
  * `isLoading` means "this mount hasn't seen fresh values yet", not react-query's
- * "there is no data" — see `hasSettledSinceMount`. A repeated drawn copy
- * (`DrawnCopy.Repeat`) settles on values already cached instead. Callers gate
- * the whole form on it.
+ * "there is no data" — see below. Callers gate the whole form on it.
  */
 export function useVisibilityContext(
   schema: FormSchema,
   {
     enabled,
     previewUserId,
-  }: {
-    enabled: boolean;
-    previewUserId?: string | number;
-  },
+  }: { enabled: boolean; previewUserId?: string | number },
 ): VisibilityContext {
-  const acceptsCached = useDrawnCopy() === DrawnCopy.Repeat;
   const needsContext = useMemo(
     () => schemaNeedsVisibilityContext(schema),
     [schema],
@@ -105,20 +98,19 @@ export function useVisibilityContext(
       return response.data ?? null;
     },
     enabled: enabled && needsContext,
-    refetchOnMount: acceptsCached ? true : "always",
+    refetchOnMount: "always",
     // Whole form is gated on this, and failure only settles once react-query
     // stops retrying.
     retry: retryUnlessRefused(1),
   });
 
   const mountedAt = useRef(Date.now()).current;
-  // An update at any time counts when cached values are accepted.
-  const since = acceptsCached ? 1 : mountedAt;
   const isLoading =
     enabled &&
     needsContext &&
-    !hasSettledSinceMount({ dataUpdatedAt, errorUpdatedAt }, since);
-  const failed = enabled && needsContext && !isLoading && dataUpdatedAt < since;
+    !hasSettledSinceMount({ dataUpdatedAt, errorUpdatedAt }, mountedAt);
+  const failed =
+    enabled && needsContext && !isLoading && dataUpdatedAt < mountedAt;
 
   return useMemo(
     () => ({

@@ -181,65 +181,6 @@ export function useFormDraftState({
     onSaved: setSyncedUpdatedAt,
   });
 
-  // Before the server draft's effect below: a newer server draft, which may
-  // already be cached as this mounts, wins over the stored one.
-  useEffect(() => {
-    if (readOnly || drawnCopy) return;
-    if (!persistKey || typeof window === "undefined") return;
-    window.localStorage.setItem(
-      storageKey,
-      serializeStoredFormDraft({
-        formData: storedAnswers,
-        publicAnswers: publicAnswerOverrides,
-        currentPageIndex,
-        syncedUpdatedAt,
-        edited: edited || initialLocalDraft?.edited,
-      }),
-    );
-  }, [
-    storedAnswers,
-    publicAnswerOverrides,
-    currentPageIndex,
-    persistKey,
-    storageKey,
-    readOnly,
-    drawnCopy,
-    syncedUpdatedAt,
-    edited,
-    initialLocalDraft,
-  ]);
-
-  useEffect(() => {
-    if (readOnly || drawnCopy) return;
-    if (!persistKey || typeof window === "undefined") return;
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return;
-    const stored = readStoredFormDraft({ raw, fieldLookup, outputFieldIds });
-    if (!stored.ok) return;
-    const { answers, publicAnswers, currentPageIndex } = stored.value;
-    if (answers) {
-      setFormData(applyDefaultValues(answers, defaultValueMap));
-    }
-    if (Object.keys(publicAnswers).length > 0) {
-      setPublicAnswerOverrides((prev) => ({
-        ...prev,
-        ...publicAnswers,
-      }));
-    }
-    if (currentPageIndex !== undefined) {
-      setCurrentPageIndex(clampPageIndex(currentPageIndex, maxPageIndex));
-    }
-  }, [
-    persistKey,
-    readOnly,
-    drawnCopy,
-    fieldLookup,
-    storageKey,
-    maxPageIndex,
-    defaultValueMap,
-    outputFieldIds,
-  ]);
-
   useEffect(() => {
     if (!draftSyncEnabled || edited || !serverDraft) return;
     // Equal means the stored draft is this device's own last save. Both sides
@@ -303,6 +244,62 @@ export function useFormDraftState({
     draftLockedRef.current = true;
     setFormData(applyDefaultValues(draftAnswers, defaultValueMap));
   }, [draftFormResponse, readOnly, fieldLookup, defaultValueMap]);
+
+  useEffect(() => {
+    if (readOnly || drawnCopy) return;
+    if (!persistKey || typeof window === "undefined") return;
+    window.localStorage.setItem(
+      storageKey,
+      serializeStoredFormDraft({
+        formData: storedAnswers,
+        publicAnswers: publicAnswerOverrides,
+        currentPageIndex,
+        syncedUpdatedAt,
+        edited: edited || initialLocalDraft?.edited,
+      }),
+    );
+  }, [
+    storedAnswers,
+    publicAnswerOverrides,
+    currentPageIndex,
+    persistKey,
+    storageKey,
+    readOnly,
+    drawnCopy,
+    syncedUpdatedAt,
+    edited,
+    initialLocalDraft,
+  ]);
+
+  useEffect(() => {
+    if (readOnly) return;
+    if (!persistKey || typeof window === "undefined") return;
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return;
+    const stored = readStoredFormDraft({ raw, fieldLookup, outputFieldIds });
+    if (!stored.ok) return;
+    const { answers, publicAnswers, currentPageIndex } = stored.value;
+    if (answers) {
+      setFormData(applyDefaultValues(answers, defaultValueMap));
+    }
+    if (Object.keys(publicAnswers).length > 0) {
+      setPublicAnswerOverrides((prev) => ({
+        ...prev,
+        ...publicAnswers,
+      }));
+    }
+    if (currentPageIndex !== undefined) {
+      setCurrentPageIndex(clampPageIndex(currentPageIndex, maxPageIndex));
+    }
+  }, [
+    persistKey,
+    readOnly,
+    fieldLookup,
+    storageKey,
+    maxPageIndex,
+    defaultValueMap,
+    outputFieldIds,
+  ]);
 
   useEffect(() => {
     if (!readOnly) return;

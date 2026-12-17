@@ -183,7 +183,9 @@ export function useMobileFormState({
     reviewedKoraTranscript,
     isLoading: visibilityContextLoading,
     failed: visibilityContextFailed,
-  } = useVisibilityContext(schema, { enabled: !!user });
+  } = useVisibilityContext(schema, {
+    enabled: !!user,
+  });
 
   const {
     formData,

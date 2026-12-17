@@ -1,8 +1,12 @@
 import { draftFetchState } from "@alliance/shared/forms/draftFetchState";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { type DrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import {
+  DrawnOnce,
+  KeepDrawn,
+  type DrawnCopy,
+} from "@alliance/shared/lib/drawnCopy";
 import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
-import { TaskPreview } from "@alliance/shared/lib/TaskPreview";
+import { TaskPreview, taskPageName } from "@alliance/shared/lib/TaskPreview";
 import { useLinkedGuestDraft } from "@alliance/shared/lib/useLinkedGuestDraft";
 import {
   usePreviewedFlow,
@@ -11,13 +15,15 @@ import {
 import { cn } from "@alliance/shared/styles/util";
 import { StickyAccordionTitles } from "@alliance/sharedweb/forms/accordionStyles";
 import { formBlockedView } from "@alliance/sharedweb/forms/FormElements";
+import { PhoneConfirmSlot } from "@alliance/sharedweb/forms/phoneConfirmSlot";
 import { useWebFormState } from "@alliance/sharedweb/forms/useWebFormState";
 import { Dialog } from "@base-ui/react/dialog";
 import { useRef } from "react";
 import { useAuth } from "../../lib/AuthContext";
-import KoraIntroGate from "../KoraActionIntro";
+import KoraIntroGate, { koraPageName } from "../KoraActionIntro";
 import KoraReviewLoading from "../KoraReviewLoading";
 import ProgressBar from "../system/ProgressBar";
+import { useFormPhoneConfirm } from "./formPhoneConfirm";
 import { localFlowStorage } from "./localFlowStorage";
 import TaskFlowHeader from "./TaskFlowHeader";
 import TaskFlowScreen, {
@@ -72,15 +78,24 @@ function KoraReviewPreview({
 }) {
   const userId = useAuth().user?.id;
   if (userId === undefined) return blank;
+  const pageName = koraPageName(actionId);
   return (
     <div aria-hidden inert className="flex h-full flex-col bg-white">
-      <KoraIntroGate
-        seenKey={koraIntroSeenKey.member({ userId, actionId })}
-        introActionId={actionId}
-        onKnown={onReady}
-      >
-        {() => <KoraReviewLoading onClose={noop} />}
-      </KoraIntroGate>
+      <DrawnOnce name={pageName}>
+        <KoraIntroGate
+          seenKey={koraIntroSeenKey.member({ userId, actionId })}
+          introActionId={actionId}
+          onKnown={onReady}
+        >
+          {({ open }) =>
+            open ? null : (
+              <KeepDrawn name={pageName} ready>
+                <KoraReviewLoading onClose={noop} />
+              </KeepDrawn>
+            )
+          }
+        </KoraIntroGate>
+      </DrawnOnce>
     </div>
   );
 }
@@ -123,8 +138,9 @@ function FirstScreen({
     onReady,
   });
   const blocked = formBlockedView(form);
+  const confirmPhone = useFormPhoneConfirm();
 
-  return (
+  const page = (
     <div aria-hidden inert className="flex h-full flex-col bg-white">
       <div className={cn(FLOW_COLUMN, "pt-8")}>
         <ProgressBar
@@ -136,8 +152,10 @@ function FirstScreen({
       <TaskFlowHeader
         onClose={noop}
         disabled={false}
-        progressSaved={false}
-        onWithdraw={blocked === null ? noop : null}
+        progressSaved={blocked === null && flow.progressSaved}
+        onWithdraw={
+          blocked === null && !action.isContractSigningAction ? noop : null
+        }
       />
       {/* The page's title is a dialog title: its own closed dialog keeps it
           from naming the panel it shows over, and the cover has no other. */}
@@ -149,20 +167,27 @@ function FirstScreen({
           </TaskFlowPage>
         ) : flow.screen ? (
           <StickyAccordionTitles.Provider value>
-            <TaskFlowScreen
-              form={form}
-              screen={flow.screen}
-              nextReady={flow.nextReady}
-              nextLabel={flow.nextLabel}
-              nextIsLast={flow.nextIsLast}
-              error={null}
-              scrollRef={scrollRef}
-              onBack={noop}
-              onNext={noop}
-            />
+            <PhoneConfirmSlot.Provider value={confirmPhone}>
+              <TaskFlowScreen
+                form={form}
+                screen={flow.screen}
+                nextReady={flow.nextReady}
+                nextLabel={flow.nextLabel}
+                nextIsLast={flow.nextIsLast}
+                error={null}
+                scrollRef={scrollRef}
+                onBack={noop}
+                onNext={noop}
+              />
+            </PhoneConfirmSlot.Provider>
           </StickyAccordionTitles.Provider>
         ) : null}
       </Dialog.Root>
     </div>
+  );
+  return (
+    <KeepDrawn name={taskPageName(action.id)} ready={flow.open}>
+      {page}
+    </KeepDrawn>
   );
 }

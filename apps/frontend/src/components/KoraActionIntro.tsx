@@ -2,7 +2,7 @@ import { type FormSchema } from "@alliance/common/forms/form-schema";
 import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
 import { computeActiveUserKey } from "@alliance/shared/formrenderer";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { KeepDrawn, useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   KORA_INTRO_BACK,
   KORA_INTRO_PAGES,
@@ -42,6 +42,9 @@ import {
 } from "./useKoraIntroPages";
 
 export { KORA_INTRO_BACK };
+
+/** The name the page a Kora review opens on is kept under with `KeepDrawn`. */
+export const koraPageName = (actionId: number) => `kora-${actionId}`;
 
 export const KORA_INTRO_LOAD_FAILED = "We couldn’t load the introduction.";
 
@@ -264,6 +267,7 @@ function ActionIntroPages({
   return (
     <FormIntroPages
       key={attempt}
+      actionId={actionId}
       schema={schema}
       open={open}
       onDone={onDone}
@@ -288,12 +292,17 @@ function introHasPages(intro: KoraIntroPages): boolean | null {
 }
 
 function FormIntroPages({
+  actionId,
   schema,
   open,
   onDone,
   onPagesKnown,
   onRetry,
-}: ActionIntroProps & { schema: FormSchema; onRetry: () => void }) {
+}: ActionIntroProps & {
+  actionId: number;
+  schema: FormSchema;
+  onRetry: () => void;
+}) {
   const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
   const intro = useKoraIntroPages(schema);
   const { status } = intro;
@@ -309,12 +318,14 @@ function FormIntroPages({
       return <IntroLoading onClose={onDone} />;
     case KoraIntroStatus.Ready:
       return (
-        <IntroPages
-          pages={intro.pages.map((page) =>
-            formIntroPage({ page, activeUserKey }),
-          )}
-          onDone={onDone}
-        />
+        <KeepDrawn name={koraPageName(actionId)} ready>
+          <IntroPages
+            pages={intro.pages.map((page) =>
+              formIntroPage({ page, activeUserKey }),
+            )}
+            onDone={onDone}
+          />
+        </KeepDrawn>
       );
     default:
       throw new Error(`unknown status: ${status satisfies never}`);

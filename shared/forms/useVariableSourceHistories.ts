@@ -7,12 +7,11 @@ import {
 } from "@alliance/common/forms/variable-source-history";
 import { R } from "@alliance/common/result";
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useId } from "react";
 import {
   tasksGetMemberFormResponseHistoryAdmin,
   tasksGetMyFormResponseHistory,
 } from "../client";
-import { useFormInstance } from "../lib/drawnCopy";
 import { thrownStatus } from "../lib/hey-api";
 import { useStableIds } from "../lib/useStableIds";
 import { openFormQueryOptions } from "./openFormQueryOptions";
@@ -156,7 +155,7 @@ export function useVariableSourceHistories(params: {
   const formIds = useStableIds(formulaHistoryFormIds(schema));
   // Each open form loads its own histories, so a form opened later never
   // shows answers another open form loaded before a submission.
-  const instance = useFormInstance();
+  const instance = useId();
   const reader =
     subject.reader === HistoryReader.Nobody ||
     subject.reader === HistoryReader.Pending

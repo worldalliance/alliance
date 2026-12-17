@@ -136,14 +136,22 @@ export type TaskFlowFormState = Pick<
   submit: () => Promise<SubmitOutcome>;
 };
 
-/** A flow's screen, and how far along its bar stands there. */
-export type FlowPlace = { screenIndex: number; progress: number };
+const GATE_SETTLED: Record<SourceHistoriesStatus, boolean> = {
+  [SourceHistoriesStatus.Loading]: false,
+  [SourceHistoriesStatus.Failed]: true,
+  [SourceHistoriesStatus.SourceDeleted]: true,
+  [SourceHistoriesStatus.Ready]: true,
+};
 
 /** Whether everything that picks a flow's first screen, and fills it, has loaded or, for the draft and variables, failed for good. */
 export const flowInputsSettled = (form: TaskFlowFormState): boolean =>
-  form.draftSettled &&
-  form.visibilitySettled &&
-  form.gate.status !== SourceHistoriesStatus.Loading;
+  form.draftSettled && form.visibilitySettled && GATE_SETTLED[form.gate.status];
+
+/** The name a form's drawing is kept under with `KeepDrawn`. */
+export const formDrawingName = (form: {
+  id: number;
+  persistKey?: string | null;
+}) => `form-${form.id}-${form.persistKey ?? ""}`;
 
 /**
  * The full-screen task flow's stage and screen, over the form's own answer
@@ -156,14 +164,12 @@ export function useTaskFlow(params: {
   position: FlowPosition;
   /** Closes the flow with the platform's exit animation, on Back from the first screen and when a read-only flow's last screen is done. */
   onExit: () => void;
-  /** The screen to draw until the flow begins, where a drawn copy already began. */
-  drawnAt?: FlowPlace;
 }) {
-  const { actionId, mode, form, onExit, drawnAt } = params;
+  const { actionId, mode, form, onExit } = params;
   const rules = TASK_FLOW_MODE_RULES[mode];
   const position = rules.records ? params.position : UNSAVED_POSITION;
   const [stage, setStage] = useState(FlowStage.Closed);
-  const [screenIndex, setScreenIndex] = useState(drawnAt?.screenIndex ?? 0);
+  const [screenIndex, setScreenIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submittedAnswers, setSubmittedAnswers] = useState<Record<
     string,
@@ -222,7 +228,7 @@ export function useTaskFlow(params: {
   // Both set on each move rather than derived, so answering doesn't move the
   // bar or take the auto-save note away mid-step.
   const [pastFirstStep, setPastFirstStep] = useState(false);
-  const [progress, setProgress] = useState(drawnAt?.progress ?? 0);
+  const [progress, setProgress] = useState(0);
   const showProgressAt = (index: number, { forward }: { forward: boolean }) => {
     // Before visibility settles the step list is still missing pages, and a
     // share written from it would stick; the effect below writes it instead.

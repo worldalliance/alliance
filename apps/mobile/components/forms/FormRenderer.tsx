@@ -1,3 +1,8 @@
+import {
+  flowInputsSettled,
+  formDrawingName,
+} from "@alliance/shared/forms/useTaskFlow";
+import { DrawnOnce, KeepDrawn } from "@alliance/shared/lib/drawnCopy";
 import { useState } from "react";
 import { View } from "react-native";
 import { formBlockedView, FormElements } from "./FormElements";
@@ -16,7 +21,13 @@ type FormRendererProps = MobileFormStateParams & {
   scrollToEnd: (animated?: boolean) => void;
 };
 
-const FormRenderer = ({
+const FormRenderer = (props: FormRendererProps) => (
+  <DrawnOnce name={formDrawingName(props)}>
+    <LoadedForm {...props} />
+  </DrawnOnce>
+);
+
+const LoadedForm = ({
   disableOptionRandomization,
   scrollPageTo,
   scrollToEnd,
@@ -67,9 +78,7 @@ const FormRenderer = ({
   );
 
   const blocked = formBlockedView(form);
-  if (blocked !== null) return blocked;
-
-  return (
+  const page = blocked ?? (
     <View className="flex flex-col gap-y-8">
       <FormElements
         form={form}
@@ -119,6 +128,14 @@ const FormRenderer = ({
         />
       )}
     </View>
+  );
+  return (
+    <KeepDrawn
+      name={formDrawingName(stateParams)}
+      ready={flowInputsSettled(form)}
+    >
+      {page}
+    </KeepDrawn>
   );
 };
 

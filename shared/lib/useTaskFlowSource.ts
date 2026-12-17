@@ -10,12 +10,10 @@ import {
   flowInputsSettled,
   TaskFlowMode,
   useTaskFlow,
-  type FlowPlace,
   type TaskFlowFormState,
 } from "../forms/useTaskFlow";
 import { parseStoredFormSchema } from "../parsed-dtos";
 import { useActionsQuery } from "./actionsListPage";
-import { useKeepForRepeat, useKeptFromFirst } from "./drawnCopy";
 import { useTaskForm } from "./useTaskForm";
 
 export type TaskFlowSource = {
@@ -80,22 +78,13 @@ export function usePreviewedFlow(params: {
     formSnapshotId: source.formSnapshotId,
     storage,
   });
-  const placeName = ["place", source.action.id];
-  const drawnAt = useKeptFromFirst<FlowPlace>(placeName);
   const flow = useTaskFlow({
     actionId: source.action.id,
     mode: TaskFlowMode.Live,
     form,
     position: previewPosition(position),
     onExit: noop,
-    drawnAt,
   });
-  const { open, screenIndex, progress } = flow;
-  const place = useMemo(
-    (): FlowPlace | undefined => (open ? { screenIndex, progress } : undefined),
-    [open, screenIndex, progress],
-  );
-  useKeepForRepeat(placeName, place);
   useReportReady(position.loaded && flowInputsSettled(form), flow.begin);
   useReportReady(flow.open, onReady);
   return flow;

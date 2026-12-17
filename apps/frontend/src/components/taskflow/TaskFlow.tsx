@@ -35,12 +35,12 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { href, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../lib/AuthContext";
-import PhoneConfirm from "../phone/PhoneConfirm";
 import ProgressBar from "../system/ProgressBar";
 import { CardMenuSlotContext } from "./CardMenuSlot";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import { afterMotion, flowMotion, transition } from "./flowMotion";
 import FlowPanel, { isTaskPage, useFlowPanel } from "./FlowPanel";
+import { useFormPhoneConfirm } from "./formPhoneConfirm";
 import { localFlowStorage } from "./localFlowStorage";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowComplete from "./TaskFlowComplete";
@@ -82,13 +82,6 @@ type TaskFlowProps = {
   signupHref?: string;
 };
 
-const confirmFormPhone = (phoneNumber: string) => (
-  <PhoneConfirm
-    phoneNumber={phoneNumber}
-    unconfirmedNote="Confirm your number so we know it’s right."
-  />
-);
-
 /**
  * `onCompleteAction` runs only once the member leaves the completion screen
  * of a live flow, since completing the action unmounts this panel.
@@ -113,12 +106,7 @@ export default function TaskFlow({
   onAbandonAction,
   signupHref,
 }: TaskFlowProps) {
-  const {
-    user,
-    isAuthenticated,
-    isImpersonation,
-    loading: userLoading,
-  } = useAuth();
+  const { user, isAuthenticated, loading: userLoading } = useAuth();
   const menuSlot = useContext(CardMenuSlotContext);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { records, readOnly, withdraws } = TASK_FLOW_MODE_RULES[mode];
@@ -304,6 +292,7 @@ export default function TaskFlow({
       }
     : null;
 
+  const confirmPhone = useFormPhoneConfirm();
   const blocked = formBlockedView(form);
   const renderStage = () => {
     if (blocked !== null && flow.stage !== FlowStage.Complete) {
@@ -444,13 +433,7 @@ export default function TaskFlow({
           </>
         ) : null}
         <StickyAccordionTitles.Provider value>
-          <PhoneConfirmSlot.Provider
-            value={
-              records && isAuthenticated && !isImpersonation
-                ? confirmFormPhone
-                : null
-            }
-          >
+          <PhoneConfirmSlot.Provider value={records ? confirmPhone : null}>
             {renderStage()}
           </PhoneConfirmSlot.Provider>
         </StickyAccordionTitles.Provider>

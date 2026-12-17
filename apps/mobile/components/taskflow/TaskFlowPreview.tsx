@@ -1,5 +1,5 @@
-import { TaskPreview } from "@alliance/shared/lib/TaskPreview";
-import { type DrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { TaskPreview, taskPageName } from "@alliance/shared/lib/TaskPreview";
+import { KeepDrawn, type DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useKoraBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
 import {
   usePreviewedFlow,
@@ -67,11 +67,9 @@ function KoraReviewPreview({
   const insets = useSafeAreaInsets();
   const { seen } = useKoraIntroSeen({ actionId, userId: useAuth().user?.id });
   const builtIn = useKoraBuiltInIntro(actionId);
-  useReportReady(
-    seen === true || (seen === false && builtIn !== null),
-    onReady,
-  );
-  return (
+  const ready = seen === true || (seen === false && builtIn !== null);
+  useReportReady(ready, onReady);
+  const page = (
     <View
       className="flex-1 bg-white"
       style={{ paddingTop: insets.top }}
@@ -95,6 +93,11 @@ function KoraReviewPreview({
         </>
       )}
     </View>
+  );
+  return (
+    <KeepDrawn name={taskPageName(actionId)} ready={ready}>
+      {page}
+    </KeepDrawn>
   );
 }
 
@@ -129,7 +132,7 @@ function FirstScreen({
   });
   const blocked = formBlockedView(form);
 
-  return (
+  const page = (
     <View
       className="flex-1 bg-white"
       pointerEvents="none"
@@ -142,8 +145,10 @@ function FirstScreen({
       <TaskFlowHeader
         onClose={noop}
         disabled={false}
-        progressSaved={false}
-        onWithdraw={blocked === null ? noop : null}
+        progressSaved={blocked === null && flow.progressSaved}
+        onWithdraw={
+          blocked === null && !action.isContractSigningAction ? noop : null
+        }
       />
       <View className="flex-1">
         {blocked ? (
@@ -165,5 +170,10 @@ function FirstScreen({
         ) : null}
       </View>
     </View>
+  );
+  return (
+    <KeepDrawn name={taskPageName(action.id)} ready={flow.open}>
+      {page}
+    </KeepDrawn>
   );
 }
