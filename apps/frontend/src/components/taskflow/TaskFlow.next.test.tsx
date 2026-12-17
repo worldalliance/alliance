@@ -58,7 +58,8 @@ it("offers the task the tasks page lists first, leaving invites to the header", 
   renderFlow();
   await submitFlow();
 
-  expect(await nextButton(nextAction.name)).toBeTruthy();
+  const card = await nextButton(nextAction.name);
+  expect(card.closest("[data-reveals-below]")).toBeNull();
   expect(
     screen.getAllByRole("button", { name: taskFlow.closeTask }),
   ).toHaveLength(1);
@@ -389,6 +390,8 @@ it("offers the way back home when no other task waits", async () => {
     name: "All tasks completed. Exit",
   });
   expect(card.textContent).toBe("All tasks completedExit");
+  // Clears the panel's background, so the app's own top bar shows above the tasks page.
+  expect(card.closest("[data-reveals-below]")).not.toBeNull();
   expect(
     screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
   ).toBeNull();

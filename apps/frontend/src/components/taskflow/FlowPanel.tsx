@@ -86,6 +86,8 @@ export default function FlowPanel({
             "flex flex-col bg-white outline-none",
             // Clear beneath a screen that sweeps away to reveal the page under it.
             "has-data-reveals-below:bg-transparent",
+            // Stays mounted a moment after closing, over a page that has moved on.
+            !shown && "invisible",
           )}
         >
           {children}
