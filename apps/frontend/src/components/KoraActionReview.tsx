@@ -11,7 +11,12 @@ import { cn } from "@alliance/shared/styles/util";
 import { WithdrawalModal } from "@alliance/sharedweb/forms/WithdrawalMenu";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { z } from "zod";
 import { useAuth } from "../lib/AuthContext";
 import { useKoraActiveTime } from "../lib/useKoraActiveTime";
@@ -26,6 +31,7 @@ import {
   useKoraActionReview,
   useKoraReview,
 } from "./projects/safer-chatbots-for-children-26/useKoraReview";
+import CompletionActions from "./taskflow/CompletionActions";
 import CompletionSurface from "./taskflow/CompletionSurface";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
@@ -44,6 +50,8 @@ type ReviewProps = {
   onOver: (over: boolean) => void;
   /** Takes the member to their tasks page from the card shown when none are left. */
   onGoHome: () => void;
+  /** Where the completion screen's header leads besides closing; null in an older app, which can't follow it there. */
+  completionActions: ComponentProps<typeof CompletionActions> | null;
   /** Called once the member has seen the intro. */
   onIntroSeen?: () => void;
 };
@@ -100,6 +108,7 @@ function Review({
   next,
   onOver,
   onGoHome,
+  completionActions,
   onIntroSeen,
   ...props
 }: ReviewProps & {
@@ -130,7 +139,10 @@ function Review({
   // Time reading the intro isn't review time.
   useKoraActiveTime(introOpen ? null : (query.data?.assignment?.id ?? null));
 
-  const page = (children: ReactNode, footer?: ReactNode) => (
+  const page = (
+    children: ReactNode,
+    { footer, actions }: { footer?: ReactNode; actions?: ReactNode } = {},
+  ) => (
     <>
       <div className="pt-4">
         <TaskFlowHeader
@@ -138,6 +150,7 @@ function Review({
           disabled={false}
           progressSaved={false}
           onWithdraw={null}
+          actions={actions}
         />
       </div>
       <TaskFlowPage footer={footer}>{children}</TaskFlowPage>
@@ -187,7 +200,12 @@ function Review({
     );
     return (
       <CompletionSurface next={next} actionId={actionId} onGoHome={onGoHome}>
-        {page(body, buttonsBelow ? footer : undefined)}
+        {page(body, {
+          footer: buttonsBelow ? footer : undefined,
+          actions: completionActions && (
+            <CompletionActions {...completionActions} />
+          ),
+        })}
       </CompletionSurface>
     );
   };
@@ -234,7 +252,11 @@ function Review({
       return extra ? (
         done()
       ) : (
-        <KoraWrapUpGate actionId={actionId} userId={userId} frame={page}>
+        <KoraWrapUpGate
+          actionId={actionId}
+          userId={userId}
+          frame={(children, footer) => page(children, { footer })}
+        >
           {done()}
         </KoraWrapUpGate>
       );

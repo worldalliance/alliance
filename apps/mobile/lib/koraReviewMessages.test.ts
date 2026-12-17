@@ -8,6 +8,8 @@ const setup = () => {
     onCloseHandled: jest.fn(),
     onIntroSeen: jest.fn(),
     onOver: jest.fn(),
+    onInvite: jest.fn(),
+    onOpenTaskPage: jest.fn(),
   };
   return { handlers, post: koraReviewMessages(handlers) };
 };
@@ -35,6 +37,15 @@ it("counts the intro as seen when the page says so, not when it loads", () => {
   expect(handlers.onIntroSeen).not.toHaveBeenCalled();
   post(KoraWebViewMessage.IntroSeen);
   expect(handlers.onIntroSeen).toHaveBeenCalledTimes(1);
+});
+
+it("follows the completion screen's buttons to the invites and the task's page", () => {
+  const { handlers, post } = setup();
+  post(KoraWebViewMessage.Invite);
+  expect(handlers.onInvite).toHaveBeenCalledTimes(1);
+  expect(handlers.onOpenTaskPage).not.toHaveBeenCalled();
+  post(KoraWebViewMessage.TaskPage);
+  expect(handlers.onOpenTaskPage).toHaveBeenCalledTimes(1);
 });
 
 it("ignores a message it doesn't know, such as from a newer page", () => {

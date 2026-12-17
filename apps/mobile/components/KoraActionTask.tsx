@@ -38,11 +38,20 @@ export default function KoraActionTask({
   const completed = action.viewer?.relation === "completed";
   const canBegin = !completed && canCompleteAction(action);
   const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
-  const { open, setOpen, inPlace, next, onOver, close, goHome } =
-    useKoraReviewPanel({
-      actionId: action.id,
-      ready: canBegin && label !== null,
-    });
+  const {
+    open,
+    setOpen,
+    inPlace,
+    next,
+    onOver,
+    close,
+    goHome,
+    openInvites,
+    openTaskPage,
+  } = useKoraReviewPanel({
+    actionId: action.id,
+    ready: canBegin && label !== null,
+  });
   // The server completes the action once the last conversation is saved, with
   // the exit survey still open.
   useMarkTaskCompleting({
@@ -121,6 +130,8 @@ export default function KoraActionTask({
         opensInPlace={inPlace}
         onClose={close}
         onGoHome={goHome}
+        onInvite={openInvites}
+        onOpenTaskPage={openTaskPage}
       />
     </View>
   );

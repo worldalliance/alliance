@@ -127,6 +127,35 @@ test("says the task is complete, and closes onto the page the member was on", as
   expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
+test.each([
+  { button: taskFlow.inviteFriend, leads: "/invites" },
+  { button: taskFlow.taskDetails, leads: `/actions/${action.id}` },
+])(
+  "leads from the completion screen's header by $button to $leads, with no progress bar",
+  async ({ button, leads }) => {
+    kora.phase = KoraReviewPhase.Finished;
+    renderTask(action);
+    await begin();
+    await screen.findByRole("heading", { name: taskFlow.complete });
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: button }));
+    await waitFor(() =>
+      expect(screen.getByTestId("where").textContent).toBe(leads),
+    );
+  },
+);
+
+test("closes onto the task's page when its details are asked for there", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  const path = `/actions/${action.id}`;
+  renderTask(action, { path, continuing: true });
+  fireEvent.click(
+    await screen.findByRole("button", { name: taskFlow.taskDetails }),
+  );
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByTestId("where").textContent).toBe(path);
+});
+
 test("keeps the completion screen mounted as its card arrives", async () => {
   kora.phase = KoraReviewPhase.Finished;
   kora.todo = [action];

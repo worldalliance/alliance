@@ -44,13 +44,13 @@ beforeEach(() => {
   asked.length = 0;
 });
 
-const setup = () => {
+const setup = ({ onTaskPage = true } = {}) => {
   jest
     .spyOn(expoRouter, "usePathname")
-    .mockReturnValue(`/actions/${ACTION_ID}`);
+    .mockReturnValue(onTaskPage ? `/actions/${ACTION_ID}` : "/");
   jest
     .spyOn(expoRouter, "useLocalSearchParams")
-    .mockReturnValue({ id: String(ACTION_ID) });
+    .mockReturnValue(onTaskPage ? { id: String(ACTION_ID) } : {});
   const dismissTo = jest.spyOn(expoRouter.router, "dismissTo");
   const push = jest.spyOn(expoRouter.router, "push");
   const { client, wrapper: Queries } = queryWrapper();
@@ -117,6 +117,32 @@ it("goes to the tasks page behind a cover", () => {
   expect(result.current.panel.open).toBeNull();
   expect(result.current.flow.continuingHome).toBe(true);
   expect(dismissTo).toHaveBeenCalledWith("/");
+});
+
+it("closes the review for the invites", () => {
+  const { dismissTo, push, result } = setup();
+  act(() => result.current.flow.continueInto(ACTION_ID));
+  act(() => result.current.panel.openInvites());
+  expect(result.current.panel.open).toBeNull();
+  expect(push).toHaveBeenCalledWith("/invites");
+  expect(dismissTo).not.toHaveBeenCalled();
+});
+
+it("closes the review for the task's page, staying there when already on it", () => {
+  const there = setup();
+  act(() => there.result.current.flow.continueInto(ACTION_ID));
+  act(() => there.result.current.panel.openTaskPage());
+  expect(there.result.current.panel.open).toBeNull();
+  expect(there.push).not.toHaveBeenCalled();
+  expect(there.dismissTo).not.toHaveBeenCalled();
+
+  const elsewhere = setup({ onTaskPage: false });
+  act(() =>
+    elsewhere.result.current.panel.setOpen(koraActionReviewPath(ACTION_ID)),
+  );
+  act(() => elsewhere.result.current.panel.openTaskPage());
+  expect(elsewhere.result.current.panel.open).toBeNull();
+  expect(elsewhere.push).toHaveBeenCalledWith(`/actions/${ACTION_ID}`);
 });
 
 it("loads the next task while the review is open", async () => {

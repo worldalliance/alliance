@@ -46,7 +46,7 @@ export default function KoraActionReviewPage() {
   const actionPath = href("/actions/:id", { id: String(actionId) });
   const { continueInto, continueHome } = useTaskFlowReturn();
   const [over, setOver] = useState(false);
-  // Older apps show no card, so the page doesn't leave room for one.
+  // Older apps show no card, so the page doesn't leave room for one, nor do they follow its header's buttons.
   const offersNext = !closeWebView || search.has(KORA_NEXT_TASK_PARAM);
   const next = useNextTask({
     finishedActionId: actionId,
@@ -83,6 +83,21 @@ export default function KoraActionReviewPage() {
             closeWebView ? closeKoraWebViewNow : () => void navigate(actionPath)
           }
           onOver={reportOver}
+          completionActions={
+            !offersNext
+              ? null
+              : inApp
+                ? {
+                    onInvite: () =>
+                      postKoraWebViewMessage(KoraWebViewMessage.Invite),
+                    onOpenTaskPage: () =>
+                      postKoraWebViewMessage(KoraWebViewMessage.TaskPage),
+                  }
+                : {
+                    onInvite: () => void navigate(href("/invites")),
+                    onOpenTaskPage: () => void navigate(actionPath),
+                  }
+          }
           onIntroSeen={
             closeWebView
               ? () => postKoraWebViewMessage(KoraWebViewMessage.IntroSeen)

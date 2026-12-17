@@ -45,6 +45,10 @@ type ReviewProps = {
   onOver: (over: boolean) => void;
   /** Goes to the tasks page, which the review has swept itself away over. */
   onGoHome: () => void;
+  /** Leaves the review for the member's invites. */
+  onInvite: () => void;
+  /** Leaves the review for the task's own page. */
+  onOpenTaskPage: () => void;
 };
 
 /** A Kora review in a webview sliding up over the app, signed in with a single-use handoff code. */
@@ -101,6 +105,8 @@ function KoraReviewScreen({
   next,
   onOver,
   onGoHome,
+  onInvite,
+  onOpenTaskPage,
   back,
 }: ReviewProps & { back: RefObject<() => void> }) {
   const insets = useSafeAreaInsets();
@@ -125,6 +131,8 @@ function KoraReviewScreen({
     onCloseHandled: closer.pageHandled,
     onIntroSeen: intro.markSeen,
     onOver,
+    onInvite,
+    onOpenTaskPage,
   });
 
   const centered = (children: ReactNode) => (

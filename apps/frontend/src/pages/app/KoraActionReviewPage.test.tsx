@@ -104,6 +104,28 @@ it("makes Done its main button in an app that shows no card", async () => {
   expect(done.className).toContain("bg-black");
 });
 
+it("hands the header's invite and details buttons to the app", async () => {
+  open();
+  fireEvent.click(
+    await screen.findByRole("button", { name: taskFlow.inviteFriend }),
+  );
+  expect(sent).toContain(KoraWebViewMessage.Invite);
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.taskDetails }));
+  expect(sent).toContain(KoraWebViewMessage.TaskPage);
+});
+
+it("leaves out the buttons an older app wouldn't follow", async () => {
+  open("");
+  await screen.findByRole("heading", { name: taskFlow.complete });
+  screen.getByRole("button", { name: taskFlow.closeTask });
+  expect(
+    screen.queryByRole("button", { name: taskFlow.inviteFriend }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: taskFlow.taskDetails }),
+  ).toBeNull();
+});
+
 it("says the review is over only once the intro is out of the way", async () => {
   localStorage.removeItem(INTRO_KEY);
   open();

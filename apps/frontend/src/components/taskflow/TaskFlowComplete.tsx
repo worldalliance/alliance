@@ -8,9 +8,10 @@ import { taskFlow } from "@alliance/shared/lib/copy";
 import { NoNextTask, type OfferedTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
-import { ArrowRight, Share, UserPlus, X } from "lucide-react";
+import { UserPlus, X } from "lucide-react";
 import { useRef } from "react";
 import ProgressBar from "../system/ProgressBar";
+import CompletionActions from "./CompletionActions";
 import CompletionSurface from "./CompletionSurface";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import TaskAnswersCard from "./TaskAnswersCard";
@@ -101,25 +102,10 @@ export default function TaskFlowComplete({
         progressSaved={false}
         onWithdraw={null}
         actions={
-          <>
-            {onInvite ? (
-              <FlowButton
-                kind={FlowButtonKind.Icon}
-                onClick={onInvite}
-                aria-label={taskFlow.inviteFriend}
-                title={taskFlow.inviteFriend}
-              >
-                <Share size={20} aria-hidden />
-              </FlowButton>
-            ) : null}
-            <FlowButton
-              kind={FlowButtonKind.Icon}
-              onClick={onOpenTaskPage}
-              aria-label={taskFlow.taskDetails}
-            >
-              <ArrowRight size={20} aria-hidden />
-            </FlowButton>
-          </>
+          <CompletionActions
+            onInvite={onInvite}
+            onOpenTaskPage={onOpenTaskPage}
+          />
         }
       />
       <div className="relative flex min-h-0 flex-1 flex-col">

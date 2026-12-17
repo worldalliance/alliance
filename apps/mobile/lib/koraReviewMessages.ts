@@ -13,6 +13,8 @@ export const koraReviewMessages =
     onIntroSeen: () => void;
     /** Whether the page shows its completion screen. */
     onOver: (over: boolean) => void;
+    onInvite: () => void;
+    onOpenTaskPage: () => void;
   }) =>
   (data: string): void => {
     const { success, data: message } = messageSchema.safeParse(data);
@@ -34,6 +36,10 @@ export const koraReviewMessages =
         return handlers.onOver(true);
       case KoraWebViewMessage.NotOver:
         return handlers.onOver(false);
+      case KoraWebViewMessage.Invite:
+        return handlers.onInvite();
+      case KoraWebViewMessage.TaskPage:
+        return handlers.onOpenTaskPage();
       default:
         message satisfies never;
     }

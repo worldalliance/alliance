@@ -154,6 +154,18 @@ export default function KoraActionTask({
             setOpen(false);
             if (pathname !== TASKS_PATH) goToTasks();
           }}
+          completionActions={{
+            onInvite: () => void navigate(href("/invites")),
+            onOpenTaskPage: () =>
+              void close(
+                isTaskPage(pathname, action.id)
+                  ? undefined
+                  : () =>
+                      void navigate(
+                        href("/actions/:id", { id: String(action.id) }),
+                      ),
+              ),
+          }}
           onWithdrawn={() => {
             const then = continued.current ? goToTasks : undefined;
             void close(() => {

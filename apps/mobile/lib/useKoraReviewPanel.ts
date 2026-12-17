@@ -39,9 +39,10 @@ export function useKoraReviewPanel({
   const pathname = usePathname();
   const isFocused = useIsFocused();
   const { id: pageActionId } = useLocalSearchParams<{ id?: string }>();
+  const onTaskPage = pageActionId === String(actionId);
   useReopenLeftTask({
     actionId,
-    onTaskPage: isFocused && pageActionId === String(actionId),
+    onTaskPage: isFocused && onTaskPage,
     ready,
     begin: () => setOpen(koraActionReviewPath(actionId)),
     onContinued: () => setInPlace(true),
@@ -79,6 +80,16 @@ export function useKoraReviewPanel({
       // The reviews may have completed the action or the member withdrawn from it.
       invalidateActions();
       if (inPlace) router.dismissTo("/");
+    },
+    openInvites: () => {
+      leave();
+      invalidateActions();
+      router.push("/invites");
+    },
+    openTaskPage: () => {
+      leave();
+      invalidateActions();
+      if (!onTaskPage) router.push(`/actions/${actionId}`);
     },
     // A cover shows the tasks page while the review goes and the app moves there.
     goHome: () => {
