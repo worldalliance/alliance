@@ -28,13 +28,6 @@ import {
   useKoraWebViewKeyboard,
 } from "../../lib/koraWebView";
 
-/** What the page shows in the app, which draws the card itself: only whether to leave the foot of the screen to it. */
-const IN_APP: Record<NoNextTask, NoNextTask> = {
-  [NoNextTask.NoneLeft]: NoNextTask.Pending,
-  [NoNextTask.Pending]: NoNextTask.Pending,
-  [NoNextTask.NotOffered]: NoNextTask.NotOffered,
-};
-
 /** A Kora review action's review on a page of its own, which the mobile app shows in a WebView. */
 export default function KoraActionReviewPage() {
   const actionId = z.coerce.number().int().parse(useParams().id);
@@ -46,14 +39,15 @@ export default function KoraActionReviewPage() {
   const actionPath = href("/actions/:id", { id: String(actionId) });
   const { continueInto, continueHome } = useTaskFlowReturn();
   const [over, setOver] = useState(false);
+  const inApp = closeWebView !== null;
   // Older apps show no card, so the page doesn't leave room for one, nor do they follow its header's buttons.
-  const offersNext = !closeWebView || search.has(KORA_NEXT_TASK_PARAM);
+  const offersNext = !inApp || search.has(KORA_NEXT_TASK_PARAM);
   const next = useNextTask({
     finishedActionId: actionId,
-    loads: auth.isAuthenticated && offersNext,
+    // The app picks the task and draws the card itself.
+    loads: auth.isAuthenticated && !inApp,
     complete: over,
   });
-  const inApp = closeWebView !== null;
   const reportOver = useCallback(
     (over: boolean) => {
       setOver(over);
@@ -109,7 +103,9 @@ export default function KoraActionReviewPage() {
           }}
           next={
             inApp
-              ? IN_APP[typeof next === "string" ? next : NoNextTask.Pending]
+              ? offersNext
+                ? NoNextTask.Pending
+                : NoNextTask.NotOffered
               : offerNext(next, (nextId) => {
                   continueInto(nextId);
                   void navigate(href("/actions/:id", { id: String(nextId) }));

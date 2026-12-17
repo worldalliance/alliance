@@ -21,7 +21,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import {
   action,
   INTRO_KEY,
@@ -52,6 +52,10 @@ afterEach(() => {
   delete window.ReactNativeWebView;
 });
 
+function Where() {
+  return <p data-testid="where">{useLocation().pathname}</p>;
+}
+
 const open = (search = `?${KORA_NEXT_TASK_PARAM}`) => {
   const { wrapper: Queries } = queryWrapper();
   render(
@@ -66,6 +70,7 @@ const open = (search = `?${KORA_NEXT_TASK_PARAM}`) => {
                     path="/actions/:id/review"
                     element={<KoraActionReviewPage />}
                   />
+                  <Route path="*" element={<Where />} />
                 </Routes>
               </TaskFlowCompletionProvider>
             </TaskFlowReturnProvider>
@@ -80,12 +85,14 @@ const pause = () =>
   act(() => new Promise((resolve) => setTimeout(resolve, 100)));
 
 it.each([
-  { left: "another task", todo: [action, next] },
-  { left: "no task", todo: [action] },
+  { left: "another task left", todo: [action, next] },
+  { left: "no task left", todo: [action] },
+  { left: "a task list only the app could load", todo: [], refused: true },
 ])(
-  "leaves the card to the app, and its buttons small, with $left left",
-  async ({ todo }) => {
+  "leaves the card to the app, and its buttons small, with $left",
+  async ({ todo, refused = false }) => {
     kora.todo = todo;
+    kora.todoRefused = refused;
     open();
     await waitFor(() => expect(sent).toContain(KoraWebViewMessage.Over));
     await pause();
@@ -143,4 +150,14 @@ it("tells the app the intro is seen only once the member has left it", async () 
   expect(sent).not.toContain(KoraWebViewMessage.IntroSeen);
   fireEvent.click(screen.getByRole("button", { name: KORA_INTRO_BACK }));
   await waitFor(() => expect(sent).toContain(KoraWebViewMessage.IntroSeen));
+});
+
+it.each([
+  { button: taskFlow.inviteFriend, path: "/invites" },
+  { button: taskFlow.taskDetails, path: `/actions/${action.id}` },
+])("takes '$button' to $path in a browser", async ({ button, path }) => {
+  delete window.ReactNativeWebView;
+  open("");
+  fireEvent.click(await screen.findByRole("button", { name: button }));
+  expect((await screen.findByTestId("where")).textContent).toBe(path);
 });
