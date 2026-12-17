@@ -37,3 +37,5 @@ Applies to signups through a member's personal link, through their invite links 
 - Wording elsewhere that describes the old placement rule ("fills whichever group you lead") is updated to match. (Agent-proposed, user-approved.)
 - The ambassador guide is updated to describe the new flow. (User-originated.)
 - The web Invites page gets the same changes as mobile, including the button styling, so the design can be compared on desktop. (User-originated.)
+- Creating a group has the same UX and functionality on mobile and web. On mobile the create-group sheet has a "Create group" title with a close button, leaves the page visible behind it so it reads as a popup rather than a new screen, and takes a group photo, as web's create-group modal does. (User-originated.)
+- On mobile, the create-group sheet's Cancel and Create group buttons are always visible, never scrolled out of view. (User-originated.)

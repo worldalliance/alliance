@@ -2,6 +2,7 @@ import {
   isMaxCapacityRequired,
   validateCommunitySettings,
 } from "@alliance/common/community";
+import { nameParts } from "@alliance/common/nameParts";
 import { R, type Result } from "@alliance/common/result";
 import type {
   CommunityDto,
@@ -14,30 +15,36 @@ import {
   useMyCommunities,
 } from "@alliance/shared/lib/useMyCommunities";
 import { isEqual } from "es-toolkit";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { useBlockResumeRestart } from "./resumeRestarts";
 
-const INITIAL_COMMUNITY: CreateCommunityDto = {
-  name: "",
-  description: "",
-  ...NEW_COMMUNITY_SETTINGS,
-};
+function initialCommunity(memberName: string | undefined): CreateCommunityDto {
+  const firstName = memberName && nameParts(memberName).firstname;
+  return {
+    name: firstName ? `${firstName}'s Group` : "",
+    description: firstName
+      ? `Reminder and discussion group for ${firstName}'s friends`
+      : "",
+    photo: "",
+    ...NEW_COMMUNITY_SETTINGS,
+  };
+}
 
 /** Draft state and submit for `CreateGroupForm`. A failure also lands in `error`. */
 export function useCreateGroup() {
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { createCommunity } = useMyCommunities({});
-  const [newCommunity, setNewCommunity] =
-    useState<CreateCommunityDto>(INITIAL_COMMUNITY);
-  useBlockResumeRestart(!isEqual(newCommunity, INITIAL_COMMUNITY));
+  const initial = useMemo(() => initialCommunity(user?.name), [user?.name]);
+  const [newCommunity, setNewCommunity] = useState<CreateCommunityDto>(initial);
+  useBlockResumeRestart(!isEqual(newCommunity, initial));
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   const reset = useCallback(() => {
-    setNewCommunity(INITIAL_COMMUNITY);
+    setNewCommunity(initial);
     setError(null);
-  }, []);
+  }, [initial]);
 
   const create = useCallback(async (): Promise<
     Result<CommunityDto, string>
@@ -58,12 +65,13 @@ export function useCreateGroup() {
       const community = await createCommunity({
         name,
         description: newCommunity.description.trim(),
+        photo: newCommunity.photo || undefined,
         public: newCommunity.public,
         allowMemberInvites: newCommunity.allowMemberInvites,
         allowStaffAssignments: newCommunity.allowStaffAssignments,
         maxCapacity,
       });
-      setNewCommunity(INITIAL_COMMUNITY);
+      setNewCommunity(initial);
       await refreshUser();
       return R.success(community);
     } catch (err) {
@@ -78,7 +86,7 @@ export function useCreateGroup() {
     } finally {
       setCreating(false);
     }
-  }, [createCommunity, newCommunity, refreshUser]);
+  }, [createCommunity, initial, newCommunity, refreshUser]);
 
   return {
     newCommunity,

@@ -220,7 +220,10 @@ export default function GroupManageScreen() {
             ) : null}
 
             {showCreateForm && (
-              <View className="px-4 pb-4">
+              <View className="mx-4 mb-4 p-4 rounded-xl bg-white gap-y-4">
+                <Text className="text-zinc-900" weight={FontWeight.Semibold}>
+                  Create group
+                </Text>
                 <CreateGroupForm
                   newCommunity={newCommunity}
                   setNewCommunity={setNewCommunity}
