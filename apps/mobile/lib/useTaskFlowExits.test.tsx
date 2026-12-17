@@ -65,12 +65,16 @@ it("closes a task the member swiped into back to their tasks, the once", async (
 
 it("withdraws back to the tasks only from a task the member swiped into", () => {
   const opened = setup();
-  opened.result.current.exits.onWithdrawn();
+  opened.result.current.exits.onWithdrawal(true);
   expect(opened.steps).toEqual(["closed"]);
 
   const swiped = setup({ continued: true });
-  swiped.result.current.exits.onWithdrawn();
+  swiped.result.current.exits.onWithdrawal(true);
   expect(swiped.steps).toEqual(["closed", "back to /"]);
+
+  const refused = setup({ continued: true });
+  refused.result.current.exits.onWithdrawal(false);
+  expect(refused.steps).toEqual(["closed"]);
 });
 
 it("moves on behind a cover, into the next task or to the tasks page", () => {

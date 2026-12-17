@@ -5,6 +5,7 @@ import type {
   SelectField,
 } from "@alliance/common/forms/form-schema";
 import type { SubmitFormDto } from "@alliance/shared/client";
+import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
 import { makeFormResponse, makeUser } from "@alliance/shared/lib/testFixtures";
 import {
   routes,
@@ -515,7 +516,7 @@ it("submits the responses its options read", async () => {
 
 it("names the responses its options read when withdrawing", async () => {
   serveHistory([["red"]]);
-  const onAbandonAction = jest.fn();
+  const onAbandonAction = jest.fn(async (_: ActionWithdrawal) => true);
   const { container } = renderForm(schemaOf([latestColors]), {
     onAbandonAction,
   });

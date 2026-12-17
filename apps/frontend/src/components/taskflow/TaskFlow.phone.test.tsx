@@ -53,7 +53,7 @@ const page = (preview: boolean) => (
   <ActionTaskPanelForm
     taskFormId={9}
     onCompleteAction={preview ? null : () => {}}
-    onAbandonAction={() => {}}
+    onAbandonAction={async () => true}
     onFormStarted={() => {}}
     onDeadlinePassed={() => {}}
     preview={preview}

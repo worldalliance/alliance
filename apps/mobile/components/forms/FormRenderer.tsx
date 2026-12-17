@@ -129,7 +129,7 @@ const LoadedForm = ({
           onClose={() => setWithdrawOpen(false)}
           disabled={submitting}
           onWithdraw={(choice) => {
-            form.handleAbandon(choice);
+            void form.handleAbandon(choice);
             setWithdrawOpen(false);
           }}
         />

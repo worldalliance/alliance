@@ -6,8 +6,10 @@ import {
 import { captureEvent } from "@alliance/shared/lib/analytics";
 import { noop } from "@alliance/shared/lib/constants";
 import { useCallback } from "react";
+import { View } from "react-native";
 import ActionTaskPanelForm from "./ActionTaskPanelForm";
 import KoraActionTask from "./KoraActionTask";
+import Text from "./system/Text";
 
 export type ActionTaskPanelProps = ActionTaskPanelPropsShared & {
   onAlreadySubmitted: () => void;
@@ -22,11 +24,12 @@ const ActionTaskPanel = ({
   disabled,
   formResponse,
 }: ActionTaskPanelProps) => {
-  const { handleComplete, handleAbandonAction } = useTaskFormHandlers({
-    action,
-    onCompleteAction,
-    onOptOutAction,
-  });
+  const { handleComplete, actionError, handleAbandonAction } =
+    useTaskFormHandlers({
+      action,
+      onCompleteAction,
+      onOptOutAction,
+    });
 
   // Contract signing actions cannot be withdrawn from.
   const onAbandonAction = action.isContractSigningAction
@@ -87,16 +90,21 @@ const ActionTaskPanel = ({
 
   if (action.taskFormId) {
     return (
-      <ActionTaskPanelForm
-        taskFormId={action.taskFormId}
-        onCompleteAction={handleComplete}
-        onFormStarted={handleFormStarted}
-        onAbandonAction={onAbandonAction}
-        onDeadlinePassed={onDeadlinePassed}
-        onAlreadySubmitted={onAlreadySubmitted}
-        action={action}
-        disabled={disabled}
-      />
+      <View>
+        <ActionTaskPanelForm
+          taskFormId={action.taskFormId}
+          onCompleteAction={handleComplete}
+          onFormStarted={handleFormStarted}
+          onAbandonAction={onAbandonAction}
+          onDeadlinePassed={onDeadlinePassed}
+          onAlreadySubmitted={onAlreadySubmitted}
+          action={action}
+          disabled={disabled}
+        />
+        {actionError ? (
+          <Text className="mt-2 text-red-500">{actionError}</Text>
+        ) : null}
+      </View>
     );
   }
 

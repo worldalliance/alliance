@@ -14,7 +14,7 @@ import {
   useFormValidation,
 } from "@alliance/shared/forms/useFormValidation";
 import { variableInputsGate } from "@alliance/shared/forms/variableInputsGate";
-import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
+import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import { useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   deviceTimeZone,
@@ -53,7 +53,7 @@ export type WebFormStateParams = {
    */
   userLoading?: boolean;
   onFormStarted?: () => void;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
   renderFormAsCompleted?: boolean;
   completedFormResponse?: FormResponseDto;
   /** Prefill form with these answers when there is no locally-persisted draft. Used to restore a guest's answers after signup. */

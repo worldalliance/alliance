@@ -17,7 +17,7 @@ import {
   useTaskFlow,
   type TaskFlowMode,
 } from "@alliance/shared/forms/useTaskFlow";
-import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
+import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import {
   useReopenLeftTask,
@@ -77,7 +77,7 @@ type TaskFlowProps = {
   submitError: string | null;
   onCompleteAction: () => void;
   onFormStarted: () => void;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
   /** Where a guest's completion screen offers to sign up. */
   signupHref?: string;
 };
@@ -282,14 +282,22 @@ export default function TaskFlow({
     if (pathname !== TASKS_PATH) navigate(TASKS_PATH);
   };
 
+  // A refused withdrawal closes onto the task's page, which says so.
+  const leaveWithdrawn = async (
+    withdrawal: Parameters<FlowWithdrawHandler>[0],
+  ) => {
+    if (closing.current) return;
+    closing.current = true;
+    const withdrawn = await form.handleAbandon(withdrawal);
+    closing.current = false;
+    if (withdrawn) position.clear();
+    if (unmounted.current) return;
+    flow.close();
+    if (withdrawn && continued.current) navigate(TASKS_PATH);
+    continued.current = false;
+  };
   const onWithdraw: FlowWithdrawHandler | null = withdraw
-    ? (withdrawal) => {
-        form.handleAbandon(withdrawal);
-        position.clear();
-        flow.close();
-        if (continued.current) navigate(TASKS_PATH);
-        continued.current = false;
-      }
+    ? (withdrawal) => void leaveWithdrawn(withdrawal)
     : null;
 
   const confirmPhone = useFormPhoneConfirm();

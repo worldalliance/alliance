@@ -146,7 +146,7 @@ it("shows a live task's begin and withdraw controls without an outline when its 
       <ActionTaskPanelForm
         taskFormId={9}
         onCompleteAction={() => {}}
-        onAbandonAction={() => {}}
+        onAbandonAction={async () => true}
         onFormStarted={() => {}}
         onDeadlinePassed={() => {}}
         action={action}
@@ -195,7 +195,7 @@ it("walks a task the member can't submit read-only, closing from its last screen
       <ActionTaskPanelForm
         taskFormId={9}
         onCompleteAction={null}
-        onAbandonAction={() => {}}
+        onAbandonAction={async () => true}
         onFormStarted={() => {}}
         onDeadlinePassed={() => {}}
         disabled
@@ -366,7 +366,7 @@ it("offers a guest on a public task no withdraw", async () => {
       <ActionTaskPanelForm
         taskFormId={9}
         onCompleteAction={() => {}}
-        onAbandonAction={() => {}}
+        onAbandonAction={async () => true}
         onFormStarted={() => {}}
         onDeadlinePassed={() => {}}
         publicAction

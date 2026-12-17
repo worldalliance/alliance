@@ -1,3 +1,4 @@
+import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
 import {
   taskFlow,
   taskFlowFallbackTitle,
@@ -10,6 +11,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, it, jest, onTestFinished } from "bun:test";
 import { useLocation } from "react-router";
+import ActionTaskPanel from "../ActionTaskPanel";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import { nextAction, nextButton } from "./TaskFlow.next.testing";
 import {
@@ -40,7 +42,7 @@ function TaskPage({ onCompleteAction }: { onCompleteAction: () => void }) {
       onCompleteAction={onCompleteAction}
       onFormStarted={() => {}}
       onDeadlinePassed={() => {}}
-      onAbandonAction={() => {}}
+      onAbandonAction={async () => true}
       action={shown}
     />
   );
@@ -69,18 +71,17 @@ it("goes straight into the next task's first screen, the panel staying up", asyn
 const press = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
 
+const withdraw = async () => {
+  press(withdrawFromAction);
+  await screen.findByRole("heading", { name: withdrawalOptions });
+  fireEvent.click(screen.getByRole("button", { name: /more than/ }));
+  press("Withdraw");
+};
+
 it.each([
   ["its X", async () => press(taskFlow.closeTask)],
   ["Back on its first screen", async () => press(taskFlow.back)],
-  [
-    "withdrawing",
-    async () => {
-      press(withdrawFromAction);
-      await screen.findByRole("heading", { name: withdrawalOptions });
-      fireEvent.click(screen.getByRole("button", { name: /more than/ }));
-      press("Withdraw");
-    },
-  ],
+  ["withdrawing", withdraw],
 ])(
   "closes a task it went into back to the tasks page with %s, not to that task's page",
   async (_control, leave) => {
@@ -101,6 +102,41 @@ it.each([
     ).toBeTruthy();
   },
 );
+
+it("stays on the page of a task it went into, with the error, when a withdrawal is refused", async () => {
+  setServedTasks([action, nextAction]);
+  const Panel = () => {
+    const shown =
+      useLocation().pathname === "/actions/2"
+        ? nextAction
+        : { ...action, taskFormId: 9 };
+    return (
+      <ActionTaskPanel
+        key={shown.id}
+        action={shown}
+        userRelation="none"
+        forceRenderTask
+        onCompleteAction={() => {}}
+        onOptOutAction={() => {}}
+        onDeadlinePassed={() => {}}
+      />
+    );
+  };
+  renderFlow({ page: <Panel /> });
+  await submitFlow();
+  fireEvent.click(await nextButton(nextAction.name));
+  await screen.findByRole(
+    "heading",
+    { name: taskFlowFallbackTitle.reading },
+    { timeout: CLOSE_TIMEOUT },
+  );
+
+  await withdraw();
+
+  expect(await screen.findByText(GENERIC_FAILURE)).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText(/^at \/actions\/2 /)).toBeTruthy();
+});
 
 it.each([
   [

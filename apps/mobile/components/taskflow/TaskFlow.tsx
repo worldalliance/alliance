@@ -17,7 +17,7 @@ import {
   type TaskFlowMode,
   useTaskFlow,
 } from "@alliance/shared/forms/useTaskFlow";
-import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
+import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import {
   useReopenLeftTask,
   useTaskFlowReturn,
@@ -72,7 +72,7 @@ type TaskFlowProps = {
   reloadSourceHistories: number;
   onCompleteAction: () => void;
   onFormStarted: () => void;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
 };
 
 /**
@@ -217,7 +217,7 @@ export default function TaskFlow({
     flow.close();
     then();
   };
-  const { dismiss, finish, openTask, goHome, onContinued, onWithdrawn } =
+  const { dismiss, finish, openTask, goHome, onContinued, onWithdrawal } =
     useTaskFlowExits({
       complete: flow.stage === FlowStage.Complete,
       onComplete: records ? onCompleteAction : null,
@@ -320,10 +320,11 @@ export default function TaskFlow({
         onClose={() => setWithdrawOpen(false)}
         disabled={form.submitting}
         onWithdraw={(withdrawal) => {
-          form.handleAbandon(withdrawal);
-          position.clear();
           setWithdrawOpen(false);
-          onWithdrawn();
+          void form.handleAbandon(withdrawal).then((withdrawn) => {
+            if (withdrawn) position.clear();
+            onWithdrawal(withdrawn);
+          });
         }}
       />
     ) : null;

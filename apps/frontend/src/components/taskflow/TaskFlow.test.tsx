@@ -1,3 +1,4 @@
+import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import {
   draftSaveFailed,
   taskFlow,
@@ -287,7 +288,9 @@ it("starts closed on another action's page rather than carrying the flow over", 
   expect(screen.getByRole("button", { name: taskFlow.continue })).toBeTruthy();
 });
 
-const renderWithdrawable = (onAbandonAction: () => void = () => {}) =>
+const renderWithdrawable = (
+  onAbandonAction: WithdrawFromAction = async () => true,
+) =>
   renderFlow({
     page: (
       <ActionTaskPanelForm
@@ -301,7 +304,9 @@ const renderWithdrawable = (onAbandonAction: () => void = () => {}) =>
     ),
   });
 
-const openWithdrawMenu = async (onAbandonAction: () => void = () => {}) => {
+const openWithdrawMenu = async (
+  onAbandonAction: WithdrawFromAction = async () => true,
+) => {
   renderWithdrawable(onAbandonAction);
   fireEvent.click(await screen.findByRole("button", { name: taskFlow.begin }));
   await screen.findByRole("heading", { name: taskFlowFallbackTitle.reading });
@@ -309,7 +314,7 @@ const openWithdrawMenu = async (onAbandonAction: () => void = () => {}) => {
 };
 
 it("closes the flow and forgets its screen when the member withdraws", async () => {
-  const onAbandonAction = jest.fn();
+  const onAbandonAction = jest.fn(async () => true);
   await openWithdrawMenu(onAbandonAction);
   fireEvent.click(
     screen.getByRole("button", { name: "Took more than 15 minutes" }),
@@ -332,7 +337,7 @@ it("offers withdrawing on every step, including a one-page task's only step", as
 });
 
 it("offers withdrawing beside Begin while the flow is closed", async () => {
-  const onAbandonAction = jest.fn();
+  const onAbandonAction = jest.fn(async () => true);
   renderWithdrawable(onAbandonAction);
   await screen.findByRole("button", { name: taskFlow.begin });
 
@@ -365,7 +370,7 @@ it("puts the withdraw menu in the card's header inside a task card", async () =>
         <ActionTaskPanelForm
           taskFormId={9}
           onCompleteAction={() => {}}
-          onAbandonAction={() => {}}
+          onAbandonAction={async () => true}
           onFormStarted={() => {}}
           onDeadlinePassed={() => {}}
           action={action}

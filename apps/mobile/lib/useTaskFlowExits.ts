@@ -44,9 +44,11 @@ export function useTaskFlowExits(params: {
         goBack?.();
       }),
     finish,
-    onWithdrawn: () => {
+    /** Call once the member's withdrawal has gone through or been refused, which the task's own page says. */
+    onWithdrawal: (withdrawn: boolean) => {
       closeNow();
-      takeWayBack()?.();
+      const goBack = takeWayBack();
+      if (withdrawn) goBack?.();
     },
     openTask: (actionId: number) => {
       if (isClosing()) return;

@@ -1,7 +1,7 @@
 import { FormSchema } from "@alliance/common/forms/form-schema";
 import { ActionDto, FormResponseDto } from "@alliance/shared/client";
 import { taskFlowMode } from "@alliance/shared/forms/useTaskFlow";
-import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
+import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import { noop } from "@alliance/shared/lib/constants";
 import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
@@ -15,7 +15,7 @@ interface ActionTaskPanelFormProps {
   taskFormId: number;
   onCompleteAction: (() => void) | null;
   onFormStarted: () => void;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
   onDeadlinePassed: () => void;
   onAlreadySubmitted: () => void;
   action: ActionDto;

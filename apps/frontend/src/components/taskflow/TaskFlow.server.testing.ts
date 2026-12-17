@@ -201,6 +201,8 @@ export const serveTaskFlow = () => {
           ? Response.json(await savedResponse(request), { status: 201 })
           : Response.json({ message: "nope" }, { status: submitStatus });
       },
+      "POST /tasks/optout/:id": () =>
+        Response.json({ message: "nope" }, { status: 500 }),
       "POST /tasks/submitPublicForm/:id": async ({ request }) => {
         submissions += 1;
         return Response.json(await savedResponse(request), { status: 201 });

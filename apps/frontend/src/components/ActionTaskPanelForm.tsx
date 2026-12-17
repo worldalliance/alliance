@@ -14,7 +14,7 @@ import { taskFlowMode } from "@alliance/shared/forms/useTaskFlow";
 import {
   formAlreadySubmitted,
   memberActionDeadlinePassed,
-  type ActionWithdrawal,
+  type WithdrawFromAction,
 } from "@alliance/shared/lib/actionTaskPanel";
 import { captureException } from "@alliance/shared/lib/analytics";
 import { noop } from "@alliance/shared/lib/constants";
@@ -35,7 +35,7 @@ interface ActionTaskPanelFormProps {
   taskFormId: number;
   onCompleteAction: (() => void) | null;
   onFormStarted: () => void;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
   onDeadlinePassed: () => void;
   card?: boolean;
   action: ActionDto;

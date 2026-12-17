@@ -122,7 +122,7 @@ const LoadedForm = ({
           {onAbandonAction && !readOnly && !publicAction && !followUp && (
             <WithdrawalMenu
               disabled={submitting}
-              onWithdraw={form.handleAbandon}
+              onWithdraw={(choice) => void form.handleAbandon(choice)}
             />
           )}
         </FormNavigation>
