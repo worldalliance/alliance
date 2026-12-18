@@ -61,6 +61,8 @@ export interface TaskPanelContext extends Omit<
   "userRelation"
 > {
   publicMode: boolean;
+  /** An admin is trying out a form, from the form builder's link. */
+  formPreview?: boolean;
   userRelation: UserActionRelation | null;
   referralCode?: string | null;
   sharePreviewFirstName?: string | null;
@@ -75,6 +77,8 @@ const renderTitledHeader = (copy: TitledCopy, titleClassName?: string) => (
     <p className="text-zinc-500">{copy.description}</p>
   </div>
 );
+
+const scrollToPanel = (panel: HTMLDivElement | null) => panel?.scrollIntoView();
 
 const taskPanelHeaderByState: Record<
   ActionPageTaskPanelState,
@@ -145,6 +149,7 @@ const ActionPageTaskPanel = () => {
   const {
     userRelation,
     action,
+    formPreview = false,
     referralCode,
     sharePreviewFirstName,
     showReferralTaskPanel = false,
@@ -234,7 +239,9 @@ const ActionPageTaskPanel = () => {
   );
 
   let taskPanelHeader = taskPanelHeaderByState[state];
-  if (isCompletedPanel) {
+  if (formPreview) {
+    taskPanelHeader = renderTitledHeader(taskHeaders.formPreview);
+  } else if (isCompletedPanel) {
     taskPanelHeader = completedHeader;
   } else if (isNonmemberPublicReferralAction) {
     taskPanelHeader = null;
@@ -267,7 +274,10 @@ const ActionPageTaskPanel = () => {
   }, [isNonmemberPublicReferralAction, referralPanelAnimationNonce]);
 
   const renderStackedCard = (bottom: React.ReactNode) => (
-    <div className={cn("relative", TASK_FLOW_ORIGIN)}>
+    <div
+      ref={formPreview ? scrollToPanel : undefined}
+      className={cn("relative scroll-mt-24", TASK_FLOW_ORIGIN)}
+    >
       <StackedCard
         top={taskPanelHeader}
         topCardStyle={CardStyle.WhiteBorder}
