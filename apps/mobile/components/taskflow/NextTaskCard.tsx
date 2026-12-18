@@ -5,7 +5,7 @@ import {
   describedNextTaskName,
   END_CARD_NAME,
   type NextTask,
-  optionalTasksLeft,
+  tasksLeft,
 } from "@alliance/shared/lib/useNextTask";
 import { type OnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
@@ -299,11 +299,7 @@ export default function NextTaskCard({
             style={hintStyle}
           >
             <Text className="text-xs text-zinc-500">{taskFlow.nextTask}</Text>
-            {optionalTasksLeft(next) ? (
-              <Text className="text-xs text-zinc-500">
-                {optionalTasksLeft(next)}
-              </Text>
-            ) : null}
+            <Text className="text-xs text-zinc-500">{tasksLeft(next)}</Text>
           </Animated.View>
         ) : null}
         <Pressable

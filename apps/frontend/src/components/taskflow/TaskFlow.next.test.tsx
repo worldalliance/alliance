@@ -369,13 +369,8 @@ it("picks nothing for a member who finishes a public task", async () => {
   expect(requestedTaskList()).toBe(false);
 });
 
-it("counts the optional tasks of the latest list while it keeps the offered task", async () => {
-  const optional = { viewer: makeViewer({ optional: true }) };
-  setServedTasks([
-    action,
-    nextAction,
-    makeAction({ ...laterAction, ...optional }),
-  ]);
+it("counts the tasks of the latest list while it keeps the offered task", async () => {
+  setServedTasks([action, nextAction, laterAction]);
   const queryClient = withoutRetries();
   renderFlow({ queryClient });
   await submitFlow();
@@ -383,14 +378,13 @@ it("counts the optional tasks of the latest list while it keeps the offered task
   const description = () =>
     document.getElementById(card.getAttribute("aria-describedby") ?? "")
       ?.textContent;
-  const counts = () => screen.queryAllByText(/optional tasks? left/).length;
-  expect(description()).toBe("1 optional task left");
-  expect(counts()).toBe(2);
+  expect(description()).toBe("2 required tasks left");
+  expect(screen.getAllByText("2 required tasks left")).toHaveLength(2);
 
   setServedTasks([action, nextAction]);
   await act(() => queryClient.refetchQueries(actionsQuery));
-  await waitFor(() => expect(description()).toBe(""));
-  expect(counts()).toBe(0);
+  await waitFor(() => expect(description()).toBe("1 required task left"));
+  expect(screen.getAllByText("1 required task left")).toHaveLength(2);
 });
 
 it("offers a task assigned after all were said to be done", async () => {

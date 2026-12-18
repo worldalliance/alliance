@@ -12,7 +12,7 @@ export const next = makeAction({
 });
 export const card = () =>
   screen.findByRole("button", {
-    name: nextTaskName({ action: next, optionalLeft: 0 }),
+    name: nextTaskName({ action: next }),
   });
 
 export const noCard = () =>

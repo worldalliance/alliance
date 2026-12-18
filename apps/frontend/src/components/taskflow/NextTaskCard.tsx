@@ -6,7 +6,7 @@ import {
   END_CARD_NAME,
   type NextTask,
   nextTaskName,
-  optionalTasksLeft,
+  tasksLeft,
 } from "@alliance/shared/lib/useNextTask";
 import { type OnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
@@ -290,9 +290,7 @@ export default function NextTaskCard({
             style={{ transition: transition(flowMotion.fade, "opacity") }}
           >
             <span>{taskFlow.nextTask}</span>
-            {optionalTasksLeft(next) ? (
-              <span>{optionalTasksLeft(next)}</span>
-            ) : null}
+            <span>{tasksLeft(next)}</span>
           </p>
         ) : null}
         <div

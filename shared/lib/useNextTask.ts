@@ -12,10 +12,16 @@ import { timeLeft } from "./taskTimeInfo";
 import { useAction } from "./useAction";
 import { useTaskForm } from "./useTaskForm";
 
+/** Which tasks the card counts: required ones while any are left, then optional ones. */
+export enum TasksLeftKind {
+  Required = "required",
+  Optional = "optional",
+}
+
 export interface NextTask {
   action: ActionDto;
-  /** How many optional tasks are still to do, this one included if it is one. */
-  optionalLeft: number;
+  /** How many tasks of `kind` are still to do, this one included. */
+  left: { kind: TasksLeftKind; count: number };
 }
 
 /** A next task as the completion screen offers it. */
@@ -53,12 +59,17 @@ export const offerNext = (
 /** The end card's accessible name, shown when no task is left. */
 export const END_CARD_NAME = `${taskFlow.allTasksCompleted}. ${taskFlow.exit}`;
 
-export const nextTaskName = (next: NextTask): string =>
-  `${taskFlow.nextTask}: ${next.action.name}`;
+export const nextTaskName = ({ action }: Pick<NextTask, "action">): string =>
+  `${taskFlow.nextTask}: ${action.name}`;
 
-/** How many optional tasks are left, as the card says it; null when none are. */
-export const optionalTasksLeft = ({ optionalLeft }: NextTask): string | null =>
-  optionalLeft > 0 ? taskFlow.tasksLeft(optionalLeft) : null;
+const TASKS_LEFT: Record<TasksLeftKind, (count: number) => string> = {
+  [TasksLeftKind.Required]: taskFlow.requiredTasksLeft,
+  [TasksLeftKind.Optional]: taskFlow.optionalTasksLeft,
+};
+
+/** How many tasks are left, as the card says it. */
+export const tasksLeft = ({ left }: NextTask): string =>
+  TASKS_LEFT[left.kind](left.count);
 
 /** What the next-task card shows besides the title it is named by, for screen readers. */
 export const describeNextTask = (next: NextTask): string => {
@@ -69,7 +80,7 @@ export const describeNextTask = (next: NextTask): string => {
       ? withCount(next.action.timeEstimate, "minute")
       : null,
     due ? timeLeft(due.date) : null,
-    optionalTasksLeft(next),
+    tasksLeft(next),
   ]
     .filter(Boolean)
     .join(". ");
@@ -79,11 +90,35 @@ export const describeNextTask = (next: NextTask): string => {
 export const describedNextTaskName = (next: NextTask): string =>
   [nextTaskName(next), describeNextTask(next)].filter(Boolean).join(". ");
 
+enum NextTaskRank {
+  Required = 0,
+  Onboarding = 1,
+  Optional = 2,
+}
+
+const nextTaskRank = (action: ActionDto): NextTaskRank =>
+  isActionOptional(action)
+    ? NextTaskRank.Optional
+    : action.onboarding
+      ? NextTaskRank.Onboarding
+      : NextTaskRank.Required;
+
+/** The tasks page's order, regrouped as required, then onboarding, then optional. */
 const todoAfter = (actions: ActionDto[], finishedActionId: number) =>
-  orderTodoActions(actions).filter(
-    // A staff member's preview of an unpublished task isn't one to do next.
-    (action) => action.id !== finishedActionId && !action.viewer?.staffPreview,
-  );
+  orderTodoActions(actions)
+    .filter(
+      // A staff member's preview of an unpublished task isn't one to do next.
+      (action) =>
+        action.id !== finishedActionId && !action.viewer?.staffPreview,
+    )
+    .sort((a, b) => nextTaskRank(a) - nextTaskRank(b));
+
+const countLeft = (todo: ActionDto[]): NextTask["left"] => {
+  const required = todo.filter((action) => !isActionOptional(action)).length;
+  return required > 0
+    ? { kind: TasksLeftKind.Required, count: required }
+    : { kind: TasksLeftKind.Optional, count: todo.length };
+};
 
 /** The task `offeredId` while it is still to do, else the first one to do. */
 export function nextTask(params: {
@@ -93,9 +128,7 @@ export function nextTask(params: {
 }): NextTask | null {
   const todo = todoAfter(params.actions, params.finishedActionId);
   const action = todo.find(({ id }) => id === params.offeredId) ?? todo[0];
-  return action
-    ? { action, optionalLeft: todo.filter(isActionOptional).length }
-    : null;
+  return action ? { action, left: countLeft(todo) } : null;
 }
 
 type ListAnswers = { loaded: number; failed: number };
