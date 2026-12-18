@@ -40,18 +40,20 @@ const InviteLinkCard = ({
   acceptedLabel,
 }: InviteLinkCardProps) => (
   <div className="flex flex-col gap-y-4">
-    <Card style={CardStyle.WhiteBorder} className="p-0">
-      <Row
-        leading={<IconTile icon={UserCheck} />}
-        title={<p className="text-zinc-600">{acceptedLabel}</p>}
-        trailing={
-          <p className="text-lg font-semibold text-black">{acceptedCount}</p>
-        }
-      />
-    </Card>
-    <Card style={CardStyle.WhiteBorder} className="p-0">
-      <DestinationRow inviteLink={inviteLink} />
-    </Card>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
+        <Row
+          leading={<IconTile icon={UserCheck} />}
+          title={<p className="text-zinc-600">{acceptedLabel}</p>}
+          trailing={
+            <p className="text-lg font-semibold text-black">{acceptedCount}</p>
+          }
+        />
+      </Card>
+      <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
+        <DestinationRow inviteLink={inviteLink} />
+      </Card>
+    </div>
     <Card
       style={CardStyle.WhiteBorder}
       className="items-center gap-y-6 px-6 py-10 text-center"
