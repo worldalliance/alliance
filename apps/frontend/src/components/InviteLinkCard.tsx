@@ -40,7 +40,7 @@ const InviteLinkCard = ({
   acceptedLabel,
 }: InviteLinkCardProps) => (
   <div className="flex flex-col gap-y-4">
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 lg:grid-cols-3">
       <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
         <Row
           leading={<IconTile icon={UserCheck} />}
@@ -52,7 +52,7 @@ const InviteLinkCard = ({
       </Card>
       <Card
         style={CardStyle.WhiteBorder}
-        className="justify-center p-0 lg:order-first"
+        className="justify-center p-0 lg:order-first lg:col-span-2"
       >
         <DestinationRow inviteLink={inviteLink} />
       </Card>
