@@ -192,6 +192,18 @@ function useHeld<T>(params: { value: T | null; holdMs: number }): {
   return { value: value ?? held, leaving: value === null };
 }
 
+/**
+ * Calls `scrollToTop` as a completion screen's last card carries the member
+ * to their tasks page, so it opens at its top as its drawn copy did, wherever
+ * the member had left it.
+ */
+export function useTopOnReturnHome(scrollToTop: () => void) {
+  const { continuingHome } = useTaskFlowReturn();
+  useEffect(() => {
+    if (continuingHome) scrollToTop();
+  }, [continuingHome, scrollToTop]);
+}
+
 /** Ends the move to the tasks page once the member is `onHome`. */
 export function useHomeCover(onHome: boolean) {
   const { clearHome } = useTaskFlowReturn();
