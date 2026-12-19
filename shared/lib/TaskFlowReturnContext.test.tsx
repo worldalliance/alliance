@@ -6,6 +6,7 @@ import {
   useHeldContinuation,
   useReopenLeftTask,
   useTaskFlowReturn,
+  useTopOnReturnHome,
 } from "./TaskFlowReturnContext";
 
 it("remembers the task left mid-flow until it's cleared", () => {
@@ -192,4 +193,22 @@ it("holds the cover's action briefly after the continuation ends", () => {
   act(() => jest.advanceTimersByTime(200));
   expect(hook.result.current.held.actionId).toBeNull();
   jest.useRealTimers();
+});
+
+it("scrolls the tasks page to its top as the last card carries the member there", () => {
+  const scrollToTop = jest.fn();
+  const hook = renderHook(
+    () => {
+      useTopOnReturnHome(scrollToTop);
+      return useTaskFlowReturn();
+    },
+    { wrapper: TaskFlowReturnProvider },
+  );
+  expect(scrollToTop).not.toHaveBeenCalled();
+
+  act(() => hook.result.current.continueHome());
+  expect(scrollToTop).toHaveBeenCalledTimes(1);
+
+  act(() => hook.result.current.clearHome());
+  expect(scrollToTop).toHaveBeenCalledTimes(1);
 });
