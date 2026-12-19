@@ -7,6 +7,7 @@ import {
   type FormDraftDto,
   type SaveFormDraftDto,
 } from "../client";
+import { useDrawnCopy } from "../lib/drawnCopy";
 import { queryKeys } from "../lib/queryKeys";
 import { draftFetchState, type DraftFetchState } from "./draftFetchState";
 
@@ -57,6 +58,7 @@ export function useFormDraftSync(args: {
     edited,
     onSaved,
   } = args;
+  const saves = useDrawnCopy() === null && enabled;
   const [saveFailed, setSaveFailed] = useState(false);
   const [paused, setPaused] = useState(false);
 
@@ -100,7 +102,7 @@ export function useFormDraftSync(args: {
   useEffect(() => {
     // A save before the fetch lands overwrites another device's draft with
     // this one's near-empty state.
-    if (!enabled || !edited || !fetched || paused || formSnapshotId === null)
+    if (!saves || !edited || !fetched || paused || formSnapshotId === null)
       return;
     const timer = setTimeout(() => {
       saveDraft({
@@ -116,7 +118,7 @@ export function useFormDraftSync(args: {
     }, DRAFT_SAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [
-    enabled,
+    saves,
     edited,
     fetched,
     paused,

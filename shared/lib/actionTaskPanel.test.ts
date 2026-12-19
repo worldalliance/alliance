@@ -82,8 +82,11 @@ describe("useTaskFormHandlers", () => {
   it("reports the withdrawal once the server confirms", async () => {
     const { view, onOptOutAction } = renderHandlers(201);
 
-    await act(() => view.result.current.handleAbandonAction(withdrawal));
+    const withdrawn = await act(() =>
+      view.result.current.handleAbandonAction(withdrawal),
+    );
 
+    expect(withdrawn).toBe(true);
     expect(onOptOutAction).toHaveBeenCalled();
     expect(view.result.current.actionError).toBeNull();
   });
@@ -91,8 +94,11 @@ describe("useTaskFormHandlers", () => {
   it("shows an error instead when the withdrawal fails", async () => {
     const { view, onOptOutAction } = renderHandlers(500);
 
-    await act(() => view.result.current.handleAbandonAction(withdrawal));
+    const withdrawn = await act(() =>
+      view.result.current.handleAbandonAction(withdrawal),
+    );
 
+    expect(withdrawn).toBe(false);
     expect(onOptOutAction).not.toHaveBeenCalled();
     expect(view.result.current.actionError).toBe(
       "Something went wrong. Please try again.",

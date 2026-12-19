@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { shareUrlsGetShareLink } from "../client";
+import { useHoldsDrawnCopy } from "../lib/drawnCopy";
 
 export enum ShareLinkTargetKind {
   Action = "action",
@@ -30,7 +31,7 @@ export function shareLinkTargetFromConfig(
 }
 
 export function useShareLink(target: ShareLinkTarget | null | undefined) {
-  return useQuery({
+  const link = useQuery({
     queryKey: ["shareUrlsGetShareLink", target],
     queryFn: async () => {
       if (!target) throw new Error("useShareLink: missing target");
@@ -56,4 +57,6 @@ export function useShareLink(target: ShareLinkTarget | null | undefined) {
     },
     enabled: !!target,
   });
+  useHoldsDrawnCopy(link.isLoading);
+  return link;
 }

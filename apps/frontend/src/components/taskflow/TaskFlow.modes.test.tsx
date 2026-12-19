@@ -17,22 +17,24 @@ import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
-  CLOSE_TIMEOUT,
   DraftSource,
   draftWasRequested,
   holdDraft,
   holdVisibilityContext,
-  openFirstQuestionScreen,
   outputTaskSchema,
   refuseVisibilityContext,
-  renderFlow,
   serveTaskFlow,
   setServedSchema,
-  storedDraftKeys,
   submissionCount,
-  submitFlow,
   taskSchema,
   visibilityContextWasRequested,
+} from "./TaskFlow.server.testing";
+import {
+  CLOSE_TIMEOUT,
+  openFirstQuestionScreen,
+  renderFlow,
+  storedDraftKeys,
+  submitFlow,
 } from "./TaskFlow.testing";
 
 declare const happyDOM: { setURL: (url: string) => void };
@@ -144,7 +146,7 @@ it("shows a live task's begin and withdraw controls without an outline when its 
       <ActionTaskPanelForm
         taskFormId={9}
         onCompleteAction={() => {}}
-        onAbandonAction={() => {}}
+        onAbandonAction={async () => true}
         onFormStarted={() => {}}
         onDeadlinePassed={() => {}}
         action={action}
@@ -193,7 +195,7 @@ it("walks a task the member can't submit read-only, closing from its last screen
       <ActionTaskPanelForm
         taskFormId={9}
         onCompleteAction={null}
-        onAbandonAction={() => {}}
+        onAbandonAction={async () => true}
         onFormStarted={() => {}}
         onDeadlinePassed={() => {}}
         disabled
@@ -242,13 +244,16 @@ it("shows a guest the completion card before completing a public task and redire
     expect(onCompleteAction).not.toHaveBeenCalled();
     expect(window.location.pathname).toBe("/actions/1");
     expect(
-      screen.queryByRole("button", { name: taskFlow.inviteFriend }),
+      screen.queryByRole("link", { name: taskFlow.inviteFriend }),
     ).toBeNull();
     expect(
       screen.getByText(taskFlow.completeUpdate).nextElementSibling,
     ).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: taskFlow.closeTask }));
+    const closes = screen.getAllByRole("button", { name: taskFlow.closeTask });
+    expect(closes).toHaveLength(2);
+    const [headerClose] = closes;
+    fireEvent.click(headerClose);
     await waitFor(() => expect(onCompleteAction).toHaveBeenCalledTimes(1), {
       timeout: CLOSE_TIMEOUT,
     });
@@ -345,7 +350,7 @@ it("offers a referred guest signup in place of an invite, completing the task on
   });
   await submitFlow();
   expect(
-    screen.queryByRole("button", { name: taskFlow.inviteFriend }),
+    screen.queryByRole("link", { name: taskFlow.inviteFriend }),
   ).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: taskFlow.joinAlliance }));
@@ -361,7 +366,7 @@ it("offers a guest on a public task no withdraw", async () => {
       <ActionTaskPanelForm
         taskFormId={9}
         onCompleteAction={() => {}}
-        onAbandonAction={() => {}}
+        onAbandonAction={async () => true}
         onFormStarted={() => {}}
         onDeadlinePassed={() => {}}
         publicAction

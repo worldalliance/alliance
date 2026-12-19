@@ -1,5 +1,6 @@
 import { KORA_PROJECT_PATH, KoraReviewPhase } from "@alliance/common/kora";
 import type { KoraReviewStateDto } from "@alliance/shared/client";
+import { koraIntroSeenKey } from "@alliance/shared/lib/koraIntro";
 import { cn } from "@alliance/shared/styles/util";
 import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
 import { href, Navigate, useNavigate } from "react-router";
@@ -13,7 +14,7 @@ import { socialPreviewMeta } from "../../../lib/socialPreviewMeta";
 import { NAV_HEIGHT } from "../../../site/Navbar";
 import { SiteRoot } from "../../../site/PageShell";
 import { SITE_COL } from "../../../site/ui";
-import KoraIntroGate, { koraIntroSeenKey } from "../../KoraActionIntro";
+import KoraIntroGate from "../../KoraActionIntro";
 import TaskFlowHeader from "../../taskflow/TaskFlowHeader";
 import { REVIEW_COPY } from "./copy";
 import { KoraNavbar } from "./KoraNavbar";

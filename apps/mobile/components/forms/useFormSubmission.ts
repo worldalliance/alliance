@@ -13,7 +13,10 @@ import {
 } from "@alliance/shared/forms/submitOutcome";
 import { type useFormValidation } from "@alliance/shared/forms/useFormValidation";
 import { type SourceHistories } from "@alliance/shared/forms/useVariableSourceHistories";
-import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
+import {
+  type ActionWithdrawal,
+  type WithdrawFromAction,
+} from "@alliance/shared/lib/actionTaskPanel";
 import { useState } from "react";
 import { DEVICE_TYPE } from "./deviceType";
 import { submitForm } from "./submitForm";
@@ -44,7 +47,7 @@ export function useFormSubmission({
   readOnly: boolean;
   uploadingImages: boolean;
   onSubmit: ((data: SubmitFormDto) => Promise<boolean>) | null;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
   formSnapshotId: number | null;
   actionId: number;
   schema: FormSchema;
@@ -110,17 +113,27 @@ export function useFormSubmission({
     }
   };
 
-  const handleAbandon = (choice: Omit<ActionWithdrawal, "partialFormData">) => {
+  const handleAbandon = async (
+    choice: Omit<ActionWithdrawal, "partialFormData">,
+  ): Promise<boolean> => {
+    if (submitting) return false;
     if (formSnapshotId === null) {
       throw new Error(
         "FormRenderer: formSnapshotId is required to abandon a form",
       );
     }
+    setSubmitting(true);
     pauseSyncing();
-    onAbandonAction?.({
-      ...choice,
-      partialFormData: payloadFor(formData, formSnapshotId),
-    });
+    try {
+      const withdrawn = await onAbandonAction?.({
+        ...choice,
+        partialFormData: payloadFor(formData, formSnapshotId),
+      });
+      if (!withdrawn) resumeSyncing();
+      return withdrawn ?? false;
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return { submitting, submit, handleAbandon };

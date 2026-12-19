@@ -9,6 +9,14 @@ import "node:timers";
 
 GlobalRegistrator.register();
 
+// happy-dom has no Web Animations API; a no-op stands in for animations that
+// only decorate, such as a hint's bob.
+if (!("animate" in Element.prototype)) {
+  Object.defineProperty(Element.prototype, "animate", {
+    value: () => ({ cancel: () => {}, finished: Promise.resolve() }),
+  });
+}
+
 // A failed matcher prints what it received, and bun's default inspection of a
 // node walks its document, window and React fibers: megabytes of text and
 // seconds of CPU, enough to carry a waitFor retry past the test timeout.

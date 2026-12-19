@@ -1,5 +1,5 @@
 import { FORMULA_SOURCES_CHANGED_REASON } from "@alliance/common/forms/formula-options";
-import { pickForCount } from "@alliance/common/plural";
+import { forCount, pickForCount } from "@alliance/common/plural";
 import type { AutomaticInviteReason } from "./inviteUtils";
 
 export const noTasksToDoRightNow = "No tasks to do right now";
@@ -357,9 +357,17 @@ export const taskFlow = {
     "We'll share a progress update on this project with all members in the coming weeks.",
   closeTask: "Close task",
   taskDetails: "Details",
-  viewTasks: "View tasks",
   progressSaved: "Progress auto-saved",
-  inviteFriend: "Invite a friend",
+  inviteFriend: "Invite friends",
+  /** Labels the next task's card on the completion screen. */
+  nextTask: "Next task",
+  requiredTasksLeft: (count: number) =>
+    `${count} required ${forCount(count, "task")} left`,
+  optionalTasksLeft: (count: number) =>
+    `${count} optional ${forCount(count, "task")} left`,
+  swipeUp: "Swipe up",
+  allTasksCompleted: "All tasks completed",
+  exit: "Exit",
   joinAlliance: "Join the Alliance",
 } as const;
 

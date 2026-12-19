@@ -11,23 +11,21 @@ import {
 } from "@alliance/shared/forms/postedOutput";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import {
+  flowInputsSettled,
   FlowStage,
   TASK_FLOW_MODE_RULES,
   type TaskFlowMode,
   useTaskFlow,
 } from "@alliance/shared/forms/useTaskFlow";
-import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
+import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
+import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  router,
-  useIsFocused,
-  useLocalSearchParams,
-  usePathname,
-} from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
@@ -36,6 +34,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -43,6 +42,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../lib/AuthContext";
 import { colors } from "../../lib/style/colors";
+import { useTaskFlowExits } from "../../lib/useTaskFlowExits";
 import { formBlockedView } from "../forms/FormElements";
 import { useMobileFormState } from "../forms/useMobileFormState";
 import WithdrawalModal from "../forms/WithdrawalModal";
@@ -73,7 +73,7 @@ type TaskFlowProps = {
   reloadSourceHistories: number;
   onCompleteAction: () => void;
   onFormStarted: () => void;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
 };
 
 /**
@@ -139,10 +139,10 @@ export default function TaskFlow({
     mode,
     form,
     position,
-    onExit: () => void close(),
+    onExit: () => void dismiss(),
   });
+  useHoldsDrawnCopy(flow.outline === null);
   const isFocused = useIsFocused();
-  const pathname = usePathname();
   const { id: pageActionId } = useLocalSearchParams<{ id?: string }>();
   const onTaskPage = pageActionId === String(action.id);
   const { leaveTask } = useTaskFlowReturn();
@@ -158,18 +158,22 @@ export default function TaskFlow({
     return () => placeWithdraw(null);
   }, [placeWithdraw, cardCanWithdraw, openWithdraw]);
 
-  useReopenLeftTask({
+  const opensInPlace = useReopenLeftTask({
     actionId: action.id,
     onTaskPage: isFocused && onTaskPage,
     ready: position.loaded && form.visibilitySettled,
+    continueReady: flowInputsSettled(form),
     begin: flow.begin,
+    onContinued: () => onContinued(),
   });
 
   const { height } = useWindowDimensions();
   const offset = useSharedValue(1);
   const opacity = useSharedValue(1);
+  const panelOpacity = useSharedValue(1);
   const panelStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: offset.value * height }],
+    opacity: panelOpacity.value,
   }));
   const completeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
   const shown = flow.stage !== FlowStage.Closed;
@@ -180,18 +184,31 @@ export default function TaskFlow({
     entered.current = false;
     offset.value = 1;
     opacity.value = 1;
-  }, [shown, offset, opacity]);
+    panelOpacity.value = 1;
+  }, [shown, offset, opacity, panelOpacity]);
   // Starts on the panel's first layout: the modal shows its content a few
   // frames after opening, which would hide the curve's fastest frames.
   const enter = () => {
     if (entered.current) return;
     entered.current = true;
+    if (opensInPlace.current) {
+      // Fades in over the cover the previous task's panel left behind.
+      opensInPlace.current = false;
+      offset.value = 0;
+      panelOpacity.value = 0;
+      void animateTo({
+        value: panelOpacity,
+        to: 1,
+        motion: flowMotion.recolor,
+      });
+      return;
+    }
     void animateTo({ value: offset, to: 0, motion: flowMotion.expand });
   };
 
   const closing = useRef(false);
   // A submit that lands mid-close would complete the task behind a closed flow.
-  const close = async (then?: () => void) => {
+  const close = async (then: () => void) => {
     if (closing.current || form.submitting) return;
     closing.current = true;
     if (flow.stage === FlowStage.Complete) {
@@ -200,13 +217,28 @@ export default function TaskFlow({
     await animateTo({ value: offset, to: 1, motion: flowMotion.collapse });
     closing.current = false;
     flow.close();
-    then?.();
+    then();
   };
-  const finish = (then?: () => void) =>
-    close(() => {
-      if (records) onCompleteAction();
-      then?.();
-    });
+  const {
+    dismiss,
+    finish,
+    openTask,
+    goHome,
+    onContinued,
+    takeContinued,
+    onWithdrawal,
+  } = useTaskFlowExits({
+    complete: flow.stage === FlowStage.Complete,
+    onComplete: records ? onCompleteAction : null,
+    close,
+    closeNow: flow.close,
+    isClosing: () => closing.current,
+  });
+  const next = useNextTask({
+    finishedActionId: action.id,
+    loads: flow.stage !== FlowStage.Closed && isAuthenticated && records,
+    complete: flow.stage === FlowStage.Complete,
+  });
 
   // A submit in flight lands on the completion screen, so leaving waits for it.
   const { stage, close: closeFlow } = flow;
@@ -215,7 +247,8 @@ export default function TaskFlow({
     if (form.submitting || closing.current) return;
     closeFlow();
     if (stage !== FlowStage.Complete) {
-      if (onTaskPage) leaveTask(action.id);
+      const continued = takeContinued();
+      if (onTaskPage) leaveTask({ actionId: action.id, continued });
     } else if (records) onCompleteAction();
   }, [
     isFocused,
@@ -227,6 +260,7 @@ export default function TaskFlow({
     onTaskPage,
     action.id,
     leaveTask,
+    takeContinued,
   ]);
 
   const blocked = formBlockedView(form);
@@ -270,12 +304,18 @@ export default function TaskFlow({
                   : { formId, answers: flow.submittedAnswers ?? {} },
               })}
               user={user}
-              onClose={() =>
+              onClose={() => void dismiss()}
+              actionId={action.id}
+              onGoHome={goHome}
+              onOpenTaskPage={() =>
                 void finish(
-                  pathname === "/" ? undefined : () => router.navigate("/"),
+                  onTaskPage
+                    ? undefined
+                    : () => router.push(`/actions/${action.id}`),
                 )
               }
               onInvite={() => router.push("/invites")}
+              next={offerNext(next, openTask)}
             />
           </Animated.View>
         );
@@ -291,10 +331,12 @@ export default function TaskFlow({
         onClose={() => setWithdrawOpen(false)}
         disabled={form.submitting}
         onWithdraw={(withdrawal) => {
-          form.handleAbandon(withdrawal);
-          position.clear();
           setWithdrawOpen(false);
-          flow.close();
+          if (form.submitting) return;
+          void form.handleAbandon(withdrawal).then((withdrawn) => {
+            if (withdrawn) position.clear();
+            onWithdrawal(withdrawn);
+          });
         }}
       />
     ) : null;
@@ -316,7 +358,7 @@ export default function TaskFlow({
                 readOnly ? FlowButtonKind.Secondary : FlowButtonKind.Primary
               }
               onPress={flow.begin}
-              loading={!position.loaded}
+              loading={!position.loaded || form.submitting}
               title={flow.beginLabel}
               iconRight={ArrowRight}
               className="flex-1"
@@ -340,35 +382,38 @@ export default function TaskFlow({
         visible={shown}
         transparent
         animationType="none"
-        onRequestClose={() =>
-          void (flow.stage === FlowStage.Complete ? finish() : close())
-        }
+        onRequestClose={() => void dismiss()}
       >
-        <Animated.View
-          className="flex-1 bg-white"
-          style={panelStyle}
-          onLayout={enter}
-        >
-          {flow.open ? (
-            <>
-              <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
-                <ProgressBar
-                  percentage={flow.progress}
-                  fillTiming={PROGRESS_TIMING}
+        {/* A modal is outside the app's gesture root on Android. */}
+        <GestureHandlerRootView className="flex-1">
+          <Animated.View
+            className="flex-1 bg-white"
+            style={panelStyle}
+            onLayout={enter}
+          >
+            {flow.open ? (
+              <>
+                <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
+                  <ProgressBar
+                    percentage={flow.progress}
+                    fillTiming={PROGRESS_TIMING}
+                  />
+                </View>
+                <TaskFlowHeader
+                  onClose={() => void dismiss()}
+                  disabled={form.submitting}
+                  progressSaved={
+                    blocked === null && !form.saveFailed && flow.progressSaved
+                  }
+                  onWithdraw={
+                    withdraw && blocked === null ? openWithdraw : null
+                  }
                 />
-              </View>
-              <TaskFlowHeader
-                onClose={() => void close()}
-                disabled={form.submitting}
-                progressSaved={
-                  blocked === null && !form.saveFailed && flow.progressSaved
-                }
-                onWithdraw={withdraw && blocked === null ? openWithdraw : null}
-              />
-            </>
-          ) : null}
-          <View className="flex-1">{renderStage()}</View>
-        </Animated.View>
+              </>
+            ) : null}
+            <View className="flex-1">{renderStage()}</View>
+          </Animated.View>
+        </GestureHandlerRootView>
         {withdrawalModal(withdrawOpen && shown)}
       </Modal>
     </View>

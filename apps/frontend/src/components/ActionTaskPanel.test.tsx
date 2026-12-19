@@ -6,6 +6,7 @@ import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowComplet
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import { AuthContext } from "../lib/AuthContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import ActionTaskPanel, { type ActionTaskPanelProps } from "./ActionTaskPanel";
+import { stubTasksHomePreview } from "./taskflow/TasksHomePreview.testing";
 
 // Only the form and location fetches are routed, so a submit or guest-draft request fails the test.
 const api = serveApi(
@@ -41,6 +43,7 @@ const api = serveApi(
 );
 
 beforeEach(() => localStorage.clear());
+stubTasksHomePreview();
 
 const typeName = async () => {
   fireEvent.click(await screen.findByRole("button", { name: taskFlow.begin }));
@@ -83,7 +86,7 @@ const renderPanel = (
   );
 
 describe("ActionTaskPanel in staff preview", () => {
-  it("runs staff through the form to the completion card without submitting, keeping it, or tracking a form start", async () => {
+  it("runs staff through the form to the completion card without submitting, keeping it, tracking a form start, or saying their tasks are done", async () => {
     const onCompleteAction = jest.fn();
     const captureEvent = jest.spyOn(analyticsModule, "captureEvent");
     renderPanel({
@@ -106,6 +109,14 @@ describe("ActionTaskPanel in staff preview", () => {
       await screen.findByRole("heading", { name: taskFlow.complete }),
     ).toBeTruthy();
     expect(onCompleteAction).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+    expect(screen.queryByText("View tasks")).toBeNull();
+    expect(
+      screen.getAllByRole("link", { name: taskFlow.inviteFriend }),
+    ).toHaveLength(1);
+    expect(
+      screen.getAllByRole("button", { name: taskFlow.closeTask }),
+    ).toHaveLength(1);
     expect(localStorage.length).toBe(0);
     expect(captureEvent).not.toHaveBeenCalledWith(
       AnalyticsEvent.FormStarted,
@@ -119,6 +130,7 @@ describe("ActionTaskPanel past the deadline", () => {
     api.alsoServing({
       "GET /tasks/draft/:id": () => Response.json({}),
       "GET /tasks/formDraft/:id": () => Response.json({}),
+      "GET /actions/loggedIn": () => Response.json([]),
       "POST /tasks/submitForm/:id": () =>
         Response.json(
           { statusCode: 403, message: MEMBER_ACTION_DEADLINE_PASSED },

@@ -1,13 +1,18 @@
 import { MEMBER_ACTION_DEADLINE_PASSED } from "@alliance/common/actionActivity";
+import { AnalyticsEvent } from "@alliance/common/analytics";
 import * as actionsListPageModule from "@alliance/shared/lib/actionsListPage";
 import { dismissActionErrorMessage } from "@alliance/shared/lib/actionsListPage";
 import type { ActionWithAwayStatus } from "@alliance/shared/lib/actionUtils";
+import * as analyticsModule from "@alliance/shared/lib/analytics";
+import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import {
   makeAction,
   makeEvent,
   makeViewer,
 } from "@alliance/shared/lib/testFixtures";
 import * as aggregateViewsModule from "@alliance/shared/lib/useTaskFormAggregateViews";
+import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -19,6 +24,7 @@ import * as homeFeedModule from "../../components/HomeFeed";
 import * as homeUpdatesCarouselModule from "../../components/HomeUpdatesCarousel";
 import * as homeUpdatesSidebarModule from "../../components/HomeUpdatesSidebar";
 import { type LoadFailure } from "../../components/LoadFailed";
+import TasksHomePreview from "../../components/taskflow/TasksHomePreview";
 import { AuthContext } from "../../lib/AuthContext";
 import * as taskActionsDataModule from "../../lib/useTaskActionsData";
 import * as utilsModule from "../../lib/utils";
@@ -78,22 +84,92 @@ const deadlineInDays = (days: number) => [
   }),
 ];
 
-const renderHomePage = () =>
+const renderHomePage = (page = <HomePage />, queryClient = new QueryClient()) =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <MemoryRouter>
         <AuthContext.Provider
           value={authValue({
             user: { ...testAuthUser, hasActiveContract: true },
           })}
         >
-          <ToastProvider>
-            <HomePage />
-          </ToastProvider>
+          <SiteAppProvider>
+            <ToastProvider>{page}</ToastProvider>
+          </SiteAppProvider>
         </AuthContext.Provider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
+
+describe("HomePage shared links", () => {
+  it("counts a shared link's visit on the page itself, but not in a copy of it", () => {
+    const sid = jest.spyOn(utilsModule, "useSidFromParams");
+    renderHomePage(
+      <TasksHomePreview copy={DrawnCopy.First} completedActionId={1} />,
+    );
+    expect(sid).not.toHaveBeenCalled();
+    renderHomePage();
+    expect(sid).toHaveBeenCalled();
+  });
+});
+
+describe("a copy of HomePage", () => {
+  it("tracks no view of a follow-up form the page itself would, nor saves a draft of it", async () => {
+    const capture = jest.spyOn(analyticsModule, "captureEvent");
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity } },
+    });
+    queryClient.setQueryData(queryKeys.taskForm(131), {
+      id: 131,
+      title: "Follow-up",
+      formSnapshotId: 1,
+      schema: {
+        pages: [
+          {
+            id: "p1",
+            fields: [{ id: "n", type: "input", kind: "text", label: "Note" }],
+          },
+        ],
+        outputViews: [],
+      },
+    });
+    actions = [
+      makeAction({
+        id: 11,
+        viewer: makeViewer({ relation: "completed" }),
+        followUpForms: [
+          {
+            id: 31,
+            name: "Follow-up",
+            startDate: "2020-01-01T00:00:00.000Z",
+            endDate: null,
+            instructions: null,
+            actionId: 11,
+            formId: 131,
+          },
+        ],
+      }),
+    ];
+    const viewed = () =>
+      capture.mock.calls.filter(
+        ([event]) => event === AnalyticsEvent.FormPageViewed,
+      ).length;
+    localStorage.clear();
+
+    const copy = renderHomePage(
+      <TasksHomePreview copy={DrawnCopy.First} completedActionId={null} />,
+      queryClient,
+    );
+    await screen.findByLabelText("Note");
+    expect(viewed()).toBe(0);
+    expect(localStorage.length).toBe(0);
+    copy.unmount();
+
+    renderHomePage(<HomePage />, queryClient);
+    await screen.findByLabelText("Note");
+    expect(viewed()).toBe(1);
+  });
+});
 
 describe("HomePage task list", () => {
   it("lists the upcoming tasks when every task sits past the current week", () => {

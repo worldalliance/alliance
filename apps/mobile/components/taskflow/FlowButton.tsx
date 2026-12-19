@@ -29,16 +29,6 @@ const KINDS: Record<
     textClassName: "text-black",
     contentColor: "#000",
   },
-  [FlowButtonKind.Inverse]: {
-    className: "h-11 rounded-md bg-white px-4",
-    textClassName: "text-zinc-900",
-    contentColor: "#18181b",
-  },
-  [FlowButtonKind.InverseSecondary]: {
-    className: "h-11 rounded-md bg-navy px-4",
-    textClassName: "text-white",
-    contentColor: colors.white,
-  },
   [FlowButtonKind.Icon]: {
     className: "h-9 w-9 rounded-full bg-zinc-100",
     textClassName: "",

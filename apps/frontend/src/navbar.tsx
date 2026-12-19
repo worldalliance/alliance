@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Outlet, useNavigation } from "react-router";
 import NavbarTopBar from "./components/NavbarTopBar";
 import NavbarVertical from "./components/NavbarVertical";
+import TaskFlowContinueCover from "./components/taskflow/TaskFlowContinueCover";
 import { RefreshNotificationsOnOpening } from "./lib/linkOpenings";
 import {
   NavbarOptionsProvider,
@@ -75,6 +76,7 @@ function Navbar() {
         )}
       </NavbarMain>
       <Walkthrough />
+      <TaskFlowContinueCover />
     </NavbarOptionsProvider>
   );
 }
