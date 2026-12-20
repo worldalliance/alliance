@@ -1,3 +1,4 @@
+import { WAITLIST_PATH } from "@alliance/common/waitlist";
 /**
  * The long-form public pages, as markdown. Copy is the copy the site already
  * served; only its setting has changed.
@@ -276,7 +277,7 @@ We define "the Alliance" as the body of our members, not as any legal entity.
     id: "how-do-i-join",
     question: "How do I join the Alliance?",
     answer: `
-Membership is currently by invitation only. You can [join the waitlist](/projects/democratic-grantmaking-26), and we will email you when you can join.
+Membership is currently by invitation only. You can [join the waitlist](${WAITLIST_PATH}), and we will email you when you can join.
 `,
   },
   {

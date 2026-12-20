@@ -63,7 +63,7 @@ afterEach(() => {
 const renderForm = () =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter initialEntries={["/projects/democratic-grantmaking-26"]}>
+      <MemoryRouter initialEntries={["/projects/democratic-grantmaking-27"]}>
         <InviteSessionProvider>
           <WaitlistSignupForm />
         </InviteSessionProvider>
@@ -148,7 +148,7 @@ test("forgets the tab's invitation even when the form leaves mid-request", async
   const client = new QueryClient();
   const tree = (showForm: boolean) => (
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/projects/democratic-grantmaking-26"]}>
+      <MemoryRouter initialEntries={["/projects/democratic-grantmaking-27"]}>
         <InviteSessionProvider>
           {showForm && <WaitlistSignupForm />}
         </InviteSessionProvider>

@@ -1,6 +1,7 @@
 import { TRACKING_PARAM } from "@alliance/common/linkOpening";
 import { isAllianceAppHostname } from "@alliance/common/url";
 import {
+  WAITLIST_FORMER_PATH,
   WAITLIST_PATH,
   WAITLIST_REFERRER_PARAM,
 } from "@alliance/common/waitlist";
@@ -31,7 +32,7 @@ const isTrackedHostname = (hostname: string): boolean =>
 
 // A share link is passed on, so its openings aren't the recipient's.
 const isShareLink = (url: URL): boolean =>
-  url.pathname === WAITLIST_PATH &&
+  [WAITLIST_PATH, WAITLIST_FORMER_PATH].includes(url.pathname) &&
   url.searchParams.has(WAITLIST_REFERRER_PARAM);
 
 export function tagUrl(params: { url: string; trackingId: string }): string {

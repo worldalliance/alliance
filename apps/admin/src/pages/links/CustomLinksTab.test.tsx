@@ -19,7 +19,7 @@ const flyer: CustomLinkDto = {
   id: 1,
   label: "Printed flyer",
   slug: "100k",
-  destination: "/projects/democratic-grantmaking-26?link=flyer",
+  destination: "/projects/democratic-grantmaking-27?link=flyer",
   visits: 7,
   createdAt: "2026-10-01T00:00:00.000Z",
   updatedAt: "2026-10-01T00:00:00.000Z",
@@ -169,7 +169,7 @@ const editField = async (label: string, value: string) => {
 
 test("saves an edited destination while preserving its query", async () => {
   renderPage();
-  const destination = "/projects/democratic-grantmaking-26?link=new-flyer";
+  const destination = "/projects/democratic-grantmaking-27?link=new-flyer";
   await editField("Destination", destination);
   await waitFor(() => expect(stored[0].destination).toBe(destination));
   expect(writes).toEqual([{ destination }]);

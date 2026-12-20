@@ -1,7 +1,7 @@
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { loader } from "./CustomLinkRedirect";
 
-let destination = "/projects/democratic-grantmaking-26?link=flyer#join";
+let destination = "/projects/democratic-grantmaking-27?link=flyer#join";
 let status = 200;
 let unavailable = false;
 let arrivals = 0;
@@ -20,7 +20,7 @@ serveApi(
 );
 
 beforeEach(() => {
-  destination = "/projects/democratic-grantmaking-26?link=flyer#join";
+  destination = "/projects/democratic-grantmaking-27?link=flyer#join";
   status = 200;
   unavailable = false;
   arrivals = 0;
@@ -33,7 +33,7 @@ const follow = (query = "") =>
   });
 
 test("preserves incoming parameters on a site redirect", async () => {
-  destination = "/projects/democratic-grantmaking-26";
+  destination = "/projects/democratic-grantmaking-27";
   expect((await follow("?link=BLABBITY")).headers.get("Location")).toBe(
     `${destination}?link=BLABBITY`,
   );
@@ -41,12 +41,12 @@ test("preserves incoming parameters on a site redirect", async () => {
 });
 
 test("merges parameters with incoming values taking precedence", async () => {
-  destination = "/projects/democratic-grantmaking-26?link=saved&tab=about#join";
+  destination = "/projects/democratic-grantmaking-27?link=saved&tab=about#join";
   const response = await follow(
     "?link=BLABBITY&tag=one&tag=two&empty=&q=a%26b",
   );
   expect(response.headers.get("Location")).toBe(
-    "/projects/democratic-grantmaking-26?tab=about&link=BLABBITY&tag=one&tag=two&empty=&q=a%26b#join",
+    "/projects/democratic-grantmaking-27?tab=about&link=BLABBITY&tag=one&tag=two&empty=&q=a%26b#join",
   );
 });
 
@@ -56,9 +56,9 @@ test.each([
   "https://worldalliance.org",
   "https://staging.thealliance.org",
 ])("preserves parameters for an absolute site URL on %s", async (origin) => {
-  destination = `${origin}/projects/democratic-grantmaking-26#join`;
+  destination = `${origin}/projects/democratic-grantmaking-27#join`;
   expect((await follow("?link=BLABBITY")).headers.get("Location")).toBe(
-    "/projects/democratic-grantmaking-26?link=BLABBITY#join",
+    "/projects/democratic-grantmaking-27?link=BLABBITY#join",
   );
 });
 

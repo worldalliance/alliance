@@ -153,7 +153,7 @@ test("offers the waitlist to a fresh tab with no code", async () => {
   const join = await screen.findByRole("link", { name: "Join" });
   await waitFor(() =>
     expect(join.getAttribute("href")).toBe(
-      "/projects/democratic-grantmaking-26",
+      "/projects/democratic-grantmaking-27",
     ),
   );
   expect(screen.queryByRole("link", { name: "Accept invite" })).toBeNull();

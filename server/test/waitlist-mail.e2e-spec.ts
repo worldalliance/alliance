@@ -95,10 +95,10 @@ describe("Waitlist mail (e2e)", () => {
           recipient: email,
           emailType: EmailType.WaitlistConfirmation,
           url: expect.stringContaining(
-            `/projects/democratic-grantmaking-26?ref=${code}`,
+            `/projects/democratic-grantmaking-27?ref=${code}`,
           ),
           ownUrl: expect.stringContaining(
-            `/projects/democratic-grantmaking-26?link=${code}`,
+            `/projects/democratic-grantmaking-27?link=${code}`,
           ),
           unsubscribeUrl: expect.stringContaining(
             `/waitlist/unsubscribe?token=${entry.unsubscribeToken}`,

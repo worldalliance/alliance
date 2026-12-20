@@ -49,7 +49,7 @@ const renderForm = (search = "", client = new QueryClient()) => {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter
-        initialEntries={[`/projects/democratic-grantmaking-26${search}`]}
+        initialEntries={[`/projects/democratic-grantmaking-27${search}`]}
       >
         <InviteSessionProvider>
           <WaitlistSignupForm />
@@ -90,7 +90,7 @@ test("submits without reason or commitment and shows the personal link", async (
   ]);
   const link = screen.getByLabelText<HTMLInputElement>("Your personal link");
   expect(link.value).toMatch(
-    /\/projects\/democratic-grantmaking-26\?ref=abc123$/,
+    /\/projects\/democratic-grantmaking-27\?ref=abc123$/,
   );
 });
 

@@ -115,7 +115,7 @@ it("copies the referral link", async () => {
 
   await screen.findByText("Copied referral link");
   expect(writeText).toHaveBeenCalledWith(
-    "https://site.test/projects/democratic-grantmaking-26?ref=share7",
+    "https://site.test/projects/democratic-grantmaking-27?ref=share7",
   );
 });
 
@@ -127,7 +127,7 @@ it("shows the referral link and says when copying fails", async () => {
 
   const link = screen.getByLabelText<HTMLInputElement>("Referral link");
   expect(link.value).toBe(
-    "https://site.test/projects/democratic-grantmaking-26?ref=share7",
+    "https://site.test/projects/democratic-grantmaking-27?ref=share7",
   );
   fireEvent.click(screen.getByRole("button", { name: "Copy referral link" }));
   await screen.findByText(/Couldn't copy/);

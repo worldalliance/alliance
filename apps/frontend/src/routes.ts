@@ -1,5 +1,9 @@
 import { KORA_PROJECT_PATH, KORA_REVIEW_PATH } from "@alliance/common/kora";
-import { WAITLIST_UNSUBSCRIBE_PATH } from "@alliance/common/waitlist";
+import {
+  WAITLIST_FORMER_PATH,
+  WAITLIST_PATH,
+  WAITLIST_UNSUBSCRIBE_PATH,
+} from "@alliance/common/waitlist";
 import {
   type RouteConfig,
   index,
@@ -28,9 +32,10 @@ export default [
   route("/progress/projects/:slug", "pages/static/ProgressProjectRedirect.tsx"),
   route("/progress/:slug", "pages/static/ProgressPostPage.tsx"),
   route(
-    "/projects/democratic-grantmaking-26",
+    WAITLIST_PATH,
     "components/projects/democratic-grantmaking-26/DemocraticGrantmaking26.tsx",
   ),
+  route(WAITLIST_FORMER_PATH, "pages/static/WaitlistFormerPathRedirect.tsx"),
   route(
     KORA_PROJECT_PATH,
     "components/projects/safer-chatbots-for-children-26/SaferChatbotsForChildren26.tsx",

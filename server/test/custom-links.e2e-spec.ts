@@ -20,7 +20,7 @@ describe("Custom links (e2e)", () => {
   const fields = {
     label: "Printed flyer",
     slug: "100k",
-    destination: "/projects/democratic-grantmaking-26?link=flyer#join",
+    destination: "/projects/democratic-grantmaking-27?link=flyer#join",
   };
   const create = (body = fields) =>
     request(server())

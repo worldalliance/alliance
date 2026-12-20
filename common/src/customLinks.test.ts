@@ -3,7 +3,7 @@ import { customLinkFieldsSchema } from "./customLinks";
 const fields = {
   label: "Flyer",
   slug: "100k",
-  destination: "/projects/democratic-grantmaking-26?link=flyer#join",
+  destination: "/projects/democratic-grantmaking-27?link=flyer#join",
 };
 
 test("accepts a readable path and preserves destination attribution", () => {
@@ -16,7 +16,7 @@ test.each([
   "https://example.com/join?ref=flyer",
   "/",
   "/join?link=flyer",
-  "https://thealliance.org/projects/democratic-grantmaking-26?link=flyer",
+  "https://thealliance.org/projects/democratic-grantmaking-27?link=flyer",
 ])("accepts destination %s", (destination) => {
   expect(
     customLinkFieldsSchema.safeParse({ ...fields, destination }).success,

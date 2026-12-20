@@ -28,6 +28,7 @@ describe("tag links", () => {
       "https://www.youtube.com/watch?v=x",
       "https://admin.thealliance.org/x",
       "mailto:someone@example.org",
+      "https://app.example.org/projects/democratic-grantmaking-27?ref=code",
       "https://app.example.org/projects/democratic-grantmaking-26?ref=code",
     ]) {
       expect(tagUrl({ url, trackingId })).toBe(url);
