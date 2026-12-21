@@ -1,0 +1,5 @@
+# Decisions
+
+- **Observe a zero-width probe, not the header.** `NavbarVertical`'s observer writes `--nav-width` while the nav animates its width (the task flow's immersive collapse on `/tasks` and `/actions/:id`). The top bar is a sibling at the same tree depth whose `left` follows that variable, so observing its border box made it resize during delivery, and the browser skipped it and raised the loop error each frame. The probe (`absolute inset-y-0 left-0 w-0` inside the fixed header) has a constant width and spans the header's padding box, which equals its border box because the header has no border, so it still reacts to height changes such as the impersonation bar's padding. Evidence: EVIDENCE.md, "Standalone repro".
+- **Rejected: deferring the `--nav-width` write to `requestAnimationFrame`.** It would leave the top bar and main content a frame behind the nav during its animation, which `NavbarVertical` observes the nav directly to avoid.
+- **Rejected: dropping the error in PostHog's `before_send`.** It hides the symptom; the fix removes the cause.
