@@ -1,10 +1,13 @@
 import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
+  SWIPE_HINT_KEY,
+  useIntroHint,
+} from "@alliance/shared/lib/useIntroHint";
+import {
   leadsHome,
   type NoNextTask,
   type OfferedTask,
 } from "@alliance/shared/lib/useNextTask";
-import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { type ReactNode, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -48,7 +51,7 @@ export default function CompletionSurface({
   // Whether the page the card leads to has drawn. Each page takes back its own report as it goes.
   const [drawn, setDrawn] = useState(false);
   // Here rather than in the card, so a card that replaces another keeps it.
-  const hint = useOnceHint({
+  const hint = useIntroHint({
     key: SWIPE_HINT_KEY,
     storage: AsyncStorage,
     enabled: drawn,
