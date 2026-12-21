@@ -202,9 +202,6 @@ export const inviteLinkCopy = {
   linkUnavailable: "Your invite link is not available.",
   copy: "Copy link",
   copied: "Link copied",
-  joins: (group: string) => `People who join through your link join ${group}.`,
-  staffAssigned:
-    "People who join through your link are placed in a group by the Alliance team.",
   staffAssignedShort: "Chosen by the Alliance team",
   destinationFailed: "Couldn't load which group your link fills.",
   pickerLabel: "Invite them to the",

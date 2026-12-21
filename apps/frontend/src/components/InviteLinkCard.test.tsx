@@ -52,7 +52,6 @@ const Harness = () => (
     link="https://example.test/?ref=abc"
     inviteLink={useInviteLink()}
     acceptedCount="2"
-    acceptedLabel="Accepted invites"
   />
 );
 

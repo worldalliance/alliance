@@ -13,14 +13,15 @@ import { useCallback, useMemo, useState } from "react";
 import { Alert, RefreshControl, View } from "react-native";
 import AmbassadorInviteGoalCard from "../../components/AmbassadorInviteGoalCard";
 import CreateGroupModal from "../../components/groups/CreateGroupModal";
+import InviteDestinationCard from "../../components/InviteDestinationCard";
 import InviteLinkCard from "../../components/InviteLinkCard";
+import InviteRowCard, { InviteIconTile } from "../../components/InviteRowCard";
 import KeyboardAwareScrollView from "../../components/KeyboardAwareScrollView";
 import OlderInviteLinks from "../../components/OlderInviteLinks";
 import Button, {
   ButtonColor,
   ButtonSize,
 } from "../../components/system/Button";
-import Card from "../../components/system/Card";
 import { ScreenWithLoading } from "../../components/system/ScreenWithLoading";
 import { SimplePageTitle } from "../../components/system/SimplePageTitle";
 import Text, { FontWeight } from "../../components/system/Text";
@@ -123,28 +124,26 @@ export default function InvitesScreen() {
         }
       >
         <View className="px-4 gap-4">
-          <Card className="flex-row items-center gap-3 px-4 py-3">
-            <View className="h-10 w-10 items-center justify-center rounded bg-green/10">
-              <UserCheck size={24} color={colors.green} />
-            </View>
-            <View>
+          <InviteRowCard
+            leading={<InviteIconTile icon={UserCheck} />}
+            title={
+              <Text className="text-base text-zinc-600">Accepted invites</Text>
+            }
+            trailing={
               <Text className="text-lg text-black" weight={FontWeight.Semibold}>
                 {acceptedCount}
               </Text>
-              <Text className="text-sm text-zinc-500">
-                {user.ambassador ? "Your accepted invites" : "Accepted invites"}
-              </Text>
-            </View>
-          </Card>
-          {user.ambassador && <AmbassadorInviteGoalCard />}
-          <InviteLinkCard
-            link={referralLink}
+            }
+          />
+          <InviteDestinationCard
             inviteLink={inviteLink.inviteLink}
             loadFailed={inviteLink.isError}
             onRetry={() => void refetchInviteLink()}
             onPick={pickCommunity}
             picking={inviteLink.isPicking}
           />
+          <InviteLinkCard link={referralLink} />
+          {user.ambassador && <AmbassadorInviteGoalCard />}
           <OlderInviteLinks
             user={user}
             onetimeInvites={onetimeInvites}
