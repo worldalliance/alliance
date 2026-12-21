@@ -16,6 +16,7 @@ import { cn } from "@alliance/shared/styles/util";
 import { sharp_allowed_mime_types } from "@alliance/sharedweb/lib/config";
 import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
 import CharacterLimitNotice from "@alliance/sharedweb/ui/CharacterLimitNotice";
+import { ModalBody, ModalFooter } from "@alliance/sharedweb/ui/Modal";
 import {
   useCallback,
   useEffect,
@@ -34,6 +35,8 @@ export type CommunityCreateFormProps = {
   hideSubmitButton?: boolean;
   submitRef?: RefObject<(() => Promise<void>) | null>;
   onCancel?: () => void;
+  /** Scrolls the fields in a `ModalBody` and pins the buttons in a `ModalFooter`. */
+  inModal?: boolean;
   /** Awaited, so the submit state covers any follow-up work the caller does. */
   onSuccess: (community: CommunityDto) => void | Promise<void>;
 };
@@ -47,6 +50,7 @@ const CommunityCreateForm = ({
   hideSubmitButton = false,
   submitRef,
   onCancel,
+  inModal = false,
   onSuccess,
 }: CommunityCreateFormProps) => {
   const { createCommunity } = useMyCommunities();
@@ -105,8 +109,8 @@ const CommunityCreateForm = ({
 
   const isPhotoUploadPending = isSubmitting && photoUrl !== null;
 
-  return (
-    <div className="flex flex-col gap-y-2">
+  const fields = (
+    <>
       {includePhotoEditor && (
         <div className="mb-4">
           <ImageEditor
@@ -264,6 +268,11 @@ const CommunityCreateForm = ({
           </div>
         )}
       </div>
+    </>
+  );
+
+  const actions = (
+    <>
       {!hideSubmitButton && (
         <div className="flex flex-row justify-end">
           <div
@@ -294,6 +303,24 @@ const CommunityCreateForm = ({
         </div>
       )}
       {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+    </>
+  );
+
+  if (inModal) {
+    return (
+      <>
+        <ModalBody className="min-h-0 flex-1 overflow-y-auto">
+          <div className="flex flex-col gap-y-2">{fields}</div>
+        </ModalBody>
+        <ModalFooter>{actions}</ModalFooter>
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-y-2">
+      {fields}
+      {actions}
     </div>
   );
 };
