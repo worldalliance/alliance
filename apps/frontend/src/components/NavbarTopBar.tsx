@@ -44,6 +44,7 @@ export function NavbarTopBar({
   const [searchExpanded, setSearchExpanded] = useState(false);
   const searchContainerRef = useOutsideClick(() => setSearchExpanded(false));
   const navbarTopBarRef = useRef<HTMLDivElement | null>(null);
+  const heightProbeRef = useRef<HTMLSpanElement | null>(null);
 
   useLayoutEffect(() => {
     const header = navbarTopBarRef.current;
@@ -53,11 +54,14 @@ export function NavbarTopBar({
         `${header?.offsetHeight ?? 0}px`,
       );
     publish();
-    if (!header) return;
+    const probe = heightProbeRef.current;
+    if (!probe) return;
+    // The header's width follows --nav-width, which the nav's observer writes
+    // while the nav animates; observing the header would resize it mid-delivery
+    // and raise "ResizeObserver loop completed with undelivered notifications".
+    // The zero-width probe spans the header's full height, padding included.
     const observer = new ResizeObserver(publish);
-    // The impersonation bar changes only the header's padding, which the
-    // default content box leaves out.
-    observer.observe(header, { box: "border-box" });
+    observer.observe(probe);
     return () => observer.disconnect();
   }, [isAuthenticated]);
 
@@ -98,6 +102,11 @@ export function NavbarTopBar({
       style={HEADER_STYLE}
       ref={navbarTopBarRef}
     >
+      <span
+        ref={heightProbeRef}
+        aria-hidden
+        className="absolute inset-y-0 left-0 w-0"
+      />
       {/* Menu button - mobile only */}
       {onMenuClick && (
         <button
