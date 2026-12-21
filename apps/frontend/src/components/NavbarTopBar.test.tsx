@@ -43,5 +43,7 @@ it("measures its height without observing the header, whose width follows the na
   expect(observed).toHaveLength(1);
   expect(observed[0]).not.toBe(header);
   expect(header?.contains(observed[0])).toBe(true);
-  expect(observed[0].className).toContain("w-0");
+  expect(observed[0].classList).toContain("w-0");
+  expect(observed[0].classList).toContain("absolute");
+  expect(observed[0].classList).toContain("inset-y-0");
 });
