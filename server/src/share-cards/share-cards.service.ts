@@ -104,9 +104,10 @@ export class ShareCardsService {
   }
 
   async image(token: string): Promise<Buffer> {
+    // Looked up before the cache, so a card whose member deleted their account stops showing.
+    const { card } = await this.findByToken(token);
     const cached = this.images.get(token);
     if (cached) return cached;
-    const { card } = await this.findByToken(token);
     const shared = await this.content.responseById(card.formResponseId);
     const png = await renderShareCard({
       content: await this.content.content({ shared, userId: card.userId }),

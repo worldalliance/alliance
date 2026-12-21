@@ -147,6 +147,19 @@ describe("Share cards (e2e)", () => {
     expect(image.headers["content-type"]).toBe("image/png");
   });
 
+  it("stops serving a card's image once the card is gone, even after the image was drawn", async () => {
+    const formId = await submit();
+    const shared = await share(formId, "solar").expect(201);
+    const token = new URL(shared.body.url).pathname.split("/").pop();
+    await request(server()).get(`/shareCards/${token}/image.png`).expect(200);
+
+    // As deleting the member's account does.
+    await ctx.dataSource.query(`DELETE FROM share_card WHERE token = $1`, [
+      token,
+    ]);
+    await request(server()).get(`/shareCards/${token}/image.png`).expect(404);
+  });
+
   it("links a group's leader's card into that group", async () => {
     const member = await ctx.dataSource
       .getRepository(User)
