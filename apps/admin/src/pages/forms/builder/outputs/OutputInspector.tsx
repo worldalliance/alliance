@@ -1,6 +1,7 @@
 import { elementInternalDescriptor } from "@alliance/common/forms/element-descriptors";
 import type {
   AnyField,
+  FormSchema,
   OutputViewSchema,
 } from "@alliance/common/forms/form-schema";
 import { taskFlow } from "@alliance/shared/lib/copy";
@@ -14,17 +15,18 @@ import { PaneHeader } from "../../../../ui/templates/Workspace";
 import { InspectorGroup } from "../kit/InspectorGroup";
 import { HEADER_TRUNCATES } from "../paneHeader";
 import { VIEW_LAYOUTS } from "./outputSelection";
+import { ShareCardSettings } from "./ShareCardSettings";
 
 const HEADER = cn(HEADER_TRUNCATES, "z-20 bg-canvas");
 
 /** What the inspector says when "All output views" is selected. */
 export function AllViewsInspector({
-  subtitle,
-  onSubtitle,
+  schema,
+  onSchemaChange,
   outputFields,
 }: {
-  subtitle: string | undefined;
-  onSubtitle: (subtitle: string | undefined) => void;
+  schema: FormSchema;
+  onSchemaChange: (schema: FormSchema) => void;
   outputFields: AnyField[];
 }) {
   return (
@@ -45,14 +47,21 @@ export function AllViewsInspector({
               <Input
                 {...control}
                 type="text"
-                value={subtitle ?? ""}
+                value={schema.completionSubtitle ?? ""}
                 onChange={(event) =>
-                  onSubtitle(event.target.value || undefined)
+                  onSchemaChange({
+                    ...schema,
+                    completionSubtitle: event.target.value || undefined,
+                  })
                 }
               />
             )}
           </Field>
         </InspectorGroup>
+        <ShareCardSettings
+          schema={schema}
+          onChange={(shareCard) => onSchemaChange({ ...schema, shareCard })}
+        />
         <InspectorGroup title="Current output fields">
           {outputFields.length > 0 ? (
             <ul

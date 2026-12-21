@@ -78,8 +78,8 @@ it("shows every participant picture above the web card's 20rem cutoff", () => {
   layOut(301);
   const shown = pictures();
   expect(shown).toHaveLength(2);
-  expect(shown[0]?.parentElement?.className).not.toContain("-ml-2");
-  expect(shown[1]?.parentElement?.className).toContain("-ml-2");
+  expect(shown[0]?.parentElement?.className).not.toContain("-ml-4");
+  expect(shown[1]?.parentElement?.className).toContain("-ml-4");
 });
 
 it("shows a video's still with a play marker, kept when the still fails to load", () => {

@@ -82,6 +82,7 @@ const exampleFormula = (input: VariableInput): string => {
     case "aggregate":
     case "answeredCount":
     case "random":
+    case "memberStat":
       return answerHelp(input, undefined).example("input1");
     default:
       throw new Error(`unknown input kind: ${input satisfies never}`);

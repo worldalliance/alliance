@@ -1,0 +1,127 @@
+import type { FormSchema } from "@alliance/common/forms/form-schema";
+import {
+  MemberStat,
+  type MemberStats,
+} from "@alliance/common/forms/member-stats";
+import type { FormVariable } from "@alliance/common/forms/variables";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import {
+  memberStatsGetForUserAdmin,
+  memberStatsGetMine,
+  type MemberStatsDto,
+} from "../client";
+import { openFormQueryOptions } from "./openFormQueryOptions";
+import {
+  HistoryReader,
+  SourceHistoriesStatus,
+  type HistorySubject,
+} from "./useVariableSourceHistories";
+
+export type MemberStatsState =
+  | { status: SourceHistoriesStatus.Loading }
+  | { status: SourceHistoriesStatus.Failed; retry: () => void }
+  /** `memberStats` is undefined where there is no member to read, as for a guest. */
+  | {
+      status: SourceHistoriesStatus.Ready;
+      memberStats: MemberStats | undefined;
+    };
+
+export function readsMemberStats(
+  variables: readonly FormVariable[] | undefined,
+): boolean {
+  return (variables ?? []).some((variable) =>
+    Object.values(variable.inputs).some((input) => input.kind === "memberStat"),
+  );
+}
+
+function fromDto(dto: MemberStatsDto): MemberStats {
+  return {
+    [MemberStat.TasksCompleted]: dto.tasksCompleted,
+    [MemberStat.TasksAssigned]: dto.tasksAssigned,
+    [MemberStat.CoParticipants]: dto.coParticipants,
+  };
+}
+
+async function fetchMemberStats(
+  subject: Extract<
+    HistorySubject,
+    { reader: HistoryReader.Self | HistoryReader.Member }
+  >,
+): Promise<MemberStats> {
+  const { reader } = subject;
+  switch (reader) {
+    case HistoryReader.Self:
+      return fromDto((await memberStatsGetMine({ throwOnError: true })).data);
+    case HistoryReader.Member:
+      return fromDto(
+        (
+          await memberStatsGetForUserAdmin({
+            path: { userId: subject.userId },
+            throwOnError: true,
+          })
+        ).data,
+      );
+    default:
+      throw new Error(`unknown member stats reader: ${reader satisfies never}`);
+  }
+}
+
+/**
+ * The stats a form's `memberStat` inputs read, for the member the form's
+ * other variable inputs read, fetched once per open form.
+ */
+export function useMemberStats(params: {
+  schema: FormSchema;
+  subject: HistorySubject;
+}): MemberStatsState {
+  const { schema, subject } = params;
+  const needed = readsMemberStats(schema.variables);
+  const fetchable =
+    needed &&
+    (subject.reader === HistoryReader.Self ||
+      subject.reader === HistoryReader.Member)
+      ? subject
+      : undefined;
+
+  const { data, isError, refetch } = useQuery({
+    queryKey: ["memberStats", fetchable],
+    queryFn:
+      fetchable !== undefined
+        ? () =>
+            fetchMemberStats(fetchable).catch((error: unknown) => {
+              console.error("Failed to load member stats", error);
+              throw error;
+            })
+        : skipToken,
+    ...openFormQueryOptions,
+  });
+
+  const retry = useCallback(() => void refetch(), [refetch]);
+
+  return useMemo((): MemberStatsState => {
+    if (!needed || subject.reader === HistoryReader.Nobody) {
+      return { status: SourceHistoriesStatus.Ready, memberStats: undefined };
+    }
+    if (subject.reader === HistoryReader.Pending) {
+      return { status: SourceHistoriesStatus.Loading };
+    }
+    if (isError) return { status: SourceHistoriesStatus.Failed, retry };
+    if (!data) return { status: SourceHistoriesStatus.Loading };
+    return { status: SourceHistoriesStatus.Ready, memberStats: data };
+  }, [needed, subject.reader, isError, data, retry]);
+}
+
+export function evaluatedMemberStats(
+  state: MemberStatsState,
+): MemberStats | undefined {
+  switch (state.status) {
+    case SourceHistoriesStatus.Loading:
+    case SourceHistoriesStatus.Failed:
+      return undefined;
+    case SourceHistoriesStatus.Ready:
+      return state.memberStats;
+    default:
+      throw new Error(`unknown member stats status: ${state satisfies never}`);
+  }
+}

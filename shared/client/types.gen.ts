@@ -1506,6 +1506,7 @@ export type CommunityDto = {
     allowMemberInvites: boolean;
     allowStaffAssignments: boolean;
     maxCapacity: number | null;
+    createdAt: string;
     users: Array<ProfileDto>;
     leaders: Array<ProfileDto>;
 };
@@ -2708,6 +2709,7 @@ export type UserActionStatusDto = {
     withdrawal?: UserActionWithdrawalDto;
     dismissed: boolean;
     away: TaskAwayStatus;
+    awayDuringWindow: boolean;
     memberActionStarted: boolean;
     deadlineAt: string | null;
     deadlinePassed: boolean;
@@ -4235,6 +4237,26 @@ export type RescheduleReleaseDto = {
     deadline?: string;
 };
 
+export type MemberStatsDto = {
+    tasksCompleted: number;
+    tasksAssigned: number;
+    coParticipants: number;
+};
+
+export type ActionCardDto = {
+    actionId: number;
+    name: string;
+    image: string | null;
+    usersCompleted: number;
+    participantPictures: Array<string>;
+    latestUpdate: ActionUpdateDto | null;
+    contribution: FormResponseOutputDto | null;
+};
+
+export type ActionCardsDto = {
+    cards: Array<ActionCardDto>;
+};
+
 export type CreateEditableContentDto = {
     /**
      * Markdown or plain text body
@@ -5653,6 +5675,27 @@ export type CreateCustomValidatorDto = {
 
 export type CreateCustomValidatorResponseDto = {
     id: number;
+};
+
+export type ShareCardPreviewDto = {
+    image: string;
+};
+
+export type ShareCardRequestDto = {
+    formId: number;
+    backgroundId: string;
+};
+
+export type SharedCardDto = {
+    url: string;
+    imageUrl: string;
+    backgroundId: string;
+};
+
+export type PublicShareCardDto = {
+    imageUrl: string;
+    inviteUrl: string;
+    memberName: string;
 };
 
 export type TimeSpentForUserDto = {
@@ -14473,6 +14516,76 @@ export type ProjectActionsScheduleReleaseAdminResponses = {
 
 export type ProjectActionsScheduleReleaseAdminResponse = ProjectActionsScheduleReleaseAdminResponses[keyof ProjectActionsScheduleReleaseAdminResponses];
 
+export type MemberStatsGetMineData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/memberStats/me';
+};
+
+export type MemberStatsGetMineErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type MemberStatsGetMineError = MemberStatsGetMineErrors[keyof MemberStatsGetMineErrors];
+
+export type MemberStatsGetMineResponses = {
+    200: MemberStatsDto;
+};
+
+export type MemberStatsGetMineResponse = MemberStatsGetMineResponses[keyof MemberStatsGetMineResponses];
+
+export type MemberStatsGetForUserAdminData = {
+    body?: never;
+    path: {
+        userId: number;
+    };
+    query?: never;
+    url: '/memberStats/user/{userId}';
+};
+
+export type MemberStatsGetForUserAdminErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type MemberStatsGetForUserAdminError = MemberStatsGetForUserAdminErrors[keyof MemberStatsGetForUserAdminErrors];
+
+export type MemberStatsGetForUserAdminResponses = {
+    200: MemberStatsDto;
+};
+
+export type MemberStatsGetForUserAdminResponse = MemberStatsGetForUserAdminResponses[keyof MemberStatsGetForUserAdminResponses];
+
+export type ActionCardsGetCardsData = {
+    body?: never;
+    path?: never;
+    query: {
+        ids: Array<number>;
+    };
+    url: '/actionCards';
+};
+
+export type ActionCardsGetCardsErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ActionCardsGetCardsError = ActionCardsGetCardsErrors[keyof ActionCardsGetCardsErrors];
+
+export type ActionCardsGetCardsResponses = {
+    200: ActionCardsDto;
+};
+
+export type ActionCardsGetCardsResponse = ActionCardsGetCardsResponses[keyof ActionCardsGetCardsResponses];
+
 export type ForumFindAllPostsData = {
     body?: never;
     path?: never;
@@ -17912,6 +18025,104 @@ export type KoraWrapUpSubmitResponses = {
 };
 
 export type KoraWrapUpSubmitResponse = KoraWrapUpSubmitResponses[keyof KoraWrapUpSubmitResponses];
+
+export type ShareCardsPreviewData = {
+    body?: never;
+    path?: never;
+    query: {
+        formId: number;
+        backgroundId: string;
+    };
+    url: '/shareCards/preview';
+};
+
+export type ShareCardsPreviewErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ShareCardsPreviewError = ShareCardsPreviewErrors[keyof ShareCardsPreviewErrors];
+
+export type ShareCardsPreviewResponses = {
+    200: ShareCardPreviewDto;
+};
+
+export type ShareCardsPreviewResponse = ShareCardsPreviewResponses[keyof ShareCardsPreviewResponses];
+
+export type ShareCardsShareData = {
+    body: ShareCardRequestDto;
+    path?: never;
+    query?: never;
+    url: '/shareCards';
+};
+
+export type ShareCardsShareErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ShareCardsShareError = ShareCardsShareErrors[keyof ShareCardsShareErrors];
+
+export type ShareCardsShareResponses = {
+    200: SharedCardDto;
+};
+
+export type ShareCardsShareResponse = ShareCardsShareResponses[keyof ShareCardsShareResponses];
+
+export type ShareCardsFindPublicData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/shareCards/{token}';
+};
+
+export type ShareCardsFindPublicErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ShareCardsFindPublicError = ShareCardsFindPublicErrors[keyof ShareCardsFindPublicErrors];
+
+export type ShareCardsFindPublicResponses = {
+    200: PublicShareCardDto;
+};
+
+export type ShareCardsFindPublicResponse = ShareCardsFindPublicResponses[keyof ShareCardsFindPublicResponses];
+
+export type ShareCardsImageData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/shareCards/{token}/image.png';
+};
+
+export type ShareCardsImageErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ShareCardsImageError = ShareCardsImageErrors[keyof ShareCardsImageErrors];
+
+export type ShareCardsImageResponses = {
+    /**
+     * The card as a PNG
+     */
+    200: StreamableFile;
+};
+
+export type ShareCardsImageResponse = ShareCardsImageResponses[keyof ShareCardsImageResponses];
 
 export type AnalyticsGetTimeSpentPerUserAdminData = {
     body?: never;

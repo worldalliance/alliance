@@ -21,10 +21,16 @@ describe("taskFlowMode", () => {
     );
   });
 
-  it("is read-only once submitted, when disabled, or when it can't complete", () => {
+  it("revisits a submitted task, even a disabled one", () => {
     expect(taskFlowMode({ ...base, submitted: true })).toBe(
-      TaskFlowMode.ReadOnly,
+      TaskFlowMode.Revisit,
     );
+    expect(taskFlowMode({ ...base, submitted: true, disabled: true })).toBe(
+      TaskFlowMode.Revisit,
+    );
+  });
+
+  it("is read-only when disabled, or when it can't complete", () => {
     expect(taskFlowMode({ ...base, disabled: true, preview: true })).toBe(
       TaskFlowMode.ReadOnly,
     );
@@ -79,6 +85,21 @@ describe("useTaskFlow modes", () => {
     expect(hook.result.current.screenIndex).toBe(2);
     await act(() => hook.result.current.next());
     expect(exits).toHaveLength(1);
+    expect(submits).toHaveLength(0);
+  });
+
+  it("revisits a submitted task without validating, then shows the completion screen", async () => {
+    const { hook, submits, exits } = setup({
+      mode: TaskFlowMode.Revisit,
+      screenValid: false,
+    });
+    act(() => hook.result.current.begin());
+    await act(() => hook.result.current.next());
+    await act(() => hook.result.current.next());
+    expect(hook.result.current.nextLabel).toBe(taskFlow.done);
+    await act(() => hook.result.current.next());
+    expect(hook.result.current.stage).toBe(FlowStage.Complete);
+    expect(exits).toHaveLength(0);
     expect(submits).toHaveLength(0);
   });
 

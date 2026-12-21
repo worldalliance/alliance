@@ -184,6 +184,7 @@ export function useWebFormState({
     previousAnswers,
     sourceHistories,
     variableAggregates,
+    memberStats,
   } = useFormInputs({
     schema,
     formId: id,
@@ -232,6 +233,7 @@ export function useWebFormState({
     previousAnswerData,
     sourceHistories,
     variableAggregates,
+    memberStats,
     randomizationKey,
     userHasCity: visibilityContext.userHasCity,
     userPropertyHasValue: visibilityContext.userPropertyHasValue,
@@ -337,7 +339,11 @@ export function useWebFormState({
     outputFieldDefaultPublic,
     unknownKind,
     variablesError,
-    gate: variableInputsGate(sourceHistories, variableAggregates),
+    gate: variableInputsGate({
+      histories: sourceHistories,
+      aggregates: variableAggregates,
+      memberStats,
+    }),
     visibilityContextLoading: visibilityContext.isLoading,
     previousAnswerData,
     previousAnswerSchemas,

@@ -5,7 +5,7 @@ import {
   PickType,
 } from "@nestjs/swagger";
 import { Type } from "class-transformer";
-import { Allow, IsNumber, IsOptional, IsString } from "class-validator";
+import { Allow, IsDate, IsNumber, IsOptional, IsString } from "class-validator";
 import { Community } from "src/community/entities/community.entity";
 import { getImageSource } from "src/images/images.service";
 import { ProfileDto } from "src/user/dto/user.dto";
@@ -20,6 +20,11 @@ export class CommunityDto extends PickType(Community, [
   "allowStaffAssignments",
   "maxCapacity",
 ] as const) {
+  @ApiProperty({ type: Date })
+  @IsDate()
+  @Type(() => Date)
+  createdAt: Date;
+
   @ApiProperty({ type: ProfileDto, isArray: true })
   @Allow()
   @Type(() => ProfileDto)
@@ -40,6 +45,7 @@ export class CommunityDto extends PickType(Community, [
     this.allowMemberInvites = community.allowMemberInvites;
     this.allowStaffAssignments = community.allowStaffAssignments;
     this.maxCapacity = community.maxCapacity;
+    this.createdAt = community.createdAt;
     this.users = community.users
       ? community.users.map((user) => new ProfileDto(user))
       : [];

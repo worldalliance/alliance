@@ -38,6 +38,8 @@ import { Tag } from "../user/entities/tag.entity";
 import { User } from "../user/entities/user.entity";
 import { UserModule } from "../user/user.module";
 import { ActionActivityService } from "./action-activity.service";
+import { ActionCardsController } from "./action-cards.controller";
+import { ActionCardsService } from "./action-cards.service";
 import { ActionFeedController } from "./action-feed.controller";
 import { ActionFormLinksService } from "./action-form-links.service";
 import { ActionFormVariantService } from "./action-form-variant.service";
@@ -104,6 +106,8 @@ import { KoraActionOutputService } from "./kora-action-output.service";
 import { KoraActionReviewController } from "./kora-action-review.controller";
 import { KoraActionListener } from "./kora-action.listener";
 import { MemberActionsService } from "./member-actions.service";
+import { MemberStatsController } from "./member-stats.controller";
+import { MemberStatsService } from "./member-stats.service";
 import { ProjectActionsController } from "./project-actions.controller";
 import { ProjectActionsService } from "./project-actions.service";
 import { ProjectsController } from "./projects.controller";
@@ -177,6 +181,8 @@ import { WelcomeQueueService } from "./welcome-queue.service";
     CohortDecisionsController,
     ProjectsController,
     ProjectActionsController,
+    MemberStatsController,
+    ActionCardsController,
   ],
   providers: [
     ActionsService,
@@ -232,10 +238,14 @@ import { WelcomeQueueService } from "./welcome-queue.service";
     WelcomeQueueService,
     ActionActivityService,
     MemberActionsService,
+    MemberStatsService,
+    ActionCardsService,
     ActionFormLinksService,
   ],
   exports: [
     ActionsService,
+    ActionCardsService,
+    MemberStatsService,
     ActionActivityService,
     ActionFormLinksService,
     ActionVisibilityModule,

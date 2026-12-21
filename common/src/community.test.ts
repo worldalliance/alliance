@@ -3,6 +3,7 @@ import {
   acceptsPublicJoin,
   acceptsStaffAssignment,
   checkCommunityAccessRules,
+  earliestCreatedGroup,
   freeSlots,
   getMemberCount,
   hasRoomForReturningMember,
@@ -232,5 +233,21 @@ describe("group capacity", () => {
     for (const predicate of accepts) {
       expect(predicate(uncapped)).toBe(false);
     }
+  });
+});
+
+describe("earliestCreatedGroup", () => {
+  it("picks the earliest created, lower id on a tie, from dates or strings", () => {
+    expect(
+      earliestCreatedGroup([
+        { id: 3, createdAt: "2026-03-01T00:00:00Z" },
+        { id: 9, createdAt: new Date("2026-01-01T00:00:00Z") },
+        { id: 2, createdAt: "2026-01-01T00:00:00Z" },
+      ])?.id,
+    ).toBe(2);
+  });
+
+  it("is undefined for a member in no group", () => {
+    expect(earliestCreatedGroup([])).toBeUndefined();
   });
 });

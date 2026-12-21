@@ -379,7 +379,7 @@ it("offers a guest on a public task no withdraw", async () => {
   expect(screen.queryByRole("button", { name: withdrawFromAction })).toBeNull();
 });
 
-it("opens a submitted response read-only, with the member's answers", async () => {
+it("opens a submitted response read-only, with the member's answers, ending on the settled completion screen", async () => {
   renderFlow({
     page: (
       <ActionTaskPanelForm
@@ -404,6 +404,11 @@ it("opens a submitted response read-only, with the member's answers", async () =
   await screen.findByRole("heading", { name: "Rate the chatbot" });
 
   expect(screen.getByDisplayValue("Helpful")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.next }));
+  fireEvent.click(await screen.findByRole("button", { name: taskFlow.done }));
+  const title = await screen.findByRole("heading", { name: taskFlow.complete });
+  expect(title.className).toContain("text-green");
+  expect(submissionCount()).toBe(0);
 });
 
 it("shows a submitted task's answers card under its View task button", async () => {

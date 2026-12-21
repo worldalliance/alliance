@@ -6,9 +6,11 @@ import { FollowUpForm } from "src/actions/entities/follow-up-form.entity";
 import { AiDetectionModule } from "src/ai-detection/ai-detection.module";
 import { AuthModule } from "src/auth/auth.module";
 import { Guest } from "src/auth/entities/guest.entity";
+import { Community } from "src/community/entities/community.entity";
 import { ContractModule } from "src/contract/contract.module";
 import { ForumModule } from "src/forum/forum.module";
 import { ImagesModule } from "src/images/images.module";
+import { MessagingModule } from "src/messaging/messaging.module";
 import { NotificationSettingsModule } from "src/notification-settings/notification-settings.module";
 import { ShareUrlsModule } from "src/share-urls/share-urls.module";
 import { User } from "src/user/entities/user.entity";
@@ -21,6 +23,7 @@ import { Form } from "./entities/form.entity";
 import { FormResponse } from "./entities/formresponse.entity";
 import { FormResponseDraft } from "./entities/formresponsedraft.entity";
 import { FormDraftService } from "./form-draft.service";
+import { FormGroupChatService } from "./form-group-chat.service";
 import { FormProfileAnswersService } from "./form-profile-answers.service";
 import { FormResponseQueryService } from "./form-response-query.service";
 import { FormResponseWriterService } from "./form-response-writer.service";
@@ -45,6 +48,7 @@ import { TasksService } from "./tasks.service";
       FollowUpForm,
       Guest,
       FormRowAssignment,
+      Community,
     ]),
     UserModule,
     ForumModule,
@@ -56,6 +60,7 @@ import { TasksService } from "./tasks.service";
     ShareUrlsModule,
     NotificationSettingsModule,
     ImagesModule,
+    MessagingModule,
   ],
   controllers: [
     TasksController,
@@ -73,6 +78,7 @@ import { TasksService } from "./tasks.service";
     FormResponseWriterService,
     FormSubmissionService,
     FormDraftService,
+    FormGroupChatService,
   ],
 })
 export class TasksModule {}

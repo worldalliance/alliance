@@ -55,6 +55,7 @@ export enum InputMode {
   Counts = "counts",
   Answered = "answered",
   Random = "random",
+  MemberStat = "memberStat",
 }
 
 const KIND_INPUT_MODE: Record<VariableInput["kind"], InputMode> = {
@@ -65,6 +66,7 @@ const KIND_INPUT_MODE: Record<VariableInput["kind"], InputMode> = {
   aggregate: InputMode.Counts,
   answeredCount: InputMode.Answered,
   random: InputMode.Random,
+  memberStat: InputMode.MemberStat,
 };
 
 export const inputModeOfInput = (input: VariableInput): InputMode =>
@@ -74,13 +76,13 @@ export function InputModePicker({
   inputName,
   mode,
   countsAvailable,
-  randomAvailable,
+  memberInputsAvailable,
   onChange,
 }: {
   inputName: string;
   mode: InputMode;
   countsAvailable: boolean;
-  randomAvailable: boolean;
+  memberInputsAvailable: boolean;
   onChange: (mode: InputMode) => void;
 }) {
   return (
@@ -103,8 +105,11 @@ export function InputModePicker({
       <option value={InputMode.Answered} disabled={!countsAvailable}>
         Members who answered
       </option>
-      <option value={InputMode.Random} disabled={!randomAvailable}>
+      <option value={InputMode.Random} disabled={!memberInputsAvailable}>
         Random number (stable per member)
+      </option>
+      <option value={InputMode.MemberStat} disabled={!memberInputsAvailable}>
+        Member stats
       </option>
     </Select>
   );

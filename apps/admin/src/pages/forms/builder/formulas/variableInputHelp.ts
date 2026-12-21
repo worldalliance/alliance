@@ -8,6 +8,7 @@ import {
   type VariableInput,
 } from "@alliance/common/forms/variable-inputs";
 import { VariableInputMode } from "@alliance/common/forms/variables";
+import { MEMBER_STAT_INPUT_HELP } from "./MemberStatInput";
 import { RANDOM_INPUT_HELP } from "./RandomInput";
 import {
   AGGREGATE_INPUT_HELP,
@@ -71,6 +72,8 @@ export const answerHelp = (
       return ANSWERED_COUNT_INPUT_HELP;
     case "random":
       return RANDOM_INPUT_HELP;
+    case "memberStat":
+      return MEMBER_STAT_INPUT_HELP;
     default:
       throw new Error(`unknown input kind: ${input satisfies never}`);
   }

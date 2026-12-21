@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MemberStat } from "./member-stats";
 
 /**
  * Input names are written verbatim into the formula, so unlike variable names
@@ -61,6 +62,11 @@ const variableRandomInputSchema = z.strictObject({
   kind: z.literal("random"),
 });
 
+const variableMemberStatInputSchema = z.strictObject({
+  kind: z.literal("memberStat"),
+  stat: z.enum(MemberStat),
+});
+
 export const variableInputSchema = z.discriminatedUnion("kind", [
   variableFieldInputSchema,
   variableListInputSchema,
@@ -69,6 +75,7 @@ export const variableInputSchema = z.discriminatedUnion("kind", [
   variableAggregateInputSchema,
   variableAnsweredCountInputSchema,
   variableRandomInputSchema,
+  variableMemberStatInputSchema,
 ]);
 export type VariableInput = z.infer<typeof variableInputSchema>;
 
@@ -79,7 +86,36 @@ const KNOWN_VARIABLE_INPUT_KINDS: ReadonlySet<string> = new Set(
 export function isKnownVariableInputKind(kind: string): boolean {
   return KNOWN_VARIABLE_INPUT_KINDS.has(kind);
 }
-export type FieldReadingInput = Exclude<VariableInput, { kind: "random" }>;
+export type FieldReadingInput = Exclude<
+  VariableInput,
+  { kind: "random" | "memberStat" }
+>;
+export type VariableMemberStatInput = Extract<
+  VariableInput,
+  { kind: "memberStat" }
+>;
+
+const FIELDLESS_INPUT_KINDS: Record<VariableInput["kind"], boolean> = {
+  field: false,
+  list: false,
+  sourceField: false,
+  sourceList: false,
+  aggregate: false,
+  answeredCount: false,
+  random: true,
+  memberStat: true,
+};
+
+/**
+ * Whether an input reads no question, its value coming from who the member
+ * is. False for a kind this build doesn't know, so that kind still reaches the
+ * unknown-kind checks of field-reading inputs.
+ */
+export function isFieldlessInput(
+  input: VariableInput,
+): input is Exclude<VariableInput, FieldReadingInput> {
+  return FIELDLESS_INPUT_KINDS[input.kind] === true;
+}
 export type VariableFieldInput = Extract<
   VariableInput,
   { kind: "field" | "sourceField" }
@@ -105,6 +141,7 @@ const LIST_INPUT_KINDS: Record<VariableInput["kind"], boolean> = {
   aggregate: false,
   answeredCount: false,
   random: false,
+  memberStat: false,
 };
 
 export function isListInput(input: VariableInput): input is VariableListInput {
@@ -119,6 +156,7 @@ const SOURCE_INPUT_KINDS: Record<VariableInput["kind"], boolean> = {
   aggregate: false,
   answeredCount: false,
   random: false,
+  memberStat: false,
 };
 
 /** Reads the member's own submissions to another form. */
@@ -136,6 +174,7 @@ const COUNT_INPUT_KINDS: Record<VariableInput["kind"], boolean> = {
   aggregate: true,
   answeredCount: true,
   random: false,
+  memberStat: false,
 };
 
 export function isCountInput(
@@ -151,6 +190,7 @@ export function inputSourceFormId(input: VariableInput): number | undefined {
     case "field":
     case "list":
     case "random":
+    case "memberStat":
       return undefined;
     case "sourceField":
     case "sourceList":

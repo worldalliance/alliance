@@ -1,6 +1,7 @@
 import { type FormSchema } from "@alliance/common/forms/form-schema";
 import { type FormResponseDto, type UserDto } from "@alliance/shared/client";
 import { useCurrentUserLocation } from "@alliance/shared/forms/useCurrentUserLocation";
+import { useMemberStats } from "@alliance/shared/forms/useMemberStats";
 import { usePreviousAnswerSources } from "@alliance/shared/forms/usePreviousAnswerSources";
 import {
   aggregateTarget,
@@ -58,14 +59,13 @@ export function useFormInputs({
     signedIn: !!user,
   });
 
-  const sourceHistories = useVariableSourceHistories({
-    schema,
-    subject: historySubject({
-      adminPreviewUserId,
-      signedIn: !!user,
-      userLoading,
-    }),
+  const subject = historySubject({
+    adminPreviewUserId,
+    signedIn: !!user,
+    userLoading,
   });
+  const sourceHistories = useVariableSourceHistories({ schema, subject });
+  const memberStats = useMemberStats({ schema, subject });
 
   const variableAggregates = useVariableAggregates({
     schema,
@@ -83,5 +83,6 @@ export function useFormInputs({
     previousAnswers,
     sourceHistories,
     variableAggregates,
+    memberStats,
   };
 }

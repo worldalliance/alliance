@@ -5,6 +5,7 @@ import Button, { ButtonVariant } from "../../../../ui/Button";
 import { CommandList, type CommandGroup } from "../../../../ui/CommandList";
 import { Select } from "../../../../ui/Select";
 import { kindIcon } from "../outline/elementIcons";
+import { PRESETS } from "../questions/presets";
 import { describeElement } from "../selection/canvasSelection";
 import { InsertMode, type AvailableElement } from "./InsertPoint";
 
@@ -26,6 +27,8 @@ const iconOf = (element: AvailableElement) => {
       return kindIcon({ kind: element.id, question: true });
     case "block":
       return kindIcon({ kind: element.kind, question: false });
+    case "preset":
+      return kindIcon({ kind: PRESETS[element.id].kind, question: true });
     case "copy":
       return Copy;
     default:
@@ -34,7 +37,8 @@ const iconOf = (element: AvailableElement) => {
 };
 
 /**
- * What the add picker lists: today's question kinds and blocks, searchable,
+ * What the add picker lists: today's question kinds, questions set up for a
+ * purpose, and blocks, searchable,
  * then copying an element already on the form, which turns the picker into a
  * choice of that element.
  */
@@ -55,22 +59,25 @@ export function InsertPicker({
 }) {
   switch (mode) {
     case InsertMode.Search: {
-      const group = (label: string, type: AvailableElement["type"]) => ({
+      const group = (label: string, ...types: AvailableElement["type"][]) => ({
         label,
         items: elements
-          .filter((element) => element.type === type)
+          .filter((element) => types.includes(element.type))
           .map((element) => ({
             id: idOf(element),
             label:
               element.type === "copy"
                 ? element.name
                 : pickerLabel(element.name),
-            keywords: [element.id],
+            keywords:
+              element.type === "preset"
+                ? [element.id, ...PRESETS[element.id].keywords]
+                : [element.id],
             icon: iconOf(element),
           })),
       });
       const groups: CommandGroup[] = [
-        group("Questions", "field"),
+        group("Questions", "field", "preset"),
         group("Content", "block"),
         group("Copy", "copy"),
       ].filter((entry) => entry.items.length > 0);

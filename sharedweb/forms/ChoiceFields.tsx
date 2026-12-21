@@ -29,11 +29,12 @@ import MultiSelectDropdown from "./MultiSelectDropdown";
 import { CheckboxSection } from "./optionPicker";
 import SearchableSelect from "./SearchableSelect";
 
-type ChoiceInputProps<F extends RadioField | SelectField | MultiSelectField> =
-  FieldInputProps<F> & {
-    randomizationKey?: string;
-    disableOptionRandomization?: boolean;
-  };
+export type ChoiceInputProps<
+  F extends RadioField | SelectField | MultiSelectField,
+> = FieldInputProps<F> & {
+  randomizationKey?: string;
+  disableOptionRandomization?: boolean;
+};
 
 type ClearParams = Pick<FieldInputProps<AnyField>, "onChange" | "disabled">;
 

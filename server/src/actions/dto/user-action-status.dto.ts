@@ -67,6 +67,9 @@ export class UserActionStatusDto {
   away: TaskAwayStatus;
 
   @ApiProperty()
+  awayDuringWindow: boolean;
+
+  @ApiProperty()
   memberActionStarted: boolean;
 
   @ApiProperty({ type: Date, nullable: true })
@@ -97,6 +100,7 @@ export class UserActionStatusDto {
       : undefined;
     this.dismissed = input.dismissed;
     this.away = input.away;
+    this.awayDuringWindow = input.awayDuringWindow;
     this.memberActionStarted = input.memberActionStarted;
     this.deadlineAt = input.deadlineAt;
     this.deadlinePassed = input.deadlinePassed;

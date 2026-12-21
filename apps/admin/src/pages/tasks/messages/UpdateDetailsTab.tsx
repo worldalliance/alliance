@@ -184,7 +184,8 @@ function UpdateDetailsForm({
         </Field>
         <FieldGroup
           label="Card image"
-          help="The first photo on this update's card on members' tasks page, followed by the update's other images. Cropped to fit."
+          mark="optional"
+          help="The only photo on this update's card on members' tasks page. Without one, the card shows the update's own videos and images. Cropped to fit."
         >
           <CardImageField
             savedSrc={update.cardImage}

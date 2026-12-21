@@ -10,6 +10,7 @@ import {
   type AnyField,
 } from "./field-schemas";
 import { rowListSchema } from "./row-list-schema";
+import { shareCardSchema } from "./share-card";
 import {
   formVariableSchema,
   isFieldKindReadableByFieldInput,
@@ -104,6 +105,7 @@ export const formSchema = z.strictObject({
   taskOutline: z.boolean().optional(),
   completionSubtitle: z.string().optional(),
   shareableTextTemplate: z.string().optional(),
+  shareCard: shareCardSchema.optional(),
   defaultShareableTextTemplate: z.string().optional(),
   outputViews: z.array(outputViewSchemaSchema),
   aggregateViews: z.array(aggregateViewSchemaSchema).optional(),

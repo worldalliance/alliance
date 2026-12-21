@@ -264,11 +264,14 @@ export function getImageSource(string: string) {
     return string;
   }
 
-  if (isDeployed(env("NODE_ENV"))) {
-    return cloudfrontSrc(string) ?? `${env("APP_URL")}/api/images/${string}`;
-  } else {
-    return `http://localhost:${devPorts(PortCaller.Server).server}/images/${string}`;
-  }
+  return cloudfrontSrc(string) ?? `${apiBaseUrl()}/images/${string}`;
+}
+
+/** Where this api answers, for urls it hands out to itself and others. */
+export function apiBaseUrl(): string {
+  return isDeployed(env("NODE_ENV"))
+    ? `${env("APP_URL")}/api`
+    : `http://localhost:${devPorts(PortCaller.Server).server}`;
 }
 
 /** Where CloudFront serves an upload key, in a deployed environment that uses it. */

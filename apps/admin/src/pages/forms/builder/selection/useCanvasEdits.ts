@@ -39,6 +39,7 @@ import type { ElementExpressionsMove } from "../conditions/expressionBuffers";
 import { SidebarSection } from "../inspector/sidebarSections";
 import { useGuardedDeletion } from "../inspector/useGuardedDeletion";
 import { createField } from "../questions/createField";
+import { PRESETS } from "../questions/presets";
 import {
   CanvasTargetKind,
   elementTarget,
@@ -136,6 +137,9 @@ export function useCanvasEdits({
         break;
       case "block":
         addDisplayBlock(element.kind, loc);
+        break;
+      case "preset":
+        insertAndSelect(PRESETS[element.id].create(`field-${Date.now()}`), loc);
         break;
       case "copy":
         setInsertion({ loc, mode: InsertMode.Copy });

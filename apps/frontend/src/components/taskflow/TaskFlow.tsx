@@ -111,7 +111,8 @@ export default function TaskFlow({
   const { user, isAuthenticated, loading: userLoading } = useAuth();
   const menuSlot = useContext(CardMenuSlotContext);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { records, readOnly, withdraws } = TASK_FLOW_MODE_RULES[mode];
+  const { records, readOnly, withdraws, sharesCard } =
+    TASK_FLOW_MODE_RULES[mode];
   const withdraw = withdraws && !publicAction ? onAbandonAction : undefined;
 
   // Leaving through the nav or the browser's Back unmounts the flow before
@@ -362,6 +363,11 @@ export default function TaskFlow({
                 : { to: taskPath, onFollow: () => void close(goToTaskPage) }
             }
             invite={isAuthenticated ? { to: href("/invites") } : null}
+            shareCard={
+              isAuthenticated && sharesCard && form.schema.shareCard
+                ? { formId, card: form.schema.shareCard }
+                : null
+            }
             onSignUp={
               !isAuthenticated && signupHref ? () => navigate(signupHref) : null
             }

@@ -6,6 +6,7 @@ import type {
 import {
   inputSourceFormId,
   isCountInput,
+  isFieldlessInput,
   isListInput,
   isSourceInput,
   type VariableInput,
@@ -18,6 +19,7 @@ import {
   ListPropertyNames,
   SubmissionSamples,
 } from "./ListSamples";
+import { MemberStatPicker } from "./MemberStatInput";
 import { NumberSample } from "./NumberSample";
 import { inputHelp } from "./variableInputHelp";
 import {
@@ -47,7 +49,7 @@ type VariableInputRowProps = {
   submissions: SubmissionSample[];
   counts: CountSample;
   countsAvailable: boolean;
-  randomAvailable: boolean;
+  memberInputsAvailable: boolean;
   onModeChange: (mode: InputMode) => void;
   onInputChange: (next: VariableInput) => void;
   onFieldPick: (picked: AnyField) => void;
@@ -73,7 +75,7 @@ export function VariableInputRow({
   submissions,
   counts,
   countsAvailable,
-  randomAvailable,
+  memberInputsAvailable,
   onModeChange,
   onInputChange,
   onFieldPick,
@@ -93,15 +95,24 @@ export function VariableInputRow({
           inputName={name}
           mode={inputModeOfInput(input)}
           countsAvailable={countsAvailable}
-          randomAvailable={randomAvailable}
+          memberInputsAvailable={memberInputsAvailable}
           onChange={onModeChange}
         />
-        {input.kind === "random" ? (
-          <NumberSample
-            inputName={name}
-            value={sample}
-            onChange={onSampleChange}
-          />
+        {isFieldlessInput(input) ? (
+          <>
+            {input.kind === "memberStat" && (
+              <MemberStatPicker
+                inputName={name}
+                stat={input.stat}
+                onChange={(stat) => onInputChange({ ...input, stat })}
+              />
+            )}
+            <NumberSample
+              inputName={name}
+              value={sample}
+              onChange={onSampleChange}
+            />
+          </>
         ) : (
           <>
             <SourceFormPicker
@@ -144,7 +155,7 @@ export function VariableInputRow({
           />
         </div>
       )}
-      {(field || input.kind === "random") && (
+      {(field || isFieldlessInput(input)) && (
         <p className="font-mono text-xs text-fg-muted" title={help.notes}>
           {name}: {type}
         </p>

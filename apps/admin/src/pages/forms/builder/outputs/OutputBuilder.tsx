@@ -432,10 +432,8 @@ function InspectorPane({
   }
   body ??= (
     <AllViewsInspector
-      subtitle={schema.completionSubtitle}
-      onSubtitle={(completionSubtitle) =>
-        onSchemaChange({ ...schema, completionSubtitle })
-      }
+      schema={schema}
+      onSchemaChange={onSchemaChange}
       outputFields={outputFields}
     />
   );

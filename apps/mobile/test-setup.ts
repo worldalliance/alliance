@@ -29,6 +29,7 @@ mock.module("react-native", () => ({
       options.ios ?? options.default,
   },
   View: Host,
+  ImageBackground: Host,
   Text: Host,
   Pressable: ({
     children,

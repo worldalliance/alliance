@@ -1,3 +1,4 @@
+import { type MemberStatsState } from "./useMemberStats";
 import {
   VariableAggregatesStatus,
   type VariableAggregates,
@@ -37,15 +38,19 @@ const GATE_RANK: Record<SourceHistoriesStatus, number> = {
  * Whether a form can show yet, from everything its variables load. Retry
  * refetches whatever failed.
  */
-export function variableInputsGate(
-  histories: SourceHistories,
-  aggregates: VariableAggregates,
-): VariableInputsGate {
-  const aggregatesStatus = AGGREGATES_GATE[aggregates.status];
-  const status =
-    GATE_RANK[histories.status] >= GATE_RANK[aggregatesStatus]
-      ? histories.status
-      : aggregatesStatus;
+export function variableInputsGate(params: {
+  histories: SourceHistories;
+  aggregates: VariableAggregates;
+  memberStats: MemberStatsState;
+}): VariableInputsGate {
+  const { histories, aggregates, memberStats } = params;
+  const status = [
+    histories.status,
+    AGGREGATES_GATE[aggregates.status],
+    memberStats.status,
+  ].reduce((worst, next) =>
+    GATE_RANK[next] > GATE_RANK[worst] ? next : worst,
+  );
   switch (status) {
     case SourceHistoriesStatus.Loading:
     case SourceHistoriesStatus.SourceDeleted:
@@ -60,6 +65,9 @@ export function variableInputsGate(
           }
           if (aggregates.status === VariableAggregatesStatus.Failed) {
             aggregates.retry();
+          }
+          if (memberStats.status === SourceHistoriesStatus.Failed) {
+            memberStats.retry();
           }
         },
       };

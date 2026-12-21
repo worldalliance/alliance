@@ -1,3 +1,4 @@
+import { actionCardsErrors } from "./action-cards";
 import { conversationFieldErrors } from "./conversation";
 import type { DisplayBlock } from "./display-blocks";
 import { splitGroupRuns } from "./form-groups";
@@ -17,6 +18,7 @@ import { koraReviewPageErrors } from "./kora-intro";
 import { pairedToggleErrors } from "./paired-toggles";
 import { getRangeOptionCount, isValidRangeSelection } from "./range";
 import { rowListErrors } from "./row-list";
+import { shareCardErrors } from "./share-card-validate";
 import { sourceVariablesInSharedOutput } from "./variable-interpolation";
 import type { SourceFormFields } from "./variable-scope";
 import { collectVariableErrors } from "./variable-validate";
@@ -94,6 +96,8 @@ export function validateFormSchema(
       collectInputErrors(item, errors);
       collectDisplayContentErrors(item, undefined, errors);
       collectQuestionFieldIds(item, earlierFieldIds);
+      collectGroupChatErrors(item, errors);
+      collectActionCardErrors(item, errors);
     }
   }
   collectVisibilityCycleErrors(schema, errors);
@@ -102,6 +106,9 @@ export function validateFormSchema(
   errors.push(...koraReviewPageErrors(schema));
 
   collectVariableErrors(schema, context, errors);
+  for (const message of shareCardErrors(schema)) {
+    errors.push({ blockId: "shareCard", message });
+  }
   errors.push(...rowListErrors(schema));
   for (const { name, location, viewId } of sourceVariablesInSharedOutput(
     schema,
@@ -262,6 +269,32 @@ function collectQuestionFieldIds(item: PageItem, into: Set<string>): void {
   if (item.kind === "list") {
     for (const subField of (item as ListField).fields ?? []) {
       into.add(subField.id);
+    }
+  }
+}
+
+function collectActionCardErrors(
+  item: PageItem,
+  errors: FormSchemaValidationError[],
+): void {
+  if (!isQuestionField(item) || item.kind !== "radio") return;
+  for (const message of actionCardsErrors(item)) {
+    errors.push({ blockId: item.id, message });
+  }
+}
+
+function collectGroupChatErrors(
+  item: PageItem,
+  errors: FormSchemaValidationError[],
+): void {
+  if (!isQuestionField(item) || item.kind !== "list") return;
+  for (const subField of item.fields) {
+    if (subField.kind === "textarea" && subField.postToGroupChat) {
+      errors.push({
+        blockId: subField.id,
+        message:
+          "A question in a list can't post to the group chat. Move it out of the list or turn off posting",
+      });
     }
   }
 }

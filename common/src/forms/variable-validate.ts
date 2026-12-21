@@ -16,6 +16,7 @@ import {
   optionsCycleMessage,
   optionsFormulaOrder,
 } from "./formula-options";
+import { MemberStat, type MemberStats } from "./member-stats";
 import { storedQuestionFields } from "./stored-schema";
 import {
   aggregateSourceKey,
@@ -34,6 +35,7 @@ import {
 } from "./variable-formula-check";
 import {
   inputSourceFormId,
+  isFieldlessInput,
   isSourceInput,
   type FieldReadingInput,
 } from "./variable-inputs";
@@ -126,6 +128,7 @@ export function collectVariableErrors(
       ),
     ]),
     randomizationKey: "validation",
+    memberStats: VALIDATION_MEMBER_STATS,
   };
   const scope: FormulaCheckScope = {
     fieldKinds,
@@ -178,6 +181,9 @@ export function collectVariableErrors(
         }
         if (input.kind === "random") {
           return `Input "${inputName}" picks a random number, which an options formula can't use`;
+        }
+        if (input.kind === "memberStat") {
+          return `Input "${inputName}" reads the member's stats, which an options formula can't read`;
         }
         return undefined;
       },
@@ -276,6 +282,12 @@ function readsPendingForm(
   );
 }
 
+const VALIDATION_MEMBER_STATS: MemberStats = {
+  [MemberStat.TasksCompleted]: 0,
+  [MemberStat.TasksAssigned]: 0,
+  [MemberStat.CoParticipants]: 0,
+};
+
 const READ_THE_LIST = "Read the whole list instead";
 
 const INSIDE_LIST_ADVICE: Record<FieldReadingInput["kind"], string> = {
@@ -293,7 +305,7 @@ function checkFormulaInputs(
   push: (message: string) => void,
 ): void {
   for (const [inputName, input] of Object.entries(formula.inputs)) {
-    if (input.kind === "random") continue;
+    if (isFieldlessInput(input)) continue;
     const sourceFormId = inputSourceFormId(input);
     // A count input may count this form's own submissions.
     if (isSourceInput(input) && sourceFormId === scope.formId) {

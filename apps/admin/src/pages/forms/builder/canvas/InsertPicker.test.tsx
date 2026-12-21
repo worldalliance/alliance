@@ -19,6 +19,29 @@ describe("the add picker", () => {
     ).toBeTruthy();
   });
 
+  it("adds update cards, set up with a favorite and contributions, when searched by project", async () => {
+    renderFormBuilder({
+      pages: [{ id: "p1", fields: [] }],
+      outputViews: [],
+      aggregateViews: [],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add element" }));
+    fireEvent.change(searchElements(), { target: { value: "project" } });
+    fireEvent.click(
+      await screen.findByRole("option", { name: "Update cards" }),
+    );
+    expect(await screen.findByLabelText("Show as update cards")).toHaveProperty(
+      "checked",
+      true,
+    );
+    expect(screen.getByLabelText("Add a favorite button")).toHaveProperty(
+      "checked",
+      true,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByText(/Couldn't load the project details/)).toBeNull();
+  });
+
   it('finds the profile photo field by searching "image", its kind', async () => {
     renderFormBuilder({
       pages: [{ id: "p1", fields: [] }],

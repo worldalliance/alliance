@@ -2,70 +2,17 @@ import {
   readDisplayOnlySchema,
   type DisplayOnlySchema,
 } from "@alliance/common/forms/display-only-schema";
-import { echoesStoredKey, resolveUploadSrc } from "@alliance/common/image-src";
+import { resolveUploadSrc } from "@alliance/common/image-src";
+import {
+  CoverKind,
+  updateCovers,
+  type UpdateCover,
+} from "@alliance/common/update-covers";
 import { videoPosterUrl } from "@alliance/common/video-src";
-import { uniqBy } from "es-toolkit";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 import { useMemo, useState } from "react";
 import type { ActionUpdateDto } from "../client";
-
-export enum CoverKind {
-  Image = "image",
-  Video = "video",
-}
-
-export type UpdateCover =
-  | { kind: CoverKind.Image; src: string; alt: string }
-  /** `videoId` is absent for a video with no stored poster. */
-  | { kind: CoverKind.Video; src: string; alt: string; videoId?: number };
-
-/** The update's card image, then its body's videos, then its images; else its project's cover image. */
-export function updateCovers(params: {
-  cardImage: string | null;
-  schema: DisplayOnlySchema | null;
-  actionImage: string | null | undefined;
-}): UpdateCover[] {
-  const { cardImage } = params;
-  const bodyImages = (params.schema?.blocks ?? [])
-    .flatMap((block) => (block.kind === "images" ? block.images : []))
-    .filter(
-      (image) =>
-        !cardImage || !echoesStoredKey({ next: cardImage, stored: image.src }),
-    )
-    .map((image) => imageCover(image.src, image.alt));
-  const covers = uniqBy(
-    [
-      ...(cardImage ? [imageCover(cardImage)] : []),
-      ...bodyVideos(params.schema),
-      ...bodyImages,
-    ],
-    (cover) => cover.src,
-  );
-  if (covers.length > 0) return covers;
-  return params.actionImage ? [imageCover(params.actionImage)] : [];
-}
-
-function imageCover(src: string, alt = ""): UpdateCover {
-  return { kind: CoverKind.Image, src, alt };
-}
-
-function bodyVideos(schema: DisplayOnlySchema | null): UpdateCover[] {
-  return (schema?.blocks ?? [])
-    .flatMap((block) =>
-      block.kind === "accordion"
-        ? block.sections.flatMap((section) => section.blocks)
-        : [block],
-    )
-    .filter((block) => block.kind === "video")
-    .filter(({ src, videoId }) => src || videoId !== undefined)
-    .map(({ src, videoId, caption }) => ({
-      kind: CoverKind.Video,
-      src: src || `videos/${videoId}`,
-      alt: caption ? `Video: ${caption}` : "Video",
-      ...(videoId !== undefined && { videoId }),
-    }));
-}
 
 /** The image a cover's tile shows; null for a video with no poster. */
 export function coverImageUrl({
@@ -119,18 +66,37 @@ function plainText(node: MarkdownNode): string[] {
 }
 
 /** The update's first text block as plain text, for a short preview. */
+/** Markdown as plain text on one line. */
+export function markdownLine(markdown: string): string {
+  return plainText(fromMarkdown(markdown))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function updateExcerpt(schema: DisplayOnlySchema | null): string | null {
   for (const block of schema?.blocks ?? []) {
     if (block.kind === "text") {
-      const text = plainText(fromMarkdown(block.text))
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
+      const text = markdownLine(block.text);
       if (text) return text;
     }
   }
   return null;
 }
+
+/** What an update card shows; a project without updates can fill it from the project. */
+export type UpdateCardData = Pick<
+  ActionUpdateDto,
+  | "id"
+  | "actionId"
+  | "title"
+  | "cardImage"
+  | "schema"
+  | "actionName"
+  | "actionImage"
+  | "actionUsersCompleted"
+  | "participantPictures"
+> & { date: string | null };
 
 /**
  * What an update's card shows besides its title: mosaic photos, excerpt and

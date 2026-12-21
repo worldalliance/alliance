@@ -15,6 +15,7 @@ import {
 } from "./variable-input-mode";
 import {
   inputSourceFormId,
+  isFieldlessInput,
   isListInput,
   isSourceInput,
   VARIABLE_INPUT_NAME_REGEX,
@@ -358,7 +359,7 @@ export function variableTypeEnv(
 ): ReadonlyMap<string, string> {
   return new Map(
     Object.entries(formula.inputs).map(([name, input]) => {
-      if (input.kind === "random") return [name, "number"];
+      if (isFieldlessInput(input)) return [name, "number"];
       const fields = inputFields(input, scope);
       if (fields === undefined) return [name, variableInputType(undefined)];
       const type = inputType(input, fields.get(input.fieldId));
