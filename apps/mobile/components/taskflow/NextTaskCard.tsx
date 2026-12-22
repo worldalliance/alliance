@@ -94,7 +94,10 @@ function CardFace({ next }: { next: NextTask | null }) {
         <>
           <View className="mb-1 flex-row items-start gap-x-3">
             {next.action.project ? (
-              <Text className="flex-1 text-sm text-green">
+              <Text
+                weight={FontWeight.Semibold}
+                className="flex-1 text-sm text-green"
+              >
                 {next.action.project.name}
               </Text>
             ) : (
@@ -263,7 +266,7 @@ export default function NextTaskCard({
   const cardStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: (sweeps ? 0 : lift.value) + bob.value }],
   }));
-  const hintStyle = useAnimatedStyle(() => ({
+  const labelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(lift.value, [-24, 0], [0, 1], "clamp"),
   }));
 
@@ -279,26 +282,15 @@ export default function NextTaskCard({
           cardHeight.value = event.nativeEvent.layout.height;
         }}
       >
-        {hint.showing ? (
-          <Animated.View
-            pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            className="absolute inset-x-0 bottom-full items-center pb-2"
-            style={hintStyle}
-          >
-            <Text className="text-sm text-green">{taskFlow.swipeUp}</Text>
-          </Animated.View>
-        ) : null}
         {next ? (
           <Animated.View
             pointerEvents="none"
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
             className="flex-row justify-between px-4 pb-1.5"
-            style={hintStyle}
+            style={labelStyle}
           >
-            <Text className="text-xs text-green">{taskFlow.nextTask}</Text>
+            <Text className="text-xs text-zinc-500">{taskFlow.nextTask}</Text>
             <Text className="text-xs text-zinc-500">{tasksLeft(next)}</Text>
           </Animated.View>
         ) : null}
@@ -325,7 +317,7 @@ export default function NextTaskCard({
           <Animated.View
             pointerEvents="none"
             className="absolute inset-x-0 top-full bg-white"
-            style={[{ height: BOB_PX * 2 }, hintStyle]}
+            style={[{ height: BOB_PX * 2 }, labelStyle]}
           />
         ) : null}
       </Animated.View>
