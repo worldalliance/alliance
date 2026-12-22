@@ -21,6 +21,7 @@ import {
   PopoverTrigger,
 } from "../../../../ui/Popover";
 import { revealInPane } from "../kit/revealInPane";
+import { ElementPreset, PRESETS } from "../questions/presets";
 import { InsertPicker } from "./InsertPicker";
 
 /** `groupKey` marks an insert point inside a visibility group. */
@@ -32,6 +33,7 @@ export const sameInsertLoc = (a: InsertLoc | null, b: InsertLoc) =>
 export type AvailableElement =
   | { id: FieldKind; name: string; type: "field" }
   | { id: DisplayKind; name: string; type: "block"; kind: DisplayKind }
+  | { id: ElementPreset; name: string; type: "preset" }
   | { id: "copy-existing"; name: "Copy an existing element…"; type: "copy" };
 
 export const AVAILABLE_ELEMENTS: AvailableElement[] = [
@@ -39,6 +41,11 @@ export const AVAILABLE_ELEMENTS: AvailableElement[] = [
     id: kind,
     name: FIELD_KIND_NAMES[kind],
     type: "field" as const,
+  })),
+  ...Object.values(ElementPreset).map((id) => ({
+    id,
+    name: PRESETS[id].name,
+    type: "preset" as const,
   })),
   ...DISPLAY_KINDS.map((kind) => ({
     id: kind,

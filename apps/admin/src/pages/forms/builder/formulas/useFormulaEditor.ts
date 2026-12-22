@@ -1,5 +1,6 @@
 import type { AnyField, FormValue } from "@alliance/common/forms/form-schema";
 import { evaluateOptionsExpression } from "@alliance/common/forms/formula-options";
+import { MemberStat } from "@alliance/common/forms/member-stats";
 import { evaluateVariableText } from "@alliance/common/forms/variable-evaluation";
 import type { ExprValue } from "@alliance/common/forms/variable-expression";
 import type { ExprNode } from "@alliance/common/forms/variable-expression-ast";
@@ -11,6 +12,7 @@ import {
 import {
   inputSourceFormId,
   isCountInput,
+  isFieldlessInput,
   isListInput,
   isSourceInput,
   type VariableFieldInput,
@@ -75,7 +77,8 @@ export const RESULT_FORMULA: Record<
     offersRecipes: boolean;
     /** Nothing loads member counts for an options formula. */
     readsCounts: boolean;
-    readsRandom: boolean;
+    /** Inputs about who the member is: a random number, their stats. */
+    readsMemberInputs: boolean;
   }
 > = {
   [FormulaResult.Text]: {
@@ -86,7 +89,7 @@ export const RESULT_FORMULA: Record<
     }),
     offersRecipes: false,
     readsCounts: true,
-    readsRandom: true,
+    readsMemberInputs: true,
   },
   [FormulaResult.Options]: {
     typeCheck: checkOptionsFormulaType,
@@ -96,12 +99,12 @@ export const RESULT_FORMULA: Record<
     }),
     offersRecipes: true,
     readsCounts: false,
-    readsRandom: false,
+    readsMemberInputs: false,
   },
 };
 
 const fieldReadBy = (input: VariableInput, sources: InputSources) =>
-  input.kind === "random"
+  isFieldlessInput(input)
     ? undefined
     : fieldChoices(input, sources).find(
         (candidate) =>
@@ -168,7 +171,7 @@ export function useFormulaEditor({
           const input = formula.inputs[name];
           const field = fieldOf(input);
           const reading =
-            input.kind === "random" || input.kind === "answeredCount"
+            isFieldlessInput(input) || input.kind === "answeredCount"
               ? readNumberSample(samples[name])
               : input.kind === "aggregate"
                 ? readCountSample(field, countSamples[name] ?? {})
@@ -219,7 +222,7 @@ export function useFormulaEditor({
           type: inputTypes.get(name) ?? "any",
           example:
             !RESULT_FORMULA[result].offersRecipes &&
-            (field || input.kind === "random") &&
+            (field || isFieldlessInput(input)) &&
             example !== ""
               ? example
               : null,
@@ -302,7 +305,7 @@ export function useFormulaEditor({
     const sourceFormId = inputSourceFormId(current) ?? countedForm?.id;
     switch (mode) {
       case InputMode.Answers:
-        if (isCountInput(current) || current.kind === "random") {
+        if (isCountInput(current) || isFieldlessInput(current)) {
           setInputSource(name, undefined);
         }
         return;
@@ -322,6 +325,14 @@ export function useFormulaEditor({
         if (current.kind === "random") return;
         clearSamples(name);
         setInput(name, { kind: "random" });
+        return;
+      case InputMode.MemberStat:
+        if (current.kind === "memberStat") return;
+        clearSamples(name);
+        setInput(name, {
+          kind: "memberStat",
+          stat: MemberStat.TasksCompleted,
+        });
         return;
       default:
         throw new Error(`unknown input mode: ${mode satisfies never}`);

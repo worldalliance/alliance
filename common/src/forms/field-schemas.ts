@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RadioDisplay } from "./action-cards";
 import { conversationExpertSchema } from "./expert-schema";
 import { formGroupSchema } from "./form-groups";
 import { formValueSchema } from "./form-value";
@@ -58,6 +59,8 @@ const textareaFieldSchema = z.strictObject({
   maxLength: z.number().optional(),
   placeholder: z.string().optional(),
   autoExtractUserData: z.boolean().optional(),
+  /** On submit, the answer is posted to the member's group chat as them. */
+  postToGroupChat: z.boolean().optional(),
 });
 export type TextareaField = z.infer<typeof textareaFieldSchema>;
 
@@ -141,6 +144,11 @@ const radioFieldSchema = z.strictObject({
   kind: z.literal("radio"),
   options: optionListSchema,
   randomizeOptions: z.boolean().optional(),
+  display: z.enum(RadioDisplay).optional(),
+  /** Update cards: each card shows what the member did on it. */
+  showContributions: z.boolean().optional(),
+  /** Update cards: each card has a favorite button, whose pick is the answer. */
+  favoriteButton: z.boolean().optional(),
 });
 export type RadioField = z.infer<typeof radioFieldSchema>;
 

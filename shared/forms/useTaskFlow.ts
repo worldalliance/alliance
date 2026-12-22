@@ -44,7 +44,10 @@ export enum TaskFlowMode {
   Live = "live",
   /** A staff preview. */
   Preview = "preview",
+  /** A task the member can't complete, shown without answers to change. */
   ReadOnly = "readOnly",
+  /** The member's submitted response, walked through again. */
+  Revisit = "revisit",
 }
 
 /** What a flow may do in each mode, for useTaskFlow and both platforms' form state. */
@@ -63,6 +66,8 @@ export const TASK_FLOW_MODE_RULES: Record<
     /** The begin label once the member has started. */
     resumeLabel: string;
     lastLabel: string;
+    /** The completion screen offers the form's share card, made from the member's response. */
+    sharesCard: boolean;
   }
 > = {
   [TaskFlowMode.Live]: {
@@ -73,6 +78,7 @@ export const TASK_FLOW_MODE_RULES: Record<
     beginLabel: taskFlow.begin,
     resumeLabel: taskFlow.continue,
     lastLabel: taskFlow.submit,
+    sharesCard: true,
   },
   [TaskFlowMode.Preview]: {
     records: false,
@@ -82,6 +88,7 @@ export const TASK_FLOW_MODE_RULES: Record<
     beginLabel: taskFlow.begin,
     resumeLabel: taskFlow.continue,
     lastLabel: taskFlow.submit,
+    sharesCard: false,
   },
   [TaskFlowMode.ReadOnly]: {
     records: false,
@@ -91,6 +98,17 @@ export const TASK_FLOW_MODE_RULES: Record<
     beginLabel: taskFlow.view,
     resumeLabel: taskFlow.view,
     lastLabel: taskFlow.done,
+    sharesCard: false,
+  },
+  [TaskFlowMode.Revisit]: {
+    records: false,
+    readOnly: true,
+    withdraws: false,
+    outline: false,
+    beginLabel: taskFlow.view,
+    resumeLabel: taskFlow.view,
+    lastLabel: taskFlow.done,
+    sharesCard: true,
   },
 };
 
@@ -101,7 +119,8 @@ export function taskFlowMode(params: {
   completable: boolean;
 }): TaskFlowMode {
   const { submitted, disabled, preview, completable } = params;
-  if (submitted || disabled) return TaskFlowMode.ReadOnly;
+  if (submitted) return TaskFlowMode.Revisit;
+  if (disabled) return TaskFlowMode.ReadOnly;
   if (preview) return TaskFlowMode.Preview;
   return completable ? TaskFlowMode.Live : TaskFlowMode.ReadOnly;
 }
@@ -280,6 +299,7 @@ export function useTaskFlow(params: {
         onExit();
         return;
       case TaskFlowMode.Preview:
+      case TaskFlowMode.Revisit:
         complete();
         return;
       case TaskFlowMode.Live:

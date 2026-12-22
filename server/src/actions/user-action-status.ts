@@ -85,6 +85,8 @@ export type UserActionStatus = {
   dismissed: boolean;
   /** Now-relative away phase over the member-action window. */
   away: TaskAwayStatus;
+  /** Away at any point during the member-action window, whenever that was. */
+  awayDuringWindow: boolean;
   /**
    * Has a member-action phase opened (some member-action event is in the
    * past)? Distinguishes "not started yet" from "mid-window" — `deadline*`
@@ -329,6 +331,7 @@ export function resolveUserActionStatus(params: {
     withdrawal,
     dismissed,
     away: computeMemberActionAwayStatus({ action, user, now }),
+    awayDuringWindow,
     memberActionStarted: hasMemberActionStarted(
       loadedActionEvents(action),
       now,

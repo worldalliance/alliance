@@ -18,8 +18,10 @@ export class ActivityOutputService {
 
   constructor(private readonly posthogService: PosthogService) {}
 
+  /** `ownView` shows the member their own answers, including private ones. */
   buildOutputFormResponse(
     activity: ActionActivity,
+    { ownView = false }: { ownView?: boolean } = {},
   ): ParsedFormResponse | undefined {
     if (!activity.taskFormResponse) {
       return undefined;
@@ -35,7 +37,11 @@ export class ActivityOutputService {
         userId: null,
       }),
       answers: response.answers,
-      publicAnswers: response.publicAnswers ?? {},
+      publicAnswers: ownView
+        ? Object.fromEntries(
+            Object.keys(response.answers).map((key) => [key, true]),
+          )
+        : (response.publicAnswers ?? {}),
       validatorResults: response.visibilityValidatorResults,
       deviceType: response.deviceType ?? undefined,
       formulaChoices: response.formulaChoices,

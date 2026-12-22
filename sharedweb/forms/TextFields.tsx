@@ -5,6 +5,7 @@ import type {
   TextareaField,
   TextField,
 } from "@alliance/common/forms/form-schema";
+import { useGroupChatNote } from "@alliance/shared/forms/groupChatNote";
 import { useNumberText } from "@alliance/shared/forms/useNumberText";
 import TextareaAutosize from "react-textarea-autosize";
 import CharacterLimitNotice from "../ui/CharacterLimitNotice";
@@ -130,6 +131,7 @@ export function TextareaInputField({
         placeholder={field.placeholder}
       />
       <ValidationMessage message={errorMessage} />
+      {field.postToGroupChat && !disabled && !isOutputView && <GroupChatNote />}
       {field.maxLength && (
         <CharacterLimitNotice
           value={(value as string) ?? ""}
@@ -139,6 +141,11 @@ export function TextareaInputField({
       )}
     </div>
   );
+}
+
+function GroupChatNote() {
+  const note = useGroupChatNote();
+  return note && <p className="text-sm text-zinc-600">{note}</p>;
 }
 
 export function NumberInputField({

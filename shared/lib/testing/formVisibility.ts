@@ -5,6 +5,7 @@ import {
   type ListField,
   type TextField,
 } from "@alliance/common/forms/form-schema";
+import { type MemberStatsState } from "../../forms/useMemberStats";
 import {
   VariableAggregatesStatus,
   type VariableAggregates,
@@ -78,7 +79,13 @@ export const SETTLED_INPUTS: VisibilityInputs = {
   },
 };
 
+const GUEST_MEMBER_STATS: MemberStatsState = {
+  status: SourceHistoriesStatus.Ready,
+  memberStats: undefined,
+};
+
 export const GUEST_ACCOUNT = {
+  memberStats: GUEST_MEMBER_STATS,
   userHasCity: false,
   firstContractSignedAt: null,
   completedActionCount: 0,

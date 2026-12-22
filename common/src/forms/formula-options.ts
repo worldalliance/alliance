@@ -115,6 +115,7 @@ function dependencies(
       case "aggregate":
       case "answeredCount":
       case "random":
+      case "memberStat":
         return [];
       case "list":
         return entries

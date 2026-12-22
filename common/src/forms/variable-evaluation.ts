@@ -4,6 +4,7 @@ import { R, type Result } from "../result";
 import type { FormValue } from "./form-schema";
 import { withStepBudget } from "./formula-step-budget";
 import { isListRow } from "./list-rows";
+import type { MemberStats } from "./member-stats";
 import { countInputKey, type VariableCount } from "./variable-aggregates";
 import {
   evaluateVariableExpression,
@@ -18,6 +19,7 @@ import {
   type VariableFieldInput,
   type VariableInput,
   type VariableListInput,
+  type VariableMemberStatInput,
   type VariableSourceInput,
 } from "./variable-inputs";
 import {
@@ -64,6 +66,11 @@ export type VariableResolutionContext = {
    * A `random` input fails without it rather than giving everyone the same pick.
    */
   randomizationKey?: string;
+  /**
+   * The viewing member's stats. A `memberStat` input fails without them, so a
+   * caller that never loaded them, or a guest, cannot pass them off as zeros.
+   */
+  memberStats?: MemberStats;
 };
 
 type LocalAnswers = Pick<VariableResolutionContext, "answers" | "fields">;
@@ -202,6 +209,15 @@ function resolveRandomInput(
     : R.success(uniformHash(`${randomizationKey}:${seedScope}`));
 }
 
+function resolveMemberStatInput(
+  input: VariableMemberStatInput,
+  memberStats: MemberStats | undefined,
+): Result<ExprValue, string> {
+  return memberStats === undefined
+    ? R.failure("The member's stats are not loaded")
+    : R.success(memberStats[input.stat]);
+}
+
 function resolveInput(params: {
   input: VariableInput;
   context: VariableResolutionContext;
@@ -222,6 +238,8 @@ function resolveInput(params: {
       return resolveCountInput(input, context.aggregates);
     case "random":
       return resolveRandomInput(context.randomizationKey, params.seedScope);
+    case "memberStat":
+      return resolveMemberStatInput(input, context.memberStats);
     default:
       // A newer admin can save an input kind this build predates.
       return R.failure(`Unknown input kind: ${kind satisfies never}`);

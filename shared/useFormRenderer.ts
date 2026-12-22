@@ -54,6 +54,11 @@ import {
   visibleOfferedAnswers,
 } from "./forms/formulaChoices";
 import {
+  evaluatedMemberStats,
+  readsMemberStats,
+  type MemberStatsState,
+} from "./forms/useMemberStats";
+import {
   evaluatedAggregates,
   type VariableAggregates,
 } from "./forms/useVariableAggregates";
@@ -196,6 +201,7 @@ export function useFormVisibility(args: {
   previousAnswerData: ConditionExtras["previousAnswerData"];
   sourceHistories: SourceHistories;
   variableAggregates: VariableAggregates;
+  memberStats: MemberStatsState;
   /** From `useRandomizationKey`; seeds the variables' `random` inputs. */
   randomizationKey: string;
   userHasCity: boolean;
@@ -224,6 +230,7 @@ export function useFormVisibility(args: {
     previousAnswerData,
     sourceHistories,
     variableAggregates,
+    memberStats,
     randomizationKey,
     userHasCity,
     userPropertyHasValue,
@@ -339,14 +346,17 @@ export function useFormVisibility(args: {
   const variables = useMemo(() => {
     const { sources, deletedFormIds } = evaluatedSources(sourceHistories);
     const aggregates = evaluatedAggregates(variableAggregates);
-    // A variable reading a deleted form or question stays out, so its
-    // `#{name}` shows as written, the way shared output leaves a variable it
-    // can't resolve.
+    const stats = evaluatedMemberStats(memberStats);
+    // A variable reading a deleted form or question, or a guest's stats,
+    // stays out, so its `#{name}` shows as written, the way shared output
+    // leaves a variable it can't resolve.
     const resolvable = schema.variables?.filter(
       (variable) =>
         variableHistoryFormIds([variable]).every(
           (id) => !deletedFormIds.has(id),
-        ) && variableCountKeys([variable]).every((key) => aggregates.has(key)),
+        ) &&
+        variableCountKeys([variable]).every((key) => aggregates.has(key)) &&
+        (stats !== undefined || !readsMemberStats([variable])),
     );
     return resolveVariableValues(resolvable, {
       answers: effectiveFormData,
@@ -354,6 +364,7 @@ export function useFormVisibility(args: {
       sources,
       aggregates,
       randomizationKey,
+      memberStats: stats,
     });
   }, [
     schema.variables,
@@ -361,6 +372,7 @@ export function useFormVisibility(args: {
     variableInputFields,
     sourceHistories,
     variableAggregates,
+    memberStats,
     randomizationKey,
   ]);
 

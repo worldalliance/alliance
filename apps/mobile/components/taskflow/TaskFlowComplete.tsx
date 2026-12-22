@@ -1,4 +1,5 @@
 import { type FormSchema } from "@alliance/common/forms/form-schema";
+import type { ShareCard } from "@alliance/common/forms/share-card";
 import {
   type FormResponseOutputDto,
   type UserDto,
@@ -10,7 +11,9 @@ import {
   type NoNextTask,
   type OfferedTask,
 } from "@alliance/shared/lib/useNextTask";
+import { cn } from "@alliance/shared/styles/util";
 import { ArrowRight, Share } from "lucide-react-native";
+import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -19,10 +22,12 @@ import ProgressBar from "../system/ProgressBar";
 import Text, { FontWeight } from "../system/Text";
 import CompletionSurface from "./CompletionSurface";
 import FlowButton from "./FlowButton";
+import ShareCardPanel from "./ShareCardPanel";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowHeader from "./TaskFlowHeader";
 
 const FADE_HEIGHT = 48;
+const SCROLL_TOP = 8;
 
 // Takes the tap, so it doesn't reach the background, which closes the screen.
 // It goes on a View: a Text that takes the responder becomes pressable, with
@@ -60,6 +65,7 @@ export default function TaskFlowComplete({
   onInvite,
   next,
   actionId,
+  shareCard,
 }: {
   schema: FormSchema;
   submission: FormResponseOutputDto | null;
@@ -72,8 +78,33 @@ export default function TaskFlowComplete({
   next: OfferedTask | NoNextTask;
   /** The task this screen completes. */
   actionId: number;
+  /** Null for a guest, a staff preview, or a form without one. */
+  shareCard: { formId: number; card: ShareCard } | null;
 }) {
   const insets = useSafeAreaInsets();
+  const [viewport, setViewport] = useState<number>();
+  const heading = (
+    <View {...KEEPS_OPEN}>
+      <Text
+        accessibilityRole="header"
+        className="text-4xl text-green"
+        weight={FontWeight.Semibold}
+      >
+        {taskFlow.complete}
+      </Text>
+      <Text className="text-base text-zinc-900 mt-3">
+        {completionSubtitle(schema)}
+      </Text>
+    </View>
+  );
+  const answers = (className?: string) => (
+    <TaskAnswersCard
+      className={cn("border border-zinc-200", className)}
+      submission={submission}
+      user={user}
+      {...KEEPS_OPEN}
+    />
+  );
   return (
     <CompletionSurface next={next} actionId={actionId} onGoHome={onGoHome}>
       <Pressable
@@ -112,30 +143,37 @@ export default function TaskFlowComplete({
         />
         <View className="flex-1">
           <ScrollView
+            onLayout={({ nativeEvent }) =>
+              setViewport(nativeEvent.layout.height)
+            }
             contentContainerStyle={{
               padding: 16,
-              paddingTop: 8,
+              paddingTop: SCROLL_TOP,
               paddingBottom: FADE_HEIGHT,
             }}
           >
-            <View {...KEEPS_OPEN}>
-              <Text
-                accessibilityRole="header"
-                className="text-4xl text-green"
-                weight={FontWeight.Semibold}
-              >
-                {taskFlow.complete}
-              </Text>
-              <Text className="text-base text-zinc-900 mt-3">
-                {completionSubtitle(schema)}
-              </Text>
-            </View>
-            <TaskAnswersCard
-              className="mt-6 border border-zinc-200"
-              submission={submission}
-              user={user}
-              {...KEEPS_OPEN}
-            />
+            {shareCard ? (
+              <>
+                {/* One screen tall, so the card shrinks to keep its link above the next task. */}
+                <View
+                  style={{
+                    height: viewport && viewport - SCROLL_TOP,
+                    paddingBottom: FADE_HEIGHT,
+                  }}
+                >
+                  {heading}
+                  <View className="mt-4 flex-1" {...KEEPS_OPEN}>
+                    <ShareCardPanel {...shareCard} className="flex-1" />
+                  </View>
+                </View>
+                {answers()}
+              </>
+            ) : (
+              <>
+                {heading}
+                {answers("mt-6")}
+              </>
+            )}
           </ScrollView>
           <BottomFade />
         </View>

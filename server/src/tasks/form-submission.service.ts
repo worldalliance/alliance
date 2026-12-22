@@ -1,3 +1,4 @@
+/* alliance/max-lines 550 -- every submission path (task, follow-up, guest, opt-out) runs the same snapshot, validation and write steps, so a change to one is read against the others */
 import {
   ActionActivityType,
   FORM_ALREADY_SUBMITTED,
@@ -44,6 +45,7 @@ import {
   type ParsedFormResponse,
 } from "./entities/formresponse.entity";
 import { FormDraftService } from "./form-draft.service";
+import { FormGroupChatService } from "./form-group-chat.service";
 import { FormProfileAnswersService } from "./form-profile-answers.service";
 import { FormResponseQueryService } from "./form-response-query.service";
 import { FormResponseWriterService } from "./form-response-writer.service";
@@ -103,6 +105,7 @@ export class FormSubmissionService {
     private actionFormVariantService: ActionFormVariantService,
     private singleMemberCohortService: SingleMemberCohortService,
     private prerequisiteProgressService: PrerequisiteProgressService,
+    private readonly formGroupChatService: FormGroupChatService,
   ) {}
 
   async submitForm(
@@ -254,6 +257,13 @@ export class FormSubmissionService {
     if (contractIdsSigned.length > 0) {
       this.contractService.announceSigned(user.id);
     }
+    await this.formGroupChatService.postAnswers({
+      userId,
+      responseId: savedForm.id,
+      formId,
+      schema: submittedSchema,
+      answers: effectiveAnswers,
+    });
     await this.formDraftService.deleteFormDraft(userId, formId);
 
     return savedForm;
@@ -316,9 +326,10 @@ export class FormSubmissionService {
       }),
       member,
     );
+    const submittedSchema = formSchemaOf(submittedSnapshot);
     const { validatorResults, effectiveAnswers, formulaChoices } =
       await this.formSubmissionValidationService.validateFormSubmission({
-        schema: formSchemaOf(submittedSnapshot),
+        schema: submittedSchema,
         submitFormDto: submitFollowUpFormDto as SubmitFormDto,
         userId,
       });
@@ -340,6 +351,13 @@ export class FormSubmissionService {
       userId,
       type: ActionActivityType.USER_SUBMITTED_FOLLOW_UP_FORM,
       taskFormResponse: savedForm,
+    });
+    await this.formGroupChatService.postAnswers({
+      userId,
+      responseId: savedForm.id,
+      formId: form.id,
+      schema: submittedSchema,
+      answers: effectiveAnswers,
     });
 
     return savedForm;

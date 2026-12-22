@@ -20,6 +20,7 @@ import {
   useFieldErrors,
   useFormValidation,
 } from "@alliance/shared/forms/useFormValidation";
+import { useMemberStats } from "@alliance/shared/forms/useMemberStats";
 import { usePreviousAnswerSources } from "@alliance/shared/forms/usePreviousAnswerSources";
 import {
   aggregateTarget,
@@ -142,15 +143,17 @@ export function useMobileFormState({
     previousAnswersFailed,
   } = usePreviousAnswerSources({ schema, signedIn: !!user });
 
+  const subject = historySubject({
+    adminPreviewUserId: undefined,
+    signedIn: !!user,
+    userLoading,
+  });
   const sourceHistories = useVariableSourceHistories({
     schema,
-    subject: historySubject({
-      adminPreviewUserId: undefined,
-      signedIn: !!user,
-      userLoading,
-    }),
+    subject,
     reload: reloadSourceHistories,
   });
+  const memberStats = useMemberStats({ schema, subject });
 
   const variableAggregates = useVariableAggregates({
     schema,
@@ -246,6 +249,7 @@ export function useMobileFormState({
     previousAnswerData,
     sourceHistories,
     variableAggregates,
+    memberStats,
     randomizationKey,
     userHasCity,
     userPropertyHasValue,
@@ -356,7 +360,11 @@ export function useMobileFormState({
     outputFieldDefaultPublic,
     unknownKind,
     variablesError,
-    gate: variableInputsGate(sourceHistories, variableAggregates),
+    gate: variableInputsGate({
+      histories: sourceHistories,
+      aggregates: variableAggregates,
+      memberStats,
+    }),
     visibilityContextLoading,
     previousAnswerData,
     previousAnswerSchemas,

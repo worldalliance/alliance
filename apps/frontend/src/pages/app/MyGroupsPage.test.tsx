@@ -56,6 +56,7 @@ const group = (id: number, name: string): CommunityDto => ({
   allowMemberInvites: true,
   allowStaffAssignments: true,
   maxCapacity: null,
+  createdAt: "2026-01-01T00:00:00.000Z",
   users: [],
   leaders: [],
 });

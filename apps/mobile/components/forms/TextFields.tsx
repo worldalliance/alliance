@@ -5,11 +5,13 @@ import type {
   TextareaField,
   TextField,
 } from "@alliance/common/forms/form-schema";
+import { useGroupChatNote } from "@alliance/shared/forms/groupChatNote";
 import { useNumberText } from "@alliance/shared/forms/useNumberText";
 import { cn } from "@alliance/shared/styles/util";
 import { useLocales } from "expo-localization";
 import { TextInput, type TextInputProps, View } from "react-native";
 import CharacterLimitNotice from "../system/CharacterLimitNotice";
+import Text from "../system/Text";
 import { fieldAccessibilityLabel } from "./fieldAccessibilityLabel";
 import {
   type FieldInputProps,
@@ -116,6 +118,7 @@ export function TextareaInputField({
         scrollEnabled={false}
         maxLength={field.maxLength}
       />
+      {field.postToGroupChat && !disabled && !isOutputView && <GroupChatNote />}
       {field.maxLength && (
         <CharacterLimitNotice
           value={(value as string) ?? ""}
@@ -126,6 +129,11 @@ export function TextareaInputField({
       {renderValidationMessage(errorMessage)}
     </View>
   );
+}
+
+function GroupChatNote() {
+  const note = useGroupChatNote();
+  return note && <Text className="mt-1 text-sm text-zinc-600">{note}</Text>;
 }
 
 export function NumberInputField({

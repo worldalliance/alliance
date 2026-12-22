@@ -1,3 +1,4 @@
+import { RadioDisplay } from "@alliance/common/forms/action-cards";
 import { formatCityValue, parseCityValue } from "@alliance/common/forms/city";
 import type {
   AnyField,
@@ -23,6 +24,7 @@ import {
 import { noOptionsAvailable } from "@alliance/shared/lib/copy";
 import type { FieldConditionContext } from "@alliance/shared/useFormRenderer";
 import type { ReactNode } from "react";
+import { ActionCardsField } from "./ActionCardsField";
 import { CheckboxInputField } from "./CheckboxInputField";
 import {
   MultiSelectInputField,
@@ -197,14 +199,30 @@ export function RenderField({
       );
 
     case "radio":
-      return (
-        <RadioInputField
-          {...inputProps}
-          field={field}
-          randomizationKey={randomizationKey}
-          disableOptionRandomization={disableOptionRandomization}
-        />
-      );
+      switch (field.display) {
+        case undefined:
+          return (
+            <RadioInputField
+              {...inputProps}
+              field={field}
+              randomizationKey={randomizationKey}
+              disableOptionRandomization={disableOptionRandomization}
+            />
+          );
+        case RadioDisplay.ActionCards:
+          return (
+            <ActionCardsField
+              {...inputProps}
+              field={field}
+              randomizationKey={randomizationKey}
+              disableOptionRandomization={disableOptionRandomization}
+            />
+          );
+        default:
+          throw new Error(
+            `unknown radio display: ${field.display satisfies never}`,
+          );
+      }
 
     case "conversation":
       return (

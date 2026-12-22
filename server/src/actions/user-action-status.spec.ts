@@ -149,6 +149,7 @@ describe("resolveUserActionStatus", () => {
       withdrawal: null,
       dismissed: false,
       away: TaskAwayStatus.NotAway,
+      awayDuringWindow: false,
       memberActionStarted: true,
       deadlineAt: DEADLINE,
       deadlinePassed: false,
@@ -341,6 +342,7 @@ describe("resolveUserActionStatus", () => {
       user: makeUser({ awayRanges: AWAY_AROUND_NOW }),
     });
     expect(status.away).toBe(TaskAwayStatus.AwayCurrently);
+    expect(status.awayDuringWindow).toBe(true);
     expect(status.assigned).toBe(true);
     expect(status.display).toBe(UserActionRelationPillStatus.Away);
   });

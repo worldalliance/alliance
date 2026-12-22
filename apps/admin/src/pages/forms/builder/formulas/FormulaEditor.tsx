@@ -87,7 +87,9 @@ export function FormulaEditor({
                     RESULT_FORMULA[result].readsCounts &&
                     countedForm !== undefined
                   }
-                  randomAvailable={RESULT_FORMULA[result].readsRandom}
+                  memberInputsAvailable={
+                    RESULT_FORMULA[result].readsMemberInputs
+                  }
                   onModeChange={(mode) => editor.setInputMode(name, mode)}
                   onInputChange={(next) => editor.setInput(name, next)}
                   onFieldPick={(picked) =>

@@ -152,3 +152,21 @@ export function acceptsPublicJoin(
 export function hasRoomForReturningMember(c: CommunitySeats): boolean {
   return !isAtCapacity(c);
 }
+
+/**
+ * The group a member's group-chat posts and share card use: the earliest
+ * created, lowest id first on a tie.
+ */
+export function earliestCreatedGroup<
+  T extends { id: number; createdAt: Date | string },
+>(groups: readonly T[]): T | undefined {
+  return groups.reduce<T | undefined>((earliest, group) => {
+    if (earliest === undefined) return group;
+    const byDate =
+      new Date(group.createdAt).getTime() -
+      new Date(earliest.createdAt).getTime();
+    return byDate < 0 || (byDate === 0 && group.id < earliest.id)
+      ? group
+      : earliest;
+  }, undefined);
+}

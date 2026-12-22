@@ -96,7 +96,8 @@ export default function TaskFlow({
   reloadSourceHistories,
 }: TaskFlowProps) {
   const { user, isAuthenticated, isLoading: userLoading } = useAuth();
-  const { records, readOnly, withdraws } = TASK_FLOW_MODE_RULES[mode];
+  const { records, readOnly, withdraws, sharesCard } =
+    TASK_FLOW_MODE_RULES[mode];
   const withdraw = withdraws ? onAbandonAction : undefined;
   const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
     null,
@@ -316,6 +317,11 @@ export default function TaskFlow({
               }
               onInvite={() => router.push("/invites")}
               next={offerNext(next, openTask)}
+              shareCard={
+                isAuthenticated && sharesCard && form.schema.shareCard
+                  ? { formId, card: form.schema.shareCard }
+                  : null
+              }
             />
           </Animated.View>
         );

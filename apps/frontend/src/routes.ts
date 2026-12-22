@@ -22,6 +22,7 @@ export default [
   route("/description", "pages/static/ExpertDescriptionRedirect.tsx"),
   route("/faq", "pages/static/FAQPage.tsx"),
   route("/invite", "pages/static/InvitePage.tsx"),
+  route("/share/:token", "pages/static/SharedCardPage.tsx"),
   route("/partner", "pages/static/OutreachPartnerPage.tsx"),
   route("/outreach-partner", "pages/static/OutreachPartnerRedirect.tsx"),
   route("/privacypolicy", "pages/static/PrivacyPolicyPage.tsx"),

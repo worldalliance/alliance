@@ -1,6 +1,6 @@
 import type { TextareaField } from "@alliance/common/forms/form-schema";
 import { Input } from "../../../../ui/Input";
-import { Field } from "../../../../ui/templates/Form";
+import { CheckboxField, Field } from "../../../../ui/templates/Form";
 import { InspectorGroup } from "../kit/InspectorGroup";
 import { RequiredToggle } from "./CommonControls";
 import { FieldLabelEditor } from "./FieldLabelEditor";
@@ -72,6 +72,16 @@ export function EditableTextareaField({
         <RequiredToggle
           checked={field.required}
           onChange={(required) => onUpdate({ required })}
+        />
+      </InspectorGroup>
+      <InspectorGroup title="Group chat">
+        <CheckboxField
+          label="Post the answer to the member's group chat"
+          help="Sent as the member, once, to the earliest created of their groups. Members in no group send nothing."
+          checked={field.postToGroupChat ?? false}
+          onChange={(event) =>
+            onUpdate({ postToGroupChat: event.target.checked || undefined })
+          }
         />
       </InspectorGroup>
     </FieldWrapper>

@@ -30,11 +30,12 @@ import {
 
 type ChoiceOption = { label: string; value: string };
 
-type ChoiceInputProps<F extends RadioField | SelectField | MultiSelectField> =
-  FieldInputProps<F> & {
-    randomizationKey?: string;
-    disableOptionRandomization?: boolean;
-  };
+export type ChoiceInputProps<
+  F extends RadioField | SelectField | MultiSelectField,
+> = FieldInputProps<F> & {
+  randomizationKey?: string;
+  disableOptionRandomization?: boolean;
+};
 
 export function RangeInputField({
   field,

@@ -26,7 +26,7 @@ import { Field, FormSection } from "../../../../ui/templates/Form";
 import { FormulaEditor } from "./FormulaEditor";
 import { FormulaResult } from "./formulaResult";
 import { useFormulaSources } from "./FormulaSourcesContext";
-import { SharedOutputSourceWarning } from "./SharedOutputSourceWarning";
+import { SharedOutputVariableWarning } from "./SharedOutputVariableWarning";
 import { inputForField } from "./useFormulaEditor";
 import { answerHelp } from "./variableInputHelp";
 import { type InputSources } from "./VariableInputPickers";
@@ -82,6 +82,7 @@ const exampleFormula = (input: VariableInput): string => {
     case "aggregate":
     case "answeredCount":
     case "random":
+    case "memberStat":
       return answerHelp(input, undefined).example("input1");
     default:
       throw new Error(`unknown input kind: ${input satisfies never}`);
@@ -259,7 +260,7 @@ export function VariableBuilder({
         </Banner>
       )}
 
-      <SharedOutputSourceWarning schema={schema} />
+      <SharedOutputVariableWarning schema={schema} />
 
       {unresolvedReferences.length > 0 && (
         <Banner tone={BannerTone.Warning} inline>

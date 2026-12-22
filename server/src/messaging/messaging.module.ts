@@ -49,6 +49,6 @@ import { MessagingOverviewGateway } from "./messaging.overview.gateway";
     MessagingOverviewGateway,
     MessagePushListener,
   ],
-  exports: [CommunityConversationService],
+  exports: [CommunityConversationService, MessageService],
 })
 export class MessagingModule {}
