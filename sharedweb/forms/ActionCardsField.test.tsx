@@ -1,7 +1,7 @@
 import { RadioDisplay } from "@alliance/common/forms/action-cards";
 import type { RadioField } from "@alliance/common/forms/form-schema";
 import {
-  ACTION_CARDS_FAILED,
+  actionCardsFailed,
   CONTRIBUTION_LABEL,
 } from "@alliance/shared/forms/useActionCards";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
@@ -72,6 +72,7 @@ const renderCards = (params: {
   value?: string;
   onChange?: (value: unknown) => void;
   options?: Partial<RadioField>;
+  isOutputView?: boolean;
 }) =>
   render(
     <MemoryRouter>
@@ -82,6 +83,7 @@ const renderCards = (params: {
           onChange={params.onChange}
           errorMessage={null}
           required={false}
+          isOutputView={params.isOutputView}
         />
       </SiteAppProvider>
     </MemoryRouter>,
@@ -141,12 +143,24 @@ describe("ActionCardsField", () => {
     expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
   });
 
+  it("shows another member's favorite in an output view without the viewer's contribution or a favorite to pick", async () => {
+    cards = () => new Response(null, { status: 500 });
+    renderCards({ value: "12", isOutputView: true });
+
+    expect(await screen.findByText(actionCardsFailed(false))).toBeTruthy();
+    cards = () => Response.json({ cards: [cleanAir] });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("We won")).toBeTruthy();
+    expect(screen.queryByText(CONTRIBUTION_LABEL)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
+  });
+
   it("still offers every project by name when the details fail to load", async () => {
     cards = () => new Response(null, { status: 500 });
     const picked: unknown[] = [];
     renderCards({ onChange: (value) => picked.push(value) });
 
-    expect(await screen.findByText(ACTION_CARDS_FAILED)).toBeTruthy();
+    expect(await screen.findByText(actionCardsFailed(true))).toBeTruthy();
     expect(screen.getAllByText("Clean air").length).toBeGreaterThan(0);
     fireEvent.click(favorites()[0]);
     expect(picked).toEqual(["12"]);

@@ -1,6 +1,6 @@
 import type { RadioField } from "@alliance/common/forms/form-schema";
 import {
-  ACTION_CARDS_FAILED,
+  actionCardsFailed,
   ActionCardsStatus,
   optionCard,
   optionUpdate,
@@ -61,7 +61,7 @@ export function ActionCardsField({
       />
       {state.status === ActionCardsStatus.Failed && (
         <LoadFailed
-          message={ACTION_CARDS_FAILED}
+          message={actionCardsFailed(!!pick)}
           onRetry={state.retry}
           retrying={state.retrying}
         />
@@ -83,7 +83,7 @@ export function ActionCardsField({
             state={state}
             option={options[position]}
             selected={value === options[position].value}
-            showContribution={!!field.showContributions}
+            showContribution={!!field.showContributions && !isOutputView}
             onPick={
               pick &&
               (() =>

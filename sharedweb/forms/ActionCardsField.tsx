@@ -1,6 +1,6 @@
 import type { RadioField } from "@alliance/common/forms/form-schema";
 import {
-  ACTION_CARDS_FAILED,
+  actionCardsFailed,
   ActionCardsStatus,
   optionCard,
   optionUpdate,
@@ -68,7 +68,7 @@ export function ActionCardsField({
       />
       {state.status === ActionCardsStatus.Failed && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
-          <p role="status">{ACTION_CARDS_FAILED}</p>
+          <p role="status">{actionCardsFailed(!!pick)}</p>
           <Button
             color={ButtonColor.Grey}
             size="small"
@@ -93,7 +93,7 @@ export function ActionCardsField({
               state={state}
               option={options[position]}
               selected={value === options[position].value}
-              showContribution={!!field.showContributions}
+              showContribution={!!field.showContributions && !isOutputView}
               onPick={
                 pick &&
                 (() =>

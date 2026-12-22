@@ -78,8 +78,10 @@ export function optionUpdate(params: {
   };
 }
 
-export const ACTION_CARDS_FAILED =
-  "Couldn't load the project details. You can still pick a favorite.";
+export const actionCardsFailed = (canPick: boolean) =>
+  canPick
+    ? "Couldn't load the project details. You can still pick a favorite."
+    : "Couldn't load the project details.";
 
 export const CONTRIBUTION_LABEL = "Your contribution";
 
