@@ -3,6 +3,7 @@ import type {
   ShareCardBackground,
 } from "@alliance/common/forms/share-card";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import {
   shareCardsPreview,
   shareCardsShare,
@@ -26,8 +27,11 @@ export type ShareCardState = {
   preview: ShareCardPreview;
   /** The card's link, the same each time it is shared. */
   share: () => Promise<SharedCardDto>;
+  /** A share has run long enough to show it's working; a quick one doesn't flash a spinner. */
   sharing: boolean;
 };
+
+const SHARING_SPINNER_DELAY_MS = 500;
 
 export const SHARE_CARD_FAILED = "Couldn't load your card.";
 export const SHARE_FAILED = "Couldn't copy your card's link. Try again.";
@@ -63,6 +67,13 @@ export function useShareCard(params: {
       ).data,
   });
 
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!isPending) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), SHARING_SPINNER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isPending]);
+
   return {
     background,
     preview: preview.data
@@ -75,6 +86,6 @@ export function useShareCard(params: {
           }
         : { status: PreviewStatus.Loading },
     share: () => mutateAsync(),
-    sharing: isPending,
+    sharing: isPending && slow,
   };
 }

@@ -84,9 +84,15 @@ export default function ShareCardPanel({
           </div>
         </div>
       </div>
-      <p role="status" className="text-center text-sm text-zinc-600">
-        {copied ? SHARE_HINT_COPIED : SHARE_HINT}
-      </p>
+      {/* The longer hint holds the space, so the card keeps its size once copied. */}
+      <div className="grid text-center text-sm text-zinc-600">
+        <p aria-hidden className="invisible col-start-1 row-start-1">
+          {SHARE_HINT}
+        </p>
+        <p role="status" className="col-start-1 row-start-1">
+          {copied ? SHARE_HINT_COPIED : SHARE_HINT}
+        </p>
+      </div>
       <FlowButton
         kind={FlowButtonKind.Primary}
         className={cn("w-full", copied && "bg-green hover:bg-green")}

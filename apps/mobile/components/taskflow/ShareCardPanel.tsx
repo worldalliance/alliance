@@ -101,9 +101,19 @@ export default function ShareCardPanel({
           />
         </View>
       </View>
-      <Text className="text-center text-sm text-zinc-600">
-        {copied ? SHARE_HINT_COPIED : SHARE_HINT}
-      </Text>
+      {/* The longer hint holds the space, so the card keeps its size once copied. */}
+      <View>
+        <Text
+          className="text-center text-sm opacity-0"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          {SHARE_HINT}
+        </Text>
+        <Text className="absolute inset-x-0 top-0 text-center text-sm text-zinc-600">
+          {copied ? SHARE_HINT_COPIED : SHARE_HINT}
+        </Text>
+      </View>
       <FlowButton
         kind={FlowButtonKind.Primary}
         title={copied ? "Copied!" : "Copy link"}
