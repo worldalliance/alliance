@@ -1,0 +1,4 @@
+- The reverts are commits for the `production` branch only; `main` keeps the features, since staging deploys `main`. They cover #1204 with its follow-ups 1ab486b4f, 39dc9e096 and bf7ab3bed, and #1202 with its follow-up #1205, which builds on it.
+- The grantmaking page move (f89966f75), released in the same deploy, stays in production: the user didn't name it.
+- The `user.inviteCommunityId` column stays in production's database. It is nullable, so the older server ignores it, and the picks members saved survive until the feature is released again.
+- `dirty.txt` also names the later follow-ups on `main`, so whoever clears it can see everything the hold covers.
