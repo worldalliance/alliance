@@ -440,11 +440,11 @@ export function unresolvableVariablesInSharedOutput(schema: FormSchema): {
   reads: string;
 }[] {
   const unresolvable = new Map(
-    (schema.variables ?? []).flatMap((variable) =>
+    (schema.variables ?? []).flatMap((variable): [string, string][] =>
       readsSourceForm(variable)
-        ? [[variable.name, "submitted answers"] as const]
+        ? [[variable.name, "submitted answers"]]
         : readsMemberStats(variable)
-          ? [[variable.name, "the member's stats"] as const]
+          ? [[variable.name, "the member's stats"]]
           : [],
     ),
   );
