@@ -1,14 +1,14 @@
-import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { ActionActivityType } from "@alliance/common/actionActivity";
+import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { MemberStat } from "@alliance/common/forms/member-stats";
 import { DEFAULT_SHARE_CARD_BACKGROUNDS } from "@alliance/common/forms/share-card";
 import { milliseconds } from "date-fns";
 import type { CreateActionDto } from "src/actions/dto/action.dto";
+import { ActionActivity } from "src/actions/entities/action-activity.entity";
 import {
   ActionEvent,
   ActionStatus,
 } from "src/actions/entities/action-event.entity";
-import { ActionActivity } from "src/actions/entities/action-activity.entity";
 import { Action, VisibilityMode } from "src/actions/entities/action.entity";
 import { Community } from "src/community/entities/community.entity";
 import { ShareCardContentService } from "src/share-cards/share-card-content.service";
@@ -149,6 +149,27 @@ describe("Share cards (e2e)", () => {
       .get(`/shareCards/${token}/image.png`)
       .expect(200);
     expect(image.headers["content-type"]).toBe("image/png");
+  });
+
+  it("draws a shared card from what it showed when shared, not from the member's current details", async () => {
+    const formId = await submit();
+    const shared = await share(formId, "solar").expect(201);
+    const token = new URL(shared.body.url).pathname.split("/").pop();
+    const users = ctx.dataSource.getRepository(User);
+    const { name } = await users.findOneByOrFail({ id: ctx.testUserId });
+    await users.update(ctx.testUserId, { name: "Renamed" });
+    const content = jest.spyOn(ctx.app.get(ShareCardContentService), "content");
+    try {
+      await request(server()).get(`/shareCards/${token}/image.png`).expect(200);
+      expect(content).not.toHaveBeenCalled();
+      const [card] = await ctx.dataSource.query<{ memberName: string }[]>(
+        `SELECT content->>'memberName' AS "memberName" FROM share_card`,
+      );
+      expect(card.memberName).toBe(name);
+    } finally {
+      content.mockRestore();
+      await users.update(ctx.testUserId, { name });
+    }
   });
 
   it("stops serving a card's image once the card is gone, even after the image was drawn", async () => {

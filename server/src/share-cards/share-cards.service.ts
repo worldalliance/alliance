@@ -30,7 +30,7 @@ const backgroundOf = (config: ShareCardConfig, backgroundId: string) => {
 
 @Injectable()
 export class ShareCardsService {
-  /** Rendered images by token, oldest first. An entry keeps the stats it was drawn with until it is evicted. */
+  /** Rendered images by token, oldest first. */
   private readonly images = new Map<string, Buffer>();
 
   constructor(
@@ -68,11 +68,8 @@ export class ShareCardsService {
     const mine = await this.shareCardRepository.findBy({ formId, userId });
     const existing = mine.find((card) => card.backgroundId === backgroundId);
     if (existing) return existing;
-    const { response, card } = await this.content.latestResponse({
-      formId,
-      userId,
-    });
-    backgroundOf(card, backgroundId);
+    const shared = await this.content.latestResponse({ formId, userId });
+    backgroundOf(shared.card, backgroundId);
     await this.shareCardRepository
       .createQueryBuilder()
       .insert()
@@ -80,8 +77,9 @@ export class ShareCardsService {
         token: randomBytes(16).toString("base64url"),
         formId,
         userId,
-        formResponseId: response.id,
+        formResponseId: shared.response.id,
         backgroundId,
+        content: await this.content.content({ shared, userId }),
         // Every background's link invites to the same place.
         inviteUrl: mine[0]?.inviteUrl ?? (await this.inviteUrl(userId)),
       })
@@ -108,10 +106,12 @@ export class ShareCardsService {
     const { card } = await this.findByToken(token);
     const cached = this.images.get(token);
     if (cached) return cached;
-    const shared = await this.content.responseById(card.formResponseId);
+    const { card: config } = await this.content.responseById(
+      card.formResponseId,
+    );
     const png = await renderShareCard({
-      content: await this.content.content({ shared, userId: card.userId }),
-      background: backgroundOf(shared.card, card.backgroundId),
+      content: card.content,
+      background: backgroundOf(config, card.backgroundId),
     });
     this.images.set(token, png);
     if (this.images.size > CACHED_IMAGES) {

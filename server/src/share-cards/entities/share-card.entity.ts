@@ -11,6 +11,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
+import type { ShareCardContent } from "../share-card-render";
 
 /**
  * A member's card for a form with one background. It is created when they
@@ -55,6 +56,10 @@ export class ShareCard {
 
   @Column({ type: "text" })
   backgroundId: string;
+
+  /** What the card shows, resolved when it is first shared. */
+  @Column({ type: "jsonb" })
+  content: ShareCardContent;
 
   /** Where the link sends a visitor: the member's group invite or open invite. */
   @Column({ type: "text" })
