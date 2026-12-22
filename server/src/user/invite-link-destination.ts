@@ -20,8 +20,8 @@ function byHeadroom(a: Community, b: Community): number {
 }
 
 /**
- * The groups a member's own link can place people in, in the order it tries
- * them. A group they lead comes first and is not capacity-gated: the leader
+ * The groups a member's links can place people in, in the order an automatic
+ * choice tries them. A group they lead comes first and is not capacity-gated: the leader
  * brought this person in themselves. A group they only belong to is placement
  * on its leaders' behalf, so its opt-in flag and cap apply.
  *
@@ -37,15 +37,23 @@ export function inviteLinkCommunities(member: User): Relation<Community>[] {
 }
 
 /**
- * Where a member's link places the next person through it: the group they
- * picked while it can still take them, otherwise the first of
- * {@link inviteLinkCommunities}. Null queues the person for staff assignment.
+ * Where a link that names no group places the next person: the group it was
+ * locked to when links became group-specific, while that group can still take
+ * them. Null leaves the person to staff, never to another group.
  */
-export function inviteLinkDestination(
+export function personalLinkDestination(
   member: User,
 ): Relation<Community> | null {
-  const options = inviteLinkCommunities(member);
   return (
-    options.find((c) => c.id === member.inviteCommunityId) ?? options[0] ?? null
+    inviteLinkCommunities(member).find(
+      (c) => c.id === member.inviteCommunityId,
+    ) ?? null
+  );
+}
+
+/** A task or post share link promises no group, so it fills the first with room. */
+export function taskLinkDestination(member: User): Relation<Community> | null {
+  return (
+    personalLinkDestination(member) ?? inviteLinkCommunities(member)[0] ?? null
   );
 }

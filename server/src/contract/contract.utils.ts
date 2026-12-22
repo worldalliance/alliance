@@ -14,7 +14,10 @@ import {
 import type { CreateNotifParams } from "src/notifs/notifs.service";
 import { profileUrl } from "src/search/approutes";
 import { ReferralSource, User } from "src/user/entities/user.entity";
-import { inviteLinkDestination } from "src/user/invite-link-destination";
+import {
+  personalLinkDestination,
+  taskLinkDestination,
+} from "src/user/invite-link-destination";
 import { loadedUserCommunities } from "src/user/user.utils";
 
 /** Community selection strategy per referral source. Extensible for new ReferralSource values. */
@@ -34,10 +37,10 @@ export const REFERRAL_COMMUNITY_SELECTORS: Record<
       ) ?? null
     );
   },
-  [ReferralSource.ReferralLink]: inviteLinkDestination,
-  [ReferralSource.ActionShareLink]: inviteLinkDestination,
-  [ReferralSource.ExternalShareLink]: inviteLinkDestination,
-  [ReferralSource.InviteShareLink]: inviteLinkDestination,
+  [ReferralSource.ReferralLink]: personalLinkDestination,
+  [ReferralSource.ActionShareLink]: taskLinkDestination,
+  [ReferralSource.ExternalShareLink]: taskLinkDestination,
+  [ReferralSource.InviteShareLink]: personalLinkDestination,
   [ReferralSource.Campaign]: () => null,
   [ReferralSource.None]: () => null,
 };

@@ -7,4 +7,6 @@
 export enum StoredInviteAssignmentKind {
   Community = "community",
   Open = "open",
+  /** The link names no group, so staff place the invitee. */
+  None = "none",
 }

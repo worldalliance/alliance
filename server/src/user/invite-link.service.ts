@@ -1,26 +1,24 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { updateLive } from "src/datasources/soft-delete";
+import {
+  type StoredInviteAssignment,
+  StoredInviteAssignmentKind,
+} from "src/share-urls/invite-assignment";
+import { ShareUrlsService } from "src/share-urls/share-urls.service";
 import type { Repository } from "typeorm";
 import type { InviteLink } from "./dto/invite-link.dto";
 import { User } from "./entities/user.entity";
 import {
   inviteLinkCommunities,
-  inviteLinkDestination,
+  personalLinkDestination,
 } from "./invite-link-destination";
-
-function inviteLinkOf(member: User): InviteLink {
-  return {
-    destination: inviteLinkDestination(member),
-    options: inviteLinkCommunities(member),
-  };
-}
 
 @Injectable()
 export class InviteLinkService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly shareUrlsService: ShareUrlsService,
   ) {}
 
   private loadMember(userId: number): Promise<User> {
@@ -31,29 +29,41 @@ export class InviteLinkService {
   }
 
   async getInviteLink(userId: number): Promise<InviteLink> {
-    return inviteLinkOf(await this.loadMember(userId));
+    const [member, groupLinkSignupCount] = await Promise.all([
+      this.loadMember(userId),
+      this.shareUrlsService.countGroupLinkSignups(userId),
+    ]);
+    return {
+      destination: personalLinkDestination(member),
+      options: inviteLinkCommunities(member),
+      groupLinkSignupCount,
+    };
   }
 
-  async setInviteCommunity(params: {
+  /** The code of the member's one lasting link into a group, or into none. */
+  async getGroupLinkCode(params: {
     userId: number;
     communityId: number | null;
-  }): Promise<InviteLink> {
+  }): Promise<string> {
     const { userId, communityId } = params;
-    const member = await this.loadMember(userId);
-    if (
-      communityId !== null &&
-      !inviteLinkCommunities(member).some((c) => c.id === communityId)
-    ) {
-      throw new BadRequestException(
-        "Your invite link can't place people in that group.",
-      );
+    if (communityId !== null) {
+      const member = await this.loadMember(userId);
+      if (!inviteLinkCommunities(member).some((c) => c.id === communityId)) {
+        throw new BadRequestException(
+          "Your invite link can't place people in that group.",
+        );
+      }
     }
-    await updateLive(this.userRepository.manager, {
-      target: User,
-      id: userId,
-      changes: { inviteCommunityId: communityId },
-    });
-    member.inviteCommunityId = communityId;
-    return inviteLinkOf(member);
+    const assignment: StoredInviteAssignment =
+      communityId === null
+        ? { kind: StoredInviteAssignmentKind.None }
+        : { kind: StoredInviteAssignmentKind.Community, communityId };
+    const { sid } = await this.shareUrlsService.getOrCreateForInvite(
+      { type: "user", userId },
+      assignment,
+    );
+    if (sid === null)
+      throw new Error("an invite link was saved without a code");
+    return sid;
   }
 }

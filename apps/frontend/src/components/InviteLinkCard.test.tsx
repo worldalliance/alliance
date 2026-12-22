@@ -7,8 +7,8 @@ import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "bun:test";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "bun:test";
 import InviteLinkCard from "./InviteLinkCard";
 
 const group = (id: number, name: string): InviteLinkCommunityDto => ({
@@ -20,39 +20,34 @@ const group = (id: number, name: string): InviteLinkCommunityDto => ({
 const ada = group(7, "Ada's group");
 const bo = group(9, "Bo's group");
 
-let served: InviteLinkDto | null = { destination: ada, options: [ada] };
-let loads = 0;
-let puts: unknown[] = [];
-afterEach(() => {
-  served = { destination: ada, options: [ada] };
-  loads = 0;
-  puts = [];
+const serving = (
+  options: InviteLinkCommunityDto[],
+  destination: InviteLinkCommunityDto | null = options[0] ?? null,
+): InviteLinkDto => ({ destination, options, groupLinkSignupCount: 0 });
+
+let served: InviteLinkDto | null;
+let codesFail: boolean;
+beforeEach(() => {
+  served = serving([ada, bo]);
+  codesFail = false;
 });
 
 serveApi(
   routes({
-    "GET /user/invite-link": () => {
-      loads++;
-      return served
+    "GET /user/invite-link": () =>
+      served
         ? Response.json(served)
-        : Response.json({ message: "boom" }, { status: 500 });
-    },
-    "PUT /user/invite-link": async ({ request }) => {
-      const body: { communityId: number } = await request.json();
-      puts.push(body);
-      const picked = [ada, bo].find(({ id }) => id === body.communityId);
-      served = { destination: picked ?? null, options: [ada, bo] };
-      return Response.json(served);
+        : Response.json({ message: "boom" }, { status: 500 }),
+    "POST /user/invite-link/group": async ({ request }) => {
+      if (codesFail) return Response.json({ message: "boom" }, { status: 500 });
+      const body: { communityId: number | null } = await request.json();
+      return Response.json({ code: `code-${body.communityId ?? "nogroup"}` });
     },
   }),
 );
 
 const Harness = () => (
-  <InviteLinkCard
-    link="https://example.test/?ref=abc"
-    inviteLink={useInviteLink()}
-    acceptedCount="2"
-  />
+  <InviteLinkCard inviteLink={useInviteLink("personal")} acceptedCount="2" />
 );
 
 const renderCard = () => {
@@ -66,41 +61,64 @@ const renderCard = () => {
   );
 };
 
+const picker = () =>
+  screen.findByRole("combobox", { name: inviteLinkCopy.pickerLabel });
+const pick = async (value: string) =>
+  fireEvent.change(await picker(), { target: { value } });
+const linkWithCode = (code: string) =>
+  screen.findByText(new RegExp(`/\\?ref=${code}$`));
+
 describe("InviteLinkCard", () => {
-  it("names the one group without a picker", async () => {
+  it("shows a different link for each group, and the same one on returning", async () => {
     renderCard();
-    expect(await screen.findByText("Ada's group")).toBeTruthy();
+    await linkWithCode("code-7");
+    await pick("9");
+    await linkWithCode("code-9");
+    expect(screen.queryByText(/ref=code-7$/)).toBeNull();
+    await pick("7");
+    await linkWithCode("code-7");
+  });
+
+  it("offers no group, even to a member with a single group", async () => {
+    served = serving([ada]);
+    renderCard();
+    await pick("none");
+    await linkWithCode("code-nogroup");
+    expect(await picker()).toHaveProperty("value", "none");
+  });
+
+  it("starts on the group the member's personal link fills", async () => {
+    served = serving([ada, bo], bo);
+    renderCard();
+    await linkWithCode("code-9");
+  });
+
+  it("falls back to the personal link, placed by staff, when the member can fill no group", async () => {
+    served = serving([]);
+    renderCard();
+    await linkWithCode("personal");
+    expect(screen.getByText(inviteLinkCopy.staffAssignedShort)).toBeTruthy();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
-  it("lets the member pick among several groups", async () => {
-    served = { destination: ada, options: [ada, bo] };
-    renderCard();
-    const picker = await screen.findByRole("combobox", {
-      name: inviteLinkCopy.pickerLabel,
-    });
-    fireEvent.change(picker, { target: { value: String(bo.id) } });
-    await waitFor(() => expect(puts).toEqual([{ communityId: bo.id }]));
-    await waitFor(() => expect(picker).toHaveProperty("value", String(bo.id)));
-  });
-
-  it("says staff choose the group when the link fills none", async () => {
-    served = { destination: null, options: [] };
-    renderCard();
-    expect(
-      await screen.findByText(inviteLinkCopy.staffAssignedShort),
-    ).toBeTruthy();
-  });
-
-  it("offers a retry when the group can't load", async () => {
+  it("offers a retry when the groups can't load", async () => {
     served = null;
     renderCard();
-    expect(
-      await screen.findByText(inviteLinkCopy.destinationFailed),
-    ).toBeTruthy();
-    served = { destination: ada, options: [ada] };
+    await screen.findByText(inviteLinkCopy.destinationFailed);
+    served = serving([ada]);
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByText("Ada's group")).toBeTruthy();
-    expect(loads).toBe(2);
+    await linkWithCode("code-7");
+  });
+
+  it("offers a retry instead of another group's link when a link can't load", async () => {
+    renderCard();
+    await linkWithCode("code-7");
+    codesFail = true;
+    await pick("9");
+    await screen.findByText(inviteLinkCopy.linkFailed);
+    expect(screen.queryByText(/ref=/)).toBeNull();
+    codesFail = false;
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await linkWithCode("code-9");
   });
 });

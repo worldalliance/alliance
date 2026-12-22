@@ -1481,20 +1481,31 @@ export type InviteLinkCommunityDto = {
 
 export type InviteLinkDto = {
     /**
-     * The group the next person through the member's link joins. Null means staff assign them.
+     * The one group the member's personal link, which names none, fills. Null means staff place the people who use it.
      */
     destination: InviteLinkCommunityDto | null;
     /**
-     * Every group the member's link can currently place people in.
+     * Every group the member can currently invite people into.
      */
     options: Array<InviteLinkCommunityDto>;
+    /**
+     * Accounts created through the member's per-group links.
+     */
+    groupLinkSignupCount: number;
 };
 
-export type UpdateInviteLinkDto = {
+export type GetGroupInviteLinkDto = {
     /**
-     * The group to fill first, or null to choose automatically.
+     * The group the link fills, or null for a link into no group.
      */
     communityId: number | null;
+};
+
+export type GroupInviteLinkDto = {
+    /**
+     * The link's referral code, the same on every request.
+     */
+    code: string;
 };
 
 export type CommunityDto = {
@@ -1845,7 +1856,7 @@ export type ShareLinkDto = {
     url: string;
 };
 
-export type InviteAssignmentKind = 'automatic' | 'community' | 'open';
+export type InviteAssignmentKind = 'automatic' | 'community' | 'open' | 'none';
 
 export type ShareUrlMineDto = {
     id: string;
@@ -8842,27 +8853,27 @@ export type UserInviteLinkGetInviteLinkResponses = {
 
 export type UserInviteLinkGetInviteLinkResponse = UserInviteLinkGetInviteLinkResponses[keyof UserInviteLinkGetInviteLinkResponses];
 
-export type UserInviteLinkUpdateInviteLinkData = {
-    body: UpdateInviteLinkDto;
+export type UserInviteLinkGetGroupInviteLinkData = {
+    body: GetGroupInviteLinkDto;
     path?: never;
     query?: never;
-    url: '/user/invite-link';
+    url: '/user/invite-link/group';
 };
 
-export type UserInviteLinkUpdateInviteLinkErrors = {
+export type UserInviteLinkGetGroupInviteLinkErrors = {
     /**
      * Default error response for hey-api
      */
     default: HeyApiError;
 };
 
-export type UserInviteLinkUpdateInviteLinkError = UserInviteLinkUpdateInviteLinkErrors[keyof UserInviteLinkUpdateInviteLinkErrors];
+export type UserInviteLinkGetGroupInviteLinkError = UserInviteLinkGetGroupInviteLinkErrors[keyof UserInviteLinkGetGroupInviteLinkErrors];
 
-export type UserInviteLinkUpdateInviteLinkResponses = {
-    200: InviteLinkDto;
+export type UserInviteLinkGetGroupInviteLinkResponses = {
+    200: GroupInviteLinkDto;
 };
 
-export type UserInviteLinkUpdateInviteLinkResponse = UserInviteLinkUpdateInviteLinkResponses[keyof UserInviteLinkUpdateInviteLinkResponses];
+export type UserInviteLinkGetGroupInviteLinkResponse = UserInviteLinkGetGroupInviteLinkResponses[keyof UserInviteLinkGetGroupInviteLinkResponses];
 
 export type UserOnetimeInviteOnetimeInviteData = {
     body?: never;

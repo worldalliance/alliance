@@ -1,9 +1,11 @@
 import { withCount } from "@alliance/common/plural";
 import type { InviteLinkDto } from "@alliance/shared/client";
 import { inviteLinkCopy } from "@alliance/shared/lib/copy";
-import type { useInviteLink } from "@alliance/shared/lib/useInviteLink";
+import {
+  InviteChoiceKind,
+  type useInviteLink,
+} from "@alliance/shared/lib/useInviteLink";
 import { CardStyle } from "@alliance/shared/styles/card";
-import { copyToClipboard } from "@alliance/sharedweb/lib/clipboard";
 import { AvatarProfile } from "@alliance/sharedweb/ui/Avatar";
 import BaseButton, {
   BaseButtonSize,
@@ -11,32 +13,21 @@ import BaseButton, {
 } from "@alliance/sharedweb/ui/BaseButton";
 import Card from "@alliance/sharedweb/ui/Card";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
-import { useToast } from "@alliance/sharedweb/ui/ToastProvider";
-import { milliseconds } from "date-fns";
 import {
-  Check,
   ChevronsUpDown,
-  Copy,
   type LucideIcon,
   UserCheck,
   Users,
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
-import { type ReactNode, useEffect, useId, useState } from "react";
-
-const COPIED_FEEDBACK_MS = milliseconds({ seconds: 2 });
+import { type ReactNode, useId } from "react";
+import InviteShareCard from "./InviteShareCard";
 
 type InviteLinkCardProps = {
-  link: string | null;
   inviteLink: ReturnType<typeof useInviteLink>;
   acceptedCount: string;
 };
 
-const InviteLinkCard = ({
-  link,
-  inviteLink,
-  acceptedCount,
-}: InviteLinkCardProps) => (
+const InviteLinkCard = ({ inviteLink, acceptedCount }: InviteLinkCardProps) => (
   <div className="flex flex-col gap-y-4">
     <div className="grid gap-4 lg:grid-cols-3">
       <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
@@ -55,74 +46,9 @@ const InviteLinkCard = ({
         <DestinationRow inviteLink={inviteLink} />
       </Card>
     </div>
-    <Card
-      style={CardStyle.WhiteBorder}
-      className="items-center gap-y-6 px-6 py-10 text-center"
-    >
-      {link ? (
-        <ShareLink link={link} />
-      ) : (
-        <p className="text-zinc-500">{inviteLinkCopy.linkUnavailable}</p>
-      )}
-    </Card>
+    <InviteShareCard link={inviteLink.link} />
   </div>
 );
-
-const ShareLink = ({ link }: { link: string }) => {
-  const { error: errorToast } = useToast();
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  const handleCopy = async () => {
-    if (!(await copyToClipboard(link))) {
-      errorToast("Could not copy the link to the clipboard.");
-      return;
-    }
-    setCopied(true);
-  };
-
-  return (
-    <>
-      <div className="flex max-w-md flex-col gap-y-2">
-        <h2 className="text-title-small">{inviteLinkCopy.title}</h2>
-        <p className="text-zinc-600">{inviteLinkCopy.caption}</p>
-      </div>
-      <div className="flex w-full max-w-md items-center gap-x-2 rounded-md border border-zinc-200 bg-zinc-50 py-1.5 pr-1.5 pl-4">
-        <p
-          title={link}
-          className="min-w-0 flex-1 select-all truncate text-left text-zinc-700"
-        >
-          {link}
-        </p>
-        <BaseButton
-          variant={BaseButtonVariant.Green}
-          size={BaseButtonSize.Medium}
-          iconLeft={copied ? Check : Copy}
-          onClick={() => void handleCopy()}
-          className="shrink-0"
-        >
-          {copied ? inviteLinkCopy.copied : inviteLinkCopy.copy}
-        </BaseButton>
-      </div>
-      <div className="rounded-md border border-zinc-200 p-4">
-        <QRCodeSVG
-          value={link}
-          size={184}
-          marginSize={0}
-          title="QR code for your invite link"
-        />
-      </div>
-      <p role="status" className="sr-only">
-        {copied ? inviteLinkCopy.copied : ""}
-      </p>
-    </>
-  );
-};
 
 const Row = ({
   leading,
@@ -152,7 +78,7 @@ const DestinationRow = ({
   inviteLink: ReturnType<typeof useInviteLink>;
 }) => {
   const labelId = useId();
-  const { inviteLink: data, isError, isFetching, refetch } = inviteLink;
+  const { choice, isError, isFetching, refetch } = inviteLink;
   const label = (
     <p id={labelId} className="text-sm text-zinc-500">
       {inviteLinkCopy.pickerLabel}
@@ -182,7 +108,7 @@ const DestinationRow = ({
       />
     );
   }
-  if (!data) {
+  if (!choice) {
     return (
       <Row
         leading={<IconTile icon={Users} />}
@@ -191,8 +117,7 @@ const DestinationRow = ({
       />
     );
   }
-  const { destination, options } = data;
-  if (!destination) {
+  if (choice.kind === InviteChoiceKind.Staff) {
     return (
       <Row
         leading={<IconTile icon={Users} />}
@@ -205,90 +130,75 @@ const DestinationRow = ({
       />
     );
   }
+  const group = choice.kind === InviteChoiceKind.Group ? choice.group : null;
   return (
     <Row
       leading={
-        <AvatarProfile
-          pfp={destination.photo}
-          size="override"
-          className="size-10"
-          alt=""
-        />
+        group ? (
+          <AvatarProfile
+            pfp={group.photo}
+            size="override"
+            className="size-10"
+            alt=""
+          />
+        ) : (
+          <IconTile icon={Users} />
+        )
       }
       title={
         <>
           {label}
-          {options.length > 1 ? (
-            <GroupPicker
-              labelId={labelId}
-              destination={destination}
-              options={options}
-              inviteLink={inviteLink}
-            />
-          ) : (
-            <p className="truncate font-medium text-black">
-              {destination.name}
-            </p>
-          )}
+          <GroupPicker
+            labelId={labelId}
+            group={group}
+            inviteLink={inviteLink}
+          />
         </>
       }
       trailing={
-        <p className="text-zinc-500">
-          {withCount(destination.memberCount, "member")}
-        </p>
+        group && (
+          <p className="text-zinc-500">
+            {withCount(group.memberCount, "member")}
+          </p>
+        )
       }
     />
   );
 };
 
+const NO_GROUP = "none";
+
 const GroupPicker = ({
   labelId,
-  destination,
-  options,
-  inviteLink,
+  group,
+  inviteLink: { inviteLink, pick },
 }: {
   labelId: string;
-  destination: InviteLinkDto["options"][number];
-  options: InviteLinkDto["options"];
+  group: InviteLinkDto["options"][number] | null;
   inviteLink: ReturnType<typeof useInviteLink>;
-}) => {
-  const { error: errorToast } = useToast();
-  const { pickCommunity, isPicking } = inviteLink;
-
-  const pick = async (communityId: number) => {
-    try {
-      await pickCommunity(communityId);
-    } catch {
-      errorToast(inviteLinkCopy.pickFailed);
-    }
-  };
-
-  return (
-    <div className="relative flex max-w-full items-center gap-x-1 self-start rounded text-black outline-green hover:text-zinc-700 has-focus-visible:outline-2">
-      <span aria-hidden className="truncate font-medium">
-        {destination.name}
-      </span>
-      <ChevronsUpDown
-        size={16}
-        aria-hidden
-        className="shrink-0 text-zinc-500"
-      />
-      {/* Invisible over the name, so the chevrons sit beside it rather than past the longest option. */}
-      <select
-        aria-labelledby={labelId}
-        value={destination.id}
-        disabled={isPicking}
-        onChange={(event) => void pick(Number(event.target.value))}
-        className="absolute inset-0 cursor-pointer appearance-none opacity-0 outline-hidden"
-      >
-        {options.map((community) => (
-          <option key={community.id} value={community.id}>
-            {community.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-};
+}) => (
+  <div className="relative flex max-w-full items-center gap-x-1 self-start rounded text-black outline-green hover:text-zinc-700 has-focus-visible:outline-2">
+    <span aria-hidden className="truncate font-medium">
+      {group?.name ?? inviteLinkCopy.noGroup}
+    </span>
+    <ChevronsUpDown size={16} aria-hidden className="shrink-0 text-zinc-500" />
+    {/* Invisible over the name, so the chevrons sit beside it rather than past the longest option. */}
+    <select
+      aria-labelledby={labelId}
+      value={group?.id ?? NO_GROUP}
+      onChange={({ target: { value } }) =>
+        pick(value === NO_GROUP ? null : Number(value))
+      }
+      className="absolute inset-0 cursor-pointer appearance-none opacity-0 outline-hidden"
+    >
+      {inviteLink?.options.map((community) => (
+        <option key={community.id} value={community.id}>
+          {community.name}
+        </option>
+      ))}
+      <option value={NO_GROUP}>{inviteLinkCopy.noGroup}</option>
+    </select>
+  </div>
+);
 
 export default InviteLinkCard;
