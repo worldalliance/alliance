@@ -1,4 +1,5 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
+import { ActionActivityType } from "@alliance/common/actionActivity";
 import { MemberStat } from "@alliance/common/forms/member-stats";
 import { DEFAULT_SHARE_CARD_BACKGROUNDS } from "@alliance/common/forms/share-card";
 import { milliseconds } from "date-fns";
@@ -7,11 +8,13 @@ import {
   ActionEvent,
   ActionStatus,
 } from "src/actions/entities/action-event.entity";
+import { ActionActivity } from "src/actions/entities/action-activity.entity";
 import { Action, VisibilityMode } from "src/actions/entities/action.entity";
 import { Community } from "src/community/entities/community.entity";
+import { ShareCardContentService } from "src/share-cards/share-card-content.service";
 import { ShareCardsModule } from "src/share-cards/share-cards.module";
 import { TasksModule } from "src/tasks/tasks.module";
-import { User } from "src/user/entities/user.entity";
+import { ReferralSource, User } from "src/user/entities/user.entity";
 import request from "supertest";
 import {
   closeTestApp,
@@ -36,6 +39,7 @@ const schema: FormSchema = {
   ],
   shareCard: {
     headline: "I completed #{done} tasks",
+    caption: "with people around the world",
     callToAction: "Join me in 2027",
     backgrounds: DEFAULT_SHARE_CARD_BACKGROUNDS,
   },
@@ -184,6 +188,45 @@ describe("Share cards (e2e)", () => {
       [sid],
     );
     expect(link).toEqual({ kind: "community", groupId: group.id });
+  });
+
+  it("shows only the faces of co-participants who share their profile publicly", async () => {
+    const formId = await submit();
+    const [{ id: actionId }] = await ctx.dataSource.query<{ id: number }[]>(
+      `SELECT id FROM action WHERE "taskFormId" = $1`,
+      [formId],
+    );
+    const users = ctx.dataSource.getRepository(User);
+    for (const [name, shareInfoPublicly] of [
+      ["Public", true],
+      ["Private", false],
+    ] as const) {
+      const user = await users.save(
+        users.create({
+          email: `${name}@faces.example.com`,
+          password: "pass",
+          name,
+          referralSource: ReferralSource.None,
+          profilePicture: `${name}.webp`,
+          shareInfoPublicly,
+        }),
+      );
+      await ctx.dataSource.getRepository(ActionActivity).save({
+        actionId,
+        userId: user.id,
+        type: ActionActivityType.USER_COMPLETED,
+      });
+    }
+
+    const content = ctx.app.get(ShareCardContentService);
+    const card = await content.content({
+      shared: await content.latestResponse({ formId, userId: ctx.testUserId }),
+      userId: ctx.testUserId,
+    });
+    expect(card.faces.map(({ name }) => name)).toEqual(["Public"]);
+    await ctx.dataSource.query(
+      `DELETE FROM "user" WHERE email LIKE '%@faces.example.com'`,
+    );
   });
 
   it("refuses a background the card doesn't offer, and a token nobody shared", async () => {

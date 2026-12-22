@@ -154,8 +154,9 @@ export class ShareCardContentService {
   }
 
   /**
-   * Profile pictures of members who completed an action the member completed,
-   * those in one of the member's groups first.
+   * Profile pictures of members who completed an action the member completed
+   * and share their profile publicly, those in one of the member's groups
+   * first.
    */
   private async facePictures(
     userId: number,
@@ -168,6 +169,7 @@ export class ShareCardContentService {
        WHERE u.id <> $1
          AND u."deletedAt" IS NULL
          AND NOT u.anonymous
+         AND u."shareInfoPublicly"
          AND ${sqlUserHasProfilePicture('u."profilePicture"')}
          AND EXISTS (
            SELECT 1 FROM action_activity mine
