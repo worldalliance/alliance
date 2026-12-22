@@ -77,10 +77,6 @@ const FRAME =
   "@container group relative flex h-full flex-col overflow-hidden rounded-md border border-zinc-200 bg-white";
 
 /**
- * A project update's card. With `link` it opens the update's action, as on the
- * home page; without, it is static, for choosing between cards.
- */
-/**
  * The description, filling whatever height the card's tallest neighbour leaves
  * it, at least five lines, ending in an ellipsis only where that space runs out.
  */
@@ -111,6 +107,10 @@ function FillingExcerpt({ text }: { text: string }) {
   );
 }
 
+/**
+ * A project update's card. With `link` it opens the update's action, as on the
+ * home page; without, it is static, for choosing between cards.
+ */
 export const UpdateCard = memo(function UpdateCard({
   update,
   isNew = false,
@@ -128,7 +128,7 @@ export const UpdateCard = memo(function UpdateCard({
   contribution?: string | null;
   /** A shorter picture, and the contribution in place of the excerpt, for several cards side by side. */
   compact?: boolean;
-  /** Sits at the right of the participants line. */
+  /** Sits below the participants line, full width. */
   footerAction?: ReactNode;
 }) {
   const body = (

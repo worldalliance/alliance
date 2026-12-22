@@ -52,7 +52,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
   contribution?: string | null;
   /** A shorter picture, and the contribution in place of the excerpt, for several cards side by side. */
   compact?: boolean;
-  /** Sits at the right of the participants line. */
+  /** Sits below the participants line, full width. */
   footerAction?: ReactNode;
 }) {
   const { tiles, hiddenCount, excerpt, participated, markFailed } =

@@ -65,7 +65,6 @@ function plainText(node: MarkdownNode): string[] {
   return node.children?.flatMap(plainText) ?? [];
 }
 
-/** The update's first text block as plain text, for a short preview. */
 /** Markdown as plain text on one line. */
 export function markdownLine(markdown: string): string {
   return plainText(fromMarkdown(markdown))
@@ -74,6 +73,7 @@ export function markdownLine(markdown: string): string {
     .trim();
 }
 
+/** The update's first text block as plain text, for a short preview. */
 export function updateExcerpt(schema: DisplayOnlySchema | null): string | null {
   for (const block of schema?.blocks ?? []) {
     if (block.kind === "text") {
