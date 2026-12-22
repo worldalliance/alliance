@@ -147,7 +147,9 @@ describe("ActionCardsField", () => {
     cards = () => new Response(null, { status: 500 });
     renderCards({ value: "12", isOutputView: true });
 
-    expect(await screen.findByText(actionCardsFailed(false))).toBeTruthy();
+    expect(
+      await screen.findByText(actionCardsFailed({ canPick: false })),
+    ).toBeTruthy();
     cards = () => Response.json({ cards: [cleanAir] });
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("We won")).toBeTruthy();
@@ -160,7 +162,9 @@ describe("ActionCardsField", () => {
     const picked: unknown[] = [];
     renderCards({ onChange: (value) => picked.push(value) });
 
-    expect(await screen.findByText(actionCardsFailed(true))).toBeTruthy();
+    expect(
+      await screen.findByText(actionCardsFailed({ canPick: true })),
+    ).toBeTruthy();
     expect(screen.getAllByText("Clean air").length).toBeGreaterThan(0);
     fireEvent.click(favorites()[0]);
     expect(picked).toEqual(["12"]);

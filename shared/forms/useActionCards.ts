@@ -78,7 +78,7 @@ export function optionUpdate(params: {
   };
 }
 
-export const actionCardsFailed = (canPick: boolean) =>
+export const actionCardsFailed = ({ canPick }: { canPick: boolean }) =>
   canPick
     ? "Couldn't load the project details. You can still pick a favorite."
     : "Couldn't load the project details.";

@@ -14,7 +14,10 @@ import { shareUrlPublicUrl } from "src/share-urls/share-url-public-url";
 import { ShareUrlsService } from "src/share-urls/share-urls.service";
 import { User } from "src/user/entities/user.entity";
 import { Repository } from "typeorm";
-import { ShareCard } from "./entities/share-card.entity";
+import {
+  ShareCard,
+  storedShareCardContentSchema,
+} from "./entities/share-card.entity";
 import { ShareCardContentService } from "./share-card-content.service";
 import { renderShareCard } from "./share-card-render";
 
@@ -30,7 +33,7 @@ const backgroundOf = (config: ShareCardConfig, backgroundId: string) => {
 
 @Injectable()
 export class ShareCardsService {
-  /** Rendered images by token, oldest first. */
+  /** Rendered images by token and the faces they show, oldest first. */
   private readonly images = new Map<string, Buffer>();
 
   constructor(
@@ -102,18 +105,34 @@ export class ShareCardsService {
   }
 
   async image(token: string): Promise<Buffer> {
-    // Looked up before the cache, so a card whose member deleted their account stops showing.
-    const { card } = await this.findByToken(token);
-    const cached = this.images.get(token);
+    // Read before the cache, so a card whose member deleted their account stops showing.
+    const card = await this.shareCardRepository.findOne({
+      where: { token },
+      select: {
+        id: true,
+        formResponseId: true,
+        backgroundId: true,
+        content: true,
+      },
+    });
+    if (!card) throw new NotFoundException("This card isn't shared");
+    const content = storedShareCardContentSchema.parse(card.content);
+    const shown = await this.content.publicFaceIds(
+      content.faces.map(({ userId }) => userId),
+    );
+    const faces = content.faces.filter(({ userId }) => shown.has(userId));
+    // Keyed by the faces too, so a member who withdraws leaves the cached card.
+    const key = `${token}:${faces.map(({ userId }) => userId).join(",")}`;
+    const cached = this.images.get(key);
     if (cached) return cached;
     const { card: config } = await this.content.responseById(
       card.formResponseId,
     );
     const png = await renderShareCard({
-      content: card.content,
+      content: { ...content, faces },
       background: backgroundOf(config, card.backgroundId),
     });
-    this.images.set(token, png);
+    this.images.set(key, png);
     if (this.images.size > CACHED_IMAGES) {
       const [oldest] = this.images.keys();
       this.images.delete(oldest);

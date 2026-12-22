@@ -245,6 +245,28 @@ describe("Share cards (e2e)", () => {
       userId: ctx.testUserId,
     });
     expect(card.faces.map(({ name }) => name)).toEqual(["Public"]);
+
+    // A face who stops sharing publicly leaves cards already shared.
+    const shared = await share(formId, "solar").expect(201);
+    const token = new URL(shared.body.url).pathname.split("/").pop();
+    const imageOf = async () =>
+      (
+        await request(server())
+          .get(`/shareCards/${token}/image.png`)
+          .expect(200)
+      ).body;
+    const withFace = await imageOf();
+    await users.update(
+      { email: "Public@faces.example.com" },
+      { shareInfoPublicly: false },
+    );
+    const withoutFace = await imageOf();
+    expect(Buffer.compare(withFace, withoutFace)).not.toBe(0);
+    await users.update(
+      { email: "Public@faces.example.com" },
+      { shareInfoPublicly: true },
+    );
+    expect(Buffer.compare(await imageOf(), withFace)).toBe(0);
     await ctx.dataSource.query(
       `DELETE FROM "user" WHERE email LIKE '%@faces.example.com'`,
     );

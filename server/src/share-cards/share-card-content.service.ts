@@ -29,12 +29,22 @@ import { formSchemaOf } from "src/tasks/form-snapshot-schema";
 import { User } from "src/user/entities/user.entity";
 import { sqlUserHasProfilePicture } from "src/user/profile-picture";
 import { DataSource, Repository } from "typeorm";
-import { embeddableImage, type ShareCardContent } from "./share-card-render";
+import type { StoredShareCardContent } from "./entities/share-card.entity";
+import { embeddableImage } from "./share-card-render";
 
 const FACES = 3;
 /** Pictures tried in turn for the project, so one that fails to load doesn't leave the slot empty. */
 const PROJECT_PICTURE_TRIES = 3;
 const IMAGE_TIMEOUT_MS = 3000;
+/** How long a preview's content is kept for the copy that usually follows it. */
+const CONTENT_REUSE_MS = 10 * 60 * 1000;
+
+/** Members whose face a public card may show. */
+const sqlPublicFace = (alias: string) =>
+  `${alias}."deletedAt" IS NULL
+   AND NOT ${alias}.anonymous
+   AND ${alias}."shareInfoPublicly"
+   AND ${sqlUserHasProfilePicture(`${alias}."profilePicture"`)}`;
 
 export type SharedResponse = {
   response: ParsedFormResponse;
@@ -45,6 +55,11 @@ export type SharedResponse = {
 @Injectable()
 export class ShareCardContentService {
   private readonly logger = new Logger(ShareCardContentService.name);
+  /** By response id, so copying the link reuses what its preview fetched. */
+  private readonly recent = new Map<
+    number,
+    { at: number; content: Promise<StoredShareCardContent> }
+  >();
 
   constructor(
     @InjectRepository(FormResponse)
@@ -90,10 +105,38 @@ export class ShareCardContentService {
     return { response, schema, card: schema.shareCard };
   }
 
-  async content(params: {
+  /** The card's content, reusing one resolved for the same response in the last few minutes. */
+  content(params: {
     shared: SharedResponse;
     userId: number;
-  }): Promise<ShareCardContent> {
+  }): Promise<StoredShareCardContent> {
+    const key = params.shared.response.id;
+    const now = Date.now();
+    for (const [k, entry] of this.recent) {
+      if (now - entry.at > CONTENT_REUSE_MS) this.recent.delete(k);
+    }
+    const reused = this.recent.get(key);
+    if (reused) return reused.content;
+    const content = this.resolveContent(params);
+    this.recent.set(key, { at: now, content });
+    content.catch(() => this.recent.delete(key));
+    return content;
+  }
+
+  /** Of these members, the ids whose faces a public card may still show. */
+  async publicFaceIds(userIds: number[]): Promise<Set<number>> {
+    if (userIds.length === 0) return new Set();
+    const rows = await this.dataSource.query<{ id: number }[]>(
+      `SELECT u.id FROM "user" u WHERE u.id = ANY($1) AND ${sqlPublicFace("u")}`,
+      [userIds],
+    );
+    return new Set(rows.map(({ id }) => id));
+  }
+
+  private async resolveContent(params: {
+    shared: SharedResponse;
+    userId: number;
+  }): Promise<StoredShareCardContent> {
     const { shared, userId } = params;
     const { response, schema, card } = shared;
     const answers: Record<string, FormValue> = response.answers;
@@ -140,6 +183,7 @@ export class ShareCardContentService {
       memberPhoto,
       text: text.value,
       faces: faces.map((face, index) => ({
+        userId: face.id,
         photo: faceImages[index] ?? null,
         name: face.name,
       })),
@@ -160,17 +204,14 @@ export class ShareCardContentService {
    */
   private async facePictures(
     userId: number,
-  ): Promise<{ profilePicture: string; name: string }[]> {
+  ): Promise<{ id: number; profilePicture: string; name: string }[]> {
     return await this.dataSource.query<
-      { profilePicture: string; name: string }[]
+      { id: number; profilePicture: string; name: string }[]
     >(
-      `SELECT u."profilePicture", u.name
+      `SELECT u.id, u."profilePicture", u.name
        FROM "user" u
        WHERE u.id <> $1
-         AND u."deletedAt" IS NULL
-         AND NOT u.anonymous
-         AND u."shareInfoPublicly"
-         AND ${sqlUserHasProfilePicture('u."profilePicture"')}
+         AND ${sqlPublicFace("u")}
          AND EXISTS (
            SELECT 1 FROM action_activity mine
            JOIN action_activity other

@@ -61,7 +61,7 @@ export function ActionCardsField({
       />
       {state.status === ActionCardsStatus.Failed && (
         <LoadFailed
-          message={actionCardsFailed(!!pick)}
+          message={actionCardsFailed({ canPick: !!pick })}
           onRetry={state.retry}
           retrying={state.retrying}
         />

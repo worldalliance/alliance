@@ -68,7 +68,7 @@ export function ActionCardsField({
       />
       {state.status === ActionCardsStatus.Failed && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
-          <p role="status">{actionCardsFailed(!!pick)}</p>
+          <p role="status">{actionCardsFailed({ canPick: !!pick })}</p>
           <Button
             color={ButtonColor.Grey}
             size="small"

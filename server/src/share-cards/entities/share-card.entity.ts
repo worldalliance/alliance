@@ -11,7 +11,36 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
-import type { ShareCardContent } from "../share-card-render";
+import { z } from "zod";
+
+export const storedShareCardContentSchema = z.strictObject({
+  memberName: z.string(),
+  memberPhoto: z.string().nullable(),
+  text: z.strictObject({
+    headline: z.string(),
+    caption: z.string().nullable(),
+    projectLabel: z.string(),
+    callToAction: z.string(),
+  }),
+  /** Kept with each face's member, so one who later withdraws can be left out. */
+  faces: z.array(
+    z.strictObject({
+      userId: z.number().int(),
+      photo: z.string().nullable(),
+      name: z.string(),
+    }),
+  ),
+  project: z
+    .strictObject({
+      name: z.string(),
+      image: z.string().nullable(),
+      updateTitle: z.string().nullable(),
+    })
+    .nullable(),
+});
+export type StoredShareCardContent = z.infer<
+  typeof storedShareCardContentSchema
+>;
 
 /**
  * A member's card for a form with one background. It is created when they
@@ -57,9 +86,9 @@ export class ShareCard {
   @Column({ type: "text" })
   backgroundId: string;
 
-  /** What the card shows, resolved when it is first shared. */
-  @Column({ type: "jsonb" })
-  content: ShareCardContent;
+  /** What the card shows, resolved when it is first shared: a {@link StoredShareCardContent}. Its pictures are large, so it loads only when asked for. */
+  @Column({ type: "jsonb", select: false })
+  content: unknown;
 
   /** Where the link sends a visitor: the member's group invite or open invite. */
   @Column({ type: "text" })
