@@ -79,7 +79,7 @@ export class ShareCardsController {
     const png = await this.shareCards.image(token);
     res.set({
       "Content-Type": "image/png",
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "public, max-age=3600",
     });
     return new StreamableFile(png);
   }
