@@ -96,6 +96,43 @@ describe("validateFormSchema with member stat inputs", () => {
     ).toEqual([]);
   });
 
+  it("rejects a member stat in text an output view shows", () => {
+    expect(
+      validateFormSchema(
+        schemaOf({
+          pages: [
+            {
+              id: "p1",
+              fields: [
+                {
+                  id: "n",
+                  type: "input",
+                  kind: "number",
+                  label: "I did #{progress} tasks",
+                },
+              ],
+            },
+          ],
+          variables: [progress],
+          outputViews: [
+            {
+              type: "default",
+              id: "view",
+              blocks: [{ id: "b", fieldId: "n" }],
+            },
+          ],
+        }),
+      ),
+    ).toEqual([
+      {
+        viewId: "view",
+        blockId: "n.label",
+        message:
+          "Output views can't show #{progress}, which reads the member's stats",
+      },
+    ]);
+  });
+
   it("rejects a member stat in an options formula", () => {
     const field: SelectField = {
       id: "pick",

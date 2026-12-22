@@ -128,6 +128,12 @@ export function readsSourceForm(variable: FormVariable): boolean {
   );
 }
 
+export function readsMemberStats(variable: FormVariable): boolean {
+  return Object.values(variable.inputs).some(
+    (input) => input.kind === "memberStat",
+  );
+}
+
 function inputFields(
   input: VariableInput,
   scope: VariableFieldScope,

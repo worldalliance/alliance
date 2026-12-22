@@ -19,7 +19,7 @@ import { pairedToggleErrors } from "./paired-toggles";
 import { getRangeOptionCount, isValidRangeSelection } from "./range";
 import { rowListErrors } from "./row-list";
 import { shareCardErrors } from "./share-card-validate";
-import { sourceVariablesInSharedOutput } from "./variable-interpolation";
+import { unresolvableVariablesInSharedOutput } from "./variable-interpolation";
 import type { SourceFormFields } from "./variable-scope";
 import { collectVariableErrors } from "./variable-validate";
 import {
@@ -110,13 +110,16 @@ export function validateFormSchema(
     errors.push({ blockId: "shareCard", message });
   }
   errors.push(...rowListErrors(schema));
-  for (const { name, location, viewId } of sourceVariablesInSharedOutput(
-    schema,
-  )) {
+  for (const {
+    name,
+    location,
+    viewId,
+    reads,
+  } of unresolvableVariablesInSharedOutput(schema)) {
     errors.push({
       viewId,
       blockId: location,
-      message: `Output views can't show #{${name}}, which reads submitted answers`,
+      message: `Output views can't show #{${name}}, which reads ${reads}`,
     });
   }
 

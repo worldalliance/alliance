@@ -1,12 +1,16 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
-import { sourceVariablesInSharedOutput } from "@alliance/common/forms/variable-interpolation";
+import { unresolvableVariablesInSharedOutput } from "@alliance/common/forms/variable-interpolation";
 import { useMemo } from "react";
 import { Banner, BannerTone } from "../../../../ui/templates/Banner";
 
-/** A save is refused while an output view reads another form through a formula. */
-export function SharedOutputSourceWarning({ schema }: { schema: FormSchema }) {
+/** A save is refused while an output view shows a formula it can't resolve. */
+export function SharedOutputVariableWarning({
+  schema,
+}: {
+  schema: FormSchema;
+}) {
   const references = useMemo(
-    () => sourceVariablesInSharedOutput(schema),
+    () => unresolvableVariablesInSharedOutput(schema),
     [schema],
   );
   if (references.length === 0) return null;
@@ -14,7 +18,8 @@ export function SharedOutputSourceWarning({ schema }: { schema: FormSchema }) {
     <Banner tone={BannerTone.Danger} inline>
       <p className="font-medium">
         Output views can&apos;t show a formula that reads another form&apos;s
-        answers or aggregate counts. Remove these references to save:
+        answers, aggregate counts or the member&apos;s stats. Remove these
+        references to save:
       </p>
       <ul className="mt-1 flex flex-col gap-0.5">
         {references.map(({ name, location, viewId }) => (
