@@ -345,24 +345,22 @@ const AmbassadorsPage: React.FC = () => {
         <h2 id="invite-tools" className={headingClassName}>
           Invite tools
         </h2>
-        <h3 className={subheadingClassName}>Your invite links</h3>
+        <h3 className={subheadingClassName}>Your invite link</h3>
         <p>
-          Your invite links are on the{" "}
+          Your invite link is on the{" "}
           <Link to="/invites" className="text-link">
             Invites page
           </Link>
-          , on the web and in the mobile app. You have one for each group you
-          can invite people to. A link never changes and always leads to the
-          same group, and everyone who joins through it counts as your invite.
-          Copy the link to send it, or show its QR code when you invite someone
-          in person.
+          , on the web and in the mobile app. It never changes, and everyone who
+          joins through it counts as your invite. Copy the link to send it, or
+          show its QR code when you invite someone in person.
         </p>
         <p>
-          Under &ldquo;Invite them to&rdquo;, choose a group you lead, or one
-          you belong to that allows member invites and has a free seat, and the
-          page shows the link for it. Choose &ldquo;No group&rdquo; for someone
-          who shouldn&rsquo;t be placed in one. If a link&rsquo;s group can no
-          longer take people, the Alliance team places them in a group.
+          Under &ldquo;Invite them to the&rdquo;, the page shows the group
+          people who join through your link are placed in: a group you lead, or
+          otherwise a group you belong to that allows member invites and has a
+          free seat. If more than one group qualifies, you can choose which. If
+          none does, the Alliance team places them in a group.
         </p>
         <p>
           <span className="font-semibold">
@@ -370,7 +368,7 @@ const AmbassadorsPage: React.FC = () => {
           </span>{" "}
           - new members usually have a better experience when they personally
           know their group lead. Use &ldquo;Create group&rdquo; at the top of
-          the Invites page to start one and get its link.
+          the Invites page to start one, and your link will fill it.
         </p>
         <p>
           Once you have received the Ambassador tag, you will be able to set and

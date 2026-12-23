@@ -1,19 +1,8 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Request,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, Put, Request, UseGuards } from "@nestjs/common";
 import { ApiOkResponse } from "@nestjs/swagger";
 import { AuthGuard } from "src/auth/guards/auth.guard";
 import type { JwtRequest } from "src/auth/tokens";
-import {
-  GetGroupInviteLinkDto,
-  GroupInviteLinkDto,
-  InviteLinkDto,
-} from "./dto/invite-link.dto";
+import { InviteLinkDto, UpdateInviteLinkDto } from "./dto/invite-link.dto";
 import { InviteLinkService } from "./invite-link.service";
 
 @Controller("user")
@@ -29,15 +18,15 @@ export class UserInviteLinkController {
     );
   }
 
-  @Post("invite-link/group")
+  @Put("invite-link")
   @UseGuards(AuthGuard)
-  @ApiOkResponse({ type: GroupInviteLinkDto })
-  async getGroupInviteLink(
-    @Body() body: GetGroupInviteLinkDto,
+  @ApiOkResponse({ type: InviteLinkDto })
+  async updateInviteLink(
+    @Body() body: UpdateInviteLinkDto,
     @Request() req: JwtRequest,
-  ): Promise<GroupInviteLinkDto> {
-    return new GroupInviteLinkDto(
-      await this.inviteLinkService.getGroupLinkCode({
+  ): Promise<InviteLinkDto> {
+    return new InviteLinkDto(
+      await this.inviteLinkService.setInviteCommunity({
         userId: req.user.sub,
         communityId: body.communityId,
       }),

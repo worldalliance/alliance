@@ -60,8 +60,6 @@ export function inviteDestinationLabel(link: ShareUrlMineDto): string {
         : `Group: ${link.communityName}`;
     case "open":
       return "Group: Any open group";
-    case "none":
-      return "Group: No group";
     default:
       throw new Error(
         `unknown invite assignment: ${link.assignmentKind satisfies never}`,
@@ -95,7 +93,6 @@ export function inviteDestinationSelection(
 ): number | null | undefined {
   switch (link.assignmentKind) {
     case "automatic":
-    case "none":
       return undefined;
     case "community":
       return link.communityId ?? undefined;
@@ -131,27 +128,12 @@ export function acceptedInviteCountLabel(params: {
   reusableLinks: ShareUrlMineDto[];
   reusableLinksPending: boolean;
   reusableLinksError: boolean;
-  /** Undefined until it loads. */
-  groupLinkSignupCount: number | undefined;
-  groupLinksError: boolean;
 }): string {
-  if (
-    params.onetimeInvitesError ||
-    params.reusableLinksError ||
-    params.groupLinksError
-  ) {
-    return "—";
-  }
-  if (
-    params.reusableLinksPending ||
-    params.groupLinkSignupCount === undefined
-  ) {
-    return "...";
-  }
+  if (params.onetimeInvitesError || params.reusableLinksError) return "—";
+  if (params.reusableLinksPending) return "...";
   return String(
     params.onetimeInvites.filter((invite) => invite.accepted).length +
-      params.reusableLinks.reduce((sum, link) => sum + link.signupCount, 0) +
-      params.groupLinkSignupCount,
+      params.reusableLinks.reduce((sum, link) => sum + link.signupCount, 0),
   );
 }
 

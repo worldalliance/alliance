@@ -1,4 +1,3 @@
-import type { CommunityDto } from "@alliance/shared/client";
 import type { OnetimeInviteActions } from "@alliance/shared/lib/inviteUtils";
 import { useCommunityInvites } from "@alliance/shared/lib/useCommunityInvites";
 import { useCommunityOnetimeInvites } from "@alliance/shared/lib/useCommunityOnetimeInvites";
@@ -11,7 +10,6 @@ import {
   ActivityIndicator,
   AppState,
   RefreshControl,
-  ScrollView,
   View,
 } from "react-native";
 import { useAuth } from "../../lib/AuthContext";
@@ -24,44 +22,20 @@ import LoadFailed from "../LoadFailed";
 import OnetimeInviteListItem from "../OnetimeInviteListItem";
 import { SectionHeader } from "../system/SectionHeader";
 import Text, { FontWeight } from "../system/Text";
-import GroupInviteLink from "./GroupInviteLink";
 import {
   groupInvitesListItems,
   type OnetimeInviteBucket,
 } from "./groupInvitesListItems";
 
-type GroupInvitesTabProps = {
-  community: CommunityDto;
-  onRefresh: () => void;
-  refreshing: boolean;
-};
-
 export function GroupInvitesTab({
-  amLeader,
-  ...props
-}: GroupInvitesTabProps & { amLeader: boolean }) {
-  const { community, onRefresh, refreshing } = props;
-  const tabBarInset = useTabBarInset();
-  if (amLeader) return <LeaderInvites {...props} />;
-  return (
-    <ScrollView
-      contentContainerStyle={{ paddingBottom: 40 + tabBarInset }}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    >
-      <GroupInviteLink community={community} />
-    </ScrollView>
-  );
-}
-
-/** The leader's own link, above the invites waiting on them or on others. */
-function LeaderInvites({
-  community,
+  communityId,
   onRefresh,
   refreshing,
-}: GroupInvitesTabProps) {
-  const communityId = community.id;
+}: {
+  communityId: number;
+  onRefresh: () => void;
+  refreshing: boolean;
+}) {
   const tabBarInset = useTabBarInset();
   const {
     invites: communityInvites,
@@ -126,11 +100,30 @@ function LeaderInvites({
     [onetimeInvites, communityInvites, communityId, user?.id],
   );
 
-  const failed = communityInvitesDidFail || onetimeInvitesDidFail;
+  if (communityInvitesDidFail || onetimeInvitesDidFail) {
+    return (
+      <LoadFailed
+        message="Couldn't load this group's invites."
+        onRetry={() => {
+          if (communityInvitesDidFail) void refetchCommunityInvites();
+          if (onetimeInvitesDidFail) void refetchOnetimeInvites();
+        }}
+        retrying={communityInvitesFetching || onetimeInvitesFetching}
+      />
+    );
+  }
+
+  if (onetimeInvitesLoading || communityInvitesLoading) {
+    return (
+      <View className="flex-1 items-center justify-center py-12">
+        <ActivityIndicator size="large" color={colors.green} />
+      </View>
+    );
+  }
 
   return (
     <LegendList
-      data={failed ? [] : invitesData}
+      data={invitesData}
       extraData={sharedInviteId}
       keyExtractor={(item) =>
         item.type === "section" ? item.id : `${item.type}-${item.invite.id}`
@@ -166,20 +159,12 @@ function LeaderInvites({
           />
         )
       }
-      ListHeaderComponent={<GroupInviteLink community={community} />}
       ListEmptyComponent={
-        failed ? (
-          <LoadFailed
-            message="Couldn't load this group's invites."
-            onRetry={() => {
-              if (communityInvitesDidFail) void refetchCommunityInvites();
-              if (onetimeInvitesDidFail) void refetchOnetimeInvites();
-            }}
-            retrying={communityInvitesFetching || onetimeInvitesFetching}
-          />
-        ) : onetimeInvitesLoading || communityInvitesLoading ? (
-          <ActivityIndicator color={colors.green} />
-        ) : null
+        <View className="py-12 px-4 items-center">
+          <Text className="text-zinc-500 text-center">
+            No pending invites. Invite people from the web app or share a link.
+          </Text>
+        </View>
       }
       recycleItems
       contentContainerStyle={{

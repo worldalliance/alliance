@@ -2,8 +2,7 @@ import { Community } from "src/community/entities/community.entity";
 import { User } from "./entities/user.entity";
 import {
   inviteLinkCommunities,
-  personalLinkDestination,
-  taskLinkDestination,
+  inviteLinkDestination,
 } from "./invite-link-destination";
 
 const MEMBER_ID = 1;
@@ -78,7 +77,7 @@ describe("inviteLinkCommunities", () => {
   });
 });
 
-describe("where links that name no group lead", () => {
+describe("inviteLinkDestination", () => {
   const led = group({
     id: 1,
     ledByMember: true,
@@ -91,34 +90,37 @@ describe("where links that name no group lead", () => {
     maxCapacity: 10,
     memberCount: 0,
   });
-  const full = group({
-    id: 3,
-    ledByMember: false,
-    maxCapacity: 1,
-    memberCount: 1,
+
+  it("fills the group the member picked", () => {
+    expect(
+      inviteLinkDestination(
+        member({ communities: [led, joined], inviteCommunityId: joined.id }),
+      )?.id,
+    ).toBe(joined.id);
   });
 
-  it("sends both to the group the member's personal link is locked to", () => {
-    const locked = member({
-      communities: [led, joined],
-      inviteCommunityId: joined.id,
+  it("fills a joined group when the member leads none", () => {
+    expect(inviteLinkDestination(member({ communities: [joined] }))?.id).toBe(
+      joined.id,
+    );
+  });
+
+  it("falls back to the automatic choice when the picked group can no longer take people", () => {
+    const full = group({
+      id: 3,
+      ledByMember: false,
+      maxCapacity: 1,
+      memberCount: 1,
     });
-    expect(personalLinkDestination(locked)?.id).toBe(joined.id);
-    expect(taskLinkDestination(locked)?.id).toBe(joined.id);
-  });
 
-  it("never moves a personal link to another group, unlike a task link", () => {
-    for (const inviteCommunityId of [full.id, null]) {
-      const unplaceable = member({
-        communities: [full, led],
-        inviteCommunityId,
-      });
-      expect(personalLinkDestination(unplaceable)).toBeNull();
-      expect(taskLinkDestination(unplaceable)?.id).toBe(led.id);
-    }
+    expect(
+      inviteLinkDestination(
+        member({ communities: [full, led], inviteCommunityId: full.id }),
+      )?.id,
+    ).toBe(led.id);
   });
 
   it("is null when no group can take people", () => {
-    expect(taskLinkDestination(member({ communities: [] }))).toBeNull();
+    expect(inviteLinkDestination(member({ communities: [] }))).toBeNull();
   });
 });

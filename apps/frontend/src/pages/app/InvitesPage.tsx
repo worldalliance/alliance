@@ -1,16 +1,20 @@
 import type { CommunityDto } from "@alliance/shared/client";
 import { isLedBy } from "@alliance/shared/lib/communityUtils";
+import { inviteLinkCopy } from "@alliance/shared/lib/copy";
+import { getInviteLandingUrl } from "@alliance/shared/lib/inviteUrls";
 import { acceptedInviteCountLabel } from "@alliance/shared/lib/inviteUtils";
 import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
 import { useMyCommunities } from "@alliance/shared/lib/useMyCommunities";
 import { useOnetimeInvitesOverview } from "@alliance/shared/lib/useOnetimeInvitesOverview";
 import { useReusableInvites } from "@alliance/shared/lib/useReusableInvites";
+import { getInviteBaseUrl } from "@alliance/sharedweb/lib/config";
 import BaseButton, {
   BaseButtonSize,
   BaseButtonVariant,
 } from "@alliance/sharedweb/ui/BaseButton";
 import CenterLayout from "@alliance/sharedweb/ui/CenterLayout";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
+import { useToast } from "@alliance/sharedweb/ui/ToastProvider";
 import { Plus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import AmbassadorInviteGoalCard from "../../components/AmbassadorInviteGoalCard";
@@ -21,11 +25,17 @@ import { useAuth } from "../../lib/AuthContext";
 
 const InvitesPage = () => {
   const { user } = useAuth();
-  const inviteLink = useInviteLink(user?.referralCode ?? null);
+  const inviteLink = useInviteLink();
   const onetimeInvites = useOnetimeInvitesOverview({ enabled: Boolean(user) });
   const reusableInvites = useReusableInvites({ enabled: Boolean(user) });
   const { communities } = useMyCommunities({});
   const [creatingGroup, setCreatingGroup] = useState(false);
+  const { error: errorToast } = useToast();
+
+  const referralLink =
+    user?.referralCode != null
+      ? getInviteLandingUrl(getInviteBaseUrl(), user.referralCode)
+      : null;
 
   const leaderCommunities = useMemo(
     () =>
@@ -41,17 +51,17 @@ const InvitesPage = () => {
     reusableLinks: reusableInvites.links,
     reusableLinksPending: reusableInvites.isPending,
     reusableLinksError: reusableInvites.isError,
-    groupLinkSignupCount: inviteLink.inviteLink?.groupLinkSignupCount,
-    groupLinksError: inviteLink.isError,
   });
 
-  const { pickNewGroup } = inviteLink;
+  const { fillNewGroup } = inviteLink;
   const handleGroupCreated = useCallback(
     (community: CommunityDto) => {
       setCreatingGroup(false);
-      pickNewGroup(community.id);
+      fillNewGroup(community.id).catch(() =>
+        errorToast(inviteLinkCopy.pickFailed),
+      );
     },
-    [pickNewGroup],
+    [fillNewGroup, errorToast],
   );
 
   if (!user || onetimeInvites.isLoading) {
@@ -78,7 +88,11 @@ const InvitesPage = () => {
           </BaseButton>
         </div>
 
-        <InviteLinkCard inviteLink={inviteLink} acceptedCount={acceptedCount} />
+        <InviteLinkCard
+          link={referralLink}
+          inviteLink={inviteLink}
+          acceptedCount={acceptedCount}
+        />
 
         {user.ambassador && <AmbassadorInviteGoalCard />}
 

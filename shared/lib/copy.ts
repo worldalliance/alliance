@@ -111,6 +111,16 @@ export const groupSettings = {
 
 export const onetimeInviteCreation = {
   assignToOpenGroup: "Assign them to any open group",
+  responsible: {
+    leader: {
+      invite: {
+        title: "Create an invite",
+        explanation: [
+          "When the invitee signs up, they will be added to your group automatically.",
+        ],
+      },
+    },
+  },
 } as const;
 
 export const onetimeInviteCreationGroup = {
@@ -156,9 +166,9 @@ export const inviteBuckets = {
  */
 export const automaticInviteNote = {
   primary:
-    "This link names no group. Pick a group to send everyone who uses it to one place.",
+    "This link fills the same group as your invite link on the Invites page. Pick a group to send everyone who uses it to one place.",
   legacy:
-    "This link was made before you could pick a group. Pick one to send everyone who uses it to one place.",
+    "This link was made before you could pick a group, so it fills the same group as your invite link on the Invites page. Pick one to make it explicit.",
 } as const satisfies Record<AutomaticInviteReason, string>;
 
 /** Wording for the destination picker, shared by the web and mobile settings modals. */
@@ -189,19 +199,14 @@ export const deleteInviteConfirmation = {
 export const inviteLinkCopy = {
   title: "Your invite link",
   caption: "Share this QR code or link to invite someone to the Alliance.",
-  groupCaption: (group: string) =>
-    `Share this QR code or link to invite someone to the Alliance and ${group}.`,
   linkUnavailable: "Your invite link is not available.",
-  linkFailed: "Couldn't load your invite link.",
-  groupClosed:
-    "This group isn't taking new people through member invites right now. A group leader can change that in the group's settings.",
   copy: "Copy link",
   copied: "Link copied",
   staffAssignedShort: "Chosen by the Alliance team",
-  noGroup: "No group",
-  destinationFailed: "Couldn't load your groups.",
+  destinationFailed: "Couldn't load which group your link fills.",
   pickerLabel: "Invite them to",
   pickerTitle: "Choose a group",
+  pickFailed: "Couldn't change the group your link fills.",
   olderLinks: "Older links",
 } as const;
 
