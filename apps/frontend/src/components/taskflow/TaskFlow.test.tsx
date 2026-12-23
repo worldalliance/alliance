@@ -1,4 +1,3 @@
-import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
 import {
   draftSaveFailed,
   taskFlow,
@@ -19,19 +18,17 @@ import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import { CardMenuSlotContext } from "./CardMenuSlot";
 import {
   action,
+  CLOSE_TIMEOUT,
   holdSubmit,
+  navigate,
+  openFirstQuestionScreen,
   readingOnlySchema,
+  renderFlow,
   serveTaskFlow,
   setDraftSaveStatus,
   setServedSchema,
   setSubmitStatus,
   taskSchema,
-} from "./TaskFlow.server.testing";
-import {
-  CLOSE_TIMEOUT,
-  navigate,
-  openFirstQuestionScreen,
-  renderFlow,
 } from "./TaskFlow.testing";
 
 serveTaskFlow();
@@ -285,14 +282,10 @@ it("starts closed on another action's page rather than carrying the flow over", 
   act(() => navigate("/actions/2"));
 
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(
-    await screen.findByRole("button", { name: taskFlow.continue }),
-  ).toBeTruthy();
+  expect(screen.getByRole("button", { name: taskFlow.continue })).toBeTruthy();
 });
 
-const renderWithdrawable = (
-  onAbandonAction: WithdrawFromAction = async () => true,
-) =>
+const renderWithdrawable = (onAbandonAction: () => void = () => {}) =>
   renderFlow({
     page: (
       <ActionTaskPanelForm
@@ -306,9 +299,7 @@ const renderWithdrawable = (
     ),
   });
 
-const openWithdrawMenu = async (
-  onAbandonAction: WithdrawFromAction = async () => true,
-) => {
+const openWithdrawMenu = async (onAbandonAction: () => void = () => {}) => {
   renderWithdrawable(onAbandonAction);
   fireEvent.click(await screen.findByRole("button", { name: taskFlow.begin }));
   await screen.findByRole("heading", { name: taskFlowFallbackTitle.reading });
@@ -316,7 +307,7 @@ const openWithdrawMenu = async (
 };
 
 it("closes the flow and forgets its screen when the member withdraws", async () => {
-  const onAbandonAction = jest.fn(async () => true);
+  const onAbandonAction = jest.fn();
   await openWithdrawMenu(onAbandonAction);
   fireEvent.click(
     screen.getByRole("button", { name: "Took more than 15 minutes" }),
@@ -339,7 +330,7 @@ it("offers withdrawing on every step, including a one-page task's only step", as
 });
 
 it("offers withdrawing beside Begin while the flow is closed", async () => {
-  const onAbandonAction = jest.fn(async () => true);
+  const onAbandonAction = jest.fn();
   renderWithdrawable(onAbandonAction);
   await screen.findByRole("button", { name: taskFlow.begin });
 
@@ -372,7 +363,7 @@ it("puts the withdraw menu in the card's header inside a task card", async () =>
         <ActionTaskPanelForm
           taskFormId={9}
           onCompleteAction={() => {}}
-          onAbandonAction={async () => true}
+          onAbandonAction={() => {}}
           onFormStarted={() => {}}
           onDeadlinePassed={() => {}}
           action={action}

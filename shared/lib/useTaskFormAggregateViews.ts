@@ -9,8 +9,6 @@ import {
 import { useCallback, useMemo } from "react";
 import { tasksGetFormAggregateViews } from "../client";
 import { parseAggregateViewsPayload } from "./actionAggregates";
-import { useHoldsDrawnCopy } from "./drawnCopy";
-import { failedToLoad } from "./failedToLoad";
 import { queryKeys } from "./queryKeys";
 
 const NO_VIEWS: AggregateViewSchema[] = [];
@@ -43,25 +41,19 @@ export function useTaskFormsAggregateViews(
 ): Record<number, AggregateViewSchema[]> {
   const uniqueFormIds = useMemo(() => [...new Set(formIds)], [formIds]);
   const combine = useCallback(
-    (results: UseQueryResult<AggregateViewSchema[]>[]) => ({
-      views: Object.fromEntries(
+    (results: UseQueryResult<AggregateViewSchema[]>[]) =>
+      Object.fromEntries(
         uniqueFormIds.flatMap((formId, i) => {
           const views = results[i]?.data;
           return views ? [[formId, views] as const] : [];
         }),
       ),
-      settled: results.every(
-        (result) => result.data !== undefined || failedToLoad(result),
-      ),
-    }),
     [uniqueFormIds],
   );
-  const { views, settled } = useQueries({
+  return useQueries({
     queries: uniqueFormIds.map(aggregateViewsQuery),
     combine,
   });
-  useHoldsDrawnCopy(!settled);
-  return views;
 }
 
 /** For any write that adds to or replaces a response to the form. */

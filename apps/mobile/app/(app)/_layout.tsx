@@ -20,7 +20,6 @@ import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowComplet
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
 import Sidebar from "../../components/Sidebar";
 import TabBar, { floatingGlassTabBar } from "../../components/TabBar";
-import TaskFlowContinueCover from "../../components/taskflow/TaskFlowContinueCover";
 import {
   APP_DRAWER_OPEN_DISTANCE_MAX,
   APP_DRAWER_OPEN_DISTANCE_RATIO,
@@ -226,8 +225,6 @@ export default function AppLayout() {
           <View className="flex-1" testID="vr-app-shell-ready">
             <TaskFlowCompletionProvider>
               <AppContent />
-              {/* Inside the provider: its preview runs the next task's flow. */}
-              <TaskFlowContinueCover />
             </TaskFlowCompletionProvider>
             {/* The platform tour is off: logging in lands on the platform. */}
             {/* <Walkthrough /> */}

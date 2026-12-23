@@ -25,7 +25,6 @@ import {
 import { type SubmitOutcome } from "./submitOutcome";
 import { type FlowPosition } from "./useFlowPosition";
 import { useTaskOutline } from "./useTaskOutline";
-import { SourceHistoriesStatus } from "./useVariableSourceHistories";
 import { type VariableInputsGate } from "./variableInputsGate";
 
 export enum FlowStage {
@@ -146,8 +145,6 @@ export type TaskFlowFormState = Pick<
   schema: FormSchema;
   draftSettled: boolean;
   draftFailed: boolean;
-  /** Whether the place a page may name is still loading. */
-  currentUserLocationLoading: boolean;
   gate: VariableInputsGate;
   activeUserKey: string | undefined;
   currentPageIndex: number;
@@ -156,30 +153,6 @@ export type TaskFlowFormState = Pick<
   validateScreenFields: (fields: AnyField[]) => Promise<boolean>;
   submit: () => Promise<SubmitOutcome>;
 };
-
-const GATE_SETTLED: Record<SourceHistoriesStatus, boolean> = {
-  [SourceHistoriesStatus.Loading]: false,
-  [SourceHistoriesStatus.Failed]: true,
-  [SourceHistoriesStatus.SourceDeleted]: true,
-  [SourceHistoriesStatus.Ready]: true,
-};
-
-/** Whether everything that fills a form has loaded or failed for good. */
-export const formInputsSettled = (form: TaskFlowFormState): boolean =>
-  form.draftSettled &&
-  (form.visibilitySettled || form.visibilityFailed) &&
-  !form.currentUserLocationLoading &&
-  GATE_SETTLED[form.gate.status];
-
-/** Whether everything that picks a flow's first screen, and fills it, has loaded or, for all but visibility, failed for good. */
-export const flowInputsSettled = (form: TaskFlowFormState): boolean =>
-  formInputsSettled(form) && form.visibilitySettled;
-
-/** The name a form's drawing is kept under with `KeepDrawn`. */
-export const formDrawingName = (form: {
-  id: number;
-  persistKey?: string | null;
-}) => `form-${form.id}-${form.persistKey ?? ""}`;
 
 /**
  * The full-screen task flow's stage and screen, over the form's own answer

@@ -8,7 +8,7 @@ export const TASK_FLOW_ORIGIN = "task-flow-origin";
 const OPEN = "inset(0px round 0px)";
 
 /** A clip-path that shows only the part of `panel` over `origin`. */
-function clipTo(panel: Element, origin: Element): string {
+function clipTo(panel: HTMLElement, origin: Element): string {
   const p = panel.getBoundingClientRect();
   const o = origin.getBoundingClientRect();
   const px = (n: number) => `${Math.max(0, n)}px`;
@@ -17,17 +17,10 @@ function clipTo(panel: Element, origin: Element): string {
 
 /**
  * Grows the panel out of the task container it opened from, and shrinks it
- * back before it closes. `anchorRef` sits inside that container. While
- * `opensInPlace` is true the panel fades in where it stands instead, taking
- * over from another task's panel; opening resets it.
+ * back before it closes. `anchorRef` sits inside that container.
  */
-export function useExpandingPanel(
-  anchorRef: RefObject<HTMLElement | null>,
-  opensInPlace?: RefObject<boolean>,
-) {
+export function useExpandingPanel(anchorRef: RefObject<HTMLElement | null>) {
   const panel = useRef<HTMLDivElement | null>(null);
-  // StrictMode attaches a ref twice, so the element that took the flag keeps it.
-  const openedInPlace = useRef<HTMLDivElement | null>(null);
 
   const origin = useCallback(
     () =>
@@ -40,28 +33,16 @@ export function useExpandingPanel(
   const panelRef = useCallback(
     (element: HTMLDivElement | null) => {
       panel.current = element;
-      if (!element) return;
-      if (opensInPlace?.current) {
-        opensInPlace.current = false;
-        openedInPlace.current = element;
-      }
-      const inPlace = openedInPlace.current === element;
-      const from = inPlace ? null : origin();
-      if ((!inPlace && !from) || prefersReducedMotion()) return;
+      const from = origin();
+      if (!element || !from || prefersReducedMotion()) return;
       element.style.transition = "none";
-      if (from) element.style.clipPath = clipTo(element, from);
-      else element.style.opacity = "0";
-      // Reading layout commits the starting value before the transition starts.
+      element.style.clipPath = clipTo(element, from);
+      // Reading layout commits the starting clip before the transition starts.
       element.getBoundingClientRect();
-      if (inPlace) {
-        element.style.transition = transition(flowMotion.recolor, "opacity");
-        element.style.opacity = "1";
-      } else {
-        element.style.transition = transition(flowMotion.expand, "clip-path");
-        element.style.clipPath = OPEN;
-      }
+      element.style.transition = transition(flowMotion.expand, "clip-path");
+      element.style.clipPath = OPEN;
     },
-    [origin, opensInPlace],
+    [origin],
   );
 
   const collapse = async () => {

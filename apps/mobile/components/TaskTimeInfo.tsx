@@ -3,8 +3,8 @@ import {
   deadlineColor,
   formatDeadline,
   TaskTimeInfoPropsShared,
-  timeLeft,
 } from "@alliance/shared/lib/taskTimeInfo";
+import { formatTime } from "@alliance/shared/lib/utils";
 import { cn } from "@alliance/shared/styles/util";
 import { Calendar, ClockIcon } from "lucide-react-native";
 import { View } from "react-native";
@@ -51,7 +51,7 @@ const TaskTimeInfo = ({
           <Text className={textSize} style={{ color: color }}>
             {absoluteDeadline
               ? formatDeadline(nextEvent.date)
-              : timeLeft(nextEvent.date)}
+              : `${formatTime(new Date(nextEvent.date), { addSuffix: false })} left`}
           </Text>
         </View>
       ) : null}

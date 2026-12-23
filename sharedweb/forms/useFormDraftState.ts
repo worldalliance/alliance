@@ -17,7 +17,6 @@ import {
 import { useDraftSettled } from "@alliance/shared/forms/useDraftSettled";
 import { useFormDraftSync } from "@alliance/shared/forms/useFormDraftSync";
 import { type useFormSchemaMaps } from "@alliance/shared/forms/useFormSchemaMaps";
-import { useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type SchemaMaps = ReturnType<typeof useFormSchemaMaps>;
@@ -62,7 +61,6 @@ export function useFormDraftState({
   | "outputFieldIds"
   | "maxPageIndex"
 >) {
-  const drawnCopy = useDrawnCopy() !== null;
   const storageKey = computeFormStorageKey({
     formId,
     instanceId: persistKey ?? undefined,
@@ -126,7 +124,7 @@ export function useFormDraftState({
 
   const [publicAnswerOverrides, setPublicAnswerOverrides] = useState<
     Partial<Record<string, boolean>>
-  >(initialLocalDraft?.publicAnswers ?? {});
+  >({});
   const publicAnswers = useMemo(() => {
     if (readOnly && completedFormResponse?.publicAnswers) {
       return completedFormResponse.publicAnswers as Record<string, boolean>;
@@ -246,7 +244,7 @@ export function useFormDraftState({
   }, [draftFormResponse, readOnly, fieldLookup, defaultValueMap]);
 
   useEffect(() => {
-    if (readOnly || drawnCopy) return;
+    if (readOnly) return;
     if (!persistKey || typeof window === "undefined") return;
     window.localStorage.setItem(
       storageKey,
@@ -265,15 +263,13 @@ export function useFormDraftState({
     persistKey,
     storageKey,
     readOnly,
-    drawnCopy,
     syncedUpdatedAt,
     edited,
     initialLocalDraft,
   ]);
 
   useEffect(() => {
-    // A drawn copy stores nothing, so what's stored may be older than what it shows.
-    if (readOnly || drawnCopy) return;
+    if (readOnly) return;
     if (!persistKey || typeof window === "undefined") return;
     const raw = window.localStorage.getItem(storageKey);
     if (!raw) return;
@@ -295,7 +291,6 @@ export function useFormDraftState({
   }, [
     persistKey,
     readOnly,
-    drawnCopy,
     fieldLookup,
     storageKey,
     maxPageIndex,

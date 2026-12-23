@@ -8,11 +8,18 @@ import {
   type ReactNode,
 } from "react";
 
+export enum ImmersiveTone {
+  Plain = "plain",
+  /** Green, behind the flow's completion screen. */
+  Success = "success",
+}
+
 export interface NavbarOptions {
   whiteBackground?: boolean;
   noBorder?: boolean;
   /** Collapses the side nav to its icons and hides search and notifications. */
   immersive?: boolean;
+  immersiveTone?: ImmersiveTone;
 }
 
 interface NavbarOptionsContextValue {
@@ -57,9 +64,11 @@ export function useNavbarOptions(opts: NavbarOptions) {
 
 export function useImmersiveNavbar({
   immersive,
+  tone,
   panelUp,
 }: {
   immersive: boolean;
+  tone: ImmersiveTone;
   /** Whether a full-screen panel covers the page, which outlasts the nav's own immersive mode while the flow closes. */
   panelUp: boolean;
 }) {
@@ -67,9 +76,9 @@ export function useImmersiveNavbar({
 
   useEffect(() => {
     if (!setOptions || !immersive) return;
-    setOptions({ immersive: true });
-    return () => setOptions({ immersive: false });
-  }, [immersive, setOptions]);
+    setOptions({ immersive: true, immersiveTone: tone });
+    return () => setOptions({ immersive: false, immersiveTone: undefined });
+  }, [immersive, tone, setOptions]);
 
   useEffect(() => {
     if (!panelUp) return;
@@ -82,8 +91,15 @@ export function useImmersiveNavbar({
   }, [panelUp]);
 }
 
-/** Whether the nav is immersive. */
+const SUCCESS_CHROME: Record<ImmersiveTone, boolean> = {
+  [ImmersiveTone.Plain]: false,
+  [ImmersiveTone.Success]: true,
+};
+
+/** Whether the nav is immersive, and whether its chrome is the success green. */
 export function useImmersiveChrome() {
   const options = useContext(NavbarOptionsContext)?.options;
-  return { immersive: options?.immersive ?? false };
+  const immersive = options?.immersive ?? false;
+  const tone = options?.immersiveTone ?? ImmersiveTone.Plain;
+  return { immersive, success: immersive && SUCCESS_CHROME[tone] };
 }

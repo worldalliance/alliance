@@ -4,7 +4,10 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "bun:test";
 import { MemoryRouter } from "react-router";
 import { AuthContext } from "../lib/AuthContext";
-import { NavbarOptionsContext } from "../lib/NavbarOptionsContext";
+import {
+  ImmersiveTone,
+  NavbarOptionsContext,
+} from "../lib/NavbarOptionsContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
 import NavbarVertical from "./NavbarVertical";
@@ -37,7 +40,7 @@ function renderNav({
         <AuthContext.Provider value={authValue({ user })}>
           <NavbarOptionsContext.Provider
             value={{
-              options: { immersive },
+              options: { immersive, immersiveTone: ImmersiveTone.Plain },
               setOptions: () => {},
             }}
           >

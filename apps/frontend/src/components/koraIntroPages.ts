@@ -49,14 +49,3 @@ With many more members, the Alliance could potentially provide an efficient and 
 As a result, unlike in most Alliance tasks, you will not be able to go back after each page. Each review you provide of a transcript is final. Please check your answers before submitting.`,
   },
 ];
-
-export const KORA_VIDEO_ID = "3CkSRdX5xxg";
-
-export const KORA_INTRO_BACK = "Back to review";
-
-/** The storage key that remembers a reader has seen the intro: a member per action, or a non-member's Kora reviewer. */
-export const koraIntroSeenKey = {
-  member: ({ userId, actionId }: { userId: number; actionId: number }) =>
-    `kora-intro-seen:${userId}:${actionId}`,
-  reviewer: (reviewerId: string) => `kora-intro-seen:reviewer:${reviewerId}`,
-};

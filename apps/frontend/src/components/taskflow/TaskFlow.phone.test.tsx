@@ -4,14 +4,12 @@ import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
-  serveTaskFlow,
-  setServedSchema,
-  taskSchema,
-} from "./TaskFlow.server.testing";
-import {
   LAZY_PART_TIMEOUT,
   openFirstQuestionScreen,
   renderFlow,
+  serveTaskFlow,
+  setServedSchema,
+  taskSchema,
 } from "./TaskFlow.testing";
 
 serveTaskFlow();
@@ -53,7 +51,7 @@ const page = (preview: boolean) => (
   <ActionTaskPanelForm
     taskFormId={9}
     onCompleteAction={preview ? null : () => {}}
-    onAbandonAction={async () => true}
+    onAbandonAction={() => {}}
     onFormStarted={() => {}}
     onDeadlinePassed={() => {}}
     preview={preview}

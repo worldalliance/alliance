@@ -37,7 +37,6 @@ const actionFieldGroups: Record<ActionFields, readonly (keyof ActionDto)[]> = {
     // entry only stops an installed client wiping them when it talks to a server
     // from before that change. Drop once no client can reach such a server.
     "authors",
-    // BACKCOMPAT(member-feed-project): as for `authors`.
     "project",
     "suite",
     "updates",

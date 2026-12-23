@@ -1,7 +1,6 @@
 import { format, milliseconds } from "date-fns";
 import { ActionDto, ActionEventDto } from "../client";
 import { isActionOptional } from "./actionUtils";
-import { formatTime } from "./utils";
 
 export interface TaskTimeInfoPropsShared {
   action: ActionDto;
@@ -28,7 +27,3 @@ export function deadlineColor(
 export function formatDeadline(date: string) {
   return format(new Date(date), "MMMM d h:mm a");
 }
-
-/** How long is left until `date`, as a task's due tag says it: "8 days left". */
-export const timeLeft = (date: string) =>
-  `${formatTime(new Date(date), { addSuffix: false })} left`;

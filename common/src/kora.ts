@@ -19,12 +19,6 @@ export const KORA_MORE_PARAM = "more";
 export const koraActionMorePath = (actionId: number) =>
   `${koraActionReviewPath(actionId)}?${KORA_MORE_PARAM}`;
 
-/** Marks a review page opened by a mobile app that shows the next-task card itself and follows `Invite` and `TaskPage`, so the page leaves room for the card and shows those buttons only there. */
-export const KORA_NEXT_TASK_PARAM = "next_task";
-
-export const koraReviewOpensNextTask = (path: string) =>
-  `${path}${path.includes("?") ? "&" : "?"}${KORA_NEXT_TASK_PARAM}`;
-
 /** What a review page tells the mobile app, when the app's WebView shows it. */
 export enum KoraWebViewMessage {
   /** The page shows its own close button, so the app hides its own. */
@@ -34,16 +28,6 @@ export enum KoraWebViewMessage {
   Close = "kora_close",
   /** The page took the app's close request and handles it itself, so the app stops waiting to close on its own. The page posts `Close` only if it closes. */
   CloseHandled = "kora_close_handled",
-  /** The member has seen the intro, so the review opens without it from now on. */
-  IntroSeen = "kora_intro_seen",
-  /** The completion screen shows, so the app puts the member's next-task card at its foot. */
-  Over = "kora_over",
-  /** The completion screen has given way, such as to another review, so the card goes. */
-  NotOver = "kora_not_over",
-  /** The member chose to invite friends on the completion screen. */
-  Invite = "kora_invite",
-  /** The member chose the task's own page on the completion screen. */
-  TaskPage = "kora_task_page",
 }
 
 /** The event the mobile app dispatches on a review page's window, as by Android's back button, asking the page to leave fullscreen video, or else to save and close. */

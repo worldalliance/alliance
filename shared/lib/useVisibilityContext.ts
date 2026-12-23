@@ -67,7 +67,7 @@ export function hasSettledSinceMount(
  * guest/never-signed evaluation semantics.
  *
  * `isLoading` means "this mount hasn't seen fresh values yet", not react-query's
- * "there is no data"; see `hasSettledSinceMount`. Callers gate the whole form on it.
+ * "there is no data" — see below. Callers gate the whole form on it.
  */
 export function useVisibilityContext(
   schema: FormSchema,

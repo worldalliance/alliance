@@ -18,17 +18,18 @@ export type ActiveFollowUpFormEntry = {
   actionId: number;
 };
 
-/** The member's tasks in the order the tasks page lists them. */
-export function orderTodoActions<T extends ActionDto>(actions: T[]): T[] {
-  return withDeferredLast(
-    actions.filter(shouldCompleteAction).sort(homePagePriorityComparator),
-    isDeferredForViewer,
-  );
-}
-
 export function useHomePageActions(liveActions: ActionWithAwayStatus[] | null) {
   const actions = useHeldWhileTaskCompletes(liveActions);
-  const todoActions = useMemo(() => orderTodoActions(actions ?? []), [actions]);
+  const todoActions = useMemo(
+    () =>
+      withDeferredLast(
+        actions
+          ?.filter(shouldCompleteAction)
+          .sort(homePagePriorityComparator) ?? [],
+        isDeferredForViewer,
+      ),
+    [actions],
+  );
 
   const isActionDeadlineWithinDays = useCallback(
     (action: ActionDto, days: number) => {

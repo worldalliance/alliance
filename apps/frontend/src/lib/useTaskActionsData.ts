@@ -2,10 +2,7 @@ import {
   useActionsQuery,
   useDismissActionMutation,
 } from "@alliance/shared/lib/actionsListPage";
-import {
-  type ActionWithAwayStatus,
-  withAwayStatus,
-} from "@alliance/shared/lib/actionUtils";
+import { ActionWithAwayStatus } from "@alliance/shared/lib/actionUtils";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { type ParsedGeneralUpdate } from "@alliance/shared/lib/generalUpdates";
 import { useUnreadGeneralUpdates } from "@alliance/shared/lib/useGeneralUpdates";
@@ -31,7 +28,7 @@ export function useTaskActionsData(): {
   const didActionsFail = failedToLoad(actionsQuery);
   const {
     generalUpdates: generalUpdatesData,
-    isPending: generalUpdatesPending,
+    isLoading: generalUpdatesLoading,
     isFetching: generalUpdatesFetching,
     didFail: didGeneralUpdatesFail,
     refetch: refetchGeneralUpdates,
@@ -40,14 +37,17 @@ export function useTaskActionsData(): {
 
   const loading =
     (actionsLoading && !didActionsFail) ||
-    (generalUpdatesPending && !didGeneralUpdatesFail);
+    (generalUpdatesLoading && !didGeneralUpdatesFail);
 
   const actions = useMemo<ActionWithAwayStatus[] | null>(() => {
     if (loading || !actionsData) {
       return null;
     }
 
-    return actionsData.map(withAwayStatus);
+    return actionsData.map((action) => ({
+      ...action,
+      awayStatus: action.awayStatus ?? "not_away",
+    }));
   }, [actionsData, loading]);
 
   const generalUpdates = useMemo<ParsedGeneralUpdate[] | null>(() => {

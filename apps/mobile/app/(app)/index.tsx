@@ -8,11 +8,7 @@ import {
   useActionsQuery,
   useDismissActionMutation,
 } from "@alliance/shared/lib/actionsListPage";
-import {
-  type ActionWithAwayStatus,
-  withAwayStatus,
-} from "@alliance/shared/lib/actionUtils";
-import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { type ActionWithAwayStatus } from "@alliance/shared/lib/actionUtils";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { ParsedHomeFeedItemDto } from "@alliance/shared/lib/feedHelpers";
 import {
@@ -26,7 +22,6 @@ import { useInvalidateHomeActionUpdates } from "@alliance/shared/lib/useActionUp
 import { useBoundedIndex } from "@alliance/shared/lib/useBoundedIndex";
 import { useUnreadGeneralUpdates } from "@alliance/shared/lib/useGeneralUpdates";
 import useHomeFeed, {
-  HOME_FEED,
   useResetHomeFeed,
 } from "@alliance/shared/lib/useHomeFeed";
 import { useInvalidateTaskForms } from "@alliance/shared/lib/useTaskForm";
@@ -99,7 +94,10 @@ export default function HomeScreen() {
     fetchNextPage: fetchNextHomeFeedPage,
     hasNextPage: homeFeedHasNextPage,
     isFetchingNextPage: homeFeedFetchingNextPage,
-  } = useHomeFeed(HOME_FEED);
+  } = useHomeFeed({
+    comments: true,
+    limit: 5,
+  });
 
   const {
     generalUpdates,
@@ -123,12 +121,14 @@ export default function HomeScreen() {
   const loading =
     (isPending && !didActionsFail) ||
     (generalUpdatesPending && !didGeneralUpdatesFail);
-  useHoldsDrawnCopy(loading || homeFeedLoading);
 
   const actionsWithAwayStatus = useMemo((): ActionWithAwayStatus[] => {
     if (!actions) return [];
 
-    return actions.map(withAwayStatus);
+    return actions.map((action) => ({
+      ...action,
+      awayStatus: action.awayStatus ?? "not_away",
+    }));
   }, [actions]);
 
   const { todoActions, activeCompletableFollowUpForms } = useHomePageActions(

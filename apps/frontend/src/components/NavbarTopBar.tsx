@@ -39,7 +39,7 @@ export function NavbarTopBar({
   const navbarOptions = useContext(NavbarOptionsContext);
   const whiteBackground =
     whiteBackgroundProp ?? navbarOptions?.options?.whiteBackground ?? false;
-  const { immersive } = useImmersiveChrome();
+  const { immersive, success } = useImmersiveChrome();
   const { isAuthenticated } = useAuth();
   const [searchExpanded, setSearchExpanded] = useState(false);
   const searchContainerRef = useOutsideClick(() => setSearchExpanded(false));
@@ -95,6 +95,7 @@ export function NavbarTopBar({
         immersive && "md:z-35",
         whiteBackground && !immersive ? "bg-white" : "bg-page",
         immersive && "shadow-[inset_0_-1px_0_var(--color-zinc-200)]",
+        success && "bg-green shadow-none",
         "fixed top-0 left-0 right-0 md:left-[var(--nav-width)]",
         REDUCED_MOTION,
         className,

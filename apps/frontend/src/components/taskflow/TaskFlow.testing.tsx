@@ -1,11 +1,12 @@
-import {
-  taskFlow,
-  taskFlowFallbackTitle,
-  withdrawalOptions,
-  withdrawFromAction,
-} from "@alliance/shared/lib/copy";
+import type { ActionDto, SubmitFormDto } from "@alliance/shared/client";
+import { taskFlow, taskFlowFallbackTitle } from "@alliance/shared/lib/copy";
 import { TaskFlowCompletionProvider } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
+import {
+  makeAction,
+  makeFormResponse,
+} from "@alliance/shared/lib/testFixtures";
+import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,16 +20,216 @@ import {
   useNavigate,
   type NavigateFunction,
 } from "react-router";
+import { z } from "zod";
 import { AuthContext, type AuthContextType } from "../../lib/AuthContext";
 import {
+  ImmersiveTone,
   NavbarOptionsContext,
   NavbarOptionsProvider,
 } from "../../lib/NavbarOptionsContext";
 import { testAuthUser } from "../../stories/testData";
 import { authValue } from "../../testing/authValue";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
-import { action } from "./TaskFlow.server.testing";
-import TaskFlowContinueCover from "./TaskFlowContinueCover";
+
+const textInput = (id: string, label: string, required = false) => ({
+  id,
+  type: "input",
+  kind: "text",
+  label,
+  required,
+});
+
+export const taskSchema = {
+  pages: [
+    {
+      id: "p1",
+      fields: [
+        {
+          id: "intro",
+          type: "display",
+          kind: "text",
+          text: "Why this project matters",
+        },
+      ],
+    },
+    {
+      id: "p2",
+      fields: [
+        {
+          id: "h",
+          type: "display",
+          kind: "header",
+          text: "Rate the chatbot",
+        },
+        textInput("a", "First impression", true),
+        textInput("b", "Tone"),
+      ],
+    },
+    {
+      id: "p3",
+      fields: [
+        {
+          id: "h2",
+          type: "display",
+          kind: "header",
+          text: "Rate the chatbot",
+        },
+        textInput("c", "Anything else"),
+      ],
+    },
+  ],
+  outputViews: [],
+};
+
+/** `taskSchema` with "First impression" marked for output and drawn by its output view. */
+export const outputTaskSchema = {
+  ...taskSchema,
+  pages: taskSchema.pages.map((page) => ({
+    ...page,
+    fields: page.fields.map((field) =>
+      field.id === "a" ? { ...field, output: { output: true } } : field,
+    ),
+  })),
+  outputViews: [
+    {
+      type: "default",
+      id: "v1",
+      blocks: [{ id: "b1", fieldId: "a", showLabel: true }],
+    },
+  ],
+};
+
+export const action: ActionDto = makeAction({
+  id: 1,
+  name: "Review chatbot transcripts",
+  reviewers: [{ name: "Sam Reviewer" }],
+});
+let serverAction = action;
+let servedSchema: unknown = taskSchema;
+let submissions = 0;
+let submitStatus = 201;
+let draftSaveStatus = 200;
+let submitHeld = Promise.resolve();
+let visibilityContextHeld = Promise.resolve();
+let visibilityContextRequested = false;
+let visibilityContextStatus = 200;
+export enum DraftSource {
+  OtherDevice = "another device",
+  Guest = "a guest visit",
+}
+let heldDraft: {
+  source: DraftSource;
+  answers: Record<string, unknown>;
+  status?: number;
+  held: Promise<void>;
+  requested: boolean;
+} | null = null;
+
+const serveHeldDraft = async (
+  source: DraftSource,
+  draft: (answers: Record<string, unknown>) => unknown,
+) => {
+  if (heldDraft?.source !== source) return Response.json({});
+  heldDraft.requested = true;
+  await heldDraft.held;
+  if (heldDraft.status !== undefined) {
+    return Response.json({ message: "nope" }, { status: heldDraft.status });
+  }
+  return Response.json({ draft: draft(heldDraft.answers) });
+};
+
+/** The response the server saves for a submit, as it sends it back. */
+const savedResponse = async (request: Request) => {
+  const body: SubmitFormDto = await request.json();
+  return makeFormResponse({
+    formId: 9,
+    formSnapshotId: body.formSnapshotId,
+    answers: body.answers,
+    publicAnswers: body.publicAnswers ?? {},
+    deviceType: body.deviceType ?? null,
+    visibilityValidatorResults: body.visibilityValidatorResults ?? {},
+    schemaSnapshot: z.record(z.string(), z.unknown()).parse(servedSchema),
+  });
+};
+
+/** Serves the flow's task form and action for every test in the calling file,
+ * resetting the served schema and action, the submission count and the
+ * submit's status before each test. Call at file scope. */
+export const serveTaskFlow = () => {
+  serveApi(
+    routes({
+      "GET /tasks/slug/:id": () =>
+        Response.json({
+          id: 9,
+          title: "Review",
+          formSnapshotId: 3,
+          schema: servedSchema,
+        }),
+      "GET /tasks/draft/:id": () =>
+        serveHeldDraft(DraftSource.Guest, (answers) =>
+          makeFormResponse({ answers }),
+        ),
+      "GET /tasks/formDraft/:id": () =>
+        serveHeldDraft(DraftSource.OtherDevice, (answers) => ({
+          formId: 9,
+          actionId: 1,
+          formSnapshotId: 3,
+          answers,
+          publicAnswers: {},
+          currentPageIndex: 0,
+          updatedAt: "2026-10-25T00:00:00.000Z",
+        })),
+      "PUT /tasks/formDraft/:id": () =>
+        draftSaveStatus === 200
+          ? Response.json({ updatedAt: "2026-10-26T00:00:00.000Z" })
+          : Response.json({ message: "nope" }, { status: draftSaveStatus }),
+      "POST /tasks/submitForm/:id": async ({ request }) => {
+        submissions += 1;
+        await submitHeld;
+        return submitStatus === 201
+          ? Response.json(await savedResponse(request), { status: 201 })
+          : Response.json({ message: "nope" }, { status: submitStatus });
+      },
+      "POST /tasks/submitPublicForm/:id": async ({ request }) => {
+        submissions += 1;
+        return Response.json(await savedResponse(request), { status: 201 });
+      },
+      "GET /user/mylocation": () => Response.json({ city: null }),
+      "GET /auth/me": () => Response.json({ user: testAuthUser }),
+      "GET /user/myvisibilitycontext": async () => {
+        visibilityContextRequested = true;
+        await visibilityContextHeld;
+        if (visibilityContextStatus !== 200) {
+          return Response.json(
+            { message: "nope" },
+            { status: visibilityContextStatus },
+          );
+        }
+        return Response.json({
+          userHasCity: true,
+          userPropertyHasValue: {},
+          firstContractSignedAt: null,
+          completedActionCount: 0,
+          groupIds: [],
+          reviewedKoraTranscript: false,
+        });
+      },
+      "GET /actions/slug/:id": () => Response.json(serverAction),
+    }),
+  );
+  beforeEach(() => {
+    serverAction = action;
+    servedSchema = taskSchema;
+    submissions = 0;
+    submitStatus = 201;
+    draftSaveStatus = 200;
+    submitHeld = Promise.resolve();
+    visibilityContextHeld = Promise.resolve();
+    visibilityContextRequested = false;
+    visibilityContextStatus = 200;
+    heldDraft = null;
+  });
+};
 
 export let navigate: NavigateFunction;
 function CaptureNavigate() {
@@ -43,16 +244,16 @@ function CaptureLocation() {
   return <p>{`at ${pathname} ${key}`}</p>;
 }
 
-/** Every nav mode rendered since the test began, in order. */
-export const navModes: string[] = [];
-
 function NavMode() {
   const options = useContext(NavbarOptionsContext)?.options;
-  const mode = options?.immersive ? "nav collapsed" : "nav expanded";
-  if (navModes.at(-1) !== mode) navModes.push(mode);
   return (
     <>
       <p>{options?.immersive ? "nav collapsed" : "nav expanded"}</p>
+      <p>
+        {options?.immersiveTone === ImmersiveTone.Success
+          ? "nav green"
+          : "nav plain"}
+      </p>
     </>
   );
 }
@@ -71,7 +272,6 @@ export function renderFlow({
   auth?: AuthContextType;
 } = {}) {
   window.localStorage.clear();
-  navModes.length = 0;
   const pageElement = page ?? (
     <ActionTaskPanelForm
       taskFormId={9}
@@ -90,7 +290,6 @@ export function renderFlow({
               <TaskFlowReturnProvider>
                 <TaskFlowCompletionProvider>
                   <NavbarOptionsProvider>
-                    <TaskFlowContinueCover />
                     <CaptureNavigate />
                     <CaptureLocation />
                     <NavMode />
@@ -132,7 +331,8 @@ export const CLOSE_TIMEOUT = 3000;
 /** Long enough for a lazy form part, such as the phone input, to load and render. */
 export const LAZY_PART_TIMEOUT = 4000;
 
-export const answerAndSubmit = async () => {
+export const submitFlow = async () => {
+  await openFirstQuestionScreen();
   fireEvent.change(screen.getByRole("textbox", { name: /First impression/ }), {
     target: { value: "Helpful" },
   });
@@ -141,24 +341,85 @@ export const answerAndSubmit = async () => {
   await screen.findByRole("heading", { name: taskFlow.complete });
 };
 
-export const submitFlow = async () => {
-  await openFirstQuestionScreen();
-  await answerAndSubmit();
+/** Sets what the server returns for the action until the next test. */
+export const setServerAction = (next: ActionDto) => {
+  serverAction = next;
 };
+
+/** Sets the status the submit answers with until the next test. */
+export const setSubmitStatus = (status: number) => {
+  submitStatus = status;
+};
+
+/** Sets the status a draft save answers with until the next test. */
+export const setDraftSaveStatus = (status: number) => {
+  draftSaveStatus = status;
+};
+
+/** Holds the submit's response until the returned release is called. */
+export const holdSubmit = () => {
+  let release = () => {};
+  submitHeld = new Promise((resolve) => {
+    release = resolve;
+  });
+  return release;
+};
+
+/**
+ * Holds the visibility context's response until the returned release is
+ * called. It answers that the member has a city.
+ */
+export const holdVisibilityContext = () => {
+  let release = () => {};
+  visibilityContextHeld = new Promise((resolve) => {
+    release = resolve;
+  });
+  return release;
+};
+
+/** Refuses the visibility context until the next test. */
+export const refuseVisibilityContext = () => {
+  visibilityContextStatus = 403;
+};
+
+export const visibilityContextWasRequested = () => visibilityContextRequested;
+
+/**
+ * Serves a draft with these answers from the source's endpoint once the
+ * returned release is called, or fails with `status` when one is given.
+ */
+export const holdDraft = (params: {
+  source: DraftSource;
+  answers: Record<string, unknown>;
+  status?: number;
+}) => {
+  let release = () => {};
+  heldDraft = {
+    ...params,
+    held: new Promise((resolve) => {
+      release = resolve;
+    }),
+    requested: false,
+  };
+  return release;
+};
+
+export const draftWasRequested = () => heldDraft?.requested ?? false;
+
+/** Sets the task form's schema until the next test. */
+export const setServedSchema = (schema: unknown) => {
+  servedSchema = schema;
+};
+
+export const readingOnlySchema = {
+  pages: [taskSchema.pages[0]],
+  outputViews: [],
+};
+
+export const submissionCount = () => submissions;
 
 /** localStorage keys other than the flow's own resume position. */
 export const storedDraftKeys = () =>
   Array.from({ length: window.localStorage.length }, (_, i) =>
     window.localStorage.key(i),
   ).filter((key) => !key?.startsWith("taskflow-step:"));
-
-export const press = (name: string) =>
-  fireEvent.click(screen.getByRole("button", { name }));
-
-/** Withdraws from the open task as out of time. */
-export const withdraw = async () => {
-  press(withdrawFromAction);
-  await screen.findByRole("heading", { name: withdrawalOptions });
-  fireEvent.click(screen.getByRole("button", { name: /more than/ }));
-  press("Withdraw");
-};

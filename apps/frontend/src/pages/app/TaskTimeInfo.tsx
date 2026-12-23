@@ -3,8 +3,8 @@ import {
   deadlineColor,
   formatDeadline,
   TaskTimeInfoPropsShared,
-  timeLeft,
 } from "@alliance/shared/lib/taskTimeInfo";
+import { formatTime } from "@alliance/shared/lib/utils";
 import { CalendarCheck, Clock } from "lucide-react";
 
 export function TaskDue({
@@ -16,7 +16,7 @@ export function TaskDue({
   color: string;
   absolute: boolean;
 }) {
-  const left = timeLeft(date);
+  const left = `${formatTime(new Date(date), { addSuffix: false })} left`;
   return (
     <div className="flex flex-row items-center gap-x-1 text-sm group bg-zinc-100 rounded px-2 py-0.5">
       <CalendarCheck className="h-3 w-3" color={color} aria-label="Deadline" />

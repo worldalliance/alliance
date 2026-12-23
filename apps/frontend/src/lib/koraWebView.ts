@@ -15,8 +15,7 @@ declare global {
 // The mobile app's development web build shows the page in a frame instead.
 const inDevFrame = () => import.meta.env.DEV && window.parent !== window;
 
-/** Tells the mobile app showing the page something. */
-export const postKoraWebViewMessage = (message: KoraWebViewMessage) => {
+const post = (message: KoraWebViewMessage) => {
   if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(message);
   else window.parent.postMessage(message, "*");
 };
@@ -113,7 +112,7 @@ const freeze = () => {
 export const closeKoraWebViewNow = () => {
   freeze();
   setCloseState(KoraCloseState.Closed);
-  postKoraWebViewMessage(KoraWebViewMessage.Close);
+  post(KoraWebViewMessage.Close);
 };
 
 // Bumped when a page's close goes away, so its pending attempt doesn't act on the next page.
@@ -186,23 +185,23 @@ export function useKoraWebViewClose(shown: boolean): (() => void) | null {
   );
   useEffect(() => {
     if (!inApp || !shown) return;
-    postKoraWebViewMessage(KoraWebViewMessage.Ready);
+    post(KoraWebViewMessage.Ready);
     // Android's back leaves fullscreen video before it leaves the review.
     const onRequest = () => {
-      postKoraWebViewMessage(KoraWebViewMessage.CloseHandled);
+      post(KoraWebViewMessage.CloseHandled);
       void (document.fullscreenElement
         ? document.exitFullscreen()
         : closeKoraWebView());
     };
     window.addEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
     // A reload, a redirect or a failed load replaces the page without unmounting it.
-    const onPageHide = () => postKoraWebViewMessage(KoraWebViewMessage.Gone);
+    const onPageHide = () => post(KoraWebViewMessage.Gone);
     window.addEventListener("pagehide", onPageHide);
     return () => {
       window.removeEventListener(KORA_CLOSE_REQUEST_EVENT, onRequest);
       window.removeEventListener("pagehide", onPageHide);
       resetClose();
-      postKoraWebViewMessage(KoraWebViewMessage.Gone);
+      post(KoraWebViewMessage.Gone);
     };
   }, [inApp, shown]);
   return inApp ? () => void closeKoraWebView() : null;

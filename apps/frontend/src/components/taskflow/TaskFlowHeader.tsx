@@ -3,7 +3,6 @@ import { taskFlow, withdrawFromAction } from "@alliance/shared/lib/copy";
 import { cn } from "@alliance/shared/styles/util";
 import WithdrawalMenu from "@alliance/sharedweb/forms/WithdrawalMenu";
 import { Ellipsis, X } from "lucide-react";
-import { type ReactNode } from "react";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import { FLOW_COLUMN } from "./TaskFlowScreen";
 
@@ -26,7 +25,6 @@ export function TaskFlowWithdrawMenu({
         <FlowButton
           kind={FlowButtonKind.Icon}
           onClick={show}
-          disabled={disabled}
           aria-label={withdrawFromAction}
         >
           <Ellipsis size={20} aria-hidden />
@@ -42,14 +40,12 @@ export default function TaskFlowHeader({
   disabled,
   progressSaved,
   onWithdraw,
-  actions,
 }: {
   onClose: () => void;
   closeLabel?: string;
   disabled: boolean;
   progressSaved: boolean;
   onWithdraw: FlowWithdrawHandler | null;
-  actions?: ReactNode;
 }) {
   return (
     <div
@@ -68,12 +64,9 @@ export default function TaskFlowHeader({
           <p className="text-sm text-zinc-500">{taskFlow.progressSaved}</p>
         ) : null}
       </div>
-      <div className="flex items-center gap-x-2">
-        {actions}
-        {onWithdraw ? (
-          <TaskFlowWithdrawMenu disabled={disabled} onWithdraw={onWithdraw} />
-        ) : null}
-      </div>
+      {onWithdraw ? (
+        <TaskFlowWithdrawMenu disabled={disabled} onWithdraw={onWithdraw} />
+      ) : null}
     </div>
   );
 }

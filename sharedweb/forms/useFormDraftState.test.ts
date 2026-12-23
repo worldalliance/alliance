@@ -3,12 +3,10 @@ import { type FormResponseDto } from "@alliance/shared/client";
 import { type DraftFetchState } from "@alliance/shared/forms/draftFetchState";
 import { serializeStoredFormDraft } from "@alliance/shared/forms/formDrafts";
 import { useFormSchemaMaps } from "@alliance/shared/forms/useFormSchemaMaps";
-import { DrawnCopy, DrawnCopyContext } from "@alliance/shared/lib/drawnCopy";
 import { makeFormResponse } from "@alliance/shared/lib/testFixtures";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { createElement, type ReactNode } from "react";
 import { useFormDraftState } from "./useFormDraftState";
 
 const schema: FormSchema = {
@@ -103,10 +101,8 @@ const renderDraftState = (
     timeZone?: string;
     profilePhoneNumber?: string | null;
   } = {},
-  drawnCopy: DrawnCopy | null = null,
-) => {
-  const { wrapper: Queries } = queryWrapper();
-  return renderHook(
+) =>
+  renderHook(
     ({
       draftFormResponse,
       guestDraftFetch,
@@ -135,17 +131,8 @@ const renderDraftState = (
       renders.push({ settled: state.draftSettled, name: state.formData.name });
       return state;
     },
-    {
-      initialProps: props,
-      wrapper: ({ children }: { children: ReactNode }) =>
-        createElement(
-          DrawnCopyContext.Provider,
-          { value: drawnCopy },
-          createElement(Queries, null, children),
-        ),
-    },
+    { initialProps: props, ...queryWrapper() },
   );
-};
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -285,14 +272,6 @@ it("stores a share choice only while it differs from the default", () => {
   expect(storedPublicAnswers()).toEqual({});
 });
 
-it("restores a share choice after a reload", () => {
-  const first = renderDraftState();
-  act(() => first.result.current.setPublicAnswer("story", false));
-  first.unmount();
-  const again = renderDraftState();
-  expect(again.result.current.publicAnswers.story).toBe(false);
-});
-
 it("restores a draft another device saved to the account", async () => {
   storeDraft({ name: "Local" }, 0, "2026-01-01T00:00:00.000Z");
 
@@ -428,16 +407,4 @@ it("keeps the local draft when the account's draft is this device's own save", a
   await act(async () => {});
   expect(hook.result.current.formData.name).toBe("Local");
   expect(hook.result.current.currentPageIndex).toBe(0);
-});
-
-it("keeps a drawn copy on another device's newer draft when the account reloads", async () => {
-  storeDraft({ name: "Local" }, 0, "2026-01-01T00:00:00.000Z");
-  const hook = renderDraftState({ syncDraftToServer: true }, DrawnCopy.First);
-  await waitFor(() => expect(hook.result.current.formData.name).toBe("Server"));
-
-  hook.rerender({
-    syncDraftToServer: true,
-    profilePhoneNumber: "+14155552671",
-  });
-  expect(hook.result.current.formData.name).toBe("Server");
 });

@@ -9,23 +9,22 @@ import {
   completionSubmission,
   usePostedSubmission,
 } from "@alliance/shared/forms/postedOutput";
-import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
 import {
-  flowInputsSettled,
+  useFlowPosition,
+  type FlowPositionStorage,
+} from "@alliance/shared/forms/useFlowPosition";
+import {
   FlowStage,
   TASK_FLOW_MODE_RULES,
   useTaskFlow,
   type TaskFlowMode,
 } from "@alliance/shared/forms/useTaskFlow";
-import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
+import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
-import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import {
   useReopenLeftTask,
   useTaskFlowReturn,
 } from "@alliance/shared/lib/TaskFlowReturnContext";
-import { offerNext, useNextTask } from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
 import { StickyAccordionTitles } from "@alliance/sharedweb/forms/accordionStyles";
 import { formBlockedView } from "@alliance/sharedweb/forms/FormElements";
@@ -35,17 +34,21 @@ import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { ArrowRight } from "lucide-react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { href, useLocation, useNavigate } from "react-router";
+import { href, matchPath, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../lib/AuthContext";
+import { ImmersiveTone } from "../../lib/NavbarOptionsContext";
+import PhoneConfirm from "../phone/PhoneConfirm";
 import ProgressBar from "../system/ProgressBar";
 import { CardMenuSlotContext } from "./CardMenuSlot";
 import FlowButton, { FlowButtonKind } from "./FlowButton";
 import { afterMotion, flowMotion, transition } from "./flowMotion";
-import FlowPanel, { isTaskPage, useFlowPanel } from "./FlowPanel";
-import { useFormPhoneConfirm } from "./formPhoneConfirm";
-import { localFlowStorage } from "./localFlowStorage";
+import FlowPanel, { useFlowPanel } from "./FlowPanel";
 import TaskAnswersCard from "./TaskAnswersCard";
-import TaskFlowComplete from "./TaskFlowComplete";
+import TaskFlowComplete, {
+  COMPLETION_TONE,
+  CompletionPhase,
+  useCompletionPhase,
+} from "./TaskFlowComplete";
 import TaskFlowHeader, {
   TaskFlowWithdrawMenu,
   type FlowWithdrawHandler,
@@ -59,6 +62,15 @@ import TaskOutline from "./TaskOutline";
 
 const PROGRESS_TRANSITION = transition(flowMotion.progress, "width");
 const TASKS_PATH = href("/tasks");
+
+const isTaskPage = (path: string, actionId: number) =>
+  matchPath("/actions/:id", path)?.params.id === String(actionId);
+
+const localFlowStorage: FlowPositionStorage = {
+  getItem: async (key) => window.localStorage.getItem(key),
+  setItem: async (key, value) => window.localStorage.setItem(key, value),
+  removeItem: async (key) => window.localStorage.removeItem(key),
+};
 
 type TaskFlowProps = {
   action: ActionDto;
@@ -79,10 +91,17 @@ type TaskFlowProps = {
   submitError: string | null;
   onCompleteAction: () => void;
   onFormStarted: () => void;
-  onAbandonAction?: WithdrawFromAction;
+  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
   /** Where a guest's completion screen offers to sign up. */
   signupHref?: string;
 };
+
+const confirmFormPhone = (phoneNumber: string) => (
+  <PhoneConfirm
+    phoneNumber={phoneNumber}
+    unconfirmedNote="Confirm your number so we know it’s right."
+  />
+);
 
 /**
  * `onCompleteAction` runs only once the member leaves the completion screen
@@ -108,7 +127,12 @@ export default function TaskFlow({
   onAbandonAction,
   signupHref,
 }: TaskFlowProps) {
-  const { user, isAuthenticated, loading: userLoading } = useAuth();
+  const {
+    user,
+    isAuthenticated,
+    isImpersonation,
+    loading: userLoading,
+  } = useAuth();
   const menuSlot = useContext(CardMenuSlotContext);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { records, readOnly, withdraws, sharesCard } =
@@ -188,16 +212,11 @@ export default function TaskFlow({
     mode,
     form,
     position,
-    onExit: () => void dismiss(),
+    onExit: () => void close(),
   });
-  useHoldsDrawnCopy(flow.outline === null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { leaveTask, continueInto, continueHome } = useTaskFlowReturn();
-
-  // A flow the member swiped into from the last task's completion screen
-  // closes back to their tasks, not to a task page they never saw.
-  const continued = useRef(false);
+  const { leaveTask } = useTaskFlowReturn();
 
   // Navigating away mid-task (the browser's Back, say) unmounts the flow.
   // Only the task's own page reopens it, as on mobile.
@@ -213,36 +232,35 @@ export default function TaskFlow({
         isTaskPage(mountedPath, action.id) &&
         window.location.pathname !== mountedPath
       ) {
-        leaveTask({ actionId: action.id, continued: continued.current });
+        leaveTask(action.id);
       }
     },
     [action.id, leaveTask],
   );
 
-  const opensInPlace = useReopenLeftTask({
+  useReopenLeftTask({
     actionId: action.id,
     onTaskPage: isTaskPage(pathname, action.id),
     ready: position.loaded && form.visibilitySettled,
-    continueReady: flowInputsSettled(form),
     begin: flow.begin,
-    onContinued: () => {
-      continued.current = true;
-    },
   });
 
   const closing = useRef(false);
   const [recoloring, setRecoloring] = useState(false);
   const shown = flow.stage !== FlowStage.Closed;
   const complete = flow.stage === FlowStage.Complete;
-  const { anchorRef, panel, panelRef, leave } = useFlowPanel({
-    shown,
-    opensInPlace,
-  });
-  const next = useNextTask({
-    finishedActionId: action.id,
-    loads: shown && isAuthenticated && records && !publicAction,
-    complete,
-  });
+  const shareCard =
+    isAuthenticated && sharesCard && form.schema.shareCard
+      ? { formId, card: form.schema.shareCard }
+      : null;
+  const arrivalPhase = useCompletionPhase(complete);
+  // The share card's text isn't legible on green.
+  const completionPhase = shareCard ? CompletionPhase.Settled : arrivalPhase;
+  const tone =
+    complete && !recoloring
+      ? COMPLETION_TONE[completionPhase]
+      : ImmersiveTone.Plain;
+  const { anchorRef, panel, panelRef, leave } = useFlowPanel({ shown, tone });
 
   // A submit that lands mid-close would complete the task behind a closed flow.
   const close = async (then?: () => void) => {
@@ -252,64 +270,27 @@ export default function TaskFlow({
       setRecoloring(true);
       await afterMotion(flowMotion.recolor);
     }
-    await leave({
-      hide: () => {
-        closing.current = false;
-        continued.current = false;
-        setRecoloring(false);
-        flow.close();
-        completeAction();
-      },
-      then,
+    await leave(() => {
+      closing.current = false;
+      setRecoloring(false);
+      flow.close();
+      then?.();
     });
   };
-  const goToTasks = () => void navigate(TASKS_PATH);
-  const taskPath = href("/actions/:id", { id: String(action.id) });
-  const goToTaskPage = () => void navigate(taskPath);
-  const dismiss = () => close(continued.current ? goToTasks : undefined);
-  // The panel stays up: a cover replaces it until the next task's flow opens.
-  const continueToNext = (nextActionId: number) => {
-    if (closing.current) return;
-    continueInto(nextActionId);
-    flow.close();
-    completeAction();
-    navigate(href("/actions/:id", { id: String(nextActionId) }));
-  };
+  const finish = (then?: () => void) =>
+    close(() => {
+      completeAction();
+      then?.();
+    });
 
-  // A cover shows the tasks page while this panel goes and the page changes.
-  const continueToHome = () => {
-    if (closing.current) return;
-    continueHome();
-    flow.close();
-    completeAction();
-    if (pathname !== TASKS_PATH) navigate(TASKS_PATH);
-  };
-
-  // The task's page shows the withdrawal, which unmounts this flow, only once
-  // the flow has closed.
-  const [withdrawing, setWithdrawing] = useState(false);
-  useMarkTaskCompleting({ actionId: action.id, completing: withdrawing });
-  // A refused withdrawal closes onto the task's page, which says so.
-  const leaveWithdrawn = async (
-    withdrawal: Parameters<FlowWithdrawHandler>[0],
-  ) => {
-    if (closing.current || form.submitting) return;
-    closing.current = true;
-    setWithdrawing(true);
-    const withdrawn = await form.handleAbandon(withdrawal);
-    closing.current = false;
-    setWithdrawing(false);
-    if (withdrawn) position.clear();
-    if (unmounted.current) return;
-    flow.close();
-    if (withdrawn && continued.current) goToTasks();
-    continued.current = false;
-  };
   const onWithdraw: FlowWithdrawHandler | null = withdraw
-    ? (withdrawal) => void leaveWithdrawn(withdrawal)
+    ? (withdrawal) => {
+        form.handleAbandon(withdrawal);
+        position.clear();
+        flow.close();
+      }
     : null;
 
-  const confirmPhone = useFormPhoneConfirm();
   const blocked = formBlockedView(form);
   const renderStage = () => {
     if (blocked !== null && flow.stage !== FlowStage.Complete) {
@@ -351,23 +332,22 @@ export default function TaskFlow({
                 : { formId, answers: flow.submittedAnswers ?? {} },
             })}
             user={user}
+            phase={completionPhase}
             fading={recoloring}
-            guest={!isAuthenticated}
-            next={offerNext(next, continueToNext)}
-            onClose={() => void dismiss()}
-            actionId={action.id}
-            onGoHome={continueToHome}
-            taskPage={
-              isTaskPage(pathname, action.id)
-                ? { onPress: () => void close() }
-                : { to: taskPath, onFollow: () => void close(goToTaskPage) }
+            leavesToTasks={isAuthenticated}
+            onClose={() =>
+              void finish(
+                isAuthenticated && pathname !== TASKS_PATH
+                  ? () => navigate(TASKS_PATH)
+                  : undefined,
+              )
             }
-            invite={isAuthenticated ? { to: href("/invites") } : null}
-            shareCard={
-              isAuthenticated && sharesCard && form.schema.shareCard
-                ? { formId, card: form.schema.shareCard }
+            onInvite={
+              isAuthenticated && !shareCard
+                ? () => navigate(href("/invites"))
                 : null
             }
+            shareCard={shareCard}
             onSignUp={
               !isAuthenticated && signupHref ? () => navigate(signupHref) : null
             }
@@ -407,7 +387,7 @@ export default function TaskFlow({
               }
               className="flex-1"
               onClick={flow.begin}
-              disabled={!position.loaded || form.submitting}
+              disabled={!position.loaded}
               iconRight={ArrowRight}
             >
               {flow.beginLabel}
@@ -429,7 +409,9 @@ export default function TaskFlow({
         shown={shown}
         panel={panel}
         panelRef={panelRef}
-        onEscape={() => void dismiss()}
+        onEscape={() =>
+          void (flow.stage === FlowStage.Complete ? finish() : close())
+        }
       >
         {flow.open ? (
           <>
@@ -442,7 +424,7 @@ export default function TaskFlow({
               />
             </div>
             <TaskFlowHeader
-              onClose={() => void dismiss()}
+              onClose={() => void close()}
               disabled={form.submitting}
               progressSaved={
                 blocked === null && !form.saveFailed && flow.progressSaved
@@ -452,7 +434,13 @@ export default function TaskFlow({
           </>
         ) : null}
         <StickyAccordionTitles.Provider value>
-          <PhoneConfirmSlot.Provider value={records ? confirmPhone : null}>
+          <PhoneConfirmSlot.Provider
+            value={
+              records && isAuthenticated && !isImpersonation
+                ? confirmFormPhone
+                : null
+            }
+          >
             {renderStage()}
           </PhoneConfirmSlot.Provider>
         </StickyAccordionTitles.Provider>

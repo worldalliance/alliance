@@ -3,7 +3,6 @@ import {
   MEMBER_ACTION_DEADLINE_PASSED,
 } from "@alliance/common/actionActivity";
 import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
-import { R } from "@alliance/common/result";
 import { useCallback, useState } from "react";
 import type { ActionDto, FormResponseDto, SubmitFormDto } from "../client";
 import type { SubmitResult } from "../forms/formulaChoices";
@@ -27,11 +26,6 @@ export type ActionWithdrawal = {
   reason: string;
   partialFormData: SubmitFormDto;
 };
-
-/** Withdraws the member, resolving to whether the server did. */
-export type WithdrawFromAction = (
-  withdrawal: ActionWithdrawal,
-) => Promise<boolean>;
 
 export function memberActionDeadlinePassed(result: SubmitResult): boolean {
   return (
@@ -62,25 +56,22 @@ export const useTaskFormHandlers = ({
     return onCompleteAction();
   }, [onCompleteAction]);
 
-  const handleAbandonAction: WithdrawFromAction = useCallback(
-    async (withdrawal) => {
+  const handleAbandonAction = useCallback(
+    async (withdrawal: ActionWithdrawal) => {
       const { outOfTime, isMoral, reason, partialFormData } = withdrawal;
-      const request = await R.fromPromise(
-        optOut(action.taskFormId!, {
-          actionId: action.id,
-          reason,
-          outOfTime,
-          isMoral,
-          partialFormData,
-        }),
-      );
-      if (!request.ok || request.value.error) {
+      const req = await optOut(action.taskFormId!, {
+        actionId: action.id,
+        reason,
+        outOfTime,
+        isMoral,
+        partialFormData,
+      });
+      if (req.error) {
         setActionError(GENERIC_FAILURE);
-        return false;
+        return;
       }
       setActionError(null);
       onOptOutAction();
-      return true;
     },
     [action, onOptOutAction, optOut],
   );

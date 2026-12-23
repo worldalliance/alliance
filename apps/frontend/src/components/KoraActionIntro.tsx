@@ -1,19 +1,12 @@
-import { type FormSchema } from "@alliance/common/forms/form-schema";
+import {
+  formSchema,
+  type FormSchema,
+} from "@alliance/common/forms/form-schema";
+import { koraIntroHasContent } from "@alliance/common/forms/kora-intro";
 import { computeActiveUserKey } from "@alliance/shared/formrenderer";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import {
-  KeepDrawn,
-  useDrawnCopy,
-  useHoldsDrawnCopy,
-} from "@alliance/shared/lib/drawnCopy";
-import {
-  KORA_INTRO_BACK,
-  KORA_INTRO_PAGES,
-  KORA_VIDEO_ID,
-  KoraIntroMedia,
-} from "@alliance/shared/lib/koraIntro";
-import { showsBuiltInIntro } from "@alliance/shared/lib/useKoraBuiltInIntro";
-import { KoraFormStatus, useKoraForm } from "@alliance/shared/lib/useKoraForm";
+import { useAction } from "@alliance/shared/lib/useAction";
+import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import FormPage from "@alliance/sharedweb/forms/FormPage";
 import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { ImageLightboxModal } from "@alliance/sharedweb/ui/ImageLightbox";
@@ -23,6 +16,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -30,6 +24,7 @@ import {
 import projectOverview from "../assets/kora-project-overview.png";
 import { useAuth } from "../lib/AuthContext";
 import { YouTubeEmbed } from "./AllianceIntroYouTubeEmbed";
+import { KORA_INTRO_PAGES, KoraIntroMedia } from "./koraIntroPages";
 import LoadFailed from "./LoadFailed";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
 import TaskFlowHeader from "./taskflow/TaskFlowHeader";
@@ -41,10 +36,7 @@ import {
   type KoraIntroPages,
 } from "./useKoraIntroPages";
 
-export { KORA_INTRO_BACK };
-
-/** The name the page a Kora review opens on is kept under with `KeepDrawn`. */
-export const koraPageName = (actionId: number) => `kora-${actionId}`;
+const KORA_VIDEO_ID = "3CkSRdX5xxg";
 
 export const KORA_INTRO_LOAD_FAILED = "We couldn’t load the introduction.";
 
@@ -147,6 +139,15 @@ const formIntroPage = (params: {
   ),
 });
 
+export const KORA_INTRO_BACK = "Back to review";
+
+/** The localStorage key that remembers a reader has seen the intro: a member per action, or a non-member's Kora reviewer. */
+export const koraIntroSeenKey = {
+  member: ({ userId, actionId }: { userId: number; actionId: number }) =>
+    `kora-intro-seen:${userId}:${actionId}`,
+  reviewer: (reviewerId: string) => `kora-intro-seen:reviewer:${reviewerId}`,
+};
+
 const koraIntroSeen = (seenKey: string) =>
   localStorage.getItem(seenKey) !== null;
 
@@ -164,34 +165,24 @@ export default function KoraIntroGate({
   introActionId: number | null;
   children: (intro: {
     open: boolean;
-    /** Whether the reader has been through its pages, now or before. */
-    seen: boolean;
     show: () => void;
     /** Whether to hide the Info button `show` backs, while the intro is loading or has no page for the reader. */
     infoHidden: boolean;
   }) => ReactNode;
 }) {
-  const [seen, setSeen] = useState(() => koraIntroSeen(seenKey));
-  const [open, setOpen] = useState(!seen);
+  const [open, setOpen] = useState(() => !koraIntroSeen(seenKey));
   const [opens, setOpens] = useState(0);
   const [hasPages, setHasPages] = useState<boolean | null>(
     introActionId === null ? true : null,
   );
-  // Once seen, a review opens on its loading page whatever the intro has.
-  useHoldsDrawnCopy(open && hasPages === null);
   const ref = useRef<HTMLDivElement>(null);
-  const drawnCopy = useDrawnCopy() !== null;
-  const close = useCallback(() => {
+  const done = useCallback(() => {
+    localStorage.setItem(seenKey, "true");
     setOpen(false);
     requestAnimationFrame(() =>
       ref.current?.querySelector<HTMLElement>("[data-kora-info]")?.focus(),
     );
-  }, []);
-  const done = useCallback(() => {
-    if (!drawnCopy) localStorage.setItem(seenKey, "true");
-    setSeen(true);
-    close();
-  }, [seenKey, drawnCopy, close]);
+  }, [seenKey]);
   return (
     <>
       {introActionId === null ? (
@@ -203,14 +194,12 @@ export default function KoraIntroGate({
           actionId={introActionId}
           open={open}
           onDone={done}
-          onClose={close}
           onPagesKnown={setHasPages}
         />
       )}
       <div ref={ref} className={open ? "hidden" : "contents"}>
         {children({
           open,
-          seen,
           show: () => {
             setOpens(opens + 1);
             setOpen(true);
@@ -224,10 +213,7 @@ export default function KoraIntroGate({
 
 type ActionIntroProps = {
   open: boolean;
-  /** Called once the reader finishes or closes the pages. */
   onDone: () => void;
-  /** Called when they close the intro with no page shown, so it opens again next time. */
-  onClose: () => void;
   /** Called with whether the intro has a page for the reader, null while that's loading. */
   onPagesKnown: (hasPages: boolean | null) => void;
 };
@@ -237,57 +223,48 @@ function ActionIntroPages({
   actionId,
   open,
   onDone,
-  onClose,
   onPagesKnown,
 }: ActionIntroProps & { actionId: number }) {
-  const koraForm = useKoraForm(actionId);
+  const action = useAction(actionId);
+  const taskFormId = action.data?.taskFormId ?? null;
+  const form = useTaskForm(taskFormId);
   const [attempt, setAttempt] = useState(0);
-  const { status } = koraForm;
-  const builtIn = showsBuiltInIntro(koraForm) === true;
-  const settledHere = builtIn || status === KoraFormStatus.Failed;
+  const schema = useMemo(
+    () => (form.data ? formSchema.parse(form.data.schema) : null),
+    [form.data],
+  );
+  const failed = action.isError ? action : form.isError ? form : null;
+  const builtIn =
+    (action.data !== undefined && taskFormId === null) ||
+    (schema !== null && !koraIntroHasContent(schema));
+  const settledHere = failed !== null || builtIn;
   useEffect(() => {
     if (settledHere) onPagesKnown(true);
   }, [settledHere, onPagesKnown]);
-  const builtInPages = open && (
-    <KeepDrawn name={koraPageName(actionId)} ready>
-      <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />
-    </KeepDrawn>
-  );
-  switch (status) {
-    case KoraFormStatus.Loading:
-      return open && <IntroLoading onClose={onClose} />;
-    case KoraFormStatus.NoForm:
-      return builtInPages;
-    case KoraFormStatus.Failed:
-      return (
-        open && (
-          <KeepDrawn name={koraPageName(actionId)} ready>
-            <IntroLoadFailed
-              onClose={onClose}
-              onRetry={koraForm.retry}
-              retrying={koraForm.retrying}
-            />
-          </KeepDrawn>
-        )
-      );
-    case KoraFormStatus.Ready:
-      return builtIn ? (
-        builtInPages
-      ) : (
-        <FormIntroPages
-          key={attempt}
-          actionId={actionId}
-          schema={koraForm.schema}
-          open={open}
-          onDone={onDone}
-          onClose={onClose}
-          onPagesKnown={onPagesKnown}
-          onRetry={() => setAttempt(attempt + 1)}
+  if (failed) {
+    return (
+      open && (
+        <IntroLoadFailed
+          onClose={onDone}
+          onRetry={() => void failed.refetch()}
+          retrying={failed.isFetching}
         />
-      );
-    default:
-      throw new Error(`unknown status: ${status satisfies never}`);
+      )
+    );
   }
+  if (builtIn)
+    return open && <IntroPages pages={BUILT_IN_PAGES} onDone={onDone} />;
+  if (schema === null) return open && <IntroLoading onClose={onDone} />;
+  return (
+    <FormIntroPages
+      key={attempt}
+      schema={schema}
+      open={open}
+      onDone={onDone}
+      onPagesKnown={onPagesKnown}
+      onRetry={() => setAttempt(attempt + 1)}
+    />
+  );
 }
 
 /** Null while loading. A failed load counts as having pages, so Info can show its retry. */
@@ -305,18 +282,12 @@ function introHasPages(intro: KoraIntroPages): boolean | null {
 }
 
 function FormIntroPages({
-  actionId,
   schema,
   open,
   onDone,
-  onClose,
   onPagesKnown,
   onRetry,
-}: ActionIntroProps & {
-  actionId: number;
-  schema: FormSchema;
-  onRetry: () => void;
-}) {
+}: ActionIntroProps & { schema: FormSchema; onRetry: () => void }) {
   const activeUserKey = computeActiveUserKey(useAuth().user?.id, undefined);
   const intro = useKoraIntroPages(schema);
   const { status } = intro;
@@ -326,26 +297,18 @@ function FormIntroPages({
   switch (status) {
     case KoraIntroStatus.Failed:
       return (
-        <KeepDrawn name={koraPageName(actionId)} ready>
-          <IntroLoadFailed
-            onClose={onClose}
-            onRetry={onRetry}
-            retrying={false}
-          />
-        </KeepDrawn>
+        <IntroLoadFailed onClose={onDone} onRetry={onRetry} retrying={false} />
       );
     case KoraIntroStatus.Loading:
-      return <IntroLoading onClose={onClose} />;
+      return <IntroLoading onClose={onDone} />;
     case KoraIntroStatus.Ready:
       return (
-        <KeepDrawn name={koraPageName(actionId)} ready>
-          <IntroPages
-            pages={intro.pages.map((page) =>
-              formIntroPage({ page, activeUserKey }),
-            )}
-            onDone={onDone}
-          />
-        </KeepDrawn>
+        <IntroPages
+          pages={intro.pages.map((page) =>
+            formIntroPage({ page, activeUserKey }),
+          )}
+          onDone={onDone}
+        />
       );
     default:
       throw new Error(`unknown status: ${status satisfies never}`);

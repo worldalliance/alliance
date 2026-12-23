@@ -2,21 +2,22 @@ import { GENERIC_FAILURE } from "@alliance/common/errorMessage";
 import {
   koraActionMorePath,
   koraActionReviewPath,
-  koraReviewOpensNextTask,
 } from "@alliance/common/kora";
 import type { ActionDto } from "@alliance/shared/client";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
+import { useInvalidateActions } from "@alliance/shared/lib/actionsListPage";
 import { canCompleteAction } from "@alliance/shared/lib/actionUtils";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { useMarkTaskCompleting } from "@alliance/shared/lib/TaskFlowCompletionContext";
 import { useKoraActionLabel } from "@alliance/shared/lib/useKoraActionLabel";
 import { useKoraActionWithdraw } from "@alliance/shared/lib/useKoraActionWithdraw";
 import { useKoraReviewMore } from "@alliance/shared/lib/useKoraReviewMore";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react-native";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { View } from "react-native";
-import { useKoraReviewPanel } from "../lib/useKoraReviewPanel";
 import WithdrawalModal from "./forms/WithdrawalModal";
 import KoraActionOutput from "./KoraActionOutput";
 import { KoraReviewModal } from "./KoraReviewScreen";
@@ -35,30 +36,27 @@ export default function KoraActionTask({
   onWithdrawn: () => void;
 }) {
   const actionPath = koraActionReviewPath(action.id);
-  const completed = action.viewer?.relation === "completed";
-  const canBegin = !completed && canCompleteAction(action);
-  const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
-  const {
-    open,
-    setOpen,
-    inPlace,
-    next,
-    over,
-    onOver,
-    close,
-    goHome,
-    openInvites,
-    openTaskPage,
-  } = useKoraReviewPanel({
-    actionId: action.id,
-    ready: canBegin && label !== null,
-  });
+  /** The web path the review modal shows, or null while it's closed. */
+  const [open, setOpen] = useState<string | null>(null);
   // The server completes the action once the last conversation is saved, with
   // the exit survey still open.
   useMarkTaskCompleting({
     actionId: action.id,
     completing: open === actionPath,
   });
+  const queryClient = useQueryClient();
+  const invalidateActions = useInvalidateActions();
+  const close = () => {
+    setOpen(null);
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.koraActionProgress(action.id),
+    });
+    // The reviews may have completed the action or the member withdrawn from it.
+    invalidateActions();
+  };
+  const completed = action.viewer?.relation === "completed";
+  const canBegin = !completed && canCompleteAction(action);
+  const label = useKoraActionLabel({ actionId: action.id, enabled: canBegin });
   const more = useKoraReviewMore({
     actionId: action.id,
     enabled: completed,
@@ -123,17 +121,8 @@ export default function KoraActionTask({
       />
       <KoraReviewModal
         open={open !== null}
-        path={koraReviewOpensNextTask(open ?? actionPath)}
-        actionId={action.id}
-        extra={open !== actionPath}
-        next={next}
-        over={over}
-        onOver={onOver}
-        opensInPlace={inPlace}
+        path={open ?? actionPath}
         onClose={close}
-        onGoHome={goHome}
-        onInvite={openInvites}
-        onOpenTaskPage={openTaskPage}
       />
     </View>
   );

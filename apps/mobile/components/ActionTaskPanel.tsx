@@ -6,10 +6,8 @@ import {
 import { captureEvent } from "@alliance/shared/lib/analytics";
 import { noop } from "@alliance/shared/lib/constants";
 import { useCallback } from "react";
-import { View } from "react-native";
 import ActionTaskPanelForm from "./ActionTaskPanelForm";
 import KoraActionTask from "./KoraActionTask";
-import InlineError from "./system/InlineError";
 
 export type ActionTaskPanelProps = ActionTaskPanelPropsShared & {
   onAlreadySubmitted: () => void;
@@ -24,12 +22,11 @@ const ActionTaskPanel = ({
   disabled,
   formResponse,
 }: ActionTaskPanelProps) => {
-  const { handleComplete, actionError, handleAbandonAction } =
-    useTaskFormHandlers({
-      action,
-      onCompleteAction,
-      onOptOutAction,
-    });
+  const { handleComplete, handleAbandonAction } = useTaskFormHandlers({
+    action,
+    onCompleteAction,
+    onOptOutAction,
+  });
 
   // Contract signing actions cannot be withdrawn from.
   const onAbandonAction = action.isContractSigningAction
@@ -45,13 +42,7 @@ const ActionTaskPanel = ({
 
   switch (action.taskKind) {
     case "kora_review":
-      return (
-        <KoraActionTask
-          key={action.id}
-          action={action}
-          onWithdrawn={onOptOutAction}
-        />
-      );
+      return <KoraActionTask action={action} onWithdrawn={onOptOutAction} />;
     case "form":
       break;
     default:
@@ -90,19 +81,16 @@ const ActionTaskPanel = ({
 
   if (action.taskFormId) {
     return (
-      <View>
-        <ActionTaskPanelForm
-          taskFormId={action.taskFormId}
-          onCompleteAction={handleComplete}
-          onFormStarted={handleFormStarted}
-          onAbandonAction={onAbandonAction}
-          onDeadlinePassed={onDeadlinePassed}
-          onAlreadySubmitted={onAlreadySubmitted}
-          action={action}
-          disabled={disabled}
-        />
-        <InlineError message={actionError} className="mt-2" />
-      </View>
+      <ActionTaskPanelForm
+        taskFormId={action.taskFormId}
+        onCompleteAction={handleComplete}
+        onFormStarted={handleFormStarted}
+        onAbandonAction={onAbandonAction}
+        onDeadlinePassed={onDeadlinePassed}
+        onAlreadySubmitted={onAlreadySubmitted}
+        action={action}
+        disabled={disabled}
+      />
     );
   }
 

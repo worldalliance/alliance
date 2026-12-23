@@ -1,5 +1,4 @@
 import { taskFlow } from "@alliance/shared/lib/copy";
-import { KORA_INTRO_PAGES } from "@alliance/shared/lib/koraIntro";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, onTestFinished, test } from "bun:test";
 import { testAuthUser } from "../stories/testData";
@@ -12,6 +11,7 @@ import {
   renderTask,
   serveKoraTask,
 } from "./KoraActionTask.testing";
+import { KORA_INTRO_PAGES } from "./koraIntroPages";
 
 declare const happyDOM: { setViewport: (viewport: { width: number }) => void };
 
@@ -124,6 +124,18 @@ test("shows the built-in intro when the action's task form has no content", asyn
   renderTask(action);
   await begin();
   await screen.findByRole("heading", { name: KORA_INTRO_PAGES[0]!.title });
+});
+
+test("says the intro failed to load, and loads it on retry", async () => {
+  localStorage.removeItem(INTRO_KEY);
+  kora.introForm = [{ fields: [header("About this study")] }];
+  kora.introFormRefused = true;
+  renderTask(action);
+  await begin();
+  await screen.findByText(KORA_INTRO_LOAD_FAILED);
+  kora.introFormRefused = false;
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await screen.findByRole("heading", { name: "About this study" });
 });
 
 test("shows the member their own content in the task-form intro", async () => {

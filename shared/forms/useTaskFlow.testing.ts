@@ -91,7 +91,6 @@ function flowParams(overrides: Overrides = {}) {
     visibilityFailed: overrides.visibilityFailed ?? false,
     draftSettled: overrides.draftSettled ?? true,
     draftFailed: overrides.draftFailed ?? false,
-    currentUserLocationLoading: false,
     validateFieldValue: (_field, value) => (value ? null : "Required"),
     effectiveFormData: answers,
     activeUserKey: undefined,

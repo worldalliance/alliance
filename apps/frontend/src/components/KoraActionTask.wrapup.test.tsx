@@ -1,14 +1,7 @@
 import { KoraReviewPhase } from "@alliance/common/kora";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
-import { queryKeys } from "@alliance/shared/lib/queryKeys";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test } from "bun:test";
 import { testAuthUser } from "../stories/testData";
 import {
@@ -16,7 +9,6 @@ import {
   begin,
   INTRO_KEY,
   kora,
-  nextTask,
   renderTask,
   serveKoraTask,
 } from "./KoraActionTask.testing";
@@ -81,22 +73,6 @@ test("offers the wrap-up once: skipping it or coming back leads to the completio
   expect(kora.wrapUps).toEqual([]);
 });
 
-test.each([taskFlow.submit, KORA_ACTION_COPY.wrapUpSkip])(
-  "offers a task assigned while the wrap-up showed, left with %s",
-  async (leave) => {
-    kora.todo = [action];
-    await finished();
-    await screen.findByLabelText(QUESTION);
-    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
-    kora.todo = [action, nextTask];
-    fireEvent.click(screen.getByRole("button", { name: leave }));
-    await complete();
-    await screen.findByRole("button", {
-      name: `${taskFlow.nextTask}: ${nextTask.name}`,
-    });
-  },
-);
-
 test("keeps the wrap-up open with an error when sending fails", async () => {
   kora.wrapUpRefused = true;
   await finished();
@@ -128,32 +104,6 @@ test("shows only the pages before the review as its intro", async () => {
   await waitFor(() => expect(screen.queryByLabelText(QUESTION)).toBeNull());
 });
 
-test.each(["detailsRefused", "introFormRefused"] as const)(
-  "asks the wrap-up on trying again after %s",
-  async (refused) => {
-    kora[refused] = true;
-    await finished();
-    await screen.findByText(KORA_ACTION_COPY.wrapUpLoadFailed);
-    kora[refused] = false;
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    await screen.findByLabelText(QUESTION);
-  },
-);
-
-test("keeps the answer being typed when the wrap-up's form fails to refetch", async () => {
-  kora.phase = KoraReviewPhase.Finished;
-  const { queryClient } = renderTask(action);
-  await begin();
-  fireEvent.change(await screen.findByLabelText(QUESTION), {
-    target: { value: "Fine" },
-  });
-  kora.introFormRefused = true;
-  await act(() => queryClient.refetchQueries());
-  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
-  expect(screen.getByDisplayValue("Fine")).toBeTruthy();
-  expect(screen.queryByText(KORA_ACTION_COPY.wrapUpLoadFailed)).toBeNull();
-});
-
 test("says when the wrap-up can't load, and lets the member skip it", async () => {
   kora.introFormRefused = true;
   await finished();
@@ -162,41 +112,4 @@ test("says when the wrap-up can't load, and lets the member skip it", async () =
     screen.getByRole("button", { name: KORA_ACTION_COPY.wrapUpSkip }),
   );
   await complete();
-});
-
-test("asks an unreadable wrap-up again once this build can read it", async () => {
-  const readable = kora.introForm;
-  kora.introForm = [
-    { koraReview: true, fields: [] },
-    {
-      fields: [{ type: "input", kind: "hologram", id: "how", label: QUESTION }],
-    },
-  ];
-  await finished();
-  await screen.findByText(KORA_ACTION_COPY.wrapUpLoadFailed);
-  expect(localStorage.getItem(WRAP_UP_KEY)).toBeNull();
-  fireEvent.click(
-    screen.getByRole("button", { name: KORA_ACTION_COPY.wrapUpSkip }),
-  );
-  await complete();
-  cleanup();
-
-  kora.introForm = readable;
-  renderTask(action);
-  await begin();
-  await screen.findByLabelText(QUESTION);
-});
-
-test("keeps the completion screen when the task's details fail to refetch", async () => {
-  kora.introForm = [{ koraReview: true, fields: [] }];
-  kora.phase = KoraReviewPhase.Finished;
-  const { queryClient } = renderTask(action);
-  await begin();
-  await complete();
-  kora.detailsRefused = true;
-  const details = queryKeys.action(action.id);
-  await act(() => queryClient.refetchQueries({ queryKey: details }));
-  expect(queryClient.getQueryState(details)?.status).toBe("error");
-  await complete();
-  expect(screen.queryByText(KORA_ACTION_COPY.wrapUpLoadFailed)).toBeNull();
 });

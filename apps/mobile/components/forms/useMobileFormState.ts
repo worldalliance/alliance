@@ -32,7 +32,7 @@ import {
 } from "@alliance/shared/forms/useVariableSourceHistories";
 import { useVisibilityValidatorResults } from "@alliance/shared/forms/useVisibilityValidatorResults";
 import { variableInputsGate } from "@alliance/shared/forms/variableInputsGate";
-import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
+import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
 import { formTimeZoneDefault } from "@alliance/shared/lib/timeZone";
 import { useImageUpload } from "@alliance/shared/lib/useImageUpload";
 import { useVisibilityContext } from "@alliance/shared/lib/useVisibilityContext";
@@ -67,7 +67,7 @@ export type MobileFormStateParams = {
   userLoading?: boolean;
   loadCurrentUserLocation?: boolean;
   onFormStarted?: () => void;
-  onAbandonAction?: WithdrawFromAction;
+  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
   renderFormAsCompleted?: boolean;
   completedFormResponse?: FormResponseDto;
   /** Save progress to the member's account as well as this device, so the form can be finished elsewhere. */

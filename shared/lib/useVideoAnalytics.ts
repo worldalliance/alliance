@@ -1,7 +1,6 @@
 import { AnalyticsEvent } from "@alliance/common/analytics";
 import { useCallback, useEffect, useRef } from "react";
 import { captureEvent } from "./analytics";
-import { useDrawnCopy } from "./drawnCopy";
 
 const PROGRESS_INTERVAL_S = 5;
 const COMPLETE_WITHIN_S = 3;
@@ -27,31 +26,29 @@ export const useVideoAnalytics = ({
     hasTrackedCompleteRef.current = false;
   }, [src, videoId]);
 
-  const drawnCopy = useDrawnCopy() !== null;
-  const tracks = enabled && !drawnCopy;
   useEffect(() => {
-    if (!tracks) return;
+    if (!enabled) return;
 
     captureEvent(AnalyticsEvent.VideoSeen, { videoId });
-  }, [tracks, videoId]);
+  }, [enabled, videoId]);
 
   const trackPlay = useCallback(() => {
-    if (drawnCopy || hasTrackedPlayRef.current) return;
+    if (hasTrackedPlayRef.current) return;
 
     hasTrackedPlayRef.current = true;
     captureEvent(AnalyticsEvent.VideoStarted, { videoId, src });
-  }, [drawnCopy, videoId, src]);
+  }, [videoId, src]);
 
   const trackComplete = useCallback(() => {
-    if (drawnCopy || hasTrackedCompleteRef.current) return;
+    if (hasTrackedCompleteRef.current) return;
 
     hasTrackedCompleteRef.current = true;
     captureEvent(AnalyticsEvent.VideoFullyWatched, { videoId, src });
-  }, [drawnCopy, videoId, src]);
+  }, [videoId, src]);
 
   const trackTimeUpdate = useCallback(
     ({ currentTime, duration }: { currentTime: number; duration: number }) => {
-      if (drawnCopy || !Number.isFinite(duration) || duration <= 0) return;
+      if (!Number.isFinite(duration) || duration <= 0) return;
 
       if (duration - currentTime <= COMPLETE_WITHIN_S) {
         trackComplete();
@@ -67,7 +64,7 @@ export const useVideoAnalytics = ({
         });
       }
     },
-    [drawnCopy, videoId, src, trackComplete],
+    [videoId, src, trackComplete],
   );
 
   return { trackPlay, trackComplete, trackTimeUpdate };

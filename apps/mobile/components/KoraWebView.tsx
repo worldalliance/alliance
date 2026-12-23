@@ -11,8 +11,6 @@ export type KoraWebViewHandle = {
 export type KoraWebViewProps = {
   uri: string;
   onMessage: (message: string) => void;
-  /** Hears that the page itself, not something on it, couldn't load. */
-  onLoadFailed: () => void;
   /** Whether the WebView loads `url` itself; any other page opens in the phone's browser. */
   keepsUrl: (url: string) => boolean;
   ref?: Ref<KoraWebViewHandle>;
@@ -21,7 +19,6 @@ export type KoraWebViewProps = {
 export function KoraWebView({
   uri,
   onMessage,
-  onLoadFailed,
   keepsUrl,
   ref,
 }: KoraWebViewProps) {
@@ -46,8 +43,6 @@ export function KoraWebView({
         });
         return false;
       }}
-      onError={onLoadFailed}
-      onHttpError={onLoadFailed}
       onMessage={(event) => onMessage(event.nativeEvent.data)}
     />
   );

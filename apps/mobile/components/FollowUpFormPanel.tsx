@@ -4,8 +4,6 @@ import type {
   SubmitFormDto,
 } from "@alliance/shared/client/types.gen";
 import { useFormulaSourcesRefetch } from "@alliance/shared/forms/useFormulaSourcesRefetch";
-import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
-import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import {
   followUpDraftStorageKey,
   followUpFormIntro,
@@ -42,9 +40,11 @@ export default function FollowUpFormPanel({
   const { reload: historiesReload, refetchIfSourcesChanged } =
     useFormulaSourcesRefetch(setError);
 
-  const formQuery = useTaskForm(followUpForm.formId);
-  const { data: form, error: formError } = formQuery;
-  const loading = formQuery.isPending && !failedToLoad(formQuery);
+  const {
+    data: form,
+    error: formError,
+    isPending,
+  } = useTaskForm(followUpForm.formId);
   const { submitFollowUp } = useTaskFormSubmission();
 
   const handleSubmit = useCallback(
@@ -71,9 +71,7 @@ export default function FollowUpFormPanel({
     [followUpForm, form, submitFollowUp, refetchIfSourcesChanged],
   );
 
-  useHoldsDrawnCopy(loading);
-
-  if (loading) {
+  if (isPending) {
     return (
       <View className="items-center justify-center p-6">
         <ActivityIndicator color={colors.green} />

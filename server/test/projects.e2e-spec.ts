@@ -68,23 +68,6 @@ describe("Projects (e2e)", () => {
     await closeTestApp(ctx.app);
   });
 
-  it("names each action's project in the member task list, for the next-task card", async () => {
-    const project = await projectRepo.save({ name: "Listed" });
-    const action = await createAction({
-      name: "Listed step",
-      memberActionAt: new Date(Date.now() - milliseconds({ hours: 1 })),
-    });
-    await actionRepo.update(action.id, { project: { id: project.id } });
-
-    const list = await asAdmin(
-      request(server()).get("/actions/loggedIn"),
-    ).expect(200);
-    expect(
-      list.body.find((listed: { id: number }) => listed.id === action.id)
-        ?.project,
-    ).toEqual({ id: project.id, name: "Listed", category: [] });
-  });
-
   it("rejects non-admins", async () => {
     await request(server())
       .get("/projects")

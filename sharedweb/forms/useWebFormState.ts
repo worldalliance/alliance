@@ -14,8 +14,7 @@ import {
   useFormValidation,
 } from "@alliance/shared/forms/useFormValidation";
 import { variableInputsGate } from "@alliance/shared/forms/variableInputsGate";
-import { type WithdrawFromAction } from "@alliance/shared/lib/actionTaskPanel";
-import { useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { type ActionWithdrawal } from "@alliance/shared/lib/actionTaskPanel";
 import {
   deviceTimeZone,
   formTimeZoneDefault,
@@ -53,7 +52,7 @@ export type WebFormStateParams = {
    */
   userLoading?: boolean;
   onFormStarted?: () => void;
-  onAbandonAction?: WithdrawFromAction;
+  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
   renderFormAsCompleted?: boolean;
   completedFormResponse?: FormResponseDto;
   /** Prefill form with these answers when there is no locally-persisted draft. Used to restore a guest's answers after signup. */
@@ -280,13 +279,12 @@ export function useWebFormState({
   });
   const { uploadingAny } = imageUpload;
 
-  const drawnCopy = useDrawnCopy() !== null;
   const formTrackingParams = {
     formId: id,
     actionId,
     currentPageIndex,
     pageCount: schema.pages.length,
-    enabled: !!onSubmit && !readOnly && !drawnCopy,
+    enabled: !!onSubmit && !readOnly,
   };
 
   useFormPageDurationTracking(formTrackingParams);
@@ -347,7 +345,7 @@ export function useWebFormState({
     visibilityContextLoading: visibilityContext.isLoading,
     previousAnswerData,
     previousAnswerSchemas,
-    ...userLocation,
+    userLocation,
     publicAnswers,
     visibilityValidatorResults: visibilityValidators.results,
     deviceType,

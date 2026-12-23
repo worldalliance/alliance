@@ -1,3 +1,4 @@
+import { formSchema } from "@alliance/common/forms/form-schema";
 import { FORMULA_SOURCES_CHANGED } from "@alliance/common/forms/formula-options";
 import {
   koraWrapUpHasQuestions,
@@ -7,11 +8,12 @@ import type { SubmitFormDto } from "@alliance/shared/client";
 import { formulaSourcesChanged } from "@alliance/shared/forms/formulaChoices";
 import { formAlreadySubmitted } from "@alliance/shared/lib/actionTaskPanel";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
-import { KoraFormStatus, useKoraForm } from "@alliance/shared/lib/useKoraForm";
+import { useAction } from "@alliance/shared/lib/useAction";
 import { useKoraWrapUpSubmit } from "@alliance/shared/lib/useKoraWrapUpSubmit";
+import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import FormRenderer from "@alliance/sharedweb/forms/FormRenderer";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAuth } from "../lib/AuthContext";
 import LoadFailed from "./LoadFailed";
 import FlowButton, { FlowButtonKind } from "./taskflow/FlowButton";
@@ -44,9 +46,13 @@ export default function KoraWrapUpGate({
   const [done, setDone] = useState(
     () => localStorage.getItem(seenKey) !== null,
   );
-  const koraForm = useKoraForm(actionId, { enabled: !done });
-  const schema =
-    koraForm.status === KoraFormStatus.Ready ? koraForm.schema : null;
+  const action = useAction(actionId);
+  const taskFormId = action.data?.taskFormId ?? null;
+  const form = useTaskForm(taskFormId, { enabled: !done });
+  const schema = useMemo(
+    () => (form.data ? formSchema.parse(form.data.schema) : null),
+    [form.data],
+  );
   const asks = schema !== null && koraWrapUpHasQuestions(schema);
   const [error, setError] = useState<string | null>(null);
   const send = useKoraWrapUpSubmit(actionId);
@@ -54,36 +60,31 @@ export default function KoraWrapUpGate({
     if (asks) localStorage.setItem(seenKey, "true");
   }, [asks, seenKey]);
 
-  if (done) return children;
+  if (done || (action.data && taskFormId === null)) return children;
+  const failed = action.isError ? action : form.isError ? form : null;
   const skip = (
     <FlowButton kind={FlowButtonKind.Secondary} onClick={() => setDone(true)}>
       {KORA_ACTION_COPY.wrapUpSkip}
     </FlowButton>
   );
-  switch (koraForm.status) {
-    case KoraFormStatus.Loading:
-      return frame(
-        <div className="flex justify-center py-12" aria-busy>
-          <Spinner />
-        </div>,
-      );
-    case KoraFormStatus.Failed:
-      return frame(
-        <div role="alert">
-          <LoadFailed
-            message={KORA_ACTION_COPY.wrapUpLoadFailed}
-            onRetry={koraForm.retry}
-            retrying={koraForm.retrying}
-          />
-        </div>,
-        skip,
-      );
-    case KoraFormStatus.NoForm:
-      return children;
-    case KoraFormStatus.Ready:
-      break;
-    default:
-      throw new Error(`unknown status: ${koraForm satisfies never}`);
+  if (failed) {
+    return frame(
+      <div role="alert">
+        <LoadFailed
+          message={KORA_ACTION_COPY.wrapUpLoadFailed}
+          onRetry={() => void failed.refetch()}
+          retrying={failed.isFetching}
+        />
+      </div>,
+      skip,
+    );
+  }
+  if (schema === null || !form.data) {
+    return frame(
+      <div className="flex justify-center py-12" aria-busy>
+        <Spinner />
+      </div>,
+    );
   }
   if (!asks) return children;
 
@@ -108,9 +109,9 @@ export default function KoraWrapUpGate({
   return frame(
     <div className={FLOW_COLUMN}>
       <FormRenderer
-        form={koraWrapUpSchema(koraForm.schema)}
-        id={koraForm.form.id}
-        formSnapshotId={koraForm.form.formSnapshotId}
+        form={koraWrapUpSchema(schema)}
+        id={form.data.id}
+        formSnapshotId={form.data.formSnapshotId}
         actionId={actionId}
         persistKey={null}
         userId={userId}

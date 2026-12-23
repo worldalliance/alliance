@@ -1,7 +1,6 @@
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { taskFlow, withdrawFromAction } from "@alliance/shared/lib/copy";
 import { Ellipsis, X } from "lucide-react-native";
-import { type ReactNode } from "react";
 import { View } from "react-native";
 import { colors } from "../../lib/style/colors";
 import Text from "../system/Text";
@@ -25,13 +24,11 @@ export default function TaskFlowHeader({
   disabled,
   progressSaved,
   onWithdraw,
-  actions,
 }: {
   onClose: () => void;
   disabled: boolean;
   progressSaved: boolean;
   onWithdraw: (() => void) | null;
-  actions?: ReactNode;
 }) {
   return (
     <View className="flex-row items-center justify-between px-4 py-2">
@@ -51,10 +48,7 @@ export default function TaskFlowHeader({
           </Text>
         ) : null}
       </View>
-      <View className="flex-row items-center gap-x-2">
-        {actions}
-        {onWithdraw ? <TaskFlowWithdrawButton onPress={onWithdraw} /> : null}
-      </View>
+      {onWithdraw ? <TaskFlowWithdrawButton onPress={onWithdraw} /> : null}
     </View>
   );
 }

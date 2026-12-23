@@ -1,15 +1,4 @@
-import {
-  KORA_MORE_PARAM,
-  KORA_NEXT_TASK_PARAM,
-  KoraWebViewMessage,
-} from "@alliance/common/kora";
-import { useTaskFlowReturn } from "@alliance/shared/lib/TaskFlowReturnContext";
-import {
-  NoNextTask,
-  offerNext,
-  useNextTask,
-} from "@alliance/shared/lib/useNextTask";
-import { useCallback, useState } from "react";
+import { KORA_MORE_PARAM } from "@alliance/common/kora";
 import {
   href,
   Navigate,
@@ -23,7 +12,6 @@ import { KoraWebViewCloseStatus } from "../../components/projects/safer-chatbots
 import { useAuth } from "../../lib/AuthContext";
 import {
   closeKoraWebViewNow,
-  postKoraWebViewMessage,
   useKoraWebViewClose,
   useKoraWebViewKeyboard,
 } from "../../lib/koraWebView";
@@ -37,27 +25,6 @@ export default function KoraActionReviewPage() {
   const closeWebView = useKoraWebViewClose(auth.isAuthenticated);
   useKoraWebViewKeyboard();
   const actionPath = href("/actions/:id", { id: String(actionId) });
-  const { continueInto, continueHome } = useTaskFlowReturn();
-  const [over, setOver] = useState(false);
-  const inApp = closeWebView !== null;
-  // Older apps show no card, so the page doesn't leave room for one, nor do they follow its header's buttons.
-  const offersNext = !inApp || search.has(KORA_NEXT_TASK_PARAM);
-  const next = useNextTask({
-    finishedActionId: actionId,
-    // The app picks the task and draws the card itself.
-    loads: auth.isAuthenticated && !inApp,
-    complete: over,
-  });
-  const reportOver = useCallback(
-    (over: boolean) => {
-      setOver(over);
-      if (!inApp) return;
-      postKoraWebViewMessage(
-        over ? KoraWebViewMessage.Over : KoraWebViewMessage.NotOver,
-      );
-    },
-    [inApp],
-  );
 
   if (!auth.loading && !auth.isAuthenticated) {
     return <Navigate to={actionPath} replace />;
@@ -73,47 +40,11 @@ export default function KoraActionReviewPage() {
           actionId={actionId}
           extra={search.has(KORA_MORE_PARAM)}
           onClose={closeWebView ?? (() => void navigate(actionPath))}
+          onViewTasks={
+            closeWebView ? null : () => void navigate(href("/tasks"))
+          }
           onWithdrawn={
             closeWebView ? closeKoraWebViewNow : () => void navigate(actionPath)
-          }
-          onOver={reportOver}
-          completionActions={
-            !offersNext
-              ? null
-              : inApp
-                ? {
-                    invite: {
-                      onPress: () =>
-                        postKoraWebViewMessage(KoraWebViewMessage.Invite),
-                    },
-                    taskPage: {
-                      onPress: () =>
-                        postKoraWebViewMessage(KoraWebViewMessage.TaskPage),
-                    },
-                  }
-                : {
-                    invite: { to: href("/invites") },
-                    taskPage: { to: actionPath },
-                  }
-          }
-          onIntroSeen={
-            closeWebView
-              ? () => postKoraWebViewMessage(KoraWebViewMessage.IntroSeen)
-              : undefined
-          }
-          onGoHome={() => {
-            continueHome();
-            void navigate(href("/tasks"));
-          }}
-          next={
-            inApp
-              ? offersNext
-                ? NoNextTask.Pending
-                : NoNextTask.NotOffered
-              : offerNext(next, (nextId) => {
-                  continueInto(nextId);
-                  void navigate(href("/actions/:id", { id: String(nextId) }));
-                })
           }
         />
       )}

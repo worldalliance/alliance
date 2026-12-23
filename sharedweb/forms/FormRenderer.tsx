@@ -1,14 +1,5 @@
 import { computeFormStorageKey } from "@alliance/shared/forms/formDrafts";
-import {
-  formDrawingName,
-  formInputsSettled,
-} from "@alliance/shared/forms/useTaskFlow";
 import { taskFlow } from "@alliance/shared/lib/copy";
-import {
-  DrawnOnce,
-  KeepDrawn,
-  useHoldsDrawnCopy,
-} from "@alliance/shared/lib/drawnCopy";
 import { cn } from "@alliance/shared/styles/util";
 import React from "react";
 import { formBlockedView, FormElements } from "./FormElements";
@@ -30,13 +21,7 @@ type FormRendererProps = WebFormStateParams & {
 
 export { computeFormStorageKey };
 
-const FormRenderer = (props: FormRendererProps) => (
-  <DrawnOnce name={formDrawingName(props)}>
-    <LoadedForm {...props} />
-  </DrawnOnce>
-);
-
-const LoadedForm = ({
+const FormRenderer = ({
   publicAction,
   createAccountHref,
   disableOptionRandomization,
@@ -69,11 +54,10 @@ const LoadedForm = ({
   const isLastPage = nextVisiblePageIndex === null;
   const isFirstPage = previousVisiblePageIndex === null;
 
-  const settled = formInputsSettled(form);
-  useHoldsDrawnCopy(!settled);
-
   const blocked = formBlockedView(form, { showDetail, draft });
-  const page = blocked ?? (
+  if (blocked !== null) return blocked;
+
+  return (
     <div ref={form.formTopRef} className="mx-auto scroll-mt-24">
       <form
         ref={form.formRef}
@@ -122,17 +106,12 @@ const LoadedForm = ({
           {onAbandonAction && !readOnly && !publicAction && !followUp && (
             <WithdrawalMenu
               disabled={submitting}
-              onWithdraw={(choice) => void form.handleAbandon(choice)}
+              onWithdraw={form.handleAbandon}
             />
           )}
         </FormNavigation>
       </form>
     </div>
-  );
-  return (
-    <KeepDrawn name={formDrawingName(stateParams)} ready={settled}>
-      {page}
-    </KeepDrawn>
   );
 };
 
