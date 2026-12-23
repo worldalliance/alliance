@@ -10,6 +10,8 @@ import { embeddableImage } from "./share-card-render";
 const PROJECT_PICTURE_TRIES = 3;
 const TIMEOUT_MS = 3000;
 const KEPT = 300;
+/** How long a picture that didn't load is left out before it is tried again. */
+const RETRY_AFTER_MS = 60_000;
 
 /** Loads the pictures share cards embed, keeping recent ones, since members' cards share most of them. */
 @Injectable()
@@ -77,7 +79,8 @@ export class ShareCardPicturesService {
       this.kept.delete(oldest);
     }
     const picture = await loading;
-    if (picture === null) this.kept.delete(key);
+    if (picture === null)
+      setTimeout(() => this.kept.delete(key), RETRY_AFTER_MS).unref();
     return picture;
   }
 
