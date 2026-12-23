@@ -179,6 +179,9 @@
   --color-gray-2: #d6d6d6;
   --color-gray-3: #777;
   --color-gray-4: #404040;
+  --color-grey-0: oklch(98% 0 0);
+  --color-grey-1: oklch(95.5% 0 0);
+  --color-grey-2: oklch(93% 0 0);
   --color-member-box: var(--color-zinc-100);
 }
 

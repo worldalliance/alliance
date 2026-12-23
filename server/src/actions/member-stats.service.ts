@@ -19,8 +19,8 @@ export class MemberStatsService {
   ) {}
 
   /**
-   * The stats a form shows the member. They leave out the form's own task, so
-   * they read the same before and after the member submits it.
+   * The stats a form shows the member. They leave out onboarding tasks, and the
+   * form's own, so they read the same before and after the member submits it.
    */
   async computeForUser(params: {
     userId: number;
@@ -35,7 +35,7 @@ export class MemberStatsService {
     ]);
     const tasks = countMemberTasks(
       feed
-        .filter((action) => action.id !== own?.id)
+        .filter((action) => action.id !== own?.id && !action.onboarding)
         .map((action) => ({ status: action.status, viewer: action.viewer })),
     );
     return {

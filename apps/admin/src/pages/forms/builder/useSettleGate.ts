@@ -7,8 +7,9 @@ const MAX_FRAMES = 60;
 const frame = () =>
   new Promise<number>((resolve) => requestAnimationFrame(resolve));
 
+/** A lazy image out of view, as on a carousel's later cards, may never load. */
 const loaded = (img: HTMLImageElement) =>
-  img.complete
+  img.complete || img.loading === "lazy"
     ? Promise.resolve()
     : new Promise<void>((resolve) => {
         img.addEventListener("load", () => resolve(), { once: true });
@@ -47,10 +48,10 @@ async function settle(pane: HTMLElement, chunks: readonly Promise<unknown>[]) {
 
 /**
  * Whether the page under `key` has laid out for good: its data `ready`, the
- * lazy parts it shows (`chunks`), the fonts, every image and video's size,
- * and then its height still on two frames running. Until then the page is
- * rendered in place but hidden, so its first paint is its final layout. A
- * page that settled stays settled.
+ * lazy parts it shows (`chunks`), the fonts, the size of every video and
+ * every image that isn't lazy, and then its height still on two frames
+ * running. Until then the page is rendered in place but hidden, so its first
+ * paint is its final layout. A page that settled stays settled.
  */
 export function useSettleGate({
   pane,
