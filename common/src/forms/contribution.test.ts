@@ -105,7 +105,7 @@ describe("contributionText", () => {
     expect(said(requested, { sent: "Yes", city: " Fresno. " })).toBe(
       "You requested records on how police in Fresno use AI.",
     );
-    for (const city of ["", "n/a", "I forget", "Fresno?", "x".repeat(61)]) {
+    for (const city of ["", "n/a", "I forget", "Fresno?", "x".repeat(101)]) {
       expect(said(requested, { sent: "Yes", city })).toBe(
         "You requested records on how police use AI.",
       );
@@ -129,8 +129,47 @@ describe("contributionText", () => {
     expect(weight("~2.5kg total")).toBe("You collected about 2.5 kg.");
     expect(weight("5-10 lbs")).toBe("You collected 5–10 lbs.");
     expect(weight("less than 1 lb")).toBe("You collected less than 1 lb.");
-    expect(weight("a full bag")).toBeNull();
+    expect(weight("A full bag of shirts")).toBe("You collected a full bag.");
+    expect(weight("2 bags, about 20 lbs")).toBe("You collected about 20 lbs.");
+    expect(weight("20")).toBeNull();
     expect(weight("0 lbs")).toBeNull();
+  });
+
+  it("leaves out what the sentence already says, and joins typed lines", () => {
+    for (const [typed, written] of [
+      ["I will donate to the Mission food bank.", "the Mission food bank"],
+      ["We'll drop off the food at Glide", "Glide"],
+      ["To St. Mary's Pantry", "St. Mary's Pantry"],
+      ["- Fresno\n- Clovis\n", "Fresno, Clovis"],
+      ["Toledo", "Toledo"],
+    ]) {
+      expect(said(requested, { sent: "Yes", city: typed })).toBe(
+        `You requested records on how police in ${written} use AI.`,
+      );
+    }
+  });
+
+  it("quotes the member when their words don't read within a sentence", () => {
+    const food = only({
+      text: "You donated food[: {1}].",
+      details: [detail(DetailForm.Quote, "much")],
+    });
+    const wrote = (much: string) => said(food, { much });
+    expect(wrote("We collected 20 cans of soup")).toBe(
+      "You donated food: 20 cans of soup.",
+    );
+    expect(wrote("About 10 lbs. My neighbors helped us!")).toBe(
+      "You donated food: “About 10 lbs. My neighbors helped us”.",
+    );
+    expect(wrote("“We gave all we had.”")).toBe(
+      "You donated food: “We gave all we had”.",
+    );
+    expect(wrote("rice and beans ".repeat(20))).toBe(
+      `You donated food: “${"rice and beans ".repeat(10)}rice and…”.`,
+    );
+    for (const much of ["", "n/a", " \n "]) {
+      expect(wrote(much)).toBe("You donated food.");
+    }
   });
 
   it("reads another task's answer, at the first place that has one", () => {

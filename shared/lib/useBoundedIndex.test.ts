@@ -81,3 +81,17 @@ it("steps through the list within its bounds", () => {
   expect(view.result.current.index).toBe(1);
   expect(view.result.current.canGoNext).toBe(false);
 });
+
+it("comes back to the item last selected in a list it remembers", () => {
+  const remembering = (keys: string[], rememberAs?: string) =>
+    renderHook(() => useBoundedIndex(keys, rememberAs));
+  const left = remembering(["a", "b", "c"], "projects");
+  act(() => left.result.current.setIndex(2));
+  left.unmount();
+
+  expect(remembering(["c", "a", "b"], "projects").result.current.index).toBe(0);
+  expect(remembering(["a", "b", "c"], "projects").result.current.index).toBe(2);
+  expect(remembering(["a", "b"], "projects").result.current.index).toBe(0);
+  expect(remembering(["a", "b", "c"], "others").result.current.index).toBe(0);
+  expect(remembering(["a", "b", "c"]).result.current.index).toBe(0);
+});

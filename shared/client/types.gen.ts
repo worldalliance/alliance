@@ -5659,6 +5659,10 @@ export type CreateCustomValidatorResponseDto = {
     id: number;
 };
 
+export type PrepareShareCardDto = {
+    formId: number;
+};
+
 export type ShareCardPreviewDto = {
     image: string;
 };
@@ -17973,6 +17977,30 @@ export type KoraWrapUpSubmitResponses = {
 };
 
 export type KoraWrapUpSubmitResponse = KoraWrapUpSubmitResponses[keyof KoraWrapUpSubmitResponses];
+
+export type ShareCardsPrepareData = {
+    body: PrepareShareCardDto;
+    path?: never;
+    query?: never;
+    url: '/shareCards/prepare';
+};
+
+export type ShareCardsPrepareErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type ShareCardsPrepareError = ShareCardsPrepareErrors[keyof ShareCardsPrepareErrors];
+
+export type ShareCardsPrepareResponses = {
+    204: {
+        [key: string]: never;
+    };
+};
+
+export type ShareCardsPrepareResponse = ShareCardsPrepareResponses[keyof ShareCardsPrepareResponses];
 
 export type ShareCardsPreviewData = {
     body?: never;

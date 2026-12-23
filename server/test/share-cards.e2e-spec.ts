@@ -10,6 +10,7 @@ import {
   ActionStatus,
 } from "src/actions/entities/action-event.entity";
 import { Action, VisibilityMode } from "src/actions/entities/action.entity";
+import { MemberStatsService } from "src/actions/member-stats.service";
 import { Community } from "src/community/entities/community.entity";
 import { ShareCardContentService } from "src/share-cards/share-card-content.service";
 import { ShareCardsModule } from "src/share-cards/share-cards.module";
@@ -130,7 +131,7 @@ describe("Share cards (e2e)", () => {
       .get(`/shareCards/preview?formId=${formId}&backgroundId=solar`)
       .set(asMember())
       .expect(200);
-    expect(preview.body.image).toMatch(/^data:image\/png;base64,/);
+    expect(preview.body.image).toMatch(/^data:image\/jpeg;base64,/);
 
     const first = await share(formId, "solar").expect(201);
     const other = await share(formId, "print").expect(201);
@@ -149,6 +150,33 @@ describe("Share cards (e2e)", () => {
       .get(`/shareCards/${token}/image.png`)
       .expect(200);
     expect(image.headers["content-type"]).toBe("image/png");
+  });
+
+  it("prepares the slow parts of a card before the member submits, for them to be reused after", async () => {
+    const stats = jest.spyOn(ctx.app.get(MemberStatsService), "computeForUser");
+    const formId = await submit();
+    const prepare = (id: number) =>
+      request(server())
+        .post("/shareCards/prepare")
+        .set(asMember())
+        .send({ formId: id });
+    try {
+      stats.mockClear();
+      await prepare(formId).expect(204);
+      expect(stats).toHaveBeenCalledTimes(1);
+      await request(server())
+        .get(`/shareCards/preview?formId=${formId}&backgroundId=solar`)
+        .set(asMember())
+        .expect(200);
+      expect(stats).toHaveBeenCalledTimes(1);
+
+      // Opening the form again counts tasks finished since.
+      await prepare(formId).expect(204);
+      expect(stats).toHaveBeenCalledTimes(2);
+      await prepare(0).expect(404);
+    } finally {
+      stats.mockRestore();
+    }
   });
 
   it("draws a shared card from what it showed when shared, not from the member's current details", async () => {

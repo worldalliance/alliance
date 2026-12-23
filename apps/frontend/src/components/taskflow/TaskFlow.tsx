@@ -13,6 +13,7 @@ import {
   useFlowPosition,
   type FlowPositionStorage,
 } from "@alliance/shared/forms/useFlowPosition";
+import { usePrepareShareCard } from "@alliance/shared/forms/useShareCard";
 import {
   FlowStage,
   TASK_FLOW_MODE_RULES,
@@ -253,6 +254,10 @@ export default function TaskFlow({
     isAuthenticated && sharesCard && form.schema.shareCard
       ? { formId, card: form.schema.shareCard }
       : null;
+  usePrepareShareCard({
+    shareCard,
+    filling: records && flow.stage === FlowStage.Screens,
+  });
   const arrivalPhase = useCompletionPhase(complete);
   // The share card's text isn't legible on green.
   const completionPhase = shareCard ? CompletionPhase.Settled : arrivalPhase;

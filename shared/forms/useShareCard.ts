@@ -5,6 +5,7 @@ import type {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
+  shareCardsPrepare,
   shareCardsPreview,
   shareCardsShare,
   type SharedCardDto,
@@ -33,12 +34,28 @@ export type ShareCardState = {
 
 const SHARING_SPINNER_DELAY_MS = 500;
 
+export const SHARE_CARD_LOADING = "Making your card…";
 export const SHARE_CARD_FAILED = "Couldn't load your card.";
 export const SHARE_FAILED = "Couldn't copy your card's link. Try again.";
 export const SHARE_HINT =
   "Copy your link and send it to friends. When they open it, they'll see this card and can join you.";
 export const SHARE_HINT_COPIED =
   "Link copied. Paste it into a message or post to share your card.";
+
+/**
+ * Has the server get the member's card ready while they fill in the form. One
+ * that isn't ready is still drawn after they submit, only slower.
+ */
+export function usePrepareShareCard(params: {
+  shareCard: { formId: number } | null;
+  filling: boolean;
+}) {
+  const formId = params.filling ? params.shareCard?.formId : undefined;
+  useEffect(() => {
+    if (formId === undefined) return;
+    shareCardsPrepare({ body: { formId } }).catch(() => undefined);
+  }, [formId]);
+}
 
 export function useShareCard(params: {
   formId: number;

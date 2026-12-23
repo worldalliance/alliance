@@ -3,6 +3,7 @@ import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import {
   PreviewStatus,
   SHARE_CARD_FAILED,
+  SHARE_CARD_LOADING,
   SHARE_FAILED,
   SHARE_HINT,
   SHARE_HINT_COPIED,
@@ -29,9 +30,11 @@ function PreviewSlide({
     case PreviewStatus.Loading:
       return (
         <View
-          className="aspect-square w-full rounded-lg"
+          className="aspect-square w-full items-center justify-center rounded-lg"
           style={{ backgroundColor: color }}
-        />
+        >
+          <Text className="text-white">{SHARE_CARD_LOADING}</Text>
+        </View>
       );
     case PreviewStatus.Ready:
       return (

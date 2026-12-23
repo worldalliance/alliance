@@ -1,6 +1,6 @@
 import { cn } from "@alliance/shared/styles/util";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 const SWIPE_THRESHOLD_PX = 50;
 const SLIDE_GAP = "0.75rem";
@@ -12,14 +12,38 @@ export const TWO_UP_SLIDE_WIDTH =
 const ARROW =
   "hidden size-8 cursor-pointer items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 disabled:cursor-default disabled:opacity-40 pointer-fine:flex";
 
+/** How many slides fit whole in the carousel, at least one. */
+function useSlidesInView(count: number) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(1);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const measure = () => {
+      const [first, second] = track.children;
+      if (!(first instanceof HTMLElement) || !(second instanceof HTMLElement))
+        return setInView(1);
+      const step = second.offsetLeft - first.offsetLeft;
+      // A pixel to spare, since these widths are rounded.
+      const room = track.offsetWidth - first.offsetWidth + 1;
+      setInView(step > 0 ? Math.max(1, Math.floor(room / step) + 1) : 1);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    measure();
+    return () => observer.disconnect();
+  }, [count]);
+  return { trackRef, inView };
+}
+
 /**
  * Slides narrower than the carousel, so the next one peeks in, moved by swipes,
- * dots, and arrows where there's a mouse. The caller owns the index, so it
- * knows which slide is in front.
+ * dots, and arrows where there's a mouse, until the last slide is in view. The
+ * caller owns the index, so it knows which slide is in front.
  */
 export function PeekCarousel({
   count,
-  index,
+  index: requestedIndex,
   onIndexChange,
   renderSlide,
   slideKey,
@@ -46,6 +70,9 @@ export function PeekCarousel({
   peekInteractive?: boolean;
 }) {
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const { trackRef, inView } = useSlidesInView(count);
+  const lastIndex = Math.max(0, count - inView);
+  const index = Math.min(requestedIndex, lastIndex);
   const positions = Array.from({ length: count }, (_, position) => position);
 
   const handleTouchEnd = (event: React.TouchEvent) => {
@@ -58,7 +85,7 @@ export function PeekCarousel({
     if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) < Math.abs(dy))
       return;
     onIndexChange(
-      dx < 0 ? Math.min(count - 1, index + 1) : Math.max(0, index - 1),
+      dx < 0 ? Math.min(lastIndex, index + 1) : Math.max(0, index - 1),
     );
   };
 
@@ -80,6 +107,7 @@ export function PeekCarousel({
         onTouchEnd={handleTouchEnd}
       >
         <div
+          ref={trackRef}
           aria-live="polite"
           className="flex transition-transform duration-300 ease-out motion-reduce:transition-none"
           style={{
@@ -93,12 +121,15 @@ export function PeekCarousel({
               role="group"
               aria-roledescription="slide"
               aria-label={`${position + 1} of ${count}`}
-              inert={!peekInteractive && position !== index}
+              inert={
+                !peekInteractive &&
+                (position < index || position >= index + inView)
+              }
               onFocus={
                 peekInteractive && position !== index
                   ? (event) => {
                       if (event.target.matches(":focus-visible"))
-                        onIndexChange(position);
+                        onIndexChange(Math.min(position, lastIndex));
                     }
                   : undefined
               }
@@ -111,7 +142,7 @@ export function PeekCarousel({
         </div>
       </div>
 
-      {count > 1 && (
+      {lastIndex > 0 && (
         <div className="flex items-center justify-center">
           <button
             type="button"
@@ -122,7 +153,7 @@ export function PeekCarousel({
           >
             <ChevronLeft size={18} aria-hidden />
           </button>
-          {positions.map((position) => (
+          {positions.slice(0, lastIndex + 1).map((position) => (
             <button
               key={slideKey(position)}
               type="button"
@@ -142,7 +173,7 @@ export function PeekCarousel({
           <button
             type="button"
             aria-label={`Next ${itemName}`}
-            disabled={index === count - 1}
+            disabled={index === lastIndex}
             onClick={() => onIndexChange(index + 1)}
             className={cn(ARROW, "ml-2")}
           >

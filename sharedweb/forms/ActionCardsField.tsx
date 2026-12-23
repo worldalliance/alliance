@@ -49,7 +49,7 @@ export function ActionCardsField({
     disableOptionRandomization,
   });
   const keys = useMemo(() => options.map(({ value }) => value), [options]);
-  const { index, setIndex } = useBoundedIndex(keys);
+  const { index, setIndex } = useBoundedIndex(keys, `actionCards:${field.id}`);
   const pick =
     field.favoriteButton && onChange && !disabled && !isOutputView
       ? onChange
