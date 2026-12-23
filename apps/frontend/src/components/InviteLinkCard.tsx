@@ -30,21 +30,19 @@ type InviteLinkCardProps = {
   link: string | null;
   inviteLink: ReturnType<typeof useInviteLink>;
   acceptedCount: string;
-  acceptedLabel: string;
 };
 
 const InviteLinkCard = ({
   link,
   inviteLink,
   acceptedCount,
-  acceptedLabel,
 }: InviteLinkCardProps) => (
   <div className="flex flex-col gap-y-4">
     <div className="grid gap-4 lg:grid-cols-3">
       <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
         <Row
           leading={<IconTile icon={UserCheck} />}
-          title={<p className="text-zinc-600">{acceptedLabel}</p>}
+          title={<p className="text-zinc-600">Accepted invites</p>}
           trailing={
             <p className="text-lg font-semibold text-black">{acceptedCount}</p>
           }
