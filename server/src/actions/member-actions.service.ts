@@ -46,6 +46,7 @@ import {
 const MEMBER_FEED_RELATIONS = {
   events: true,
   followUpForms: true,
+  project: true,
   reviewers: true,
 } satisfies Omit<Relations<Action>, "usersCompleted" | "status">;
 

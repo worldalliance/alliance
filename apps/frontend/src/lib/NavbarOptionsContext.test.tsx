@@ -1,7 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { useContext } from "react";
 import {
-  ImmersiveTone,
   NavbarOptionsContext,
   NavbarOptionsProvider,
   useImmersiveChrome,
@@ -14,7 +13,6 @@ const renderImmersive = (immersive: boolean) =>
       useImmersiveNavbar({
         immersive,
         panelUp: immersive,
-        tone: ImmersiveTone.Success,
       });
       return useContext(NavbarOptionsContext)?.options;
     },
@@ -26,10 +24,7 @@ const rootPanel = () => "flowPanel" in document.documentElement.dataset;
 describe("useImmersiveNavbar", () => {
   it("collapses the nav and locks the root's scroll while asked", () => {
     const hook = renderImmersive(true);
-    expect(hook.result.current).toMatchObject({
-      immersive: true,
-      immersiveTone: ImmersiveTone.Success,
-    });
+    expect(hook.result.current?.immersive).toBe(true);
     expect(rootPanel()).toBe(true);
 
     hook.rerender({ immersive: false });
@@ -51,25 +46,19 @@ describe("useImmersiveNavbar", () => {
 });
 
 describe("useImmersiveChrome", () => {
-  it.each([
-    [true, true],
-    [false, false],
-  ])(
-    "turns green on a success tone only while immersive (%s)",
-    (immersive, success) => {
+  it.each([true, false])(
+    "reports whether the nav is immersive (%s)",
+    (immersive) => {
       const hook = renderHook(() => useImmersiveChrome(), {
         wrapper: ({ children }) => (
           <NavbarOptionsContext.Provider
-            value={{
-              options: { immersive, immersiveTone: ImmersiveTone.Success },
-              setOptions: () => {},
-            }}
+            value={{ options: { immersive }, setOptions: () => {} }}
           >
             {children}
           </NavbarOptionsContext.Provider>
         ),
       });
-      expect(hook.result.current).toEqual({ immersive, success });
+      expect(hook.result.current).toEqual({ immersive });
     },
   );
 });

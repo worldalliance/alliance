@@ -5,20 +5,25 @@ import {
   TaskFlowCompletionProvider,
   useHeldWhileTaskCompletes,
 } from "@alliance/shared/lib/TaskFlowCompletionContext";
+import {
+  TaskFlowReturnProvider,
+  useTaskFlowReturn,
+} from "@alliance/shared/lib/TaskFlowReturnContext";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect } from "bun:test";
-import { useState } from "react";
-import { MemoryRouter, useLocation } from "react-router";
+import { useEffect, useState } from "react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import sampleTranscript from "../../../../kora-review/samples/transcript.json";
 import { AuthContext } from "../lib/AuthContext";
 import { NavbarOptionsProvider } from "../lib/NavbarOptionsContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
-import KoraActionTask from "./KoraActionTask";
+import ActionTaskPanel from "./ActionTaskPanel";
+import { stubTasksHomePreview } from "./taskflow/TasksHomePreview.testing";
 
 const passingValidator = (): Response | Promise<Response> =>
   Response.json({ isValid: true }, { status: 201 });
@@ -47,6 +52,8 @@ export const kora = {
     | { fields: unknown[]; visibleIfFormula?: unknown; koraReview?: true }[]
     | null,
   introFormRefused: false,
+  detailsRefused: false,
+  nextDetailsRefused: false,
   reviewedKoraTranscript: false,
   contextRefused: false,
   /** The reply to any validator a condition runs. */
@@ -54,6 +61,11 @@ export const kora = {
   /** The member's answers to any other form a condition reads. */
   sourceAnswersReply: noSourceAnswers,
   member: testAuthUser,
+  /** The member's task list. */
+  todo: [] as ReturnType<typeof makeAction>[],
+  todoRefused: false,
+  /** Answers the task list in place of `todo`. */
+  todoReply: null as (() => Promise<Response>) | null,
 };
 
 export const SENTENCE = "I reviewed 2 transcripts about online safety.";
@@ -90,6 +102,14 @@ export const completedAction = () =>
   });
 
 const INTRO_FORM_ID = 7;
+const NEXT_FORM_ID = 8;
+
+/** Another task of the member's, with a form the API serves. */
+export const nextTask = makeAction({
+  id: action.id + 1,
+  name: "Write to your MP",
+  taskFormId: NEXT_FORM_ID,
+});
 
 export const INTRO_KEY = `kora-intro-seen:${testAuthUser.id}:${action.id}`;
 
@@ -97,11 +117,25 @@ export const INTRO_KEY = `kora-intro-seen:${testAuthUser.id}:${action.id}`;
 export function serveKoraTask() {
   serveApi(
     routes({
+      "GET /actions/loggedIn": () =>
+        kora.todoRefused
+          ? new Response(null, { status: 500 })
+          : (kora.todoReply?.().then((reply) => reply.clone()) ??
+            Response.json(kora.todo)),
       [`GET /actions/slug/${action.id}`]: () =>
-        Response.json({
-          ...action,
-          taskFormId: kora.introForm === null ? null : INTRO_FORM_ID,
-        }),
+        kora.detailsRefused
+          ? new Response(null, { status: 500 })
+          : Response.json({
+              ...action,
+              taskFormId: kora.introForm === null ? null : INTRO_FORM_ID,
+            }),
+      "GET /actions/slug/:id": ({ params }) => {
+        if (kora.nextDetailsRefused) return new Response(null, { status: 500 });
+        const listed = kora.todo.find((task) => String(task.id) === params.id);
+        return listed
+          ? Response.json(listed)
+          : new Response(null, { status: 404 });
+      },
       [`GET /tasks/slug/${INTRO_FORM_ID}`]: () =>
         kora.introFormRefused
           ? new Response(null, { status: 500 })
@@ -129,7 +163,27 @@ export function serveKoraTask() {
               reviewedKoraTranscript: kora.reviewedKoraTranscript,
             }),
       "POST /tasks/runValidator/:id": () => kora.validatorReply(),
-      "GET /tasks/slug/:id": () => new Response(null, { status: 404 }),
+      "GET /tasks/slug/:id": ({ params }) =>
+        params.id === String(NEXT_FORM_ID)
+          ? Response.json({
+              id: NEXT_FORM_ID,
+              title: "Next",
+              formSnapshotId: 1,
+              schema: {
+                ...emptyTaskFormSchema(),
+                pages: [
+                  {
+                    id: "n",
+                    fields: [
+                      { id: "t", type: "display", kind: "text", text: "Why" },
+                    ],
+                  },
+                ],
+              },
+            })
+          : new Response(null, { status: 404 }),
+      "GET /tasks/draft/:id": () => Response.json({}),
+      "GET /tasks/formDraft/:id": () => Response.json({}),
       "GET /tasks/myResponse/:id": () => kora.sourceAnswersReply(),
       [`GET /actions/${action.id}/kora-review`]: () =>
         Response.json({
@@ -157,7 +211,7 @@ export function serveKoraTask() {
                 }
               : undefined,
         }),
-      [`GET /actions/${action.id}/kora-review/progress`]: () =>
+      "GET /actions/:id/kora-review/progress": () =>
         Response.json({
           started: kora.started,
           moreAvailable: kora.moreAvailable,
@@ -233,6 +287,7 @@ export function serveKoraTask() {
     }),
   );
 
+  stubTasksHomePreview();
   beforeEach(() => {
     Object.assign(kora, {
       phase: KoraReviewPhase.Reviewing,
@@ -251,11 +306,16 @@ export function serveKoraTask() {
       wrapUpRefused: false,
       introForm: null,
       introFormRefused: false,
+      detailsRefused: false,
+      nextDetailsRefused: false,
       reviewedKoraTranscript: false,
       contextRefused: false,
       validatorReply: passingValidator,
       sourceAnswersReply: noSourceAnswers,
       member: testAuthUser,
+      todo: [],
+      todoRefused: false,
+      todoReply: null,
     });
     localStorage.setItem(INTRO_KEY, "true");
   });
@@ -275,36 +335,64 @@ function Tasks({ action: shown }: { action: ReturnType<typeof makeAction> }) {
         Refetch
       </button>
       {listed && (
-        <KoraActionTask
+        <ActionTaskPanel
           action={shown}
-          onWithdrawn={() => (kora.withdrawn += 1)}
+          userRelation="none"
+          onCompleteAction={() => {}}
+          onOptOutAction={() => (kora.withdrawn += 1)}
+          onDeadlinePassed={() => {}}
         />
       )}
     </>
   );
 }
 
-export const renderTask = (shown: ReturnType<typeof makeAction>) =>
-  render(
-    <MemoryRouter initialEntries={["/start"]}>
+/** Leaves another task's completion screen for `actionId`, as its next-task card does. */
+function Continue({ actionId }: { actionId: number }) {
+  const { continueInto } = useTaskFlowReturn();
+  useEffect(() => continueInto(actionId), [continueInto, actionId]);
+  return null;
+}
+
+export const renderTask = (
+  shown: ReturnType<typeof makeAction>,
+  {
+    path = "/start",
+    continuing = false,
+  }: { path?: string; continuing?: boolean } = {},
+) => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const page = (shown: ReturnType<typeof makeAction>) => (
+    <MemoryRouter initialEntries={[path]}>
       <SiteAppProvider>
-        <QueryClientProvider
-          client={
-            new QueryClient({ defaultOptions: { queries: { retry: false } } })
-          }
-        >
+        <QueryClientProvider client={queryClient}>
           <AuthContext.Provider value={authValue({ user: kora.member })}>
             <NavbarOptionsProvider>
-              <TaskFlowCompletionProvider>
-                <Tasks action={shown} />
-              </TaskFlowCompletionProvider>
+              <TaskFlowReturnProvider>
+                {continuing ? <Continue actionId={shown.id} /> : null}
+                <TaskFlowCompletionProvider>
+                  <Routes>
+                    <Route path="/invites" element={null} />
+                    <Route path="*" element={<Tasks action={shown} />} />
+                  </Routes>
+                </TaskFlowCompletionProvider>
+              </TaskFlowReturnProvider>
               <Where />
             </NavbarOptionsProvider>
           </AuthContext.Provider>
         </QueryClientProvider>
       </SiteAppProvider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+  const view = render(page(shown));
+  return {
+    ...view,
+    queryClient,
+    show: (other: ReturnType<typeof makeAction>) => view.rerender(page(other)),
+  };
+};
 export const beginButton = () =>
   waitFor(() => {
     const button = screen.getByRole("button", { name: taskFlow.begin });

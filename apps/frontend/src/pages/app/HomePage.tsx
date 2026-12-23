@@ -9,8 +9,10 @@ import {
   noTasksContractSuspended,
   noTasksToDoRightNow,
 } from "@alliance/shared/lib/copy";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { homeItemKey, useHomePageActions } from "@alliance/shared/lib/homePage";
 import { getTaskDismissInfo } from "@alliance/shared/lib/largeActionCard";
+import { useTopOnReturnHome } from "@alliance/shared/lib/TaskFlowReturnContext";
 import {
   HOME_UPDATES_LIMIT,
   recentActionUpdatesQuery,
@@ -24,7 +26,7 @@ import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import CheckIcon from "@alliance/sharedweb/ui/icons/CheckIcon";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useToast } from "@alliance/sharedweb/ui/ToastProvider";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import FollowUpFormPanel from "../../components/FollowUpFormPanel";
 import HomeFeed from "../../components/HomeFeed";
 import HomeGeneralUpdates from "../../components/HomeGeneralUpdates";
@@ -65,7 +67,8 @@ export const shouldRevalidate = () => false;
  */
 const SECTION = "pb-4 lg:pb-8";
 
-const HomePage = () => {
+/** The tasks page itself, which a task's completion screen also draws a copy of. */
+export const HomePageContent = () => {
   const resetHomeFeed = useResetHomeFeed();
   const invalidateActions = useInvalidateActions();
   const { warning, error: toastError } = useToast();
@@ -77,6 +80,8 @@ const HomePage = () => {
     handleDismissAction,
     handleDismissGeneralUpdate,
   } = useTaskActionsData();
+
+  useHoldsDrawnCopy(liveActions === null && actionsFailure === null);
 
   const mocked = useMockTasks();
   const actions = mocked ? MOCK_TASKS : liveActions;
@@ -92,8 +97,12 @@ const HomePage = () => {
   }, [user, refreshUser]);
 
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
-
-  useSidFromParams();
+  const scrollToTop = useCallback(() => {
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    document.scrollingElement?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+  useTopOnReturnHome(scrollToTop);
 
   const {
     todoActions,
@@ -229,15 +238,7 @@ const HomePage = () => {
                     onCompleteAction={resetHomeFeed}
                     onUpdateActionState={() => {
                       invalidateActions();
-                      mainScrollRef.current?.scrollTo({
-                        top: 0,
-                        behavior: "instant",
-                      });
-                      document.scrollingElement?.scrollTo({
-                        top: 0,
-                        behavior: "instant",
-                      });
-                      window.scrollTo({ top: 0, behavior: "instant" });
+                      scrollToTop();
                     }}
                     onDeadlinePassed={() => {
                       warning(
@@ -330,6 +331,7 @@ const HomePage = () => {
     setTaskNavigatorIndex,
     resetHomeFeed,
     invalidateActions,
+    scrollToTop,
     warning,
     toastError,
     activeCompletableFollowUpForms,
@@ -364,6 +366,12 @@ const HomePage = () => {
       stickyHeadings
     />
   );
+};
+
+const HomePage = () => {
+  // Counts a shared link's visit here, so a copy of the page doesn't count it again.
+  useSidFromParams();
+  return <HomePageContent />;
 };
 
 export default HomePage;
