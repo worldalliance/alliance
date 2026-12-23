@@ -9,6 +9,7 @@ import {
 } from "@alliance/common/forms/form-responses";
 import type { AggregateViewSchema } from "@alliance/common/forms/form-schema";
 import type { FormulaChoices } from "@alliance/common/forms/formula-choices";
+import type { SavedMemberStats } from "@alliance/common/forms/member-stats";
 import type { AssignedRow } from "@alliance/common/forms/row-list-schema";
 import type { VisibilityValidatorResults } from "@alliance/common/forms/visibility";
 import {
@@ -22,6 +23,7 @@ import {
   ArrayMaxSize,
   ArrayNotEmpty,
   IsArray,
+  IsBoolean,
   IsDefined,
   IsEnum,
   IsInt,
@@ -65,6 +67,12 @@ export class UpdateFormDto extends PickType(CreateFormDto, ["schema"]) {
   @IsOptional()
   @IsInt()
   expectedFormSnapshotId?: number;
+}
+
+export class SetOutputSharingDto {
+  @ApiProperty()
+  @IsBoolean()
+  sharePublicly: boolean;
 }
 
 export class UpdateFormSlugDto {
@@ -321,6 +329,12 @@ export class FormResponseDto extends PickType(FormResponse, [
   @Type(() => Object)
   assignedRow: AssignedRow | null;
 
+  /** The member's stats on submitting; null for a guest or a form reading none. */
+  @ApiProperty({ type: Object, nullable: true })
+  @IsOptional()
+  @Type(() => Object)
+  memberStats: SavedMemberStats | null;
+
   @ApiPropertyOptional({ type: () => UserDto })
   @IsOptional()
   @Type(() => UserDto)
@@ -345,6 +359,7 @@ export class FormResponseDto extends PickType(FormResponse, [
     this.visibilityValidatorResults = response.visibilityValidatorResults;
     this.formulaChoices = response.formulaChoices;
     this.assignedRow = response.assignedRow;
+    this.memberStats = response.memberStats;
     this.publicAnswers = response.publicAnswers;
     this.deviceType = response.deviceType;
     this.sessionReplayUrl = response.sessionReplayUrl;

@@ -154,8 +154,8 @@ export function hasRoomForReturningMember(c: CommunitySeats): boolean {
 }
 
 /**
- * The group a member's group-chat posts and share card use: the earliest
- * created, lowest id first on a tie.
+ * The group a member's group-chat posts use: the earliest created, lowest id
+ * first on a tie.
  */
 export function earliestCreatedGroup<
   T extends { id: number; createdAt: Date | string },

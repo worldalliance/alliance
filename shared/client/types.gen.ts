@@ -5395,6 +5395,9 @@ export type FormResponseDto = {
     assignedRow: {
         [key: string]: unknown;
     } | null;
+    memberStats: {
+        [key: string]: unknown;
+    } | null;
     user?: UserDto;
     aiDetectionResults?: Array<AiDetectionResultDto>;
 };
@@ -5506,6 +5509,10 @@ export type MigrateResponseSnapshotsDto = {
 
 export type MigrateResponseSnapshotsResultDto = {
     updatedCount: number;
+};
+
+export type SetOutputSharingDto = {
+    sharePublicly: boolean;
 };
 
 export type FormResponseHistoryEntryDto = {
@@ -5657,31 +5664,6 @@ export type CreateCustomValidatorDto = {
 
 export type CreateCustomValidatorResponseDto = {
     id: number;
-};
-
-export type PrepareShareCardDto = {
-    formId: number;
-};
-
-export type ShareCardPreviewDto = {
-    image: string;
-};
-
-export type ShareCardRequestDto = {
-    formId: number;
-    backgroundId: string;
-};
-
-export type SharedCardDto = {
-    url: string;
-    imageUrl: string;
-    backgroundId: string;
-};
-
-export type PublicShareCardDto = {
-    imageUrl: string;
-    inviteUrl: string;
-    memberName: string;
 };
 
 export type TimeSpentForUserDto = {
@@ -14466,6 +14448,14 @@ export type MemberStatsGetMineData = {
          * The form showing the stats, whose own task they leave out
          */
         formId?: number;
+        /**
+         * Counts only tasks that opened on or after this day
+         */
+        from?: string;
+        /**
+         * Counts only tasks that opened on or before this day
+         */
+        to?: string;
     };
     url: '/memberStats/me';
 };
@@ -14495,6 +14485,14 @@ export type MemberStatsGetForUserAdminData = {
          * The form showing the stats, whose own task they leave out
          */
         formId?: number;
+        /**
+         * Counts only tasks that opened on or after this day
+         */
+        from?: string;
+        /**
+         * Counts only tasks that opened on or before this day
+         */
+        to?: string;
     };
     url: '/memberStats/user/{userId}';
 };
@@ -17423,6 +17421,30 @@ export type TasksMigrateResponseSnapshotsAdminResponses = {
 
 export type TasksMigrateResponseSnapshotsAdminResponse = TasksMigrateResponseSnapshotsAdminResponses[keyof TasksMigrateResponseSnapshotsAdminResponses];
 
+export type TasksSetOutputSharingData = {
+    body: SetOutputSharingDto;
+    path: {
+        responseId: number;
+    };
+    query?: never;
+    url: '/tasks/myResponse/{responseId}/sharing';
+};
+
+export type TasksSetOutputSharingErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type TasksSetOutputSharingError = TasksSetOutputSharingErrors[keyof TasksSetOutputSharingErrors];
+
+export type TasksSetOutputSharingResponses = {
+    200: FormResponseDto;
+};
+
+export type TasksSetOutputSharingResponse = TasksSetOutputSharingResponses[keyof TasksSetOutputSharingResponses];
+
 export type TasksGetMyFormResponseData = {
     body?: never;
     path: {
@@ -17977,128 +17999,6 @@ export type KoraWrapUpSubmitResponses = {
 };
 
 export type KoraWrapUpSubmitResponse = KoraWrapUpSubmitResponses[keyof KoraWrapUpSubmitResponses];
-
-export type ShareCardsPrepareData = {
-    body: PrepareShareCardDto;
-    path?: never;
-    query?: never;
-    url: '/shareCards/prepare';
-};
-
-export type ShareCardsPrepareErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type ShareCardsPrepareError = ShareCardsPrepareErrors[keyof ShareCardsPrepareErrors];
-
-export type ShareCardsPrepareResponses = {
-    204: {
-        [key: string]: never;
-    };
-};
-
-export type ShareCardsPrepareResponse = ShareCardsPrepareResponses[keyof ShareCardsPrepareResponses];
-
-export type ShareCardsPreviewData = {
-    body?: never;
-    path?: never;
-    query: {
-        formId: number;
-        backgroundId: string;
-    };
-    url: '/shareCards/preview';
-};
-
-export type ShareCardsPreviewErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type ShareCardsPreviewError = ShareCardsPreviewErrors[keyof ShareCardsPreviewErrors];
-
-export type ShareCardsPreviewResponses = {
-    200: ShareCardPreviewDto;
-};
-
-export type ShareCardsPreviewResponse = ShareCardsPreviewResponses[keyof ShareCardsPreviewResponses];
-
-export type ShareCardsShareData = {
-    body: ShareCardRequestDto;
-    path?: never;
-    query?: never;
-    url: '/shareCards';
-};
-
-export type ShareCardsShareErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type ShareCardsShareError = ShareCardsShareErrors[keyof ShareCardsShareErrors];
-
-export type ShareCardsShareResponses = {
-    200: SharedCardDto;
-};
-
-export type ShareCardsShareResponse = ShareCardsShareResponses[keyof ShareCardsShareResponses];
-
-export type ShareCardsFindPublicData = {
-    body?: never;
-    path: {
-        token: string;
-    };
-    query?: never;
-    url: '/shareCards/{token}';
-};
-
-export type ShareCardsFindPublicErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type ShareCardsFindPublicError = ShareCardsFindPublicErrors[keyof ShareCardsFindPublicErrors];
-
-export type ShareCardsFindPublicResponses = {
-    200: PublicShareCardDto;
-};
-
-export type ShareCardsFindPublicResponse = ShareCardsFindPublicResponses[keyof ShareCardsFindPublicResponses];
-
-export type ShareCardsImageData = {
-    body?: never;
-    path: {
-        token: string;
-    };
-    query?: never;
-    url: '/shareCards/{token}/image.png';
-};
-
-export type ShareCardsImageErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type ShareCardsImageError = ShareCardsImageErrors[keyof ShareCardsImageErrors];
-
-export type ShareCardsImageResponses = {
-    /**
-     * The card as a PNG
-     */
-    200: StreamableFile;
-};
-
-export type ShareCardsImageResponse = ShareCardsImageResponses[keyof ShareCardsImageResponses];
 
 export type AnalyticsGetTimeSpentPerUserAdminData = {
     body?: never;

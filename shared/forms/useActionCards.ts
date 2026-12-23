@@ -3,7 +3,7 @@ import {
   contributionActionIds,
   contributionText,
 } from "@alliance/common/forms/contribution";
-import type { FormValue, RadioField } from "@alliance/common/forms/form-schema";
+import type { RadioField } from "@alliance/common/forms/form-schema";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { actionCardsGetCards, type ActionCardDto } from "../client";
@@ -92,20 +92,28 @@ export const actionCardsFailed = ({ canPick }: { canPick: boolean }) =>
     ? "Couldn't load the project details. You can still pick a favorite."
     : "Couldn't load the project details.";
 
-/** The cards a field shows: every option, in its randomized order, or only the chosen one in an output view. */
+/** The cards a field offers, in their randomized order. */
 export function useActionCardOptions(params: {
   field: RadioField;
-  value: FormValue | undefined;
-  isOutputView: boolean | undefined;
   randomizationKey: string | undefined;
   disableOptionRandomization: boolean | undefined;
 }): RadioField["options"] {
-  const { field, value, isOutputView } = params;
   const { randomizedOptions } = useFieldOptionSections(params);
-  const options = randomizedOptions ?? field.options;
-  return isOutputView
-    ? options.filter((option) => option.value === value)
-    : options;
+  return randomizedOptions ?? params.field.options;
+}
+
+/** The card of the project picked in a submitted answer, or null when it names none. */
+export function useActionCardOutput(
+  field: RadioField,
+  value: unknown,
+): UpdateCardData | null {
+  const option = field.options.find((candidate) => candidate.value === value);
+  const state = useActionCards({
+    ...field,
+    options: option ? [option] : [],
+    showContributions: undefined,
+  });
+  return option ? optionUpdate({ state, option }) : null;
 }
 
 /** What the card says the member did, or null when they didn't do the task or staff wrote nothing. */

@@ -30,7 +30,6 @@ export function ActionCardsField({
   onChange,
   disabled,
   errorMessage,
-  isOutputView,
   hideLabel,
   required,
   randomizationKey,
@@ -39,26 +38,16 @@ export function ActionCardsField({
   const state = useActionCards(field);
   const options = useActionCardOptions({
     field,
-    value,
-    isOutputView,
     randomizationKey,
     disableOptionRandomization,
   });
   const keys = useMemo(() => options.map(({ value }) => value), [options]);
   const { index, setIndex } = useBoundedIndex(keys, `actionCards:${field.id}`);
-  const pick =
-    field.favoriteButton && onChange && !disabled && !isOutputView
-      ? onChange
-      : null;
+  const pick = field.favoriteButton && onChange && !disabled ? onChange : null;
 
   return (
     <View className="gap-2">
-      <RenderLabel
-        field={field}
-        isOutputView={isOutputView}
-        hideLabel={hideLabel}
-        required={required}
-      />
+      <RenderLabel field={field} hideLabel={hideLabel} required={required} />
       {state.status === ActionCardsStatus.Failed && (
         <LoadFailed
           message={actionCardsFailed({ canPick: !!pick })}
@@ -83,7 +72,7 @@ export function ActionCardsField({
             state={state}
             option={options[position]}
             selected={value === options[position].value}
-            showContribution={!!field.showContributions && !isOutputView}
+            showContribution={!!field.showContributions}
             onPick={
               pick &&
               (() =>

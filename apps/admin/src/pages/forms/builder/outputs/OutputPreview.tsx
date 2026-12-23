@@ -5,10 +5,20 @@ import type {
   FormValue,
   OutputViewSchema,
 } from "@alliance/common/forms/form-schema";
+import {
+  MemberStat,
+  type MemberStats,
+} from "@alliance/common/forms/member-stats";
 import { getRankingSlotCount } from "@alliance/common/forms/ranking";
 import OutputRenderer from "@alliance/sharedweb/forms/OutputRenderer";
 import { useMemo } from "react";
 import { EmptyState } from "../../../../ui/EmptyState";
+
+const SAMPLE_MEMBER_STATS: MemberStats = {
+  [MemberStat.TasksCompleted]: 18,
+  [MemberStat.TasksAssigned]: 20,
+  [MemberStat.CoParticipants]: 250,
+};
 
 const buildPreviewAnswers = (fields: AnyField[]): Record<string, FormValue> => {
   const answers: Record<string, FormValue> = {};
@@ -107,6 +117,7 @@ export function OutputPreview({
           schemaSnapshot: schema as unknown as Record<string, unknown>,
         }}
         viewId={view.id}
+        memberStats={SAMPLE_MEMBER_STATS}
       />
     </div>
   ) : (

@@ -371,6 +371,7 @@ export function makeFormResponse(
     publicAnswers: {},
     schemaSnapshot: {},
     assignedRow: null,
+    memberStats: null,
     phDistinctId: null,
     deviceType: null,
     sessionReplayUrl: null,

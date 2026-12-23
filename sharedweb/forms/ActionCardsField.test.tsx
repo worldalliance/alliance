@@ -7,6 +7,7 @@ import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { SiteAppProvider } from "../ui/SiteAppProvider";
+import { ActionCardOutput } from "./ActionCardOutput";
 import { ActionCardsField } from "./ActionCardsField";
 
 const field: RadioField = {
@@ -65,7 +66,6 @@ const renderCards = (params: {
   value?: string;
   onChange?: (value: unknown) => void;
   options?: Partial<RadioField>;
-  isOutputView?: boolean;
 }) =>
   render(
     <MemoryRouter>
@@ -76,8 +76,17 @@ const renderCards = (params: {
           onChange={params.onChange}
           errorMessage={null}
           required={false}
-          isOutputView={params.isOutputView}
         />
+      </SiteAppProvider>
+    </MemoryRouter>,
+    queryWrapper(),
+  );
+
+const renderOutput = (value: string) =>
+  render(
+    <MemoryRouter>
+      <SiteAppProvider>
+        <ActionCardOutput field={field} value={value} />
       </SiteAppProvider>
     </MemoryRouter>,
     queryWrapper(),
@@ -135,18 +144,21 @@ describe("ActionCardsField", () => {
     expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
   });
 
-  it("shows another member's favorite in an output view without the viewer's contribution or a favorite to pick", async () => {
-    cards = () => new Response(null, { status: 500 });
-    renderCards({ value: "12", isOutputView: true });
-
-    expect(
-      await screen.findByText(actionCardsFailed({ canPick: false })),
-    ).toBeTruthy();
+  it("shows the pick in an output view as a link to its project", async () => {
     cards = () => Response.json({ cards: [cleanAir] });
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("We won")).toBeTruthy();
+    renderOutput("12");
+
+    const link = (await screen.findByText("We won")).closest("a");
+    expect(link?.getAttribute("href")).toBe("/actions/12");
+    expect(link?.textContent).toContain("Clean air");
     expect(screen.queryByText(/^You wrote/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("names the pick in an output view when its details fail to load", async () => {
+    cards = () => new Response(null, { status: 500 });
+    renderOutput("12");
+    expect((await screen.findAllByText("Clean air")).length).toBeGreaterThan(0);
   });
 
   it("still offers every project by name when the details fail to load", async () => {

@@ -2,9 +2,11 @@ import type { DeviceVisibilityTarget } from "@alliance/common/forms/device";
 import { type FormAnswers } from "@alliance/common/forms/form-responses";
 import { FormSchema } from "@alliance/common/forms/form-schema";
 import { type FormulaChoices } from "@alliance/common/forms/formula-choices";
+import type { MemberStats } from "@alliance/common/forms/member-stats";
+import { outputFieldIds } from "@alliance/common/forms/output-resolution";
 import type { AssignedRow } from "@alliance/common/forms/row-list-schema";
 import { type VisibilityValidatorResults } from "@alliance/common/forms/visibility";
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { AiDetectionQueueService } from "src/ai-detection/ai-detection-queue.service";
 import { DetectableEntity } from "src/ai-detection/entities/ai-detection-result.entity";
@@ -15,6 +17,8 @@ import { type Repository } from "typeorm";
 import { Form } from "./entities/form.entity";
 import {
   FormResponse,
+  loadedFormResponseSnapshot,
+  parseFormResponse,
   type ParsedFormResponse,
 } from "./entities/formresponse.entity";
 import { FormSnapshot } from "./entities/formsnapshot.entity";
@@ -45,6 +49,29 @@ export class FormResponseWriterService {
     private aiDetectionQueueService: AiDetectionQueueService,
   ) {}
 
+  /** Shows or hides everything a member's response posts to other members. */
+  async setOutputSharing(params: {
+    responseId: number;
+    userId: number;
+    sharePublicly: boolean;
+  }): Promise<ParsedFormResponse> {
+    const { responseId, userId, sharePublicly } = params;
+    const response = await this.formResponseRepository.findOne({
+      where: { id: responseId, user: { id: userId } },
+      relations: { formSnapshot: true, user: true },
+    });
+    if (!response) throw new NotFoundException("Form response not found");
+    const schema = formSchemaOf(loadedFormResponseSnapshot(response));
+    const publicAnswers = {
+      ...response.publicAnswers,
+      ...Object.fromEntries(
+        outputFieldIds(schema).map((id) => [id, sharePublicly]),
+      ),
+    };
+    await this.formResponseRepository.update(response.id, { publicAnswers });
+    return parseFormResponse(Object.assign(response, { publicAnswers }));
+  }
+
   async createAndSaveFormResponse({
     form,
     formId,
@@ -53,6 +80,7 @@ export class FormResponseWriterService {
     validatorResults,
     formulaChoices,
     assignedRow,
+    memberStats,
     user,
     guestId,
   }: {
@@ -75,6 +103,7 @@ export class FormResponseWriterService {
     validatorResults: VisibilityValidatorResults;
     formulaChoices: FormulaChoices;
     assignedRow: AssignedRow | null;
+    memberStats: MemberStats | null;
     user?: User;
     guestId?: string;
   }): Promise<ParsedFormResponse> {
@@ -87,6 +116,7 @@ export class FormResponseWriterService {
       visibilityValidatorResults: validatorResults,
       formulaChoices,
       assignedRow,
+      memberStats,
       deviceType: dto.deviceType,
       publicAnswers: dto.publicAnswers ?? {},
       phDistinctId: dto.phDistinctId,
@@ -109,6 +139,7 @@ export class FormResponseWriterService {
       visibilityValidatorResults: validatorResults,
       formulaChoices,
       assignedRow,
+      memberStats,
     });
     await this.aiDetectionQueueService.addDetectJob({
       entityType: DetectableEntity.FormResponse,

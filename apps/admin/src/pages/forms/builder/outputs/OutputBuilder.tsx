@@ -336,6 +336,8 @@ function InspectorPane({
   if (selection.target === OutputTarget.View && view) {
     body = (
       <ViewInspector
+        schema={schema}
+        onSchemaChange={onSchemaChange}
         view={view}
         isLast={views.length <= 1}
         onUpdate={(updates) => updateView(view.id, updates)}

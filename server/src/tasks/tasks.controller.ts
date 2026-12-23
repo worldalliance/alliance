@@ -34,6 +34,7 @@ import { respondentId } from "./entities/formresponse.entity";
 import { FormDraftService } from "./form-draft.service";
 import { FormResponseHistoryDto } from "./form-response-history.dto";
 import { FormResponseQueryService } from "./form-response-query.service";
+import { FormResponseWriterService } from "./form-response-writer.service";
 import {
   FormSnapshotMigrationDto,
   MigrateResponseSnapshotsDto,
@@ -53,6 +54,7 @@ import {
   LinkedGuestDraftDto,
   MaybeFormDraftDto,
   SaveFormDraftDto,
+  SetOutputSharingDto,
   SubmitFollowUpFormDto,
   SubmitFormDto,
   UpdateFormDto,
@@ -83,6 +85,7 @@ export class TasksController {
     private readonly formSubmissionService: FormSubmissionService,
     private readonly formDraftService: FormDraftService,
     private readonly authService: AuthService,
+    private readonly formResponseWriterService: FormResponseWriterService,
     private readonly memberVisibilityService: MemberVisibilityService,
   ) {}
 
@@ -255,6 +258,24 @@ export class TasksController {
         body.targetSnapshotId,
       ),
     );
+  }
+
+  @Patch("myResponse/:responseId/sharing")
+  @UseGuards(AuthGuard)
+  @ApiOkResponse({ type: FormResponseDto })
+  async setOutputSharing(
+    @Param("responseId", ParseIntPipe) responseId: number,
+    @Request() req: JwtRequest,
+    @Body() body: SetOutputSharingDto,
+  ): Promise<FormResponseDto> {
+    return new FormResponseDto({
+      response: await this.formResponseWriterService.setOutputSharing({
+        responseId,
+        userId: req.user.sub,
+        sharePublicly: body.sharePublicly,
+      }),
+      memberId: req.user.sub,
+    });
   }
 
   @Get("myResponse/:id")

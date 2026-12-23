@@ -1,6 +1,7 @@
 import { cn } from "@alliance/shared/styles/util";
 import { Check } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
+import { colors } from "../../lib/style/colors";
 import InlineLabelMarkdownWrapper from "../InlineLabelMarkdownWrapper";
 
 export enum CheckboxSize {
@@ -38,6 +39,8 @@ type CheckboxProps = {
   error?: boolean;
   size?: CheckboxSize;
   className?: string;
+  /** On a green background, where the usual green box and dark label don't show. */
+  onGreen?: boolean;
 };
 
 export default function Checkbox({
@@ -48,12 +51,15 @@ export default function Checkbox({
   error,
   size = CheckboxSize.Medium,
   className,
+  onGreen = false,
 }: CheckboxProps) {
-  const borderClass = checked
-    ? "border-green"
-    : error
-      ? "border-red-500"
-      : "border-zinc-400";
+  const borderClass = onGreen
+    ? "border-white"
+    : checked
+      ? "border-green"
+      : error
+        ? "border-red-500"
+        : "border-zinc-400";
 
   return (
     <TouchableOpacity
@@ -70,16 +76,23 @@ export default function Checkbox({
           boxClasses[size],
           borderClass,
           disabled && "opacity-60",
-          checked ? "bg-green" : "bg-white",
+          checked && !onGreen ? "bg-green" : "bg-white",
         )}
       >
         {checked && (
-          <Check size={iconSizes[size]} color="#fff" strokeWidth={3} />
+          <Check
+            size={iconSizes[size]}
+            color={onGreen ? colors.green : "#fff"}
+            strokeWidth={3}
+          />
         )}
       </View>
       {label ? (
         <View className="flex-1">
-          <InlineLabelMarkdownWrapper small={smallLabel[size]}>
+          <InlineLabelMarkdownWrapper
+            small={smallLabel[size]}
+            color={onGreen ? "#fff" : undefined}
+          >
             {label}
           </InlineLabelMarkdownWrapper>
         </View>

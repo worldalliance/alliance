@@ -1,5 +1,6 @@
 import { deviceVisibilityTargetSchema } from "@alliance/common/forms/device";
 import type { FormSchema, FormValue } from "@alliance/common/forms/form-schema";
+import type { MemberStats } from "@alliance/common/forms/member-stats";
 import { formRandomizationKey } from "@alliance/common/forms/randomization-key";
 import { R } from "@alliance/common/result";
 import { useMemo } from "react";
@@ -12,6 +13,8 @@ export type OutputSource = {
   viewId?: string;
   /** The member who submitted `submission`, whose pick a `random` input shows. */
   submitterId?: number;
+  /** Needed only where the server hasn't filled the view's formulas in, as in a preview. */
+  memberStats?: MemberStats;
 };
 
 type SubmissionWithPublicAnswers =
@@ -23,6 +26,7 @@ export function useOutputItems({
   submission,
   viewId,
   submitterId,
+  memberStats,
 }: OutputSource): ResolvedOutputItem[] {
   return useMemo(() => {
     if (!submission) return [];
@@ -38,6 +42,7 @@ export function useOutputItems({
       deviceType: deviceVisibilityTargetSchema.safeParse(submission.deviceType)
         .data,
       publicAnswers,
+      memberStats,
       randomizationKey:
         submitterId === undefined
           ? undefined
@@ -46,5 +51,5 @@ export function useOutputItems({
               activeUserKey: String(submitterId),
             }),
     }).items;
-  }, [submission, viewId, submitterId]);
+  }, [submission, viewId, submitterId, memberStats]);
 }

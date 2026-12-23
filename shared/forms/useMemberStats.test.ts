@@ -37,11 +37,13 @@ const schemaWith = (variables: FormVariable[]): FormSchema => ({
 
 let answer: () => Promise<Response>;
 let requests: string[];
+let searches: string[];
 
 serveApi(
   routes({
-    "GET /memberStats/me": () => {
+    "GET /memberStats/me": ({ request }) => {
       requests.push("me");
+      searches.push(new URL(request.url).search);
       return answer();
     },
     "GET /memberStats/user/:userId": ({ params }) => {
@@ -54,6 +56,7 @@ serveApi(
 beforeEach(() => {
   answer = async () => json(STATS_DTO);
   requests = [];
+  searches = [];
 });
 
 const settle = async () => {
@@ -81,6 +84,15 @@ describe("useMemberStats", () => {
     expect(statsOf(result.current)).toBeUndefined();
     await settle();
     expect(requests).toEqual([]);
+  });
+
+  it("asks for the form's period", async () => {
+    render(
+      { ...schemaWith([done]), memberStatsPeriod: { from: "2026-01-01" } },
+      { reader: HistoryReader.Self },
+    );
+    await settle();
+    expect(searches).toEqual(["?formId=9&from=2026-01-01"]);
   });
 
   it("loads the signed-in member's stats", async () => {

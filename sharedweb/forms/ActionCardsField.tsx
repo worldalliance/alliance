@@ -33,7 +33,6 @@ export function ActionCardsField({
   disabled,
   errorMessage,
   labelRightAddon,
-  isOutputView,
   hideLabel,
   required,
   randomizationKey,
@@ -43,17 +42,12 @@ export function ActionCardsField({
   const state = useActionCards(field);
   const options = useActionCardOptions({
     field,
-    value,
-    isOutputView,
     randomizationKey,
     disableOptionRandomization,
   });
   const keys = useMemo(() => options.map(({ value }) => value), [options]);
   const { index, setIndex } = useBoundedIndex(keys, `actionCards:${field.id}`);
-  const pick =
-    field.favoriteButton && onChange && !disabled && !isOutputView
-      ? onChange
-      : null;
+  const pick = field.favoriteButton && onChange && !disabled ? onChange : null;
 
   return (
     <div className="space-y-2">
@@ -62,7 +56,6 @@ export function ActionCardsField({
         labelId={labelId}
         error={errorMessage}
         labelRightAddon={labelRightAddon}
-        isOutputView={isOutputView}
         hideLabel={hideLabel}
         required={required}
       />
@@ -93,7 +86,7 @@ export function ActionCardsField({
               state={state}
               option={options[position]}
               selected={value === options[position].value}
-              showContribution={!!field.showContributions && !isOutputView}
+              showContribution={!!field.showContributions}
               onPick={
                 pick &&
                 (() =>

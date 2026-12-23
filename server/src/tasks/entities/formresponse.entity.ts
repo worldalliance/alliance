@@ -5,6 +5,10 @@ import {
   type FormulaChoices,
 } from "@alliance/common/forms/formula-choices";
 import {
+  readSavedMemberStats,
+  type SavedMemberStats,
+} from "@alliance/common/forms/member-stats";
+import {
   assignedRowSchema,
   type AssignedRow,
 } from "@alliance/common/forms/row-list-schema";
@@ -138,6 +142,14 @@ export class FormResponse {
   @IsOptional()
   assignedRow: unknown | null;
 
+  /**
+   * The member's stats on submitting a form whose formulas read them, so its
+   * output keeps them. Read with `readSavedMemberStats`.
+   */
+  @Column({ type: "jsonb", nullable: true })
+  @IsOptional()
+  memberStats: unknown | null;
+
   @DeleteDateColumnTz()
   @IsOptional()
   @IsEmpty()
@@ -153,6 +165,7 @@ export interface ParsedFormResponse extends FormResponse {
   visibilityValidatorResults: VisibilityValidatorResults;
   formulaChoices: FormulaChoices;
   assignedRow: AssignedRow | null;
+  memberStats: SavedMemberStats | null;
 }
 
 export function loadedFormResponseSnapshot(
@@ -202,6 +215,13 @@ export function parseFormResponse(response: FormResponse): ParsedFormResponse {
         `Form response ${response.id}: formula choices are unreadable`,
       );
       return {};
+    },
+  );
+  response.memberStats = R.unwrapOrElse(
+    readSavedMemberStats(response.memberStats),
+    () => {
+      logger.error(`Form response ${response.id}: member stats are unreadable`);
+      return null;
     },
   );
   // Undefined where a query selected only some columns.

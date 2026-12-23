@@ -242,6 +242,7 @@ export class ActivityFeedService {
         "taskFormResponse.formSnapshotId",
         "taskFormResponse.visibilityValidatorResults",
         "taskFormResponse.formulaChoices",
+        "taskFormResponse.memberStats",
         "taskFormResponse.deviceType",
         "taskFormResponse.assignedRow",
         "taskFormSnapshot.id",
