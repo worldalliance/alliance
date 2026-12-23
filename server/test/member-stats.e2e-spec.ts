@@ -116,7 +116,7 @@ describe("Member stats (e2e)", () => {
     });
   });
 
-  it("leaves out onboarding for the people count, and the asking form's own task for both", async () => {
+  it("leaves out onboarding tasks and the asking form's own", async () => {
     const signedAt = addDays(now, -60);
     const [member, peer, onboarded, reviewer] = await Promise.all([
       createUser({ signedAt }),
@@ -153,7 +153,11 @@ describe("Member stats (e2e)", () => {
         .get(MemberStatsService)
         .computeForUser({ userId: member.id, formId: form.id });
     const before = await stats();
-    expect(before[MemberStat.CoParticipants]).toBe(1);
+    expect(before).toEqual({
+      [MemberStat.TasksCompleted]: 1,
+      [MemberStat.TasksAssigned]: 1,
+      [MemberStat.CoParticipants]: 1,
+    });
     await complete(member.id, review.id);
     expect(await stats()).toEqual(before);
     await actions.update({ id: review.id }, { taskFormId: null });
