@@ -278,3 +278,27 @@ describe("FormBuilder on a live form", () => {
     expect(writes).toEqual([]);
   });
 });
+
+describe("The full-screen preview", () => {
+  const openPreview = async () => {
+    renderSavedFormBuilder(1, "/?previewAs=10");
+    await screen.findByRole("button", { name: "Visibility profiles…" });
+  };
+  const link = () =>
+    screen.queryByRole("link", { name: /^Full-screen preview/ });
+
+  it("opens the form on its task's member page", async () => {
+    state.task = { id: 12, status: "draft" };
+    await openPreview();
+    await waitFor(() =>
+      expect(link()?.getAttribute("href")).toEndWith(
+        "/actions/12?previewForm=1",
+      ),
+    );
+  });
+
+  it("is missing for a form without a task", async () => {
+    await openPreview();
+    expect(link()).toBeNull();
+  });
+});
