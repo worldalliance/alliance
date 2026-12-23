@@ -217,14 +217,14 @@ function projectCard(project: NonNullable<ShareCardContent["project"]>) {
     project.image ? image(project.image, PICTURE) : PICTURE_PLACEHOLDER,
     div(
       { flexDirection: "column", gap: 6 },
+      project.updateTitle
+        ? clamped(1, { fontSize: 40, lineHeight: 1.3 }, project.name)
+        : null,
       clamped(
         2,
-        { fontSize: 46, fontWeight: 600, lineHeight: 1.2, letterSpacing: -0.4 },
-        project.name,
+        { fontSize: 46, fontWeight: 600, lineHeight: 1.3, letterSpacing: -0.4 },
+        project.updateTitle ?? project.name,
       ),
-      project.updateTitle
-        ? clamped(2, { fontSize: 34, lineHeight: 1.3 }, project.updateTitle)
-        : null,
     ),
   );
 }
