@@ -426,7 +426,10 @@ export default function UserProfileScreen() {
       onEndReached={onFeedEndReached}
       onEndReachedThreshold={0.3}
       renderScrollComponent={(props) => <KeyboardAwareScrollView {...props} />}
-      contentContainerStyle={{ backgroundColor: "white" }}
+      contentContainerStyle={[
+        tabBarScrollInsets.contentContainerStyle,
+        { backgroundColor: "white" },
+      ]}
       keyboardShouldPersistTaps="handled"
     />
   );

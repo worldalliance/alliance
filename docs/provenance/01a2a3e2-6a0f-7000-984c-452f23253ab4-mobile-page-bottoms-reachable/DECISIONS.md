@@ -1,0 +1,4 @@
+# Decisions
+
+- **Content padding instead of `contentInset`.** `useTabBarScrollInsets()` clears the tab bar with `contentContainerStyle.paddingBottom`, as the `LegendList` screens already do. This supersedes the `contentInset` choice in "Content scrolls beneath the bar" of `01a2614f-d77b-7000-9317-051a8220f6af-mobile-glass-tab-bar`: React Native drops the inset on a recycled scroll view (EVIDENCE.md, "`contentInset` on recycled scroll views"). Padding is part of the content's layout, so recycling cannot lose it. Patching React Native was the alternative; it is a native change that needs a store build, while this ships over the air.
+- **Screens pass their own bottom padding to the hook.** `contentContainerStyle` is a single prop, so a screen that sets it after spreading the hook's result would drop the tab bar's space. The hook takes the screen's own bottom padding, and screens with other content styles merge them with the hook's.

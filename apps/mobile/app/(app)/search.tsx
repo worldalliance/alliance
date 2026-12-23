@@ -47,7 +47,7 @@ const openWebLocation = (location: string) => {
 };
 
 export default function SearchScreen() {
-  const tabBarScrollInsets = useTabBarScrollInsets();
+  const tabBarScrollInsets = useTabBarScrollInsets(40);
   const [search, setSearch] = useState("");
   const {
     items,
@@ -93,10 +93,7 @@ export default function SearchScreen() {
   return (
     <View className="flex-1 bg-white">
       <SimplePageTitle title="Search" />
-      <KeyboardAwareScrollView
-        {...tabBarScrollInsets}
-        contentContainerStyle={{ paddingBottom: 40 }}
-      >
+      <KeyboardAwareScrollView {...tabBarScrollInsets}>
         <View className="px-4 pb-8 pt-2">
           <View>
             <View className="flex-row items-center gap-2 border border-zinc-200 rounded bg-zinc-50 px-3 py-3">

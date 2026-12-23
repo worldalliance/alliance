@@ -40,7 +40,7 @@ export default function ActivityDetailScreen() {
     refetch,
   } = useActivity(parseInt(activityId));
 
-  const tabBarScrollInsets = useTabBarScrollInsets();
+  const tabBarScrollInsets = useTabBarScrollInsets(40);
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
@@ -101,7 +101,6 @@ export default function ActivityDetailScreen() {
       <ScrollView
         className="flex-1"
         {...tabBarScrollInsets}
-        contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }

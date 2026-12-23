@@ -478,7 +478,10 @@ export default function HomeScreen() {
             onScroll={walkthroughScroll.onScroll}
             onLayout={handleViewportLayout}
             scrollEventThrottle={walkthroughScroll.scrollEventThrottle}
-            contentContainerStyle={fullScreen ? { flex: 1 } : undefined}
+            contentContainerStyle={[
+              tabBarScrollInsets.contentContainerStyle,
+              fullScreen && { flex: 1 },
+            ]}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
