@@ -47,7 +47,7 @@ const openWebLocation = (location: string) => {
 };
 
 export default function SearchScreen() {
-  const tabBarScrollInsets = useTabBarScrollInsets(40);
+  const tabBarScrollInsets = useTabBarScrollInsets({ paddingBottom: 40 });
   const [search, setSearch] = useState("");
   const {
     items,

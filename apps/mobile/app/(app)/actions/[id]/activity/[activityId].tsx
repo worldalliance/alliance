@@ -40,7 +40,7 @@ export default function ActivityDetailScreen() {
     refetch,
   } = useActivity(parseInt(activityId));
 
-  const tabBarScrollInsets = useTabBarScrollInsets(40);
+  const tabBarScrollInsets = useTabBarScrollInsets({ paddingBottom: 40 });
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {

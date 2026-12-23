@@ -59,7 +59,7 @@ const INITIAL_COMMUNITY: CreateCommunityDto = {
 };
 
 export default function GroupManageScreen() {
-  const tabBarScrollInsets = useTabBarScrollInsets(40);
+  const tabBarScrollInsets = useTabBarScrollInsets({ paddingBottom: 40 });
   const { user, refreshUser } = useAuth();
   const {
     communities,
