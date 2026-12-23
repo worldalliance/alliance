@@ -92,6 +92,9 @@ const InvitesPage = () => {
           link={referralLink}
           inviteLink={inviteLink}
           acceptedCount={acceptedCount}
+          acceptedLabel={
+            user.ambassador ? "Your accepted invites" : "Accepted invites"
+          }
         />
 
         {user.ambassador && <AmbassadorInviteGoalCard />}
