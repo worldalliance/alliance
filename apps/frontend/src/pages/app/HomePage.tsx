@@ -12,6 +12,7 @@ import {
 import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { homeItemKey, useHomePageActions } from "@alliance/shared/lib/homePage";
 import { getTaskDismissInfo } from "@alliance/shared/lib/largeActionCard";
+import { useTopOnReturnHome } from "@alliance/shared/lib/TaskFlowReturnContext";
 import {
   HOME_UPDATES_LIMIT,
   recentActionUpdatesQuery,
@@ -25,7 +26,7 @@ import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import CheckIcon from "@alliance/sharedweb/ui/icons/CheckIcon";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useToast } from "@alliance/sharedweb/ui/ToastProvider";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import FollowUpFormPanel from "../../components/FollowUpFormPanel";
 import HomeFeed from "../../components/HomeFeed";
 import HomeGeneralUpdates from "../../components/HomeGeneralUpdates";
@@ -96,6 +97,12 @@ export const HomePageContent = () => {
   }, [user, refreshUser]);
 
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+  const scrollToTop = useCallback(() => {
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    document.scrollingElement?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+  useTopOnReturnHome(scrollToTop);
 
   const {
     todoActions,
@@ -231,15 +238,7 @@ export const HomePageContent = () => {
                     onCompleteAction={resetHomeFeed}
                     onUpdateActionState={() => {
                       invalidateActions();
-                      mainScrollRef.current?.scrollTo({
-                        top: 0,
-                        behavior: "instant",
-                      });
-                      document.scrollingElement?.scrollTo({
-                        top: 0,
-                        behavior: "instant",
-                      });
-                      window.scrollTo({ top: 0, behavior: "instant" });
+                      scrollToTop();
                     }}
                     onDeadlinePassed={() => {
                       warning(
@@ -332,6 +331,7 @@ export const HomePageContent = () => {
     setTaskNavigatorIndex,
     resetHomeFeed,
     invalidateActions,
+    scrollToTop,
     warning,
     toastError,
     activeCompletableFollowUpForms,
