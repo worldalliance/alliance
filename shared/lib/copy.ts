@@ -110,43 +110,15 @@ export const groupSettings = {
 } as const;
 
 export const onetimeInviteCreation = {
-  title: "Invite a new member",
-  explanation: [
-    "Once you create an invite, you will get a personal invite link to share.",
-  ],
   assignToOpenGroup: "Assign them to any open group",
-  createNewGroupOption: "Create a new group",
-  groupContext:
-    "New members usually have a better experience when they know their group lead personally.",
   responsible: {
-    buttonText: "Myself",
     leader: {
-      title: "Which group should they join?",
       invite: {
         title: "Create an invite",
         explanation: [
           "When the invitee signs up, they will be added to your group automatically.",
         ],
       },
-      newGroup: {
-        title: "Create a new group",
-        createButtonText: "Create group and invite",
-      },
-    },
-  },
-  not_responsible: {
-    buttonText: "Someone else",
-    title: "Create an invite",
-    explanations: {
-      genericGroup: [
-        "A staff member will place them in a group with open space after they sign up.",
-      ],
-      yourGroup: [
-        "If your current group has available space, the invitee will be added to it; otherwise staff will assign them to another open group.",
-      ],
-      yourGroupNoCapacity: [
-        "Your group is full, so they will be assigned elsewhere after they sign up.",
-      ],
     },
   },
 } as const;
@@ -194,9 +166,9 @@ export const inviteBuckets = {
  */
 export const automaticInviteNote = {
   primary:
-    "Your primary link fills whichever group you lead. Pick a group to send everyone who uses it to the same place.",
+    "This link fills the same group as your invite link on the Invites page. Pick a group to send everyone who uses it to one place.",
   legacy:
-    "This link was made before you could pick a group, so it fills whichever group you lead. Pick one to make it explicit.",
+    "This link was made before you could pick a group, so it fills the same group as your invite link on the Invites page. Pick one to make it explicit.",
 } as const satisfies Record<AutomaticInviteReason, string>;
 
 /** Wording for the destination picker, shared by the web and mobile settings modals. */
@@ -224,9 +196,21 @@ export const deleteInviteConfirmation = {
 } as const;
 
 /** Copy for referral QR code (e.g. invites screen). */
-export const referralQrCopy = {
-  caption: "Share this QR code to invite a friend to the Alliance.",
-  linkUnavailable: "Your referral link is not available.",
+export const inviteLinkCopy = {
+  title: "Your invite link",
+  caption: "Share this QR code or link to invite someone to the Alliance.",
+  linkUnavailable: "Your invite link is not available.",
+  copy: "Copy link",
+  copied: "Link copied",
+  joins: (group: string) => `People who join through your link join ${group}.`,
+  staffAssigned:
+    "People who join through your link are placed in a group by the Alliance team.",
+  staffAssignedShort: "Chosen by the Alliance team",
+  destinationFailed: "Couldn't load which group your link fills.",
+  pickerLabel: "Invite them to the",
+  pickerTitle: "Choose a group",
+  pickFailed: "Couldn't change the group your link fills.",
+  olderLinks: "Older links",
 } as const;
 
 export const clipboardCopy = {

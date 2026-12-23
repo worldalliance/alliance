@@ -1469,6 +1469,34 @@ export type FriendGraphEdgeDto = {
     userBId: number;
 };
 
+export type InviteLinkCommunityDto = {
+    id: number;
+    name: string;
+    photo: string | null;
+    /**
+     * Members who don't lead the group.
+     */
+    memberCount: number;
+};
+
+export type InviteLinkDto = {
+    /**
+     * The group the next person through the member's link joins. Null means staff assign them.
+     */
+    destination: InviteLinkCommunityDto | null;
+    /**
+     * Every group the member's link can currently place people in.
+     */
+    options: Array<InviteLinkCommunityDto>;
+};
+
+export type UpdateInviteLinkDto = {
+    /**
+     * The group to fill first, or null to choose automatically.
+     */
+    communityId: number | null;
+};
+
 export type CommunityDto = {
     id: number;
     name: string;
@@ -8791,6 +8819,50 @@ export type UserFriendGetFriendGraphEdgesAdminResponses = {
 };
 
 export type UserFriendGetFriendGraphEdgesAdminResponse = UserFriendGetFriendGraphEdgesAdminResponses[keyof UserFriendGetFriendGraphEdgesAdminResponses];
+
+export type UserInviteLinkGetInviteLinkData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/invite-link';
+};
+
+export type UserInviteLinkGetInviteLinkErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type UserInviteLinkGetInviteLinkError = UserInviteLinkGetInviteLinkErrors[keyof UserInviteLinkGetInviteLinkErrors];
+
+export type UserInviteLinkGetInviteLinkResponses = {
+    200: InviteLinkDto;
+};
+
+export type UserInviteLinkGetInviteLinkResponse = UserInviteLinkGetInviteLinkResponses[keyof UserInviteLinkGetInviteLinkResponses];
+
+export type UserInviteLinkUpdateInviteLinkData = {
+    body: UpdateInviteLinkDto;
+    path?: never;
+    query?: never;
+    url: '/user/invite-link';
+};
+
+export type UserInviteLinkUpdateInviteLinkErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type UserInviteLinkUpdateInviteLinkError = UserInviteLinkUpdateInviteLinkErrors[keyof UserInviteLinkUpdateInviteLinkErrors];
+
+export type UserInviteLinkUpdateInviteLinkResponses = {
+    200: InviteLinkDto;
+};
+
+export type UserInviteLinkUpdateInviteLinkResponse = UserInviteLinkUpdateInviteLinkResponses[keyof UserInviteLinkUpdateInviteLinkResponses];
 
 export type UserOnetimeInviteOnetimeInviteData = {
     body?: never;

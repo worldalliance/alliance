@@ -153,20 +153,6 @@ export function CurrentInviteGoal({
           </Text>{" "}
           / {currentGoal.goal.targetSuccessfulRecruits} successful invitations
         </Text>
-        <View
-          className="rounded border px-3 py-2 mt-2"
-          style={{
-            backgroundColor: "rgba(255,255,255,0.10)",
-            borderColor: "rgba(255,255,255,0.15)",
-          }}
-        >
-          <Text className="text-xs text-white/70" weight={FontWeight.Semibold}>
-            Invites created
-          </Text>
-          <Text className="text-lg text-white" weight={FontWeight.Semibold}>
-            {currentGoal.stats.totalInvitesSent}
-          </Text>
-        </View>
       </View>
     </View>
   );

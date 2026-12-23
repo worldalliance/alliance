@@ -177,6 +177,7 @@ export const queryKeys = {
   myCommunities: () => [...communitiesAll(), "my"] as const,
   myConversations: () => [...conversationsAll(), "my"] as const,
   myReusableInvites: () => ["shareUrlsMyInvites"] as const,
+  myInviteLink: () => ["userInviteLink"] as const,
   inviteMessageTemplate: () => ["shareUrlsInviteMessageTemplate"] as const,
   myVisibilityContext: () => ["userMyVisibilityContext"] as const,
   userVisibilityContextAdmin: (userId: number) =>
