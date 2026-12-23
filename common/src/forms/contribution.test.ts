@@ -131,6 +131,9 @@ describe("contributionText", () => {
     expect(weight("less than 1 lb")).toBe("You collected less than 1 lb.");
     expect(weight("A full bag of shirts")).toBe("You collected a full bag.");
     expect(weight("2 bags, about 20 lbs")).toBe("You collected about 20 lbs.");
+    expect(weight("1.5 bags")).toBe("You collected 1.5 bags.");
+    expect(weight("half a bag")).toBe("You collected half a bag.");
+    expect(weight("0 bags")).toBeNull();
     expect(weight("20")).toBeNull();
     expect(weight("0 lbs")).toBeNull();
   });
@@ -142,6 +145,10 @@ describe("contributionText", () => {
       ["To St. Mary's Pantry", "St. Mary's Pantry"],
       ["- Fresno\n- Clovis\n", "Fresno, Clovis"],
       ["Toledo", "Toledo"],
+      ["At the shelter", "the shelter"],
+      ["will donate to a pantry", "a pantry"],
+      ["Dropped it off at Glide", "Glide"],
+      ["Local food bank. They open at 9", "Local food bank"],
     ]) {
       expect(said(requested, { sent: "Yes", city: typed })).toBe(
         `You requested records on how police in ${written} use AI.`,
@@ -167,7 +174,16 @@ describe("contributionText", () => {
     expect(wrote("rice and beans ".repeat(20))).toBe(
       `You donated food: “${"rice and beans ".repeat(10)}rice and…”.`,
     );
-    for (const much of ["", "n/a", " \n "]) {
+    expect(wrote("To be honest not a lot")).toBe(
+      "You donated food: To be honest not a lot.",
+    );
+    expect(wrote("I donated to the shelter 3 bags of rice")).toBe(
+      "You donated food: “I donated to the shelter 3 bags of rice”.",
+    );
+    expect(wrote("I took it to Goodwill")).toBe(
+      "You donated food: “I took it to Goodwill”.",
+    );
+    for (const much of ["", "n/a", " \n ", "?", "Yes"]) {
       expect(wrote(much)).toBe("You donated food.");
     }
   });

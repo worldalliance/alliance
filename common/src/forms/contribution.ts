@@ -81,11 +81,16 @@ const OPTIONAL_PART = /\[([^[\]]*)\]/g;
 
 const MAX_WORDS_LENGTH = 100;
 const MAX_QUOTE_LENGTH = 160;
+/** Unlike the one in "St. Mary's". */
+const SENTENCE_END = /(?<=[a-z]{3})[.!] /;
 const NO_ANSWER =
-  /^(n\/?a|none|no|nothing|nowhere|unsure|not sure|tbd|idk|0|[-–.]+)$/i;
-/** As in "I will donate to", "We collected and donated" or "To", which the sentence already says. */
+  /^(n\/?a|none|yes|no|done|nothing|nowhere|unsure|not sure|tbd|idk|0|[-–.]+)$/i;
+/** As in "I will donate" or "We collected and donated", which the sentence already says. */
 const LEAD_IN =
-  /^(?:(?:i|we)(?:['’](?:ll|m|re|ve))?\s+(?:(?:will|have|also|plan to|am going to|are going to|going to)\s+)*(?:(?:collect|donat|gather)(?:e|ed|ing)?|gave|give|brought|bring|took|take|dropped off|drop off)(?:\s+and\s+(?:donated|dropped off|gave))?\s+(?:(?:it|them|food|the food)\s+)?(?:(?:to|at)\s+)?|to\s+)/i;
+  /^(?:i|we)(?:['’](?:ll|m|re|ve))?\s+(?:(?:will|have|also|plan to|am going to|are going to|going to)\s+)*(?:(?:collect|donat|gather)(?:e|ed|ing)?|gave|give|brought|bring|took|take|dropped off|drop off)(?:\s+and\s+(?:donated|dropped off|gave))?\s+/i;
+/** As in "will donate it to", "Dropped off at" or "To", before a place. */
+const PLACE_LEAD_IN =
+  /^(?:(?:i|we)(?:['’](?:ll|m|re|ve))?\s+)?(?:(?:will|have|also|plan to|am going to|are going to|going to)\s+)*(?:(?:donat(?:e|ed|ing)|gave|give|brought|bring|took|take|dropped|drop)\s+(?:off\s+)?(?:(?:it|them|food|the food)\s+)?(?:off\s+)?)?(?:to|at)\s+(?=\S)/i;
 
 /** The typed lines as one, or null when they don't say anything. */
 function typedLine(answer: unknown): string | null {
@@ -99,21 +104,18 @@ function typedLine(answer: unknown): string | null {
     .join(", ")
     .replace(/\s+/g, " ")
     .trim();
-  return line && !NO_ANSWER.test(line) ? line : null;
+  return /[\p{L}\p{N}]/u.test(line) && !NO_ANSWER.test(line) ? line : null;
 }
 
-/** Typed words as they read after "You", or null when they wouldn't. */
-function wordsOf(answer: unknown): string | null {
-  const words = typedLine(answer)
-    ?.replace(LEAD_IN, "")
-    // Not a capital one within a name, such as "Our Daily Bread".
-    .replace(/\b(my|our)\b|^(My|Our)(?= [a-z])/g, "your");
+/** Words as they read within a sentence about the member, or null when they wouldn't. */
+function withinSentence(typed: string): string | null {
+  // Not a capital one within a name, such as "Our Daily Bread".
+  const words = typed.replace(/\b(my|our)\b|^(My|Our)(?= [a-z])/g, "your");
   if (
     !words ||
     words.length > MAX_WORDS_LENGTH ||
     words.includes("?") ||
-    // A second sentence, unlike "St. Mary's".
-    /[a-z]{3}[.!] /.test(words) ||
+    SENTENCE_END.test(words) ||
     // "ME" and "US" are places.
     /\b([Ii]|[Ww]e|me|us)\b/.test(words)
   ) {
@@ -122,10 +124,25 @@ function wordsOf(answer: unknown): string | null {
   return words;
 }
 
-/** The member's exact words in quotation marks, cut after a whole word when long. */
+/** The first sentence typed, as a place reads after "to" or "in". */
+function wordsOf(answer: unknown): string | null {
+  const [first] = typedLine(answer)?.split(SENTENCE_END) ?? [];
+  return first ? withinSentence(first.replace(PLACE_LEAD_IN, "")) : null;
+}
+
+/** Typed words after a colon, in quotation marks when they don't read as part of the sentence. */
 function quoteOf(answer: unknown): string | null {
-  const line = typedLine(answer)?.replace(/^["“”]+|[.,;:!\s]*["“”]+$/g, "");
+  const line = typedLine(answer);
   if (!line) return null;
+  const rest = line.replace(LEAD_IN, "");
+  // As in "I donated to the shelter", whose words only make sense whole.
+  const cutShort = rest !== line && /^(?:it|them|to|at|off)\b/i.test(rest);
+  return (cutShort ? null : withinSentence(rest)) ?? quoted(line);
+}
+
+/** The member's exact words in quotation marks, cut after a whole word when long. */
+function quoted(typed: string): string {
+  const line = typed.replace(/^["“”]+|[.,;:!\s]*["“”]+$/g, "");
   if (line.length <= MAX_QUOTE_LENGTH) return `“${line}”`;
   const cut = line
     .slice(0, MAX_QUOTE_LENGTH)
@@ -165,7 +182,7 @@ function weightOf(answer: unknown): string | null {
 }
 
 const BAGS =
-  /\b(?:(?:about|around|over)\s+)?(?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten)(?:\s*(?:-|–|to|or)\s*\d+)?\s+(?:(?!of\b|and\b)[a-z-]+\s+){0,2}(?:bags?|box(?:es)?|bins?|suitcases?)\b/i;
+  /(?<![\d./,])\b(?:(?:about|around|over)\s+)?(?:(?!0+(?:\.0+)?\s)\d+(?:\.\d+)?|(?:half\s+)?an?|one|two|three|four|five|six|seven|eight|nine|ten)(?:\s*(?:-|–|to|or)\s*\d+(?:\.\d+)?)?\s+(?:(?!of\b|and\b)[a-z-]+\s+){0,2}(?:bags?|box(?:es)?|bins?|suitcases?)\b/i;
 
 const bagsOf = (answer: unknown): string | null =>
   typeof answer === "string"
@@ -203,7 +220,7 @@ function detailValue(
     case DetailForm.Words:
       return first(wordsOf);
     case DetailForm.Quote:
-      return first((answer) => wordsOf(answer) ?? quoteOf(answer));
+      return first(quoteOf);
     case DetailForm.Weight:
       return first((answer) => weightOf(answer) ?? bagsOf(answer));
     case DetailForm.Count:
