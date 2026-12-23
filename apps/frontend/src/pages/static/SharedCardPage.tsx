@@ -2,7 +2,10 @@
 import { shareCardsFindPublic } from "@alliance/shared/client";
 import { cn } from "@alliance/shared/styles/util";
 import { data, useLoaderData } from "react-router";
-import { socialPreviewMeta } from "../../lib/socialPreviewMeta";
+import {
+  INVITE_PREVIEW_DESCRIPTION,
+  socialPreviewMeta,
+} from "../../lib/socialPreviewMeta";
 import { NotFoundSource } from "../../site/NotFoundPage";
 import { PageShell } from "../../site/PageShell";
 import { SITE_COL } from "../../site/ui";
@@ -15,12 +18,10 @@ export async function loader({ params }: { params: { token: string } }) {
   return card;
 }
 
-const title = (memberName: string) => `${memberName} is part of the Alliance`;
-
 export function meta({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
   return socialPreviewMeta({
-    title: title(data.memberName),
-    description: "Join them.",
+    title: `Join ${data.memberName} in the Alliance`,
+    description: INVITE_PREVIEW_DESCRIPTION,
     image: data.imageUrl,
   });
 }
@@ -28,7 +29,10 @@ export function meta({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
 export default function SharedCardPage() {
   const card = useLoaderData<typeof loader>();
   return (
-    <PageShell title={title(card.memberName)} showJoinCta={false}>
+    <PageShell
+      title={`${card.memberName} is part of the Alliance`}
+      showJoinCta={false}
+    >
       <div className={cn(SITE_COL, "pt-12 pb-20")}>
         <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
           <img
