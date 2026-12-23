@@ -1,6 +1,7 @@
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
+import { type IntroHint } from "@alliance/shared/lib/useIntroHint";
 import {
   describeNextTask,
   END_CARD_NAME,
@@ -8,7 +9,6 @@ import {
   nextTaskName,
   tasksLeft,
 } from "@alliance/shared/lib/useNextTask";
-import { type OnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
 import { prefersReducedMotion } from "@alliance/sharedweb/lib/reducedMotion";
 import CheckIcon from "@alliance/sharedweb/ui/icons/CheckIcon";
@@ -125,7 +125,7 @@ export default function NextTaskCard({
   drawn: boolean;
   /** Hears whether the next task's first screen has drawn. */
   onDrawn: (drawn: boolean) => void;
-  hint: OnceHint;
+  hint: IntroHint;
   onOpen: () => void;
 }) {
   const sweeps = next === null;
@@ -289,7 +289,9 @@ export default function NextTaskCard({
             )}
             style={{ transition: transition(flowMotion.fade, "opacity") }}
           >
-            <span>{taskFlow.nextTask}</span>
+            <span className={cn(swipes && "text-green")}>
+              {taskFlow.nextTask}
+            </span>
             <span>{tasksLeft(next)}</span>
           </p>
         ) : null}

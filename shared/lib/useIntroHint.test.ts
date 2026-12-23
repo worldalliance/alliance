@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { type HintStorage, useOnceHint } from "./useOnceHint";
+import { type HintStorage, useIntroHint } from "./useIntroHint";
 
 const memoryStorage = (initial: Record<string, string> = {}) => {
   const items = new Map(Object.entries(initial));
@@ -12,9 +12,9 @@ const memoryStorage = (initial: Record<string, string> = {}) => {
   };
 };
 
-it("shows on the first mount only, until used", async () => {
+it("shows until used, and counts the showing", async () => {
   const { items, storage } = memoryStorage();
-  const first = renderHook(() => useOnceHint({ key: "hint", storage }));
+  const first = renderHook(() => useIntroHint({ key: "hint", storage }));
   expect(first.result.current.showing).toBe(false);
   await waitFor(() => expect(first.result.current.showing).toBe(true));
   expect(items.get("hint")).toBe("1");
@@ -23,40 +23,53 @@ it("shows on the first mount only, until used", async () => {
   expect(first.result.current.showing).toBe(false);
 });
 
-it("stays hidden when used before storage answers, and counts as seen", async () => {
+it("stays hidden when used before storage answers, and counts a showing", async () => {
   const { items, storage } = memoryStorage();
   const answer = Promise.withResolvers<string | null>();
   const slow: HintStorage = { ...storage, getItem: () => answer.promise };
-  const hook = renderHook(() => useOnceHint({ key: "hint", storage: slow }));
+  const hook = renderHook(() => useIntroHint({ key: "hint", storage: slow }));
   act(() => hook.result.current.used());
   await act(async () => answer.resolve(null));
   expect(hook.result.current.showing).toBe(false);
   expect(items.get("hint")).toBe("1");
 });
 
-it("neither shows nor counts as seen until enabled", async () => {
+it("neither shows nor counts until enabled", async () => {
   const { items, storage } = memoryStorage();
   const hook = renderHook(() =>
-    useOnceHint({ key: "hint", storage, enabled: false }),
+    useIntroHint({ key: "hint", storage, enabled: false }),
   );
   await act(async () => {});
   expect(hook.result.current.showing).toBe(false);
   expect(items.has("hint")).toBe(false);
 });
 
-it("stays hidden on a later mount, used or not", async () => {
+it("shows on the first two mounts, used or not, and no later one", async () => {
   const { storage } = memoryStorage();
-  const first = renderHook(() => useOnceHint({ key: "hint", storage }));
-  await waitFor(() => expect(first.result.current.showing).toBe(true));
-  first.unmount();
-
-  const later = renderHook(() => useOnceHint({ key: "hint", storage }));
-  await act(async () => {});
-  expect(later.result.current.showing).toBe(false);
+  for (const showing of [true, true, false]) {
+    const mount = renderHook(() => useIntroHint({ key: "hint", storage }));
+    await act(async () => {});
+    expect(mount.result.current.showing).toBe(showing);
+    mount.unmount();
+  }
 });
 
-it("stays hidden for a member who has used it", async () => {
-  const { storage } = memoryStorage({ hint: "1" });
+it("stays up, as one showing, when disabled and enabled again", async () => {
+  const { items, storage } = memoryStorage();
+  const hook = renderHook(
+    ({ enabled }) => useIntroHint({ key: "hint", storage, enabled }),
+    { initialProps: { enabled: true } },
+  );
+  await waitFor(() => expect(hook.result.current.showing).toBe(true));
+  hook.rerender({ enabled: false });
+  hook.rerender({ enabled: true });
+  await act(async () => {});
+  expect(hook.result.current.showing).toBe(true);
+  expect(items.get("hint")).toBe("1");
+});
+
+it("stays hidden for a member who has had every showing", async () => {
+  const { storage } = memoryStorage({ hint: "2" });
   let reads = 0;
   const counted: HintStorage = {
     ...storage,
@@ -65,7 +78,9 @@ it("stays hidden for a member who has used it", async () => {
       return storage.getItem(key);
     },
   };
-  const hook = renderHook(() => useOnceHint({ key: "hint", storage: counted }));
+  const hook = renderHook(() =>
+    useIntroHint({ key: "hint", storage: counted }),
+  );
   await waitFor(() => expect(reads).toBe(1));
   expect(hook.result.current.showing).toBe(false);
 });
@@ -86,7 +101,7 @@ it.each([
       [fails === "read" ? "getItem" : "setItem"]: refuse,
     };
     const hook = renderHook(() =>
-      useOnceHint({ key: "hint", storage: refusing }),
+      useIntroHint({ key: "hint", storage: refusing }),
     );
     await waitFor(() => expect(error).toHaveBeenCalled());
     expect(hook.result.current.showing).toBe(shown);

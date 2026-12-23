@@ -1,13 +1,13 @@
 import { flowMotion } from "@alliance/shared/forms/flowStyle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
+import { type IntroHint } from "@alliance/shared/lib/useIntroHint";
 import {
   describedNextTaskName,
   END_CARD_NAME,
   type NextTask,
   tasksLeft,
 } from "@alliance/shared/lib/useNextTask";
-import { type OnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
 import { ArrowRight } from "lucide-react-native";
@@ -150,7 +150,7 @@ export default function NextTaskCard({
   below: ReactNode;
   /** Whether what the swipe uncovers has drawn; the card stays hidden until it has, so no swipe uncovers a blank page. */
   drawn: boolean;
-  hint: OnceHint;
+  hint: IntroHint;
   /** The offset of the screen the card sits on, which the drag moves in place of the card. */
   sweep?: SharedValue<number>;
   bottomInset: number;
@@ -298,7 +298,7 @@ export default function NextTaskCard({
             className="flex-row justify-between px-4 pb-1.5"
             style={hintStyle}
           >
-            <Text className="text-xs text-zinc-500">{taskFlow.nextTask}</Text>
+            <Text className="text-xs text-green">{taskFlow.nextTask}</Text>
             <Text className="text-xs text-zinc-500">{tasksLeft(next)}</Text>
           </Animated.View>
         ) : null}
