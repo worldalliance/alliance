@@ -1,19 +1,19 @@
-import { earliestCreatedGroup } from "@alliance/common/community";
-import { useMyCommunities } from "../lib/useMyCommunities";
+import type { GroupChatPicker } from "./groupChatPicks";
 
 export const NO_GROUP_CHAT_NOTE =
   "You're not in a group, so this won't be sent to a group chat.";
+export const PICK_A_GROUP_NOTE = "Pick a group, or this won't be sent.";
 
-export const groupChatNote = (groupName: string): string =>
-  `Sent to your group chat, ${groupName}, when you submit.`;
-
-/**
- * Where a group-chat question's answer goes. Null while the member's groups
- * load, or when they fail to, as for a guest.
- */
-export function useGroupChatNote(): string | null {
-  const { communities, isLoading, isError } = useMyCommunities();
-  if (isLoading || isError) return null;
-  const group = earliestCreatedGroup(communities);
-  return group ? groupChatNote(group.name) : NO_GROUP_CHAT_NOTE;
+/** Where a group-chat question's answer goes, for the groups now picked. */
+export function groupChatNote({ groups }: GroupChatPicker): string {
+  if (groups.length === 0) return NO_GROUP_CHAT_NOTE;
+  const names = groups.filter(({ picked }) => picked).map(({ name }) => name);
+  switch (names.length) {
+    case 0:
+      return PICK_A_GROUP_NOTE;
+    case 1:
+      return `Sent to your group chat, ${names[0]}, when you submit.`;
+    default:
+      return `Sent to ${names.length} group chats when you submit.`;
+  }
 }

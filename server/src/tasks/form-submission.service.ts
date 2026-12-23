@@ -263,6 +263,7 @@ export class FormSubmissionService {
       formId,
       schema: submittedSchema,
       answers: effectiveAnswers,
+      destinations: submitFormDto.groupChatDestinations,
     });
     await this.formDraftService.deleteFormDraft(userId, formId);
 
@@ -358,6 +359,7 @@ export class FormSubmissionService {
       formId: form.id,
       schema: submittedSchema,
       answers: effectiveAnswers,
+      destinations: submitFollowUpFormDto.groupChatDestinations,
     });
 
     return savedForm;

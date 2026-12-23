@@ -1,14 +1,13 @@
 import { actionCardIds } from "@alliance/common/forms/action-cards";
+import {
+  contributionActionIds,
+  contributionText,
+} from "@alliance/common/forms/contribution";
 import type { FormValue, RadioField } from "@alliance/common/forms/form-schema";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import {
-  actionCardsGetCards,
-  type ActionCardDto,
-  type FormResponseOutputDto,
-} from "../client";
-import { markdownLine, type UpdateCardData } from "../lib/actionUpdateCard";
-import { useOutputItems } from "../useOutputItems";
+import { actionCardsGetCards, type ActionCardDto } from "../client";
+import { type UpdateCardData } from "../lib/actionUpdateCard";
 import { useFieldOptionSections } from "./useFieldOptionSections";
 
 export enum ActionCardsStatus {
@@ -27,7 +26,17 @@ export type ActionCardsState =
     };
 
 export function useActionCards(field: RadioField): ActionCardsState {
-  const ids = actionCardIds(field);
+  const ids = [
+    ...new Set([
+      ...actionCardIds(field),
+      // Their answers fill in the sentences about what the member did.
+      ...(field.showContributions
+        ? field.options.flatMap(({ contribution }) =>
+            contribution ? contributionActionIds(contribution) : [],
+          )
+        : []),
+    ]),
+  ];
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["actionCards", ids],
     queryFn: async () => {
@@ -83,8 +92,6 @@ export const actionCardsFailed = ({ canPick }: { canPick: boolean }) =>
     ? "Couldn't load the project details. You can still pick a favorite."
     : "Couldn't load the project details.";
 
-export const CONTRIBUTION_LABEL = "Your contribution";
-
 /** The cards a field shows: every option, in its randomized order, or only the chosen one in an output view. */
 export function useActionCardOptions(params: {
   field: RadioField;
@@ -101,18 +108,37 @@ export function useActionCardOptions(params: {
     : options;
 }
 
-/** The member's own output answers, as one line of plain text. */
-export function useContributionText(
-  contribution: FormResponseOutputDto | null | undefined,
-): string | null {
-  const items = useOutputItems({ submission: contribution ?? null });
-  const text = items
-    .flatMap((item) =>
-      item.type === "field" ? [markdownLine(item.formattedValue)] : [],
-    )
-    .filter(Boolean)
-    .join(" · ");
-  return contribution && text ? text : null;
+/** What the card says the member did, or null when they didn't do the task or staff wrote nothing. */
+export function optionContribution(params: {
+  state: ActionCardsState;
+  option: RadioField["options"][number];
+}): string | null {
+  const { state, option } = params;
+  const { contribution } = option;
+  const answersTo = (value: string) =>
+    optionCard({ state, option: { value } })?.completedAnswers ?? undefined;
+  return contribution && answersTo(option.value)
+    ? contributionText({
+        contribution,
+        answersOf: (actionId) => answersTo(String(actionId ?? option.value)),
+      })
+    : null;
+}
+
+/** The month the option's project ran, with its year when that isn't this one. */
+export function optionMonth(params: {
+  state: ActionCardsState;
+  option: { value: string };
+}): string | undefined {
+  const startedAt = optionCard(params)?.startedAt;
+  if (!startedAt) return undefined;
+  const started = new Date(startedAt);
+  return started.toLocaleDateString("en-US", {
+    month: "long",
+    ...(started.getFullYear() !== new Date().getFullYear() && {
+      year: "numeric",
+    }),
+  });
 }
 
 export function optionCard(params: {

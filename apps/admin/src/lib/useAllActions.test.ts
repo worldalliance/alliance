@@ -34,6 +34,7 @@ describe("useAllActions", () => {
         {
           id: 1,
           name: "Call your rep",
+          taskFormId: 10,
           usersCompleted: 3,
           formIds: [10, 11],
           onboarding: false,

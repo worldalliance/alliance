@@ -65,7 +65,10 @@ const settle = async () => {
 };
 
 const render = (schema: FormSchema, subject: HistorySubject) =>
-  renderHook(() => useMemberStats({ schema, subject }), queryWrapper());
+  renderHook(
+    () => useMemberStats({ formId: 9, schema, subject }),
+    queryWrapper(),
+  );
 
 const statsOf = (state: MemberStatsState) =>
   state.status === SourceHistoriesStatus.Ready

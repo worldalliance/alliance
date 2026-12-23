@@ -4220,9 +4220,12 @@ export type ActionCardDto = {
     name: string;
     image: string | null;
     usersCompleted: number;
+    startedAt: string | null;
     participantPictures: Array<string>;
     latestUpdate: ActionUpdateDto | null;
-    contribution: FormResponseOutputDto | null;
+    completedAnswers: {
+        [key: string]: unknown;
+    } | null;
 };
 
 export type ActionCardsDto = {
@@ -5325,6 +5328,11 @@ export type FormulaSourceDto = {
     responseIds: Array<number>;
 };
 
+export type GroupChatDestinationDto = {
+    fieldId: string;
+    communityIds: Array<number>;
+};
+
 export type SubmitFormDto = {
     answers: {
         [key: string]: unknown;
@@ -5337,6 +5345,7 @@ export type SubmitFormDto = {
     };
     actionId: number;
     formulaSources?: Array<FormulaSourceDto>;
+    groupChatDestinations?: Array<GroupChatDestinationDto>;
     visibilityValidatorResults?: {
         [key: string]: unknown;
     };
@@ -5401,6 +5410,7 @@ export type SubmitFollowUpFormDto = {
         [key: string]: unknown;
     };
     formulaSources?: Array<FormulaSourceDto>;
+    groupChatDestinations?: Array<GroupChatDestinationDto>;
     visibilityValidatorResults?: {
         [key: string]: unknown;
     };
@@ -14447,7 +14457,12 @@ export type ProjectActionsScheduleReleaseAdminResponse = ProjectActionsScheduleR
 export type MemberStatsGetMineData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The form showing the stats, whose own task they leave out
+         */
+        formId?: number;
+    };
     url: '/memberStats/me';
 };
 
@@ -14471,7 +14486,12 @@ export type MemberStatsGetForUserAdminData = {
     path: {
         userId: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * The form showing the stats, whose own task they leave out
+         */
+        formId?: number;
+    };
     url: '/memberStats/user/{userId}';
 };
 

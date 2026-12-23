@@ -1,5 +1,6 @@
 import { ActionActivityType } from "@alliance/common/actionActivity";
 import { MemberStat } from "@alliance/common/forms/member-stats";
+import request from "supertest";
 import { ActionActivityService } from "../src/actions/action-activity.service";
 import { Action } from "../src/actions/entities/action.entity";
 import { MemberStatsService } from "../src/actions/member-stats.service";
@@ -104,7 +105,10 @@ describe("Member stats (e2e)", () => {
     });
 
     expect(
-      await ctx.app.get(MemberStatsService).computeForUser(member.id),
+      await ctx.app.get(MemberStatsService).computeForUser({
+        userId: member.id,
+        formId: null,
+      }),
     ).toEqual({
       [MemberStat.TasksCompleted]: 2,
       [MemberStat.TasksAssigned]: 3,
@@ -112,11 +116,57 @@ describe("Member stats (e2e)", () => {
     });
   });
 
+  it("leaves out onboarding for the people count, and the asking form's own task for both", async () => {
+    const signedAt = addDays(now, -60);
+    const [member, peer, onboarded, reviewer] = await Promise.all([
+      createUser({ signedAt }),
+      createUser({ signedAt }),
+      createUser({ signedAt }),
+      createUser({ signedAt }),
+    ]);
+    const closed = { start: addDays(now, -30), deadline: addDays(now, -20) };
+    const project = await createAction(closed);
+    const onboarding = await createAction(closed);
+    const review = await createAction({
+      start: addDays(now, -2),
+      deadline: addDays(now, 5),
+    });
+    const actions = ctx.dataSource.getRepository(Action);
+    const { body: form } = await request(ctx.app.getHttpServer())
+      .post("/tasks/createForm")
+      .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+      .send({ title: "Review", schema: { pages: [], outputViews: [] } })
+      .expect(201);
+    await actions.update({ id: onboarding.id }, { onboarding: true });
+    await actions.update({ id: review.id }, { taskFormId: form.id });
+    await saveLiveCohortDecisions(ctx);
+    const complete = (userId: number, actionId: number) =>
+      record({ userId, actionId, type: ActionActivityType.USER_COMPLETED });
+    await complete(member.id, project.id);
+    await complete(member.id, onboarding.id);
+    await complete(peer.id, project.id);
+    await complete(onboarded.id, onboarding.id);
+    await complete(reviewer.id, review.id);
+
+    const stats = () =>
+      ctx.app
+        .get(MemberStatsService)
+        .computeForUser({ userId: member.id, formId: form.id });
+    const before = await stats();
+    expect(before[MemberStat.CoParticipants]).toBe(1);
+    await complete(member.id, review.id);
+    expect(await stats()).toEqual(before);
+    await actions.update({ id: review.id }, { taskFormId: null });
+  });
+
   it("gives a new member zeros", async () => {
     const member = await createUser({ signedAt: addDays(now, -1) });
 
     expect(
-      await ctx.app.get(MemberStatsService).computeForUser(member.id),
+      await ctx.app.get(MemberStatsService).computeForUser({
+        userId: member.id,
+        formId: null,
+      }),
     ).toEqual({
       [MemberStat.TasksCompleted]: 0,
       [MemberStat.TasksAssigned]: 0,

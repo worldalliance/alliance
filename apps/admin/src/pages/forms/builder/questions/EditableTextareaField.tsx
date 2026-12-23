@@ -77,7 +77,7 @@ export function EditableTextareaField({
       <InspectorGroup title="Group chat">
         <CheckboxField
           label="Post the answer to the member's group chat"
-          help="Sent as the member, once, to the earliest created of their groups. Members in no group send nothing."
+          help="Sent as the member, once. Members in several groups choose which to send to, starting with the earliest created. Members in no group send nothing."
           checked={field.postToGroupChat ?? false}
           onChange={(event) =>
             onUpdate({ postToGroupChat: event.target.checked || undefined })
