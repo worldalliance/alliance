@@ -316,10 +316,7 @@ export default function NextTaskCard({
           aria-label={next ? nextTaskName(next) : END_CARD_NAME}
           aria-describedby={next ? descriptionId : undefined}
           className={cn(
-            swipes
-              ? "touch-none pt-2.5"
-              : "cursor-pointer pt-4 transition-colors",
-            !swipes && !rising && "hover:bg-zinc-50",
+            swipes ? "touch-none pt-2.5" : "cursor-pointer pt-4",
             "relative block w-full rounded-t-2xl bg-white pb-[max(1rem,env(safe-area-inset-bottom))] text-left shadow-[0_-6px_20px_rgba(0,0,0,0.08)] select-none",
           )}
           {...swipeHandlers}
