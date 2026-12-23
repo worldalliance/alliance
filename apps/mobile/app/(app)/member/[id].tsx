@@ -54,7 +54,9 @@ const PROFILE_TAB_LABELS: Record<ProfileTab, string> = {
 };
 
 export default function UserProfileScreen() {
-  const tabBarScrollInsets = useTabBarScrollInsets();
+  const tabBarScrollInsets = useTabBarScrollInsets({
+    backgroundColor: "white",
+  });
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const userId = Number.parseInt(rawId!, 10);
@@ -426,7 +428,6 @@ export default function UserProfileScreen() {
       onEndReached={onFeedEndReached}
       onEndReachedThreshold={0.3}
       renderScrollComponent={(props) => <KeyboardAwareScrollView {...props} />}
-      contentContainerStyle={{ backgroundColor: "white" }}
       keyboardShouldPersistTaps="handled"
     />
   );

@@ -71,7 +71,6 @@ const renderKeyboardAwareScrollComponent = (props: ScrollViewProps) => (
 
 export default function HomeScreen() {
   const tabBarInset = useTabBarInset();
-  const tabBarScrollInsets = useTabBarScrollInsets();
   const resetHomeFeed = useResetHomeFeed();
   const invalidateTaskForms = useInvalidateTaskForms();
   const invalidateHomeActionUpdates = useInvalidateHomeActionUpdates();
@@ -349,6 +348,9 @@ export default function HomeScreen() {
     scrollToEnd,
     handleSubmitSuccess,
   ]);
+  const tabBarScrollInsets = useTabBarScrollInsets(
+    fullScreen ? { flex: 1 } : undefined,
+  );
 
   const showHomeFeedList = !homeFeedLoading && homeFeedItems.length > 0;
 
@@ -478,7 +480,6 @@ export default function HomeScreen() {
             onScroll={walkthroughScroll.onScroll}
             onLayout={handleViewportLayout}
             scrollEventThrottle={walkthroughScroll.scrollEventThrottle}
-            contentContainerStyle={fullScreen ? { flex: 1 } : undefined}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
