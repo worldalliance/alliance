@@ -13,6 +13,12 @@ export class ShareCardRequestDto {
   backgroundId: string;
 }
 
+export class PrepareShareCardDto {
+  @ApiProperty()
+  @IsInt()
+  formId: number;
+}
+
 export class SharedCardDto {
   @ApiProperty()
   url: string;
@@ -31,12 +37,12 @@ export class SharedCardDto {
 }
 
 export class ShareCardPreviewDto {
-  /** The card with the chosen background, as a PNG data URL. */
+  /** The card with the chosen background, as an image data URL. */
   @ApiProperty()
   image: string;
 
-  constructor(png: Buffer) {
-    this.image = `data:image/png;base64,${png.toString("base64")}`;
+  constructor(jpeg: Buffer) {
+    this.image = `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   }
 }
 

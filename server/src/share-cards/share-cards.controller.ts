@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Post,
@@ -11,21 +12,45 @@ import {
   StreamableFile,
   UseGuards,
 } from "@nestjs/common";
-import { ApiOkResponse, ApiOperation } from "@nestjs/swagger";
+import {
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+} from "@nestjs/swagger";
 import type { Response } from "express";
 import { AuthGuard } from "src/auth/guards/auth.guard";
 import type { JwtRequest } from "src/auth/tokens";
 import {
+  PrepareShareCardDto,
   PublicShareCardDto,
   ShareCardPreviewDto,
   ShareCardRequestDto,
   SharedCardDto,
 } from "./dto/share-card.dto";
+import { ShareCardContentService } from "./share-card-content.service";
 import { ShareCardsService } from "./share-cards.service";
 
 @Controller("shareCards")
 export class ShareCardsController {
-  constructor(private readonly shareCards: ShareCardsService) {}
+  constructor(
+    private readonly shareCards: ShareCardsService,
+    private readonly content: ShareCardContentService,
+  ) {}
+
+  @Post("prepare")
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  @ApiNoContentResponse()
+  @ApiOperation({
+    summary:
+      "Gets the member's card ready while they fill in the form, so it draws quickly once they submit",
+  })
+  async prepare(
+    @Request() req: JwtRequest,
+    @Body() { formId }: PrepareShareCardDto,
+  ): Promise<void> {
+    await this.content.prepare({ formId, userId: req.user.sub });
+  }
 
   @Get("preview")
   @UseGuards(AuthGuard)

@@ -9,7 +9,9 @@ export enum DetailForm {
   Total = "total",
   /** Short typed words, as written. */
   Words = "words",
-  /** The weight named in typed words, such as "about 10 lbs". */
+  /** Typed words as written, or in quotation marks when they're long or a sentence of their own. */
+  Quote = "quote",
+  /** The weight or bags named in typed words, such as "about 10 lbs" or "two trash bags". */
   Weight = "weight",
   /** How many of the questions were answered. */
   Count = "count",
@@ -62,7 +64,7 @@ export function detailForms(field: AnyField): DetailForm[] {
       return [DetailForm.Amount];
     case "text":
     case "textarea":
-      return [DetailForm.Words, DetailForm.Weight];
+      return [DetailForm.Words, DetailForm.Quote, DetailForm.Weight];
     case "radio":
       return [DetailForm.Count];
     default:
@@ -77,29 +79,58 @@ export type AnswersOf = (actionId: number | undefined) => Answers | undefined;
 const PLACEHOLDER = /(\$?)\{(\d+)(?: ([^{}/]+)\/([^{}/]+))?\}/g;
 const OPTIONAL_PART = /\[([^[\]]*)\]/g;
 
-const MAX_WORDS_LENGTH = 60;
+const MAX_WORDS_LENGTH = 100;
+const MAX_QUOTE_LENGTH = 160;
 const NO_ANSWER =
   /^(n\/?a|none|no|nothing|nowhere|unsure|not sure|tbd|idk|0|[-–.]+)$/i;
+/** As in "I will donate to", "We collected and donated" or "To", which the sentence already says. */
+const LEAD_IN =
+  /^(?:(?:i|we)(?:['’](?:ll|m|re|ve))?\s+(?:(?:will|have|also|plan to|am going to|are going to|going to)\s+)*(?:(?:collect|donat|gather)(?:e|ed|ing)?|gave|give|brought|bring|took|take|dropped off|drop off)(?:\s+and\s+(?:donated|dropped off|gave))?\s+(?:(?:it|them|food|the food)\s+)?(?:(?:to|at)\s+)?|to\s+)/i;
+
+/** The typed lines as one, or null when they don't say anything. */
+function typedLine(answer: unknown): string | null {
+  if (typeof answer !== "string") return null;
+  const line = answer
+    .split("\n")
+    .map((part) =>
+      part.replace(/^\s*[-–•*]\s+/, "").replace(/[.,;:!\s–—-]+$/, ""),
+    )
+    .filter((part) => part.trim())
+    .join(", ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return line && !NO_ANSWER.test(line) ? line : null;
+}
 
 /** Typed words as they read after "You", or null when they wouldn't. */
 function wordsOf(answer: unknown): string | null {
-  if (typeof answer !== "string") return null;
-  const words = answer
-    .trim()
-    .replace(/[.,;:!\s–—-]+$/, "")
+  const words = typedLine(answer)
+    ?.replace(LEAD_IN, "")
     // Not a capital one within a name, such as "Our Daily Bread".
     .replace(/\b(my|our)\b|^(My|Our)(?= [a-z])/g, "your");
   if (
     !words ||
     words.length > MAX_WORDS_LENGTH ||
-    /[\n?]/.test(words) ||
-    NO_ANSWER.test(words) ||
+    words.includes("?") ||
+    // A second sentence, unlike "St. Mary's".
+    /[a-z]{3}[.!] /.test(words) ||
     // "ME" and "US" are places.
     /\b([Ii]|[Ww]e|me|us)\b/.test(words)
   ) {
     return null;
   }
   return words;
+}
+
+/** The member's exact words in quotation marks, cut after a whole word when long. */
+function quoteOf(answer: unknown): string | null {
+  const line = typedLine(answer)?.replace(/^["“”]+|[.,;:!\s]*["“”]+$/g, "");
+  if (!line) return null;
+  if (line.length <= MAX_QUOTE_LENGTH) return `“${line}”`;
+  const cut = line
+    .slice(0, MAX_QUOTE_LENGTH)
+    .replace(/[\s.,;:!–—-]*\s\S*$/, "");
+  return `“${cut}…”`;
 }
 
 const NUMBER = String.raw`\d[\d,]*(?:\.\d+)?|\.\d+`;
@@ -133,6 +164,14 @@ function weightOf(answer: unknown): string | null {
   return `${qualifier(about)}${amount} ${weightUnit(unit, amount === "1")}`;
 }
 
+const BAGS =
+  /\b(?:(?:about|around|over)\s+)?(?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten)(?:\s*(?:-|–|to|or)\s*\d+)?\s+(?:(?!of\b|and\b)[a-z-]+\s+){0,2}(?:bags?|box(?:es)?|bins?|suitcases?)\b/i;
+
+const bagsOf = (answer: unknown): string | null =>
+  typeof answer === "string"
+    ? (BAGS.exec(answer)?.[0].toLowerCase() ?? null)
+    : null;
+
 function amountOf(answer: unknown): number | null {
   const amount = Array.isArray(answer)
     ? answer.length
@@ -163,8 +202,10 @@ function detailValue(
     }
     case DetailForm.Words:
       return first(wordsOf);
+    case DetailForm.Quote:
+      return first((answer) => wordsOf(answer) ?? quoteOf(answer));
     case DetailForm.Weight:
-      return first(weightOf);
+      return first((answer) => weightOf(answer) ?? bagsOf(answer));
     case DetailForm.Count:
       return answers.filter(isAnswered).length || null;
     default:

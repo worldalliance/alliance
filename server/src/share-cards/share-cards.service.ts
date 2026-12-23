@@ -19,7 +19,7 @@ import {
   storedShareCardContentSchema,
 } from "./entities/share-card.entity";
 import { ShareCardContentService } from "./share-card-content.service";
-import { renderShareCard } from "./share-card-render";
+import { renderShareCard, ShareCardImage } from "./share-card-render";
 
 const PREVIEW_SIZE = 600;
 const CACHED_IMAGES = 200;
@@ -58,6 +58,7 @@ export class ShareCardsService {
       content: await this.content.content({ shared, userId: params.userId }),
       background,
       size: PREVIEW_SIZE,
+      format: ShareCardImage.Jpeg,
     });
   }
 

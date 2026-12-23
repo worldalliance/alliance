@@ -10,6 +10,7 @@ import {
   usePostedSubmission,
 } from "@alliance/shared/forms/postedOutput";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
+import { usePrepareShareCard } from "@alliance/shared/forms/useShareCard";
 import {
   FlowStage,
   TASK_FLOW_MODE_RULES,
@@ -234,6 +235,10 @@ export default function TaskFlow({
     isAuthenticated && sharesCard && form.schema.shareCard
       ? { formId, card: form.schema.shareCard }
       : null;
+  usePrepareShareCard({
+    shareCard,
+    filling: records && flow.stage === FlowStage.Screens,
+  });
   const blocked = formBlockedView(form);
   const renderStage = () => {
     if (blocked !== null && flow.stage !== FlowStage.Complete) {

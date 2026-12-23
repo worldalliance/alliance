@@ -16,8 +16,9 @@ export type TaskQuestion = {
 export const DETAIL_FORM_LABELS: Record<DetailForm, string> = {
   [DetailForm.Amount]: "The number",
   [DetailForm.Total]: "Their numbers added up",
-  [DetailForm.Words]: "Their words",
-  [DetailForm.Weight]: "The weight in their words",
+  [DetailForm.Words]: "Their words, if short",
+  [DetailForm.Quote]: "Their words, quoted if long",
+  [DetailForm.Weight]: "The weight or bags in their words",
   [DetailForm.Count]: "How many they answered",
 };
 

@@ -237,28 +237,25 @@ const LAYER: CSSProperties = {
   height: SHARE_CARD_SIZE,
 };
 
-function layout(content: ShareCardContent, background: ShareCardBackground) {
-  return div(
-    {
-      position: "relative",
-      width: SHARE_CARD_SIZE,
-      height: SHARE_CARD_SIZE,
-      backgroundColor: background.color,
-      color: WHITE,
-      fontFamily: "TT Neoris",
-    },
-    background.photo ? image(PHOTOS[background.photo], LAYER) : null,
-    background.photo
-      ? div({ ...LAYER, backgroundColor: background.color, opacity: 0.8 })
-      : null,
-    foreground(content),
+const ROOT: CSSProperties = {
+  position: "relative",
+  width: SHARE_CARD_SIZE,
+  height: SHARE_CARD_SIZE,
+  color: WHITE,
+  fontFamily: "TT Neoris",
+};
+
+const backdrop = ({ color, photo }: ShareCardBackground) =>
+  div(
+    { ...ROOT, backgroundColor: color },
+    photo ? image(PHOTOS[photo], LAYER) : null,
+    photo ? div({ ...LAYER, backgroundColor: color, opacity: 0.8 }) : null,
   );
-}
 
 function foreground(content: ShareCardContent) {
   const { text, project } = content;
   return div(
-    { ...LAYER, flexDirection: "column", alignItems: "center" },
+    { ...ROOT, flexDirection: "column", alignItems: "center" },
     image(WORDMARK, {
       marginTop: 60,
       width: 298,
@@ -317,21 +314,70 @@ function foreground(content: ShareCardContent) {
   );
 }
 
-/** The card as a square PNG, `size` pixels a side. */
-export async function renderShareCard(params: {
-  content: ShareCardContent;
-  background: ShareCardBackground;
-  size?: number;
-}): Promise<Buffer> {
-  const svg = await satori(layout(params.content, params.background), {
+async function draw(node: ReactNode, size: number) {
+  const svg = await satori(node, {
     width: SHARE_CARD_SIZE,
     height: SHARE_CARD_SIZE,
     fonts: FONTS,
   });
-  return sharp(Buffer.from(svg))
-    .resize(params.size ?? SHARE_CARD_SIZE)
-    .png()
-    .toBuffer();
+  const { data, info } = await sharp(Buffer.from(svg))
+    .resize(size)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    input: data,
+    raw: { width: info.width, height: info.height, channels: info.channels },
+  };
+}
+
+/** Drawn once each, since a photo takes longer to draw than the rest of the card. */
+const backdrops = new Map<string, ReturnType<typeof draw>>();
+
+function drawnBackdrop(background: ShareCardBackground, size: number) {
+  const key = `${size}:${background.color}:${background.photo ?? ""}`;
+  const drawn = backdrops.get(key) ?? draw(backdrop(background), size);
+  backdrops.set(key, drawn);
+  drawn.catch(() => backdrops.delete(key));
+  return drawn;
+}
+
+export enum ShareCardImage {
+  Png = "png",
+  /** A fraction of the PNG's size, for a card shown to its member. */
+  Jpeg = "jpeg",
+}
+
+/** The card as a square image, `size` pixels a side. */
+export async function renderShareCard(params: {
+  content: ShareCardContent;
+  background: ShareCardBackground;
+  size?: number;
+  format?: ShareCardImage;
+}): Promise<Buffer> {
+  const {
+    content,
+    background,
+    size = SHARE_CARD_SIZE,
+    format = ShareCardImage.Png,
+  } = params;
+  const [behind, card] = await Promise.all([
+    drawnBackdrop(background, size),
+    draw(foreground(content), size),
+  ]);
+  const composed = sharp(behind.input, { raw: behind.raw })
+    .composite([card])
+    .removeAlpha();
+  switch (format) {
+    case ShareCardImage.Png:
+      return composed.png().toBuffer();
+    case ShareCardImage.Jpeg:
+      return composed
+        .jpeg({ quality: 88, chromaSubsampling: "4:4:4" })
+        .toBuffer();
+    default:
+      throw new Error(`unknown image format: ${format satisfies never}`);
+  }
 }
 
 /** An image as a small data URL the card can embed, or null when it can't be read. */

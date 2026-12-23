@@ -92,6 +92,7 @@ export default function PeekCarousel({
   const [width, setWidth] = useState(0);
   const page = Math.round(width * pageRatio);
   const scrollTarget = useRef<number | null>(null);
+  const placed = useRef(false);
   const positions = Array.from({ length: count }, (_, position) => position);
 
   const goTo = (target: number) => {
@@ -117,6 +118,13 @@ export default function PeekCarousel({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingRight: width - page }}
           scrollEventThrottle={16}
+          onContentSizeChange={() => {
+            if (placed.current) return;
+            placed.current = true;
+            if (index === 0) return;
+            scrollTarget.current = index;
+            scrollRef.current?.scrollTo({ x: index * page, animated: false });
+          }}
           onScrollBeginDrag={() => {
             scrollTarget.current = null;
           }}
