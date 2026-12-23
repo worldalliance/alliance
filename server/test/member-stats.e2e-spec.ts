@@ -2,6 +2,7 @@ import { ActionActivityType } from "@alliance/common/actionActivity";
 import { MemberStat } from "@alliance/common/forms/member-stats";
 import request from "supertest";
 import { ActionActivityService } from "../src/actions/action-activity.service";
+import { ActionStatus } from "../src/actions/entities/action-event.entity";
 import { Action } from "../src/actions/entities/action.entity";
 import { MemberStatsService } from "../src/actions/member-stats.service";
 import { TasksModule } from "../src/tasks/tasks.module";
@@ -51,7 +52,10 @@ describe("Member stats (e2e)", () => {
     ]);
     const closed = { start: addDays(now, -30), deadline: addDays(now, -20) };
     const done = await createAction(closed);
-    const missed = await createAction(closed);
+    const missed = await createAction({
+      ...closed,
+      then: ActionStatus.OfficeAction,
+    });
     const optional = await createAction(closed);
     await ctx.dataSource
       .getRepository(Action)
