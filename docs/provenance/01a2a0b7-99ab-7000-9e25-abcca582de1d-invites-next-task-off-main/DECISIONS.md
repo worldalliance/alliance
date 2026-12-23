@@ -1,0 +1,3 @@
+- **Reverted commit by commit**, newest first, so each draft PR is the reverts of its own feature's reverts and restores exactly what was on `main`.
+- **The share card on the earlier completion screen.** #1210 built the card for the screen #1202 introduced. A form with a share card gets a white screen, since the card's hint isn't legible on green, and no "Invite a friend" button, since the card's link is an invite and the room keeps the copy button on screen on small phones. Other forms' completion screen is as it was before #1202.
+- **`user.inviteCommunityId` stays in databases that already have it.** Its migration leaves the repository with the feature and is recorded as run there, so it is skipped when the feature returns.
