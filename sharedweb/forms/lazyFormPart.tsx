@@ -1,3 +1,4 @@
+import { Undrawn } from "@alliance/shared/lib/drawnCopy";
 import { type ComponentType, Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { ChunkLoadError, lazyOrReload } from "../lib/lazyOrReload";
@@ -19,7 +20,7 @@ export function lazyFormPart<Props extends object>(
           return <ValidationMessage message={error.message} />;
         }}
       >
-        <Suspense fallback={null}>
+        <Suspense fallback={<Undrawn />}>
           <Part {...props} />
         </Suspense>
       </ErrorBoundary>

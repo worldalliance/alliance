@@ -11,7 +11,8 @@
  * Unlike the server's request parsing, which throws because invalid input
  * there is a bug to fail fast on, these degrade so screens stay usable and can
  * show a warning instead of crashing. The failure is also logged here, with
- * the raw value, so call sites don't each need to.
+ * the raw value unless it's a form, which may hold a member's details, so call
+ * sites don't each need to.
  */
 
 import {
@@ -144,16 +145,31 @@ const storedSchemaShapeSchema = z.looseObject({
   pages: z.array(z.looseObject({ fields: z.array(z.unknown()) })),
 });
 
+/** What failed to parse and where, without the values there. */
+const issuePlaces = (error: ZodError) =>
+  error.issues.map(({ code, path }) => `${code} at ${path.join(".")}`);
+
+/** A task form's schema, which fails when this build can't read every part of it. */
+export function parseFormSchema(value: unknown): Result<FormSchema, ZodError> {
+  const parsed = formSchema.safeParse(value);
+  if (parsed.success) return R.success(parsed.data);
+  console.error("Form schema is unreadable", issuePlaces(parsed.error));
+  return R.failure(parsed.error);
+}
+
 /**
- * A response's `schemaSnapshot` as members are shown it. A snapshot can fail
- * rules added after it was written; the server serves it as stored, so this
- * does too. Null only when it isn't a form with pages of fields.
+ * A stored form schema, live or a response's snapshot, as members are shown
+ * it. It can fail rules added after it was written; the server serves it as
+ * stored, so this does too. Null only when it isn't a form with pages of fields.
  */
 export function parseStoredFormSchema(value: unknown): FormSchema | null {
   const parsed = formSchema.safeParse(value);
   if (parsed.success) return parsed.data;
   if (!storedSchemaShapeSchema.safeParse(value).success) {
-    console.error("Saved form snapshot is unreadable", parsed.error, value);
+    console.error(
+      "Stored form schema is unreadable",
+      issuePlaces(parsed.error),
+    );
     return null;
   }
   // Safe as far as the server's own `formSchemaOf` is: it has a form's shape.

@@ -7,20 +7,27 @@ import {
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
+import {
+  type NoNextTask,
+  type OfferedTask,
+} from "@alliance/shared/lib/useNextTask";
 import { cn } from "@alliance/shared/styles/util";
-import { ListTodo, UserPlus } from "lucide-react-native";
+import { ArrowRight, Share } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { colors } from "../../lib/style/colors";
+import ProgressBar from "../system/ProgressBar";
 import Text, { FontWeight } from "../system/Text";
+import CompletionSurface from "./CompletionSurface";
 import FlowButton from "./FlowButton";
 import ShareCardPanel from "./ShareCardPanel";
 import TaskAnswersCard from "./TaskAnswersCard";
+import TaskFlowHeader from "./TaskFlowHeader";
 
 const FADE_HEIGHT = 48;
-const CARD_SCROLL_TOP = 24;
+const SCROLL_TOP = 8;
 
 // Takes the tap, so it doesn't reach the background, which closes the screen.
 // It goes on a View: a Text that takes the responder becomes pressable, with
@@ -29,7 +36,7 @@ const KEEPS_OPEN = { onStartShouldSetResponder: () => true };
 
 // SVG rather than a native gradient module: adding one invalidates every
 // installed dev client's fingerprint.
-function BottomFade({ color }: { color: string }) {
+function BottomFade() {
   return (
     <Svg
       pointerEvents="none"
@@ -39,8 +46,8 @@ function BottomFade({ color }: { color: string }) {
     >
       <Defs>
         <LinearGradient id="complete-fade" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={color} stopOpacity="0" />
-          <Stop offset="1" stopColor={color} stopOpacity="1" />
+          <Stop offset="0" stopColor={colors.white} stopOpacity="0" />
+          <Stop offset="1" stopColor={colors.white} stopOpacity="1" />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#complete-fade)" />
@@ -53,109 +60,124 @@ export default function TaskFlowComplete({
   submission,
   user,
   onClose,
+  onGoHome,
+  onOpenTaskPage,
   onInvite,
+  next,
+  actionId,
   shareCard,
 }: {
   schema: FormSchema;
   submission: FormResponseOutputDto | null;
   user?: Omit<UserDto, "email">;
   onClose: () => void;
-  /** Null beside a share card, whose link is an invite. */
-  onInvite: (() => void) | null;
+  /** Takes the member to their tasks page from the card shown when none are left. */
+  onGoHome: () => void;
+  onOpenTaskPage: () => void;
+  onInvite: () => void;
+  next: OfferedTask | NoNextTask;
+  /** The task this screen completes. */
+  actionId: number;
   /** Null for a guest, a staff preview, or a form without one. */
   shareCard: { formId: number; card: ShareCard } | null;
 }) {
   const insets = useSafeAreaInsets();
   const [viewport, setViewport] = useState<number>();
-  // The share card's text isn't legible on green.
-  const green = shareCard === null;
   const heading = (
     <View {...KEEPS_OPEN}>
       <Text
         accessibilityRole="header"
-        className={cn("text-4xl", green ? "text-white" : "text-green")}
+        className="text-4xl text-green"
         weight={FontWeight.Semibold}
       >
         {taskFlow.complete}
       </Text>
-      <Text
-        className={cn("text-base mt-3", green ? "text-white" : "text-zinc-900")}
-      >
+      <Text className="text-base text-zinc-900 mt-3">
         {completionSubtitle(schema)}
       </Text>
     </View>
   );
-
+  const answers = (className?: string) => (
+    <TaskAnswersCard
+      className={cn("border border-zinc-200", className)}
+      submission={submission}
+      user={user}
+      {...KEEPS_OPEN}
+    />
+  );
   return (
-    <Pressable
-      className={cn("flex-1", green ? "bg-green" : "bg-white")}
-      style={{ paddingTop: insets.top }}
-      onPress={onClose}
-      accessible={false}
-    >
-      <View className="flex-1">
-        <ScrollView
-          onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.height)}
-          contentContainerStyle={{
-            padding: 16,
-            paddingTop: shareCard ? CARD_SCROLL_TOP : 48,
-            paddingBottom: FADE_HEIGHT,
-          }}
-        >
-          {shareCard ? (
-            <>
-              {/* One screen tall, so the card shrinks to keep its link above the button. */}
-              <View
-                style={{
-                  height: viewport && viewport - CARD_SCROLL_TOP,
-                  paddingBottom: FADE_HEIGHT,
-                }}
-              >
-                {heading}
-                <View className="mt-4 flex-1" {...KEEPS_OPEN}>
-                  <ShareCardPanel {...shareCard} className="flex-1" />
-                </View>
-              </View>
-              <TaskAnswersCard
-                className="border border-zinc-200"
-                submission={submission}
-                user={user}
-                {...KEEPS_OPEN}
-              />
-            </>
-          ) : (
-            <>
-              {heading}
-              <TaskAnswersCard
-                className="mt-6"
-                submission={submission}
-                user={user}
-                {...KEEPS_OPEN}
-              />
-            </>
-          )}
-        </ScrollView>
-        <BottomFade color={green ? colors.green : colors.white} />
-      </View>
-      <View
-        className="px-4 pt-4 gap-y-3"
-        style={{ paddingBottom: insets.bottom + 8 }}
+    <CompletionSurface next={next} actionId={actionId} onGoHome={onGoHome}>
+      <Pressable
+        className="flex-1 bg-white"
+        onPress={onClose}
+        accessible={false}
       >
-        <FlowButton
-          kind={green ? FlowButtonKind.Inverse : FlowButtonKind.Secondary}
-          onPress={onClose}
-          title={taskFlow.viewTasks}
-          iconLeft={ListTodo}
+        <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
+          <ProgressBar percentage={100} />
+        </View>
+        <TaskFlowHeader
+          onClose={onClose}
+          disabled={false}
+          progressSaved={false}
+          onWithdraw={null}
+          actions={
+            <>
+              <FlowButton
+                kind={FlowButtonKind.Icon}
+                onPress={onInvite}
+                accessibilityLabel={taskFlow.inviteFriend}
+                hitSlop={8}
+              >
+                <Share size={20} color={colors.text.icon} />
+              </FlowButton>
+              <FlowButton
+                kind={FlowButtonKind.Icon}
+                onPress={onOpenTaskPage}
+                accessibilityLabel={taskFlow.taskDetails}
+                hitSlop={8}
+              >
+                <ArrowRight size={20} color={colors.text.icon} />
+              </FlowButton>
+            </>
+          }
         />
-        {onInvite ? (
-          <FlowButton
-            kind={FlowButtonKind.InverseSecondary}
-            onPress={onInvite}
-            title={taskFlow.inviteFriend}
-            iconLeft={UserPlus}
-          />
-        ) : null}
-      </View>
-    </Pressable>
+        <View className="flex-1">
+          <ScrollView
+            onLayout={({ nativeEvent }) =>
+              setViewport(nativeEvent.layout.height)
+            }
+            contentContainerStyle={{
+              padding: 16,
+              paddingTop: SCROLL_TOP,
+              paddingBottom: FADE_HEIGHT,
+            }}
+          >
+            {shareCard ? (
+              <>
+                {/* One screen tall, so the card shrinks to keep its link above the next task. */}
+                <View
+                  style={{
+                    height: viewport && viewport - SCROLL_TOP,
+                    paddingBottom: FADE_HEIGHT,
+                  }}
+                >
+                  {heading}
+                  <View className="mt-4 flex-1" {...KEEPS_OPEN}>
+                    <ShareCardPanel {...shareCard} className="flex-1" />
+                  </View>
+                </View>
+                {answers()}
+              </>
+            ) : (
+              <>
+                {heading}
+                {answers("mt-6")}
+              </>
+            )}
+          </ScrollView>
+          <BottomFade />
+        </View>
+      </Pressable>
+    </CompletionSurface>
   );
 }

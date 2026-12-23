@@ -9,6 +9,7 @@ import {
   noTasksContractSuspended,
   noTasksToDoRightNow,
 } from "@alliance/shared/lib/copy";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { homeItemKey, useHomePageActions } from "@alliance/shared/lib/homePage";
 import { getTaskDismissInfo } from "@alliance/shared/lib/largeActionCard";
 import {
@@ -65,7 +66,8 @@ export const shouldRevalidate = () => false;
  */
 const SECTION = "pb-4 lg:pb-8";
 
-const HomePage = () => {
+/** The tasks page itself, which a task's completion screen also draws a copy of. */
+export const HomePageContent = () => {
   const resetHomeFeed = useResetHomeFeed();
   const invalidateActions = useInvalidateActions();
   const { warning, error: toastError } = useToast();
@@ -77,6 +79,8 @@ const HomePage = () => {
     handleDismissAction,
     handleDismissGeneralUpdate,
   } = useTaskActionsData();
+
+  useHoldsDrawnCopy(liveActions === null && actionsFailure === null);
 
   const mocked = useMockTasks();
   const actions = mocked ? MOCK_TASKS : liveActions;
@@ -92,8 +96,6 @@ const HomePage = () => {
   }, [user, refreshUser]);
 
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
-
-  useSidFromParams();
 
   const {
     todoActions,
@@ -364,6 +366,12 @@ const HomePage = () => {
       stickyHeadings
     />
   );
+};
+
+const HomePage = () => {
+  // Counts a shared link's visit here, so a copy of the page doesn't count it again.
+  useSidFromParams();
+  return <HomePageContent />;
 };
 
 export default HomePage;

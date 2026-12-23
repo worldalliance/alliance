@@ -129,8 +129,8 @@ export function FormElements({
       blockProps={{
         previousAnswerData: form.previousAnswerData,
         previousAnswerSchemas: form.previousAnswerSchemas,
-        userLocation: form.userLocation.userLocationDisplayValue,
-        userLocationLoading: form.userLocation.currentUserLocationLoading,
+        userLocation: form.userLocationDisplayValue,
+        userLocationLoading: form.currentUserLocationLoading,
       }}
       fieldRef={form.fieldRef}
       renderField={renderField}

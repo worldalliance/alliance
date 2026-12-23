@@ -16,6 +16,7 @@ import {
 import { useDraftSettled } from "@alliance/shared/forms/useDraftSettled";
 import { useFormDraftSync } from "@alliance/shared/forms/useFormDraftSync";
 import { type useFormSchemaMaps } from "@alliance/shared/forms/useFormSchemaMaps";
+import { useDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -56,6 +57,7 @@ export function useFormDraftState({
   | "outputFieldIds"
   | "maxPageIndex"
 >) {
+  const drawnCopy = useDrawnCopy() !== null;
   const storageKey = useMemo(
     () =>
       computeFormStorageKey({
@@ -232,7 +234,7 @@ export function useFormDraftState({
   });
 
   useEffect(() => {
-    if (readOnly || !persistKey || !draftLoaded.current) return;
+    if (readOnly || drawnCopy || !persistKey || !draftLoaded.current) return;
 
     const timeout = setTimeout(() => {
       AsyncStorage.setItem(
@@ -256,6 +258,7 @@ export function useFormDraftState({
     persistKey,
     storageKey,
     readOnly,
+    drawnCopy,
     syncedUpdatedAt,
   ]);
 

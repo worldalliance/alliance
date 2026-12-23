@@ -1,10 +1,12 @@
 import { AnalyticsEvent } from "@alliance/common/analytics";
 import { act, renderHook } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import {
   registerAnalytics,
   type AnalyticsBackend,
   type AnalyticsProperties,
 } from "./analytics";
+import { DrawnCopy, DrawnCopyContext } from "./drawnCopy";
 import { useVideoAnalytics } from "./useVideoAnalytics";
 
 type CapturedEvent = { event: string; properties?: AnalyticsProperties };
@@ -47,6 +49,27 @@ describe("useVideoAnalytics", () => {
     captured = [];
     mountAnalytics({ src: "", enabled: false });
     expect(countOf(AnalyticsEvent.VideoSeen)).toBe(0);
+  });
+
+  it("reports nothing of a video in a drawn copy of a page", () => {
+    const { result } = renderHook(
+      () => useVideoAnalytics({ src: "videos/abc", enabled: true }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(
+            DrawnCopyContext.Provider,
+            { value: DrawnCopy.First },
+            children,
+          ),
+      },
+    );
+    act(() => {
+      result.current.trackPlay();
+      result.current.trackTimeUpdate({ currentTime: 50, duration: 100 });
+      result.current.trackTimeUpdate({ currentTime: 98, duration: 100 });
+      result.current.trackComplete();
+    });
+    expect(captured).toEqual([]);
   });
 
   it("reports a start once, however many times playback resumes", () => {

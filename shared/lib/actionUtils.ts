@@ -110,6 +110,11 @@ export enum FilterMode {
 
 export type ActionWithAwayStatus = ActionDto & { awayStatus: TaskAwayStatus };
 
+export const withAwayStatus = (action: ActionDto): ActionWithAwayStatus => ({
+  ...action,
+  awayStatus: action.awayStatus ?? "not_away",
+});
+
 // Each predicate below reads the server-computed `action.viewer` status when
 // present and falls back to the legacy flat fields + events date math when
 // not: guest payloads (`viewer` is only sent to authenticated users),
