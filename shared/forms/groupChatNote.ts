@@ -12,7 +12,7 @@ export function groupChatNote({ groups }: GroupChatPicker): string {
     case 0:
       return PICK_A_GROUP_NOTE;
     case 1:
-      return `Sent to your group chat, ${names[0]}, when you submit.`;
+      return `Once you complete the task, this message will be sent to your group chat: "${names[0]}"`;
     default:
       return `Sent to ${names.length} group chats when you submit.`;
   }
