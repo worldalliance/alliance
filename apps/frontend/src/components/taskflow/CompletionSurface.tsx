@@ -1,13 +1,10 @@
 import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import {
-  SWIPE_HINT_KEY,
-  useIntroHint,
-} from "@alliance/shared/lib/useIntroHint";
-import {
   leadsHome,
   type NoNextTask,
   type OfferedTask,
 } from "@alliance/shared/lib/useNextTask";
+import { SWIPE_HINT_KEY, useOnceHint } from "@alliance/shared/lib/useOnceHint";
 import { cn } from "@alliance/shared/styles/util";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { type ComponentProps, type ReactNode, useRef, useState } from "react";
@@ -46,7 +43,7 @@ export default function CompletionSurface({
   // Whether the page the card leads to has drawn. Each page takes back its own report as it goes.
   const [drawn, setDrawn] = useState(false);
   // Here rather than in the card, so a card that replaces another keeps it.
-  const hint = useIntroHint({
+  const hint = useOnceHint({
     key: SWIPE_HINT_KEY,
     storage: localFlowStorage,
     enabled: swipes && drawn,
