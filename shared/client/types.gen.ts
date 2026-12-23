@@ -5511,10 +5511,6 @@ export type MigrateResponseSnapshotsResultDto = {
     updatedCount: number;
 };
 
-export type SetOutputSharingDto = {
-    sharePublicly: boolean;
-};
-
 export type FormResponseHistoryEntryDto = {
     id: number;
     answers: {
@@ -5664,6 +5660,10 @@ export type CreateCustomValidatorDto = {
 
 export type CreateCustomValidatorResponseDto = {
     id: number;
+};
+
+export type SetOutputSharingDto = {
+    sharePublicly: boolean;
 };
 
 export type TimeSpentForUserDto = {
@@ -17421,30 +17421,6 @@ export type TasksMigrateResponseSnapshotsAdminResponses = {
 
 export type TasksMigrateResponseSnapshotsAdminResponse = TasksMigrateResponseSnapshotsAdminResponses[keyof TasksMigrateResponseSnapshotsAdminResponses];
 
-export type TasksSetOutputSharingData = {
-    body: SetOutputSharingDto;
-    path: {
-        responseId: number;
-    };
-    query?: never;
-    url: '/tasks/myResponse/{responseId}/sharing';
-};
-
-export type TasksSetOutputSharingErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type TasksSetOutputSharingError = TasksSetOutputSharingErrors[keyof TasksSetOutputSharingErrors];
-
-export type TasksSetOutputSharingResponses = {
-    200: FormResponseDto;
-};
-
-export type TasksSetOutputSharingResponse = TasksSetOutputSharingResponses[keyof TasksSetOutputSharingResponses];
-
 export type TasksGetMyFormResponseData = {
     body?: never;
     path: {
@@ -17999,6 +17975,30 @@ export type KoraWrapUpSubmitResponses = {
 };
 
 export type KoraWrapUpSubmitResponse = KoraWrapUpSubmitResponses[keyof KoraWrapUpSubmitResponses];
+
+export type OutputSharingUpdateData = {
+    body: SetOutputSharingDto;
+    path: {
+        responseId: number;
+    };
+    query?: never;
+    url: '/tasks/myResponse/{responseId}/sharing';
+};
+
+export type OutputSharingUpdateErrors = {
+    /**
+     * Default error response for hey-api
+     */
+    default: HeyApiError;
+};
+
+export type OutputSharingUpdateError = OutputSharingUpdateErrors[keyof OutputSharingUpdateErrors];
+
+export type OutputSharingUpdateResponses = {
+    200: FormResponseDto;
+};
+
+export type OutputSharingUpdateResponse = OutputSharingUpdateResponses[keyof OutputSharingUpdateResponses];
 
 export type AnalyticsGetTimeSpentPerUserAdminData = {
     body?: never;

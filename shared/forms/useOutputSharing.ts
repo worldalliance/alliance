@@ -3,7 +3,7 @@ import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { outputFieldIds } from "@alliance/common/forms/output-resolution";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { tasksSetOutputSharing } from "../client/sdk.gen";
+import { outputSharingUpdate } from "../client/sdk.gen";
 import type { FormResponseDto } from "../client/types.gen";
 import { queryKeys } from "../lib/queryKeys";
 import { publicToggle, type PublicToggle } from "./outputPublicToggle";
@@ -31,7 +31,7 @@ export function useOutputSharing(params: {
   const [unsaved, setUnsaved] = useState(true);
   const share = useMutation({
     mutationFn: (input: { responseId: number; sharePublicly: boolean }) =>
-      tasksSetOutputSharing({
+      outputSharingUpdate({
         path: { responseId: input.responseId },
         body: { sharePublicly: input.sharePublicly },
         throwOnError: true,
