@@ -23,6 +23,7 @@ export class InviteLinkCommunityDto extends PickType(Community, [
 export type InviteLink = {
   destination: Community | null;
   options: Community[];
+  groupLinkSignupCount: number;
 };
 
 export class InviteLinkDto {
@@ -30,33 +31,51 @@ export class InviteLinkDto {
     type: InviteLinkCommunityDto,
     nullable: true,
     description:
-      "The group the next person through the member's link joins. Null means staff assign them.",
+      "The one group the member's personal link, which names none, fills. Null means staff place the people who use it.",
   })
   destination: InviteLinkCommunityDto | null;
 
   @ApiProperty({
     type: InviteLinkCommunityDto,
     isArray: true,
-    description: "Every group the member's link can currently place people in.",
+    description: "Every group the member can currently invite people into.",
   })
   options: InviteLinkCommunityDto[];
+
+  @ApiProperty({
+    minimum: 0,
+    description: "Accounts created through the member's per-group links.",
+  })
+  groupLinkSignupCount: number;
 
   constructor(input: InviteLink) {
     this.destination = input.destination
       ? new InviteLinkCommunityDto(input.destination)
       : null;
     this.options = input.options.map((c) => new InviteLinkCommunityDto(c));
+    this.groupLinkSignupCount = input.groupLinkSignupCount;
   }
 }
 
-export class UpdateInviteLinkDto {
+export class GetGroupInviteLinkDto {
   @ApiProperty({
     type: Number,
     nullable: true,
-    description: "The group to fill first, or null to choose automatically.",
+    description: "The group the link fills, or null for a link into no group.",
   })
   @ValidateIf((_object, value) => value !== null)
   @IsInt()
   @Min(1)
   communityId: number | null;
+}
+
+export class GroupInviteLinkDto {
+  @ApiProperty({
+    description: "The link's referral code, the same on every request.",
+  })
+  code: string;
+
+  constructor(code: string) {
+    this.code = code;
+  }
 }

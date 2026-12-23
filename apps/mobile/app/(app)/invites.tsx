@@ -1,6 +1,5 @@
 import type { CommunityDto } from "@alliance/shared/client";
 import { isLedBy } from "@alliance/shared/lib/communityUtils";
-import { inviteLinkCopy } from "@alliance/shared/lib/copy";
 import { acceptedInviteCountLabel } from "@alliance/shared/lib/inviteUtils";
 import { useAmbassadorInviteDashboard } from "@alliance/shared/lib/useAmbassadorInviteDashboard";
 import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
@@ -10,7 +9,7 @@ import { useReusableInvites } from "@alliance/shared/lib/useReusableInvites";
 import { useFocusEffect } from "expo-router";
 import { Plus, UserCheck } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import { Alert, RefreshControl, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import AmbassadorInviteGoalCard from "../../components/AmbassadorInviteGoalCard";
 import CreateGroupModal from "../../components/groups/CreateGroupModal";
 import InviteDestinationCard from "../../components/InviteDestinationCard";
@@ -28,13 +27,11 @@ import Text, { FontWeight } from "../../components/system/Text";
 import { useAuth } from "../../lib/AuthContext";
 import { colors } from "../../lib/style/colors";
 import { useTabBarScrollInsets } from "../../lib/tabBarInset";
-import { useReferralLink } from "../../lib/useReferralLink";
 
 export default function InvitesScreen() {
   const tabBarScrollInsets = useTabBarScrollInsets();
   const { user } = useAuth();
-  const referralLink = useReferralLink(user);
-  const inviteLink = useInviteLink();
+  const inviteLink = useInviteLink(user?.referralCode ?? null);
   const onetimeInvites = useOnetimeInvitesOverview({ enabled: Boolean(user) });
   const reusableInvites = useReusableInvites();
   const { communities } = useMyCommunities({});
@@ -44,11 +41,7 @@ export default function InvitesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [creatingGroup, setCreatingGroup] = useState(false);
 
-  const {
-    refetch: refetchInviteLink,
-    pickCommunity,
-    fillNewGroup,
-  } = inviteLink;
+  const { refetch: refetchInviteLink, pickNewGroup } = inviteLink;
   const { refetch: refetchOnetimeInvites } = onetimeInvites;
   useFocusEffect(
     useCallback(() => {
@@ -84,16 +77,16 @@ export default function InvitesScreen() {
     reusableLinks: reusableInvites.links,
     reusableLinksPending: reusableInvites.isPending,
     reusableLinksError: reusableInvites.isError,
+    groupLinkSignupCount: inviteLink.inviteLink?.groupLinkSignupCount,
+    groupLinksError: inviteLink.isError,
   });
 
   const handleGroupCreated = useCallback(
     (community: CommunityDto) => {
       setCreatingGroup(false);
-      fillNewGroup(community.id).catch(() =>
-        Alert.alert("Error", inviteLinkCopy.pickFailed),
-      );
+      pickNewGroup(community.id);
     },
-    [fillNewGroup],
+    [pickNewGroup],
   );
 
   if (!user || onetimeInvites.isLoading) {
@@ -135,14 +128,8 @@ export default function InvitesScreen() {
               </Text>
             }
           />
-          <InviteDestinationCard
-            inviteLink={inviteLink.inviteLink}
-            loadFailed={inviteLink.isError}
-            onRetry={() => void refetchInviteLink()}
-            onPick={pickCommunity}
-            picking={inviteLink.isPicking}
-          />
-          <InviteLinkCard link={referralLink} />
+          <InviteDestinationCard inviteLink={inviteLink} />
+          <InviteLinkCard link={inviteLink.link} />
           {user.ambassador && <AmbassadorInviteGoalCard />}
           <OlderInviteLinks
             user={user}

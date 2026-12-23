@@ -365,7 +365,7 @@ export class User extends UserRetiredColumns {
   @JoinColumn({ name: "inviteAssignmentCommunityId" })
   inviteAssignmentCommunity?: Relation<Community> | null;
 
-  /** The group this member picked for their own invite link to fill first. */
+  /** The one group this member's personal link, which names none, is locked to. */
   @Column({ nullable: true })
   inviteCommunityId: number | null;
 
