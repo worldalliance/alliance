@@ -224,7 +224,6 @@ it("puts the screen back, hint and all, when a task arrives mid-drag on the last
   fireEvent.pointerMove(card, { clientY: 480, isPrimary: true });
   expect(moved()).not.toBeNull();
 
-  const bob = jest.spyOn(Element.prototype, "animate");
   setServedTasks([action, nextAction]);
   await act(() =>
     queryClient.invalidateQueries({ queryKey: queryKeys.actions() }),
@@ -232,11 +231,9 @@ it("puts the screen back, hint and all, when a task arrives mid-drag on the last
   await nextButton(nextAction.name);
   expect(heading.isConnected).toBe(true);
   expect(moved()).toBeNull();
-  expect(bob).toHaveBeenCalledWith(
-    expect.anything(),
-    expect.objectContaining({ iterations: Infinity }),
+  expect(screen.getByText(taskFlow.swipeUp).className).not.toContain(
+    "opacity-0",
   );
-  bob.mockRestore();
 });
 
 it("stays where the member went while the card was rising", async () => {
