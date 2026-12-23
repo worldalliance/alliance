@@ -65,7 +65,7 @@ function CardFace({
               className={cn(
                 "min-w-0 flex-1",
                 next.action.project
-                  ? "text-sm text-green"
+                  ? "text-sm font-semibold text-green"
                   : "font-title text-base text-zinc-900",
               )}
             >
@@ -269,16 +269,6 @@ export default function NextTaskCard({
         className="relative z-10"
         style={sweeps ? undefined : liftStyle}
       >
-        <p
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-full pb-2 text-center text-sm text-green",
-            !hinting && "opacity-0",
-          )}
-          style={{ transition: transition(flowMotion.fade, "opacity") }}
-        >
-          {taskFlow.swipeUp}
-        </p>
         {next ? (
           <p
             aria-hidden
@@ -289,9 +279,7 @@ export default function NextTaskCard({
             )}
             style={{ transition: transition(flowMotion.fade, "opacity") }}
           >
-            <span className={cn(swipes && "text-green")}>
-              {taskFlow.nextTask}
-            </span>
+            <span>{taskFlow.nextTask}</span>
             <span>{tasksLeft(next)}</span>
           </p>
         ) : null}

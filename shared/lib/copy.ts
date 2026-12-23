@@ -381,7 +381,6 @@ export const taskFlow = {
     `${count} required ${forCount(count, "task")} left`,
   optionalTasksLeft: (count: number) =>
     `${count} optional ${forCount(count, "task")} left`,
-  swipeUp: "Swipe up",
   allTasksCompleted: "All tasks completed",
   exit: "Exit",
   joinAlliance: "Join the Alliance",
