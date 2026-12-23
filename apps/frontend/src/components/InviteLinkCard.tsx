@@ -50,7 +50,10 @@ const InviteLinkCard = ({
           }
         />
       </Card>
-      <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
+      <Card
+        style={CardStyle.WhiteBorder}
+        className="justify-center p-0 lg:order-first"
+      >
         <DestinationRow inviteLink={inviteLink} />
       </Card>
     </div>
