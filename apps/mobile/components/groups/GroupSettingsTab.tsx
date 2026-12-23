@@ -15,9 +15,12 @@ import {
   useMyCommunities,
 } from "@alliance/shared/lib/useMyCommunities";
 import { isEqual } from "es-toolkit";
+import { Trash2 } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { pickImageDataUri } from "../../lib/pickImageDataUri";
 import { useBlockResumeRestart } from "../../lib/resumeRestarts";
+import { colors } from "../../lib/style/colors";
 import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 import KeyboardAwareScrollView from "../KeyboardAwareScrollView";
 import ProfileImage from "../ProfileImage";
@@ -80,6 +83,24 @@ export function GroupSettingsTab({
     setIsEditing(false);
     setError(null);
   }, [community, resetFormFromCommunity]);
+
+  const handlePickPhoto = useCallback(async () => {
+    const picked = await pickImageDataUri();
+    if (!picked.ok) {
+      console.error("Failed to pick image", picked.error);
+      Alert.alert("Upload failed", "Unable to select that photo.");
+      return;
+    }
+    if (!picked.value) return;
+    const { dataUri } = picked.value;
+    setEditForm((prev) => ({ ...prev, photo: dataUri }));
+    setError(null);
+  }, []);
+
+  const handleRemovePhoto = useCallback(() => {
+    setEditForm((prev) => ({ ...prev, photo: "" }));
+    setError(null);
+  }, []);
 
   const handleSave = useCallback(async () => {
     setError(null);
@@ -180,6 +201,36 @@ export function GroupSettingsTab({
             setError={setError}
             disabled={isSaving}
             memberCountForCapacityLabel={memberCount}
+            headerSlot={
+              <View className="flex-row items-center gap-4">
+                <ProfileImage
+                  pfp={editForm.photo?.trim() ? editForm.photo : null}
+                  size="larger"
+                />
+                <TouchableOpacity
+                  onPress={() => void handlePickPhoto()}
+                  disabled={isSaving}
+                  className="py-2 px-3 rounded-lg border border-zinc-300 bg-white"
+                >
+                  <Text
+                    className="text-sm text-zinc-800"
+                    weight={FontWeight.Medium}
+                  >
+                    Change photo
+                  </Text>
+                </TouchableOpacity>
+                {!!editForm.photo?.trim() && (
+                  <TouchableOpacity
+                    onPress={handleRemovePhoto}
+                    disabled={isSaving}
+                    accessibilityLabel="Remove photo"
+                    className="p-2 rounded-lg border border-zinc-300 bg-white"
+                  >
+                    <Trash2 size={16} color={colors.text.icon} />
+                  </TouchableOpacity>
+                )}
+              </View>
+            }
           />
         ) : (
           <>

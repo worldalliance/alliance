@@ -3,6 +3,7 @@ import { getBaseUrl } from "@alliance/sharedweb/lib/config";
 import React from "react";
 import { Link } from "react-router";
 import ambassadorInvitationGoal from "../../assets/ambassador-invitation-goal.png";
+import ambassadorInviteQrCode from "../../assets/ambassador-invite-qr-code.png";
 import { useWhiteBackground } from "../../components/HtmlBackgroundManager";
 import InfoSubpage from "../../components/InfoSubpage";
 import { TocSection } from "../../components/TableOfContents";
@@ -120,8 +121,8 @@ const AmbassadorsPage: React.FC = () => {
             set a new goal, and plan for outreach.
           </li>
           <li>
-            Set and track monthly goals in your Ambassador dashboard on the
-            Invites page.
+            Set and track monthly goals in your Ambassador dashboard near the
+            bottom of the Invites page.
           </li>
           <li>
             Find people to invite: your own contacts and social media,
@@ -129,8 +130,8 @@ const AmbassadorsPage: React.FC = () => {
             host.
           </li>
           <li>
-            Send invitations using your invite link from the Invites page, with
-            a personalized Alliance explanation for each person.
+            Send invitations using invite links from the Invites page, with a
+            personalized Alliance explanation for each person.
           </li>
           <li>
             Follow up on invites, usually around 1 week after the initial
@@ -345,31 +346,46 @@ const AmbassadorsPage: React.FC = () => {
         <h2 id="invite-tools" className={headingClassName}>
           Invite tools
         </h2>
-        <h3 className={subheadingClassName}>Your invite link</h3>
+        <h3 className={subheadingClassName}>Creating invite links</h3>
         <p>
-          Your invite link is on the{" "}
+          Invites can be created on the{" "}
           <Link to="/invites" className="text-link">
             Invites page
           </Link>
-          , on the web and in the mobile app. It never changes, and everyone who
-          joins through it counts as your invite. Copy the link to send it, or
-          show its QR code when you invite someone in person.
+          . This page also allows you to:
+        </p>
+        <ul className={listClassName}>
+          <li>Create invite links for individuals.</li>
+          <li>Track who you have invited.</li>
+          <li>Track collective progress towards our current growth goal.</li>
+          <li>
+            Preview the invite link you will send, which now includes more
+            information about the Alliance.
+          </li>
+        </ul>
+        <p>
+          When you create invites, you have the option to invite them to your
+          own group.{" "}
+          <span className="font-semibold">We highly recommend this</span> - new
+          members usually have a better experience when they personally know
+          their group lead.
         </p>
         <p>
-          Under &ldquo;Invite them to the&rdquo;, the page shows the group
-          people who join through your link are placed in: a group you lead, or
-          otherwise a group you belong to that allows member invites and has a
-          free seat. If more than one group qualifies, you can choose which. If
-          none does, the Alliance team places them in a group.
+          If you are inviting in person, the invite page on our new mobile app
+          has a QR code that will pull up your invite link.
         </p>
-        <p>
-          <span className="font-semibold">
-            We highly recommend inviting people to your own group
-          </span>{" "}
-          - new members usually have a better experience when they personally
-          know their group lead. Use &ldquo;Create group&rdquo; at the top of
-          the Invites page to start one, and your link will fill it.
-        </p>
+        <div className="flex flex-col items-center justify-center gap-y-2">
+          <div className={imageFrameClassName}>
+            <img
+              src={ambassadorInviteQrCode}
+              alt="Mobile invite page showing a QR code for sharing an Alliance invite link"
+              className="w-full max-w-md h-auto border border-zinc-200 rounded"
+            />
+          </div>
+          <p className={imageCaptionClassName}>
+            The mobile app can show a QR code for in-person invitations.
+          </p>
+        </div>
         <p>
           Once you have received the Ambassador tag, you will be able to set and
           track invitation goals on the Invites page.

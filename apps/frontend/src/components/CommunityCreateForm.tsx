@@ -4,8 +4,9 @@ import {
   isMaxCapacityRequired,
   validateCommunitySettings,
 } from "@alliance/common/community";
+import { nameParts } from "@alliance/common/nameParts";
 import { CommunityDto, CreateCommunityDto } from "@alliance/shared/client";
-import { newGroupDraft } from "@alliance/shared/lib/constants";
+import { NEW_COMMUNITY_SETTINGS } from "@alliance/shared/lib/constants";
 import { groupSettings } from "@alliance/shared/lib/copy";
 import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
 import {
@@ -50,7 +51,16 @@ const CommunityCreateForm = ({
   onSuccess,
 }: CommunityCreateFormProps) => {
   const { createCommunity } = useMyCommunities();
-  const initialFormValues = useMemo(() => newGroupDraft(name), [name]);
+  const initialFormValues = useMemo<CreateCommunityDto>(() => {
+    const firstName = name && nameParts(name).firstname;
+    return {
+      name: firstName ? `${firstName}'s Group` : "",
+      description: firstName
+        ? `Reminder and discussion group for ${firstName}'s friends`
+        : "",
+      ...NEW_COMMUNITY_SETTINGS,
+    };
+  }, [name]);
 
   const [formValues, setFormValues] =
     useState<CreateCommunityDto>(initialFormValues);
