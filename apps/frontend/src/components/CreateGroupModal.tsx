@@ -1,6 +1,7 @@
 import type { CommunityDto } from "@alliance/shared/client";
 import Modal, {
   ModalAlign,
+  ModalBody,
   ModalHeader,
   ModalTitle,
 } from "@alliance/sharedweb/ui/Modal";
@@ -25,12 +26,13 @@ const CreateGroupModal = ({
         Create group
       </ModalTitle>
     </ModalHeader>
-    <CommunityCreateForm
-      name={name}
-      onCancel={onClose}
-      inModal
-      onSuccess={onCreated}
-    />
+    <ModalBody className="flex-1 overflow-y-auto">
+      <CommunityCreateForm
+        name={name}
+        onCancel={onClose}
+        onSuccess={onCreated}
+      />
+    </ModalBody>
   </Modal>
 );
 
