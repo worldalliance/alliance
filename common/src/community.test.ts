@@ -3,6 +3,7 @@ import {
   acceptsPublicJoin,
   acceptsStaffAssignment,
   checkCommunityAccessRules,
+  chosenGroups,
   earliestCreatedGroup,
   freeSlots,
   getMemberCount,
@@ -249,5 +250,24 @@ describe("earliestCreatedGroup", () => {
 
   it("is undefined for a member in no group", () => {
     expect(earliestCreatedGroup([])).toBeUndefined();
+  });
+});
+
+describe("chosenGroups", () => {
+  const early = { id: 7, createdAt: "2026-01-01T00:00:00Z" };
+  const late = { id: 2, createdAt: "2026-06-01T00:00:00Z" };
+  const groups = [late, early];
+
+  it("follows the pick, falling back to the earliest group only without a usable one", () => {
+    expect(chosenGroups(groups, null)).toEqual([early]);
+    expect(chosenGroups(groups, [2, 7])).toEqual(groups);
+    expect(chosenGroups(groups, [2, 99])).toEqual([late]);
+    expect(chosenGroups(groups, [99])).toEqual([early]);
+    expect(chosenGroups(groups, [])).toEqual([]);
+  });
+
+  it("always takes a member's only group", () => {
+    expect(chosenGroups([late], [])).toEqual([late]);
+    expect(chosenGroups([], null)).toEqual([]);
   });
 });

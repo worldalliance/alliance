@@ -1,5 +1,4 @@
 import { CoverKind, type UpdateCover } from "@alliance/common/update-covers";
-import { CONTRIBUTION_LABEL } from "@alliance/shared/forms/useActionCards";
 import {
   coverImageUrl,
   PLAY_MARKER_VIEW_BOX,
@@ -118,6 +117,7 @@ export const UpdateCard = memo(function UpdateCard({
   selected = false,
   contribution = null,
   compact = false,
+  dateLabel,
   footerAction,
 }: {
   update: UpdateCardData;
@@ -128,6 +128,8 @@ export const UpdateCard = memo(function UpdateCard({
   contribution?: string | null;
   /** A shorter picture, and the contribution in place of the excerpt, for several cards side by side. */
   compact?: boolean;
+  /** Shown on the picture in place of how long ago the update was. */
+  dateLabel?: string;
   /** Sits below the participants line, full width. */
   footerAction?: ReactNode;
 }) {
@@ -138,6 +140,7 @@ export const UpdateCard = memo(function UpdateCard({
       linked={!!link}
       contribution={contribution}
       compact={compact}
+      dateLabel={dateLabel}
       footerAction={footerAction}
     />
   );
@@ -173,6 +176,7 @@ function UpdateCardBody({
   linked,
   contribution,
   compact,
+  dateLabel,
   footerAction,
 }: {
   update: UpdateCardData;
@@ -180,6 +184,7 @@ function UpdateCardBody({
   linked: boolean;
   contribution: string | null;
   compact: boolean;
+  dateLabel: string | undefined;
   footerAction: ReactNode;
 }): ReactNode {
   const { tiles, hiddenCount, excerpt, participated, markFailed } =
@@ -215,9 +220,11 @@ function UpdateCardBody({
           ))
         )}
         <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
-          {update.date && (
+          {(dateLabel ?? update.date) && (
             <span className="rounded bg-white/90 px-2 py-0.5 text-sm font-semibold text-zinc-700 shadow-xs backdrop-blur-sm">
-              {formatTime(new Date(update.date), { addSuffix: true })}
+              {dateLabel ??
+                (update.date &&
+                  formatTime(new Date(update.date), { addSuffix: true }))}
             </span>
           )}
           {isNew && (
@@ -254,11 +261,8 @@ function UpdateCardBody({
             <p className="line-clamp-3 text-zinc-600">{excerpt}</p>
           ))}
         {contribution && (
-          <Card style={CardStyle.LightGrey} className="mt-1 gap-0.5 p-3">
-            <p className="text-sm font-medium text-zinc-500">
-              {CONTRIBUTION_LABEL}
-            </p>
-            <p className="line-clamp-3 text-zinc-900">{contribution}</p>
+          <Card style={CardStyle.LightGrey} className="mt-1 p-3">
+            <p className="line-clamp-4 text-zinc-900">{contribution}</p>
           </Card>
         )}
         <div className="mt-auto flex items-center gap-2 pt-3">

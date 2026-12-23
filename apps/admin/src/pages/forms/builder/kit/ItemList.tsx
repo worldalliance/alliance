@@ -46,6 +46,7 @@ export function ItemRow({
   onRemove,
   removeLabel = "Remove",
   drag,
+  below,
   children,
 }: {
   /** Names the row in its menu's label: "More: Option Yes". */
@@ -57,6 +58,8 @@ export function ItemRow({
   removeLabel?: string;
   /** The grip shows only when given. */
   drag?: ItemRowDrag;
+  /** Shown under the row, as wide as it. */
+  below?: ReactNode;
   /** The row's fields, laid out by the caller. */
   children: ReactNode;
 }) {
@@ -74,7 +77,7 @@ export function ItemRow({
       onDragOver={drag?.onDragOver}
       onDrop={drag?.onDrop}
       className={cn(
-        "relative flex items-start gap-2",
+        "relative flex flex-wrap items-start gap-2",
         drag?.dragging && "opacity-50",
       )}
     >
@@ -107,6 +110,7 @@ export function ItemRow({
       {items.length > 0 && (
         <MoreMenu items={items} subject={name} size="small" />
       )}
+      {below && <div className="w-full">{below}</div>}
     </li>
   );
 }

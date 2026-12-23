@@ -1,16 +1,16 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { getImageSource } from "src/images/images.service";
-import type { ParsedFormResponse } from "src/tasks/entities/formresponse.entity";
 import type { ActionUpdate } from "../entities/action-update.entity";
 import type { Action } from "../entities/action.entity";
-import { FormResponseOutputDto } from "./action-activity.dto";
 import { ActionUpdateDto } from "./action-update.dto";
 
 export type ActionCardInput = {
   action: Pick<Action, "id" | "name" | "image" | "usersCompleted">;
+  startedAt: Date | null;
   latestUpdate: ActionUpdate | undefined;
   participantPictures: readonly string[];
-  contribution: ParsedFormResponse | undefined;
+  /** The member's own answers, or undefined when they haven't completed it. */
+  completedAnswers: Record<string, unknown> | undefined;
 };
 
 export class ActionCardDto {
@@ -26,6 +26,10 @@ export class ActionCardDto {
   @ApiProperty()
   usersCompleted: number;
 
+  /** When members could first take the action. */
+  @ApiProperty({ type: Date, nullable: true })
+  startedAt: Date | null;
+
   /** A few completers' profile pictures, most recent first. */
   @ApiProperty({ type: String, isArray: true })
   participantPictures: string[];
@@ -34,16 +38,17 @@ export class ActionCardDto {
   @ApiProperty({ type: ActionUpdateDto, nullable: true })
   latestUpdate: ActionUpdateDto | null;
 
-  /** The member's completed response, as their activity shows it. */
-  @ApiProperty({ type: FormResponseOutputDto, nullable: true })
-  contribution: FormResponseOutputDto | null;
+  /** The member's own answers, private ones included; null when they haven't completed it. */
+  @ApiProperty({ type: "object", additionalProperties: true, nullable: true })
+  completedAnswers: Record<string, unknown> | null;
 
   constructor(input: ActionCardInput) {
-    const { action, latestUpdate, participantPictures, contribution } = input;
+    const { action, latestUpdate, participantPictures } = input;
     this.actionId = action.id;
     this.name = action.name;
     this.image = action.image === null ? null : getImageSource(action.image);
     this.usersCompleted = action.usersCompleted;
+    this.startedAt = input.startedAt;
     this.participantPictures = participantPictures.map(getImageSource);
     this.latestUpdate = latestUpdate
       ? new ActionUpdateDto({
@@ -51,9 +56,7 @@ export class ActionCardDto {
           participantPictures: [...participantPictures],
         })
       : null;
-    this.contribution = contribution
-      ? new FormResponseOutputDto(contribution)
-      : null;
+    this.completedAnswers = input.completedAnswers ?? null;
   }
 }
 

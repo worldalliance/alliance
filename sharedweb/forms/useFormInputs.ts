@@ -65,7 +65,7 @@ export function useFormInputs({
     userLoading,
   });
   const sourceHistories = useVariableSourceHistories({ schema, subject });
-  const memberStats = useMemberStats({ schema, subject });
+  const memberStats = useMemberStats({ formId, schema, subject });
 
   const variableAggregates = useVariableAggregates({
     schema,

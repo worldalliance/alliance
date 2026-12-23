@@ -5,10 +5,13 @@ import type {
   TextareaField,
   TextField,
 } from "@alliance/common/forms/form-schema";
-import { useGroupChatNote } from "@alliance/shared/forms/groupChatNote";
+import { groupChatNote } from "@alliance/shared/forms/groupChatNote";
+import { useGroupChatPicker } from "@alliance/shared/forms/groupChatPicks";
 import { useNumberText } from "@alliance/shared/forms/useNumberText";
 import TextareaAutosize from "react-textarea-autosize";
 import CharacterLimitNotice from "../ui/CharacterLimitNotice";
+import LargeCheckbox from "../ui/LargeCheckbox";
+import { deviceStorage } from "./deviceStorage";
 import {
   type FieldInputProps,
   fieldInputClassName,
@@ -131,7 +134,9 @@ export function TextareaInputField({
         placeholder={field.placeholder}
       />
       <ValidationMessage message={errorMessage} />
-      {field.postToGroupChat && !disabled && !isOutputView && <GroupChatNote />}
+      {field.postToGroupChat && !disabled && !isOutputView && (
+        <GroupChatPicks fieldId={field.id} />
+      )}
       {field.maxLength && (
         <CharacterLimitNotice
           value={(value as string) ?? ""}
@@ -143,9 +148,27 @@ export function TextareaInputField({
   );
 }
 
-function GroupChatNote() {
-  const note = useGroupChatNote();
-  return note && <p className="text-sm text-zinc-600">{note}</p>;
+function GroupChatPicks({ fieldId }: { fieldId: string }) {
+  const picker = useGroupChatPicker(fieldId, deviceStorage);
+  if (!picker) return null;
+  return (
+    <div className="space-y-2">
+      {picker.groups.length > 1 && (
+        <fieldset className="space-y-2 pt-1">
+          <legend className="mb-1 font-medium">Send to</legend>
+          {picker.groups.map(({ id, name, picked }) => (
+            <LargeCheckbox
+              key={id}
+              label={name}
+              checked={picked}
+              onChange={() => picker.toggle(id)}
+            />
+          ))}
+        </fieldset>
+      )}
+      <p className="text-sm text-zinc-600">{groupChatNote(picker)}</p>
+    </div>
+  );
 }
 
 export function NumberInputField({

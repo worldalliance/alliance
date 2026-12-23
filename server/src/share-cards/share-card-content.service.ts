@@ -14,8 +14,9 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
-import { sqlIsLatestCompletion } from "src/actions/action-activity-status";
 import { ActionCardsService } from "src/actions/action-cards.service";
+import { ActionFormLinksService } from "src/actions/action-form-links.service";
+import { sqlCoCompletions } from "src/actions/co-participants";
 import type { ActionCardDto } from "src/actions/dto/action-card.dto";
 import { MemberStatsService } from "src/actions/member-stats.service";
 import { apiBaseUrl, getImageSource } from "src/images/images.service";
@@ -70,6 +71,7 @@ export class ShareCardContentService {
     private readonly dataSource: DataSource,
     private readonly memberStats: MemberStatsService,
     private readonly actionCards: ActionCardsService,
+    private readonly formLinks: ActionFormLinksService,
   ) {}
 
   async latestResponse(params: {
@@ -151,8 +153,10 @@ export class ShareCardContentService {
 
     const [user, stats, faces, projects] = await Promise.all([
       this.userRepository.findOneByOrFail({ id: userId }),
-      this.memberStats.computeForUser(userId),
-      card.caption ? this.facePictures(userId) : Promise.resolve([]),
+      this.memberStats.computeForUser({ userId, formId: response.formId }),
+      card.caption
+        ? this.facePictures({ userId, formId: response.formId })
+        : Promise.resolve([]),
       projectId === undefined
         ? Promise.resolve([])
         : this.actionCards.cardsForUser({ userId, actionIds: [projectId] }),
@@ -198,27 +202,23 @@ export class ShareCardContentService {
   }
 
   /**
-   * Profile pictures of members who completed an action the member completed
-   * and share their profile publicly, those in one of the member's groups
-   * first.
+   * Profile pictures of the members the card counts who share their profile
+   * publicly, those in one of the member's groups first.
    */
-  private async facePictures(
-    userId: number,
-  ): Promise<{ id: number; profilePicture: string; name: string }[]> {
+  private async facePictures(params: {
+    userId: number;
+    formId: number;
+  }): Promise<{ id: number; profilePicture: string; name: string }[]> {
+    const own = await this.formLinks.findActionByFormId(params.formId);
     return await this.dataSource.query<
       { id: number; profilePicture: string; name: string }[]
     >(
       `SELECT u.id, u."profilePicture", u.name
        FROM "user" u
-       WHERE u.id <> $1
-         AND ${sqlPublicFace("u")}
-         AND EXISTS (
-           SELECT 1 FROM action_activity mine
-           JOIN action_activity other
-             ON other."actionId" = mine."actionId" AND other."userId" = u.id
-           WHERE mine."userId" = $1
-             AND ${sqlIsLatestCompletion("mine")}
-             AND ${sqlIsLatestCompletion("other")}
+       WHERE ${sqlPublicFace("u")}
+         AND u.id IN (
+           SELECT other."userId"
+           FROM ${sqlCoCompletions({ userId: "$1", exceptActionId: "$3" })}
          )
        ORDER BY EXISTS (
            SELECT 1 FROM community_users_user a
@@ -226,7 +226,7 @@ export class ShareCardContentService {
            WHERE a."userId" = $1 AND b."userId" = u.id
          ) DESC, u.id
        LIMIT $2`,
-      [userId, FACES],
+      [params.userId, FACES, own?.id ?? null],
     );
   }
 

@@ -2,11 +2,11 @@ import type { RadioField } from "@alliance/common/forms/form-schema";
 import {
   actionCardsFailed,
   ActionCardsStatus,
-  optionCard,
+  optionContribution,
+  optionMonth,
   optionUpdate,
   useActionCardOptions,
   useActionCards,
-  useContributionText,
   type ActionCardsState,
 } from "@alliance/shared/forms/useActionCards";
 import { useBoundedIndex } from "@alliance/shared/lib/useBoundedIndex";
@@ -121,20 +121,21 @@ function ProjectCard({
   onPick,
 }: {
   state: ActionCardsState;
-  option: { value: string; label: string };
+  option: RadioField["options"][number];
   selected: boolean;
   showContribution: boolean;
   onPick: (() => void) | null;
 }) {
-  const contribution = useContributionText(
-    showContribution ? optionCard({ state, option })?.contribution : null,
-  );
+  const contribution = showContribution
+    ? optionContribution({ state, option })
+    : null;
   return (
     <UpdateCard
       update={optionUpdate({ state, option })}
       selected={selected}
       contribution={contribution}
       compact
+      dateLabel={optionMonth({ state, option })}
       footerAction={
         onPick && (
           <button

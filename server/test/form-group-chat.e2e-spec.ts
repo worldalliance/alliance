@@ -72,7 +72,7 @@ describe("Posting answers to the group chat (e2e)", () => {
     return group;
   };
 
-  const submit = async (answer: string) => {
+  const submit = async (answer: string, communityIds?: number[]) => {
     const form = await request(server())
       .post("/tasks/createForm")
       .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
@@ -112,6 +112,9 @@ describe("Posting answers to the group chat (e2e)", () => {
         formSnapshotId: form.body.formSnapshotId,
         actionId: action.id,
         deviceType: "desktop" as const,
+        groupChatDestinations: communityIds && [
+          { fieldId: "thanks", communityIds },
+        ],
       });
   };
 
@@ -132,6 +135,31 @@ describe("Posting answers to the group chat (e2e)", () => {
       [["Thank you all!", ctx.testUserId]],
     );
     expect(await messagesIn(later.id)).toEqual([]);
+  });
+
+  it("posts to every group the member chose that they are in, and only those", async () => {
+    const earliest = await createGroup("Earliest", new Date("2026-01-01"));
+    const second = await createGroup("Second", new Date("2026-02-01"));
+    const third = await createGroup("Third", new Date("2026-03-01"));
+    const repo = ctx.dataSource.getRepository(Community);
+    const stranger = await repo.save(
+      repo.create({ name: "Not mine", description: "", users: [] }),
+    );
+
+    await submit("Thanks", [second.id, third.id, stranger.id]);
+
+    const counts = [earliest, second, third, stranger].map(
+      async ({ id }) => (await messagesIn(id)).length,
+    );
+    expect(await Promise.all(counts)).toEqual([0, 1, 1, 0]);
+  });
+
+  it("posts nowhere when the member chose no group", async () => {
+    const first = await createGroup("First", new Date("2026-01-01"));
+    const second = await createGroup("Second", new Date("2026-02-01"));
+    expect((await submit("Thanks", [])).status).toBe(201);
+    expect(await messagesIn(first.id)).toEqual([]);
+    expect(await messagesIn(second.id)).toEqual([]);
   });
 
   it("still saves the response of a member in no group", async () => {

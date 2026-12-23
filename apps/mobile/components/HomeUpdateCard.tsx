@@ -1,5 +1,4 @@
 import { CoverKind, type UpdateCover } from "@alliance/common/update-covers";
-import { CONTRIBUTION_LABEL } from "@alliance/shared/forms/useActionCards";
 import {
   coverImageUrl,
   PLAY_MARKER_VIEW_BOX,
@@ -42,6 +41,7 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
   selected = false,
   contribution = null,
   compact = false,
+  dateLabel,
   footerAction,
 }: {
   update: UpdateCardData;
@@ -52,6 +52,8 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
   contribution?: string | null;
   /** A shorter picture, and the contribution in place of the excerpt, for several cards side by side. */
   compact?: boolean;
+  /** Shown on the picture in place of how long ago the update was. */
+  dateLabel?: string;
   /** Sits below the participants line, full width. */
   footerAction?: ReactNode;
 }) {
@@ -116,13 +118,15 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
           ))
         )}
         <View className="absolute left-2.5 right-2.5 top-2.5 flex-row items-start justify-between gap-2">
-          {update.date && (
+          {(dateLabel ?? update.date) && (
             <View className="rounded bg-white/90 px-2 py-0.5 shadow-xs">
               <Text
                 className="text-sm text-zinc-700"
                 weight={FontWeight.Semibold}
               >
-                {formatTime(new Date(update.date), { addSuffix: true })}
+                {dateLabel ??
+                  (update.date &&
+                    formatTime(new Date(update.date), { addSuffix: true }))}
               </Text>
             </View>
           )}
@@ -166,11 +170,8 @@ const HomeUpdateCard = memo(function HomeUpdateCard({
             </Text>
           ))}
         {contribution && (
-          <Card cardStyle={CardStyle.Grey} className="mt-1 gap-0.5 p-3">
-            <Text className="text-sm text-zinc-500" weight={FontWeight.Medium}>
-              {CONTRIBUTION_LABEL}
-            </Text>
-            <Text className="text-zinc-900" numberOfLines={3}>
+          <Card cardStyle={CardStyle.Grey} className="mt-1 p-3">
+            <Text className="text-zinc-900" numberOfLines={4}>
               {contribution}
             </Text>
           </Card>

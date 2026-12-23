@@ -48,16 +48,21 @@ async function fetchMemberStats(
     HistorySubject,
     { reader: HistoryReader.Self | HistoryReader.Member }
   >,
+  formId: number,
 ): Promise<MemberStats> {
   const { reader } = subject;
   switch (reader) {
     case HistoryReader.Self:
-      return fromDto((await memberStatsGetMine({ throwOnError: true })).data);
+      return fromDto(
+        (await memberStatsGetMine({ query: { formId }, throwOnError: true }))
+          .data,
+      );
     case HistoryReader.Member:
       return fromDto(
         (
           await memberStatsGetForUserAdmin({
             path: { userId: subject.userId },
+            query: { formId },
             throwOnError: true,
           })
         ).data,
@@ -69,13 +74,15 @@ async function fetchMemberStats(
 
 /**
  * The stats a form's `memberStat` inputs read, for the member the form's
- * other variable inputs read, fetched once per open form.
+ * other variable inputs read, fetched once per open form. They leave out the
+ * form's own task.
  */
 export function useMemberStats(params: {
+  formId: number;
   schema: FormSchema;
   subject: HistorySubject;
 }): MemberStatsState {
-  const { schema, subject } = params;
+  const { formId, schema, subject } = params;
   const needed = readsMemberStats(schema.variables);
   const fetchable =
     needed &&
@@ -85,11 +92,11 @@ export function useMemberStats(params: {
       : undefined;
 
   const { data, isError, refetch } = useQuery({
-    queryKey: ["memberStats", fetchable],
+    queryKey: ["memberStats", fetchable, formId],
     queryFn:
       fetchable !== undefined
         ? () =>
-            fetchMemberStats(fetchable).catch((error: unknown) => {
+            fetchMemberStats(fetchable, formId).catch((error: unknown) => {
               console.error("Failed to load member stats", error);
               throw error;
             })

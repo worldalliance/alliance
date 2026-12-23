@@ -8,6 +8,7 @@ import { useAllActions } from "../../../../lib/useAllActions";
 import { useAllActionUpdatesAdmin } from "../../../../lib/useAllActionUpdatesAdmin";
 import { Select } from "../../../../ui/Select";
 import { AddItemButton } from "../kit/ItemList";
+import { ContributionEditor } from "./ContributionEditor";
 import { OptionSection } from "./OptionRows";
 
 type Option = RadioField["options"][number];
@@ -18,9 +19,12 @@ type Option = RadioField["options"][number];
  */
 export function ActionCardOptions({
   options,
+  showContributions,
   onChange,
 }: {
   options: Option[];
+  /** Whether each card has a sentence to write about what the member did. */
+  showContributions: boolean;
   onChange: (options: Option[]) => void;
 }) {
   const actions = useAllActions();
@@ -60,6 +64,23 @@ export function ActionCardOptions({
           onReorder={onChange}
           onRemove={(index) =>
             onChange(options.filter((_, at) => at !== index))
+          }
+          below={(index) =>
+            showContributions &&
+            options[index].value !== "" && (
+              <ContributionEditor
+                key={options[index].value}
+                actionId={Number(options[index].value)}
+                contribution={options[index].contribution}
+                onChange={(contribution) =>
+                  onChange(
+                    options.map((option, at) =>
+                      at === index ? { ...option, contribution } : option,
+                    ),
+                  )
+                }
+              />
+            )
           }
         >
           {(index) => (

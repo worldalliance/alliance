@@ -84,6 +84,18 @@ export class FormulaSourceDto {
   responseIds: number[];
 }
 
+export class GroupChatDestinationDto {
+  @ApiProperty()
+  @IsString()
+  fieldId: string;
+
+  /** Empty to post the answer nowhere. */
+  @ApiProperty({ type: Number, isArray: true })
+  @IsArray()
+  @IsInt({ each: true })
+  communityIds: number[];
+}
+
 export class SubmitFormDto extends PickType(FormResponse, ["answers"]) {
   @ApiPropertyOptional({ type: String })
   @IsOptional()
@@ -127,6 +139,17 @@ export class SubmitFormDto extends PickType(FormResponse, ["answers"]) {
   @ValidateNested({ each: true })
   @Type(() => FormulaSourceDto)
   formulaSources?: FormulaSourceDto[];
+
+  /**
+   * The groups the member chose for each question that posts to a group chat.
+   * One left out posts to their earliest created group.
+   */
+  @ApiPropertyOptional({ type: () => GroupChatDestinationDto, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => GroupChatDestinationDto)
+  groupChatDestinations?: GroupChatDestinationDto[];
 
   // class-validator can't express the id-keyed record; the service parses it.
   @ApiPropertyOptional({ type: Object })

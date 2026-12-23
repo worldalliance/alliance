@@ -2,16 +2,18 @@ import { ActionActivityType } from "@alliance/common/actionActivity";
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
-import { newestPerAction, standingCompletions } from "./action-cards";
+import {
+  memberActionStart,
+  newestPerAction,
+  standingCompletions,
+} from "./action-cards";
 import { publishedActionUpdateWhere } from "./action-update-visibility";
 import { ActionUpdatesService } from "./action-updates.service";
 import { ActionVisibilityService } from "./action-visibility.service";
-import { ActivityOutputService } from "./activity-output.service";
 import { ActionCardDto } from "./dto/action-card.dto";
 import { ActionActivity } from "./entities/action-activity.entity";
 import { ActionUpdate } from "./entities/action-update.entity";
 import { Action } from "./entities/action.entity";
-import { KoraActionOutputService } from "./kora-action-output.service";
 
 @Injectable()
 export class ActionCardsService {
@@ -24,8 +26,6 @@ export class ActionCardsService {
     private readonly activityRepository: Repository<ActionActivity>,
     private readonly actionVisibility: ActionVisibilityService,
     private readonly actionUpdates: ActionUpdatesService,
-    private readonly activityOutput: ActivityOutputService,
-    private readonly koraOutput: KoraActionOutputService,
   ) {}
 
   /** Cards for the actions the member can see, in the order asked for. */
@@ -42,8 +42,15 @@ export class ActionCardsService {
     if (actionIds.length === 0) return [];
     const [actions, updates, pictures, decisions] = await Promise.all([
       this.actionRepository.find({
-        select: { id: true, name: true, image: true, usersCompleted: true },
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          usersCompleted: true,
+          events: { id: true, date: true, newStatus: true },
+        },
         where: { id: In(actionIds) },
+        relations: { events: true },
       }),
       this.actionUpdateRepository.find({
         where: {
@@ -63,15 +70,11 @@ export class ActionCardsService {
             ActionActivityType.USER_WONT_COMPLETE,
           ]),
         },
-        relations: { taskFormResponse: { formSnapshot: true } },
+        relations: { taskFormResponse: true },
         order: { createdAt: "DESC", id: "DESC" },
       }),
     ]);
     const completions = standingCompletions(decisions);
-    const koraOutputs = await this.koraOutput.outputs({
-      activities: [...completions.values()],
-      ownView: true,
-    });
     const latestUpdates = newestPerAction(updates);
     const byId = new Map(actions.map((action) => [action.id, action]));
     return params.actionIds.flatMap((actionId) => {
@@ -81,14 +84,11 @@ export class ActionCardsService {
       return [
         new ActionCardDto({
           action,
+          startedAt: memberActionStart(action.events ?? []),
           latestUpdate: latestUpdates.get(actionId),
           participantPictures: pictures.get(actionId) ?? [],
-          contribution:
-            completion &&
-            (koraOutputs.get(completion.id) ??
-              this.activityOutput.buildOutputFormResponse(completion, {
-                ownView: true,
-              })),
+          completedAnswers:
+            completion && (completion.taskFormResponse?.answers ?? {}),
         }),
       ];
     });

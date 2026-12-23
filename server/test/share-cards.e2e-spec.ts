@@ -212,10 +212,12 @@ describe("Share cards (e2e)", () => {
   });
 
   it("shows only the faces of co-participants who share their profile publicly", async () => {
+    // The card's own task doesn't count, so they share an earlier one.
+    const earlierFormId = await submit();
     const formId = await submit();
     const [{ id: actionId }] = await ctx.dataSource.query<{ id: number }[]>(
       `SELECT id FROM action WHERE "taskFormId" = $1`,
-      [formId],
+      [earlierFormId],
     );
     const users = ctx.dataSource.getRepository(User);
     for (const [name, shareInfoPublicly] of [

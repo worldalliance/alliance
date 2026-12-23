@@ -1,9 +1,7 @@
 import { RadioDisplay } from "@alliance/common/forms/action-cards";
+import { DetailForm } from "@alliance/common/forms/contribution";
 import type { RadioField } from "@alliance/common/forms/form-schema";
-import {
-  actionCardsFailed,
-  CONTRIBUTION_LABEL,
-} from "@alliance/shared/forms/useActionCards";
+import { actionCardsFailed } from "@alliance/shared/forms/useActionCards";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -20,7 +18,21 @@ const field: RadioField = {
   showContributions: true,
   favoriteButton: true,
   options: [
-    { label: "Clean air", value: "12" },
+    {
+      label: "Clean air",
+      value: "12",
+      contribution: {
+        text: "You wrote to your mayor.",
+        personal: [
+          {
+            text: "You wrote to {1 mayor/mayors}.",
+            details: [
+              { form: DetailForm.Amount, questions: [{ fieldIds: ["buses"] }] },
+            ],
+          },
+        ],
+      },
+    },
     { label: "Fair pay", value: "40" },
   ],
 };
@@ -41,27 +53,8 @@ const cleanAir = {
     cardImage: null,
     schema: {},
   },
-  contribution: {
-    id: 5,
-    formId: 3,
-    answers: { did: "Wrote to **my mayor**\nabout the bus lanes" },
-    publicAnswers: { did: true },
-    deviceType: null,
-    visibilityValidatorResults: {},
-    schemaSnapshot: {
-      pages: [
-        {
-          id: "p1",
-          fields: [
-            { id: "did", type: "input", kind: "textarea", label: "Did" },
-          ],
-        },
-      ],
-      outputViews: [
-        { type: "default", id: "out", blocks: [{ id: "b", fieldId: "did" }] },
-      ],
-    },
-  },
+  startedAt: "2020-04-07T16:00:00.000Z",
+  completedAnswers: { buses: 3 },
 };
 
 let cards: () => Response;
@@ -100,11 +93,10 @@ describe("ActionCardsField", () => {
 
     expect(await screen.findByText("We won")).toBeTruthy();
     expect(
-      screen.getByText("Wrote to my mayor about the bus lanes", {
+      screen.getByText("You wrote to 3 mayors.", {
         exact: false,
       }),
     ).toBeTruthy();
-    expect(screen.getByText(CONTRIBUTION_LABEL)).toBeTruthy();
     expect(screen.getByText("259 members participated")).toBeTruthy();
     expect(
       favorites().map((button) => button.getAttribute("aria-pressed")),
@@ -139,7 +131,7 @@ describe("ActionCardsField", () => {
     });
 
     expect(await screen.findByText("We won")).toBeTruthy();
-    expect(screen.queryByText(CONTRIBUTION_LABEL)).toBeNull();
+    expect(screen.queryByText(/^You wrote/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
   });
 
@@ -153,7 +145,7 @@ describe("ActionCardsField", () => {
     cards = () => Response.json({ cards: [cleanAir] });
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("We won")).toBeTruthy();
-    expect(screen.queryByText(CONTRIBUTION_LABEL)).toBeNull();
+    expect(screen.queryByText(/^You wrote/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
   });
 

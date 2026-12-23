@@ -9,6 +9,7 @@ export const useAllActions = () => {
       (list.data ?? []).map((a) => ({
         ...referencedActionFromListItem(a),
         name: a.name,
+        taskFormId: a.taskFormId,
         usersCompleted: a.usersCompleted ?? 0,
       })),
     [list.data],

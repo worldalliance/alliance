@@ -170,3 +170,18 @@ export function earliestCreatedGroup<
       : earliest;
   }, undefined);
 }
+
+/**
+ * The groups a group-chat answer posts to: those the member picked, or their
+ * earliest created one if they haven't picked, or have left every group they
+ * picked. With a single group there is nothing to pick.
+ */
+export function chosenGroups<
+  T extends { id: number; createdAt: Date | string },
+>(groups: readonly T[], picked: readonly number[] | null): T[] {
+  if (groups.length <= 1) return [...groups];
+  const current = groups.filter(({ id }) => picked?.includes(id));
+  if (current.length > 0 || picked?.length === 0) return current;
+  const earliest = earliestCreatedGroup(groups);
+  return earliest ? [earliest] : [];
+}
