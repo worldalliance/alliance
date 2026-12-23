@@ -8,7 +8,7 @@ import { useOnetimeInviteCache } from "./useOnetimeInviteCache";
  * Single source of truth for a community's one-time invites — the leader-facing
  * counterpart to {@link useOnetimeInvitesOverview}. Wraps
  * `userOnetimeInviteGetOnetimeInvitesByCommunity` plus the
- * create/approve/reject/delete endpoints in react-query, sharing one cache key
+ * approve/reject/delete endpoints in react-query, sharing one cache key
  * (scoped by `communityId`) and exposing cache-aware helpers so handlers update
  * the list without re-fetching.
  */

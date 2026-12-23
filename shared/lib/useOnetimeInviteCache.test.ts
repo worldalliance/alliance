@@ -27,11 +27,6 @@ serveApi(
       await holdingGroupList;
       return Response.json(read);
     },
-    "POST /user/onetimeInvite/create": () => {
-      const invite = makeOnetimeInvite({ id: 2 });
-      serverInvites = [invite, ...serverInvites];
-      return Response.json(invite);
-    },
     "POST /user/onetimeInvite/:inviteId/reject": ({ params }) => {
       serverInvites = serverInvites.map((invite) =>
         invite.id === Number(params.inviteId)
@@ -151,24 +146,6 @@ it("refetches the overview after deleting from a group's list", async () => {
   });
 
   await waitFor(() => expect(hook.result.current.overview.invites).toEqual([]));
-  expect(listReads).toEqual(["overview"]);
-});
-
-it("refetches the overview after creating from a group's list", async () => {
-  const hook = await renderBoth();
-
-  await act(async () => {
-    await hook.result.current.group.createInvite({
-      invitee: "Sam",
-      communityId: 7,
-    });
-  });
-
-  await waitFor(() =>
-    expect(hook.result.current.overview.invites.map((i) => i.id)).toEqual([
-      2, 1,
-    ]),
-  );
   expect(listReads).toEqual(["overview"]);
 });
 
@@ -345,24 +322,6 @@ describe("with two groups' lists cached", () => {
     listReads = [];
     return hook;
   };
-
-  it("refetches every group's invites, but not the overview it wrote, after an overview write", async () => {
-    const hook = await renderThree();
-
-    await act(() =>
-      hook.result.current.overview.createInvite({
-        invitee: "Ada",
-        communityId: 7,
-      }),
-    );
-
-    await waitFor(() =>
-      expect([...listReads].sort()).toEqual(["community 7", "community 8"]),
-    );
-    expect(hook.result.current.overview.invites.map((i) => i.id)).toEqual([
-      2, 1,
-    ]);
-  });
 
   it.each(["approveInvite", "rejectInvite"] as const)(
     "refetches the overview and other groups, but not the group it wrote, after %s",

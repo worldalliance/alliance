@@ -7,10 +7,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CommunityMembershipService } from "src/community/community-membership.service";
 import { CommunityService } from "src/community/community.service";
-import {
-  isCommunityLedBy,
-  memberJoinedCommunityNotif,
-} from "src/community/community.utils";
+import { memberJoinedCommunityNotif } from "src/community/community.utils";
 import { Community } from "src/community/entities/community.entity";
 import { updateLive, writeUnderLive } from "src/datasources/soft-delete";
 import { EventType } from "src/eventlog/event-log.entity";
@@ -40,6 +37,7 @@ import {
   isContractActiveAt,
 } from "src/user/entities/contract-event.entity";
 import { ReferralSource, User } from "src/user/entities/user.entity";
+import { inviteLinkCommunities } from "src/user/invite-link-destination";
 import { findReferredByInvite } from "src/user/user-soft-delete";
 import { UserService } from "src/user/user.service";
 import { loadedUserCommunities } from "src/user/user.utils";
@@ -129,31 +127,26 @@ export class ContractService {
    * reusable invite link wins over the referral source's default selector;
    * null means nowhere valid, so the member is queued for manual assignment.
    */
-  private async selectCommunityForReferral(params: {
+  private selectCommunityForReferral(params: {
     referralSource: ReferralSource;
     referredBy: User;
     inviteAssignment: StoredInviteAssignment | null;
-  }): Promise<Community | null> {
+  }): Community | null {
     const { referralSource, referredBy, inviteAssignment } = params;
     if (inviteAssignment === null) {
       return REFERRAL_COMMUNITY_SELECTORS[referralSource](referredBy);
     }
     switch (inviteAssignment.kind) {
-      case StoredInviteAssignmentKind.Community: {
-        const { communityId } = inviteAssignment;
-        // Null once the target group is deleted: the invite named a
-        // destination and it is gone, so there is nowhere valid to place this
-        // member.
-        if (communityId === null) return null;
-        const community = await this.communityService.findOne(communityId);
-        // No capacity check: naming this group on an invite link is the
-        // leader's own consent, which `maxCapacity` does not bound. Leadership
-        // is rechecked because it can lapse after the link is made.
-        if (!community || !isCommunityLedBy(community, referredBy.id)) {
-          return null;
-        }
-        return community;
-      }
+      // Rechecked at signing: the group can be deleted, close or fill, and the
+      // inviter can stop leading it, after the link is made.
+      case StoredInviteAssignmentKind.Community:
+        return (
+          inviteLinkCommunities(referredBy).find(
+            (c) => c.id === inviteAssignment.communityId,
+          ) ?? null
+        );
+      case StoredInviteAssignmentKind.None:
+        return null;
       case StoredInviteAssignmentKind.Open:
         return REFERRAL_COMMUNITY_SELECTORS[ReferralSource.OnetimeInvite](
           referredBy,
@@ -337,7 +330,7 @@ export class ContractService {
         },
       });
       const referredBy = user.referredBy!;
-      const community = await this.selectCommunityForReferral({
+      const community = this.selectCommunityForReferral({
         referralSource: user.referralSource,
         referredBy,
         inviteAssignment: reusableInviteAssignment,

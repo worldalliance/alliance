@@ -24,7 +24,7 @@ import { MessageSquare } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { href, Link, useSearchParams } from "react-router";
 import CommunityActivityTab from "../../components/CommunityActivityTab";
-import CommunityInvitesLeaderTab from "../../components/CommunityInvitesLeaderTab";
+import CommunityInvitesTab from "../../components/CommunityInvitesTab";
 import CommunityProfile from "../../components/CommunityProfile";
 import CommunitySelectDropdown from "../../components/CommunitySelectDropdown";
 import FloatingChatPanel from "../../components/FloatingChatpanel";
@@ -43,13 +43,11 @@ const TAB_DISPLAY_NAMES = {
   invites: "Invites",
 } satisfies Partial<Record<Tab, string>>;
 
-const SHOWN_TABS = {
-  leader: ["activity", "members", "invites"],
-  member: ["activity", "members"],
-} as const satisfies Record<
-  "leader" | "member",
-  (keyof typeof TAB_DISPLAY_NAMES)[]
->;
+const SHOWN_TABS = [
+  "activity",
+  "members",
+  "invites",
+] as const satisfies (keyof typeof TAB_DISPLAY_NAMES)[];
 
 const CURRENT_ACTION_WINDOW_MS = milliseconds({ days: 3 });
 
@@ -187,8 +185,6 @@ const CommunityPage = () => {
     onDeleted: handleDeleted,
   });
 
-  const tabs = SHOWN_TABS[amLeader ? "leader" : "member"];
-
   const isLargeScreen = useMediaQuery("(min-width: 1250px)");
 
   const completionData = useMemo<CompletionData>(() => {
@@ -316,7 +312,7 @@ const CommunityPage = () => {
                 </div>
                 <div className="mt-4 flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-2 transition-none">
                   <div className="flex flex-row flex-wrap gap-2">
-                    {tabs.map((m) => (
+                    {SHOWN_TABS.map((m) => (
                       <PillTab
                         key={m}
                         number={
@@ -384,10 +380,10 @@ const CommunityPage = () => {
               )}
               {tab === "groups" && groupManagementPage}
               {tab === "invites" && (
-                <CommunityInvitesLeaderTab
-                  communityId={community.id}
-                  existingMembers={community.users}
-                  setInviteNotifCount={() => {}}
+                <CommunityInvitesTab
+                  key={community.id}
+                  community={community}
+                  amLeader={amLeader ?? false}
                 />
               )}
               <BottomSpacer />

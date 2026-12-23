@@ -154,10 +154,15 @@ export class ShareUrlsService {
     return shareUrl;
   }
 
-  async getOrCreateForInvite(owner: ShareUrlOwner): Promise<ShareUrl> {
+  /** An owner has one lasting link per assignment, and one that names none. */
+  async getOrCreateForInvite(
+    owner: ShareUrlOwner,
+    inviteAssignment?: StoredInviteAssignment,
+  ): Promise<ShareUrl> {
     return getOrCreateShareUrl(this.shareUrlRepository.manager, {
       kind: ShareUrlKind.Invite,
       owner,
+      inviteAssignment,
     });
   }
 
@@ -215,6 +220,20 @@ export class ShareUrlsService {
       shareUrl,
       signupCount: countsByShareUrlId.get(shareUrl.id) ?? 0,
     }));
+  }
+
+  /** Signups through the member's lasting per-group links. */
+  async countGroupLinkSignups(userId: number): Promise<number> {
+    return this.userRepository.count({
+      where: {
+        referredByShareUrl: {
+          userId,
+          kind: ShareUrlKind.Invite,
+          duplicate: false,
+          inviteAssignmentKind: Not(IsNull()),
+        },
+      },
+    });
   }
 
   async findForOwner(owner: ShareUrlOwner): Promise<ShareUrlWithSignupCount[]> {

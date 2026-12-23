@@ -83,12 +83,9 @@ export default function GroupsScreen() {
 
   const tabs: Tab[] = amLeader
     ? ["activity", "members", "invites", "settings"]
-    : ["activity", "members"];
+    : ["activity", "members", "invites"];
 
   useEffect(() => {
-    if (tab === "invites" && !amLeader) {
-      setTab("activity");
-    }
     if (tab === "settings" && !amLeader) {
       setTab("activity");
     }
@@ -257,10 +254,11 @@ export default function GroupsScreen() {
               amLeader={amLeader}
             />
           )}
-          {tab === "invites" && amLeader && (
+          {tab === "invites" && (
             <GroupInvitesTab
               key={selectedCommunity.id}
-              communityId={selectedCommunity.id}
+              community={selectedCommunity}
+              amLeader={amLeader}
               onRefresh={onRefresh}
               refreshing={refreshing}
             />
