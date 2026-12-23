@@ -6,7 +6,6 @@ import type { ActionWithAwayStatus } from "@alliance/shared/lib/actionUtils";
 import * as analyticsModule from "@alliance/shared/lib/analytics";
 import { DrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { queryKeys } from "@alliance/shared/lib/queryKeys";
-import { TaskFlowReturnProvider } from "@alliance/shared/lib/TaskFlowReturnContext";
 import {
   makeAction,
   makeEvent,
@@ -95,9 +94,7 @@ const renderHomePage = (page = <HomePage />, queryClient = new QueryClient()) =>
           })}
         >
           <SiteAppProvider>
-            <ToastProvider>
-              <TaskFlowReturnProvider>{page}</TaskFlowReturnProvider>
-            </ToastProvider>
+            <ToastProvider>{page}</ToastProvider>
           </SiteAppProvider>
         </AuthContext.Provider>
       </MemoryRouter>

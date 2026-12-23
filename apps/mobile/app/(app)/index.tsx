@@ -22,7 +22,6 @@ import {
   useHomePageActions,
 } from "@alliance/shared/lib/homePage";
 import { getTaskDismissInfo } from "@alliance/shared/lib/largeActionCard";
-import { useTopOnReturnHome } from "@alliance/shared/lib/TaskFlowReturnContext";
 import { useInvalidateHomeActionUpdates } from "@alliance/shared/lib/useActionUpdates";
 import { useBoundedIndex } from "@alliance/shared/lib/useBoundedIndex";
 import { useUnreadGeneralUpdates } from "@alliance/shared/lib/useGeneralUpdates";
@@ -195,8 +194,6 @@ export default function HomeScreen() {
     scrollViewRef.current?.scrollTo({ y: 0, animated: false });
     legendListRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, []);
-
-  useTopOnReturnHome(scrollToTop);
 
   const handleSubmitSuccess = useCallback(() => {
     refetch();
