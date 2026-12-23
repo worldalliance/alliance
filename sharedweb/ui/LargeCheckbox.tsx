@@ -17,7 +17,7 @@ const LargeCheckbox: React.FC<LargeCheckboxProps> = ({
     <label className={cn("flex items-center", disabled && "opacity-50")}>
       <input
         type="checkbox"
-        className="w-5 h-5 accent-black cursor-pointer disabled:cursor-not-allowed"
+        className="w-5 h-5 cursor-pointer disabled:cursor-not-allowed"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}

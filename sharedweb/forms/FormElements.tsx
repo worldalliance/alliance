@@ -110,12 +110,16 @@ export function FormElements({
           fieldErrors={fieldErrors}
           responseHiddenFromOthers={isOutputField && !sharePublicly}
         />
-        <OutputPublicToggle
-          field={field}
-          sharePublicly={sharePublicly}
-          disabled={readOnly}
-          onChange={(nextPublic) => form.setPublicAnswer(field.id, nextPublic)}
-        />
+        {!form.schema.askSharingOnCompletion && (
+          <OutputPublicToggle
+            field={field}
+            sharePublicly={sharePublicly}
+            disabled={readOnly}
+            onChange={(nextPublic) =>
+              form.setPublicAnswer(field.id, nextPublic)
+            }
+          />
+        )}
       </>
     );
   };

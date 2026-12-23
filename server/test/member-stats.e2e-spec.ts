@@ -1,5 +1,10 @@
 import { ActionActivityType } from "@alliance/common/actionActivity";
-import { MemberStat } from "@alliance/common/forms/member-stats";
+import type { FormSchema } from "@alliance/common/forms/form-schema";
+import {
+  MemberStat,
+  type MemberStatsPeriod,
+} from "@alliance/common/forms/member-stats";
+import { JwtService } from "@nestjs/jwt";
 import request from "supertest";
 import { ActionActivityService } from "../src/actions/action-activity.service";
 import { ActionStatus } from "../src/actions/entities/action-event.entity";
@@ -12,7 +17,12 @@ import {
   type CohortDecisionFixtures,
   saveLiveCohortDecisions,
 } from "./cohort-decision-fixtures";
-import { closeTestApp, createTestApp, TestContext } from "./e2e-test-utils";
+import {
+  closeTestApp,
+  createTestApp,
+  signAccessToken,
+  TestContext,
+} from "./e2e-test-utils";
 
 describe("Member stats (e2e)", () => {
   let ctx: TestContext;
@@ -112,6 +122,7 @@ describe("Member stats (e2e)", () => {
       await ctx.app.get(MemberStatsService).computeForUser({
         userId: member.id,
         formId: null,
+        period: undefined,
       }),
     ).toEqual({
       [MemberStat.TasksCompleted]: 2,
@@ -153,9 +164,11 @@ describe("Member stats (e2e)", () => {
     await complete(reviewer.id, review.id);
 
     const stats = () =>
-      ctx.app
-        .get(MemberStatsService)
-        .computeForUser({ userId: member.id, formId: form.id });
+      ctx.app.get(MemberStatsService).computeForUser({
+        userId: member.id,
+        formId: form.id,
+        period: undefined,
+      });
     const before = await stats();
     expect(before).toEqual({
       [MemberStat.TasksCompleted]: 1,
@@ -167,6 +180,124 @@ describe("Member stats (e2e)", () => {
     await actions.update({ id: review.id }, { taskFormId: null });
   });
 
+  it("counts only tasks that opened within the period, both days included", async () => {
+    const signedAt = new Date("2026-01-01");
+    const [member, early, late] = await Promise.all([
+      createUser({ signedAt }),
+      createUser({ signedAt }),
+      createUser({ signedAt }),
+    ]);
+    const deadline = new Date("2026-03-20");
+    // 23:30 on March 10th and 00:30 on the 12th in Los Angeles.
+    const first = await createAction({
+      start: new Date("2026-03-11T06:30Z"),
+      deadline,
+    });
+    const last = await createAction({
+      start: new Date("2026-03-12T07:30Z"),
+      deadline,
+    });
+    await saveLiveCohortDecisions(ctx);
+    const complete = (userId: number, actionId: number) =>
+      record({ userId, actionId, type: ActionActivityType.USER_COMPLETED });
+    await complete(member.id, first.id);
+    await complete(member.id, last.id);
+    await complete(early.id, first.id);
+    await complete(late.id, last.id);
+
+    const completed = async (period: MemberStatsPeriod) => {
+      const stats = await ctx.app
+        .get(MemberStatsService)
+        .computeForUser({ userId: member.id, formId: null, period });
+      return [
+        stats[MemberStat.TasksCompleted],
+        stats[MemberStat.CoParticipants],
+      ];
+    };
+    expect(await completed({})).toEqual([2, 2]);
+    expect(await completed({ from: "2026-03-10", to: "2026-03-12" })).toEqual([
+      2, 2,
+    ]);
+    expect(await completed({ to: "2026-03-11" })).toEqual([1, 1]);
+    expect(await completed({ from: "2026-03-11" })).toEqual([1, 1]);
+    expect(await completed({ from: "2026-03-11", to: "2026-03-11" })).toEqual([
+      0, 0,
+    ]);
+  });
+
+  it("saves the stats, over the form's period, with a submitted response", async () => {
+    const member = await createUser({ signedAt: new Date("2026-01-01") });
+    const deadline = new Date("2026-03-20");
+    const before = await createAction({
+      start: new Date("2026-02-10T20:00Z"),
+      deadline,
+    });
+    const within = await createAction({
+      start: new Date("2026-03-10T20:00Z"),
+      deadline,
+    });
+    const review = await createAction({
+      start: addDays(now, -2),
+      deadline: addDays(now, 5),
+    });
+    await saveLiveCohortDecisions(ctx);
+    for (const { id } of [before, within]) {
+      await record({
+        userId: member.id,
+        actionId: id,
+        type: ActionActivityType.USER_COMPLETED,
+      });
+    }
+    const schema: FormSchema = {
+      pages: [
+        {
+          id: "p1",
+          fields: [
+            { id: "why", type: "input", kind: "textarea", label: "Why" },
+          ],
+        },
+      ],
+      outputViews: [],
+      variables: [
+        {
+          name: "done",
+          inputs: {
+            done: { kind: "memberStat", stat: MemberStat.TasksCompleted },
+          },
+          formula: "done",
+        },
+      ],
+      memberStatsPeriod: { from: "2026-03-01" },
+    };
+    const { body: form } = await request(ctx.app.getHttpServer())
+      .post("/tasks/createForm")
+      .set("Authorization", `Bearer ${ctx.adminAccessToken}`)
+      .send({ title: "Review", schema })
+      .expect(201);
+    const actions = ctx.dataSource.getRepository(Action);
+    await actions.update({ id: review.id }, { taskFormId: form.id });
+
+    const { body: response } = await request(ctx.app.getHttpServer())
+      .post(`/tasks/submitForm/${form.id}`)
+      .set(
+        "Authorization",
+        `Bearer ${signAccessToken(ctx.app.get(JwtService), member)}`,
+      )
+      .send({
+        answers: { why: "Because" },
+        formSnapshotId: form.formSnapshotId,
+        actionId: review.id,
+        deviceType: "desktop",
+      })
+      .expect(201);
+    expect(response.memberStats).toEqual({
+      [MemberStat.TasksCompleted]: 1,
+      [MemberStat.TasksAssigned]: 1,
+      [MemberStat.CoParticipants]: 0,
+    });
+    await actions.update({ id: review.id }, { taskFormId: null });
+  });
+
   it("gives a new member zeros", async () => {
     const member = await createUser({ signedAt: addDays(now, -1) });
 
@@ -174,6 +305,7 @@ describe("Member stats (e2e)", () => {
       await ctx.app.get(MemberStatsService).computeForUser({
         userId: member.id,
         formId: null,
+        period: undefined,
       }),
     ).toEqual({
       [MemberStat.TasksCompleted]: 0,

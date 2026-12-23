@@ -27,6 +27,10 @@ import {
   type FormulaChoices,
 } from "@alliance/common/forms/formula-choices";
 import {
+  readSavedMemberStats,
+  type SavedMemberStats,
+} from "@alliance/common/forms/member-stats";
+import {
   assignedRowSchema,
   type AssignedRow,
 } from "@alliance/common/forms/row-list-schema";
@@ -131,6 +135,16 @@ export function parseFormulaChoices(value: unknown): FormulaChoices {
   if (R.isFailure(read)) {
     console.error("Saved formula choices are unreadable", read.error, value);
     return {};
+  }
+  return read.value;
+}
+
+/** A form response's saved `memberStats`. Ones that won't read count as none. */
+export function parseSavedMemberStats(value: unknown): SavedMemberStats | null {
+  const read = readSavedMemberStats(value);
+  if (R.isFailure(read)) {
+    console.error("Saved member stats are unreadable", read.error, value);
+    return null;
   }
   return read.value;
 }

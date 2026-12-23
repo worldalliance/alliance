@@ -26,6 +26,7 @@ import { Field, FormSection } from "../../../../ui/templates/Form";
 import { FormulaEditor } from "./FormulaEditor";
 import { FormulaResult } from "./formulaResult";
 import { useFormulaSources } from "./FormulaSourcesContext";
+import type { MemberStatsPeriodEdit } from "./MemberStatsPeriodFields";
 import { SharedOutputVariableWarning } from "./SharedOutputVariableWarning";
 import { inputForField } from "./useFormulaEditor";
 import { answerHelp } from "./variableInputHelp";
@@ -101,6 +102,7 @@ type FormulaSectionProps = {
   variable: FormVariable;
   allVariables: FormVariable[];
   sources: InputSources;
+  memberStatsPeriod: MemberStatsPeriodEdit;
   onChange: (next: FormVariable) => void;
   onRemove: () => void;
 };
@@ -109,6 +111,7 @@ function FormulaSection({
   variable,
   allVariables,
   sources,
+  memberStatsPeriod,
   onChange,
   onRemove,
 }: FormulaSectionProps) {
@@ -168,6 +171,7 @@ function FormulaSection({
         formula={variable}
         result={FormulaResult.Text}
         sources={sources}
+        memberStatsPeriod={memberStatsPeriod}
         onChange={(next) => onChange({ ...variable, ...next })}
       />
     </FormSection>
@@ -297,6 +301,11 @@ export function VariableBuilder({
             variable={variable}
             allVariables={variables}
             sources={sources}
+            memberStatsPeriod={{
+              period: schema.memberStatsPeriod,
+              onChange: (memberStatsPeriod) =>
+                onSchemaChange({ ...schema, memberStatsPeriod }),
+            }}
             onChange={(next) =>
               setVariables(
                 variables.map((current, i) => (i === index ? next : current)),

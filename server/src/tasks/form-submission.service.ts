@@ -7,6 +7,8 @@ import { ActionTaskKind } from "@alliance/common/actionTask";
 import { isFollowUpFormActive } from "@alliance/common/followUpForm";
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { koraWrapUpHasQuestions } from "@alliance/common/forms/kora-intro";
+import type { MemberStats } from "@alliance/common/forms/member-stats";
+import { readsMemberStats } from "@alliance/common/forms/variables";
 import {
   stripHiddenAnswers,
   type VisibilityValidatorResults,
@@ -31,6 +33,7 @@ import {
   FollowUpForm,
   parseFollowUpForm,
 } from "src/actions/entities/follow-up-form.entity";
+import { MemberStatsService } from "src/actions/member-stats.service";
 import { PrerequisiteProgressService } from "src/actions/prerequisite-progress.service";
 import { SingleMemberCohortService } from "src/actions/single-member-cohort.service";
 import { ContractService } from "src/contract/contract.service";
@@ -106,6 +109,7 @@ export class FormSubmissionService {
     private singleMemberCohortService: SingleMemberCohortService,
     private prerequisiteProgressService: PrerequisiteProgressService,
     private readonly formGroupChatService: FormGroupChatService,
+    private readonly memberStatsService: MemberStatsService,
   ) {}
 
   async submitForm(
@@ -241,6 +245,11 @@ export class FormSubmissionService {
         validatorResults,
         formulaChoices,
         assignedRow,
+        memberStats: await this.submittedMemberStats({
+          userId,
+          formId: form.id,
+          schema: submittedSchema,
+        }),
         user,
       });
 
@@ -344,6 +353,11 @@ export class FormSubmissionService {
         validatorResults,
         formulaChoices,
         assignedRow,
+        memberStats: await this.submittedMemberStats({
+          userId,
+          formId: form.id,
+          schema: submittedSchema,
+        }),
         user,
       });
 
@@ -417,6 +431,7 @@ export class FormSubmissionService {
         loadSources: async () => guestFormulaSources(schema),
       }),
       assignedRow: null,
+      memberStats: null,
       guestId,
     });
   }
@@ -470,6 +485,7 @@ export class FormSubmissionService {
             }),
         }),
         assignedRow,
+        memberStats: null,
         user,
       });
 
@@ -484,6 +500,22 @@ export class FormSubmissionService {
       isOutOfTime: withdrawal.outOfTime,
       isMoral: withdrawal.isMoral,
     });
+  }
+
+  /** Null for a form reading none, which skips counting them. */
+  private async submittedMemberStats(params: {
+    userId: number;
+    formId: number;
+    schema: FormSchema;
+  }): Promise<MemberStats | null> {
+    const { userId, formId, schema } = params;
+    return schema.variables?.some(readsMemberStats)
+      ? this.memberStatsService.computeForUser({
+          userId,
+          formId,
+          period: schema.memberStatsPeriod,
+        })
+      : null;
   }
 
   private getContractIdsSigned(

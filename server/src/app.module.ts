@@ -41,7 +41,6 @@ import { PosthogModule } from "./posthog/posthog.module";
 import { PushModule } from "./push/push.module";
 import { S3Module } from "./s3/s3.module";
 import { SearchModule } from "./search/search.module";
-import { ShareCardsModule } from "./share-cards/share-cards.module";
 import { ShareUrlsModule } from "./share-urls/share-urls.module";
 import { SuitePartitionsModule } from "./suite-partitions/suite-partitions.module";
 import { TasksModule } from "./tasks/tasks.module";
@@ -114,7 +113,6 @@ if (!("polyfilled" in Intl.DateTimeFormat)) {
     HostedDocsModule,
     CampaignModule,
     TasksModule,
-    ShareCardsModule,
     MmsModule,
     AnalyticsModule,
     MessagingModule,

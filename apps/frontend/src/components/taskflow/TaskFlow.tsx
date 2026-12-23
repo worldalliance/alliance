@@ -13,7 +13,7 @@ import {
   useFlowPosition,
   type FlowPositionStorage,
 } from "@alliance/shared/forms/useFlowPosition";
-import { usePrepareShareCard } from "@alliance/shared/forms/useShareCard";
+import { useOutputSharing } from "@alliance/shared/forms/useOutputSharing";
 import {
   FlowStage,
   TASK_FLOW_MODE_RULES,
@@ -47,7 +47,6 @@ import FlowPanel, { useFlowPanel } from "./FlowPanel";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowComplete, {
   COMPLETION_TONE,
-  CompletionPhase,
   useCompletionPhase,
 } from "./TaskFlowComplete";
 import TaskFlowHeader, {
@@ -136,8 +135,7 @@ export default function TaskFlow({
   } = useAuth();
   const menuSlot = useContext(CardMenuSlotContext);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { records, readOnly, withdraws, sharesCard } =
-    TASK_FLOW_MODE_RULES[mode];
+  const { records, readOnly, withdraws } = TASK_FLOW_MODE_RULES[mode];
   const withdraw = withdraws && !publicAction ? onAbandonAction : undefined;
 
   // Leaving through the nav or the browser's Back unmounts the flow before
@@ -162,6 +160,7 @@ export default function TaskFlow({
   const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
     null,
   );
+  const submittedResponse = savedResponse ?? completedFormResponse ?? null;
   const submit = async (data: SubmitFormDto) => {
     submitInFlight.current = true;
     try {
@@ -250,17 +249,13 @@ export default function TaskFlow({
   const [recoloring, setRecoloring] = useState(false);
   const shown = flow.stage !== FlowStage.Closed;
   const complete = flow.stage === FlowStage.Complete;
-  const shareCard =
-    isAuthenticated && sharesCard && form.schema.shareCard
-      ? { formId, card: form.schema.shareCard }
-      : null;
-  usePrepareShareCard({
-    shareCard,
-    filling: records && flow.stage === FlowStage.Screens,
+  const completionPhase = useCompletionPhase(complete);
+  const outputSharing = useOutputSharing({
+    schema: form.schema,
+    response: submittedResponse,
   });
-  const arrivalPhase = useCompletionPhase(complete);
-  // The share card's text isn't legible on green.
-  const completionPhase = shareCard ? CompletionPhase.Settled : arrivalPhase;
+  // A guest has no activity to share to.
+  const sharing = isAuthenticated ? outputSharing : null;
   const tone =
     complete && !recoloring
       ? COMPLETION_TONE[completionPhase]
@@ -330,12 +325,13 @@ export default function TaskFlow({
           <TaskFlowComplete
             schema={form.schema}
             submission={completionSubmission({
-              saved: savedResponse,
+              saved: submittedResponse,
               form,
               unsaved: records
                 ? null
                 : { formId, answers: flow.submittedAnswers ?? {} },
             })}
+            sharing={sharing}
             user={user}
             phase={completionPhase}
             fading={recoloring}
@@ -347,12 +343,7 @@ export default function TaskFlow({
                   : undefined,
               )
             }
-            onInvite={
-              isAuthenticated && !shareCard
-                ? () => navigate(href("/invites"))
-                : null
-            }
-            shareCard={shareCard}
+            onInvite={isAuthenticated ? () => navigate(href("/invites")) : null}
             onSignUp={
               !isAuthenticated && signupHref ? () => navigate(signupHref) : null
             }

@@ -42,9 +42,7 @@ describe("OutputBuilder", () => {
       completionSubtitle: "Welcome!",
     };
     renderBuilder(schema, { onSchemaChange });
-    const input = screen.getByLabelText<HTMLInputElement>(
-      "Completion screen subtitle",
-    );
+    const input = screen.getByLabelText<HTMLInputElement>("Caption");
     expect(input.value).toBe("Welcome!");
 
     fireEvent.change(input, { target: { value: "Welcome to the Alliance!" } });

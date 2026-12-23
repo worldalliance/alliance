@@ -1,4 +1,5 @@
 import type { FormSchema, FormValue } from "./form-schema";
+import { MemberStat } from "./member-stats";
 import { postedOutput, type SavedResponse } from "./posted-output";
 
 const schema: FormSchema = {
@@ -68,6 +69,7 @@ const response = (
   deviceType: undefined,
   formulaChoices: {},
   randomizationKey: undefined,
+  memberStats: { [MemberStat.TasksCompleted]: 18 },
 });
 
 const post = (
@@ -76,6 +78,28 @@ const post = (
 ) => postedOutput(response(answers, publicAnswers)).output;
 
 describe("postedOutput", () => {
+  it("shows the stats saved with the response", () => {
+    const withStats: FormSchema = {
+      ...schema,
+      variables: [
+        {
+          name: "org",
+          inputs: {
+            done: { kind: "memberStat", stat: MemberStat.TasksCompleted },
+          },
+          formula: 'done + " tasks"',
+        },
+      ],
+    };
+    const { output } = postedOutput({
+      ...response({ org: "GiveDirectly", vote: "yes" }, { vote: true }),
+      schema: withStats,
+    });
+    expect(output?.schema.outputViews[0].blocks[0]).toEqual(
+      expect.objectContaining({ text: "I donated to 18 tasks." }),
+    );
+  });
+
   it("posts the public answers the output view draws", () => {
     const output = post(
       { org: "GiveDirectly", vote: "yes" },

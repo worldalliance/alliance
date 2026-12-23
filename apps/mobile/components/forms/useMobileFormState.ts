@@ -356,6 +356,7 @@ export function useMobileFormState({
     user,
     activeUserKey,
     randomizationKey,
+    memberStats,
     userDefaultPublic,
     outputFieldDefaultPublic,
     unknownKind,

@@ -33,6 +33,7 @@ import { FormSubmissionService } from "./form-submission.service";
 import { FormSnapshotModule } from "./formsnapshot.module";
 import { KoraWrapUpController } from "./kora-wrap-up.controller";
 import { MemberVisibilityService } from "./member-visibility.service";
+import { OutputSharingController } from "./output-sharing.controller";
 import { TasksController } from "./tasks.controller";
 import { TasksService } from "./tasks.service";
 
@@ -66,6 +67,7 @@ import { TasksService } from "./tasks.service";
     TasksController,
     CustomValidatorController,
     KoraWrapUpController,
+    OutputSharingController,
   ],
   providers: [
     TasksService,

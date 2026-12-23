@@ -120,7 +120,9 @@ export default function ActionPage() {
   });
 
   const reloadTasks = useCallback(() => {
-    navigate(href("/actions/:id", { id: actionId.toString() }));
+    const path = href("/actions/:id", { id: actionId.toString() });
+    // Following a link off the success screen completes the task on the way out.
+    if (window.location.pathname === path) navigate(path);
   }, [actionId, navigate]);
   const handleTryOutTask = useCallback(() => {
     setInvitePopupDismissed(true);
