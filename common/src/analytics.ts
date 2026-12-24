@@ -107,6 +107,7 @@ export enum ExceptionEvent {
   ContentUnrenderable = "content_unrenderable",
   HandledPushTapsFailed = "handled_push_taps_failed",
   PartitionLaunchFailed = "partition_launch_failed",
+  StoredCohortUnreadable = "stored_cohort_unreadable",
 }
 
 export const SLACK_PROPERTY = "send_to_slack";
@@ -215,6 +216,7 @@ export const SEND_TO_SLACK: Record<AnalyticsEvent | ExceptionEvent, boolean> = {
   [ExceptionEvent.UnregisterDeviceFailed]: false,
   [ExceptionEvent.ContentNeedsNewerClient]: false,
   [ExceptionEvent.PartitionLaunchFailed]: true,
+  [ExceptionEvent.StoredCohortUnreadable]: true,
   // Its own PostHog destination posts it to Slack once per piece of content a
   // day (unrenderable-content-recovery REQUIREMENTS, Alerts for broken content).
   [ExceptionEvent.ContentUnrenderable]: false,

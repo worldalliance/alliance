@@ -2854,7 +2854,7 @@ export type AdminFollowUpFormDto = {
     formId: number;
     form?: FollowUpFormFormDto;
     /**
-     * Cohort expression tree defining who the form targets
+     * Cohort expression tree defining who the form targets, as stored: parse it, since it may be unreadable
      */
     cohortExpression: {
         [key: string]: unknown;
@@ -2979,7 +2979,7 @@ export type AdminActionListItemDto = {
     project?: ProjectDto | null;
     slug: string;
     /**
-     * Cohort expression tree defining who participates
+     * Cohort expression tree defining who participates, as stored: parse it, since it may be unreadable
      */
     cohortExpression: {
         [key: string]: unknown;
@@ -3151,7 +3151,7 @@ export type AdminActionDto = {
     project?: ProjectDto | null;
     slug: string;
     /**
-     * Cohort expression tree defining who participates
+     * Cohort expression tree defining who participates, as stored: parse it, since it may be unreadable
      */
     cohortExpression: {
         [key: string]: unknown;

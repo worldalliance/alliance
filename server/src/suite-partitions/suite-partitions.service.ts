@@ -13,6 +13,7 @@ import {
   parseAction,
   type ParsedAction,
 } from "src/actions/entities/action.entity";
+import { UnreadableCohort } from "src/actions/unreadable-cohort";
 import { lockUntilCommit } from "src/datasources/advisory-lock";
 import { formulaCatalog } from "src/formulas/formula-catalog";
 import {
@@ -83,6 +84,14 @@ export class SuitePartitionsService {
         throw new ConflictException("This suite is already partitioned.");
       }
       assertNotLaunched(actions);
+      const unreadable = actions.filter(
+        (action) => action.cohortExpression instanceof UnreadableCohort,
+      );
+      if (unreadable.length > 0) {
+        throw new BadRequestException(
+          `A partition replaces each action's own participants, and the cohort of ${unreadable.map((action) => `"${action.name}"`).join(", ")} can't be read. Fix its stored data first.`,
+        );
+      }
       const ruled = actions.filter(
         (action) =>
           action.cohortExpression !== null ||

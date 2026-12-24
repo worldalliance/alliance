@@ -20,6 +20,7 @@ import { CohortResolverService } from "./cohort-resolver.service";
 import { ActionCohortDecision } from "./entities/action-cohort-decision.entity";
 import { Action, loadedActionFormVariants } from "./entities/action.entity";
 import { CohortDecisionReason } from "./entities/cohort-decision-reason";
+import { readableCohort } from "./unreadable-cohort";
 
 @Injectable()
 export class CohortDivergenceService {
@@ -87,7 +88,7 @@ export class CohortDivergenceService {
         .map((row) => row.userId);
       if (nowIn.length === 0 && nowOut.length === 0) continue;
       const { actionIds, formIds } = collectCohortDependencies(
-        action.cohortExpression,
+        readableCohort(action.cohortExpression),
       );
       const bucket =
         actionIds.size + formIds.size > 0
@@ -139,7 +140,7 @@ export class CohortDivergenceService {
       checked += 1;
       const open = findUnawaitedOpenReferences({
         actionId: action.id,
-        expression: action.cohortExpression,
+        expression: readableCohort(action.cohortExpression),
         prerequisiteActionIds: action.prerequisiteActionIds,
         decidedAt: launch,
         actions: referenced,

@@ -1,4 +1,3 @@
-import { type CohortExpression } from "@alliance/common/cohort-expression";
 import {
   ApiProperty,
   ApiPropertyOptional,
@@ -14,6 +13,7 @@ import {
   FollowUpForm,
   type ParsedFollowUpForm,
 } from "../entities/follow-up-form.entity";
+import { rawCohort } from "../unreadable-cohort";
 
 /** A slug is an admin label, so members get the form without it. */
 export class FollowUpFormFormDto extends OmitType(Form, ["slug"]) {}
@@ -54,16 +54,17 @@ export class FollowUpFormDto extends PickType(FollowUpForm, [
  */
 export class AdminFollowUpFormDto extends FollowUpFormDto {
   @ApiProperty({
-    description: "Cohort expression tree defining who the form targets",
+    description:
+      "Cohort expression tree defining who the form targets, as stored: parse it, since it may be unreadable",
     nullable: true,
   })
   @IsOptional()
   @Type(() => Object)
-  cohortExpression: CohortExpression | null;
+  cohortExpression: unknown;
 
   constructor(followUpForm: ParsedFollowUpForm) {
     super(followUpForm);
-    this.cohortExpression = followUpForm.cohortExpression;
+    this.cohortExpression = rawCohort(followUpForm.cohortExpression);
   }
 }
 

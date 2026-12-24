@@ -115,6 +115,7 @@ import { ProjectsService } from "./projects.service";
 import { ReloadUsersJoinedWorker } from "./reload-users-joined.worker";
 import { SchemaWriteService } from "./schema-write.service";
 import { TaskBadgeService } from "./task-badge.service";
+import { UnreadableCohortReportService } from "./unreadable-cohort-report.service";
 import { WelcomeQueueService } from "./welcome-queue.service";
 
 @Module({
@@ -218,6 +219,7 @@ import { WelcomeQueueService } from "./welcome-queue.service";
     CohortDecisionWorker,
     TaskBadgeService,
     CohortDivergenceService,
+    UnreadableCohortReportService,
     CohortResolverService,
     FeedMembersService,
     GlobalFeedService,
