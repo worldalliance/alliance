@@ -106,8 +106,7 @@ export function ParticipationSection({
               emptyHint={
                 form.publicOnly
                   ? PUBLIC_ONLY_EMPTY_COHORT
-                  : partitioned &&
-                      form.visibilityMode !== "participating_groups"
+                  : partitioned
                     ? "The suite's partition decides who takes part."
                     : VISIBILITY_MODES[form.visibilityMode ?? "public"]
                         .emptyCohort
