@@ -1,4 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
+import { secondsInDay } from "date-fns/constants";
 import { ActionEvent } from "src/actions/entities/action-event.entity";
 import { ReminderGroupTimingMode } from "src/actions/entities/reminder-group.entity";
 import { assertReminderGroupSendable } from "./assert-reminder-group-sendable";
@@ -8,9 +9,16 @@ const event = Object.assign(new ActionEvent(), {
   date: new Date("2026-01-10T00:00:00Z"),
 });
 
+const launch = Object.assign(new ActionEvent(), {
+  id: 2,
+  date: new Date("2026-01-01T00:00:00Z"),
+});
+
 const group = (
   overrides: Partial<Parameters<typeof assertReminderGroupSendable>[0]>,
 ) => ({
+  id: 3,
+  memberActionEvent: launch,
   timingMode: ReminderGroupTimingMode.Absolute,
   deadlineEvent: event,
   timingAnchorEvent: null,
@@ -84,6 +92,40 @@ describe("assertReminderGroupSendable", () => {
         group({ timingMode, deadlineEvent: undefined }),
       ),
     ).not.toThrow();
+  });
+
+  it.each([
+    [
+      ReminderGroupTimingMode.Absolute,
+      { sendAtAbsolute: new Date("2025-12-31T23:59:59Z") },
+    ],
+    [
+      ReminderGroupTimingMode.FromDeadline,
+      { sendAtSecondsFromDeadline: 9 * secondsInDay + 1 },
+    ],
+    [
+      ReminderGroupTimingMode.WithinRange,
+      { send_range_start: new Date("2025-12-31T23:59:59Z") },
+    ],
+    [
+      ReminderGroupTimingMode.WithinRelativeRange,
+      { relative_range_start_seconds_from_deadline: 9 * secondsInDay + 1 },
+    ],
+  ])("rejects %s timing that starts before launch", (timingMode, early) => {
+    expect(() =>
+      assertReminderGroupSendable(group({ timingMode, ...early })),
+    ).toThrow("would send before the task launches");
+  });
+
+  it("checks launch against the anchor when one is set", () => {
+    expect(() =>
+      assertReminderGroupSendable(
+        group({
+          timingMode: ReminderGroupTimingMode.FromDeadline,
+          timingAnchorEvent: launch,
+        }),
+      ),
+    ).toThrow("would send before the task launches");
   });
 
   it("rejects a send range that starts after it ends", () => {
