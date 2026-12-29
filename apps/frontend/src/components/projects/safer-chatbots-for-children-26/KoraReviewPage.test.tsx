@@ -7,6 +7,11 @@ import type {
   KoraParticipantDto,
   KoraReviewStateDto,
 } from "@alliance/shared/client";
+import {
+  KORA_INTRO_BACK,
+  KORA_INTRO_PAGES,
+  koraIntroSeenKey,
+} from "@alliance/shared/lib/koraIntro";
 import { makeUser } from "@alliance/shared/lib/testFixtures";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { SiteAppProvider } from "@alliance/sharedweb/ui/SiteAppProvider";
@@ -18,8 +23,6 @@ import sampleTranscript from "../../../../../../kora-review/samples/transcript.j
 import { AuthContext } from "../../../lib/AuthContext";
 import { InviteSessionProvider } from "../../../site/invite/InviteSession";
 import { authValue } from "../../../testing/authValue";
-import { KORA_INTRO_BACK, koraIntroSeenKey } from "../../KoraActionIntro";
-import { KORA_INTRO_PAGES } from "../../koraIntroPages";
 import { REVIEW_COPY } from "./copy";
 import KoraReviewPage from "./KoraReviewPage";
 

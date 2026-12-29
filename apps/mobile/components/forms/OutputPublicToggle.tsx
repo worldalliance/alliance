@@ -10,12 +10,10 @@ export function PublicToggleCheckbox({
   toggle,
   disabled,
   onChange,
-  onGreen = false,
 }: {
   toggle: PublicToggle;
   disabled: boolean;
   onChange: (sharePublicly: boolean) => void;
-  onGreen?: boolean;
 }) {
   return (
     <View className="mt-2">
@@ -25,7 +23,6 @@ export function PublicToggleCheckbox({
         onChange={(next) => onChange(toggle.sharePubliclyWhen(next))}
         label={toggle.label}
         size={CheckboxSize.Compact}
-        onGreen={onGreen}
       />
     </View>
   );

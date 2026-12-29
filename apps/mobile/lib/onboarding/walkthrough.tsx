@@ -210,6 +210,19 @@ export function useWalkthroughScroll() {
   };
 }
 
+/** Keeps a copy of a page, such as a preview, from registering with the walkthrough in place of the page. */
+export function WithoutWalkthrough({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <WalkthroughContext.Provider value={null}>
+      {children}
+    </WalkthroughContext.Provider>
+  );
+}
+
 /**
  * Reports the tab bar's height, so the walkthrough's own controls clear it
  * rather than covering the navigation a step is pointing at.

@@ -17,6 +17,7 @@ import {
   selectFeedActivity,
   selectForumComment,
 } from "./activityStore";
+import { failedToLoad } from "./failedToLoad";
 import { useLikeActivity, useLikeForumComment } from "./useFeedLikes";
 import { useStoreState } from "./useStoreState";
 
@@ -145,14 +146,7 @@ export const useFeedQuery = (params: {
     [state],
   );
 
-  const {
-    data: items = NO_ITEMS,
-    isLoading: loading,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-  } = useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam, signal }) =>
       loadFeedPage({
@@ -167,13 +161,27 @@ export const useFeedQuery = (params: {
     select,
     enabled,
   });
+  const {
+    data: items = NO_ITEMS,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isRefetching,
+    isFetchNextPageError,
+  } = query;
 
   return {
-    loading,
+    /** Waiting for the first page, even offline. Stays false once that has failed, while it is tried again. */
+    loading: enabled !== false && query.isPending && !failedToLoad(query),
     items,
     handleLikeActivity: useLikeActivity(),
     handleLikeForumComment: useLikeForumComment(),
-    fetchNextPage,
+    fetchNextPage: async () => {
+      // A page pulled during a refetch would cancel it and follow the stale one.
+      if (isRefetching) await refetch({ cancelRefetch: false });
+      await fetchNextPage({ cancelRefetch: false });
+    },
     // A failed page stops pagination until a refetch, so a caller that pulls
     // whenever nothing is loading can't request it in a loop.
     hasNextPage: hasNextPage && !isFetchNextPageError,

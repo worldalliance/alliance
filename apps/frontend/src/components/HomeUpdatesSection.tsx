@@ -1,4 +1,5 @@
 import type { ActionUpdateDto } from "@alliance/shared/client";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
 import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { useHomeActionUpdates } from "@alliance/shared/lib/useActionUpdates";
 import type { ReactNode } from "react";
@@ -21,6 +22,7 @@ export default function HomeUpdatesSection({
   const { query, isNew, markOpened } = useHomeActionUpdates();
   const updates = query.data ?? NO_UPDATES;
   const failed = failedToLoad(query);
+  useHoldsDrawnCopy(query.data === undefined && !failed);
 
   return (
     <section aria-label="Project updates" className="flex flex-col">

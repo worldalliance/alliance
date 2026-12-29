@@ -236,7 +236,7 @@ describe("submitFollowUp", () => {
         aggregateViews: client.getQueryState(
           queryKeys.taskFormAggregateViews(8),
         )?.isInvalidated,
-        homeFeed: client.getQueryData(homeFeedKey) === undefined,
+        homeFeed: client.getQueryState(homeFeedKey)?.isInvalidated,
         activities: client.getQueryState(activitiesKey)?.isInvalidated,
       }),
     };

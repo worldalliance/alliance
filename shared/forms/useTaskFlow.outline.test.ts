@@ -162,6 +162,7 @@ describe("useTaskFlow outline", () => {
     params.form = {
       ...params.form,
       draftFailed: false,
+      currentUserLocationLoading: false,
       visiblePageIndices: [0, 1],
     };
     act(() => hook.rerender());

@@ -7,8 +7,10 @@ import {
   withdrawFromAction,
 } from "@alliance/shared/lib/copy";
 import { KORA_ACTION_COPY } from "@alliance/shared/lib/koraAction";
+import { queryKeys } from "@alliance/shared/lib/queryKeys";
 import { makeAction, makeViewer } from "@alliance/shared/lib/testFixtures";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { END_CARD_NAME } from "@alliance/shared/lib/useNextTask";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "bun:test";
 import {
   action,
@@ -16,6 +18,7 @@ import {
   beginButton,
   completedAction,
   kora,
+  nextTask,
   renderTask,
   SENTENCE,
   serveKoraTask,
@@ -61,6 +64,14 @@ test("stays open when the action completes behind it, and leaves with it on clos
   );
 });
 
+test("starts closed on another review's page rather than carrying the open one over", async () => {
+  const { show } = renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  show({ ...action, id: action.id + 1 });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
 const withdrawOutOfTime = async () => {
   await screen.findByRole("heading", { name: withdrawalOptions });
   fireEvent.click(screen.getByRole("button", { name: /more than 15 minutes/ }));
@@ -90,6 +101,19 @@ test("withdraws from inside the review, closing it", async () => {
   await waitFor(() => expect(document.querySelector(".kr-app")).toBeNull());
 });
 
+test("withdraws from a review the member swiped into, back to their tasks", async () => {
+  renderTask(action, { path: `/actions/${action.id}`, continuing: true });
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  fireEvent.click(
+    screen.getAllByRole("button", { name: withdrawFromAction })[0]!,
+  );
+  await withdrawOutOfTime();
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+  );
+  expect(kora.withdrawn).toBe(1);
+});
+
 test("says so when a withdrawal fails, and stays", async () => {
   kora.withdrawRefused = true;
   renderTask(action);
@@ -100,27 +124,193 @@ test("says so when a withdrawal fails, and stays", async () => {
   expect(kora.withdrawn).toBe(0);
 });
 
-test("says the task is complete, and leads back to the tasks", async () => {
+test("says the task is complete, and closes onto the page the member was on", async () => {
   kora.phase = KoraReviewPhase.Finished;
   renderTask(action);
   await begin();
   await screen.findByRole("heading", { name: taskFlow.complete });
   expect(screen.queryByRole("button", { name: /review more/i })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.done }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
+test.each([
+  { name: taskFlow.inviteFriend, leads: "/invites" },
+  { name: taskFlow.taskDetails, leads: `/actions/${action.id}` },
+])(
+  "leads from the completion screen's header by $name to $leads, with no progress bar",
+  async ({ name, leads }) => {
+    kora.phase = KoraReviewPhase.Finished;
+    renderTask(action);
+    await begin();
+    await screen.findByRole("heading", { name: taskFlow.complete });
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    const link = screen.getByRole("link", { name });
+    expect(link.getAttribute("href")).toBe(leads);
+    expect(link.title).toBe(name);
+    fireEvent.click(link);
+    await waitFor(() =>
+      expect(screen.getByTestId("where").textContent).toBe(leads),
+    );
+  },
+);
+
+test("leaves the completion screen as it is when its details open in another tab", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  renderTask(action);
+  await begin();
+  fireEvent.click(
+    await screen.findByRole("link", { name: taskFlow.taskDetails }),
+    { metaKey: true },
+  );
+  await act(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.getByTestId("where").textContent).toBe("/start");
+});
+
+test("goes where the member went last when they press two header buttons in a row", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  renderTask(action);
+  await begin();
+  fireEvent.click(
+    await screen.findByRole("link", { name: taskFlow.taskDetails }),
+  );
+  fireEvent.click(screen.getByRole("link", { name: taskFlow.inviteFriend }));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+  expect(screen.getByTestId("where").textContent).toBe("/invites");
+});
+
+test("closes onto the task's page when its details are asked for there", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  const path = `/actions/${action.id}`;
+  renderTask(action, { path, continuing: true });
+  fireEvent.click(
+    await screen.findByRole("button", { name: taskFlow.taskDetails }),
+  );
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByTestId("where").textContent).toBe(path);
+});
+
+test("keeps the completion screen mounted as its card arrives", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  const list = Promise.withResolvers<Response>();
+  kora.todoReply = () => list.promise;
+  renderTask(action);
+  await begin();
+  const heading = await screen.findByRole("heading", {
+    name: taskFlow.complete,
+  });
+  list.resolve(Response.json([action]));
+  await screen.findByRole("button", { name: END_CARD_NAME });
+  expect(heading.isConnected).toBe(true);
+});
+
+test("offers the member's next task on the completion screen, and goes to it", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  kora.todo = [action, nextTask];
+  renderTask(action);
+  await begin();
+  const card = await screen.findByRole("button", {
+    name: `${taskFlow.nextTask}: ${nextTask.name}`,
+  });
+  fireEvent.click(card);
   await waitFor(() =>
-    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+    expect(screen.getByTestId("where").textContent).toBe(
+      `/actions/${nextTask.id}`,
+    ),
   );
 });
 
-test("says when there is nothing to review, and leads back to the tasks", async () => {
+test.each([
+  ["the task list", () => (kora.todoRefused = true)],
+  [
+    "the next task's form",
+    () => (kora.todo = [action, { ...nextTask, taskFormId: 99 }]),
+  ],
+  [
+    "the next task's details",
+    () => {
+      kora.todo = [action, nextTask];
+      kora.nextDetailsRefused = true;
+    },
+  ],
+])(
+  "makes Done the main button, with no card, when %s can't load",
+  async (_part, refuse) => {
+    kora.phase = KoraReviewPhase.Finished;
+    refuse();
+    renderTask(action);
+    await begin();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: taskFlow.done }).className,
+      ).toContain("bg-black"),
+    );
+    expect(
+      screen.queryByRole("button", { name: new RegExp(taskFlow.nextTask) }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: END_CARD_NAME })).toBeNull();
+  },
+);
+
+test("shows the end card when no task is left, which goes to the tasks page", async () => {
+  kora.phase = KoraReviewPhase.Finished;
+  kora.todo = [action];
+  renderTask(action);
+  await begin();
+  fireEvent.click(await screen.findByRole("button", { name: END_CARD_NAME }));
+  await waitFor(() =>
+    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+  );
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("offers a task assigned while the member was reviewing", async () => {
+  kora.todo = [action];
+  const { queryClient } = renderTask(action);
+  await begin();
+  await waitFor(() => expect(document.querySelector(".kr-app")).not.toBeNull());
+  kora.todo = [action, nextTask];
+  kora.phase = KoraReviewPhase.Finished;
+  await act(() =>
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.koraActionReview(action.id),
+    }),
+  );
+  await screen.findByRole("button", {
+    name: `${taskFlow.nextTask}: ${nextTask.name}`,
+  });
+});
+
+test.each(["X", "Escape"])(
+  "closes a review the member swiped into back to their tasks with its %s",
+  async (control) => {
+    renderTask(action, { path: `/actions/${action.id}`, continuing: true });
+    await waitFor(() =>
+      expect(document.querySelector(".kr-app")).not.toBeNull(),
+    );
+    if (control === "Escape") {
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    } else {
+      fireEvent.click(
+        screen.getAllByRole("button", { name: taskFlow.closeTask })[0]!,
+      );
+    }
+    await waitFor(() =>
+      expect(screen.getByTestId("where").textContent).toBe("/tasks"),
+    );
+  },
+);
+
+test("says when there is nothing to review, and closes onto the page the member was on", async () => {
   kora.phase = KoraReviewPhase.NoneLeft;
   renderTask(action);
   await begin();
   await screen.findByText(KORA_ACTION_COPY.noneLeft);
-  fireEvent.click(screen.getByRole("button", { name: taskFlow.viewTasks }));
-  await waitFor(() =>
-    expect(screen.getByTestId("where").textContent).toBe("/tasks"),
-  );
+  fireEvent.click(screen.getByRole("button", { name: taskFlow.done }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByTestId("where").textContent).toBe("/start");
 });
 
 test("shows the output once the action is complete, offering no more and no choice of who sees it", async () => {
@@ -155,7 +345,7 @@ test("ends an extra review on the completion screen, without saying the task fou
   );
   await screen.findByRole("heading", { name: taskFlow.complete });
   expect(screen.queryByText(KORA_ACTION_COPY.noneLeft)).toBeNull();
-  screen.getByRole("button", { name: taskFlow.viewTasks });
+  screen.getByRole("button", { name: taskFlow.done });
 });
 
 test("offers more reviews on a completed task while there are some, reviewing them in the task's panel", async () => {

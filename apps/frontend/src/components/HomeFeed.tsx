@@ -1,10 +1,9 @@
-import useHomeFeed from "@alliance/shared/lib/useHomeFeed";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import useHomeFeed, { HOME_FEED } from "@alliance/shared/lib/useHomeFeed";
 import Spinner from "@alliance/sharedweb/ui/Spinner";
 import { useInfiniteScrollSentinel } from "../hooks/useInfiniteScrollSentinel";
 import FeedItems from "./FeedItems";
 import HomeSectionHeading from "./HomeSectionHeading";
-
-const LIMIT = 5;
 
 const HomeFeed = () => {
   const {
@@ -15,10 +14,9 @@ const HomeFeed = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useHomeFeed({
-    comments: true,
-    limit: LIMIT,
-  });
+  } = useHomeFeed(HOME_FEED);
+
+  useHoldsDrawnCopy(loading);
 
   const sentinelRef = useInfiniteScrollSentinel({
     fetchNextPage,

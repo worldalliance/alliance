@@ -6,6 +6,8 @@ import type {
 } from "@alliance/shared/client/types.gen";
 import { formulaSourcesChanged } from "@alliance/shared/forms/formulaChoices";
 import { seedsFromMember } from "@alliance/shared/forms/useFormSchemaMaps";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import {
   followUpDraftStorageKey,
   followUpFormIntro,
@@ -39,11 +41,9 @@ export default function FollowUpFormPanel({
   const { user, loading: userLoading } = useAuth();
   const { success } = useToast();
 
-  const {
-    data: form,
-    error: formError,
-    isPending,
-  } = useTaskForm(followUpForm.formId);
+  const formQuery = useTaskForm(followUpForm.formId);
+  const { data: form, error: formError } = formQuery;
+  const loading = formQuery.isPending && !failedToLoad(formQuery);
   const { submitFollowUp } = useTaskFormSubmission();
 
   const handleSubmit = useCallback(
@@ -84,13 +84,17 @@ export default function FollowUpFormPanel({
   const schema = form?.schema as unknown as FormSchema | undefined;
   const waitsForUser = userLoading && !!schema && seedsFromMember(schema);
 
-  if (isPending || !form || !schema || waitsForUser) {
+  useHoldsDrawnCopy(loading || waitsForUser);
+
+  if (loading || !form || !schema || waitsForUser) {
     return (
       <div className="flex flex-col justify-center items-center p-6 border border-zinc-200 rounded-md">
-        {isPending || waitsForUser ? (
+        {loading || waitsForUser ? (
           <Spinner />
         ) : (
-          <p className="text-red-500">{formError?.message}</p>
+          <p className="text-red-500">
+            {formError?.message ?? "Error loading form"}
+          </p>
         )}
       </div>
     );

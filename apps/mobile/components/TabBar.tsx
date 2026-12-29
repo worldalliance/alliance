@@ -114,15 +114,19 @@ function AnimatedTabButton({
 }
 
 export default function TabBar({
+  pathname: shownPathname,
   onLayout,
 }: {
+  /** The page to show the bar for, where that isn't the app's own. */
+  pathname?: string;
   onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const compactTabBar = windowWidth <= 375;
   const iconSize = compactTabBar ? 22 : 26;
 
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  const pathname = shownPathname ?? currentPathname;
   const reportChromeBottom = useReportChromeBottom();
   const insets = useSafeAreaInsets();
   const router = useRouter();

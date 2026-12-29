@@ -14,10 +14,12 @@ import { taskFlowMode } from "@alliance/shared/forms/useTaskFlow";
 import {
   formAlreadySubmitted,
   memberActionDeadlinePassed,
-  type ActionWithdrawal,
+  type WithdrawFromAction,
 } from "@alliance/shared/lib/actionTaskPanel";
 import { captureException } from "@alliance/shared/lib/analytics";
 import { noop } from "@alliance/shared/lib/constants";
+import { useHoldsDrawnCopy } from "@alliance/shared/lib/drawnCopy";
+import { failedToLoad } from "@alliance/shared/lib/failedToLoad";
 import { useLinkedGuestDraft } from "@alliance/shared/lib/useLinkedGuestDraft";
 import { useTaskForm } from "@alliance/shared/lib/useTaskForm";
 import { useTaskFormSubmission } from "@alliance/shared/lib/useTaskFormSubmission";
@@ -34,7 +36,7 @@ interface ActionTaskPanelFormProps {
   taskFormId: number;
   onCompleteAction: (() => void) | null;
   onFormStarted: () => void;
-  onAbandonAction?: (withdrawal: ActionWithdrawal) => void;
+  onAbandonAction?: WithdrawFromAction;
   onDeadlinePassed: () => void;
   card?: boolean;
   action: ActionDto;
@@ -73,11 +75,10 @@ const ActionTaskPanelForm = ({
   } = useAuth();
   const actionId = action.id;
   const { submit, recordCompleted } = useTaskFormSubmission();
-  const {
-    data: form,
-    error: formError,
-    isPending,
-  } = useTaskForm(taskFormId, { enabled: !formResponse });
+  const formQuery = useTaskForm(taskFormId, { enabled: !formResponse });
+  const { data: form, error: formError } = formQuery;
+  const formLoading = formQuery.isPending && !failedToLoad(formQuery);
+  useHoldsDrawnCopy(!formResponse && (formLoading || authLoading));
 
   const draftEnabled =
     !formResponse && !disabled && !publicAction && !preview && isAuthenticated;
@@ -208,7 +209,7 @@ const ActionTaskPanelForm = ({
   const waitsForUser = authLoading && !!schema && seedsFromMember(schema);
 
   if (!form || !schema || waitsForUser) {
-    if (isPending || waitsForUser) {
+    if (formLoading || waitsForUser) {
       return (
         <div
           className={cn(

@@ -82,3 +82,29 @@ it("leaves the panel alone under reduced motion", async () => {
   expect(panel.style.clipPath).toBe("");
   expect(panel.style.opacity).toBe("");
 });
+
+it("fades the panel in where it stands when it opens in place of another task's", () => {
+  prefersReducedMotion(false);
+  const origin = document.createElement("div");
+  const anchor = document.createElement("div");
+  origin.append(anchor);
+  const panel = document.createElement("div");
+  const opacityAtLayout: string[] = [];
+  panel.getBoundingClientRect = () => {
+    opacityAtLayout.push(panel.style.opacity);
+    return new DOMRect();
+  };
+  const opensInPlace = { current: true };
+  const hook = renderHook(() =>
+    useExpandingPanel({ current: anchor }, opensInPlace),
+  );
+
+  hook.result.current.panelRef(panel);
+  hook.result.current.panelRef(null);
+  hook.result.current.panelRef(panel);
+  expect(opacityAtLayout).toEqual(["0", "0"]);
+  expect(panel.style.opacity).toBe("1");
+  expect(panel.style.transition).toContain("opacity");
+  expect(panel.style.clipPath).toBe("");
+  expect(opensInPlace.current).toBe(false);
+});

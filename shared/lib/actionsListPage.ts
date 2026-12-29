@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { createContext, useCallback, useContext } from "react";
 // eslint-disable-next-line api-client/named-hooks-only -- the TanStack hooks in this file own these calls
 import {
   ActionDto,
@@ -14,7 +14,11 @@ import {
   actionsFindAllLoggedIn,
 } from "../client";
 import { ActionSource, actionStore, selectAction } from "./actionStore";
-import { FilterMode, hasViewerCompletedAction } from "./actionUtils";
+import {
+  FilterMode,
+  hasViewerCompletedAction,
+  withOptimisticRelation,
+} from "./actionUtils";
 import { thrownRefusalMessage } from "./hey-api";
 import { queryKeys } from "./queryKeys";
 import { currentSession } from "./sessionStores";
@@ -40,18 +44,34 @@ export const actionsQuery = queryOptions({
     }),
 });
 
+/**
+ * An action every task list read beneath shows as completed: the task whose
+ * completion screen draws a copy of a page, which records the completion
+ * only once that screen closes.
+ */
+export const ShownCompletedContext = createContext<number | null>(null);
+
 export const useActionsQuery = (options?: {
   refetchInterval?: (typeof actionsQuery)["refetchInterval"];
+  enabled?: boolean;
 }): UseQueryResult<ActionDto[], Error> => {
   const state = useStoreState(actionStore);
+  const shownCompleted = useContext(ShownCompletedContext);
   const select = useCallback(
-    (ids: number[]) => ids.map((id) => selectAction(state, id)),
-    [state],
+    (ids: number[]) =>
+      ids.map((id) => {
+        const action = selectAction(state, id);
+        return id === shownCompleted
+          ? withOptimisticRelation(action, "completed")
+          : action;
+      }),
+    [state, shownCompleted],
   );
   return useQuery({
     ...actionsQuery,
     select,
     refetchInterval: options?.refetchInterval,
+    enabled: options?.enabled,
   });
 };
 

@@ -4,10 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import NavbarTopBar from "./components/NavbarTopBar";
 import { AuthContext } from "./lib/AuthContext";
-import {
-  ImmersiveTone,
-  NavbarOptionsContext,
-} from "./lib/NavbarOptionsContext";
+import { NavbarOptionsContext } from "./lib/NavbarOptionsContext";
 import { NavbarMain } from "./navbar";
 import { testAuthUser } from "./stories/testData";
 import { authValue } from "./testing/authValue";
@@ -27,7 +24,7 @@ function renderChrome({ immersive }: { immersive: boolean }) {
         <AuthContext.Provider value={authValue({ user: testAuthUser })}>
           <NavbarOptionsContext.Provider
             value={{
-              options: { immersive, immersiveTone: ImmersiveTone.Plain },
+              options: { immersive },
               setOptions: () => {},
             }}
           >

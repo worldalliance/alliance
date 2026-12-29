@@ -1,9 +1,11 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { useFormSchemaMaps } from "@alliance/shared/forms/useFormSchemaMaps";
+import { DrawnCopy, DrawnCopyContext } from "@alliance/shared/lib/drawnCopy";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { memoryAsyncStorage } from "../../lib/memoryAsyncStorage";
 import { useFormDraftState } from "./useFormDraftState";
 
@@ -55,8 +57,14 @@ serveApi(
 const renderDraftState = ({
   timeZone = "UTC",
   syncDraftToServer = true,
-}: { timeZone?: string; syncDraftToServer?: boolean } = {}) =>
-  renderHook(
+  drawnCopy = null,
+}: {
+  timeZone?: string;
+  syncDraftToServer?: boolean;
+  drawnCopy?: DrawnCopy | null;
+} = {}) => {
+  const { wrapper: Queries } = queryWrapper();
+  return renderHook(
     ({ edited }) => {
       const maps = useFormSchemaMaps({
         schema,
@@ -75,8 +83,17 @@ const renderDraftState = ({
         edited,
       });
     },
-    { initialProps: { edited: false }, ...queryWrapper() },
+    {
+      initialProps: { edited: false },
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(
+          DrawnCopyContext.Provider,
+          { value: drawnCopy },
+          createElement(Queries, null, children),
+        ),
+    },
   );
+};
 
 const storedAnswers = async () =>
   JSON.parse((await AsyncStorage.getItem("form:1:key")) ?? "{}").formData;
@@ -140,4 +157,28 @@ it("reads another device's empty prefilled number as the member's current one", 
 
   await waitFor(() => expect(hook.result.current.formData.name).toBe("Server"));
   expect(hook.result.current.formData.phone).toBe("+14155552671");
+});
+
+it("restores the draft in a drawn copy of the form, and never saves over it", async () => {
+  const first = renderDraftState({ syncDraftToServer: false });
+  await waitFor(() => expect(first.result.current.draftSettled).toBe(true));
+  act(() =>
+    first.result.current.setFormData((prev) => ({ ...prev, name: "Saved" })),
+  );
+  await waitFor(async () =>
+    expect(await storedAnswers()).toEqual({ name: "Saved" }),
+  );
+  first.unmount();
+
+  const copy = renderDraftState({
+    syncDraftToServer: false,
+    drawnCopy: DrawnCopy.First,
+  });
+  await waitFor(() => expect(copy.result.current.formData.name).toBe("Saved"));
+  act(() =>
+    copy.result.current.setFormData((prev) => ({ ...prev, name: "Changed" })),
+  );
+  // Past the save's 300 ms debounce.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+  expect(await storedAnswers()).toEqual({ name: "Saved" });
 });
