@@ -94,7 +94,11 @@ export interface OutputPanes {
 export function OutputBuilder(props: OutputBuilderProps) {
   const panes = useOutputPanes({ ...props, active: true });
   return (
-    <Workspace navigator={panes.navigator} inspector={panes.inspector}>
+    <Workspace
+      labels={{ navigator: "Views", main: "Preview", inspector: "Settings" }}
+      navigator={panes.navigator}
+      inspector={panes.inspector}
+    >
       {panes.main}
     </Workspace>
   );

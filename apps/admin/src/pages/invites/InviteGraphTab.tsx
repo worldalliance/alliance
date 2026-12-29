@@ -258,6 +258,7 @@ export function InviteGraphTab() {
 
   return (
     <Workspace
+      labels={{ main: "Graph", inspector: "Selection and filters" }}
       toolbar={
         <WorkspaceToolbar>
           <p className="min-w-0 flex-1 text-fg-muted">

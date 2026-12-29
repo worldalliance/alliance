@@ -234,7 +234,7 @@ export default function EventLogPage() {
               events.isPlaceholderData && "opacity-60",
             )}
           >
-            <Table bleed className="min-w-3xl table-fixed">
+            <Table bleed className="min-w-4xl table-fixed">
               <TableHeader>
                 <TableRow>
                   <TableHead>Event</TableHead>

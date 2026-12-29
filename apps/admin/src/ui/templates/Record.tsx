@@ -1,8 +1,12 @@
-import { Fragment, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { Fragment, type ReactNode, useId, useState } from "react";
+import Button, { ButtonVariant } from "../Button";
+import { cn } from "../cn";
 
 /**
  * A Record's body: the main column, with the side panel at a fixed width on
- * its right. In a narrow frame the panel moves above the main column.
+ * its right. In a narrow frame it is above the main column, closed until asked
+ * for, so each tab opens on its own content.
  */
 export function RecordBody({
   side,
@@ -11,13 +15,37 @@ export function RecordBody({
   side: ReactNode;
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+  const sideId = useId();
   return (
     <div className="flex flex-1 flex-col @4xl:flex-row">
       <div className="flex min-w-0 flex-1 flex-col gap-section px-page pt-section pb-12">
         {children}
       </div>
       <aside className="order-first shrink-0 border-b border-line bg-canvas px-page py-card @4xl:order-none @4xl:px-6 @4xl:w-80 @4xl:border-b-0 @4xl:border-l">
-        {side}
+        <Button
+          variant={ButtonVariant.Default}
+          size="small"
+          className="@4xl:hidden"
+          aria-expanded={open}
+          aria-controls={sideId}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? "Hide details" : "Show details"}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "size-4 transition-transform duration-fast",
+              open && "rotate-180",
+            )}
+          />
+        </Button>
+        <div
+          id={sideId}
+          className={cn(open ? "@max-4xl:pt-4" : "@max-4xl:hidden")}
+        >
+          {side}
+        </div>
       </aside>
     </div>
   );

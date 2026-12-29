@@ -213,7 +213,7 @@ export function EntryFilters({
       <div
         role="group"
         aria-label="Joined"
-        className="flex items-center gap-1.5"
+        className="flex flex-wrap items-center gap-1.5"
       >
         <span className="text-fg-muted">Joined</span>
         <DateField

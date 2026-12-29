@@ -203,7 +203,7 @@ export default function TextareaWithHighlight({
         className={cn(
           "relative w-full resize-y",
           "rounded-md border border-line-control bg-transparent text-fg",
-          "text-body",
+          "text-body pointer-coarse:text-base",
           "px-3 py-2",
           "overflow-auto",
           "focus-ring",

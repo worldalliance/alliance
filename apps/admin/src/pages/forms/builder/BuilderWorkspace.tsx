@@ -170,6 +170,11 @@ function Panes() {
     >
       {(parts) => (
         <Workspace
+          labels={{
+            navigator: onOutputs ? "Views" : "Outline",
+            main: onOutputs ? "Preview" : "Form",
+            inspector: "Settings",
+          }}
           toolbar={<BuilderToolbar />}
           navigator={
             onOutputs ? (

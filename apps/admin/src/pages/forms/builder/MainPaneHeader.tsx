@@ -1,7 +1,11 @@
 import { JsonScopeKind } from "../../../lib/formJson";
 import { MoreMenu, type MoreMenuItem } from "../../../ui/MoreMenu";
 import { ViewSwitch } from "../../../ui/templates/List";
-import { PaneHeader } from "../../../ui/templates/Workspace";
+import {
+  PaneHeader,
+  useShowPane,
+  WorkspacePane,
+} from "../../../ui/templates/Workspace";
 import { useBuilder } from "./BuilderContext";
 import { HEADER_TRUNCATES } from "./paneHeader";
 import { HistoryControls } from "./save/HistoryControls";
@@ -39,6 +43,7 @@ export function MainPaneHeader({ title }: { title?: string }) {
     edits,
     props: { displayOnly, koraReview },
   } = builder;
+  const showPane = useShowPane();
   const pages = schema.pages;
   const onForm = title === undefined;
 
@@ -79,7 +84,15 @@ export function MainPaneHeader({ title }: { title?: string }) {
       ? [{ label: "Add Kora review", onSelect: edits.addKoraReviewPage }]
       : []),
     ...(onForm && !isPreviewMode
-      ? [{ label: "Form settings", onSelect: canvas.selectForm }]
+      ? [
+          {
+            label: "Form settings",
+            onSelect: () => {
+              canvas.selectForm();
+              showPane(WorkspacePane.Inspector);
+            },
+          },
+        ]
       : []),
     ...(isPreviewMode
       ? []
@@ -89,7 +102,7 @@ export function MainPaneHeader({ title }: { title?: string }) {
             onSelect: () => setJsonScope({ kind: JsonScopeKind.Form }),
           },
         ]),
-    ...(onForm
+    ...(onForm && outline.collapsible
       ? [
           {
             label: outline.hidden ? "Show outline" : "Hide outline",

@@ -4,7 +4,11 @@ import Button, { ButtonVariant } from "../../../ui/Button";
 import { cn } from "../../../ui/cn";
 import { Kbd } from "../../../ui/Kbd";
 import { Tabs, TabsList, TabsTab } from "../../../ui/Tabs";
-import { WorkspaceToolbar } from "../../../ui/templates/Workspace";
+import {
+  useShowPane,
+  WorkspacePane,
+  WorkspaceToolbar,
+} from "../../../ui/templates/Workspace";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../../ui/Tooltip";
 import { useBuilder } from "./BuilderContext";
 import { issueLocation } from "./issues/IssueList";
@@ -43,6 +47,7 @@ export function BuilderToolbar() {
     saved: { isLoading },
     props: { displayOnly },
   } = useBuilder();
+  const showPane = useShowPane();
   const formulas = schema.variables?.length ?? 0;
   const hideCount = isLoading || formulas === 0;
 
@@ -52,12 +57,9 @@ export function BuilderToolbar() {
         <Tabs
           value={activeEditor}
           onValueChange={(editor: FormEditor) => setActiveEditor(editor)}
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 @max-4xl:basis-full"
         >
-          <TabsList
-            aria-label="Editors"
-            className="overflow-x-auto overflow-y-hidden border-b-0"
-          >
+          <TabsList aria-label="Editors" className="shadow-none">
             {EDITORS.map((editor) => (
               <TabsTab key={editor} value={editor} className="h-14">
                 {EDITOR_LABELS[editor]}
@@ -75,7 +77,7 @@ export function BuilderToolbar() {
           </TabsList>
         </Tabs>
       )}
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2 @max-4xl:pb-2 @4xl:shrink-0">
         <IssuesButton
           rows={issues.map((issue) => ({
             location: issueLocation(schema, issue.target),
@@ -83,7 +85,10 @@ export function BuilderToolbar() {
             onGo:
               issue.target.kind === IssueTargetKind.Form
                 ? null
-                : () => goToIssue(issue),
+                : () => {
+                    goToIssue(issue);
+                    showPane(WorkspacePane.Main);
+                  },
           }))}
           sources={sources}
           loadFailure={loadFailure}

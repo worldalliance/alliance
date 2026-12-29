@@ -37,7 +37,7 @@ export function FilterBar({
     // every tab whatever it holds and the list under it never moves.
     <div className="flex min-h-16 shrink-0 flex-wrap items-center gap-2 border-b border-line px-page py-bar">
       {children}
-      <div className="ml-auto flex items-center gap-3">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
         {count !== undefined && (
           <span className="text-fg-muted tabular-nums" aria-live="polite">
             {count}
@@ -253,7 +253,7 @@ export function ListContent({
 /** Under a List's body: pagination, only where the data hook paginates. */
 export function ListFooter({ children }: { children: ReactNode }) {
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line px-page py-bar text-caption text-fg-muted">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line px-page py-bar text-caption text-fg-muted">
       {children}
     </div>
   );
@@ -290,7 +290,7 @@ export function BulkBar({
       <div
         role="group"
         aria-label="Actions on selected rows"
-        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-card bg-surface py-1.5 pr-1.5 pl-4 whitespace-nowrap shadow-pop"
+        className="absolute bottom-6 left-1/2 flex w-max max-w-full -translate-x-1/2 flex-wrap items-center gap-2 rounded-card bg-surface py-1.5 pr-1.5 pl-4 whitespace-nowrap shadow-pop"
       >
         <span className="mr-2 font-semibold tabular-nums" aria-live="polite">
           {formatCount(count)} selected

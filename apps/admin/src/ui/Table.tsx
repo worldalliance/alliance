@@ -12,7 +12,8 @@ type TableProps = React.ComponentProps<"table"> & {
   bleed?: boolean;
   /**
    * For a table wider than its scroll area: the actions column stays at the
-   * right edge while the rest scrolls under it.
+   * right edge while the rest scrolls under it. Not in a narrow frame, where
+   * it would cover them.
    */
   stickyActions?: boolean;
 };
@@ -89,7 +90,7 @@ const BLEED_EDGES =
   "group-data-bleed/table:first:pl-page group-data-bleed/table:last:pr-page";
 
 const STICKY_ACTIONS =
-  "group-data-sticky-actions/table:sticky group-data-sticky-actions/table:right-0 group-data-sticky-actions/table:border-l";
+  "@4xl:group-data-sticky-actions/table:sticky @4xl:group-data-sticky-actions/table:right-0 group-data-sticky-actions/table:border-l";
 
 // Opaque, so the columns scrolling under it don't show through; it takes the
 // row's hover and selected tones itself.
@@ -199,7 +200,8 @@ function TableCell({
         // The other columns fit their content on one line, so the spare
         // width goes to the truncated ones, whose own content asks for none.
         truncate
-          ? "max-w-0 truncate"
+          ? // Where the columns can't all fit, the table scrolls and text keeps a readable width.
+            "max-w-0 truncate @max-4xl:max-w-56"
           : "group-has-[[data-truncate]]/table:w-px group-has-[[data-truncate]]/table:whitespace-nowrap",
         actions && ["whitespace-nowrap", STICKY_ACTIONS_CELL],
         className,

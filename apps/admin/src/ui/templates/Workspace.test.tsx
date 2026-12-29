@@ -1,7 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "bun:test";
 import { createRef } from "react";
-import { PaneHeader, Workspace } from "./Workspace";
+import { PaneHeader, useShowPane, Workspace, WorkspacePane } from "./Workspace";
 
 afterEach(cleanup);
 
@@ -12,6 +12,7 @@ describe("Workspace", () => {
     const inspectorRef = createRef<HTMLDivElement>();
     render(
       <Workspace
+        labels={{ navigator: "Outline", main: "Form", inspector: "Settings" }}
         navigator="Outline"
         inspector="Properties"
         navigatorRef={navigatorRef}
@@ -31,6 +32,82 @@ describe("Workspace", () => {
       expect(ref.current?.className).toContain("overflow-x-hidden");
       expect(ref.current?.className).toContain("scrollbar-stable");
     }
+  });
+});
+
+const shownPane = () =>
+  screen
+    .getAllByRole("button", { pressed: true })
+    .map((button) => button.textContent);
+
+describe("Workspace in a narrow frame", () => {
+  const Threads = ({ open }: { open?: string }) => (
+    <Workspace
+      labels={{ navigator: "Threads", main: "Texts", inspector: "People" }}
+      startPane={open ? WorkspacePane.Main : WorkspacePane.Navigator}
+      startKey={open}
+      navigator="list"
+      inspector="facts"
+    >
+      thread
+    </Workspace>
+  );
+
+  it("switches panes, and returns to the start pane when the open record changes", () => {
+    const { rerender } = render(<Threads />);
+    expect(shownPane()).toEqual(["Threads"]);
+    rerender(<Threads open="a" />);
+    expect(shownPane()).toEqual(["Texts"]);
+    fireEvent.click(screen.getByRole("button", { name: "Threads" }));
+    expect(shownPane()).toEqual(["Threads"]);
+    rerender(<Threads open="b" />);
+    expect(shownPane()).toEqual(["Texts"]);
+  });
+
+  it("falls back to the main pane when the shown one goes away", () => {
+    const labels = {
+      main: "Form",
+      navigator: "Outline",
+      inspector: "Settings",
+    };
+    const { rerender } = render(
+      <Workspace labels={labels} navigator="outline" inspector="settings">
+        form
+      </Workspace>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Outline" }));
+    rerender(
+      <Workspace labels={labels} inspector="settings">
+        form
+      </Workspace>,
+    );
+    expect(shownPane()).toEqual(["Form"]);
+  });
+
+  it("offers no switch for a single pane", () => {
+    render(<Workspace labels={{ main: "Form" }}>form</Workspace>);
+    expect(screen.queryByRole("group", { name: "Pane" })).toBeNull();
+  });
+
+  it("lets an action inside bring another pane to the front", () => {
+    const Action = () => {
+      const showPane = useShowPane();
+      return (
+        <button type="button" onClick={() => showPane(WorkspacePane.Inspector)}>
+          Edit it
+        </button>
+      );
+    };
+    render(
+      <Workspace
+        labels={{ main: "Form", inspector: "Settings" }}
+        inspector="settings"
+      >
+        <Action />
+      </Workspace>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Edit it" }));
+    expect(shownPane()).toEqual(["Settings"]);
   });
 });
 

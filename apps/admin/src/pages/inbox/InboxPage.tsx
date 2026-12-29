@@ -11,7 +11,7 @@ import { CountBadge } from "../../shell/CountBadge";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../../ui/Tabs";
 import { Page } from "../../ui/templates/Page";
 import { usePlaceTabs } from "../../ui/templates/usePlaceTabs";
-import { Workspace } from "../../ui/templates/Workspace";
+import { Workspace, WorkspacePane } from "../../ui/templates/Workspace";
 import { AllTab } from "./AllTab";
 import { NeedsReplyTab } from "./NeedsReplyTab";
 import { ThreadPeople } from "./ThreadPeople";
@@ -51,6 +51,11 @@ export default function InboxPage() {
 
   const workspace = (
     <Workspace
+      labels={{ navigator: "Threads", main: "Texts", inspector: "People" }}
+      startPane={
+        threadId === undefined ? WorkspacePane.Navigator : WorkspacePane.Main
+      }
+      startKey={threadId}
       navigator={
         <Tabs
           value={tabs.value}
