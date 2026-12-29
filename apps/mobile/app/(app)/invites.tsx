@@ -77,8 +77,8 @@ export default function InvitesScreen() {
     reusableLinks: reusableInvites.links,
     reusableLinksPending: reusableInvites.isPending,
     reusableLinksError: reusableInvites.isError,
-    groupLinkSignupCount: inviteLink.inviteLink?.groupLinkSignupCount,
-    groupLinksError: inviteLink.isError,
+    linkSignupCount: inviteLink.inviteLink?.linkSignupCount,
+    linkSignupsError: inviteLink.isError,
   });
 
   const handleGroupCreated = useCallback(
@@ -129,7 +129,7 @@ export default function InvitesScreen() {
             }
           />
           <InviteDestinationCard inviteLink={inviteLink} />
-          <InviteLinkCard link={inviteLink.link} />
+          <InviteLinkCard link={inviteLink.link} caption={inviteLink.caption} />
           {user.ambassador && <AmbassadorInviteGoalCard />}
           <OlderInviteLinks
             user={user}

@@ -5,6 +5,7 @@ import {
   userInviteLinkGetGroupInviteLink,
   userInviteLinkGetInviteLink,
 } from "../client";
+import { inviteLinkCopy } from "./copy";
 import { queryKeys } from "./queryKeys";
 
 type InviteGroup = InviteLinkDto["options"][number];
@@ -105,6 +106,10 @@ export function useInviteLink(personalCode: string | null) {
     choice,
     pick: setPicked,
     pickNewGroup,
+    caption:
+      choice?.kind === InviteChoiceKind.Group
+        ? inviteLinkCopy.groupCaption(choice.group.name)
+        : inviteLinkCopy.noGroupCaption,
     link: forStaff ? { ...groupCode, code: personalCode } : groupCode,
   };
 }

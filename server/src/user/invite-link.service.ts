@@ -29,14 +29,14 @@ export class InviteLinkService {
   }
 
   async getInviteLink(userId: number): Promise<InviteLink> {
-    const [member, groupLinkSignupCount] = await Promise.all([
+    const [member, linkSignupCount] = await Promise.all([
       this.loadMember(userId),
-      this.shareUrlsService.countGroupLinkSignups(userId),
+      this.shareUrlsService.countLinkSignups(userId),
     ]);
     return {
       destination: personalLinkDestination(member),
       options: inviteLinkCommunities(member),
-      groupLinkSignupCount,
+      linkSignupCount,
     };
   }
 

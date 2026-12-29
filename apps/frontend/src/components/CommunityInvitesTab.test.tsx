@@ -39,7 +39,7 @@ serveApi(
         options: fillable
           ? [{ id: 7, name: "Group", photo: null, memberCount: 1 }]
           : [],
-        groupLinkSignupCount: 0,
+        linkSignupCount: 0,
       }),
     "POST /user/invite-link/group": () => Response.json({ code: "group-7" }),
     "GET /community/communityInvites/community/:communityId": () => {

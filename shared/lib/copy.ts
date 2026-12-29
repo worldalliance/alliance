@@ -188,16 +188,15 @@ export const deleteInviteConfirmation = {
 /** Copy for referral QR code (e.g. invites screen). */
 export const inviteLinkCopy = {
   title: "Your invite link",
-  caption: "Share this QR code or link to invite someone to the Alliance.",
   groupCaption: (group: string) =>
     `Share this QR code or link to invite someone to the Alliance and ${group}.`,
-  linkUnavailable: "Your invite link is not available.",
+  noGroupCaption:
+    "Share this QR code or link to invite someone to the Alliance. Our team will find them a group.",
   linkFailed: "Couldn't load your invite link.",
   groupClosed:
-    "This group isn't taking new people through member invites right now. A group leader can change that in the group's settings.",
+    "This group isn't taking new people through member invites right now. You can still invite someone to the Alliance from the Invites page.",
   copy: "Copy link",
   copied: "Link copied",
-  staffAssignedShort: "Chosen by the Alliance team",
   noGroup: "No group",
   destinationFailed: "Couldn't load your groups.",
   pickerLabel: "Invite them to",

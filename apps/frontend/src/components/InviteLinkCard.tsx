@@ -46,7 +46,7 @@ const InviteLinkCard = ({ inviteLink, acceptedCount }: InviteLinkCardProps) => (
         <DestinationRow inviteLink={inviteLink} />
       </Card>
     </div>
-    <InviteShareCard link={inviteLink.link} />
+    <InviteShareCard link={inviteLink.link} caption={inviteLink.caption} />
   </div>
 );
 
@@ -124,7 +124,7 @@ const DestinationRow = ({
         title={
           <>
             {label}
-            <p className="text-black">{inviteLinkCopy.staffAssignedShort}</p>
+            <p className="text-black">{inviteLinkCopy.noGroup}</p>
           </>
         }
       />

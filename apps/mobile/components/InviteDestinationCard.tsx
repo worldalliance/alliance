@@ -67,7 +67,7 @@ export default function InviteDestinationCard({
           <>
             <PickerLabel />
             <Text className="text-base text-black">
-              {inviteLinkCopy.staffAssignedShort}
+              {inviteLinkCopy.noGroup}
             </Text>
           </>
         }

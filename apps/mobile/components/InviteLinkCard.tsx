@@ -16,10 +16,10 @@ const COPIED_FEEDBACK_MS = 2000;
 
 export default function InviteLinkCard({
   link: { code, isError, isFetching, refetch },
-  caption = inviteLinkCopy.caption,
+  caption,
 }: {
   link: InviteCode;
-  caption?: string;
+  caption: string;
 }) {
   const url = code === null ? null : getInviteLandingUrl(getSiteUrl(), code);
   return (

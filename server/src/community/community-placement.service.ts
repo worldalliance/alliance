@@ -16,6 +16,7 @@ import {
 } from "src/notifs/notifs.service";
 import { groupUrl } from "src/search/approutes";
 import { User } from "src/user/entities/user.entity";
+import { lockPersonalLink } from "src/user/personal-link-lock";
 import { IsNull, type Repository } from "typeorm";
 import { changeMembers } from "./change-members";
 import { CommunityMembershipService } from "./community-membership.service";
@@ -298,12 +299,15 @@ export class CommunityPlacementService {
           relation: "users",
           add: [userId],
         });
-        await changeMembers({
+        const newLeaders = await changeMembers({
           manager,
           communityId,
           relation: "leaders",
           add: [userId],
         });
+        if (newLeaders.includes(userId)) {
+          await lockPersonalLink(manager, { leaderId: userId, communityId });
+        }
         return added.includes(userId);
       },
     });

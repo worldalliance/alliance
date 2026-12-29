@@ -23,7 +23,7 @@ export class InviteLinkCommunityDto extends PickType(Community, [
 export type InviteLink = {
   destination: Community | null;
   options: Community[];
-  groupLinkSignupCount: number;
+  linkSignupCount: number;
 };
 
 export class InviteLinkDto {
@@ -44,16 +44,17 @@ export class InviteLinkDto {
 
   @ApiProperty({
     minimum: 0,
-    description: "Accounts created through the member's per-group links.",
+    description:
+      "Accounts created through the member's personal link and per-group links.",
   })
-  groupLinkSignupCount: number;
+  linkSignupCount: number;
 
   constructor(input: InviteLink) {
     this.destination = input.destination
       ? new InviteLinkCommunityDto(input.destination)
       : null;
     this.options = input.options.map((c) => new InviteLinkCommunityDto(c));
-    this.groupLinkSignupCount = input.groupLinkSignupCount;
+    this.linkSignupCount = input.linkSignupCount;
   }
 }
 

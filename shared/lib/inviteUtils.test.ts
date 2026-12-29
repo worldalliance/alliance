@@ -345,8 +345,8 @@ describe("acceptedInviteCountLabel", () => {
     ],
     reusableLinksPending: false,
     reusableLinksError: false,
-    groupLinkSignupCount: 2,
-    groupLinksError: false,
+    linkSignupCount: 2,
+    linkSignupsError: false,
   };
 
   it("adds signups through multi-use and group links to accepted single-use invites", () => {
@@ -362,14 +362,14 @@ describe("acceptedInviteCountLabel", () => {
       }),
     ).toBe("...");
     expect(
-      acceptedInviteCountLabel({ ...loaded, groupLinkSignupCount: undefined }),
+      acceptedInviteCountLabel({ ...loaded, linkSignupCount: undefined }),
     ).toBe("...");
   });
 
   it.each([
     { onetimeInvitesError: true, reusableLinksError: false },
     { onetimeInvitesError: false, reusableLinksError: true },
-    { groupLinksError: true },
+    { linkSignupsError: true },
   ])("shows no count when a list fails to load (%o)", (errors) => {
     expect(acceptedInviteCountLabel({ ...loaded, ...errors })).toBe("—");
   });

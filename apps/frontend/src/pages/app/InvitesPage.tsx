@@ -41,8 +41,8 @@ const InvitesPage = () => {
     reusableLinks: reusableInvites.links,
     reusableLinksPending: reusableInvites.isPending,
     reusableLinksError: reusableInvites.isError,
-    groupLinkSignupCount: inviteLink.inviteLink?.groupLinkSignupCount,
-    groupLinksError: inviteLink.isError,
+    linkSignupCount: inviteLink.inviteLink?.linkSignupCount,
+    linkSignupsError: inviteLink.isError,
   });
 
   const { pickNewGroup } = inviteLink;

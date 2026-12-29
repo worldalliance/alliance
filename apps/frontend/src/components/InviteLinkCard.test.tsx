@@ -23,7 +23,7 @@ const bo = group(9, "Bo's group");
 const serving = (
   options: InviteLinkCommunityDto[],
   destination: InviteLinkCommunityDto | null = options[0] ?? null,
-): InviteLinkDto => ({ destination, options, groupLinkSignupCount: 0 });
+): InviteLinkDto => ({ destination, options, linkSignupCount: 0 });
 
 let served: InviteLinkDto | null;
 let codesFail: boolean;
@@ -74,6 +74,7 @@ describe("InviteLinkCard", () => {
     await linkWithCode("code-7");
     await pick("9");
     await linkWithCode("code-9");
+    expect(screen.getByText(inviteLinkCopy.groupCaption(bo.name))).toBeTruthy();
     expect(screen.queryByText(/ref=code-7$/)).toBeNull();
     await pick("7");
     await linkWithCode("code-7");
@@ -84,6 +85,7 @@ describe("InviteLinkCard", () => {
     renderCard();
     await pick("none");
     await linkWithCode("code-nogroup");
+    expect(screen.getByText(inviteLinkCopy.noGroupCaption)).toBeTruthy();
     expect(await picker()).toHaveProperty("value", "none");
   });
 
@@ -97,7 +99,7 @@ describe("InviteLinkCard", () => {
     served = serving([]);
     renderCard();
     await linkWithCode("personal");
-    expect(screen.getByText(inviteLinkCopy.staffAssignedShort)).toBeTruthy();
+    expect(screen.getByText(inviteLinkCopy.noGroup)).toBeTruthy();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 

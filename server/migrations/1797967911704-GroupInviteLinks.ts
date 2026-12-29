@@ -15,28 +15,25 @@ export class GroupInviteLinks1797967911704 implements MigrationInterface {
         await queryRunner.query(`CREATE UNIQUE INDEX "UQ_share_url_user_no_group_invite" ON "share_url" ("userId") WHERE "inviteAssignmentKind" <> 'community' AND "duplicate" = false AND "deletedAt" IS NULL`);
         await queryRunner.query(`CREATE UNIQUE INDEX "UQ_share_url_user_group_invite" ON "share_url" ("userId", "inviteAssignmentCommunityId") WHERE "inviteAssignmentKind" = 'community' AND "duplicate" = false AND "deletedAt" IS NULL`);
 
-        // Locks each member's personal link to the group it fills today: their pick, then a group they lead, then the one with the most room.
+        // Locks each personal link to the group it fills today: the one with the most room among those its owner leads. Everyone else's is staff-placed, so a pick saved while the group picker was live is dropped.
         await queryRunner.query(`
             WITH "groups" AS (
-                SELECT c."id", c."allowMemberInvites", c."maxCapacity" - (
+                SELECT c."id", c."maxCapacity" - (
                     (SELECT count(*) FROM "community_users_user" m JOIN "user" u ON u."id" = m."userId" AND u."deletedAt" IS NULL WHERE m."communityId" = c."id")
                     - (SELECT count(*) FROM "community_leaders_user" l JOIN "user" u ON u."id" = l."userId" AND u."deletedAt" IS NULL WHERE l."communityId" = c."id")
                 ) AS "free"
                 FROM "community" c
                 WHERE c."deletedAt" IS NULL
             ), "destinations" AS (
-                SELECT DISTINCT ON (member."id") member."id" AS "userId", g."id" AS "communityId"
+                SELECT member."id" AS "userId", (
+                    SELECT g."id"
+                    FROM "groups" g
+                    JOIN "community_users_user" m ON m."communityId" = g."id" AND m."userId" = member."id"
+                    JOIN "community_leaders_user" l ON l."communityId" = g."id" AND l."userId" = member."id"
+                    ORDER BY coalesce(g."free", -1) DESC, g."id"
+                    LIMIT 1
+                ) AS "communityId"
                 FROM "user" member
-                JOIN "community_users_user" m ON m."userId" = member."id"
-                JOIN "groups" g ON g."id" = m."communityId"
-                LEFT JOIN "community_leaders_user" l ON l."communityId" = g."id" AND l."userId" = member."id"
-                WHERE member."deletedAt" IS NULL
-                    AND (l."userId" IS NOT NULL OR (g."allowMemberInvites" AND g."free" > 0))
-                ORDER BY member."id",
-                    (g."id" IS NOT DISTINCT FROM member."inviteCommunityId") DESC,
-                    (l."userId" IS NOT NULL) DESC,
-                    coalesce(g."free", -1) DESC,
-                    g."id"
             )
             UPDATE "user" SET "inviteCommunityId" = d."communityId"
             FROM "destinations" d

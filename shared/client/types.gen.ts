@@ -1489,9 +1489,9 @@ export type InviteLinkDto = {
      */
     options: Array<InviteLinkCommunityDto>;
     /**
-     * Accounts created through the member's per-group links.
+     * Accounts created through the member's personal link and per-group links.
      */
-    groupLinkSignupCount: number;
+    linkSignupCount: number;
 };
 
 export type GetGroupInviteLinkDto = {

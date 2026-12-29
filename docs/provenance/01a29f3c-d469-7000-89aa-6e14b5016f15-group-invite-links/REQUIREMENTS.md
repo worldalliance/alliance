@@ -5,6 +5,8 @@ task: Give every inviter one permanent, reusable invite link per group, and brin
 
 # Requirements
 
+- No change here may stop members inviting people or make it more confusing. Inviting should get simpler: one kind of invite link and no flow for getting one. (user-originated)
+
 Supersedes, in `01a1d5b6-b1d1-7000-91e8-8322da3aebfb-invite-one-link`: one permanent link per member, the group picker leaving the link unchanged with its choice saved on the account, the fallback to another group when the picked one stops being valid, and the picker appearing only when there is more than one group.
 
 ## Links
@@ -12,7 +14,12 @@ Supersedes, in `01a1d5b6-b1d1-7000-91e8-8322da3aebfb-invite-one-link`: one perma
 - Every invite link is multi-use, reusable, and tied to a single group and a single inviter for good. Changing the group in the Invites page's selector changes the link and QR code shown; choosing the same group again shows the same link again. (user-originated)
 - The selector also offers bringing the invitee into no group. They are queued for staff to place, like anyone invited without a group. (user-originated)
 - Personal links people have already shared (`/?ref=<referralCode>`, naming no group) keep working, locked to the group they point to on the day of the switch. The selector never moves them again. (agent-proposed, user-approved)
+- A member who starts leading a group later has their personal link locked to the first group they lead. (agent-proposed, user-approved)
 - When a link's group can't take the person, because it was deleted, the inviter no longer leads it, or the inviter is only a member and it is full or closed to member invites, staff place the person. The link never sends anyone to a different group. A leader's own link ignores the group's size limit. (agent-proposed, user-approved)
+
+## Numbers
+
+- An ambassador's accepted invites include people who joined through their links. The admin page drops "Created", since links are no longer created one by one. (agent-proposed, user-approved)
 
 ## The group page's Invites tab
 

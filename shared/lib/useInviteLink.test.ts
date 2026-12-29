@@ -11,7 +11,7 @@ const [first, second] = [group(1), group(2)];
 const inviteLink = {
   destination: second,
   options: [first, second],
-  groupLinkSignupCount: 0,
+  linkSignupCount: 0,
 };
 
 describe("inviteChoice", () => {

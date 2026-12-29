@@ -1,3 +1,5 @@
+import { CommunityPlacementService } from "src/community/community-placement.service";
+import { CommunityService } from "src/community/community.service";
 import type { Community } from "src/community/entities/community.entity";
 import { ContractService } from "src/contract/contract.service";
 import { MessagingModule } from "src/messaging/messaging.module";
@@ -156,7 +158,7 @@ describe("A member's invite links (e2e)", () => {
     expect((await joinThrough(joinedCode)).groups).toEqual([joined.id]);
     expect((await joinThrough(ledCode)).groups).toEqual([led.id]);
     expect((await joinThrough(joinedCode)).groups).toEqual([joined.id]);
-    expect((await getInviteLink(member)).groupLinkSignupCount).toBe(3);
+    expect((await getInviteLink(member)).linkSignupCount).toBe(3);
   });
 
   it("leaves people to staff through the no-group link", async () => {
@@ -202,7 +204,7 @@ describe("A member's invite links (e2e)", () => {
     expect(await getInviteLink(member)).toEqual({
       destination: summary(joined),
       options: [summary(led), summary(joined)],
-      groupLinkSignupCount: 0,
+      linkSignupCount: 0,
     });
     await groupLinkCode(member, led.id);
     expect((await joinThroughPersonalLink(member)).groups).toEqual([joined.id]);
@@ -216,6 +218,39 @@ describe("A member's invite links (e2e)", () => {
       groups: [],
       waitingForStaff: true,
     });
+  });
+
+  it("locks a personal link to the first group its owner leads", async () => {
+    const communities = ctx.app.get(CommunityService);
+    const creator = await fx.createUser();
+    const create = (name: string) =>
+      communities.createCommunity(creator.id, {
+        name,
+        description: "",
+        public: false,
+        allowMemberInvites: true,
+        allowStaffAssignments: false,
+        maxCapacity: 10,
+      });
+    const first = await create("First");
+    await create("Second");
+    expect((await joinThroughPersonalLink(creator)).groups).toEqual([first.id]);
+
+    const { joined } = await memberOfTwoGroups();
+    const promoted = await fx.createUser();
+    const placement = ctx.app.get(CommunityPlacementService);
+    await placement.addLeaderAdmin(joined.id, promoted.id);
+    expect((await getInviteLink(promoted)).destination?.id).toBe(joined.id);
+
+    const { led: other } = await memberOfTwoGroups();
+    await placement.addLeaderAdmin(other.id, promoted.id);
+    expect((await getInviteLink(promoted)).destination?.id).toBe(joined.id);
+  });
+
+  it("counts signups through the personal link", async () => {
+    const { member } = await memberOfTwoGroups();
+    await joinThroughPersonalLink(member);
+    expect((await getInviteLink(member)).linkSignupCount).toBe(1);
   });
 
   it("no longer lets the old group picker move a personal link", async () => {

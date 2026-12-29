@@ -132,26 +132,23 @@ export function acceptedInviteCountLabel(params: {
   reusableLinksPending: boolean;
   reusableLinksError: boolean;
   /** Undefined until it loads. */
-  groupLinkSignupCount: number | undefined;
-  groupLinksError: boolean;
+  linkSignupCount: number | undefined;
+  linkSignupsError: boolean;
 }): string {
   if (
     params.onetimeInvitesError ||
     params.reusableLinksError ||
-    params.groupLinksError
+    params.linkSignupsError
   ) {
     return "—";
   }
-  if (
-    params.reusableLinksPending ||
-    params.groupLinkSignupCount === undefined
-  ) {
+  if (params.reusableLinksPending || params.linkSignupCount === undefined) {
     return "...";
   }
   return String(
     params.onetimeInvites.filter((invite) => invite.accepted).length +
       params.reusableLinks.reduce((sum, link) => sum + link.signupCount, 0) +
-      params.groupLinkSignupCount,
+      params.linkSignupCount,
   );
 }
 

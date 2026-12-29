@@ -20,10 +20,10 @@ const COPIED_FEEDBACK_MS = milliseconds({ seconds: 2 });
 
 const InviteShareCard = ({
   link: { code, isError, isFetching, refetch },
-  caption = inviteLinkCopy.caption,
+  caption,
 }: {
   link: InviteCode;
-  caption?: string;
+  caption: string;
 }) => {
   const url =
     code === null ? null : getInviteLandingUrl(getInviteBaseUrl(), code);
