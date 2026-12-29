@@ -41,7 +41,6 @@ const PHYSICALLY_DELETED = [
   "OtpChallenge",
   "OtpRateEvent",
   "RecentSearch",
-  "ShareCard",
   "SpentToken",
   "SuitePartitionPlacement",
   "VideoConversion",

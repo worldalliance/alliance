@@ -6,14 +6,16 @@ import {
 import { View } from "react-native";
 import Checkbox, { CheckboxSize } from "../system/Checkbox";
 
-function PublicToggleCheckbox({
+export function PublicToggleCheckbox({
   toggle,
   disabled,
   onChange,
+  onGreen = false,
 }: {
   toggle: PublicToggle;
   disabled: boolean;
   onChange: (sharePublicly: boolean) => void;
+  onGreen?: boolean;
 }) {
   return (
     <View className="mt-2">
@@ -23,6 +25,7 @@ function PublicToggleCheckbox({
         onChange={(next) => onChange(toggle.sharePubliclyWhen(next))}
         label={toggle.label}
         size={CheckboxSize.Compact}
+        onGreen={onGreen}
       />
     </View>
   );

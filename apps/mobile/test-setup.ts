@@ -131,6 +131,7 @@ mock.module("expo-secure-store", () => ({
 mock.module("lucide-react-native", () => ({
   ArrowRight: () => null,
   BookText: () => null,
+  Check: () => null,
   ClipboardList: () => null,
   ExternalLink: () => null,
   FileText: () => null,

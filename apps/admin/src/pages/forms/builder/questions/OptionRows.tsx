@@ -24,6 +24,7 @@ export function OptionSection<O extends Option>({
   indices,
   onReorder,
   onRemove,
+  below,
   children,
 }: {
   label: string;
@@ -32,6 +33,8 @@ export function OptionSection<O extends Option>({
   indices: readonly number[];
   onReorder: (options: O[]) => void;
   onRemove: (index: number) => void;
+  /** What shows under the row of the option at `index`. */
+  below?: (index: number) => ReactNode;
   /** The row's fields for the option at `index`. */
   children: (index: number) => ReactNode;
 }) {
@@ -56,6 +59,7 @@ export function OptionSection<O extends Option>({
             onMoveDown={neighbour(1)}
             onRemove={() => onRemove(index)}
             removeLabel="Remove option"
+            below={below?.(index)}
             drag={{
               onDragStart: drag.handleDragStart(position),
               onDragEnd: drag.handleDragEnd,

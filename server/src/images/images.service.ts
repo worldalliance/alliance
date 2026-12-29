@@ -268,7 +268,7 @@ export function getImageSource(string: string) {
 }
 
 /** Where this api answers, for urls it hands out to itself and others. */
-export function apiBaseUrl(): string {
+function apiBaseUrl(): string {
   return isDeployed(env("NODE_ENV"))
     ? `${env("APP_URL")}/api`
     : `http://localhost:${devPorts(PortCaller.Server).server}`;

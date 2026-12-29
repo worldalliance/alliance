@@ -2,8 +2,12 @@ import type { FormSchema } from "@alliance/common/forms/form-schema";
 import {
   MemberStat,
   type MemberStats,
+  type MemberStatsPeriod,
 } from "@alliance/common/forms/member-stats";
-import type { FormVariable } from "@alliance/common/forms/variables";
+import {
+  readsMemberStats as variableReadsMemberStats,
+  type FormVariable,
+} from "@alliance/common/forms/variables";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import {
@@ -30,9 +34,7 @@ export type MemberStatsState =
 export function readsMemberStats(
   variables: readonly FormVariable[] | undefined,
 ): boolean {
-  return (variables ?? []).some((variable) =>
-    Object.values(variable.inputs).some((input) => input.kind === "memberStat"),
-  );
+  return (variables ?? []).some(variableReadsMemberStats);
 }
 
 function fromDto(dto: MemberStatsDto): MemberStats {
@@ -48,16 +50,20 @@ async function fetchMemberStats(
     HistorySubject,
     { reader: HistoryReader.Self | HistoryReader.Member }
   >,
+  query: { formId: number } & MemberStatsPeriod,
 ): Promise<MemberStats> {
   const { reader } = subject;
   switch (reader) {
     case HistoryReader.Self:
-      return fromDto((await memberStatsGetMine({ throwOnError: true })).data);
+      return fromDto(
+        (await memberStatsGetMine({ query, throwOnError: true })).data,
+      );
     case HistoryReader.Member:
       return fromDto(
         (
           await memberStatsGetForUserAdmin({
             path: { userId: subject.userId },
+            query,
             throwOnError: true,
           })
         ).data,
@@ -69,13 +75,16 @@ async function fetchMemberStats(
 
 /**
  * The stats a form's `memberStat` inputs read, for the member the form's
- * other variable inputs read, fetched once per open form.
+ * other variable inputs read, fetched once per open form. They leave out the
+ * form's own task.
  */
 export function useMemberStats(params: {
+  formId: number;
   schema: FormSchema;
   subject: HistorySubject;
 }): MemberStatsState {
-  const { schema, subject } = params;
+  const { formId, schema, subject } = params;
+  const { from, to } = schema.memberStatsPeriod ?? {};
   const needed = readsMemberStats(schema.variables);
   const fetchable =
     needed &&
@@ -85,14 +94,16 @@ export function useMemberStats(params: {
       : undefined;
 
   const { data, isError, refetch } = useQuery({
-    queryKey: ["memberStats", fetchable],
+    queryKey: ["memberStats", fetchable, formId, from, to],
     queryFn:
       fetchable !== undefined
         ? () =>
-            fetchMemberStats(fetchable).catch((error: unknown) => {
-              console.error("Failed to load member stats", error);
-              throw error;
-            })
+            fetchMemberStats(fetchable, { formId, from, to }).catch(
+              (error: unknown) => {
+                console.error("Failed to load member stats", error);
+                throw error;
+              },
+            )
         : skipToken,
     ...openFormQueryOptions,
   });

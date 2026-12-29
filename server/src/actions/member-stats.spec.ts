@@ -8,13 +8,14 @@ const task = (
     status?: ActionStatus;
   } = {},
 ): MemberTask => {
-  const { status = ActionStatus.Resolution, ...viewer } = overrides;
+  const { status = ActionStatus.OfficeAction, ...viewer } = overrides;
   return {
     status,
     viewer: {
       assigned: true,
       optional: false,
       awayDuringWindow: false,
+      deadlinePassed: true,
       relation: ViewerActionRelation.None,
       ...viewer,
     },
@@ -24,7 +25,7 @@ const task = (
 const completed = { relation: ViewerActionRelation.Completed };
 
 describe("countMemberTasks", () => {
-  it("counts required tasks whose member action is over, and those completed", () => {
+  it("counts required tasks whose deadline has passed, whatever stage follows, and those completed", () => {
     expect(
       countMemberTasks([
         task(completed),
@@ -40,7 +41,7 @@ describe("countMemberTasks", () => {
       countMemberTasks([
         task({ optional: true, ...completed }),
         task({ assigned: false, ...completed }),
-        { status: ActionStatus.Resolution, viewer: undefined },
+        { status: ActionStatus.OfficeAction, viewer: undefined },
       ]),
     ).toEqual({ completed: 0, assigned: 0 });
   });
@@ -57,8 +58,12 @@ describe("countMemberTasks", () => {
   it("counts an open task only once the member completes it", () => {
     expect(
       countMemberTasks([
-        task({ status: ActionStatus.MemberAction }),
-        task({ status: ActionStatus.MemberAction, ...completed }),
+        task({ status: ActionStatus.MemberAction, deadlinePassed: false }),
+        task({
+          status: ActionStatus.MemberAction,
+          deadlinePassed: false,
+          ...completed,
+        }),
       ]),
     ).toEqual({ completed: 1, assigned: 1 });
   });

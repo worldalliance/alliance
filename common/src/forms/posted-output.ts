@@ -7,6 +7,7 @@ import {
 } from "./formula-choices";
 import { schemaWithResolvedOptions } from "./formula-options";
 import { schemaWithMemberContent } from "./member-content";
+import type { SavedMemberStats } from "./member-stats";
 import {
   isMalformedListAnswer,
   isOutputAnswerShown,
@@ -24,6 +25,8 @@ export type SavedResponse = {
   formulaChoices: FormulaChoices;
   /** The submitter's `formRandomizationKey`, so a `random` input shows the pick they saw. */
   randomizationKey: string | undefined;
+  /** The submitter's stats when they submitted; null for a guest or a form reading none. */
+  memberStats: SavedMemberStats | null;
 };
 
 export type PostedOutput = {
@@ -62,6 +65,7 @@ export function postedOutput(response: SavedResponse): {
   const redacted = redactToOutput({
     ...params,
     randomizationKey: response.randomizationKey,
+    memberStats: response.memberStats ?? undefined,
   });
   const { malformedListFieldIds } = redacted;
   const [view] = redacted.schema.outputViews;

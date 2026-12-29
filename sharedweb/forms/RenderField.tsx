@@ -24,6 +24,7 @@ import {
 import { noOptionsAvailable } from "@alliance/shared/lib/copy";
 import type { FieldConditionContext } from "@alliance/shared/useFormRenderer";
 import type { ReactNode } from "react";
+import { ActionCardOutput } from "./ActionCardOutput";
 import { ActionCardsField } from "./ActionCardsField";
 import { CheckboxInputField } from "./CheckboxInputField";
 import {
@@ -210,7 +211,13 @@ export function RenderField({
             />
           );
         case RadioDisplay.ActionCards:
-          return (
+          return inputProps.isOutputView ? (
+            <ActionCardOutput
+              field={field}
+              value={inputProps.value}
+              hideLabel={inputProps.hideLabel}
+            />
+          ) : (
             <ActionCardsField
               {...inputProps}
               field={field}

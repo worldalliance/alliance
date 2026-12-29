@@ -18,7 +18,13 @@ const InlineLabelMarkdownWrapper: React.FC<{
   /** Mark links that leave the app, as form content does elsewhere. */
   markLinksLeavingApp?: boolean;
   small?: boolean;
-}> = ({ children, markLinksLeavingApp = false, small = false }) => {
+  color?: string;
+}> = ({
+  children,
+  markLinksLeavingApp = false,
+  small = false,
+  color = PALETTE.text,
+}) => {
   const handleLinkPress = useHandleLinkPress();
   const textStyles = useMarkdownTextStyles();
 
@@ -67,13 +73,13 @@ const InlineLabelMarkdownWrapper: React.FC<{
     () => ({
       body: {
         ...(small ? textStyles.bodySmall : textStyles.body),
-        color: PALETTE.text,
+        color,
       },
       paragraph: { marginTop: 0, marginBottom: 0 },
       strong: textStyles.strong,
       link: { color: PALETTE.link, textDecorationLine: "underline" as const },
     }),
-    [small, textStyles.body, textStyles.bodySmall, textStyles.strong],
+    [small, color, textStyles.body, textStyles.bodySmall, textStyles.strong],
   );
 
   return (

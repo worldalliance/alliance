@@ -122,6 +122,8 @@ export function cohortDecisionFixtures(ctx: TestContext) {
   const createAction = async (params: {
     start: Date;
     deadline: Date | null;
+    /** The stage that follows the deadline. */
+    then?: ActionStatus;
     cohortExpression?: CohortExpression;
     onboarding?: boolean;
     prerequisiteActionIds?: number[];
@@ -160,7 +162,7 @@ export function cohortDecisionFixtures(ctx: TestContext) {
             eventRepo.create({
               title: "Resolution",
               description: "",
-              newStatus: ActionStatus.Resolution,
+              newStatus: params.then ?? ActionStatus.Resolution,
               date: deadline,
               action,
             }),

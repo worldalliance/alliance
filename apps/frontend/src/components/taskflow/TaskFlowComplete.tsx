@@ -1,12 +1,14 @@
 import { type FormSchema } from "@alliance/common/forms/form-schema";
-import type { ShareCard } from "@alliance/common/forms/share-card";
 import {
   type FormResponseOutputDto,
   type UserDto,
 } from "@alliance/shared/client";
+import type { OutputSharing } from "@alliance/shared/forms/useOutputSharing";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import { cn } from "@alliance/shared/styles/util";
+import { useOutputItems } from "@alliance/shared/useOutputItems";
+import { PublicToggleCheckbox } from "@alliance/sharedweb/forms/OutputPublicToggle";
 import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { ModalTitle } from "@alliance/sharedweb/ui/Modal";
 import { ListTodo, UserPlus, X } from "lucide-react";
@@ -20,7 +22,6 @@ import {
   SUCCESS_HOLD_MS,
   transition,
 } from "./flowMotion";
-import ShareCardPanel from "./ShareCardPanel";
 import TaskAnswersCard from "./TaskAnswersCard";
 import { FLOW_COLUMN, FLOW_SCROLL } from "./TaskFlowScreen";
 
@@ -116,6 +117,7 @@ const PALETTES: Record<
 export default function TaskFlowComplete({
   schema,
   submission,
+  sharing,
   user,
   phase,
   fading,
@@ -123,25 +125,26 @@ export default function TaskFlowComplete({
   onClose,
   onInvite,
   onSignUp,
-  shareCard,
 }: {
   schema: FormSchema;
   submission: FormResponseOutputDto | null;
+  /** Null when this screen doesn't ask whether to share. */
+  sharing: OutputSharing | null;
   user: UserDto | undefined;
   phase: CompletionPhase;
   fading: boolean;
   /** Whether closing takes the member to the tasks homepage; a guest is sent elsewhere. */
   leavesToTasks: boolean;
   onClose: () => void;
-  /** Null for a guest, who has no one to invite, and beside a share card, whose link is an invite. */
+  /** Null for a guest, who has no one to invite. */
   onInvite: (() => void) | null;
   /** Offered to a guest in place of the invite. */
   onSignUp: (() => void) | null;
-  /** Null for a guest, a staff preview, or a form without one. */
-  shareCard: { formId: number; card: ShareCard } | null;
 }) {
   const pressStartedInside = useRef(false);
   const palette = PALETTES[phase];
+  const hasOutput =
+    useOutputItems({ submission, submitterId: user?.id }).length > 0;
   const invite = onInvite
     ? { onClick: onInvite, label: taskFlow.inviteFriend }
     : onSignUp && { onClick: onSignUp, label: taskFlow.joinAlliance };
@@ -154,33 +157,6 @@ export default function TaskFlowComplete({
       "--tw-gradient-from",
     ),
   };
-  const heading = (
-    <>
-      <ModalTitle
-        className={cn("text-4xl font-semibold", palette.title, REDUCED_MOTION)}
-        style={recolor}
-        {...KEEPS_OPEN}
-      >
-        {taskFlow.complete}
-      </ModalTitle>
-      <p
-        className={cn("mt-3 text-base", palette.text, REDUCED_MOTION)}
-        style={recolor}
-        {...KEEPS_OPEN}
-      >
-        {completionSubtitle(schema)}
-      </p>
-    </>
-  );
-  const answers = (className?: string) => (
-    <TaskAnswersCard
-      className={cn("border", palette.card, REDUCED_MOTION, className)}
-      style={recolor}
-      submission={submission}
-      user={user}
-      {...KEEPS_OPEN}
-    />
-  );
 
   return (
     <div
@@ -208,25 +184,54 @@ export default function TaskFlowComplete({
     >
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div className={cn("min-h-0 flex-1", FLOW_SCROLL)}>
-          {shareCard ? (
-            <>
-              {/* One screen tall, so the card shrinks to keep its link above the buttons. */}
-              <div
-                className={cn(FLOW_COLUMN, "flex h-full flex-col pt-8 pb-12")}
-              >
-                {heading}
-                <div className="mt-4 flex min-h-0 flex-1" {...KEEPS_OPEN}>
-                  <ShareCardPanel {...shareCard} className="flex-1" />
-                </div>
+          <div className={cn(FLOW_COLUMN, "pt-12 pb-12")}>
+            <ModalTitle
+              className={cn(
+                "text-4xl font-semibold",
+                palette.title,
+                REDUCED_MOTION,
+              )}
+              style={recolor}
+              {...KEEPS_OPEN}
+            >
+              {taskFlow.complete}
+            </ModalTitle>
+            <p
+              className={cn("mt-3 text-base", palette.text, REDUCED_MOTION)}
+              style={recolor}
+              {...KEEPS_OPEN}
+            >
+              {completionSubtitle(schema)}
+            </p>
+            <TaskAnswersCard
+              className={cn("mt-6 border", palette.card, REDUCED_MOTION)}
+              style={recolor}
+              submission={submission}
+              user={user}
+              {...KEEPS_OPEN}
+            />
+            {sharing && hasOutput && (
+              <div className="mt-4" {...KEEPS_OPEN}>
+                <PublicToggleCheckbox
+                  toggle={sharing.toggle}
+                  disabled={false}
+                  onChange={sharing.setSharePublicly}
+                  onGreen={palette.green}
+                />
+                {sharing.error && (
+                  <p
+                    role="alert"
+                    className={cn(
+                      "mt-2 text-sm",
+                      palette.green ? "text-white" : "text-red-800",
+                    )}
+                  >
+                    {sharing.error}
+                  </p>
+                )}
               </div>
-              <div className={cn(FLOW_COLUMN, "pb-12")}>{answers()}</div>
-            </>
-          ) : (
-            <div className={cn(FLOW_COLUMN, "pt-12 pb-12")}>
-              {heading}
-              {answers("mt-6")}
-            </div>
-          )}
+            )}
+          </div>
         </div>
         <div
           aria-hidden

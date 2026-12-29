@@ -94,18 +94,20 @@ export function FormElements({
             user={form.user}
             fieldContext={form.fieldContext}
           />
-          <OutputPublicToggle
-            field={field}
-            sharePublicly={
-              form.publicAnswers[field.id] ??
-              form.outputFieldDefaultPublic.get(field.id) ??
-              form.userDefaultPublic
-            }
-            disabled={readOnly}
-            onChange={(sharePublicly) =>
-              form.handlePublicToggleChange(field.id, sharePublicly)
-            }
-          />
+          {!form.schema.askSharingOnCompletion && (
+            <OutputPublicToggle
+              field={field}
+              sharePublicly={
+                form.publicAnswers[field.id] ??
+                form.outputFieldDefaultPublic.get(field.id) ??
+                form.userDefaultPublic
+              }
+              disabled={readOnly}
+              onChange={(sharePublicly) =>
+                form.handlePublicToggleChange(field.id, sharePublicly)
+              }
+            />
+          )}
         </>
       )}
     />

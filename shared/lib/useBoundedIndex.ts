@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
+import { rememberedSelection } from "./rememberedSelection";
 
 /**
  * Manages a selection in a list of keyed items. The selection follows its
  * item when others are added or removed around it; when the item itself
- * leaves, the selection stays at its position, clamped to the list.
+ * leaves, the selection stays at its position, clamped to the list. Given
+ * `rememberAs`, a name for the list, it comes back to the item last selected.
  */
-export function useBoundedIndex(keys: readonly string[]) {
+export function useBoundedIndex(keys: readonly string[], rememberAs?: string) {
   const [selected, setSelected] = useState<{
     key: string | null;
     index: number;
-  }>({ key: null, index: 0 });
+  }>(() => {
+    const key = rememberAs ? rememberedSelection.get(rememberAs) : null;
+    return { key, index: key === null ? 0 : Math.max(0, keys.indexOf(key)) };
+  });
   const length = keys.length;
   const found = selected.key === null ? -1 : keys.indexOf(selected.key);
   const safeIndex =
@@ -22,8 +27,12 @@ export function useBoundedIndex(keys: readonly string[]) {
   }, [keys, length, found, safeIndex, selected.index]);
 
   const setIndex = useCallback(
-    (index: number) => setSelected({ key: keys[index] ?? null, index }),
-    [keys],
+    (index: number) => {
+      const key = keys[index] ?? null;
+      setSelected({ key, index });
+      if (rememberAs && key !== null) rememberedSelection.set(rememberAs, key);
+    },
+    [keys, rememberAs],
   );
 
   const goNext = useCallback(() => {

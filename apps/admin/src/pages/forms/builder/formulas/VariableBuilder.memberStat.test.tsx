@@ -25,6 +25,30 @@ const progress: FormSchema = {
 const result = () => screen.getByText(/^Result:/).textContent;
 
 describe("VariableBuilder member stats", () => {
+  it("edits the form's one period beside each stat, and only there", async () => {
+    const saved: FormSchema[] = [];
+    render(<Harness initial={progress} onSave={(next) => saved.push(next)} />);
+    const mode = await screen.findByLabelText("What input1 reads");
+    expect(screen.queryByLabelText(/^From/)).toBeNull();
+
+    fireEvent.change(mode, { target: { value: "memberStat" } });
+    fireEvent.change(screen.getByLabelText(/^From/), {
+      target: { value: "2026-01-01" },
+    });
+    fireEvent.change(screen.getByLabelText(/^To/), {
+      target: { value: "2025-12-31" },
+    });
+    expect(saved.at(-1)?.memberStatsPeriod).toEqual({
+      from: "2026-01-01",
+      to: "2025-12-31",
+    });
+    expect(screen.getByText(/start date must be/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/^From/), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText(/^To/), { target: { value: "" } });
+    expect(saved.at(-1)?.memberStatsPeriod).toBeUndefined();
+  });
+
   it("reads a picked stat, previewed with a sample number", async () => {
     const saved: FormSchema[] = [];
     render(<Harness initial={progress} onSave={(next) => saved.push(next)} />);

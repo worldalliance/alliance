@@ -13,6 +13,7 @@ import { AddItemButton, ItemList } from "../kit/ItemList";
 import { focusInPlace } from "../kit/revealInPane";
 import type { FormulaResult } from "./formulaResult";
 import { ResultPreview } from "./FormulaResultPreview";
+import type { MemberStatsPeriodEdit } from "./MemberStatsPeriodFields";
 import {
   inputForField,
   RESULT_FORMULA,
@@ -27,6 +28,8 @@ type FormulaEditorProps = {
   formula: FormulaParts;
   result: FormulaResult;
   sources: InputSources;
+  /** Null for a result that can't read member stats. */
+  memberStatsPeriod: MemberStatsPeriodEdit | null;
   onChange: (next: FormulaParts) => void;
 };
 
@@ -39,6 +42,7 @@ export function FormulaEditor({
   formula,
   result,
   sources,
+  memberStatsPeriod,
   onChange,
 }: FormulaEditorProps) {
   const editor = useFormulaEditor({ formula, result, sources, onChange });
@@ -90,6 +94,7 @@ export function FormulaEditor({
                   memberInputsAvailable={
                     RESULT_FORMULA[result].readsMemberInputs
                   }
+                  memberStatsPeriod={memberStatsPeriod}
                   onModeChange={(mode) => editor.setInputMode(name, mode)}
                   onInputChange={(next) => editor.setInput(name, next)}
                   onFieldPick={(picked) =>

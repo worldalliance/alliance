@@ -1,3 +1,4 @@
+import { contributionErrors } from "./contribution";
 import type { RadioField } from "./field-schemas";
 
 export enum RadioDisplay {
@@ -21,10 +22,20 @@ export function actionCardsErrors(field: RadioField): string[] {
     return ["Action cards need at least one task"];
   const errors = field.options
     .filter(({ value }) => !ACTION_ID.test(value))
-    .map(
-      ({ label, value }) =>
-        `Option "${label || value}" isn't a task. Pick a task for each card`,
+    .map(({ label, value }) =>
+      label || value
+        ? `Update card "${label || value}" isn't a task. Pick a task for it`
+        : "An update card has no task. Pick one or remove the card",
     );
+  if (field.showContributions) {
+    errors.push(
+      ...field.options.flatMap(({ label, value, contribution }) =>
+        contribution
+          ? contributionErrors({ card: label || value, contribution })
+          : [],
+      ),
+    );
+  }
   if (!field.favoriteButton && (field.required || field.requiredIfFormula)) {
     errors.push(
       "Update cards without a favorite button have nothing to answer, so they can't be required",

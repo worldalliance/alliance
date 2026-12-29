@@ -20,6 +20,10 @@ import {
   SubmissionSamples,
 } from "./ListSamples";
 import { MemberStatPicker } from "./MemberStatInput";
+import {
+  MemberStatsPeriodFields,
+  type MemberStatsPeriodEdit,
+} from "./MemberStatsPeriodFields";
 import { NumberSample } from "./NumberSample";
 import { inputHelp } from "./variableInputHelp";
 import {
@@ -50,6 +54,8 @@ type VariableInputRowProps = {
   counts: CountSample;
   countsAvailable: boolean;
   memberInputsAvailable: boolean;
+  /** Null where a formula can't read member stats. */
+  memberStatsPeriod: MemberStatsPeriodEdit | null;
   onModeChange: (mode: InputMode) => void;
   onInputChange: (next: VariableInput) => void;
   onFieldPick: (picked: AnyField) => void;
@@ -76,6 +82,7 @@ export function VariableInputRow({
   counts,
   countsAvailable,
   memberInputsAvailable,
+  memberStatsPeriod,
   onModeChange,
   onInputChange,
   onFieldPick,
@@ -133,6 +140,9 @@ export function VariableInputRow({
           </>
         )}
       </div>
+      {input.kind === "memberStat" && memberStatsPeriod && (
+        <MemberStatsPeriodFields {...memberStatsPeriod} />
+      )}
       <SourceFormLoadError sourceFormId={sourceFormId} sources={sources} />
       {input.kind === "answeredCount" && field && (
         <NumberSample

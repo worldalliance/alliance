@@ -29,6 +29,7 @@ import Button, { ButtonColor, ButtonSize } from "../system/Button";
 import Card, { CardStyle } from "../system/Card";
 import Checkbox from "../system/Checkbox";
 import Text from "../system/Text";
+import { ActionCardOutput } from "./ActionCardOutput";
 import { ActionCardsField } from "./ActionCardsField";
 import {
   MultiSelectInputField,
@@ -180,7 +181,13 @@ export function RenderField({
             />
           );
         case RadioDisplay.ActionCards:
-          return (
+          return inputProps.isOutputView ? (
+            <ActionCardOutput
+              field={field}
+              value={inputProps.value}
+              hideLabel={inputProps.hideLabel}
+            />
+          ) : (
             <ActionCardsField
               {...inputProps}
               field={field}

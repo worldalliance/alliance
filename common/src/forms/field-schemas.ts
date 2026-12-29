@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { RadioDisplay } from "./action-cards";
+import { contributionSchema } from "./contribution";
 import { conversationExpertSchema } from "./expert-schema";
 import { formGroupSchema } from "./form-groups";
 import { formValueSchema } from "./form-value";
@@ -142,10 +143,18 @@ export type AutoExtractFieldKind = (typeof AUTO_EXTRACT_FIELD_KINDS)[number];
 const radioFieldSchema = z.strictObject({
   ...baseFieldSchema.shape,
   kind: z.literal("radio"),
-  options: optionListSchema,
+  options: z
+    .array(
+      z.strictObject({
+        ...optionSchema.shape,
+        /** Update cards: what the card says the member did. */
+        contribution: contributionSchema.optional(),
+      }),
+    )
+    .refine(hasUniqueValues, uniqueValuesMessage),
   randomizeOptions: z.boolean().optional(),
   display: z.enum(RadioDisplay).optional(),
-  /** Update cards: each card shows what the member did on it. */
+  /** Update cards: each card shows its `contribution` to members who completed its task. */
   showContributions: z.boolean().optional(),
   /** Update cards: each card has a favorite button, whose pick is the answer. */
   favoriteButton: z.boolean().optional(),

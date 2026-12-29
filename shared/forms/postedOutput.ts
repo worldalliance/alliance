@@ -15,9 +15,11 @@ import { useMemo } from "react";
 import type { FormResponseDto, FormResponseOutputDto } from "../client";
 import {
   parseFormulaChoices,
+  parseSavedMemberStats,
   parseStoredFormSchema,
   parseVisibilityValidatorResults,
 } from "../parsed-dtos";
+import { evaluatedMemberStats, type MemberStatsState } from "./useMemberStats";
 
 /** What Activity posts for a response, in the shape its card draws; null when it posts nothing. */
 function postedSubmission(params: {
@@ -38,10 +40,14 @@ function postedSubmission(params: {
   };
 }
 
-/** What Activity posts for a saved response the server returned. */
+const allPublic = (answers: Record<string, unknown>) =>
+  Object.fromEntries(Object.keys(answers).map((id) => [id, true]));
+
+/** What Activity posts for a saved response the server returned; `ownView` includes what it keeps private. */
 function postedSubmissionOf(
   response: FormResponseDto,
   randomizationKey: string,
+  { ownView = false }: { ownView?: boolean } = {},
 ): FormResponseOutputDto | null {
   const schema = parseStoredFormSchema(response.schemaSnapshot);
   if (!schema) return null;
@@ -52,12 +58,14 @@ function postedSubmissionOf(
       schema,
       // The server validated these against the form when it saved them.
       answers: response.answers as Record<string, FormValue>,
-      publicAnswers: Object.fromEntries(
-        Object.entries(response.publicAnswers).map(([id, shared]) => [
-          id,
-          shared === true,
-        ]),
-      ),
+      publicAnswers: ownView
+        ? allPublic(response.answers)
+        : Object.fromEntries(
+            Object.entries(response.publicAnswers).map(([id, shared]) => [
+              id,
+              shared === true,
+            ]),
+          ),
       validatorResults: R.unwrapOr(
         parseVisibilityValidatorResults(response.visibilityValidatorResults),
         {},
@@ -66,6 +74,7 @@ function postedSubmissionOf(
         .data,
       formulaChoices: parseFormulaChoices(response.formulaChoices),
       randomizationKey,
+      memberStats: parseSavedMemberStats(response.memberStats),
     },
   });
 }
@@ -87,11 +96,13 @@ type FormState = {
   deviceType: DeviceVisibilityTarget;
   resolvedOptions: ResolvedOptions;
   randomizationKey: string;
+  memberStats: MemberStatsState;
 };
 
 /**
  * What a success screen shows: the post the saved response makes, or for a
  * flow that saves nothing, such as a preview, the post its answers would make.
+ * A form that asks there whether to share shows it whatever the choice.
  */
 export function completionSubmission(params: {
   saved: FormResponseDto | null;
@@ -99,7 +110,10 @@ export function completionSubmission(params: {
   unsaved: { formId: number; answers: Record<string, FormValue> } | null;
 }): FormResponseOutputDto | null {
   const { saved, form, unsaved } = params;
-  if (saved) return postedSubmissionOf(saved, form.randomizationKey);
+  const ownView = !!form.schema.askSharingOnCompletion;
+  if (saved) {
+    return postedSubmissionOf(saved, form.randomizationKey, { ownView });
+  }
   if (!unsaved) return null;
   const { formId, answers } = unsaved;
   return postedSubmission({
@@ -108,7 +122,7 @@ export function completionSubmission(params: {
     response: {
       schema: form.schema,
       answers,
-      publicAnswers: form.publicAnswers,
+      publicAnswers: ownView ? allPublic(answers) : form.publicAnswers,
       validatorResults: form.visibilityValidatorResults,
       deviceType: form.deviceType,
       formulaChoices: selectedFormulaChoices({
@@ -117,6 +131,7 @@ export function completionSubmission(params: {
         options: form.resolvedOptions,
       }),
       randomizationKey: form.randomizationKey,
+      memberStats: evaluatedMemberStats(form.memberStats) ?? null,
     },
   });
 }

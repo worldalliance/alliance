@@ -3,6 +3,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Query,
   Request,
   UseGuards,
 } from "@nestjs/common";
@@ -10,8 +11,13 @@ import { ApiOkResponse, ApiOperation } from "@nestjs/swagger";
 import { AdminGuard } from "src/auth/guards/admin.guard";
 import { AuthGuard } from "src/auth/guards/auth.guard";
 import type { JwtRequest } from "src/auth/tokens";
-import { MemberStatsDto } from "./dto/member-stats.dto";
+import { MemberStatsDto, MemberStatsQueryDto } from "./dto/member-stats.dto";
 import { MemberStatsService } from "./member-stats.service";
+
+const statsRequest = (
+  userId: number,
+  { formId, from, to }: MemberStatsQueryDto,
+) => ({ userId, formId: formId ?? null, period: { from, to } });
 
 @Controller("memberStats")
 export class MemberStatsController {
@@ -21,9 +27,12 @@ export class MemberStatsController {
   @UseGuards(AuthGuard)
   @ApiOkResponse({ type: MemberStatsDto })
   @ApiOperation({ summary: "The signed-in member's task stats" })
-  async getMine(@Request() req: JwtRequest): Promise<MemberStatsDto> {
+  async getMine(
+    @Request() req: JwtRequest,
+    @Query() query: MemberStatsQueryDto,
+  ): Promise<MemberStatsDto> {
     return new MemberStatsDto(
-      await this.memberStats.computeForUser(req.user.sub),
+      await this.memberStats.computeForUser(statsRequest(req.user.sub, query)),
     );
   }
 
@@ -35,7 +44,10 @@ export class MemberStatsController {
   })
   async getForUserAdmin(
     @Param("userId", ParseIntPipe) userId: number,
+    @Query() query: MemberStatsQueryDto,
   ): Promise<MemberStatsDto> {
-    return new MemberStatsDto(await this.memberStats.computeForUser(userId));
+    return new MemberStatsDto(
+      await this.memberStats.computeForUser(statsRequest(userId, query)),
+    );
   }
 }
