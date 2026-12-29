@@ -2,6 +2,7 @@ import type { CommunityDto } from "@alliance/shared/client";
 import { inviteLinkCopy } from "@alliance/shared/lib/copy";
 import { useCommunityInviteLink } from "@alliance/shared/lib/useInviteLink";
 import { CardStyle } from "@alliance/shared/styles/card";
+import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import BaseButton, {
   BaseButtonSize,
   BaseButtonVariant,
@@ -9,6 +10,7 @@ import BaseButton, {
 import Card from "@alliance/sharedweb/ui/Card";
 import { useState } from "react";
 import CommunityPendingInvites from "./CommunityPendingInvites";
+import GroupInviteCard from "./GroupInviteCard";
 import InviteCurrentMemberModal from "./InviteCurrentMemberModal";
 import InviteShareCard from "./InviteShareCard";
 
@@ -22,6 +24,7 @@ const CommunityInvitesTab = ({
 }) => {
   const { link, closed } = useCommunityInviteLink(community.id);
   const [invitingMember, setInvitingMember] = useState(false);
+  const desktop = useMediaQuery("(min-width: 1024px)");
 
   return (
     <div className="flex flex-col gap-y-8 px-2 py-4 md:px-0">
@@ -29,6 +32,11 @@ const CommunityInvitesTab = ({
         <Card style={CardStyle.WhiteBorder} className="p-6">
           <p className="text-zinc-600">{inviteLinkCopy.groupClosed}</p>
         </Card>
+      ) : desktop ? (
+        <GroupInviteCard
+          link={link}
+          onInviteMember={amLeader ? () => setInvitingMember(true) : undefined}
+        />
       ) : (
         <InviteShareCard
           link={link}
@@ -37,14 +45,16 @@ const CommunityInvitesTab = ({
       )}
       {amLeader && (
         <>
-          <BaseButton
-            variant={BaseButtonVariant.Grey}
-            size={BaseButtonSize.Small}
-            onClick={() => setInvitingMember(true)}
-            className="self-center"
-          >
-            Invite a current member
-          </BaseButton>
+          {(closed || !desktop) && (
+            <BaseButton
+              variant={BaseButtonVariant.Grey}
+              size={BaseButtonSize.Small}
+              onClick={() => setInvitingMember(true)}
+              className="self-center"
+            >
+              Invite a current member
+            </BaseButton>
+          )}
           <CommunityPendingInvites communityId={community.id} />
         </>
       )}

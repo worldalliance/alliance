@@ -33,9 +33,13 @@ const InviteLinkCard = ({ inviteLink, acceptedCount }: InviteLinkCardProps) => (
       <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
         <Row
           leading={<IconTile icon={UserCheck} />}
-          title={<p className="text-zinc-600">Accepted invites</p>}
-          trailing={
-            <p className="text-lg font-semibold text-black">{acceptedCount}</p>
+          title={
+            <div className="flex items-center justify-between lg:flex-col-reverse lg:items-start">
+              <p className="text-zinc-600 lg:text-sm">Accepted invites</p>
+              <p className="text-lg font-semibold text-black lg:leading-6">
+                {acceptedCount}
+              </p>
+            </div>
           }
         />
       </Card>

@@ -29,6 +29,7 @@ let respondToCreate: () => Response;
 let created: unknown[] = [];
 let membersStatus = 200;
 let fillable = true;
+let codeFails: boolean;
 let leaderListReads = 0;
 
 serveApi(
@@ -41,7 +42,10 @@ serveApi(
           : [],
         linkSignupCount: 0,
       }),
-    "POST /user/invite-link/group": () => Response.json({ code: "group-7" }),
+    "POST /user/invite-link/group": () =>
+      codeFails
+        ? Response.json({}, { status: 500 })
+        : Response.json({ code: "group-7" }),
     "GET /community/communityInvites/community/:communityId": () => {
       leaderListReads += 1;
       return communityInvites();
@@ -67,7 +71,9 @@ beforeEach(() => {
   membersStatus = 200;
   fillable = true;
   leaderListReads = 0;
+  codeFails = false;
 });
+afterEach(() => jest.restoreAllMocks());
 
 const renderTab = ({ amLeader = true } = {}) => {
   const { wrapper: QueryWrapper } = queryWrapper();
@@ -92,9 +98,42 @@ const renderTab = ({ amLeader = true } = {}) => {
 it("shows a member their link into the group, without the leaders' lists", async () => {
   renderTab({ amLeader: false });
 
-  await screen.findByText(/\/\?ref=group-7$/);
+  const writeText = jest
+    .spyOn(navigator.clipboard, "writeText")
+    .mockResolvedValue();
+  fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
+  await screen.findByRole("button", { name: "Link copied" });
+  expect(writeText.mock.calls[0][0]).toMatch(/\/\?ref=group-7$/);
   expect(screen.queryByText("Invite a current member")).toBeNull();
   expect(leaderListReads).toBe(0);
+});
+
+it("spells the link out on a phone", async () => {
+  jest.spyOn(window, "matchMedia").mockImplementation((media) =>
+    Object.assign(new EventTarget(), {
+      media,
+      matches: false,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+    }),
+  );
+  renderTab();
+
+  await screen.findByText(/\/\?ref=group-7$/);
+  expect(
+    screen.getAllByRole("button", { name: "Invite a current member" }),
+  ).toHaveLength(1);
+});
+
+it("offers a retry when the link can't load", async () => {
+  codeFails = true;
+  renderTab();
+  await screen.findByText(inviteLinkCopy.linkFailed);
+
+  codeFails = false;
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  await screen.findByRole("button", { name: "Copy link" });
 });
 
 it("says so instead of showing a link the group can't honour", async () => {
