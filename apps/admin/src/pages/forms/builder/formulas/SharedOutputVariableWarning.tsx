@@ -18,8 +18,7 @@ export function SharedOutputVariableWarning({
     <Banner tone={BannerTone.Danger} inline>
       <p className="font-medium">
         Output views can&apos;t show a formula that reads another form&apos;s
-        answers, aggregate counts or the member&apos;s stats. Remove these
-        references to save:
+        answers or aggregate counts. Remove these references to save:
       </p>
       <ul className="mt-1 flex flex-col gap-0.5">
         {references.map(({ name, location, viewId }) => (

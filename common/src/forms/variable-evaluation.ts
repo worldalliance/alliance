@@ -4,7 +4,7 @@ import { R, type Result } from "../result";
 import type { FormValue } from "./form-schema";
 import { withStepBudget } from "./formula-step-budget";
 import { isListRow } from "./list-rows";
-import type { MemberStats } from "./member-stats";
+import type { SavedMemberStats } from "./member-stats";
 import { countInputKey, type VariableCount } from "./variable-aggregates";
 import {
   evaluateVariableExpression,
@@ -70,7 +70,7 @@ export type VariableResolutionContext = {
    * The viewing member's stats. A `memberStat` input fails without them, so a
    * caller that never loaded them, or a guest, cannot pass them off as zeros.
    */
-  memberStats?: MemberStats;
+  memberStats?: SavedMemberStats;
 };
 
 type LocalAnswers = Pick<VariableResolutionContext, "answers" | "fields">;
@@ -211,11 +211,12 @@ function resolveRandomInput(
 
 function resolveMemberStatInput(
   input: VariableMemberStatInput,
-  memberStats: MemberStats | undefined,
+  memberStats: SavedMemberStats | undefined,
 ): Result<ExprValue, string> {
-  return memberStats === undefined
+  const value = memberStats?.[input.stat];
+  return value === undefined
     ? R.failure("The member's stats are not loaded")
-    : R.success(memberStats[input.stat]);
+    : R.success(value);
 }
 
 function resolveInput(params: {

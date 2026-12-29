@@ -144,11 +144,11 @@ describe("Action cards (e2e)", () => {
         (card: {
           name: string;
           latestUpdate: { title: string } | null;
-          contribution: { answers: Record<string, unknown> } | null;
+          completedAnswers: Record<string, unknown> | null;
         }) => [
           card.name,
           card.latestUpdate?.title ?? null,
-          card.contribution?.answers ?? null,
+          card.completedAnswers,
         ],
       ),
     ).toEqual([

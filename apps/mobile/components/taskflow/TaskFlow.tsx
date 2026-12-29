@@ -10,6 +10,7 @@ import {
   usePostedSubmission,
 } from "@alliance/shared/forms/postedOutput";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
+import { useOutputSharing } from "@alliance/shared/forms/useOutputSharing";
 import {
   flowInputsSettled,
   FlowStage,
@@ -96,12 +97,13 @@ export default function TaskFlow({
   reloadSourceHistories,
 }: TaskFlowProps) {
   const { user, isAuthenticated, isLoading: userLoading } = useAuth();
-  const { records, readOnly, withdraws, sharesCard } =
-    TASK_FLOW_MODE_RULES[mode];
+  const { records, readOnly, withdraws } = TASK_FLOW_MODE_RULES[mode];
   const withdraw = withdraws ? onAbandonAction : undefined;
   const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
     null,
   );
+  const submittedResponse = savedResponse ?? completedFormResponse ?? null;
+  const sharing = useOutputSharing({ schema, response: submittedResponse });
   const submit = async (data: SubmitFormDto) => {
     const saved = await submitTaskForm(data);
     if (saved) setSavedResponse(saved);
@@ -298,12 +300,13 @@ export default function TaskFlow({
             <TaskFlowComplete
               schema={form.schema}
               submission={completionSubmission({
-                saved: savedResponse,
+                saved: submittedResponse,
                 form,
                 unsaved: records
                   ? null
                   : { formId, answers: flow.submittedAnswers ?? {} },
               })}
+              sharing={isAuthenticated ? sharing : null}
               user={user}
               onClose={() => void dismiss()}
               actionId={action.id}
@@ -317,11 +320,6 @@ export default function TaskFlow({
               }
               onInvite={() => router.push("/invites")}
               next={offerNext(next, openTask)}
-              shareCard={
-                isAuthenticated && sharesCard && form.schema.shareCard
-                  ? { formId, card: form.schema.shareCard }
-                  : null
-              }
             />
           </Animated.View>
         );

@@ -6,6 +6,7 @@ import {
 import { type SubmitFormDto } from "@alliance/shared/client";
 import { filterAnswersByFieldIds } from "@alliance/shared/forms/formDrafts";
 import { formulaSourcesFor } from "@alliance/shared/forms/formulaChoices";
+import { useGroupChatDestinations } from "@alliance/shared/forms/groupChatPicks";
 import { stripCardIds } from "@alliance/shared/forms/listCards";
 import {
   NOT_SUBMITTED,
@@ -17,6 +18,7 @@ import {
   type ActionWithdrawal,
   type WithdrawFromAction,
 } from "@alliance/shared/lib/actionTaskPanel";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useState } from "react";
 import { DEVICE_TYPE } from "./deviceType";
 import { submitForm } from "./submitForm";
@@ -65,6 +67,7 @@ export function useFormSubmission({
   clearStoredDraft: () => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
+  const groupChatDestinations = useGroupChatDestinations(schema, AsyncStorage);
 
   const payloadFor = (
     answers: Record<string, FormValue>,
@@ -103,7 +106,14 @@ export function useFormSubmission({
     try {
       return await submitForm({
         validateAllPages,
-        send: onSubmit && payload ? () => onSubmit(payload) : null,
+        send:
+          onSubmit && payload
+            ? async () =>
+                onSubmit({
+                  ...payload,
+                  groupChatDestinations: await groupChatDestinations(),
+                })
+            : null,
         pauseSyncing,
         resumeSyncing,
         clearStoredDraft,

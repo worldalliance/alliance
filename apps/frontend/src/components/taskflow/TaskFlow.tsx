@@ -10,6 +10,7 @@ import {
   usePostedSubmission,
 } from "@alliance/shared/forms/postedOutput";
 import { useFlowPosition } from "@alliance/shared/forms/useFlowPosition";
+import { useOutputSharing } from "@alliance/shared/forms/useOutputSharing";
 import {
   flowInputsSettled,
   FlowStage,
@@ -111,8 +112,7 @@ export default function TaskFlow({
   const { user, isAuthenticated, loading: userLoading } = useAuth();
   const menuSlot = useContext(CardMenuSlotContext);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { records, readOnly, withdraws, sharesCard } =
-    TASK_FLOW_MODE_RULES[mode];
+  const { records, readOnly, withdraws } = TASK_FLOW_MODE_RULES[mode];
   const withdraw = withdraws && !publicAction ? onAbandonAction : undefined;
 
   // Leaving through the nav or the browser's Back unmounts the flow before
@@ -137,6 +137,7 @@ export default function TaskFlow({
   const [savedResponse, setSavedResponse] = useState<FormResponseDto | null>(
     null,
   );
+  const submittedResponse = savedResponse ?? completedFormResponse ?? null;
   const submit = async (data: SubmitFormDto) => {
     submitInFlight.current = true;
     try {
@@ -234,6 +235,12 @@ export default function TaskFlow({
   const [recoloring, setRecoloring] = useState(false);
   const shown = flow.stage !== FlowStage.Closed;
   const complete = flow.stage === FlowStage.Complete;
+  const outputSharing = useOutputSharing({
+    schema: form.schema,
+    response: submittedResponse,
+  });
+  // A guest has no activity to share to.
+  const sharing = isAuthenticated ? outputSharing : null;
   const { anchorRef, panel, panelRef, leave } = useFlowPanel({
     shown,
     opensInPlace,
@@ -344,12 +351,13 @@ export default function TaskFlow({
           <TaskFlowComplete
             schema={form.schema}
             submission={completionSubmission({
-              saved: savedResponse,
+              saved: submittedResponse,
               form,
               unsaved: records
                 ? null
                 : { formId, answers: flow.submittedAnswers ?? {} },
             })}
+            sharing={sharing}
             user={user}
             fading={recoloring}
             guest={!isAuthenticated}
@@ -363,11 +371,6 @@ export default function TaskFlow({
                 : { to: taskPath, onFollow: () => void close(goToTaskPage) }
             }
             invite={isAuthenticated ? { to: href("/invites") } : null}
-            shareCard={
-              isAuthenticated && sharesCard && form.schema.shareCard
-                ? { formId, card: form.schema.shareCard }
-                : null
-            }
             onSignUp={
               !isAuthenticated && signupHref ? () => navigate(signupHref) : null
             }

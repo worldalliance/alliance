@@ -1,0 +1,2 @@
+- **The invite links' description comes from one constant.** Members' invite links open `/signup`, so the share card page and the signup page both use `INVITE_PREVIEW_DESCRIPTION`, and rewording it changes both.
+- **The page's own heading stays "[name] is part of the Alliance".** The request was about the link's text; the heading sits above the card once the link is open. The preview's picture stays the member's card.

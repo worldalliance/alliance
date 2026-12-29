@@ -7,6 +7,7 @@ import {
 import { type SubmitFormDto } from "@alliance/shared/client";
 import { filterAnswersByFieldIds } from "@alliance/shared/forms/formDrafts";
 import { formulaSourcesFor } from "@alliance/shared/forms/formulaChoices";
+import { useGroupChatDestinations } from "@alliance/shared/forms/groupChatPicks";
 import { stripCardIds } from "@alliance/shared/forms/listCards";
 import {
   NOT_SUBMITTED,
@@ -20,6 +21,7 @@ import {
 } from "@alliance/shared/lib/actionTaskPanel";
 import { useCallback, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { deviceStorage } from "./deviceStorage";
 
 type FormValidation = ReturnType<typeof useFormValidation>;
 
@@ -83,6 +85,7 @@ export function useFormSubmission({
   resumeSyncing: () => void;
 }) {
   const [searchParams] = useSearchParams();
+  const groupChatDestinations = useGroupChatDestinations(schema, deviceStorage);
   const formRef = useRef<HTMLFormElement>(null);
   // Guard against double-submit when the submit button's click handler
   // (ConfettiWrapper) and the form's submit event both submit.
@@ -205,6 +208,7 @@ export function useFormSubmission({
         visibilityValidatorResults,
         deviceType,
         publicAnswers,
+        groupChatDestinations: await groupChatDestinations(),
         phDistinctId,
         sessionReplayUrl,
         sid: sid ?? undefined,
@@ -229,6 +233,7 @@ export function useFormSubmission({
     actionId,
     canSubmit,
     deviceType,
+    groupChatDestinations,
     effectiveFormData,
     fieldLookup,
     formSnapshotId,

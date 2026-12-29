@@ -14,6 +14,7 @@ import {
   type OutputBlock,
   type OutputViewSchema,
 } from "./form-schema";
+import type { SavedMemberStats } from "./member-stats";
 import { isOutputValueMissing, outputCardSubFields } from "./output-values";
 import { evaluateVariable } from "./variable-evaluation";
 import {
@@ -39,6 +40,8 @@ export type ResolveOutputParams = {
   publicAnswers?: Record<string, boolean>;
   /** The submitter's, so a `random` input shows the pick the submitter saw. */
   randomizationKey?: string;
+  /** The submitter's when they submitted, so a `memberStat` input keeps them. */
+  memberStats?: SavedMemberStats;
 };
 
 const visibilityContext = (
@@ -95,6 +98,12 @@ export const collectOutputFieldMap = (
   });
   return map;
 };
+
+/** The questions whose answers a response can post to other members. */
+export const outputFieldIds = (schema: FormSchema): string[] =>
+  [...collectOutputFieldMap(schema).values()]
+    .filter((field) => field.output?.output)
+    .map((field) => field.id);
 
 export const resolveOutputView = (
   schema: FormSchema,
@@ -211,6 +220,7 @@ export const resolveOutputBlocks = ({
   deviceType,
   publicAnswers,
   randomizationKey,
+  memberStats,
 }: ResolveOutputParams): {
   selectedView: OutputViewSchema;
   fieldLookup: Map<string, AnyField>;
@@ -329,6 +339,7 @@ export const resolveOutputBlocks = ({
     answers: visibleAnswers,
     fields: variableInputFieldsById(collectVariableResolutionFields(schema)),
     randomizationKey,
+    memberStats,
   };
   // A variable that fails stays out, so its `#{name}` shows as written.
   const variableValues = new Map<string, string>();

@@ -39,3 +39,4 @@ task: Change the buttons on the task success screen so a member with another ass
 - The success screen ships without the development-only None/Hint switch used while reviewing it. (user-originated; replaces a switch centred in the header row that showed the screen with no next task and replayed the swipe hint)
 - The next task is never a staff member's preview of an unpublished task, even where the tasks page lists one first. (user-originated: the owner, a staff member, was offered a draft "Finish setting up your account" ahead of the published chatbot review)
 - What hangs below the card is the first page the next task opens on, whatever kind of task it is, a Kora review included, and the task opens on that same page. (user-originated)
+- The next-task card is on `main`. (user-originated; supersedes the requirement in `01a2a0b7-99ab-7000-9e25-abcca582de1d-invites-next-task-off-main` that kept it in a draft PR; the Invites page updates stay held)

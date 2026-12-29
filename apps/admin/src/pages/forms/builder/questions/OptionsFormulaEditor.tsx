@@ -53,6 +53,7 @@ export function OptionsFormulaEditor({
             formula={formula}
             result={FormulaResult.Options}
             sources={sources}
+            memberStatsPeriod={null}
             onChange={onChange}
           />
         )}

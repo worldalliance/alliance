@@ -15,7 +15,6 @@ import {
 import {
   collectVariableReferences,
   interpolateVariables,
-  readsMemberStats,
   readsSourceForm,
 } from "./variables";
 
@@ -430,30 +429,24 @@ export function collectUnresolvedVariableReferences(
 
 /**
  * References, from text an output view renders, to variables reading what
- * shared output never loads: submitted answers or the member's stats. Each
+ * shared output never loads: another form's submitted answers or counts. Each
  * would show as its raw `#{name}`.
  */
 export function unresolvableVariablesInSharedOutput(schema: FormSchema): {
   name: string;
   location: string;
   viewId: string;
-  reads: string;
 }[] {
-  const unresolvable = new Map(
-    (schema.variables ?? []).flatMap((variable): [string, string][] =>
-      readsSourceForm(variable)
-        ? [[variable.name, "submitted answers"]]
-        : readsMemberStats(variable)
-          ? [[variable.name, "the member's stats"]]
-          : [],
-    ),
+  const unresolvable = new Set(
+    (schema.variables ?? [])
+      .filter(readsSourceForm)
+      .map((variable) => variable.name),
   );
   const found: ReturnType<typeof unresolvableVariablesInSharedOutput> = [];
   if (unresolvable.size === 0) return found;
   forEachSharedOutputText(schema, (text, location, viewId) => {
     for (const name of collectVariableReferences(text)) {
-      const reads = unresolvable.get(name);
-      if (reads) found.push({ name, location, viewId, reads });
+      if (unresolvable.has(name)) found.push({ name, location, viewId });
     }
   });
   return found;

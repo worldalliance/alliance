@@ -28,7 +28,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { href, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useSiteBackground } from "../components/HtmlBackgroundManager";
 import { useAuth } from "../lib/AuthContext";
-import { socialPreviewMeta } from "../lib/socialPreviewMeta";
+import {
+  INVITE_PREVIEW_DESCRIPTION,
+  socialPreviewMeta,
+} from "../lib/socialPreviewMeta";
 import { useContract } from "../lib/useContract";
 // import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { SiteFooter } from "../site/Footer";
@@ -67,8 +70,7 @@ import { walkthroughStartHref } from "./walkthrough/steps";
 export function meta() {
   return socialPreviewMeta({
     title: "Join the Alliance",
-    description:
-      "Join a global community cooperating to improve the world. Members spend 15 minutes a week completing actions designed for measurable impact.",
+    description: INVITE_PREVIEW_DESCRIPTION,
     url: "/onboarding",
   });
 }

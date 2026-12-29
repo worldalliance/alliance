@@ -32,7 +32,7 @@ describe("a radio field shown as action cards", () => {
 
   it("rejects an option that isn't an action, and an empty set", () => {
     expect(errorsFor(cards([{ label: "Other", value: "other" }]))).toEqual([
-      `Option "Other" isn't a task. Pick a task for each card`,
+      `Update card "Other" isn't a task. Pick a task for it`,
     ]);
     expect(errorsFor(cards([]))).toEqual([
       "Action cards need at least one task",

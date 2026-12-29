@@ -49,6 +49,7 @@ export class ActivityOutputService {
         formId: response.formId,
         activeUserKey: activity.userId ? String(activity.userId) : null,
       }),
+      memberStats: response.memberStats,
     });
     for (const fieldId of malformedListFieldIds) {
       const message = `Form response ${response.id}: stored answer for list field ${fieldId} is not a list of rows`;

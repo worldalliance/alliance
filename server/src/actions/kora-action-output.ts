@@ -71,5 +71,6 @@ export function koraOutputResponse(sentence: string): ParsedFormResponse {
     visibilityValidatorResults: {},
     formulaChoices: {},
     assignedRow: null,
+    memberStats: null,
   });
 }

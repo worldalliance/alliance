@@ -153,7 +153,7 @@ export function useMobileFormState({
     subject,
     reload: reloadSourceHistories,
   });
-  const memberStats = useMemberStats({ schema, subject });
+  const memberStats = useMemberStats({ formId: id, schema, subject });
 
   const variableAggregates = useVariableAggregates({
     schema,
@@ -356,6 +356,7 @@ export function useMobileFormState({
     user,
     activeUserKey,
     randomizationKey,
+    memberStats,
     userDefaultPublic,
     outputFieldDefaultPublic,
     unknownKind,

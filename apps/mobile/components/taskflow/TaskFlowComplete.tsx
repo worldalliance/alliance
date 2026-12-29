@@ -1,33 +1,31 @@
 import { type FormSchema } from "@alliance/common/forms/form-schema";
-import type { ShareCard } from "@alliance/common/forms/share-card";
 import {
   type FormResponseOutputDto,
   type UserDto,
 } from "@alliance/shared/client";
 import { FlowButtonKind } from "@alliance/shared/forms/flowStyle";
+import type { OutputSharing } from "@alliance/shared/forms/useOutputSharing";
 import { completionSubtitle } from "@alliance/shared/lib/completionSubtitle";
 import { taskFlow } from "@alliance/shared/lib/copy";
 import {
   type NoNextTask,
   type OfferedTask,
 } from "@alliance/shared/lib/useNextTask";
-import { cn } from "@alliance/shared/styles/util";
+import { useOutputItems } from "@alliance/shared/useOutputItems";
 import { ArrowRight, Share } from "lucide-react-native";
-import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { colors } from "../../lib/style/colors";
+import { PublicToggleCheckbox } from "../forms/OutputPublicToggle";
 import ProgressBar from "../system/ProgressBar";
 import Text, { FontWeight } from "../system/Text";
 import CompletionSurface from "./CompletionSurface";
 import FlowButton from "./FlowButton";
-import ShareCardPanel from "./ShareCardPanel";
 import TaskAnswersCard from "./TaskAnswersCard";
 import TaskFlowHeader from "./TaskFlowHeader";
 
 const FADE_HEIGHT = 48;
-const SCROLL_TOP = 8;
 
 // Takes the tap, so it doesn't reach the background, which closes the screen.
 // It goes on a View: a Text that takes the responder becomes pressable, with
@@ -58,6 +56,7 @@ function BottomFade() {
 export default function TaskFlowComplete({
   schema,
   submission,
+  sharing,
   user,
   onClose,
   onGoHome,
@@ -65,10 +64,11 @@ export default function TaskFlowComplete({
   onInvite,
   next,
   actionId,
-  shareCard,
 }: {
   schema: FormSchema;
   submission: FormResponseOutputDto | null;
+  /** Null when this screen doesn't ask whether to share. */
+  sharing: OutputSharing | null;
   user?: Omit<UserDto, "email">;
   onClose: () => void;
   /** Takes the member to their tasks page from the card shown when none are left. */
@@ -78,33 +78,10 @@ export default function TaskFlowComplete({
   next: OfferedTask | NoNextTask;
   /** The task this screen completes. */
   actionId: number;
-  /** Null for a guest, a staff preview, or a form without one. */
-  shareCard: { formId: number; card: ShareCard } | null;
 }) {
   const insets = useSafeAreaInsets();
-  const [viewport, setViewport] = useState<number>();
-  const heading = (
-    <View {...KEEPS_OPEN}>
-      <Text
-        accessibilityRole="header"
-        className="text-4xl text-green"
-        weight={FontWeight.Semibold}
-      >
-        {taskFlow.complete}
-      </Text>
-      <Text className="text-base text-zinc-900 mt-3">
-        {completionSubtitle(schema)}
-      </Text>
-    </View>
-  );
-  const answers = (className?: string) => (
-    <TaskAnswersCard
-      className={cn("border border-zinc-200", className)}
-      submission={submission}
-      user={user}
-      {...KEEPS_OPEN}
-    />
-  );
+  const hasOutput =
+    useOutputItems({ submission, submitterId: user?.id }).length > 0;
   return (
     <CompletionSurface next={next} actionId={actionId} onGoHome={onGoHome}>
       <Pressable
@@ -143,36 +120,46 @@ export default function TaskFlowComplete({
         />
         <View className="flex-1">
           <ScrollView
-            onLayout={({ nativeEvent }) =>
-              setViewport(nativeEvent.layout.height)
-            }
             contentContainerStyle={{
               padding: 16,
-              paddingTop: SCROLL_TOP,
+              paddingTop: 8,
               paddingBottom: FADE_HEIGHT,
             }}
           >
-            {shareCard ? (
-              <>
-                {/* One screen tall, so the card shrinks to keep its link above the next task. */}
-                <View
-                  style={{
-                    height: viewport && viewport - SCROLL_TOP,
-                    paddingBottom: FADE_HEIGHT,
-                  }}
-                >
-                  {heading}
-                  <View className="mt-4 flex-1" {...KEEPS_OPEN}>
-                    <ShareCardPanel {...shareCard} className="flex-1" />
-                  </View>
-                </View>
-                {answers()}
-              </>
-            ) : (
-              <>
-                {heading}
-                {answers("mt-6")}
-              </>
+            <View {...KEEPS_OPEN}>
+              <Text
+                accessibilityRole="header"
+                className="text-4xl text-green"
+                weight={FontWeight.Semibold}
+              >
+                {taskFlow.complete}
+              </Text>
+              <Text className="text-base text-zinc-900 mt-3">
+                {completionSubtitle(schema)}
+              </Text>
+            </View>
+            <TaskAnswersCard
+              className="mt-6 border border-zinc-200"
+              submission={submission}
+              user={user}
+              {...KEEPS_OPEN}
+            />
+            {sharing && hasOutput && (
+              <View className="mt-4" {...KEEPS_OPEN}>
+                <PublicToggleCheckbox
+                  toggle={sharing.toggle}
+                  disabled={false}
+                  onChange={sharing.setSharePublicly}
+                />
+                {sharing.error && (
+                  <Text
+                    className="mt-2 text-sm text-red-800"
+                    accessibilityRole="alert"
+                  >
+                    {sharing.error}
+                  </Text>
+                )}
+              </View>
             )}
           </ScrollView>
           <BottomFade />

@@ -5,13 +5,16 @@ import type {
   TextareaField,
   TextField,
 } from "@alliance/common/forms/form-schema";
-import { useGroupChatNote } from "@alliance/shared/forms/groupChatNote";
+import { groupChatNote } from "@alliance/shared/forms/groupChatNote";
+import { useGroupChatPicker } from "@alliance/shared/forms/groupChatPicks";
 import { useNumberText } from "@alliance/shared/forms/useNumberText";
 import { cn } from "@alliance/shared/styles/util";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocales } from "expo-localization";
 import { TextInput, type TextInputProps, View } from "react-native";
 import CharacterLimitNotice from "../system/CharacterLimitNotice";
-import Text from "../system/Text";
+import Checkbox from "../system/Checkbox";
+import Text, { FontWeight } from "../system/Text";
 import { fieldAccessibilityLabel } from "./fieldAccessibilityLabel";
 import {
   type FieldInputProps,
@@ -118,7 +121,9 @@ export function TextareaInputField({
         scrollEnabled={false}
         maxLength={field.maxLength}
       />
-      {field.postToGroupChat && !disabled && !isOutputView && <GroupChatNote />}
+      {field.postToGroupChat && !disabled && !isOutputView && (
+        <GroupChatPicks fieldId={field.id} />
+      )}
       {field.maxLength && (
         <CharacterLimitNotice
           value={(value as string) ?? ""}
@@ -131,9 +136,27 @@ export function TextareaInputField({
   );
 }
 
-function GroupChatNote() {
-  const note = useGroupChatNote();
-  return note && <Text className="mt-1 text-sm text-zinc-600">{note}</Text>;
+function GroupChatPicks({ fieldId }: { fieldId: string }) {
+  const picker = useGroupChatPicker(fieldId, AsyncStorage);
+  if (!picker) return null;
+  return (
+    <View className="mt-2 gap-2">
+      {picker.groups.length > 1 && (
+        <>
+          <Text weight={FontWeight.Medium}>Send to</Text>
+          {picker.groups.map(({ id, name, picked }) => (
+            <Checkbox
+              key={id}
+              label={name}
+              checked={picked}
+              onChange={() => picker.toggle(id)}
+            />
+          ))}
+        </>
+      )}
+      <Text className="text-sm text-zinc-600">{groupChatNote(picker)}</Text>
+    </View>
+  );
 }
 
 export function NumberInputField({

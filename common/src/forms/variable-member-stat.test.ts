@@ -96,7 +96,7 @@ describe("validateFormSchema with member stat inputs", () => {
     ).toEqual([]);
   });
 
-  it("rejects a member stat in text an output view shows", () => {
+  it("accepts a member stat in text an output view shows", () => {
     expect(
       validateFormSchema(
         schemaOf({
@@ -123,14 +123,14 @@ describe("validateFormSchema with member stat inputs", () => {
           ],
         }),
       ),
-    ).toEqual([
-      {
-        viewId: "view",
-        blockId: "n.label",
-        message:
-          "Output views can't show #{progress}, which reads the member's stats",
-      },
-    ]);
+    ).toEqual([]);
+  });
+
+  it("rejects a period that ends before it starts", () => {
+    const periodOf = (from: string, to: string) =>
+      messages(schemaOf({ memberStatsPeriod: { from, to } }));
+    expect(periodOf("2026-01-01", "2026-01-01")).toEqual([]);
+    expect(periodOf("2026-12-31", "2026-01-01")).toHaveLength(1);
   });
 
   it("rejects a member stat in an options formula", () => {

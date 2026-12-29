@@ -9,8 +9,8 @@ import {
   fieldHasOptions,
   type AnyField,
 } from "./field-schemas";
+import { memberStatsPeriodSchema } from "./member-stats";
 import { rowListSchema } from "./row-list-schema";
-import { shareCardSchema } from "./share-card";
 import {
   formVariableSchema,
   isFieldKindReadableByFieldInput,
@@ -104,13 +104,24 @@ export const formSchema = z.strictObject({
   /** False hides the step outline on the task's card. */
   taskOutline: z.boolean().optional(),
   completionSubtitle: z.string().optional(),
+  /**
+   * Asks once, on the success screen, whether other members see the output
+   * view, in place of a checkbox below each output question.
+   */
+  askSharingOnCompletion: z.literal(true).optional(),
   shareableTextTemplate: z.string().optional(),
-  shareCard: shareCardSchema.optional(),
+  /**
+   * BACKCOMPAT(share-card): ignored. Staging forms saved while share cards
+   * existed hold it; remove once no `form_snapshot.schema` does.
+   */
+  shareCard: z.any().optional(),
   defaultShareableTextTemplate: z.string().optional(),
   outputViews: z.array(outputViewSchemaSchema),
   aggregateViews: z.array(aggregateViewSchemaSchema).optional(),
   /** Computed values referenced as `#{name}` in display text and labels. */
   variables: z.array(formVariableSchema).optional(),
+  /** Every `memberStat` input in the form counts this period; all time without it. */
+  memberStatsPeriod: memberStatsPeriodSchema.optional(),
   rowList: rowListSchema.optional(),
 });
 export type FormSchema = z.infer<typeof formSchema>;

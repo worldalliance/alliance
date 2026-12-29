@@ -13,6 +13,10 @@ interface SocialPreviewOptions {
 
 export const DEFAULT_PREVIEW_IMAGE = "/link-thumbnail.png";
 
+/** Shared by every link that invites someone, so they read the same. */
+export const INVITE_PREVIEW_DESCRIPTION =
+  "Join a global community cooperating to improve the world. Members spend 15 minutes a week completing actions designed for measurable impact.";
+
 /**
  * Builds an Open Graph + Twitter Card meta descriptor array for a route's
  * `meta()` export. Resolves root-relative image/url paths against the

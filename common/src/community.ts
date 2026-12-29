@@ -154,8 +154,8 @@ export function hasRoomForReturningMember(c: CommunitySeats): boolean {
 }
 
 /**
- * The group a member's group-chat posts and share card use: the earliest
- * created, lowest id first on a tie.
+ * The group a member's group-chat posts use: the earliest created, lowest id
+ * first on a tie.
  */
 export function earliestCreatedGroup<
   T extends { id: number; createdAt: Date | string },
@@ -169,4 +169,19 @@ export function earliestCreatedGroup<
       ? group
       : earliest;
   }, undefined);
+}
+
+/**
+ * The groups a group-chat answer posts to: those the member picked, or their
+ * earliest created one if they haven't picked, or have left every group they
+ * picked. With a single group there is nothing to pick.
+ */
+export function chosenGroups<
+  T extends { id: number; createdAt: Date | string },
+>(groups: readonly T[], picked: readonly number[] | null): T[] {
+  if (groups.length <= 1) return [...groups];
+  const current = groups.filter(({ id }) => picked?.includes(id));
+  if (current.length > 0 || picked?.length === 0) return current;
+  const earliest = earliestCreatedGroup(groups);
+  return earliest ? [earliest] : [];
 }

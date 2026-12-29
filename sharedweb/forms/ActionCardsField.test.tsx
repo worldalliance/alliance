@@ -1,14 +1,13 @@
 import { RadioDisplay } from "@alliance/common/forms/action-cards";
+import { DetailForm } from "@alliance/common/forms/contribution";
 import type { RadioField } from "@alliance/common/forms/form-schema";
-import {
-  actionCardsFailed,
-  CONTRIBUTION_LABEL,
-} from "@alliance/shared/forms/useActionCards";
+import { actionCardsFailed } from "@alliance/shared/forms/useActionCards";
 import { queryWrapper } from "@alliance/shared/lib/testing/queryWrapper";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { SiteAppProvider } from "../ui/SiteAppProvider";
+import { ActionCardOutput } from "./ActionCardOutput";
 import { ActionCardsField } from "./ActionCardsField";
 
 const field: RadioField = {
@@ -20,7 +19,21 @@ const field: RadioField = {
   showContributions: true,
   favoriteButton: true,
   options: [
-    { label: "Clean air", value: "12" },
+    {
+      label: "Clean air",
+      value: "12",
+      contribution: {
+        text: "You wrote to your mayor.",
+        personal: [
+          {
+            text: "You wrote to {1 mayor/mayors}.",
+            details: [
+              { form: DetailForm.Amount, questions: [{ fieldIds: ["buses"] }] },
+            ],
+          },
+        ],
+      },
+    },
     { label: "Fair pay", value: "40" },
   ],
 };
@@ -41,27 +54,8 @@ const cleanAir = {
     cardImage: null,
     schema: {},
   },
-  contribution: {
-    id: 5,
-    formId: 3,
-    answers: { did: "Wrote to **my mayor**\nabout the bus lanes" },
-    publicAnswers: { did: true },
-    deviceType: null,
-    visibilityValidatorResults: {},
-    schemaSnapshot: {
-      pages: [
-        {
-          id: "p1",
-          fields: [
-            { id: "did", type: "input", kind: "textarea", label: "Did" },
-          ],
-        },
-      ],
-      outputViews: [
-        { type: "default", id: "out", blocks: [{ id: "b", fieldId: "did" }] },
-      ],
-    },
-  },
+  startedAt: "2020-04-07T16:00:00.000Z",
+  completedAnswers: { buses: 3 },
 };
 
 let cards: () => Response;
@@ -72,7 +66,6 @@ const renderCards = (params: {
   value?: string;
   onChange?: (value: unknown) => void;
   options?: Partial<RadioField>;
-  isOutputView?: boolean;
 }) =>
   render(
     <MemoryRouter>
@@ -83,8 +76,17 @@ const renderCards = (params: {
           onChange={params.onChange}
           errorMessage={null}
           required={false}
-          isOutputView={params.isOutputView}
         />
+      </SiteAppProvider>
+    </MemoryRouter>,
+    queryWrapper(),
+  );
+
+const renderOutput = (value: string) =>
+  render(
+    <MemoryRouter>
+      <SiteAppProvider>
+        <ActionCardOutput field={field} value={value} />
       </SiteAppProvider>
     </MemoryRouter>,
     queryWrapper(),
@@ -100,11 +102,10 @@ describe("ActionCardsField", () => {
 
     expect(await screen.findByText("We won")).toBeTruthy();
     expect(
-      screen.getByText("Wrote to my mayor about the bus lanes", {
+      screen.getByText("You wrote to 3 mayors.", {
         exact: false,
       }),
     ).toBeTruthy();
-    expect(screen.getByText(CONTRIBUTION_LABEL)).toBeTruthy();
     expect(screen.getByText("259 members participated")).toBeTruthy();
     expect(
       favorites().map((button) => button.getAttribute("aria-pressed")),
@@ -139,22 +140,25 @@ describe("ActionCardsField", () => {
     });
 
     expect(await screen.findByText("We won")).toBeTruthy();
-    expect(screen.queryByText(CONTRIBUTION_LABEL)).toBeNull();
+    expect(screen.queryByText(/^You wrote/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
   });
 
-  it("shows another member's favorite in an output view without the viewer's contribution or a favorite to pick", async () => {
-    cards = () => new Response(null, { status: 500 });
-    renderCards({ value: "12", isOutputView: true });
-
-    expect(
-      await screen.findByText(actionCardsFailed({ canPick: false })),
-    ).toBeTruthy();
+  it("shows the pick in an output view as a link to its project", async () => {
     cards = () => Response.json({ cards: [cleanAir] });
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("We won")).toBeTruthy();
-    expect(screen.queryByText(CONTRIBUTION_LABEL)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Favorite" })).toBeNull();
+    renderOutput("12");
+
+    const link = (await screen.findByText("We won")).closest("a");
+    expect(link?.getAttribute("href")).toBe("/actions/12");
+    expect(link?.textContent).toContain("Clean air");
+    expect(screen.queryByText(/^You wrote/)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("names the pick in an output view when its details fail to load", async () => {
+    cards = () => new Response(null, { status: 500 });
+    renderOutput("12");
+    expect((await screen.findAllByText("Clean air")).length).toBeGreaterThan(0);
   });
 
   it("still offers every project by name when the details fail to load", async () => {

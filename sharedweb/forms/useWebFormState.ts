@@ -335,6 +335,7 @@ export function useWebFormState({
     user,
     activeUserKey,
     randomizationKey,
+    memberStats,
     userDefaultPublic,
     outputFieldDefaultPublic,
     unknownKind,

@@ -158,7 +158,7 @@ export function EditableRadioField({
           <>
             <CheckboxField
               label="Show what the member did"
-              help="Each card reminds the member of their own response to that task."
+              help="Each card has sentences to write about what the member did, filled in from their own answers."
               checked={!!field.showContributions}
               onChange={(event) =>
                 onUpdate({ showContributions: event.target.checked })
@@ -177,6 +177,7 @@ export function EditableRadioField({
         {cards ? (
           <ActionCardOptions
             options={options}
+            showContributions={!!field.showContributions}
             onChange={(next) => onUpdate({ options: next })}
           />
         ) : (

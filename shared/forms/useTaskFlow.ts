@@ -66,8 +66,6 @@ export const TASK_FLOW_MODE_RULES: Record<
     /** The begin label once the member has started. */
     resumeLabel: string;
     lastLabel: string;
-    /** The completion screen offers the form's share card, made from the member's response. */
-    sharesCard: boolean;
   }
 > = {
   [TaskFlowMode.Live]: {
@@ -78,7 +76,6 @@ export const TASK_FLOW_MODE_RULES: Record<
     beginLabel: taskFlow.begin,
     resumeLabel: taskFlow.continue,
     lastLabel: taskFlow.submit,
-    sharesCard: true,
   },
   [TaskFlowMode.Preview]: {
     records: false,
@@ -88,7 +85,6 @@ export const TASK_FLOW_MODE_RULES: Record<
     beginLabel: taskFlow.begin,
     resumeLabel: taskFlow.continue,
     lastLabel: taskFlow.submit,
-    sharesCard: false,
   },
   [TaskFlowMode.ReadOnly]: {
     records: false,
@@ -98,7 +94,6 @@ export const TASK_FLOW_MODE_RULES: Record<
     beginLabel: taskFlow.view,
     resumeLabel: taskFlow.view,
     lastLabel: taskFlow.done,
-    sharesCard: false,
   },
   [TaskFlowMode.Revisit]: {
     records: false,
@@ -108,7 +103,6 @@ export const TASK_FLOW_MODE_RULES: Record<
     beginLabel: taskFlow.view,
     resumeLabel: taskFlow.view,
     lastLabel: taskFlow.done,
-    sharesCard: true,
   },
 };
 
