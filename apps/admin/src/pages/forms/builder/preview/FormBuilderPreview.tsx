@@ -51,6 +51,7 @@ export function FormBuilderPreview({
   pageIndex,
   previewUserId,
   setPreviewUserId,
+  fullScreenPath,
 }: {
   /** Whether the previewed form has laid out; until then a skeleton stands in for it. */
   settled: boolean;
@@ -58,6 +59,8 @@ export function FormBuilderPreview({
   pageIndex: number;
   previewUserId: string;
   setPreviewUserId: (previewUserId: string) => void;
+  /** The member zone page that runs the saved form; null for a form without a task. */
+  fullScreenPath: string | null;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const usersQuery = useUsersAdmin();
@@ -108,6 +111,7 @@ export function FormBuilderPreview({
         rowIndex={rowIndex}
         setRowIndex={setRowIndex}
         onOpenProfiles={() => setProfilesOpen(true)}
+        fullScreenPath={fullScreenPath}
       />
       <div className="relative p-4 pb-16">
         <Settling settled={settled}>

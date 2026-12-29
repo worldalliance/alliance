@@ -65,3 +65,15 @@ export const memberPathFor = (pathname: string): string =>
     to: "member",
     fallback: "/tasks",
   });
+
+/** On a member zone task page, names the form an admin is trying out. */
+export const FORM_PREVIEW_PARAM = "previewForm";
+
+/** The task's member zone page with the form open to try out, saving nothing. Only admins get that mode. */
+export const memberFormPreviewPath = ({
+  actionId,
+  formId,
+}: {
+  actionId: number;
+  formId: number;
+}): string => `/actions/${actionId}?${FORM_PREVIEW_PARAM}=${formId}`;

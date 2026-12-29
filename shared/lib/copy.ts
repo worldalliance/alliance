@@ -47,6 +47,10 @@ export const taskHeaders = {
     description:
       "This action hasn't gone out to members yet. Nothing you enter here is submitted.",
   },
+  formPreview: {
+    title: "Preview",
+    description: "Nothing you enter here is saved.",
+  },
   homePage: {
     away: {
       title: "Away",
