@@ -4,7 +4,6 @@ import AppMarkdownWrapper from "@alliance/sharedweb/ui/AppMarkdownWrapper";
 import { Meta, StoryObj } from "@storybook/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { millisecondsInDay } from "date-fns/constants";
-import { Flag, Layers, Megaphone, Target } from "lucide-react";
 import React from "react";
 import { testActions } from "./testData";
 
@@ -93,38 +92,5 @@ export const InList: Story = {
       "- [Make Target end single-use plastics](/actions/2)",
       "- [An external reference](https://example.org)",
     ].join("\n"),
-  },
-};
-
-/** Side-by-side comparison of candidate marker glyphs (no hover needed). */
-export const GlyphComparison: Story = {
-  args: { markdownContent: "" },
-  render: () => {
-    const glyphs: [
-      string,
-      React.ComponentType<{ size?: number; style?: React.CSSProperties }>,
-    ][] = [
-      ["Flag", Flag],
-      ["Target", Target],
-      ["Megaphone", Megaphone],
-      ["Layers (current nav icon)", Layers],
-    ];
-    return (
-      <div className="flex flex-col gap-y-3">
-        {glyphs.map(([name, Icon]) => (
-          <p key={name}>
-            Help us{" "}
-            <span className="text-link">
-              save the Ecuador cloud forest
-              <Icon
-                size={13}
-                style={{ margin: "-3px 0 0 3px", display: "inline-block" }}
-              />
-            </span>{" "}
-            <span className="text-zinc-400">— {name}</span>
-          </p>
-        ))}
-      </div>
-    );
   },
 };
