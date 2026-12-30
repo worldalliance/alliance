@@ -35,9 +35,9 @@ export function FilterBar({
   return (
     // The minimum holds a full-height control, so the bar is one height on
     // every tab whatever it holds and the list under it never moves.
-    <div className="flex min-h-16 shrink-0 flex-wrap items-center gap-2 border-b border-line px-page py-bar">
+    <div className="flex min-h-16 shrink-0 flex-wrap items-center gap-2 border-b border-line px-page py-bar @max-2xl:min-h-0">
       {children}
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-3 empty:hidden @max-2xl:ml-0 @max-2xl:min-h-control-sm @max-2xl:grow @max-2xl:justify-between @max-2xl:gap-2">
         {count !== undefined && (
           <span className="text-fg-muted tabular-nums" aria-live="polite">
             {count}
@@ -138,7 +138,7 @@ export function SearchField({
   }, [value]);
 
   return (
-    <div className={cn("relative w-60", className)}>
+    <div className={cn("relative w-60 @max-2xl:grow", className)}>
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-fg-muted"

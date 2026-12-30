@@ -112,7 +112,7 @@ export function InsertPoint({
           }}
           className={cn(
             buttonVariants({ variant: ButtonVariant.Default }),
-            "mt-6 flex w-full justify-center font-sans",
+            "mt-6 flex w-full shrink-0 justify-center font-sans pointer-coarse:h-11",
           )}
         >
           <Plus aria-hidden="true" className="size-4" />

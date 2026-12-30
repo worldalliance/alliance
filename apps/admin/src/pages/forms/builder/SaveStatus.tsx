@@ -1,7 +1,7 @@
 import { cn } from "../../../ui/cn";
 import type { SaveStatus as Status } from "./saveStatusRules";
 
-/** The save state, in a slot of fixed width so its text never moves the toolbar. */
+/** The save state. The toolbar's slot has a fixed width, so its text never moves the rest. */
 export function SaveStatus({ status }: { status: Status }) {
   return (
     <p
@@ -9,7 +9,7 @@ export function SaveStatus({ status }: { status: Status }) {
       aria-label="Save state"
       title={status.text || undefined}
       className={cn(
-        "line-clamp-2 w-32 shrink-0 text-right text-caption",
+        "line-clamp-2 text-right max-md:max-w-20 empty:max-md:hidden md:w-32 md:shrink-0 text-caption",
         status.failed ? "text-danger" : "text-fg-muted",
       )}
     >

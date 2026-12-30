@@ -22,7 +22,7 @@ export function RecordBody({
       <div className="flex min-w-0 flex-1 flex-col gap-section px-page pt-section pb-12">
         {children}
       </div>
-      <aside className="order-first shrink-0 border-b border-line bg-canvas px-page py-card @4xl:order-none @4xl:px-6 @4xl:w-80 @4xl:border-b-0 @4xl:border-l">
+      <aside className="order-first shrink-0 border-b border-line bg-canvas px-page py-card @max-4xl:py-2 @4xl:order-none @4xl:px-6 @4xl:w-80 @4xl:border-b-0 @4xl:border-l">
         <Button
           variant={ButtonVariant.Default}
           size="small"
@@ -42,7 +42,7 @@ export function RecordBody({
         </Button>
         <div
           id={sideId}
-          className={cn(open ? "@max-4xl:pt-4" : "@max-4xl:hidden")}
+          className={cn(open ? "@max-4xl:py-3" : "@max-4xl:hidden")}
         >
           {side}
         </div>

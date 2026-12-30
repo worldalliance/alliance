@@ -40,8 +40,8 @@ export function PreviewAsUserBar({
     setPreviewUserId(userIds.length > 0 ? String(userIds[0]) : "preview");
 
   return (
-    <div className="sticky top-0 z-10 flex h-24 shrink-0 items-start gap-4 border-b border-line bg-surface px-4 pt-2">
-      <div className="w-72 shrink-0">
+    <div className="sticky top-0 z-10 flex h-24 shrink-0 items-start gap-4 border-b border-line bg-surface px-4 pt-2 @max-2xl:static @max-2xl:h-auto @max-2xl:flex-wrap @max-2xl:gap-y-2 @max-2xl:pb-3">
+      <div className="w-72 shrink-0 @max-2xl:w-full">
         <UserSelect
           users={previewUsers}
           selectedUserIds={selectedUserIds}
@@ -83,11 +83,15 @@ export function PreviewAsUserBar({
           </Select>
         </label>
       )}
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-3 self-stretch">
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-3 self-stretch @max-2xl:basis-full @max-2xl:justify-between">
         <p className="text-caption text-fg-muted">
           Nothing you enter here is saved.
         </p>
-        <Button variant={ButtonVariant.Default} onClick={onOpenProfiles}>
+        <Button
+          variant={ButtonVariant.Default}
+          onClick={onOpenProfiles}
+          className="shrink-0"
+        >
           Visibility profiles…
         </Button>
       </div>

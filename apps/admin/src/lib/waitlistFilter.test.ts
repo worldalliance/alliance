@@ -1,5 +1,7 @@
 import {
+  changedFields,
   compactFilter,
+  INITIAL_WAITLIST_FILTER,
   linkOptions,
   sameFilter,
   withFilterField,
@@ -94,5 +96,23 @@ describe("linkOptions", () => {
       "Acme · Newsletter · code-2",
       "Acme · Social",
     ]);
+  });
+});
+
+describe("changedFields", () => {
+  it("counts what differs from the starting filter, the search apart", () => {
+    expect(changedFields(INITIAL_WAITLIST_FILTER)).toBe(0);
+    expect(
+      changedFields({
+        ...INITIAL_WAITLIST_FILTER,
+        search: "sam",
+        mobilized: false,
+        tagIds: [],
+      }),
+    ).toBe(1);
+  });
+
+  it("counts letting spam in", () => {
+    expect(changedFields({ spamStatuses: [] })).toBe(1);
   });
 });

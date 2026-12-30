@@ -32,11 +32,12 @@ function contentAbove(element: Element): Element[] {
  */
 export function useFillHeight(
   root: RefObject<HTMLElement | null>,
+  on: boolean,
 ): number | null {
   const [height, setHeight] = useState<number | null>(null);
   useLayoutEffect(() => {
     const element = root.current;
-    if (!element) return;
+    if (!on || !element) return;
     const measure = () => {
       const main = element.closest("main");
       const top = element.getBoundingClientRect().top + (main?.scrollTop ?? 0);
@@ -70,6 +71,6 @@ export function useFillHeight(
     const observer = new ResizeObserver(() => flushSync(check));
     observer.observe(element);
     return () => observer.disconnect();
-  }, [height, root]);
-  return height;
+  }, [height, root, on]);
+  return on ? height : null;
 }

@@ -304,8 +304,11 @@ function EventRows({
           isNew && "bg-surface-2",
         )}
       >
-        <TableCell className="truncate font-medium" title={event.message}>
-          {event.message}
+        <TableCell
+          className="truncate font-medium @max-4xl:py-2 @max-4xl:whitespace-normal"
+          title={event.message}
+        >
+          <span className="@max-4xl:line-clamp-3">{event.message}</span>
         </TableCell>
         <TableCell className="truncate">
           <Badge>{eventTypeLabel(event.event)}</Badge>

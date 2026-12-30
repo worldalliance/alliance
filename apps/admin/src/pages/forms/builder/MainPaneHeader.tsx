@@ -6,6 +6,7 @@ import {
   useShowPane,
   WorkspacePane,
 } from "../../../ui/templates/Workspace";
+import { usePhone } from "../../../ui/usePhone";
 import { useBuilder } from "./BuilderContext";
 import { HEADER_TRUNCATES } from "./paneHeader";
 import { HistoryControls } from "./save/HistoryControls";
@@ -44,6 +45,7 @@ export function MainPaneHeader({ title }: { title?: string }) {
     props: { displayOnly, koraReview },
   } = builder;
   const showPane = useShowPane();
+  const phone = usePhone();
   const pages = schema.pages;
   const onForm = title === undefined;
 
@@ -114,7 +116,7 @@ export function MainPaneHeader({ title }: { title?: string }) {
 
   const heading =
     title ??
-    `${isPreviewMode ? "Preview: page" : "Page"} ${selectedPageIndex + 1} of ${pages.length}`;
+    `${isPreviewMode && !phone ? "Preview: page" : "Page"} ${selectedPageIndex + 1} of ${pages.length}`;
 
   return (
     <PaneHeader

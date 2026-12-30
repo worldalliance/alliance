@@ -476,7 +476,8 @@ describe("Page avatar", () => {
         </Page>
       </MemoryRouter>,
     );
-    const box = screen.getByRole("heading", { level: 1 }).previousSibling;
+    const box = screen.getByRole("heading", { level: 1 }).parentElement
+      ?.previousSibling;
     expect(box).toBeInstanceOf(HTMLSpanElement);
     expect(box?.textContent).toBe("");
   });

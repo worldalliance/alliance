@@ -1,11 +1,15 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { expect, it } from "bun:test";
+import { afterEach, expect, it } from "bun:test";
 import {
   renderFormBuilder,
   renderSavedFormBuilder,
 } from "../../../lib/testing/renderFormBuilder";
+
+declare const happyDOM: { setViewport: (viewport: { width: number }) => void };
+const DESKTOP_WIDTH = window.innerWidth;
+afterEach(() => happyDOM.setViewport({ width: DESKTOP_WIDTH }));
 
 const schema: FormSchema = {
   pages: [{ id: "p1", title: "One", fields: [] }],
@@ -59,5 +63,13 @@ it("lays out the formula count and says nothing of issues until the form loads",
   expect(within(formulas).getByText("1").closest("[aria-hidden]")).toBe(
     countSlot,
   );
-  expect(screen.getByText("No issues")).toBeTruthy();
+  expect(screen.queryByText("No issues")).toBeNull();
+});
+
+it("puts one Save beside the pane switch on a phone", () => {
+  happyDOM.setViewport({ width: 390 });
+  renderFormBuilder(schema);
+  const save = screen.getByRole("button", { name: "Save form" });
+  const row = screen.getByRole("group", { name: "Pane" }).parentElement;
+  expect(row?.contains(save)).toBe(true);
 });

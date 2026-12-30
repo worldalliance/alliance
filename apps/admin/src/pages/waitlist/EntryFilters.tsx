@@ -15,6 +15,7 @@ import {
 } from "../../lib/dateInput";
 import { countOf } from "../../lib/formatNumber";
 import {
+  changedFields,
   CONTACT_METHOD_LABELS,
   INITIAL_WAITLIST_FILTER,
   INVITE_STATE_LABELS,
@@ -29,6 +30,7 @@ import {
 import Button, { ButtonVariant } from "../../ui/Button";
 import { DateField } from "../../ui/DateField";
 import { Select } from "../../ui/Select";
+import { FilterFold } from "../../ui/templates/FilterFold";
 import { FilterChip, SearchField } from "../../ui/templates/List";
 import { CohortControls } from "./CohortControls";
 import { MultiSelectMenu } from "./MultiSelectMenu";
@@ -110,6 +112,7 @@ export function EntryFilters({
     (organizations ?? []).map((o) => [o.id, o.name]),
   );
   const referrers = filter.referrerIds?.length ?? 0;
+  const active = changedFields(filter);
 
   return (
     <>
@@ -120,145 +123,147 @@ export function EntryFilters({
         value={search}
         onChange={setSearch}
       />
-      <CohortControls
-        cohorts={cohorts}
-        cohortId={cohortId}
-        filter={filter}
-        onApply={(id, next) => {
-          if (next) setSearch(next.search ?? "");
-          onApplyCohort(id, next);
-        }}
-        onFailure={onFailure}
-      />
-      <MultiSelectMenu
-        label="Organization"
-        options={organizations?.map((o) => ({ value: o.id, label: o.name }))}
-        selected={filter.organizationIds ?? []}
-        onChange={(value) => set("organizationIds", value)}
-      />
-      <MultiSelectMenu
-        label="Link"
-        options={links && linkOptions(links, organizationName)}
-        selected={filter.sourceLinkIds ?? []}
-        onChange={(value) => set("sourceLinkIds", value)}
-      />
-      <MultiSelectMenu
-        label="Invite"
-        options={INVITE_STATES.map((state) => ({
-          value: state,
-          label: INVITE_STATE_LABELS[state],
-        }))}
-        selected={filter.inviteStates ?? []}
-        onChange={(value) => set("inviteStates", value)}
-      />
-      <MultiSelectMenu
-        label="Spam"
-        options={SPAM_STATUS_VALUES.map((status) => ({
-          value: status,
-          label: SPAM_STATUSES[status].label,
-        }))}
-        selected={filter.spamStatuses ?? []}
-        onChange={(value) => set("spamStatuses", value)}
-      />
-      <MultiSelectMenu
-        label="Tag"
-        options={tags?.map((tag) => ({ value: tag.id, label: tag.name }))}
-        selected={filter.tagIds ?? []}
-        onChange={(value) => set("tagIds", value)}
-      />
-      <Select
-        aria-label="Contact"
-        className="h-control-sm w-auto"
-        value={filter.contactMethod ?? ""}
-        onChange={(event) =>
-          set(
-            "contactMethod",
-            isContactMethod(event.target.value)
-              ? event.target.value
-              : undefined,
-          )
-        }
-      >
-        <option value="">Contact: any</option>
-        {Object.entries(CONTACT_METHOD_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
-      {BOOLEAN_FIELDS.map((key) => {
-        const { label, yes, no } = BOOLEAN_FILTERS[key];
-        const value = filter[key];
-        return (
-          <Select
-            key={key}
-            aria-label={label}
-            className="h-control-sm w-auto"
-            value={value === undefined ? "" : String(value)}
-            onChange={(event) =>
-              set(
-                key,
-                event.target.value === ""
-                  ? undefined
-                  : event.target.value === "true",
-              )
-            }
-          >
-            <option value="">{label}: any</option>
-            <option value="true">{yes}</option>
-            <option value="false">{no}</option>
-          </Select>
-        );
-      })}
-      <div
-        role="group"
-        aria-label="Joined"
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        <span className="text-fg-muted">Joined</span>
-        <DateField
-          aria-label="Joined on or after"
-          className="h-control-sm w-36"
-          value={toDateInput(filter.joinedFrom)}
-          onChange={(value) => {
-            const from = fromDateInput(value);
-            if (R.isSuccess(from)) set("joinedFrom", from.value ?? undefined);
+      <FilterFold active={active}>
+        <CohortControls
+          cohorts={cohorts}
+          cohortId={cohortId}
+          filter={filter}
+          onApply={(id, next) => {
+            if (next) setSearch(next.search ?? "");
+            onApplyCohort(id, next);
           }}
+          onFailure={onFailure}
         />
-        <span aria-hidden="true" className="text-fg-muted">
-          –
-        </span>
-        <DateField
-          aria-label="Joined on or before"
-          className="h-control-sm w-36"
-          value={toEndDateInput(filter.joinedBefore)}
-          onChange={(value) => {
-            const before = fromEndDateInput(value);
-            if (R.isSuccess(before)) {
-              set("joinedBefore", before.value ?? undefined);
-            }
-          }}
+        <MultiSelectMenu
+          label="Organization"
+          options={organizations?.map((o) => ({ value: o.id, label: o.name }))}
+          selected={filter.organizationIds ?? []}
+          onChange={(value) => set("organizationIds", value)}
         />
-      </div>
-      {referrers > 0 && (
-        <FilterChip
-          field="Referred by"
-          value={countOf(referrers, "entry")}
-          onRemove={() => set("referrerIds", undefined)}
+        <MultiSelectMenu
+          label="Link"
+          options={links && linkOptions(links, organizationName)}
+          selected={filter.sourceLinkIds ?? []}
+          onChange={(value) => set("sourceLinkIds", value)}
         />
-      )}
-      {!sameFilter(filter, INITIAL_WAITLIST_FILTER) && (
-        <Button
-          variant={ButtonVariant.Ghost}
-          size="small"
-          onClick={() => {
-            setSearch("");
-            onChange(INITIAL_WAITLIST_FILTER);
-          }}
+        <MultiSelectMenu
+          label="Invite"
+          options={INVITE_STATES.map((state) => ({
+            value: state,
+            label: INVITE_STATE_LABELS[state],
+          }))}
+          selected={filter.inviteStates ?? []}
+          onChange={(value) => set("inviteStates", value)}
+        />
+        <MultiSelectMenu
+          label="Spam"
+          options={SPAM_STATUS_VALUES.map((status) => ({
+            value: status,
+            label: SPAM_STATUSES[status].label,
+          }))}
+          selected={filter.spamStatuses ?? []}
+          onChange={(value) => set("spamStatuses", value)}
+        />
+        <MultiSelectMenu
+          label="Tag"
+          options={tags?.map((tag) => ({ value: tag.id, label: tag.name }))}
+          selected={filter.tagIds ?? []}
+          onChange={(value) => set("tagIds", value)}
+        />
+        <Select
+          aria-label="Contact"
+          className="h-control-sm w-auto"
+          value={filter.contactMethod ?? ""}
+          onChange={(event) =>
+            set(
+              "contactMethod",
+              isContactMethod(event.target.value)
+                ? event.target.value
+                : undefined,
+            )
+          }
         >
-          Clear filters
-        </Button>
-      )}
+          <option value="">Contact: any</option>
+          {Object.entries(CONTACT_METHOD_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+        {BOOLEAN_FIELDS.map((key) => {
+          const { label, yes, no } = BOOLEAN_FILTERS[key];
+          const value = filter[key];
+          return (
+            <Select
+              key={key}
+              aria-label={label}
+              className="h-control-sm w-auto"
+              value={value === undefined ? "" : String(value)}
+              onChange={(event) =>
+                set(
+                  key,
+                  event.target.value === ""
+                    ? undefined
+                    : event.target.value === "true",
+                )
+              }
+            >
+              <option value="">{label}: any</option>
+              <option value="true">{yes}</option>
+              <option value="false">{no}</option>
+            </Select>
+          );
+        })}
+        <div
+          role="group"
+          aria-label="Joined"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-fg-muted">Joined</span>
+          <DateField
+            aria-label="Joined on or after"
+            className="h-control-sm w-36"
+            value={toDateInput(filter.joinedFrom)}
+            onChange={(value) => {
+              const from = fromDateInput(value);
+              if (R.isSuccess(from)) set("joinedFrom", from.value ?? undefined);
+            }}
+          />
+          <span aria-hidden="true" className="text-fg-muted">
+            –
+          </span>
+          <DateField
+            aria-label="Joined on or before"
+            className="h-control-sm w-36"
+            value={toEndDateInput(filter.joinedBefore)}
+            onChange={(value) => {
+              const before = fromEndDateInput(value);
+              if (R.isSuccess(before)) {
+                set("joinedBefore", before.value ?? undefined);
+              }
+            }}
+          />
+        </div>
+        {referrers > 0 && (
+          <FilterChip
+            field="Referred by"
+            value={countOf(referrers, "entry")}
+            onRemove={() => set("referrerIds", undefined)}
+          />
+        )}
+        {!sameFilter(filter, INITIAL_WAITLIST_FILTER) && (
+          <Button
+            variant={ButtonVariant.Ghost}
+            size="small"
+            onClick={() => {
+              setSearch("");
+              onChange(INITIAL_WAITLIST_FILTER);
+            }}
+          >
+            Clear filters
+          </Button>
+        )}
+      </FilterFold>
     </>
   );
 }

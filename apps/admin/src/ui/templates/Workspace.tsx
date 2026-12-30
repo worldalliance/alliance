@@ -47,6 +47,7 @@ export function Workspace({
   labels,
   startPane = WorkspacePane.Main,
   startKey,
+  switchAside,
   toolbar,
   navigator,
   inspector,
@@ -63,6 +64,8 @@ export function Workspace({
   startPane?: WorkspacePane;
   /** A narrow frame returns to `startPane` when this changes, such as the open record's id. */
   startKey?: string;
+  /** Beside a narrow frame's switch, for what a phone's toolbar has no room for. */
+  switchAside?: ReactNode;
   toolbar?: ReactNode;
   /** Left pane: an outline or a thread list. */
   navigator?: ReactNode;
@@ -98,20 +101,27 @@ export function Workspace({
         )}
       >
         {toolbar}
-        {panes.length > 1 && (
-          <div className="shrink-0 border-b border-line bg-surface px-card py-2 @4xl:hidden">
-            <ViewSwitch
-              label="Pane"
-              items={panes.map((id) => {
-                const label = labels[id];
-                if (label === undefined) {
-                  throw new Error(`Workspace: no label for the ${id} pane`);
-                }
-                return { id, label };
-              })}
-              value={shown}
-              onChange={showPane}
-            />
+        {(panes.length > 1 || switchAside) && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-card py-2 @4xl:hidden">
+            {panes.length > 1 && (
+              <ViewSwitch
+                label="Pane"
+                items={panes.map((id) => {
+                  const label = labels[id];
+                  if (label === undefined) {
+                    throw new Error(`Workspace: no label for the ${id} pane`);
+                  }
+                  return { id, label };
+                })}
+                value={shown}
+                onChange={showPane}
+              />
+            )}
+            {switchAside && (
+              <div className="ml-auto flex items-center gap-2">
+                {switchAside}
+              </div>
+            )}
           </div>
         )}
         <div className="relative flex min-h-0 flex-1">
@@ -158,7 +168,7 @@ export function Workspace({
 /** Across the top of a Workspace: mode switches, the save state, the primary action. */
 export function WorkspaceToolbar({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-card">
+    <div className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-card max-md:min-h-0">
       {children}
     </div>
   );

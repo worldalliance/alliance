@@ -9,6 +9,7 @@ import Button, { ButtonVariant } from "../../../ui/Button";
 import { cn } from "../../../ui/cn";
 import { ErrorState } from "../../../ui/templates/States";
 import { PaneHeader, Workspace } from "../../../ui/templates/Workspace";
+import { usePhone } from "../../../ui/usePhone";
 import { AggregateBuilder } from "./aggregates/AggregateBuilder";
 import { useBuilder } from "./BuilderContext";
 import {
@@ -16,7 +17,7 @@ import {
   OutlineSkeleton,
   Settling,
 } from "./BuilderSkeletons";
-import { BuilderToolbar } from "./BuilderToolbar";
+import { BuilderToolbar, SaveButton } from "./BuilderToolbar";
 import { selectedOnCanvas } from "./canvas/CanvasWorkspace";
 import { PreviewBoundary } from "./canvas/ElementBoundary";
 import { FormBuilderCanvas } from "./canvas/FormBuilderCanvas";
@@ -34,6 +35,7 @@ import { ShareableTextBuilder } from "./shareable/ShareableTextBuilder";
 import { useCanvasScrollMemory } from "./useCanvasScrollMemory";
 import { useFillHeight } from "./useFillHeight";
 import { FormEditor } from "./useFormBuilder";
+import { useGivenWayHeader } from "./useGivenWayHeader";
 import { useSettleGate } from "./useSettleGate";
 
 const EDITOR_TITLES: Record<FormEditor, string> = {
@@ -51,16 +53,21 @@ const PANE_SCROLL = "min-h-0 flex-1 overflow-x-hidden overflow-y-auto";
 /**
  * The builder's three panes under its toolbar: outline, canvas and settings on
  * the Form tab, outline and preview in Preview, and one pane on the others.
- * It fills its parent and never scrolls with it.
+ * It fills its parent and never scrolls with it, except on a phone, where the
+ * page's header scrolls away to leave it the screen.
  */
 export function BuilderWorkspace() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const height = useFillHeight(rootRef);
+  const phone = usePhone();
+  const filled = useFillHeight(rootRef, !phone);
+  const height = useGivenWayHeader(rootRef, phone) ?? filled;
   return (
     <div
       ref={rootRef}
       style={height === null ? undefined : { height, flex: "none" }}
-      className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      // Clipped, not hidden: bringing a field into view can scroll a hidden box,
+      // which would push the toolbar out of reach.
+      className="flex min-h-0 flex-1 flex-col overflow-clip"
     >
       <Panes />
     </div>
@@ -135,6 +142,7 @@ function Panes() {
     loadFailure,
     props: { displayOnly, taskFlow },
   } = useBuilder();
+  const phone = usePhone();
   const settingsRef = useRef<HTMLDivElement>(null);
   const outlineRef = useRef<HTMLDivElement>(null);
   const canvasScroll = useRef(new Map<string, number>());
@@ -176,6 +184,7 @@ function Panes() {
             inspector: "Settings",
           }}
           toolbar={<BuilderToolbar />}
+          switchAside={phone && !displayOnly && <SaveButton />}
           navigator={
             onOutputs ? (
               outputPanes.navigator

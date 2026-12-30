@@ -200,8 +200,13 @@ function TableCell({
         // The other columns fit their content on one line, so the spare
         // width goes to the truncated ones, whose own content asks for none.
         truncate
-          ? // Where the columns can't all fit, the table scrolls and text keeps a readable width.
-            "max-w-0 truncate @max-4xl:max-w-56"
+          ? [
+              "max-w-0 truncate @max-4xl:max-w-56 @max-4xl:min-w-44",
+              // Where the columns can't all fit, the table scrolls and the first
+              // of these, the row's name, wraps: cut short, names that start
+              // alike look the same.
+              "@max-4xl:[&:not([data-truncate]~*)]:min-w-56 @max-4xl:[&:not([data-truncate]~*)]:py-2 @max-4xl:[&:not([data-truncate]~*)]:whitespace-normal",
+            ]
           : "group-has-[[data-truncate]]/table:w-px group-has-[[data-truncate]]/table:whitespace-nowrap",
         actions && ["whitespace-nowrap", STICKY_ACTIONS_CELL],
         className,
