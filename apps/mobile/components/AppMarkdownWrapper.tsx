@@ -1,5 +1,4 @@
 import { linkHints } from "@alliance/shared/lib/copy";
-import { ExternalLink } from "lucide-react-native";
 import type MarkdownIt from "markdown-it";
 import React, { useCallback, useMemo, useState } from "react";
 import {
@@ -116,7 +115,7 @@ interface AppMarkdownWrapperProps {
   small?: boolean;
   tone?: MarkdownTone;
   markdownit?: MarkdownIt;
-  /** Marks links that leave the app with an icon and a screen reader hint. */
+  /** Gives links that leave the app a screen reader hint. */
   markLinksLeavingApp?: boolean;
 }
 
@@ -355,12 +354,6 @@ const AppMarkdownWrapper: React.FC<AppMarkdownWrapperProps> = ({
             accessibilityHint={marked ? linkHints.opensInBrowser : undefined}
           >
             {children}
-            {marked ? (
-              <>
-                {"\u00a0"}
-                <ExternalLink size={14} color={palette.link} />
-              </>
-            ) : null}
           </Text>
         );
       },
@@ -390,7 +383,6 @@ const AppMarkdownWrapper: React.FC<AppMarkdownWrapperProps> = ({
       textStyles.code,
       fontScale,
       markLinksLeavingApp,
-      palette.link,
     ],
   );
 

@@ -1,5 +1,4 @@
 import { linkHints } from "@alliance/shared/lib/copy";
-import { ExternalLink } from "lucide-react-native";
 import React, { useMemo } from "react";
 import Markdown, { RenderRules } from "react-native-markdown-display";
 import { leavesApp } from "../lib/internalLinks";
@@ -15,7 +14,7 @@ const PALETTE = MARKDOWN_PALETTES[MarkdownTone.Default];
 
 const InlineLabelMarkdownWrapper: React.FC<{
   children: string;
-  /** Mark links that leave the app, as form content does elsewhere. */
+  /** Gives links that leave the app a screen reader hint. */
   markLinksLeavingApp?: boolean;
   small?: boolean;
 }> = ({ children, markLinksLeavingApp = false, small = false }) => {
@@ -38,12 +37,6 @@ const InlineLabelMarkdownWrapper: React.FC<{
             onPress={() => handleLinkPress(href)}
           >
             {children}
-            {marked ? (
-              <>
-                {"\u00a0"}
-                <ExternalLink size={14} color={PALETTE.link} />
-              </>
-            ) : null}
           </Text>
         );
       },

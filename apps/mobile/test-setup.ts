@@ -154,7 +154,6 @@ mock.module("lucide-react-native", () => ({
   Check: () => null,
   ClipboardList: () => null,
   ClockIcon: () => null,
-  ExternalLink: () => null,
   FileText: () => null,
   Globe: () => null,
   Layers: () => null,

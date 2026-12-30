@@ -11,16 +11,15 @@ import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import { deadlineColor } from "@alliance/shared/lib/taskTimeInfo";
 import { useAction } from "@alliance/shared/lib/useAction";
 import { cn } from "@alliance/shared/styles/util";
-import { CheckCircle2, Clock, Flag, Users } from "lucide-react";
+import { CheckCircle2, Clock, Layers, Users } from "lucide-react";
 import React, { useState } from "react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./HoverCard";
 
 /**
- * Glyph used to mark an action link. A flag reads as "a cause to rally to",
- * which fits an Alliance action better than a generic link. Swap here to
- * restyle every action link platform-wide.
+ * Marks an action link with the icon projects have in the nav and on update
+ * cards.
  */
-const ActionIcon = Flag;
+const ActionIcon = Layers;
 
 /**
  * Extract an action id from a link href. Handles both relative
@@ -108,12 +107,15 @@ export default function ActionLink({
         {...rest}
       >
         {children}
-        <ActionIcon
-          className="inline-block shrink-0"
-          size={13}
-          style={{ margin: "-3px 0 0 3px" }}
-          aria-hidden
-        />
+        {/* Browsers may break a line after an inline icon, stranding the
+            punctuation that follows the link. An absolutely positioned one
+            adds no break. */}
+        <span className="relative pr-4" aria-hidden>
+          <ActionIcon
+            className="absolute right-0 top-1/2 -translate-y-1/2"
+            size={13}
+          />
+        </span>
       </HoverCardTrigger>
       <HoverCardContent
         side="top"
