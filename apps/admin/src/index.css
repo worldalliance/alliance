@@ -362,10 +362,6 @@
   overflow-x: auto;
   scrollbar-width: none;
   box-shadow: inset 0 -1px 0 var(--color-line);
-
-  & > :focus-visible {
-    outline-offset: -2px;
-  }
 }
 
 @utility scrollbar-stable {
