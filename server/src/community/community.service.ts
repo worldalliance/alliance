@@ -16,6 +16,7 @@ import { ImagesService } from "src/images/images.service";
 import { CommunityConversationService } from "src/messaging/community-conversation.service";
 import { CommunityMemberContactInfo } from "src/user/dto/user-action-relations.dto";
 import { User } from "src/user/entities/user.entity";
+import { lockPersonalLink } from "src/user/personal-link-lock";
 import { loadedUserCommunities } from "src/user/user.utils";
 import type { Relations } from "src/utils/Repository";
 import { In, type Repository } from "typeorm";
@@ -116,7 +117,14 @@ export class CommunityService {
       this.communityRepository.manager,
       {
         parents: [{ target: User, id: userId }],
-        write: (manager) => manager.save(community),
+        write: async (manager) => {
+          const saved = await manager.save(community);
+          await lockPersonalLink(manager, {
+            leaderId: userId,
+            communityId: saved.id,
+          });
+          return saved;
+        },
       },
     );
     await this.communityConversationService.syncCommunityConversationMembers(

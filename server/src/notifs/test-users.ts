@@ -77,6 +77,7 @@ export const testUser = new User({
   referredByCampaignId: null,
   inviteAssignmentKind: null,
   inviteAssignmentCommunityId: null,
+  inviteCommunityId: null,
   referredUsers: [],
   shareEmailWithCommunityLead: true,
   undergoingGroupAssignment: false,

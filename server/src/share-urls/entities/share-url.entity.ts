@@ -79,7 +79,19 @@ export enum ShareUrlKind {
 )
 @Index("UQ_share_url_user_invite", ["user"], {
   unique: true,
-  where: `"kind" = 'invite' AND "userId" IS NOT NULL AND "duplicate" = false AND "deletedAt" IS NULL`,
+  where: `"kind" = 'invite' AND "userId" IS NOT NULL AND "inviteAssignmentKind" IS NULL AND "duplicate" = false AND "deletedAt" IS NULL`,
+})
+@Index(
+  "UQ_share_url_user_group_invite",
+  ["user", "inviteAssignmentCommunity"],
+  {
+    unique: true,
+    where: `"inviteAssignmentKind" = 'community' AND "duplicate" = false AND "deletedAt" IS NULL`,
+  },
+)
+@Index("UQ_share_url_user_no_group_invite", ["user"], {
+  unique: true,
+  where: `"inviteAssignmentKind" <> 'community' AND "duplicate" = false AND "deletedAt" IS NULL`,
 })
 @Index("UQ_share_url_campaign_invite", ["campaign"], {
   unique: true,

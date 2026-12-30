@@ -1,4 +1,4 @@
-import { acceptsAutomatedMember, freeSlots } from "@alliance/common/community";
+import { acceptsAutomatedMember } from "@alliance/common/community";
 import {
   isCommunityLedBy,
   memberJoinedCommunityNotif,
@@ -14,33 +14,11 @@ import {
 import type { CreateNotifParams } from "src/notifs/notifs.service";
 import { profileUrl } from "src/search/approutes";
 import { ReferralSource, User } from "src/user/entities/user.entity";
+import {
+  personalLinkDestination,
+  taskLinkDestination,
+} from "src/user/invite-link-destination";
 import { loadedUserCommunities } from "src/user/user.utils";
-
-/**
- * Ordering only: prefer the leader's roomiest group. An uncapped group sorts
- * last because its leader kept it private and closed to assignment, so it is
- * the least likely place they meant to grow.
- */
-function headroomForOrdering(c: Community): number {
-  if (c.maxCapacity === null) return -1;
-  return freeSlots(c);
-}
-
-/**
- * A referral into a group the referrer leads is consensual — the leader brought
- * this person in themselves — so `maxCapacity` does not gate it.
- */
-function selectCommunityForLinkReferral(referredBy: User): Community | null {
-  const led = loadedUserCommunities(referredBy).filter((c) =>
-    isCommunityLedBy(c, referredBy.id),
-  );
-  if (!led.length) {
-    return null;
-  }
-  return [...led].sort(
-    (a, b) => headroomForOrdering(b) - headroomForOrdering(a),
-  )[0];
-}
 
 /** Community selection strategy per referral source. Extensible for new ReferralSource values. */
 export const REFERRAL_COMMUNITY_SELECTORS: Record<
@@ -59,10 +37,10 @@ export const REFERRAL_COMMUNITY_SELECTORS: Record<
       ) ?? null
     );
   },
-  [ReferralSource.ReferralLink]: selectCommunityForLinkReferral,
-  [ReferralSource.ActionShareLink]: selectCommunityForLinkReferral,
-  [ReferralSource.ExternalShareLink]: selectCommunityForLinkReferral,
-  [ReferralSource.InviteShareLink]: selectCommunityForLinkReferral,
+  [ReferralSource.ReferralLink]: personalLinkDestination,
+  [ReferralSource.ActionShareLink]: taskLinkDestination,
+  [ReferralSource.ExternalShareLink]: taskLinkDestination,
+  [ReferralSource.InviteShareLink]: personalLinkDestination,
   [ReferralSource.Campaign]: () => null,
   [ReferralSource.None]: () => null,
 };

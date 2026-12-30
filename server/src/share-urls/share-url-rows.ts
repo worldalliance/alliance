@@ -12,6 +12,7 @@ import { actionUrl, signupUrl, withRef, withSid } from "src/search/approutes";
 import {
   type EntityManager,
   type FindOptionsWhere,
+  IsNull,
   QueryFailedError,
 } from "typeorm";
 import { ExternalShareTarget } from "./entities/external-share-target.entity";
@@ -71,6 +72,17 @@ type BuildRowInput = GetOrCreateInput & {
   label?: string | null;
 };
 
+function inviteAssignmentWhere(
+  assignment: StoredInviteAssignment | null,
+): FindOptionsWhere<ShareUrl> {
+  const columns = inviteAssignmentColumns(assignment);
+  return {
+    inviteAssignmentKind: columns.inviteAssignmentKind ?? IsNull(),
+    inviteAssignmentCommunityId:
+      columns.inviteAssignmentCommunityId ?? IsNull(),
+  };
+}
+
 export async function getOrCreateShareUrl(
   manager: EntityManager,
   input: GetOrCreateInput,
@@ -95,6 +107,7 @@ export async function getOrCreateShareUrl(
           ...ownerWhere(input.owner),
           kind: ShareUrlKind.Invite,
           duplicate: false,
+          ...inviteAssignmentWhere(input.inviteAssignment ?? null),
         };
       default:
         throw new Error(

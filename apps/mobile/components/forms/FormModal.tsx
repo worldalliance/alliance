@@ -1,5 +1,11 @@
 import { type PropsWithChildren } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -20,19 +26,31 @@ function FormModal({
   children,
 }: PropsWithChildren<FormModalProps>) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  // Keeps backdrop visible above a tall sheet, as web caps modals at 90vh.
+  const top = Math.max(insets.top + 12, height * 0.1);
 
   return (
-    <Modal visible={visible} transparent animationType={animationType}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={animationType}
+      onRequestClose={onClose}
+    >
       {/* Backdrop */}
       <Pressable
         onPress={onClose}
         className="flex-1 bg-black/50 justify-end"
-        style={{ paddingTop: insets.top }}
+        style={{ paddingTop: top }}
       >
-        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-50}>
+        <KeyboardAvoidingView
+          behavior="padding"
+          keyboardVerticalOffset={-50}
+          style={{ maxHeight: height - top }}
+        >
           {/* Prevent backdrop press from closing when tapping content */}
-          <Pressable onPress={(e) => e.stopPropagation()}>
-            <View className="bg-white rounded-t-2xl px-5 pt-5 pb-15">
+          <Pressable className="shrink" onPress={(e) => e.stopPropagation()}>
+            <View className="shrink bg-white rounded-t-2xl px-5 pt-5 pb-15">
               {scrollable ? (
                 <ScrollView
                   keyboardShouldPersistTaps="handled"
