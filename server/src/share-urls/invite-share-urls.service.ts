@@ -106,9 +106,14 @@ export class InviteShareUrlsService {
     });
   }
 
+  /** The member's older links: every one but the lasting per-group links. */
   async findInvitesForUser(userId: number): Promise<ShareUrlMine[]> {
+    const owned = { user: { id: userId }, kind: ShareUrlKind.Invite };
     const shareUrls = await this.shareUrlRepository.find({
-      where: { user: { id: userId }, kind: ShareUrlKind.Invite },
+      where: [
+        { ...owned, duplicate: true },
+        { ...owned, inviteAssignmentKind: IsNull() },
+      ],
       order: { duplicate: "ASC", createdAt: "DESC" },
     });
     return this.withInviteDestinations(shareUrls);
@@ -204,6 +209,11 @@ export class InviteShareUrlsService {
     if (!row || row.userId !== userId) {
       throw new NotFoundException("share url not found");
     }
+    if (!row.duplicate && row.inviteAssignmentKind !== null) {
+      throw new BadRequestException(
+        "This link always leads to the same group.",
+      );
+    }
     if (communityId !== undefined && communityId !== null) {
       await this.assertLeadsCommunity(userId, communityId);
     }
@@ -215,6 +225,8 @@ export class InviteShareUrlsService {
     if (communityId !== undefined) {
       Object.assign(
         changes,
+        // Naming a group must not make it the owner's lasting link for it.
+        { duplicate: true },
         inviteAssignmentColumns(inviteAssignmentFor(communityId)),
       );
     }

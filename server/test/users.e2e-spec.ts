@@ -1294,6 +1294,9 @@ describe("Users (e2e)", () => {
           referralSource: params.referralSource,
         }),
       );
+      await userRepo.update(recruit.id, {
+        createdAt: params.signedAt ?? inside,
+      });
       if (!params.signedAt) return;
       await contractService.signContract({
         userId: recruit.id,
@@ -1344,7 +1347,7 @@ describe("Users (e2e)", () => {
 
     const allTime = {
       totalInvitesSent: 9,
-      totalAcceptedInvites: 2,
+      totalAcceptedInvites: 6,
       totalSuccessfulRecruits: 5,
       goalSuccessfulRecruits: 0,
     };
@@ -1357,7 +1360,7 @@ describe("Users (e2e)", () => {
       dashboard.goals.find(({ goal: { id } }) => id === goalId)?.stats;
     expect(goalStats(goal.id)).toEqual({
       totalInvitesSent: 7,
-      totalAcceptedInvites: 1,
+      totalAcceptedInvites: 4,
       totalSuccessfulRecruits: 3,
       goalSuccessfulRecruits: 3,
     });
@@ -2136,6 +2139,7 @@ describe("Users (e2e)", () => {
         slug: "legacy.invite.link",
         name: "Legacy Invite Link",
       });
+      await userRepo.update(inviter.id, { inviteCommunityId: led.id });
       // Carries no stored assignment, like every link made before this feature.
       const legacyInvite = await shareUrlsService.getOrCreateForInvite({
         type: "user",
