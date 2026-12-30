@@ -6,7 +6,6 @@ import {
   type useInviteLink,
 } from "@alliance/shared/lib/useInviteLink";
 import { CardStyle } from "@alliance/shared/styles/card";
-import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { AvatarProfile } from "@alliance/sharedweb/ui/Avatar";
 import BaseButton, {
   BaseButtonSize,
@@ -21,8 +20,6 @@ import {
   Users,
 } from "lucide-react";
 import { type ReactNode, useId } from "react";
-import { DESKTOP_QUERY } from "./InviteLinkParts";
-import InviteLinkRow from "./InviteLinkRow";
 import InviteShareCard from "./InviteShareCard";
 
 type InviteLinkCardProps = {
@@ -30,46 +27,32 @@ type InviteLinkCardProps = {
   acceptedCount: string;
 };
 
-const InviteLinkCard = ({ inviteLink, acceptedCount }: InviteLinkCardProps) => {
-  const desktop = useMediaQuery(DESKTOP_QUERY);
-  return (
-    <div className="flex flex-col gap-y-4">
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
-          <Row
-            leading={<IconTile icon={UserCheck} />}
-            title={
-              <div className="flex items-center justify-between lg:flex-col-reverse lg:items-start">
-                <p className="text-zinc-600 lg:text-sm">Accepted invites</p>
-                <p className="text-lg font-semibold text-black lg:leading-6">
-                  {acceptedCount}
-                </p>
-              </div>
-            }
-          />
-        </Card>
-        <Card
-          style={CardStyle.WhiteBorder}
-          className="justify-center p-0 lg:order-first lg:col-span-2"
-        >
-          <DestinationRow inviteLink={inviteLink} />
-        </Card>
-      </div>
-      {desktop ? (
-        <Card style={CardStyle.WhiteBorder} className="@container p-0">
-          <InviteLinkRow
-            link={inviteLink.link}
-            title={inviteLinkCopy.title}
-            description={inviteLink.caption}
-            showQrCode
-          />
-        </Card>
-      ) : (
-        <InviteShareCard link={inviteLink.link} caption={inviteLink.caption} />
-      )}
+const InviteLinkCard = ({ inviteLink, acceptedCount }: InviteLinkCardProps) => (
+  <div className="flex flex-col gap-y-4">
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card style={CardStyle.WhiteBorder} className="justify-center p-0">
+        <Row
+          leading={<IconTile icon={UserCheck} />}
+          title={
+            <div className="flex items-center justify-between lg:flex-col-reverse lg:items-start">
+              <p className="text-zinc-600 lg:text-sm">Accepted invites</p>
+              <p className="text-lg font-semibold text-black lg:leading-6">
+                {acceptedCount}
+              </p>
+            </div>
+          }
+        />
+      </Card>
+      <Card
+        style={CardStyle.WhiteBorder}
+        className="justify-center p-0 lg:order-first lg:col-span-2"
+      >
+        <DestinationRow inviteLink={inviteLink} />
+      </Card>
     </div>
-  );
-};
+    <InviteShareCard link={inviteLink.link} caption={inviteLink.caption} />
+  </div>
+);
 
 const Row = ({
   leading,

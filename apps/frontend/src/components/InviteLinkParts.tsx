@@ -16,8 +16,6 @@ import { useEffect, useState } from "react";
 
 const COPIED_FEEDBACK_MS = milliseconds({ seconds: 2 });
 
-export const DESKTOP_QUERY = "(min-width: 1024px)";
-
 export const inviteUrl = (code: string) =>
   getInviteLandingUrl(getInviteBaseUrl(), code);
 

@@ -115,9 +115,10 @@ it("drops the QR code while the chat is open", async () => {
   renderTab({ chatOpen: true });
   await screen.findByRole("button", { name: "Copy link" });
   expect(screen.queryByTitle("QR code for your invite link")).toBeNull();
+  expect(screen.queryByText(/QR code/)).toBeNull();
 });
 
-it("spells the link out on a phone", async () => {
+it("shows one button for inviting a current member on a phone", async () => {
   narrowViewport();
   renderTab();
 

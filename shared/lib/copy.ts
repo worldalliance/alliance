@@ -190,6 +190,9 @@ export const inviteLinkCopy = {
   title: "Your invite link",
   groupCaption: (group: string) =>
     `Share this QR code or link to invite someone to the Alliance and ${group}.`,
+  /** Where the QR code isn't shown. */
+  groupLinkOnlyCaption: (group: string) =>
+    `Share this link to invite someone to the Alliance and ${group}.`,
   noGroupCaption:
     "Share this QR code or link to invite someone to the Alliance. Our team will find them a group.",
   linkFailed: "Couldn't load your invite link.",

@@ -8,7 +8,7 @@ import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
 import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
 import { ToastProvider } from "@alliance/sharedweb/ui/ToastProvider";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { narrowViewport } from "../testing/narrowViewport";
+import { beforeEach, describe, expect, it } from "bun:test";
 import InviteLinkCard from "./InviteLinkCard";
 
 const group = (id: number, name: string): InviteLinkCommunityDto => ({
@@ -31,7 +31,6 @@ beforeEach(() => {
   served = serving([ada, bo]);
   codesFail = false;
 });
-afterEach(() => jest.restoreAllMocks());
 
 serveApi(
   routes({
@@ -69,23 +68,7 @@ const pick = async (value: string) =>
 const linkWithCode = (code: string) =>
   screen.findByText(new RegExp(`/\\?ref=${code}$`));
 
-it("copies the picked group's link on desktop", async () => {
-  const writeText = jest
-    .spyOn(navigator.clipboard, "writeText")
-    .mockResolvedValue();
-  renderCard();
-  await pick("9");
-  await screen.findByText(inviteLinkCopy.groupCaption(bo.name));
-  fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
-  await screen.findByRole("button", { name: "Link copied" });
-  expect(writeText.mock.calls[0][0]).toMatch(/\?ref=code-9$/);
-});
-
-describe("InviteLinkCard on a phone, which spells the link out", () => {
-  beforeEach(() => {
-    narrowViewport();
-  });
-
+describe("InviteLinkCard", () => {
   it("shows a different link for each group, and the same one on returning", async () => {
     renderCard();
     await linkWithCode("code-7");
