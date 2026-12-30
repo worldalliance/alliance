@@ -1,6 +1,7 @@
 import { Layers, Link2, UnfoldVertical } from "lucide-react";
 import React from "react";
 import Button, { ButtonVariant } from "../../ui/Button";
+import { FilterFold } from "../../ui/templates/FilterFold";
 import {
   FilterBar,
   FilterChip,
@@ -24,7 +25,7 @@ const ResponsesToolbar: React.FC<{ table: ResponsesTableState }> = ({
         noun: "response",
       })}
       actions={
-        <>
+        <FilterFold label="View options">
           <Button
             variant={ButtonVariant.Default}
             size="small"
@@ -77,7 +78,7 @@ const ResponsesToolbar: React.FC<{ table: ResponsesTableState }> = ({
             <Link2 aria-hidden="true" className="size-4" />
             Copy link
           </Button>
-        </>
+        </FilterFold>
       }
     >
       <SearchField

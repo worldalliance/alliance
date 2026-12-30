@@ -1,7 +1,7 @@
 import { useActionsAdmin } from "@alliance/shared/lib/useActionsAdmin";
 import { useFormsAdmin } from "@alliance/shared/lib/useFormsAdmin";
 import { Autocomplete } from "@base-ui/react/autocomplete";
-import { type LucideIcon, Search } from "lucide-react";
+import { type LucideIcon, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
@@ -128,13 +128,26 @@ function PaletteContent({
           placeholder="Search pages, tasks, suites, members, forms, groups"
           className="h-full min-w-0 flex-1 bg-transparent text-heading outline-none placeholder:text-fg-muted"
         />
-        <Kbd>Esc</Kbd>
+        <span className="max-md:hidden">
+          <Kbd>Esc</Kbd>
+        </span>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="-mr-2 flex size-control shrink-0 items-center justify-center rounded-md text-fg-muted focus-ring hover:bg-surface-2 hover:text-fg md:hidden"
+        >
+          <X className="size-5" aria-hidden />
+        </button>
       </div>
       {/* The height is fixed so typing never resizes the dialog. */}
       <div className="h-128 overflow-y-auto p-2">
         <Autocomplete.List
           aria-label={searching ? "Search results" : "All pages"}
-          className={cn("outline-none", !searching && "columns-3 gap-2")}
+          className={cn(
+            "outline-none",
+            !searching && "columns-2 gap-2 md:columns-3",
+          )}
         >
           {(group: Group) => (
             <Autocomplete.Group
@@ -177,14 +190,14 @@ function PaletteContent({
         </Autocomplete.List>
       </div>
       <div className="flex h-9 shrink-0 items-center gap-4 border-t border-line bg-surface-2 px-4 text-caption text-fg-muted">
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1 max-md:hidden">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd> move
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1 max-md:hidden">
           <Kbd>↵</Kbd> open
         </span>
-        <span role="status" className="ml-auto min-w-0 truncate">
+        <span role="status" className="min-w-0 truncate md:ml-auto">
           {searching && results.length === 0 && loading.length === 0
             ? "No matches. "
             : ""}
@@ -227,7 +240,8 @@ export default function Palette({
     <Modal
       onClose={() => onOpenChange(false)}
       ariaLabel="All pages and search"
-      panelClassName="max-w-4xl overflow-hidden"
+      // At the top on a phone, clear of the on-screen keyboard.
+      panelClassName="max-w-4xl overflow-hidden max-md:self-start"
     >
       <PaletteContent counts={counts} onClose={() => onOpenChange(false)} />
     </Modal>

@@ -21,6 +21,7 @@ const twMerge = extendTailwindMerge({
         "card",
         "dialog",
         "bar",
+        "timeline-names",
       ],
       radius: ["card"],
       shadow: ["pop"],

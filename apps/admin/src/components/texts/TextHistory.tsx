@@ -215,7 +215,7 @@ function Message({
       >
         <div
           className={cn(
-            "flex max-w-3/4 flex-col items-start gap-1 rounded-card px-3 py-2 wrap-break-word whitespace-pre-wrap",
+            "flex max-w-3/4 flex-col items-start gap-1 rounded-card px-3 py-2 wrap-anywhere whitespace-pre-wrap",
             BUBBLE[sender],
           )}
         >

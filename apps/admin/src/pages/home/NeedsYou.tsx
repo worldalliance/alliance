@@ -38,11 +38,14 @@ export function NeedsYou({ counts }: { counts: Record<CountId, QueueCount> }) {
     <Section title="Needs you">
       <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
         {queues.map(({ id, count }) => (
-          <li key={id} className="flex items-center gap-4 px-card py-bar">
+          <li
+            key={id}
+            className="flex items-center gap-4 px-card @max-2xl:flex-wrap py-bar"
+          >
             <span className="w-14 shrink-0 text-heading font-semibold tabular-nums">
               {count === null ? "—" : formatCount(count)}
             </span>
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0 flex-1 @max-2xl:basis-1/2">
               {QUEUES[id].label}
               {count === null && (
                 <span className="text-danger"> {COUNT_FAILED}</span>

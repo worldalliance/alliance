@@ -26,6 +26,7 @@ import { MultiFilter } from "../../ui/MultiFilter";
 import Pagination from "../../ui/Pagination";
 import { personName } from "../../ui/PersonCell";
 import { Banner, BannerTone } from "../../ui/templates/Banner";
+import { FilterFold } from "../../ui/templates/FilterFold";
 import {
   FilterBar,
   ListContent,
@@ -52,7 +53,11 @@ import {
   useMemberProgress,
 } from "./progressRules";
 import { TagsEditor } from "./TagsEditor";
-import { hasActiveFilters, usePeopleFilters } from "./usePeopleFilters";
+import {
+  foldedFilters,
+  hasActiveFilters,
+  usePeopleFilters,
+} from "./usePeopleFilters";
 import { useTagMembership } from "./useTagMembership";
 
 export const MEMBERS_PER_PAGE = 50;
@@ -232,46 +237,48 @@ export function AllTab({ users }: { users: UseQueryResult<UserDto[]> }) {
           value={filters.q}
           onChange={setQ}
         />
-        <MultiFilter
-          title="Roles"
-          noun="role"
-          options={roleCounts}
-          selected={filters.roles}
-          onChange={setRoles}
-          emptyText="No roles"
-        />
-        <MultiFilter
-          title="Tags"
-          noun="tag"
-          options={(tags ?? NO_TAGS).map((tag) => ({
-            value: tag.id,
-            label: tag.name,
-            memberCount: tag.users.length,
-          }))}
-          selected={filters.tagIds}
-          onChange={setTagIds}
-          emptyText={tags ? "No tags yet" : "Tags haven't loaded"}
-        />
-        <ProgressFilters
-          contract={filters.contract}
-          onContractChange={setContract}
-          completion={filters.completion}
-          onCompletionChange={setCompletion}
-          contractCounts={users.data ? count(byContract) : undefined}
-          completionCounts={
-            users.data && progress.known ? count(byCompletion) : undefined
-          }
-        />
-        {/* Hidden, not unmounted, so setting a filter doesn't rewrap the bar. */}
-        <Button
-          variant={ButtonVariant.Ghost}
-          size="small"
-          className={filtered ? undefined : "invisible"}
-          aria-hidden={!filtered}
-          onClick={clearFilters}
-        >
-          Clear filters
-        </Button>
+        <FilterFold active={foldedFilters(filters)}>
+          <MultiFilter
+            title="Roles"
+            noun="role"
+            options={roleCounts}
+            selected={filters.roles}
+            onChange={setRoles}
+            emptyText="No roles"
+          />
+          <MultiFilter
+            title="Tags"
+            noun="tag"
+            options={(tags ?? NO_TAGS).map((tag) => ({
+              value: tag.id,
+              label: tag.name,
+              memberCount: tag.users.length,
+            }))}
+            selected={filters.tagIds}
+            onChange={setTagIds}
+            emptyText={tags ? "No tags yet" : "Tags haven't loaded"}
+          />
+          <ProgressFilters
+            contract={filters.contract}
+            onContractChange={setContract}
+            completion={filters.completion}
+            onCompletionChange={setCompletion}
+            contractCounts={users.data ? count(byContract) : undefined}
+            completionCounts={
+              users.data && progress.known ? count(byCompletion) : undefined
+            }
+          />
+          {/* Hidden, not unmounted, so setting a filter doesn't rewrap the bar. */}
+          <Button
+            variant={ButtonVariant.Ghost}
+            size="small"
+            className={filtered ? undefined : "invisible @max-2xl:hidden"}
+            aria-hidden={!filtered}
+            onClick={clearFilters}
+          >
+            Clear filters
+          </Button>
+        </FilterFold>
       </FilterBar>
       <ListContent>
         <ContentState

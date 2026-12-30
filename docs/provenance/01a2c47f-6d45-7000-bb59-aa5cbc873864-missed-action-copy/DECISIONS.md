@@ -1,0 +1,3 @@
+- The first-assigned-suite test is updated alongside the returning-member test, since the same copy change broke both. (agent decision)
+- `missedseconddeadline.pug` keeps its old paragraph: no sender uses `EmailType.MissedSecondDeadline`, and the user did not edit it. (agent decision)
+- The MissedSuiteFirstNotice variant arm's `FIRST_MISS_REPORT_TEMPLATES` keeps its own copy, since it is a separate experiment message. (agent decision)

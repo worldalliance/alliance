@@ -139,6 +139,7 @@ export default function FriendGraphPage() {
       }
     >
       <Workspace
+        labels={{ main: "Graph", inspector: "Selection and filters" }}
         inspector={
           <FriendGraphInspector
             filters={filters}

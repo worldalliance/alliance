@@ -74,7 +74,7 @@ const Pagination = ({
   return (
     <nav
       aria-label="Pagination"
-      className={cn("flex flex-row items-center gap-1", className)}
+      className={cn("flex flex-row flex-wrap items-center gap-1", className)}
     >
       <button
         type="button"

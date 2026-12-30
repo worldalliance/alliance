@@ -32,11 +32,13 @@ const NEW = "new";
 /**
  * A frame-height slot for a tab whose content fills it and scrolls inside
  * (`flex-1 min-h-0`, or `h-full`). Content taller than the slot scrolls here,
- * under the record's header and tabs.
+ * under the record's header and tabs, except on a phone, where the page scrolls.
  */
 function FillSlot({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>
+    <div className="flex min-h-0 flex-1 flex-col md:overflow-auto">
+      {children}
+    </div>
   );
 }
 

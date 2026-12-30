@@ -20,8 +20,9 @@ const GATED_ACTION: Record<IssueGate, string> = {
 };
 
 /**
- * The toolbar's count of what blocks Save and Preview, in a slot at least as
- * wide as "No issues" and never truncated, opening a list that links each issue to where it's repaired. `gate`
+ * The toolbar's count of what blocks Save and Preview, opening a list that
+ * links each issue to where it's repaired. With none it is empty: a slot of the
+ * same width in the toolbar, so one arriving moves nothing, and nothing on a phone. `gate`
  * names the action that opened it, which moves focus into the list.
  */
 export function IssuesButton({
@@ -55,18 +56,12 @@ export function IssuesButton({
     count === 0 && sources.pending === 0 && sources.failed === 0;
 
   const formLoading = loading && !loadFailure;
-  if (formLoading && !open) return <div className="w-24 shrink-0" />;
-
-  if (nothingToSay && !open) {
-    return (
-      <p className="min-w-24 shrink-0 whitespace-nowrap text-caption text-fg-muted">
-        No issues
-      </p>
-    );
+  if ((formLoading || nothingToSay) && !open) {
+    return <div className="w-24 shrink-0 max-md:hidden" />;
   }
 
   return (
-    <div className="min-w-24 shrink-0">
+    <div className="shrink-0 md:min-w-24">
       <Popover
         open={open}
         onOpenChange={(next, { reason }) => {

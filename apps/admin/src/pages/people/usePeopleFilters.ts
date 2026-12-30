@@ -144,9 +144,14 @@ export function usePeopleFilters() {
 }
 
 /** Search, roles, tags, or a contract or status other than the default. */
+/** How many of the filters besides the search are set. */
+export const foldedFilters = (filters: PeopleFilters) =>
+  [
+    filters.roles.length > 0,
+    filters.tagIds.length > 0,
+    filters.contract !== DEFAULT_CONTRACT,
+    filters.completion !== CompletionFilter.Any,
+  ].filter(Boolean).length;
+
 export const hasActiveFilters = (filters: PeopleFilters) =>
-  filters.q.trim() !== "" ||
-  filters.roles.length > 0 ||
-  filters.tagIds.length > 0 ||
-  filters.contract !== DEFAULT_CONTRACT ||
-  filters.completion !== CompletionFilter.Any;
+  filters.q.trim() !== "" || foldedFilters(filters) > 0;
