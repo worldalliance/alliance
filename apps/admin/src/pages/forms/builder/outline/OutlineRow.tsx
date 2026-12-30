@@ -2,6 +2,7 @@ import { ChevronRight, type LucideIcon } from "lucide-react";
 import type { DragEvent, MouseEvent } from "react";
 import type { DropPosition } from "../../../../lib/useDragReorder";
 import { cn } from "../../../../ui/cn";
+import { useShowPane, WorkspacePane } from "../../../../ui/templates/Workspace";
 import { IssueMarker } from "../issues/IssueList";
 import { CheckState, extendableClick } from "../selection/rangeSelection";
 
@@ -100,6 +101,7 @@ export function OutlineRow({
   tabStop,
   drag,
 }: RowProps & { rowKey: string; tabStop: boolean; drag?: RowDrag }) {
+  const showPane = useShowPane();
   return (
     <div
       role="treeitem"
@@ -118,7 +120,13 @@ export function OutlineRow({
       onDragStart={drag?.onDragStart}
       onDragEnd={drag?.onDragEnd}
       onDragOver={drag?.onDragOver}
-      {...extendableClick({ onSelect, onExtend })}
+      {...extendableClick({
+        onSelect: () => {
+          onSelect();
+          showPane(WorkspacePane.Main);
+        },
+        onExtend,
+      })}
       className={cn(
         "relative flex h-8 cursor-default select-none items-center gap-1.5 rounded-md pr-1.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
         INDENT[level - 1] ?? INDENT.at(-1),

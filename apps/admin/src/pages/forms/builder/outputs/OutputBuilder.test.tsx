@@ -1,6 +1,12 @@
 import type { FormSchema } from "@alliance/common/forms/form-schema";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import {
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { dragOverAt } from "../../../../lib/testing/dragOverAt";
 import { SiteOriginLinkProvider } from "../../../../ui/SiteAppProvider";
 import { ToastProvider } from "../../../../ui/ToastProvider";
@@ -102,6 +108,34 @@ describe("OutputBuilder", () => {
     renderBuilder(schema);
 
     expect(screen.getByDisplayValue("user@example.com")).toBeTruthy();
+  });
+
+  it("brings forward the pane a navigator tap changes, in a narrow frame", () => {
+    renderBuilder({
+      pages: [{ id: "page-1", title: "One", fields: [] }],
+      outputViews: [
+        {
+          type: "default",
+          id: "view-1",
+          title: "Summary",
+          blocks: [
+            { type: "display", kind: "header", id: "heading", text: "Hi" },
+          ],
+        },
+      ],
+    });
+    const shown = () =>
+      within(screen.getByRole("group", { name: "Pane" }))
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.textContent);
+    const navigator = within(
+      screen.getByRole("navigation", { name: "Output views" }),
+    );
+
+    fireEvent.click(navigator.getByTitle(/Hi/));
+    expect(shown()).toEqual(["Settings"]);
+    fireEvent.click(navigator.getByRole("button", { name: "Summary" }));
+    expect(shown()).toEqual(["Preview"]);
   });
 
   describe("drag to reorder", () => {
