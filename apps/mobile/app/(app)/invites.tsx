@@ -1,14 +1,9 @@
 import type { CommunityDto } from "@alliance/shared/client";
-import { isLedBy } from "@alliance/shared/lib/communityUtils";
-import { acceptedInviteCountLabel } from "@alliance/shared/lib/inviteUtils";
 import { useAmbassadorInviteDashboard } from "@alliance/shared/lib/useAmbassadorInviteDashboard";
-import { useInviteLink } from "@alliance/shared/lib/useInviteLink";
-import { useMyCommunities } from "@alliance/shared/lib/useMyCommunities";
-import { useOnetimeInvitesOverview } from "@alliance/shared/lib/useOnetimeInvitesOverview";
-import { useReusableInvites } from "@alliance/shared/lib/useReusableInvites";
+import { useInvitesPage } from "@alliance/shared/lib/useInvitesPage";
 import { useFocusEffect } from "expo-router";
 import { Plus, UserCheck } from "lucide-react-native";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { RefreshControl, View } from "react-native";
 import AmbassadorInviteGoalCard from "../../components/AmbassadorInviteGoalCard";
 import CreateGroupModal from "../../components/groups/CreateGroupModal";
@@ -31,10 +26,13 @@ import { useTabBarScrollInsets } from "../../lib/tabBarInset";
 export default function InvitesScreen() {
   const tabBarScrollInsets = useTabBarScrollInsets();
   const { user } = useAuth();
-  const inviteLink = useInviteLink(user?.referralCode ?? null);
-  const onetimeInvites = useOnetimeInvitesOverview({ enabled: Boolean(user) });
-  const reusableInvites = useReusableInvites();
-  const { communities } = useMyCommunities({});
+  const {
+    inviteLink,
+    onetimeInvites,
+    reusableInvites,
+    leaderCommunities,
+    acceptedCount,
+  } = useInvitesPage(user);
   const { refetch: refetchAmbassadorDashboard } = useAmbassadorInviteDashboard({
     enabled: Boolean(user?.ambassador),
   });
@@ -62,24 +60,6 @@ export default function InvitesScreen() {
     refetchAmbassadorDashboard,
     user?.ambassador,
   ]);
-
-  const leaderCommunities = useMemo(
-    () =>
-      user
-        ? communities.filter((community) => isLedBy(community, user.id))
-        : [],
-    [communities, user],
-  );
-
-  const acceptedCount = acceptedInviteCountLabel({
-    onetimeInvites: onetimeInvites.invites,
-    onetimeInvitesError: onetimeInvites.isError,
-    reusableLinks: reusableInvites.links,
-    reusableLinksPending: reusableInvites.isPending,
-    reusableLinksError: reusableInvites.isError,
-    linkSignupCount: inviteLink.inviteLink?.linkSignupCount,
-    linkSignupsError: inviteLink.isError,
-  });
 
   const handleGroupCreated = useCallback(
     (community: CommunityDto) => {
