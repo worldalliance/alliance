@@ -34,7 +34,11 @@ function GoalPeriod({
           {formatCount(goal.goal.targetSuccessfulRecruits)}
         </span>
       </div>
-      <dl className="grid grid-cols-2 gap-3">
+      <dl className="grid grid-cols-3 gap-3">
+        <Stat
+          label="Created"
+          value={formatCount(goal.stats.totalInvitesSent)}
+        />
         <Stat
           label="Accepted"
           value={formatCount(goal.stats.totalAcceptedInvites)}
@@ -84,7 +88,11 @@ export function InviteGoals({
   return (
     <section className="flex flex-col gap-3 border-t border-line pt-4">
       <h4 className="font-semibold">Ambassador invite goals</h4>
-      <dl className="grid grid-cols-2 gap-3 @md:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-3 @md:grid-cols-4">
+        <Stat
+          label="Created total"
+          value={formatCount(totals.totalInvitesSent)}
+        />
         <Stat
           label="Accepted total"
           value={formatCount(totals.totalAcceptedInvites)}

@@ -4,7 +4,6 @@ import {
   matchesName,
   useUserSelection,
 } from "@alliance/shared/lib/useUserSelection";
-import clsx from "clsx";
 import React, { useMemo, useState } from "react";
 import { AvatarProfile } from "./Avatar";
 
@@ -104,7 +103,7 @@ const UserSelect: React.FC<UserSelectProps> = ({
           No users match that search.
         </p>
       )}
-      {!single && selectedUsers.length > 0 && (
+      {selectedUsers.length > 0 && (
         <div className="my-1 flex items-center gap-2">
           {filterOpen ? (
             <>
@@ -138,12 +137,7 @@ const UserSelect: React.FC<UserSelectProps> = ({
           )}
         </div>
       )}
-      <div
-        className={clsx(
-          "my-1 grid grid-cols-1 gap-2",
-          !single && "sm:grid-cols-2 lg:grid-cols-3",
-        )}
-      >
+      <div className="my-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
         {displayedSelectedUsers.map((user) => (
           <div
             key={user.id}

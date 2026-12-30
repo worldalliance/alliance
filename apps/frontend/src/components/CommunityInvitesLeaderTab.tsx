@@ -1,6 +1,9 @@
+import { errorMessage } from "@alliance/common/errorMessage";
+import { CreateOnetimeInviteDto, ProfileDto } from "@alliance/shared/client";
 import {
   deleteInviteConfirmation,
   inviteBuckets,
+  onetimeInviteCreation,
 } from "@alliance/shared/lib/copy";
 import {
   bucketCommunityInvitesByActionability,
@@ -8,22 +11,49 @@ import {
 } from "@alliance/shared/lib/inviteUtils";
 import { useCommunityInvites } from "@alliance/shared/lib/useCommunityInvites";
 import { useCommunityOnetimeInvites } from "@alliance/shared/lib/useCommunityOnetimeInvites";
+import { CardStyle } from "@alliance/shared/styles/card";
+import Button, { ButtonColor } from "@alliance/sharedweb/ui/Button";
+import Card from "@alliance/sharedweb/ui/Card";
+import DropdownSelect from "@alliance/sharedweb/ui/DropdownSelect";
 import List from "@alliance/sharedweb/ui/List";
 import { ToastPlacement, useToast } from "@alliance/sharedweb/ui/ToastProvider";
+import UserSelect, {
+  UserSelectUser,
+  useSelectableUsers,
+} from "@alliance/sharedweb/ui/UserSelect";
 import { milliseconds } from "date-fns";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../lib/AuthContext";
 import { useCopyInviteLink } from "../lib/useCopyInviteLink";
 import CommunityInviteListItem from "./CommunityInviteListItem";
+import OnetimeInviteForm from "./OnetimeInviteForm";
 import OnetimeInviteListItem from "./OnetimeInviteListItem";
 
-/** What a group's leaders have to act on or wait for; nothing when there's none. */
-const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
+export interface CommunityInvitesLeaderTabProps {
+  communityId: number;
+  existingMembers: ProfileDto[];
+  setInviteNotifCount: (count: number) => void;
+}
+
+export enum InviteMode {
+  NewMember = "New Alliance member",
+  CurrentMember = "Current Alliance member",
+}
+
+const CommunityInvitesLeaderTab = ({
+  communityId,
+  existingMembers,
+  setInviteNotifCount,
+}: CommunityInvitesLeaderTabProps) => {
+  const [name, setName] = useState("");
   const { user } = useAuth();
+
+  const [creatingInvite, setCreatingInvite] = useState(false);
 
   const {
     invites: onetimeInvites,
     isError: onetimeInvitesError,
+    createInvite,
     approveInvite,
     rejectInvite,
     deleteInvite,
@@ -31,6 +61,7 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
   const {
     invites: communityInvites,
     didFail: communityInvitesDidFail,
+    createInvite: createCommunityInvite,
     deleteInvite: deleteCommunityInvite,
   } = useCommunityInvites(communityId);
   const [deletingCommunityInviteIds, setDeletingCommunityInviteIds] = useState<
@@ -40,6 +71,32 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { error: errorToast, confirm } = useToast();
 
+  const {
+    users: allUsers,
+    isLoading: usersLoading,
+    isLoadingError: usersError,
+  } = useSelectableUsers();
+
+  const selectableUsers = useMemo(
+    () =>
+      allUsers.filter(
+        (user) =>
+          !existingMembers.some((member) => member.id === user.id) &&
+          !communityInvites
+            .filter((invite) => invite.status === "invitee_pending")
+            .some((invite) => invite.invitedUser?.id === user.id),
+      ),
+    [allUsers, existingMembers, communityInvites],
+  );
+
+  const [selectedUser, setSelectedUser] = useState<UserSelectUser | null>(null);
+
+  const [inviteMode, setInviteMode] = useState<InviteMode>(
+    InviteMode.NewMember,
+  );
+
+  const [error, setError] = useState<string | null>(null);
+
   const leaderCommunityIds = useMemo(() => {
     return new Set([communityId]);
   }, [communityId]);
@@ -48,6 +105,7 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
     actionable: onetimeActionable,
     unverifiableActionable: onetimeUnverifiableActionable,
     waitingForResponse: onetimeWaitingForResponse,
+    settled: onetimeSettled,
   } = useMemo(
     () =>
       bucketOnetimeInvitesByActionability({
@@ -61,6 +119,7 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
   const {
     actionable: communityActionable,
     waitingForResponse: communityWaitingForResponse,
+    settled: communitySettled,
   } = useMemo(
     () =>
       bucketCommunityInvitesByActionability({
@@ -69,6 +128,10 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
       }),
     [communityInvites, user?.id],
   );
+
+  useEffect(() => {
+    setInviteNotifCount(onetimeActionable.length);
+  }, [onetimeActionable.length, setInviteNotifCount]);
 
   const copyInviteLink = useCopyInviteLink();
 
@@ -85,6 +148,48 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
       milliseconds({ seconds: 2 }),
     );
   }, []);
+
+  const handleInvite = () => {
+    if (!user) {
+      return;
+    }
+    setCreatingInvite(true);
+    const body = {
+      invitee: name,
+      communityId,
+      invitingUserId: user.id,
+    } satisfies CreateOnetimeInviteDto;
+
+    createInvite(body)
+      .then(() => {
+        setName("");
+        setError(null);
+      })
+      .catch(() => {
+        setError("Failed to create invite");
+      })
+      .finally(() => {
+        setCreatingInvite(false);
+      });
+  };
+
+  const handleInviteExistingMember = () => {
+    if (!selectedUser) {
+      return;
+    }
+    setCreatingInvite(true);
+    createCommunityInvite(selectedUser.id)
+      .then(() => {
+        setSelectedUser(null);
+        setError(null);
+      })
+      .catch((error: unknown) => {
+        setError(errorMessage({ error, fallback: "Failed to invite user" }));
+      })
+      .finally(() => {
+        setCreatingInvite(false);
+      });
+  };
 
   const onApproveOnetimeInvite = (inviteId: number) => {
     approveInvite(inviteId).catch(() => {
@@ -136,17 +241,82 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
   };
 
   return (
-    <>
-      {onetimeInvitesError && (
-        <p className="text-red-500 text-sm">
-          Failed to load new member invites
+    <div className="flex flex-col gap-y-8 py-4 px-2 md:px-0">
+      <div className="flex flex-col gap-y-3">
+        <p className="font-semibold text-xl md:text-2xl">
+          Invite someone to your group
         </p>
-      )}
-      {communityInvitesDidFail && (
-        <p className="text-red-500 text-sm">
-          Failed to load existing member invites
-        </p>
-      )}
+        <DropdownSelect
+          options={InviteMode}
+          value={inviteMode}
+          onChange={([, mode]) => setInviteMode(mode)}
+        />
+
+        {inviteMode === InviteMode.NewMember ? (
+          <Card style={CardStyle.White}>
+            <OnetimeInviteForm
+              title={onetimeInviteCreation.responsible.leader.invite.title}
+              explanation={
+                onetimeInviteCreation.responsible.leader.invite.explanation
+              }
+              inviteeName={name}
+              setInviteeName={setName}
+              onSubmit={handleInvite}
+              creatingInvite={creatingInvite}
+            />
+          </Card>
+        ) : (
+          <Card style={CardStyle.White}>
+            <div className="flex flex-col gap-y-4">
+              <div className="flex flex-col gap-y-2">
+                <p className="text-xl font-semibold text-zinc-900">
+                  Invite a current member to your group
+                </p>
+                <p className="text-invite-form-body">
+                  The member will receive a notification inviting them to join
+                  the group.
+                </p>
+              </div>
+              <div className="flex flex-col gap-y-4">
+                <UserSelect
+                  users={selectableUsers}
+                  selectedUserIds={selectedUser?.id ? [selectedUser.id] : []}
+                  onChange={(userIds) =>
+                    setSelectedUser(
+                      selectableUsers.find((user) => user.id === userIds[0]) ??
+                        null,
+                    )
+                  }
+                  loading={usersLoading}
+                  loadFailed={usersError}
+                  label={null}
+                  single={true}
+                />
+                <Button
+                  color={ButtonColor.Black}
+                  onClick={handleInviteExistingMember}
+                  disabled={creatingInvite || !selectedUser}
+                  className="w-full"
+                >
+                  {creatingInvite ? "Creating invite..." : "Create invite"}
+                </Button>
+              </div>
+            </div>
+          </Card>
+        )}
+        {onetimeInvitesError && (
+          <p className="text-red-500 text-sm">
+            Failed to load new member invites
+          </p>
+        )}
+        {communityInvitesDidFail && (
+          <p className="text-red-500 text-sm">
+            Failed to load existing member invites
+          </p>
+        )}
+        {error && <p className="text-red-500 text-sm">{error}</p>}
+      </div>
+
       {onetimeActionable.length > 0 && (
         <div className="flex flex-col gap-y-2">
           <p className="font-semibold text-xl">
@@ -243,8 +413,38 @@ const CommunityPendingInvites = ({ communityId }: { communityId: number }) => {
           </List>
         </div>
       )}
-    </>
+
+      {(onetimeSettled.length > 0 || communitySettled.length > 0) && (
+        <div className="flex flex-col gap-y-2">
+          <div className="flex flex-col gap-y-1">
+            <p className="font-semibold text-xl">
+              {inviteBuckets.settled.title}
+            </p>
+            <p className="text-zinc-500">{inviteBuckets.settled.description}</p>
+          </div>
+          <List>
+            {onetimeSettled.map((invite) => (
+              <OnetimeInviteListItem
+                key={invite.id}
+                invite={invite}
+                selfInvited={!!(user && user.id === invite.invitingUser?.id)}
+                copied={copiedInviteId === invite.id}
+                onCopy={copyInviteLink}
+                onCopied={handleCopied}
+              />
+            ))}
+            {communitySettled.map((invite) => (
+              <CommunityInviteListItem
+                key={invite.id}
+                invite={invite}
+                selfInvited={!!(user && user.id === invite.invitingUser?.id)}
+              />
+            ))}
+          </List>
+        </div>
+      )}
+    </div>
   );
 };
 
-export default CommunityPendingInvites;
+export default CommunityInvitesLeaderTab;

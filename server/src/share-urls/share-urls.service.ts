@@ -10,7 +10,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Action } from "src/actions/entities/action.entity";
 import { softDeleteCascade, updateLive } from "src/datasources/soft-delete";
 import { InviteFeedEvents } from "src/invite-feed.events";
-import { ReferralSource, User } from "src/user/entities/user.entity";
+import { User } from "src/user/entities/user.entity";
 import { EntityManager, IsNull, Not, Repository } from "typeorm";
 import { ExternalShareTarget } from "./entities/external-share-target.entity";
 import { ShareUrl, ShareUrlKind } from "./entities/share-url.entity";
@@ -154,15 +154,10 @@ export class ShareUrlsService {
     return shareUrl;
   }
 
-  /** An owner has one lasting link per assignment, and one that names none. */
-  async getOrCreateForInvite(
-    owner: ShareUrlOwner,
-    inviteAssignment?: StoredInviteAssignment,
-  ): Promise<ShareUrl> {
+  async getOrCreateForInvite(owner: ShareUrlOwner): Promise<ShareUrl> {
     return getOrCreateShareUrl(this.shareUrlRepository.manager, {
       kind: ShareUrlKind.Invite,
       owner,
-      inviteAssignment,
     });
   }
 
@@ -220,26 +215,6 @@ export class ShareUrlsService {
       shareUrl,
       signupCount: countsByShareUrlId.get(shareUrl.id) ?? 0,
     }));
-  }
-
-  /** Signups through the member's personal link and lasting per-group links. */
-  async countLinkSignups(userId: number): Promise<number> {
-    return this.userRepository.count({
-      where: [
-        {
-          referredBy: { id: userId },
-          referralSource: ReferralSource.ReferralLink,
-        },
-        {
-          referredByShareUrl: {
-            userId,
-            kind: ShareUrlKind.Invite,
-            duplicate: false,
-            inviteAssignmentKind: Not(IsNull()),
-          },
-        },
-      ],
-    });
   }
 
   async findForOwner(owner: ShareUrlOwner): Promise<ShareUrlWithSignupCount[]> {

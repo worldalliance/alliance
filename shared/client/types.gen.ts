@@ -1469,45 +1469,6 @@ export type FriendGraphEdgeDto = {
     userBId: number;
 };
 
-export type InviteLinkCommunityDto = {
-    id: number;
-    name: string;
-    photo: string | null;
-    /**
-     * Members who don't lead the group.
-     */
-    memberCount: number;
-};
-
-export type InviteLinkDto = {
-    /**
-     * The one group the member's personal link, which names none, fills. Null means staff place the people who use it.
-     */
-    destination: InviteLinkCommunityDto | null;
-    /**
-     * Every group the member can currently invite people into.
-     */
-    options: Array<InviteLinkCommunityDto>;
-    /**
-     * Accounts created through the member's personal link and per-group links.
-     */
-    linkSignupCount: number;
-};
-
-export type GetGroupInviteLinkDto = {
-    /**
-     * The group the link fills, or null for a link into no group.
-     */
-    communityId: number | null;
-};
-
-export type GroupInviteLinkDto = {
-    /**
-     * The link's referral code, the same on every request.
-     */
-    code: string;
-};
-
 export type CommunityDto = {
     id: number;
     name: string;
@@ -1856,7 +1817,7 @@ export type ShareLinkDto = {
     url: string;
 };
 
-export type InviteAssignmentKind = 'automatic' | 'community' | 'open' | 'none';
+export type InviteAssignmentKind = 'automatic' | 'community' | 'open';
 
 export type ShareUrlMineDto = {
     id: string;
@@ -8826,50 +8787,6 @@ export type UserFriendGetFriendGraphEdgesAdminResponses = {
 };
 
 export type UserFriendGetFriendGraphEdgesAdminResponse = UserFriendGetFriendGraphEdgesAdminResponses[keyof UserFriendGetFriendGraphEdgesAdminResponses];
-
-export type UserInviteLinkGetInviteLinkData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/user/invite-link';
-};
-
-export type UserInviteLinkGetInviteLinkErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type UserInviteLinkGetInviteLinkError = UserInviteLinkGetInviteLinkErrors[keyof UserInviteLinkGetInviteLinkErrors];
-
-export type UserInviteLinkGetInviteLinkResponses = {
-    200: InviteLinkDto;
-};
-
-export type UserInviteLinkGetInviteLinkResponse = UserInviteLinkGetInviteLinkResponses[keyof UserInviteLinkGetInviteLinkResponses];
-
-export type UserInviteLinkGetGroupInviteLinkData = {
-    body: GetGroupInviteLinkDto;
-    path?: never;
-    query?: never;
-    url: '/user/invite-link/group';
-};
-
-export type UserInviteLinkGetGroupInviteLinkErrors = {
-    /**
-     * Default error response for hey-api
-     */
-    default: HeyApiError;
-};
-
-export type UserInviteLinkGetGroupInviteLinkError = UserInviteLinkGetGroupInviteLinkErrors[keyof UserInviteLinkGetGroupInviteLinkErrors];
-
-export type UserInviteLinkGetGroupInviteLinkResponses = {
-    200: GroupInviteLinkDto;
-};
-
-export type UserInviteLinkGetGroupInviteLinkResponse = UserInviteLinkGetGroupInviteLinkResponses[keyof UserInviteLinkGetGroupInviteLinkResponses];
 
 export type UserOnetimeInviteOnetimeInviteData = {
     body?: never;

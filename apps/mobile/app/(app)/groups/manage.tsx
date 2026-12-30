@@ -1,14 +1,25 @@
+import {
+  isMaxCapacityRequired,
+  validateCommunitySettings,
+} from "@alliance/common/community";
 import type {
   CommunityDto,
   CommunityInviteDto,
+  CreateCommunityDto,
 } from "@alliance/shared/client/types.gen";
 import {
   groupRemovalMessage,
   isLedBy,
 } from "@alliance/shared/lib/communityUtils";
+import { NEW_COMMUNITY_SETTINGS } from "@alliance/shared/lib/constants";
+import { thrownRefusalMessage } from "@alliance/shared/lib/hey-api";
 import { useIncomingCommunityInvites } from "@alliance/shared/lib/useIncomingCommunityInvites";
-import { useMyCommunities } from "@alliance/shared/lib/useMyCommunities";
+import {
+  CREATE_GROUP_SESSION_EXPIRED,
+  useMyCommunities,
+} from "@alliance/shared/lib/useMyCommunities";
 import { usePublicCommunities } from "@alliance/shared/lib/usePublicCommunities";
+import { isEqual } from "es-toolkit";
 import { router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
@@ -32,14 +43,20 @@ import Button, {
 import { SimplePageTitle } from "../../../components/system/SimplePageTitle";
 import Text, { FontFamily, FontWeight } from "../../../components/system/Text";
 import { useAuth } from "../../../lib/AuthContext";
+import { useBlockResumeRestart } from "../../../lib/resumeRestarts";
 import { colors } from "../../../lib/style/colors";
 import { useTabBarScrollInsets } from "../../../lib/tabBarInset";
-import { useCreateGroup } from "../../../lib/useCreateGroup";
 
 const sortByName = (a: CommunityDto, b: CommunityDto) =>
   a.name
     .trim()
     .localeCompare(b.name.trim(), undefined, { sensitivity: "base" });
+
+const INITIAL_COMMUNITY: CreateCommunityDto = {
+  name: "",
+  description: "",
+  ...NEW_COMMUNITY_SETTINGS,
+};
 
 export default function GroupManageScreen() {
   const tabBarScrollInsets = useTabBarScrollInsets();
@@ -50,6 +67,7 @@ export default function GroupManageScreen() {
     didFail: didGroupsFail,
     isFetching: myCommunitiesFetching,
     refreshCommunities,
+    createCommunity,
   } = useMyCommunities({});
   const {
     publicCommunities,
@@ -66,22 +84,20 @@ export default function GroupManageScreen() {
     declineCommunityInvite,
   } = useIncomingCommunityInvites();
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [newCommunity, setNewCommunity] =
+    useState<CreateCommunityDto>(INITIAL_COMMUNITY);
+  useBlockResumeRestart(!isEqual(newCommunity, INITIAL_COMMUNITY));
+  const [creating, setCreating] = useState(false);
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const {
-    newCommunity,
-    setNewCommunity,
-    requiresMaxCapacity,
-    error,
-    setError,
-    creating,
-    create,
-  } = useCreateGroup();
   const [acceptingInviteId, setAcceptingInviteId] = useState<number | null>(
     null,
   );
   const [decliningInviteId, setDecliningInviteId] = useState<number | null>(
     null,
   );
+
+  const requiresMaxCapacity = isMaxCapacityRequired(newCommunity);
 
   const { leaderCommunities, memberCommunities } = useMemo(() => {
     const leader = (communities ?? []).filter((c) => isLedBy(c, user?.id));
@@ -119,8 +135,43 @@ export default function GroupManageScreen() {
   const loading = (myCommunitiesLoading && !didGroupsFail) || publicLoading;
 
   const handleCreateCommunity = useCallback(async () => {
-    if ((await create()).ok) setShowCreateForm(false);
-  }, [create]);
+    const validated = validateCommunitySettings({
+      settings: newCommunity,
+      memberCount: 0,
+    });
+    if (!validated.ok) {
+      setError(validated.error);
+      return;
+    }
+    const { name, maxCapacity } = validated.value;
+
+    setCreating(true);
+    setError(null);
+    try {
+      await createCommunity({
+        name,
+        description: newCommunity.description.trim(),
+        public: newCommunity.public,
+        allowMemberInvites: newCommunity.allowMemberInvites,
+        allowStaffAssignments: newCommunity.allowStaffAssignments,
+        maxCapacity,
+      });
+      setNewCommunity(INITIAL_COMMUNITY);
+      setShowCreateForm(false);
+      await refreshUser();
+    } catch (err) {
+      console.error("Failed to create community", err);
+      setError(
+        thrownRefusalMessage({
+          error: err,
+          fallback: "Unable to create community. Please try again.",
+          sessionExpired: CREATE_GROUP_SESSION_EXPIRED,
+        }),
+      );
+    } finally {
+      setCreating(false);
+    }
+  }, [createCommunity, newCommunity, refreshUser]);
 
   const handleAcceptInvite = useCallback(
     (invite: CommunityInviteDto) => {
@@ -220,10 +271,7 @@ export default function GroupManageScreen() {
             ) : null}
 
             {showCreateForm && (
-              <View className="mx-4 mb-4 p-4 rounded-xl bg-white gap-y-4">
-                <Text className="text-zinc-900" weight={FontWeight.Semibold}>
-                  Create group
-                </Text>
+              <View className="px-4 pb-4">
                 <CreateGroupForm
                   newCommunity={newCommunity}
                   setNewCommunity={setNewCommunity}
