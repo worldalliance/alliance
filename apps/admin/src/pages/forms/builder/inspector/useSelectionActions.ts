@@ -3,6 +3,7 @@ import { isQuestionField } from "@alliance/common/forms/form-schema";
 import { JsonScopeKind } from "../../../../lib/formJson";
 import { DropPosition } from "../../../../lib/useDragReorder";
 import { NeighborDirection, stepPast } from "../../../../lib/visibilityGroups";
+import { useShowPane, WorkspacePane } from "../../../../ui/templates/Workspace";
 import { useBuilder } from "../BuilderContext";
 import { insertBelow } from "../canvas/insertBelow";
 import { InsertMode } from "../canvas/InsertPoint";
@@ -52,6 +53,7 @@ export function useSelectionActions(): ElementActions | null {
     props: { displayOnly },
   } = useBuilder();
   const { resolvedTarget: target, currentPage, selectedPageIndex } = canvas;
+  const showPane = useShowPane();
   const pages = schema.pages;
 
   const moveToPage = (start: number, end: number) =>
@@ -69,8 +71,14 @@ export function useSelectionActions(): ElementActions | null {
               { pageIndex, index: pages[pageIndex]!.fields.length },
             ),
         };
-  const shownInOutline = outline.hidden ? null : showInOutline;
-  const addBelow = () =>
+  const shownInOutline = outline.hidden
+    ? null
+    : () => {
+        showInOutline();
+        showPane(WorkspacePane.Navigator);
+      };
+  const addBelow = () => {
+    showPane(WorkspacePane.Main);
     edits.setInsertion({
       loc: insertBelow({
         page: currentPage,
@@ -79,6 +87,7 @@ export function useSelectionActions(): ElementActions | null {
       }),
       mode: InsertMode.Search,
     });
+  };
 
   if (canvas.inspectorScope === InspectorScope.Form) return null;
   switch (target.kind) {

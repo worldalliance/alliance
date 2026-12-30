@@ -1,6 +1,9 @@
-/** The box of a text control: input, textarea, select. Height is the caller's. */
+/**
+ * The box of a text control: input, textarea, select. Height is the caller's.
+ * 16 px on touch screens, since iOS zooms the page into any smaller control.
+ */
 export const controlClass =
-  "w-full rounded-md border border-line-control bg-surface px-2.5 text-body text-fg placeholder:text-fg-muted transition-colors duration-fast focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-muted aria-invalid:border-danger";
+  "w-full rounded-md border border-line-control bg-surface px-2.5 text-body pointer-coarse:text-base text-fg placeholder:text-fg-muted transition-colors duration-fast focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-muted aria-invalid:border-danger";
 
 /** The surface of anything that floats over the page: menu, popover, tooltip. */
 export const popupClass =

@@ -89,7 +89,10 @@ export function ProjectTimelineTab({
               <Link
                 to={stepPath(step)}
                 title={step.name}
-                className={cn(nameLinkClass, "w-64 shrink-0 truncate")}
+                className={cn(
+                  nameLinkClass,
+                  "w-28 shrink-0 @2xl:w-64 truncate",
+                )}
               >
                 {step.name}
               </Link>
@@ -102,7 +105,7 @@ export function ProjectTimelineTab({
             </div>
           ))}
           <div className="flex gap-3">
-            <span className="w-64 shrink-0" />
+            <span className="w-28 shrink-0 @2xl:w-64" />
             <div className="flex-1">
               <LaneDates timeline={timeline} />
             </div>

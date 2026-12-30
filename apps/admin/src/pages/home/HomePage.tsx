@@ -13,6 +13,7 @@ import { CompletionRatePanel } from "./CompletionRatePanel";
 import type { ParsedContractStatusPoint } from "./contractStatusHistory";
 import { DailyStatsPanel } from "./DailyStatsPanel";
 import { lastMonths } from "./homeRules";
+import { HomeSearch } from "./HomeSearch";
 import { InviteFunnelPanel } from "./InviteFunnelPanel";
 import { KeyStats } from "./KeyStats";
 import { MemberReliabilityPanel } from "./MemberReliabilityPanel";
@@ -54,6 +55,7 @@ export default function HomePage() {
   return (
     <Page place={PlaceId.Home}>
       <PageBody>
+        <HomeSearch />
         <NeedsYou counts={counts} />
         <Section title="Organization stats">
           <KeyStats stats={stats} />

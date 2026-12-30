@@ -14,7 +14,7 @@ export default function AdminLayout() {
 
   return (
     <LeaveGuard>
-      <div className="flex h-screen flex-col">
+      <div className="flex h-dvh flex-col">
         {isStaging() && (
           <p className="shrink-0 bg-success-soft py-0.5 text-center text-caption font-semibold text-success">
             Staging

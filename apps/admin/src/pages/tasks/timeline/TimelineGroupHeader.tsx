@@ -35,7 +35,7 @@ export function TimelineGroupHeader({
     <div className="flex h-14 border-b border-line bg-canvas">
       <div
         className={cn(
-          "sticky left-0 flex w-80 shrink-0 flex-col justify-center gap-1 border-r border-line bg-canvas px-page",
+          "sticky left-0 flex w-timeline-names shrink-0 flex-col justify-center gap-1 border-r border-line bg-canvas px-page",
           zIndex.raised,
         )}
       >

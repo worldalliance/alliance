@@ -117,3 +117,14 @@ export const INITIAL_WAITLIST_FILTER: WaitlistEntryFilterDto = {
     (status) => !SPAM_STATUSES[status].spamLike,
   ),
 };
+
+/** How many filters besides the search differ from the ones the list starts with. */
+export const changedFields = (filter: WaitlistEntryFilterDto): number =>
+  Object.entries({ ...INITIAL_WAITLIST_FILTER, ...filter }).filter(
+    ([key, value]) =>
+      key !== "search" &&
+      !sameFilter(
+        { [key]: value },
+        key === "spamStatuses" ? INITIAL_WAITLIST_FILTER : {},
+      ),
+  ).length;

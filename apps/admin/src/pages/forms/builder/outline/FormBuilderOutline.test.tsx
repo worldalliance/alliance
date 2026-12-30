@@ -1,5 +1,11 @@
 import { routes, serveApi } from "@alliance/shared/lib/testing/serveApi";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import {
   canvas,
   fromMainMenu,
@@ -71,6 +77,18 @@ describe("the form outline", () => {
         canvas().getByRole("button", { name: "Select Text Field: Vet" }),
       ),
     );
+  });
+
+  it("shows the form once a row is clicked, in a narrow frame", () => {
+    renderFormBuilder(schema);
+    const panes = within(screen.getByRole("group", { name: "Pane" }));
+    fireEvent.click(panes.getByRole("button", { name: "Outline" }));
+    fireEvent.click(entry("Text Field: Town"));
+    expect(
+      panes
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.textContent),
+    ).toEqual(["Form"]);
   });
 
   it("opens a group on its shared rule", () => {

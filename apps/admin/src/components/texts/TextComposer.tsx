@@ -195,7 +195,7 @@ export default function TextComposer({
           maxRows={8}
           aria-describedby={describedBy || undefined}
           aria-invalid={tooLong || blankShown}
-          className="block w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-body text-fg outline-hidden"
+          className="block w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-body pointer-coarse:text-base text-fg outline-hidden"
         />
         {/* One height for the hints and for a warning, so a warning doesn't
             push the history up. */}

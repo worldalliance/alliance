@@ -7,11 +7,11 @@ export function TimelineSkeleton() {
   return (
     <div className="flex flex-col">
       <div className="flex h-16 border-b border-line bg-surface-2">
-        <div className="w-80 shrink-0 border-r border-line" />
+        <div className="w-timeline-names shrink-0 border-r border-line" />
       </div>
       {Array.from({ length: 8 }, (_, index) => (
         <div key={index} className="flex h-14 border-b border-line">
-          <div className="flex w-80 shrink-0 flex-col justify-center gap-2 border-r border-line px-page">
+          <div className="flex w-timeline-names shrink-0 flex-col justify-center gap-2 border-r border-line px-page">
             <Skeleton className="h-3.5 w-40" />
             <Skeleton className="h-3 w-24" />
           </div>

@@ -65,8 +65,11 @@ export function Panel({
         className,
       )}
     >
-      <div className="flex min-h-12 items-center gap-2 border-b border-line px-card py-2">
-        <Title id={titleId} className="text-heading font-semibold">
+      <div className="flex min-h-12 items-center gap-2 border-b @max-2xl:flex-wrap border-line px-card py-2">
+        <Title
+          id={titleId}
+          className="min-w-0 text-heading font-semibold wrap-break-word"
+        >
           {title}
         </Title>
         {description && (

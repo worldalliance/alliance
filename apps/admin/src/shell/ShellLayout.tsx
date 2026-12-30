@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../lib/AuthContext";
 import { MmsThreadsLiveProvider } from "../lib/mmsThreadsLive";
 import { AREAS } from "../places";
+import { OpenPaletteContext } from "./openPalette";
 import Palette from "./Palette";
+import { PhoneMenu } from "./PhoneMenu";
 import {
   type Shortcut,
   ShortcutsProvider,
@@ -37,8 +39,9 @@ function AreaShortcuts() {
 }
 
 /**
- * The frame every signed-in page renders in: the sidebar and one scrolling
- * main region. It has no header of its own; a page brings its own.
+ * The frame every signed-in page renders in: the sidebar, or on a phone a bar
+ * with search and the menu that holds it, and one scrolling main region. It
+ * has no header of its own; a page brings its own.
  */
 function Shell() {
   const [expanded, toggleSidebar] = useSidebarExpanded();
@@ -66,34 +69,42 @@ function Shell() {
     mainRef.current?.scrollTo?.(0, 0);
   }, [pathname]);
 
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const sidebar = {
+    onOpenPalette: openPalette,
+    counts,
+    user,
+    onSignOut: () => void logout(),
+    onOpenShortcuts: openShortcutList,
+  };
+
   return (
-    <div className="flex h-full">
+    <div className="flex h-full max-md:flex-col">
       <a
         href="#main"
         className="sr-only rounded-md bg-surface px-3 py-2 font-medium text-fg shadow-pop focus-ring focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20"
       >
         Skip to content
       </a>
+      <PhoneMenu {...sidebar} />
       <Sidebar
+        {...sidebar}
         expanded={expanded}
         onToggle={toggleSidebar}
-        onOpenPalette={() => setPaletteOpen(true)}
-        counts={counts}
-        user={user}
-        onSignOut={() => void logout()}
-        onOpenShortcuts={openShortcutList}
         singleKeysOn={useSingleKeysOn()}
       />
       <main
         id="main"
         ref={mainRef}
         tabIndex={-1}
-        className="min-w-0 flex-1 overflow-y-auto outline-none"
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto outline-none"
       >
         {/* A definite height, so a page can take exactly the frame's (`Page fill`).
             Its children don't shrink: a taller page overflows and <main> scrolls. */}
         <div className="flex h-full flex-col gap-y-5 *:shrink-0">
-          <Outlet />
+          <OpenPaletteContext value={openPalette}>
+            <Outlet />
+          </OpenPaletteContext>
         </div>
       </main>
       <Palette

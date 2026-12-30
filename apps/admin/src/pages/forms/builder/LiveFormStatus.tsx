@@ -21,7 +21,7 @@ function liveSentence({ taskLive, responses }: FormReach): string {
  */
 export function LiveFormStatus({ reach }: { reach: FormReach }) {
   return (
-    <div className="flex w-16 shrink-0 items-center gap-1">
+    <div className="flex shrink-0 items-center gap-1 empty:max-md:hidden md:w-16">
       {reach.live && (
         <>
           <Badge tone={BadgeTone.Info}>Live</Badge>

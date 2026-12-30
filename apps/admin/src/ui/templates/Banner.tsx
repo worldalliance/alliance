@@ -1,6 +1,7 @@
 import { CircleAlert, Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../cn";
+import { Clamped } from "./Clamped";
 
 export enum BannerTone {
   /** A standing fact that changes what the page's actions mean. */
@@ -60,7 +61,13 @@ export function Banner({
         aria-hidden="true"
         className={cn("mt-0.5 size-4 shrink-0", TONE[tone].icon)}
       />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1">
+        {tone === BannerTone.Info && !inline ? (
+          <Clamped>{children}</Clamped>
+        ) : (
+          children
+        )}
+      </div>
       {/* Pulled into the text's first line, so a small button centres on it. */}
       {action && <div className="-my-1.5 shrink-0">{action}</div>}
     </div>

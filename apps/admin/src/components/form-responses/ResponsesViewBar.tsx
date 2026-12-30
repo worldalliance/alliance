@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "../../ui/DropdownMenu";
 import { Select } from "../../ui/Select";
+import { FilterFold } from "../../ui/templates/FilterFold";
 import { ViewSwitch } from "../../ui/templates/List";
 import type { ResponseVariantOption } from "../FormResponsesView";
 
@@ -132,60 +133,62 @@ const ResponsesViewBar: React.FC<ResponsesViewBarProps> = ({
           ))}
         </Select>
       )}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2 @max-2xl:ml-0 @max-2xl:grow @max-2xl:justify-between">
         <span className="mr-1 text-fg-muted tabular-nums">
           {loading || error !== null
             ? "—"
             : `${countOf(total, "response")}${firstResponseAt ? ` · first ${formatDate(firstResponseAt)}` : ""}`}
         </span>
-        <Button
-          variant={ButtonVariant.Default}
-          size="small"
-          onClick={onRefresh}
-        >
-          <RefreshCw aria-hidden="true" className="size-4" />
-          Refresh
-        </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger className={smallDefault}>
-            <Download aria-hidden="true" className="size-4" />
-            Export
-            <ChevronDown aria-hidden="true" className="size-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-56">
-            <DropdownMenuItem
-              disabled={exportCount === 0}
-              onClick={onExportCsv}
-            >
-              <span className="flex flex-col">
-                Export CSV
-                <span className="max-w-72 text-caption wrap-break-word text-fg-muted">
-                  {exportScope}
-                </span>
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={exportCount === 0}
-              onClick={onExportHtml}
-            >
-              <span className="flex flex-col">
-                Export HTML
-                <span className="max-w-72 text-caption wrap-break-word text-fg-muted">
-                  {exportScope}
-                </span>
-              </span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        {onReassignSnapshots && (
+        <FilterFold label="Actions">
           <Button
             variant={ButtonVariant.Default}
             size="small"
-            onClick={onReassignSnapshots}
+            onClick={onRefresh}
           >
-            Reassign snapshots
+            <RefreshCw aria-hidden="true" className="size-4" />
+            Refresh
           </Button>
-        )}
+          <DropdownMenu>
+            <DropdownMenuTrigger className={smallDefault}>
+              <Download aria-hidden="true" className="size-4" />
+              Export
+              <ChevronDown aria-hidden="true" className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-56">
+              <DropdownMenuItem
+                disabled={exportCount === 0}
+                onClick={onExportCsv}
+              >
+                <span className="flex flex-col">
+                  Export CSV
+                  <span className="max-w-72 text-caption wrap-break-word text-fg-muted">
+                    {exportScope}
+                  </span>
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={exportCount === 0}
+                onClick={onExportHtml}
+              >
+                <span className="flex flex-col">
+                  Export HTML
+                  <span className="max-w-72 text-caption wrap-break-word text-fg-muted">
+                    {exportScope}
+                  </span>
+                </span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {onReassignSnapshots && (
+            <Button
+              variant={ButtonVariant.Default}
+              size="small"
+              onClick={onReassignSnapshots}
+            >
+              Reassign snapshots
+            </Button>
+          )}
+        </FilterFold>
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "../../ui/DropdownMenu";
 import NewTabMark from "../../ui/NewTabMark";
+import { usePhone } from "../../ui/usePhone";
 import { imageUploadingMessage } from "../action-dashboard/actionSaveErrors";
 import type { useActionCommands } from "../action-dashboard/useActionCommands";
 import type { ActionExport } from "../action-dashboard/useActionExport";
@@ -41,6 +42,7 @@ export function TaskCommands({
   memberPageUrl: string;
 }) {
   const confirm = useConfirmOnPage();
+  const phone = usePhone();
   const [running, setRunning] = useState(false);
   const duplicateBlocked = imageUploading
     ? imageUploadingMessage
@@ -63,20 +65,27 @@ export function TaskCommands({
     if (confirmed) await run(commands.handleDuplicate);
   };
 
+  const memberPage = (className?: string) => (
+    <a
+      href={memberPageUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+    >
+      View member page
+      <NewTabMark />
+    </a>
+  );
+
   return (
     <>
-      <a
-        href={memberPageUrl}
-        target="_blank"
-        rel="noreferrer"
-        className={cn(
-          "inline-flex",
-          buttonVariants({ variant: ButtonVariant.Default, size: "medium" }),
+      {!phone &&
+        memberPage(
+          cn(
+            "inline-flex",
+            buttonVariants({ variant: ButtonVariant.Default, size: "medium" }),
+          ),
         )}
-      >
-        View member page
-        <NewTabMark />
-      </a>
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-busy={running || undefined}
@@ -92,6 +101,8 @@ export function TaskCommands({
           <ChevronDown aria-hidden="true" className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-56">
+          {/* Here on a phone, so More fits beside the title. */}
+          {phone && <DropdownMenuItem render={memberPage()} />}
           <DropdownMenuItem
             disabled={duplicateBlocked !== null || running}
             onClick={() => void duplicate()}

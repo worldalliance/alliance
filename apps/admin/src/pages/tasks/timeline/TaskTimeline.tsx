@@ -131,7 +131,7 @@ export function TaskTimeline({
           <div
             ref={nameColumn}
             className={cn(
-              "sticky left-0 flex w-80 shrink-0 items-center gap-2 border-r border-line bg-surface-2 pr-4",
+              "sticky left-0 flex w-timeline-names shrink-0 items-center gap-2 border-r border-line bg-surface-2 pr-4",
               zIndex.raised,
             )}
           >
@@ -152,7 +152,7 @@ export function TaskTimeline({
           <div className="relative">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 left-80"
+              className="pointer-events-none absolute inset-y-0 right-0 left-timeline-names"
             >
               {ticks.map(({ date, left }) => (
                 <span
@@ -183,7 +183,7 @@ export function TaskTimeline({
                   >
                     <div
                       className={cn(
-                        "sticky left-0 flex w-80 shrink-0 flex-col justify-center gap-1 border-r border-line bg-surface px-page group-hover:bg-surface-2 group-data-highlighted:bg-surface-2",
+                        "sticky left-0 flex w-timeline-names shrink-0 flex-col justify-center gap-1 border-r border-line bg-surface px-page group-hover:bg-surface-2 group-data-highlighted:bg-surface-2",
                         zIndex.raised,
                       )}
                     >
@@ -211,7 +211,7 @@ export function TaskTimeline({
                 ))}
               </div>
             ))}
-            <div className="pointer-events-none absolute inset-y-0 right-0 left-80">
+            <div className="pointer-events-none absolute inset-y-0 right-0 left-timeline-names">
               <TimelineReminders
                 reminders={reminders}
                 x={x}

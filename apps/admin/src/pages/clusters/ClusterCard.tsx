@@ -115,7 +115,7 @@ export function ClusterCard({
           </form>
         ) : (
           <div key="viewing" className={HEADER_ROW}>
-            <h2 className="min-w-0 flex-1 truncate text-heading font-semibold">
+            <h2 className="min-w-0 flex-1 truncate text-heading font-semibold @max-2xl:whitespace-normal">
               {cluster.displayName}
             </h2>
             {memberCount}

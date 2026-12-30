@@ -102,13 +102,16 @@ export function ListView() {
                   return (
                     <TableRow key={task.id}>
                       <TableCell
-                        className="w-full max-w-0 min-w-64"
+                        className="w-full max-w-0 min-w-64 @max-4xl:py-2"
                         title={task.name}
                       >
                         <span className="flex items-center gap-2">
                           <Link
                             to={taskHref(task.id)}
-                            className={cn(nameLinkClass, "truncate")}
+                            className={cn(
+                              nameLinkClass,
+                              "truncate @max-4xl:whitespace-normal",
+                            )}
                           >
                             {task.name}
                           </Link>

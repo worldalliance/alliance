@@ -8,6 +8,7 @@ import {
   PanelLeft,
   Settings,
   SquareArrowOutUpRight,
+  X,
 } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { Link, useLocation } from "react-router";
@@ -173,6 +174,7 @@ export default function Sidebar({
   onSignOut,
   onOpenShortcuts,
   singleKeysOn,
+  drawer = false,
 }: {
   expanded: boolean;
   onToggle: () => void;
@@ -184,11 +186,18 @@ export default function Sidebar({
   onOpenShortcuts: () => void;
   /** Whether `[` works, so the toggle's hint can name it. */
   singleKeysOn: boolean;
+  /** It is a phone's menu, over the page: `onToggle` closes it. */
+  drawer?: boolean;
 }) {
   const location = useLocation();
   const active = activeRailEntry(location);
   const production = isProduction();
-  const toggleLabel = expanded ? "Collapse sidebar" : "Expand sidebar";
+  const toggleLabel = drawer
+    ? "Close menu"
+    : expanded
+      ? "Collapse sidebar"
+      : "Expand sidebar";
+  const ToggleIcon = drawer ? X : PanelLeft;
 
   const entryRow = (entry: RailEntry) => (
     <Row
@@ -213,6 +222,7 @@ export default function Sidebar({
       className={cn(
         "flex h-full shrink-0 flex-col overflow-hidden border-r border-line bg-surface-2 transition-width duration-slow ease-standard",
         expanded ? "w-60" : "w-14",
+        drawer ? "w-full border-r-0" : "max-md:hidden",
       )}
     >
       <div className="flex h-14 shrink-0 items-center px-2">
@@ -220,13 +230,13 @@ export default function Sidebar({
           <TooltipTrigger
             render={<button type="button" onClick={onToggle} />}
             aria-label={toggleLabel}
-            aria-expanded={expanded}
+            aria-expanded={drawer ? undefined : expanded}
             className="flex h-control w-10 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors duration-fast focus-ring hover:bg-line hover:text-fg"
           >
-            <PanelLeft className="size-4.5" aria-hidden />
+            <ToggleIcon className="size-4.5" aria-hidden />
           </TooltipTrigger>
           <TooltipContent side="right" className="flex items-center gap-2">
-            {toggleLabel} {singleKeysOn && <Kbd>[</Kbd>}
+            {toggleLabel} {singleKeysOn && !drawer && <Kbd>[</Kbd>}
           </TooltipContent>
         </Tooltip>
         <Link
@@ -268,7 +278,7 @@ export default function Sidebar({
           icon={LayoutGrid}
           label="All pages and search"
           expanded={expanded}
-          trailing={<Kbd>⌘K</Kbd>}
+          trailing={drawer ? undefined : <Kbd>⌘K</Kbd>}
         />
         <Row
           element={

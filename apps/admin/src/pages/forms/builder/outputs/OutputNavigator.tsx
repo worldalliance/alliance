@@ -18,6 +18,7 @@ import {
 } from "../../../../ui/DropdownMenu";
 import { MoreMenu, type MoreMenuItem } from "../../../../ui/MoreMenu";
 import { navRowClass } from "../../../../ui/styles";
+import { useShowPane, WorkspacePane } from "../../../../ui/templates/Workspace";
 import {
   DISPLAY_BLOCK_KINDS,
   OUTPUT_BY_KIND,
@@ -25,8 +26,8 @@ import {
 } from "./outputDisplayKinds";
 import {
   DISPLAY_KIND_LABELS,
-  OutputTarget,
   outputBlockKey,
+  OutputTarget,
   type OutputSelection,
 } from "./outputSelection";
 
@@ -70,6 +71,13 @@ export type NavigatorActions = {
   removeBlock: (params: { viewId: string; index: number }) => void;
 };
 
+/** Where a phone goes on a tap: a view changes the preview, the rest only the settings. */
+const SHOWS: Record<OutputTarget, WorkspacePane> = {
+  [OutputTarget.All]: WorkspacePane.Inspector,
+  [OutputTarget.View]: WorkspacePane.Main,
+  [OutputTarget.Block]: WorkspacePane.Inspector,
+};
+
 /** "All output views", then each view with its blocks and an Add block menu. */
 export function OutputNavigator({
   views,
@@ -82,13 +90,21 @@ export function OutputNavigator({
   selection: OutputSelection;
   actions: NavigatorActions;
 }) {
+  const showPane = useShowPane();
+  const choose: NavigatorActions = {
+    ...actions,
+    select: (next) => {
+      actions.select(next);
+      showPane(SHOWS[next.target]);
+    },
+  };
   return (
     <div className="flex flex-col gap-1 p-2">
       <button
         type="button"
         aria-current={selection.target === OutputTarget.All || undefined}
         onClick={() =>
-          actions.select({
+          choose.select({
             target: OutputTarget.All,
             viewId: selection.viewId,
           })
@@ -103,7 +119,7 @@ export function OutputNavigator({
           view={view}
           outputFields={outputFields}
           selection={selection}
-          actions={actions}
+          actions={choose}
         />
       ))}
     </div>

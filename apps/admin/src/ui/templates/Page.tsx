@@ -83,12 +83,17 @@ export type PageProps<T extends string> = Pick<
   bannerPending?: boolean;
   /**
    * The page takes the frame's height and its body scrolls inside it, so the
-   * header, tabs and filter bar stay put. For List and Workspace.
+   * header, tabs and filter bar stay put. For List and Workspace. A List on a
+   * screen with no room for that, such as a phone, scrolls as a whole.
    */
   fill?: boolean;
   /** The body. With `tabs`, the body of the current tab. */
   children: ReactNode;
 } & PageIdentity;
+
+const FILL =
+  "min-h-full roomy:h-full roomy:min-h-0 has-data-workspace:h-full has-data-workspace:min-h-0";
+const FILL_BODY = "roomy:min-h-0 has-data-workspace:min-h-0";
 
 /**
  * Every page's skeleton: document title, breadcrumb and header from the
@@ -99,11 +104,8 @@ export type PageProps<T extends string> = Pick<
 export function Page<T extends string>(props: PageProps<T>) {
   const { tabs, banner, bannerPending = false, fill = false, children } = props;
   const { avatar, badge, description, actions } = props;
-  const rootClass = cn(
-    "@container flex flex-col",
-    fill ? "h-full min-h-0" : "min-h-full",
-  );
-  const bodyClass = cn("flex flex-1 flex-col", fill && "min-h-0");
+  const rootClass = cn("@container flex flex-col", fill ? FILL : "min-h-full");
+  const bodyClass = cn("flex flex-1 flex-col", fill && FILL_BODY);
   const { title, trail } = headerOf(props);
   const head = (
     <>
@@ -153,7 +155,7 @@ export function Page<T extends string>(props: PageProps<T>) {
       className={rootClass}
     >
       {head}
-      <PageTabList tabs={tabs.items} />
+      <PageTabList tabs={tabs.items} value={tabs.value} />
       {banners}
       <TabsPanel value={tabs.value} className={bodyClass}>
         {children}
