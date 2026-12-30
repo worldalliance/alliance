@@ -1,5 +1,4 @@
 import { isProduction } from "@alliance/sharedweb/lib/config";
-import { useMediaQuery } from "@alliance/sharedweb/lib/useMediaQuery";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu, Search } from "lucide-react";
 import { type ComponentProps, useState } from "react";
@@ -7,11 +6,9 @@ import { Link, useLocation } from "react-router";
 import Badge, { BadgeTone } from "../ui/Badge";
 import Button, { ButtonVariant, buttonVariants } from "../ui/Button";
 import { cn } from "../ui/cn";
+import { usePhone } from "../ui/usePhone";
 import { zIndex } from "../ui/zIndex";
 import Sidebar from "./Sidebar";
-
-/** Tailwind's `max-md`, which the classes here and in `Sidebar` switch on. */
-const PHONE = "(width < 48rem)";
 
 /**
  * The bar at the top of a phone's screen, with search and the sidebar in a menu that
@@ -28,7 +25,7 @@ export function PhoneMenu({
   const { key } = useLocation();
   // The page it was opened on, so going anywhere closes it.
   const [openedAt, setOpenedAt] = useState<string | null>(null);
-  const phone = useMediaQuery(PHONE);
+  const phone = usePhone();
   const close = () => setOpenedAt(null);
 
   return (
