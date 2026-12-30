@@ -33,6 +33,16 @@ describe("Workspace", () => {
       expect(ref.current?.className).toContain("scrollbar-stable");
     }
   });
+
+  it("fails to render a pane the switch has no label for", () => {
+    expect(() =>
+      render(
+        <Workspace labels={{ main: "Graph" }} inspector="Filters">
+          Canvas
+        </Workspace>,
+      ),
+    ).toThrow("Workspace: no label for the inspector pane");
+  });
 });
 
 const shownPane = () =>

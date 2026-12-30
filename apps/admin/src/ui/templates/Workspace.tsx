@@ -102,7 +102,13 @@ export function Workspace({
           <div className="shrink-0 border-b border-line bg-surface px-card py-2 @4xl:hidden">
             <ViewSwitch
               label="Pane"
-              items={panes.map((id) => ({ id, label: labels[id] ?? id }))}
+              items={panes.map((id) => {
+                const label = labels[id];
+                if (label === undefined) {
+                  throw new Error(`Workspace: no label for the ${id} pane`);
+                }
+                return { id, label };
+              })}
               value={shown}
               onChange={showPane}
             />
