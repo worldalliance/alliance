@@ -108,12 +108,15 @@ export default function ActionLink({
         {...rest}
       >
         {children}
-        <ActionIcon
-          className="inline-block shrink-0"
-          size={13}
-          style={{ margin: "-3px 0 0 3px" }}
-          aria-hidden
-        />
+        {/* Browsers may break a line after an inline icon, stranding the
+            punctuation that follows the link. An absolutely positioned one
+            adds no break. */}
+        <span className="relative pr-4" aria-hidden>
+          <ActionIcon
+            className="absolute right-0 top-1/2 -translate-y-1/2"
+            size={13}
+          />
+        </span>
       </HoverCardTrigger>
       <HoverCardContent
         side="top"

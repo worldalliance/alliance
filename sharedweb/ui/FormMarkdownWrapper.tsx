@@ -5,7 +5,6 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import { useMarkdownUrlTransform } from "../lib/markdownUrl";
 import ActionLink, { getActionIdFromHref } from "./ActionLink";
 import ExternalLinkPreview from "./ExternalLinkPreview";
-import NewTabMark from "./NewTabMark";
 
 // An in-page anchor would open a blank tab, and a mailto: hands the href to
 // the mail client, so neither is a new tab to open or to announce.
@@ -84,8 +83,15 @@ const FormMarkdownWrapper: React.FC<FormMarkdownWrapper> = ({
         const tab = newTab
           ? ({ target: "_blank", rel: "noreferrer" } as const)
           : {};
-        // An action link already ends in its flag, so a second glyph beside
-        // it would read as a rendering fault; it gets the words instead.
+        // A label rather than text, since choice options read their own labels
+        // from textContent.
+        const newTabHint = newTab ? (
+          <span
+            role="img"
+            aria-label={linkHints.opensInNewTab}
+            className="sr-only"
+          />
+        ) : null;
         return getActionIdFromHref(props.href) != null ? (
           <ActionLink
             className={cn(
@@ -96,9 +102,7 @@ const FormMarkdownWrapper: React.FC<FormMarkdownWrapper> = ({
             {...tab}
           >
             {children}
-            {newTab ? (
-              <span className="sr-only"> {linkHints.opensInNewTab}</span>
-            ) : null}
+            {newTabHint}
           </ActionLink>
         ) : (
           <ExternalLinkPreview
@@ -110,7 +114,7 @@ const FormMarkdownWrapper: React.FC<FormMarkdownWrapper> = ({
             {...tab}
           >
             {children}
-            {newTab ? <NewTabMark /> : null}
+            {newTabHint}
           </ExternalLinkPreview>
         );
       },

@@ -92,7 +92,7 @@ describe("the header display block", () => {
 });
 
 describe("the text display block", () => {
-  it("marks each link as opening in a new tab", () => {
+  it("tells screen readers a link opens in a new tab, with no icon", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
@@ -113,6 +113,7 @@ describe("the text display block", () => {
     expect(
       within(link).getByRole("img", { name: linkHints.opensInNewTab }),
     ).toBeTruthy();
+    expect(link.querySelector("svg")).toBeNull();
   });
 
   it("leaves an in-page anchor and a mailto: link in this tab, unmarked", () => {
