@@ -11,16 +11,15 @@ import { getNextEvent } from "@alliance/shared/lib/largeActionCard";
 import { deadlineColor } from "@alliance/shared/lib/taskTimeInfo";
 import { useAction } from "@alliance/shared/lib/useAction";
 import { cn } from "@alliance/shared/styles/util";
-import { CheckCircle2, Clock, Flag, Users } from "lucide-react";
+import { CheckCircle2, Clock, Layers, Users } from "lucide-react";
 import React, { useState } from "react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./HoverCard";
 
 /**
- * Glyph used to mark an action link. A flag reads as "a cause to rally to",
- * which fits an Alliance action better than a generic link. Swap here to
- * restyle every action link platform-wide.
+ * Marks an action link with the icon projects have in the nav and on update
+ * cards.
  */
-const ActionIcon = Flag;
+const ActionIcon = Layers;
 
 /**
  * Extract an action id from a link href. Handles both relative

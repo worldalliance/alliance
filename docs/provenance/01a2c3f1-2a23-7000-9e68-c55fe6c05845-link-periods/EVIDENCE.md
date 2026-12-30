@@ -9,7 +9,7 @@ Chromium 147 and WebKit (Playwright revision 2272) gave the same counts. Firefox
 | Case | Before | After |
 | --- | --- | --- |
 | Form link, external-link icon before the change | 43 | 0 |
-| Action link with its flag, in forms and elsewhere | 47 | 0 |
+| Action link, inline flag before and projects icon after, in forms and elsewhere | 47 | 0 |
 | Link with no icon | 0 | 0 |
 
 An inline icon is what allows the break; a link ending in text keeps its period.
