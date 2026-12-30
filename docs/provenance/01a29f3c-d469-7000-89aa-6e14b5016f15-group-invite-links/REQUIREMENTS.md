@@ -25,13 +25,15 @@ Supersedes, in `01a1d5b6-b1d1-7000-91e8-8322da3aebfb-invite-one-link`: one perma
 
 Supersedes the centred invite link card, with its QR code under the link, in `01a1d5b6-b1d1-7000-91e8-8322da3aebfb-invite-one-link`.
 
-- The page is compact, not all centre-aligned, in line with the design system and laid out the way Apple would lay out the same contents on desktop. (user-originated; the title, caption and link on the left with the QR code on the right is agent judgement)
+- The page is compact, not all centre-aligned, in line with the design system and laid out the way Apple would lay out the same contents on desktop. (user-originated)
+- The invite link has the same format as the group tab's row for someone new: QR code, text, then the copy button. (user-originated)
 - The accepted-invites number sits on top of "Accepted invites", in a container the same size as before. (user-originated)
 - Mobile stays as it is. (user-originated; keeping phone-width web as it was too is agent judgement)
 
 ## The group page's Invites tab
 
-- On desktop its design is its own, not a copy of the Invites page's. (user-originated; one card with a row for someone new and, for leaders, a row for a current member is agent judgement)
+- On desktop its design is its own, not a copy of the Invites page's. (user-originated; one card with a row for someone new and, for leaders, a row for a current member is agent-proposed, user-approved)
+- While the group chat is open beside the page, the QR code is dropped. (user-originated)
 
 - Opening Invites shows the viewer's own link and QR code for that group. (user-originated)
 - The single-use, by-name invite form is removed. (agent-proposed, user-approved)

@@ -384,6 +384,7 @@ const CommunityPage = () => {
                   key={community.id}
                   community={community}
                   amLeader={amLeader ?? false}
+                  chatOpen={chatOpen && isLargeScreen}
                 />
               )}
               <BottomSpacer />

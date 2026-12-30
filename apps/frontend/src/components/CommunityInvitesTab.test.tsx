@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router";
 import { AuthContext } from "../lib/AuthContext";
 import { testAuthUser } from "../stories/testData";
 import { authValue } from "../testing/authValue";
+import { narrowViewport } from "../testing/narrowViewport";
 import CommunityInvitesTab from "./CommunityInvitesTab";
 
 const invite: CommunityInviteDto = {
@@ -75,7 +76,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-const renderTab = ({ amLeader = true } = {}) => {
+const renderTab = ({ amLeader = true, chatOpen = false } = {}) => {
   const { wrapper: QueryWrapper } = queryWrapper();
   render(
     <QueryWrapper>
@@ -86,6 +87,7 @@ const renderTab = ({ amLeader = true } = {}) => {
               <CommunityInvitesTab
                 community={{ ...makeCommunity({ id: 7 }), users: [] }}
                 amLeader={amLeader}
+                chatOpen={chatOpen}
               />
             </SiteAppProvider>
           </MemoryRouter>
@@ -103,21 +105,20 @@ it("shows a member their link into the group, without the leaders' lists", async
     .mockResolvedValue();
   fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
   await screen.findByRole("button", { name: "Link copied" });
+  expect(screen.getByTitle("QR code for your invite link")).toBeTruthy();
   expect(writeText.mock.calls[0][0]).toMatch(/\/\?ref=group-7$/);
   expect(screen.queryByText("Invite a current member")).toBeNull();
   expect(leaderListReads).toBe(0);
 });
 
+it("drops the QR code while the chat is open", async () => {
+  renderTab({ chatOpen: true });
+  await screen.findByRole("button", { name: "Copy link" });
+  expect(screen.queryByTitle("QR code for your invite link")).toBeNull();
+});
+
 it("spells the link out on a phone", async () => {
-  jest.spyOn(window, "matchMedia").mockImplementation((media) =>
-    Object.assign(new EventTarget(), {
-      media,
-      matches: false,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-    }),
-  );
+  narrowViewport();
   renderTab();
 
   await screen.findByText(/\/\?ref=group-7$/);

@@ -12,19 +12,22 @@ import { useState } from "react";
 import CommunityPendingInvites from "./CommunityPendingInvites";
 import GroupInviteCard from "./GroupInviteCard";
 import InviteCurrentMemberModal from "./InviteCurrentMemberModal";
+import { DESKTOP_QUERY } from "./InviteLinkParts";
 import InviteShareCard from "./InviteShareCard";
 
 /** Keyed by group where it's rendered, so one group's state never shows on another. */
 const CommunityInvitesTab = ({
   community,
   amLeader,
+  chatOpen,
 }: {
   community: CommunityDto;
   amLeader: boolean;
+  chatOpen: boolean;
 }) => {
   const { link, closed } = useCommunityInviteLink(community.id);
   const [invitingMember, setInvitingMember] = useState(false);
-  const desktop = useMediaQuery("(min-width: 1024px)");
+  const desktop = useMediaQuery(DESKTOP_QUERY);
 
   return (
     <div className="flex flex-col gap-y-8 px-2 py-4 md:px-0">
@@ -35,6 +38,7 @@ const CommunityInvitesTab = ({
       ) : desktop ? (
         <GroupInviteCard
           link={link}
+          chatOpen={chatOpen}
           onInviteMember={amLeader ? () => setInvitingMember(true) : undefined}
         />
       ) : (
