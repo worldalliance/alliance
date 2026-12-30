@@ -1,10 +1,12 @@
 import { formatInviteMessage } from "@alliance/common/inviteMessage";
 import { withCount } from "@alliance/common/plural";
 import type { CommunityDto, ShareUrlMineDto } from "@alliance/shared/client";
+import { isLedBy } from "@alliance/shared/lib/communityUtils";
 import { reusableInviteSettings } from "@alliance/shared/lib/inviteSettings";
 import { inviteDestinationLabel } from "@alliance/shared/lib/inviteUtils";
 import { useInviteMessageTemplate } from "@alliance/shared/lib/useInviteMessageTemplate";
-import type { useReusableInvites } from "@alliance/shared/lib/useReusableInvites";
+import { useMyCommunities } from "@alliance/shared/lib/useMyCommunities";
+import { useReusableInvites } from "@alliance/shared/lib/useReusableInvites";
 import { cn } from "@alliance/shared/styles/util";
 import { copyToClipboard } from "@alliance/sharedweb/lib/clipboard";
 import { interactiveListRowClass } from "@alliance/sharedweb/ui/List";
@@ -16,27 +18,23 @@ import {
   Copy as CopyIcon,
   MessageSquareText,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../lib/AuthContext";
 import ExpandableList from "./ExpandableList";
 import InviteSettingsModal, {
   type InviteSettingsTarget,
 } from "./InviteSettingsModal";
 
-const InviteShareLink = ({
-  reusableInvites,
-  leaderCommunities,
-}: {
-  reusableInvites: ReturnType<typeof useReusableInvites>;
-  leaderCommunities: CommunityDto[];
-}) => {
+/** Read-only list; links are created by `InviteForm`, which picks a group. */
+const InviteShareLink = () => {
   const { user } = useAuth();
   const { error: errorToast } = useToast();
   const { data: messageTemplate } = useInviteMessageTemplate({
     enabled: Boolean(user),
   });
   const { links, isPending, isError, updateInvite, deleteInvite } =
-    reusableInvites;
+    useReusableInvites();
+  const { communities } = useMyCommunities({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [messageCopiedId, setMessageCopiedId] = useState<string | null>(null);
   const [openLinkId, setOpenLinkId] = useState<string | null>(null);
@@ -47,6 +45,16 @@ const InviteShareLink = ({
       if (copiedTimeoutRef.current) clearTimeout(copiedTimeoutRef.current);
     };
   }, []);
+
+  const leaderCommunities = useMemo(
+    () =>
+      user
+        ? communities.filter((community: CommunityDto) =>
+            isLedBy(community, user.id),
+          )
+        : [],
+    [communities, user],
+  );
 
   const handleCopy = useCallback(
     async (link: ShareUrlMineDto) => {
@@ -120,6 +128,13 @@ const InviteShareLink = ({
 
   return (
     <div className="flex flex-col gap-y-4">
+      <div className="flex flex-col gap-y-1">
+        <p className="font-semibold text-2xl">Your multi-use invites</p>
+        <p className="text-zinc-500">
+          Each link can be shared with and used by many people. Select one to
+          rename it, change its group, or delete it.
+        </p>
+      </div>
       <ExpandableList>
         {links.map((link) => (
           <InviteLinkRow

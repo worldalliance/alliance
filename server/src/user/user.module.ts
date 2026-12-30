@@ -35,7 +35,6 @@ import { UserDevice } from "./entities/user-device.entity";
 import { User } from "./entities/user.entity";
 import { FriendService } from "./friend.service";
 import { GroupAssignmentService } from "./group-assignment.service";
-import { InviteLinkService } from "./invite-link.service";
 import { OnetimeInviteService } from "./onetime-invite.service";
 import { PhoneOptInService } from "./phone-opt-in.service";
 import { PhoneVerificationService } from "./phone-verification.service";
@@ -49,7 +48,6 @@ import { UserDeviceService } from "./user-device.service";
 import { UserDirectoryService } from "./user-directory.service";
 import { UserFriendController } from "./user-friend.controller";
 import { UserGroupAssignmentController } from "./user-group-assignment.controller";
-import { UserInviteLinkController } from "./user-invite-link.controller";
 import { UserOnetimeInviteController } from "./user-onetime-invite.controller";
 import { UserPhoneController } from "./user-phone.controller";
 import { UserReferralController } from "./user-referral.controller";
@@ -100,7 +98,6 @@ import { IsUserAlreadyExist } from "./validators/user-already-exists.validator";
     UserGroupAssignmentController,
     UserReferralController,
     UserFriendController,
-    UserInviteLinkController,
     UserOnetimeInviteController,
     UserPhoneController,
   ],
@@ -112,7 +109,6 @@ import { IsUserAlreadyExist } from "./validators/user-already-exists.validator";
     GroupAssignmentService,
     ReferralService,
     FriendService,
-    InviteLinkService,
     OnetimeInviteService,
     AmbassadorInviteStatsService,
     AmbassadorInviteGoalService,

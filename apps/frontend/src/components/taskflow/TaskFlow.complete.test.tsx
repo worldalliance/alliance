@@ -13,7 +13,6 @@ import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { testAuthUser } from "../../stories/testData";
 import { authValue } from "../../testing/authValue";
-import { narrowViewport } from "../../testing/narrowViewport";
 import ActionTaskPanelForm from "../ActionTaskPanelForm";
 import {
   action,
@@ -36,6 +35,17 @@ import { holdTasksHome } from "./TasksHomePreview.testing";
 serveTaskFlow();
 
 afterEach(() => jest.restoreAllMocks());
+
+const narrowViewport = () =>
+  jest.spyOn(window, "matchMedia").mockImplementation((media) =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+    }),
+  );
 
 const completionBackground = () => {
   const background = screen

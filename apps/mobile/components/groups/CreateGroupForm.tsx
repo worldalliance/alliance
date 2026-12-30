@@ -4,12 +4,11 @@ import {
 } from "@alliance/common/community";
 import type { CreateCommunityDto } from "@alliance/shared/client/types.gen";
 import { groupSettings } from "@alliance/shared/lib/copy";
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { Switch, TextInput, TouchableOpacity, View } from "react-native";
 import { colors } from "../../lib/style/colors";
 import CharacterLimitNotice from "../system/CharacterLimitNotice";
 import Text, { FontWeight } from "../system/Text";
-import { GroupPhotoPicker } from "./GroupPhotoPicker";
 
 export function CreateGroupForm({
   newCommunity,
@@ -22,6 +21,7 @@ export function CreateGroupForm({
   variant = "create",
   disabled = false,
   memberCountForCapacityLabel,
+  headerSlot,
 }: {
   newCommunity: CreateCommunityDto;
   setNewCommunity: Dispatch<SetStateAction<CreateCommunityDto>>;
@@ -33,20 +33,22 @@ export function CreateGroupForm({
   variant?: "create" | "settings";
   disabled?: boolean;
   memberCountForCapacityLabel?: number;
+  headerSlot?: ReactNode;
 }) {
   const isCreate = variant === "create";
-  const locked = disabled || Boolean(creating);
+  const wrapperClass = isCreate
+    ? "mb-4 p-4 rounded-xl bg-white gap-y-4"
+    : "gap-y-4";
 
   return (
-    <View className="gap-y-4">
-      <GroupPhotoPicker
-        photo={newCommunity.photo ?? ""}
-        onChange={(photo) => {
-          setError(null);
-          setNewCommunity((prev) => ({ ...prev, photo }));
-        }}
-        disabled={locked}
-      />
+    <View className={wrapperClass}>
+      {isCreate ? (
+        <Text className="text-zinc-900" weight={FontWeight.Semibold}>
+          Create group
+        </Text>
+      ) : null}
+
+      {headerSlot}
 
       <View className="gap-y-1">
         <Text className="text-sm text-zinc-700" weight={FontWeight.Medium}>
@@ -174,51 +176,16 @@ export function CreateGroupForm({
       </View>
 
       {isCreate && onCreate ? (
-        <CreateGroupActions
-          onCreate={onCreate}
-          creating={Boolean(creating)}
-          nameBlank={!newCommunity.name.trim()}
-        />
-      ) : null}
-    </View>
-  );
-}
-
-export function CreateGroupActions({
-  onCreate,
-  onCancel,
-  creating,
-  nameBlank,
-}: {
-  onCreate: () => void;
-  onCancel?: () => void;
-  creating: boolean;
-  nameBlank: boolean;
-}) {
-  return (
-    <View className="flex-row gap-2">
-      {onCancel ? (
         <TouchableOpacity
-          onPress={onCancel}
+          onPress={onCreate}
           disabled={creating}
-          accessibilityRole="button"
-          className="flex-1 py-3 rounded-lg items-center bg-zinc-200"
+          className={`py-3 rounded-lg items-center ${creating ? "bg-zinc-300" : "bg-zinc-900"}`}
         >
-          <Text className="text-sm text-zinc-900" weight={FontWeight.Semibold}>
-            Cancel
+          <Text className="text-sm text-white" weight={FontWeight.Semibold}>
+            {creating ? "Creating…" : "Create group"}
           </Text>
         </TouchableOpacity>
       ) : null}
-      <TouchableOpacity
-        onPress={onCreate}
-        disabled={creating || nameBlank}
-        accessibilityRole="button"
-        className={`flex-1 py-3 rounded-lg items-center ${creating || nameBlank ? "bg-zinc-300" : "bg-zinc-900"}`}
-      >
-        <Text className="text-sm text-white" weight={FontWeight.Semibold}>
-          {creating ? "Creating…" : "Create group"}
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }

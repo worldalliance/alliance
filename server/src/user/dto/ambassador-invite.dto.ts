@@ -68,7 +68,6 @@ export type AmbassadorInviteStats = {
 };
 
 export class AmbassadorInviteStatsDto {
-  // BACKCOMPAT(ambassador-invites-sent): shown by installed apps from before the one-link Invites page; remove once none are in use.
   @ApiProperty()
   @IsInt()
   @Min(0)

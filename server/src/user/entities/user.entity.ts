@@ -1,4 +1,3 @@
-/* alliance/max-lines 550 -- one TypeORM entity: the user table's columns and relations */
 /* eslint-disable @darraghor/nestjs-typed/all-properties-have-explicit-defined */
 /* eslint-disable @darraghor/nestjs-typed/all-properties-are-whitelisted */
 import { Temporal } from "@js-temporal/polyfill";
@@ -364,14 +363,6 @@ export class User extends UserRetiredColumns {
   @ManyToOne(() => Community, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "inviteAssignmentCommunityId" })
   inviteAssignmentCommunity?: Relation<Community> | null;
-
-  /** The one group this member's personal link, which names none, is locked to. */
-  @Column({ nullable: true })
-  inviteCommunityId: number | null;
-
-  @ManyToOne(() => Community, { nullable: true, onDelete: "SET NULL" })
-  @JoinColumn({ name: "inviteCommunityId" })
-  inviteCommunity?: Relation<Community> | null;
 
   @Column({
     type: "enum",
