@@ -81,9 +81,11 @@ describe("processKeywordReplacements", () => {
         },
       );
 
-      expect(result).toContain("The Alliance counts on every member");
+      expect(result).toContain(
+        "Please remember that the Alliance depends on you",
+      );
       expect(result).toContain("To learn more about our model");
-      expect(result).toContain("if you miss several actions in a row");
+      expect(result).toContain("If you miss several tasks in a row");
       expect(result).not.toContain("contract will be suspended");
     });
 
@@ -107,7 +109,7 @@ describe("processKeywordReplacements", () => {
       );
 
       expect(result).toBe(
-        "Remember that we plan each action around the number of members we expect to participate.",
+        "Please remember that the Alliance depends on you. We plan projects based on the number of people we expect to participate.",
       );
     });
   });

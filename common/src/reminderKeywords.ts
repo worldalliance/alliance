@@ -116,8 +116,8 @@ export function renderReminderKeywords(
     .replaceAll(
       "#{missedactioncontext}",
       context.isFirstAssignedSuite
-        ? 'The Alliance counts on every member. We plan precise actions based on the number of people we expect to participate.\n\nTo learn more about our model, you can watch <a href="https://www.youtube.com/watch?v=fR7Upo0DlYs&t=125s">this video</a>.\n\nPlease know that if you miss several actions in a row, we will suspend your contract and no longer assign you tasks.'
-        : "Remember that we plan each action around the number of members we expect to participate.",
+        ? 'Please remember that the Alliance depends on you. We plan projects based on the number of people we expect to participate.\n\nTo learn more about our model, you can watch <a href="https://www.youtube.com/watch?v=fR7Upo0DlYs&t=125s">this video</a>.\n\nIf you miss several tasks in a row, we will suspend your contract and no longer assign you tasks.'
+        : "Please remember that the Alliance depends on you. We plan projects based on the number of people we expect to participate.",
     )
     // Only marks a missed-suite group; a second miss sends its own copy.
     .replaceAll("#{secondmisswarning}", "")
