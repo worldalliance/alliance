@@ -7,7 +7,10 @@ import type {
 } from "@alliance/common/forms/form-schema";
 import { groupChatNote } from "@alliance/shared/forms/groupChatNote";
 import { useGroupChatPicker } from "@alliance/shared/forms/groupChatPicks";
-import { useNumberText } from "@alliance/shared/forms/useNumberText";
+import {
+  readNumberText,
+  useNumberText,
+} from "@alliance/shared/forms/useNumberText";
 import { cn } from "@alliance/shared/styles/util";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocales } from "expo-localization";
@@ -187,17 +190,8 @@ export function NumberInputField({
         className={inputBase}
         value={text.replace(".", separator)}
         onChangeText={(typed) => {
-          const next = typed
-            .trim()
-            .replace(separator, ".")
-            .replace(/e[-+]?$/i, "");
-          if (
-            !/^[-+]?(\d*\.?\d*|(\d+\.?\d*|\.\d+)e[-+]?\d+)$/i.test(next) ||
-            Math.abs(Number(next)) === Infinity
-          ) {
-            return;
-          }
-          onType(next);
+          const next = readNumberText(typed, separator);
+          if (next !== null) onType(next);
         }}
         onBlur={onCommit}
         onFocus={onFocus}

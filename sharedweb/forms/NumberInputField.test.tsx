@@ -1,34 +1,38 @@
-import type { FormValue } from "@alliance/common/forms/form-schema";
+import type {
+  FormValue,
+  NumberField,
+} from "@alliance/common/forms/form-schema";
 import {
   type FormValueUpdater,
   resolveFormValue,
 } from "@alliance/shared/forms/formValueUpdater";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "bun:test";
 import { useState } from "react";
 import { MemoryRouter } from "react-router";
 import { SiteAppProvider } from "../ui/SiteAppProvider";
 import { base } from "./RenderField.fixtures";
 import { NumberInputField } from "./TextFields";
 
-function renderBox(range: { min?: number; max?: number } = {}) {
-  const answers: FormValue[] = [];
+const twoPlaces: NumberField = {
+  ...base,
+  kind: "number",
+  allowDecimals: true,
+  decimalPlaces: 2,
+};
+
+function renderBox(field = twoPlaces, initial: FormValue = "") {
+  let answer: FormValue | undefined;
   function Harness() {
-    const [value, setValue] = useState<FormValue | undefined>("");
+    const [value, setValue] = useState<FormValue | undefined>(initial);
+    answer = value;
     return (
       <NumberInputField
-        field={{
-          ...base,
-          kind: "number",
-          allowDecimals: true,
-          decimalPlaces: 2,
-          ...range,
-        }}
+        field={field}
         value={value}
-        onChange={(update: FormValueUpdater) => {
-          const next = resolveFormValue(update, value);
-          answers.push(next);
-          setValue(next);
-        }}
+        onChange={(update: FormValueUpdater) =>
+          setValue((current) => resolveFormValue(update, current))
+        }
         errorMessage={null}
         required={false}
       />
@@ -41,75 +45,123 @@ function renderBox(range: { min?: number; max?: number } = {}) {
       </SiteAppProvider>
     </MemoryRouter>,
   );
-  const input = screen.getByRole<HTMLInputElement>("spinbutton");
+  const input = screen.getByLabelText<HTMLInputElement>("Question");
+  /** Puts `text` in at the caret, as a key or a paste does. */
+  const insert = (text: string, caret = input.value.length) => {
+    const next = input.value.slice(0, caret) + text + input.value.slice(caret);
+    const after = caret + text.length;
+    fireEvent.change(input, {
+      target: { value: next, selectionStart: after, selectionEnd: after },
+    });
+  };
   return {
     input,
-    answers,
-    change: (text: string) =>
-      fireEvent.change(input, { target: { value: text } }),
+    insert,
+    typeKeys: (keys: string) => {
+      for (const key of keys) insert(key);
+    },
+    now: () => ({ shown: input.value, answer }),
   };
 }
 
-describe("NumberInputField", () => {
-  it("cuts the box to the decimal limit when left, not while typing", () => {
-    const { input, answers, change } = renderBox();
-    for (const text of ["4.00", "4.500", "4.5700"]) {
-      change(text);
-      expect(input.value).toBe(text);
-    }
-    expect(answers).toEqual([4, 4.5, 4.57]);
-    fireEvent.blur(input);
-    expect(input.value).toBe("4.57");
+const mockBrowser = (property: "language" | "userAgent", value: string) =>
+  Object.defineProperty(navigator, property, { value, configurable: true });
+
+describe("NumberInputField with a decimal limit", () => {
+  afterEach(() => {
+    // Uncovers the prototype's own values.
+    Reflect.deleteProperty(navigator, "language");
+    Reflect.deleteProperty(navigator, "userAgent");
   });
 
-  it("shows the rounded answer on Enter, which submits without leaving", () => {
-    const { input, answers, change } = renderBox();
-    change("4.004");
-    fireEvent.keyDown(input, { key: "0" });
-    expect(input.value).toBe("4.004");
-    const allowsSubmit = fireEvent.keyDown(input, { key: "Enter" });
+  it("refuses digits past the limit, zeros included", () => {
+    const box = renderBox();
+    box.typeKeys("33.33333");
+    expect(box.now()).toEqual({ shown: "33.33", answer: 33.33 });
+    fireEvent.change(box.input, { target: { value: "" } });
+    box.typeKeys("4.0000");
+    expect(box.now()).toEqual({ shown: "4.00", answer: 4 });
+  });
+
+  it("keeps the caret where a refused digit was typed", () => {
+    const box = renderBox();
+    box.typeKeys("4.00");
+    box.insert("5", 2);
+    expect(box.now()).toEqual({ shown: "4.00", answer: 4 });
+    expect(box.input.selectionStart).toBe(2);
+    box.insert("1", 0);
+    expect(box.now()).toEqual({ shown: "14.00", answer: 14 });
+  });
+
+  it.each([
+    ["33.33333", "33.33", 33.33],
+    ["4.567", "4.57", 4.57],
+    ["$1,234.50", "1234.50", 1234.5],
+    [" 4.5 ", "4.5", 4.5],
+    ["abc", "", ""],
+  ])("reads a pasted %p as %p", (pasted, shown, answer) => {
+    const box = renderBox();
+    box.insert(pasted);
+    expect(box.now()).toEqual({ shown, answer });
+  });
+
+  it("ignores grouping commas and letters as they are typed", () => {
+    const box = renderBox();
+    box.typeKeys("1,00x0e.5");
+    expect(box.now()).toEqual({ shown: "1000.5", answer: 1000.5 });
+  });
+
+  it("reads and shows a comma where the language writes decimals with one", () => {
+    mockBrowser("language", "de-DE");
+    const box = renderBox();
+    box.typeKeys("4,567");
+    expect(box.now()).toEqual({ shown: "4,56", answer: 4.56 });
+  });
+
+  it("reads the comma of an iPhone keypad as the decimal separator", () => {
+    mockBrowser("userAgent", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_5)");
+    const box = renderBox();
+    box.typeKeys("4,5");
+    expect(box.now()).toEqual({ shown: "4.5", answer: 4.5 });
+  });
+
+  it("rounds a stored answer past the limit on leaving, or on Enter", () => {
+    const box = renderBox(twoPlaces, 4.567);
+    box.insert("1", 0);
+    expect(box.now()).toEqual({ shown: "14.567", answer: 14.57 });
+    const allowsSubmit = fireEvent.keyDown(box.input, { key: "Enter" });
     expect(allowsSubmit).toBe(true);
-    expect(input.value).toBe("4");
-    expect(answers).toEqual([4]);
-  });
-
-  it("passes the browser's check by its answer, as a press can leave the focus", () => {
-    const { input, answers, change } = renderBox({ min: 2, max: 4 });
-    change("4.004");
-    expect(input.checkValidity()).toBe(true);
-    change("1.996");
-    expect(input.checkValidity()).toBe(true);
-    expect(answers).toEqual([4, 2]);
-    for (const text of ["5", "4.006", "1.994"]) {
-      change(text);
-      expect(input.checkValidity()).toBe(false);
-    }
-  });
-
-  it("keeps a range while the text rounds, as the browser steps within it", () => {
-    const { input, change } = renderBox({ min: 2, max: 4 });
-    const range = () => [input.min, input.max];
-    change("3.456");
-    expect(range()).toEqual(["2", "4"]);
-    change("4.004");
-    expect(range()).toEqual(["2", "4.004"]);
-    change("1.996");
-    expect(range()).toEqual(["1.996", "4"]);
-  });
-
-  it("counts trailing zeros towards the decimal limit", () => {
-    const { input, answers, change } = renderBox();
-    change("4.0000");
-    fireEvent.blur(input);
-    expect(input.value).toBe("4");
-    expect(answers).toEqual([4]);
+    expect(box.input.value).toBe("14.57");
   });
 
   it("clears the answer when emptied", () => {
-    const { input, answers, change } = renderBox();
-    change("4");
-    change("");
-    expect(input.value).toBe("");
-    expect(answers).toEqual([4, ""]);
+    const box = renderBox();
+    box.typeKeys("4");
+    fireEvent.change(box.input, { target: { value: "" } });
+    expect(box.now()).toEqual({ shown: "", answer: "" });
   });
+
+  it.each([
+    [undefined, "decimal"],
+    [0, "decimal"],
+    [-5, ""],
+  ])("with a minimum of %p, asks for the keypad %p", (min, inputMode) => {
+    expect(renderBox({ ...twoPlaces, min }).input.inputMode).toBe(inputMode);
+  });
+});
+
+it("steps and ranges a number field without a decimal limit", () => {
+  const { input } = renderBox({
+    ...base,
+    kind: "number",
+    min: 1,
+    max: 9,
+    step: 2,
+  });
+  expect([input.type, input.min, input.max, input.step]).toEqual([
+    "number",
+    "1",
+    "9",
+    "2",
+  ]);
 });

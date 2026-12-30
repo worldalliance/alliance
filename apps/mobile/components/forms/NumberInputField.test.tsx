@@ -61,17 +61,21 @@ describe("NumberInputField", () => {
     [".5", 0.5],
     ["4.", 4],
     ["4.05", 4.05],
-    ["4.0006", 4],
     ["-", ""],
     [".", ""],
   ])("shows %p as typed and stores %p", (keys, stored) => {
     expect(typeKeys(keys)).toEqual({ shown: keys, answer: stored });
   });
 
-  it("cuts the box to the decimal limit when left", () => {
-    typeKeys("4.000");
-    fireEvent.blur(box());
-    expect(box().value).toBe("4");
+  it("refuses digits past the decimal limit", () => {
+    expect(typeKeys("33.33333")).toEqual({ shown: "33.33", answer: 33.33 });
+  });
+
+  it("rounds a pasted number to the decimal limit", () => {
+    typeKeys("7");
+    change("4.567");
+    expect(box().value).toBe("4.57");
+    expect(answer).toBe(4.57);
   });
 
   it("ignores text that isn't a number or is too large for one", () => {
@@ -158,10 +162,8 @@ describe("NumberInputField", () => {
       expect(typeKeys("4.5")).toEqual({ shown: "4,5", answer: 4.5 });
     });
 
-    it("cuts the box to the decimal limit when left", () => {
-      typeKeys("4,000");
-      fireEvent.blur(box());
-      expect(box().value).toBe("4");
+    it("refuses digits past the decimal limit", () => {
+      expect(typeKeys("4,567")).toEqual({ shown: "4,56", answer: 4.56 });
     });
 
     it("ignores text with both a point and a comma", () => {
