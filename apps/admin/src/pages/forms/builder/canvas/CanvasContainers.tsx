@@ -342,7 +342,7 @@ export function CanvasAccordion({
                 <EditTextButton
                   label="Edit section title"
                   onClick={titleInline.start}
-                  className="shrink-0"
+                  className="relative shrink-0"
                 />
               )}
               <button

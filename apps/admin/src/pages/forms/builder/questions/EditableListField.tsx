@@ -1,6 +1,7 @@
 import { elementInternalDescriptor } from "@alliance/common/forms/element-descriptors";
 import type { ListField } from "@alliance/common/forms/form-schema";
 import { Input } from "../../../../ui/Input";
+import { NumberInput } from "../../../../ui/NumberInput";
 import { Select } from "../../../../ui/Select";
 import { CheckboxField, Field } from "../../../../ui/templates/Form";
 import { neighborMoves, useSelectChild } from "../inspector/ChildRows";
@@ -62,35 +63,24 @@ export function EditableListField({
         </Field>
         <Field label="Default number of cards">
           {(control) => (
-            <Input
+            <NumberInput
               {...control}
-              type="number"
+              integer
               min={0}
               value={field.defaultNumber ?? 0}
-              onChange={(event) =>
-                onUpdate({
-                  defaultNumber: event.target.value
-                    ? parseInt(event.target.value, 10)
-                    : 0,
-                })
-              }
+              onChange={(defaultNumber) => onUpdate({ defaultNumber })}
             />
           )}
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Min cards">
             {(control) => (
-              <Input
+              <NumberInput
                 {...control}
-                type="number"
+                integer
                 min={0}
                 value={field.min ?? 0}
-                onChange={(event) => {
-                  const value = event.target.value
-                    ? parseInt(event.target.value, 10)
-                    : 0;
-                  onUpdate({ min: value, required: value > 0 });
-                }}
+                onChange={(min) => onUpdate({ min, required: min > 0 })}
               />
             )}
           </Field>

@@ -1,8 +1,9 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { Link } from "react-router";
 import { formatCount } from "../../lib/formatNumber";
 import type { Crumb } from "../../places";
 import { TabsList, TabsTab } from "../Tabs";
+import { useTabInView } from "../useTabInView";
 import { Clamped } from "./Clamped";
 
 export type PageTab<T extends string = string> = {
@@ -110,8 +111,6 @@ export function PageHeader({
   );
 }
 
-const PEEK = 40;
-
 /** The tab row under a page header. Sits inside a `Tabs` root, which `Page` provides. */
 export function PageTabList({
   tabs,
@@ -121,18 +120,7 @@ export function PageTabList({
   value: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  // Not scrollIntoView, which would scroll the page as well as the row. The
-  // next tab is left peeking in, so the row reads as one that scrolls.
-  useEffect(() => {
-    const row = ref.current;
-    const tab = row?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (!row || !tab) return;
-    const box = row.getBoundingClientRect();
-    const at = tab.getBoundingClientRect();
-    if (at.left < box.left + PEEK) row.scrollLeft += at.left - box.left - PEEK;
-    else if (at.right > box.right - PEEK)
-      row.scrollLeft += at.right - box.right + PEEK;
-  }, [value]);
+  useTabInView(ref, value);
 
   return (
     <TabsList ref={ref} className="mt-3 shrink-0 px-page">

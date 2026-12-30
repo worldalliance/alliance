@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { IssueTargetKind } from "../../../lib/formIssues";
 import Badge from "../../../ui/Badge";
 import Button, { ButtonVariant } from "../../../ui/Button";
@@ -11,6 +12,7 @@ import {
 } from "../../../ui/templates/Workspace";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../../ui/Tooltip";
 import { usePhone } from "../../../ui/usePhone";
+import { useTabInView } from "../../../ui/useTabInView";
 import { useBuilder } from "./BuilderContext";
 import { issueLocation } from "./issues/IssueList";
 import { IssuesButton } from "./IssuesButton";
@@ -111,6 +113,8 @@ export function BuilderToolbar() {
     props: { displayOnly },
   } = useBuilder();
   const phone = usePhone();
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useTabInView(tabsRef, activeEditor);
   const formulas = schema.variables?.length ?? 0;
   const hideCount = isLoading || formulas === 0;
 
@@ -122,7 +126,7 @@ export function BuilderToolbar() {
           onValueChange={(editor: FormEditor) => setActiveEditor(editor)}
           className="min-w-0 flex-1"
         >
-          <TabsList aria-label="Editors" className="shadow-none">
+          <TabsList ref={tabsRef} aria-label="Editors" className="shadow-none">
             {EDITORS.map((editor) => (
               <TabsTab key={editor} value={editor} className="h-14 max-md:h-11">
                 {EDITOR_LABELS[editor]}

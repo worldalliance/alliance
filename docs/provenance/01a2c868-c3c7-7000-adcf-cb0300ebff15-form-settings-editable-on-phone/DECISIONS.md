@@ -1,0 +1,6 @@
+- A number setting that always has a value uses one shared `NumberInput`, which keeps what is typed until the box is left. Writing the fallback back while the box was empty is what made Rows impossible to change on a phone, where a digit is replaced by deleting it first. Used for Rows, Decimal places, List's Default number of cards and Min cards, the "Completed tasks, at least" and "Options selected" rules, and the formula preview number. Agent decision.
+- A number above a setting's maximum is held to it, shown once the box is left. One below its minimum is ignored, since it is often a number half typed. Rows had declared 1 to 20 without enforcing it. Agent decision.
+- Left empty, the box shows the number the setting still has. Agent decision.
+- Optional number settings, such as Max length, keep the plain input, since empty is a value there. Agent decision.
+- The canvas's pencil and the per-user member chips have a larger tap area on touch screens. Agent decision.
+- The builder's editor tabs keep the current one in view as "Unsaved changes" and the issue count take room from them, through the page tabs' logic, now shared as `useTabInView`. Agent decision.
