@@ -42,7 +42,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <header className="flex shrink-0 flex-col gap-1 px-page pt-page-top">
-      {/* An area's own page has no trail; the row stays so every title sits at one height. */}
+      {/* An area's own page has no trail; the row stays so every title sits at one height, except in a narrow frame, where it would only push the page down. */}
       <div className="min-h-4 @max-2xl:empty:hidden">
         {trail.length > 0 && (
           <nav aria-label="Breadcrumb">

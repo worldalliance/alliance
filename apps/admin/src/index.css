@@ -304,7 +304,7 @@
   color-scheme: light;
 }
 
-/* Too small for a page whose body scrolls inside it: its header and filters could fill the screen. */
+/* Room for a page whose body scrolls inside it; below this its header and filters could fill the screen. */
 @custom-variant roomy (@media (min-width: 48rem) and (min-height: 40rem));
 
 @media (width < 48rem) {
