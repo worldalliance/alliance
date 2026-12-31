@@ -1,5 +1,6 @@
 import type { TextareaField } from "@alliance/common/forms/form-schema";
 import { Input } from "../../../../ui/Input";
+import { NumberInput } from "../../../../ui/NumberInput";
 import { CheckboxField, Field } from "../../../../ui/templates/Form";
 import { InspectorGroup } from "../kit/InspectorGroup";
 import { RequiredToggle } from "./CommonControls";
@@ -28,15 +29,13 @@ export function EditableTextareaField({
         <div className="grid grid-cols-2 gap-3">
           <Field label="Rows">
             {(control) => (
-              <Input
+              <NumberInput
                 {...control}
-                type="number"
-                min="1"
-                max="20"
+                integer
+                min={1}
+                max={20}
                 value={field.rows || 3}
-                onChange={(event) =>
-                  onUpdate({ rows: parseInt(event.target.value) || 3 })
-                }
+                onChange={(rows) => onUpdate({ rows })}
               />
             )}
           </Field>

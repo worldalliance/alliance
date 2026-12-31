@@ -193,7 +193,7 @@ export function AggregateBuilder({
 
   return (
     <div className="mx-auto flex w-full max-w-176 flex-col gap-section">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <p className="text-fg-muted">
           Summary visuals for the task, calculated from members' responses.
         </p>

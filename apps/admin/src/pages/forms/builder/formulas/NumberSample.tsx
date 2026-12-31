@@ -1,5 +1,5 @@
 import type { FormValue } from "@alliance/common/forms/form-schema";
-import { Input } from "../../../../ui/Input";
+import { NumberInput } from "../../../../ui/NumberInput";
 
 export const readNumberSample = (
   sample: FormValue | undefined,
@@ -20,14 +20,11 @@ export function NumberSample({
   return (
     <label className="flex items-center gap-2 text-caption text-fg-muted">
       <span className="shrink-0">Preview with</span>
-      <Input
-        type="number"
+      <NumberInput
+        integer
         min={0}
-        step={1}
         value={readNumberSample(value).value}
-        onChange={(event) =>
-          onChange(Math.max(0, Math.trunc(Number(event.target.value) || 0)))
-        }
+        onChange={onChange}
         aria-label={`Preview with, for ${inputName}`}
         className="w-28"
       />

@@ -196,7 +196,7 @@ function UserChips({
               key={entry.id}
               type="button"
               onClick={() => onPick(entry.id)}
-              className="rounded-full focus-ring"
+              className="rounded-full focus-ring pointer-coarse:py-1.5"
             >
               <Badge tone={tone}>{entry.label}</Badge>
             </button>

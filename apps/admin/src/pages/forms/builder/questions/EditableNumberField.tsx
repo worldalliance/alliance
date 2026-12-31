@@ -1,5 +1,6 @@
 import type { NumberField } from "@alliance/common/forms/form-schema";
 import { Input } from "../../../../ui/Input";
+import { NumberInput } from "../../../../ui/NumberInput";
 import { CheckboxField, Field } from "../../../../ui/templates/Form";
 import { InspectorGroup } from "../kit/InspectorGroup";
 import { RequiredToggle } from "./CommonControls";
@@ -86,24 +87,20 @@ export function EditableNumberField({
           label="Decimal places"
           help={decimals ? undefined : "Applies once decimals are allowed."}
         >
-          {(control) => (
-            <Input
-              {...control}
-              type="number"
-              min={1}
-              max={10}
-              disabled={!decimals}
-              value={decimals ? (field.decimalPlaces ?? 2) : ""}
-              onChange={(event) => {
-                const places = parseInt(event.target.value, 10);
-                onUpdate({
-                  decimalPlaces: Number.isNaN(places)
-                    ? 2
-                    : Math.max(1, Math.min(10, places)),
-                });
-              }}
-            />
-          )}
+          {(control) =>
+            decimals ? (
+              <NumberInput
+                {...control}
+                integer
+                min={1}
+                max={10}
+                value={field.decimalPlaces ?? 2}
+                onChange={(decimalPlaces) => onUpdate({ decimalPlaces })}
+              />
+            ) : (
+              <Input {...control} type="number" disabled />
+            )
+          }
         </Field>
         <RequiredToggle
           checked={field.required}

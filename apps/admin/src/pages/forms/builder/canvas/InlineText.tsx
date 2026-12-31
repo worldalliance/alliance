@@ -112,7 +112,7 @@ export function EditTextButton({
       aria-label={label}
       title={`${label} (Enter)`}
       className={cn(
-        "flex size-6 items-center justify-center rounded-full border border-line bg-surface text-fg-muted shadow-pop outline-none hover:bg-surface-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent",
+        "flex size-6 items-center justify-center rounded-full border border-line bg-surface text-fg-muted shadow-pop outline-none hover:bg-surface-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5",
         className,
       )}
     >

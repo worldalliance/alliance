@@ -8,7 +8,7 @@ import {
 } from "@alliance/common/forms/user-properties";
 import type { Condition } from "@alliance/common/forms/visible-if-formula";
 import DateTimePicker, { timeZoneLabel } from "../../../../ui/DateTimePicker";
-import { Input } from "../../../../ui/Input";
+import { NumberInput } from "../../../../ui/NumberInput";
 import { Select } from "../../../../ui/Select";
 import {
   CheckboxField,
@@ -181,18 +181,13 @@ export function CompletedActionsRule({
   return (
     <Field label="Completed tasks, at least">
       {(control) => (
-        <Input
+        <NumberInput
           {...control}
-          type="number"
+          integer
           min={0}
-          step={1}
           className="w-24"
           value={condition.atLeast}
-          onChange={(event) => {
-            const parsed = Number.parseInt(event.target.value, 10);
-            if (Number.isNaN(parsed) || parsed < 0) return;
-            onChange({ ...condition, atLeast: parsed });
-          }}
+          onChange={(atLeast) => onChange({ ...condition, atLeast })}
         />
       )}
     </Field>
