@@ -1,0 +1,4 @@
+- **"Next task" is the green of the arrow,** so the two read as one label for the card, and the count of tasks left follows it in small grey text, leaving nothing between the card's content and the arrow it belongs to. Pointing at or pressing the card shades all of it. The end card is the same panel. (agent decision)
+- **Phone-width web keeps its swipe, without a handle.** The swipe works there and an earlier requirement asked for it; the owner took it not to exist on web, so removing it wasn't asked for. (agent decision)
+- **A project name is cut off after one line,** so it can't push the title down in the app. (agent decision)
+- **The app's card keeps its handle, layout and look;** only its title cutoff and the number of times it wiggles change. (agent decision)
