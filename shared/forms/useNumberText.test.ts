@@ -43,17 +43,10 @@ function renderNumberText(field = twoPlaces, initial?: FormValue) {
 
 describe("useNumberText", () => {
   it.each([
-    ["4.0000", 4, "4"],
-    ["4.500", 4.5, "4.5"],
-    ["4.001", 4, "4"],
-    ["4.567", 4.57, "4.57"],
-    ["-4.000", -4, "-4"],
     ["4.00", 4, "4.00"],
     ["4.0", 4, "4.0"],
     ["4", 4, "4"],
     [".5", 0.5, ".5"],
-    ["4.00e-1", 0.4, "0.4"],
-    ["12345e-3", 12.35, "12.35"],
     ["1e3", 1000, "1e3"],
     ["1e-", "", ""],
     ["1e999", "", ""],
@@ -61,7 +54,6 @@ describe("useNumberText", () => {
     ["1e21", 1e21, "1e21"],
     ["1e307", 1e307, "1e307"],
     ["e5", "", ""],
-    ["1000000000000000100.0000", 1000000000000000100, "1000000000000000100"],
     ["-", "", ""],
     ["", "", ""],
   ])(
@@ -74,6 +66,47 @@ describe("useNumberText", () => {
       expect(box.now()).toEqual({ text: left, answer });
     },
   );
+
+  it.each([
+    ["4.0000", 4, "4"],
+    ["4.567", 4.57, "4.57"],
+    ["-4.000", -4, "-4"],
+    ["4.00e-1", 0.4, "0.4"],
+    ["12345e-3", 12.35, "12.35"],
+    ["1000000000000000100.0000", 1000000000000000100, "1000000000000000100"],
+  ])("rounds %p, put in at once, to %p", (pasted, answer, text) => {
+    const box = renderNumberText();
+    box.type(pasted);
+    expect(box.now()).toEqual({ text, answer });
+  });
+
+  it.each([
+    ["33.33", "33.333", 33.33],
+    ["4.00", "4.000", 4],
+    ["4.00", "4.500", 4],
+  ])("at %p, refuses the key that makes it %p", (text, next, answer) => {
+    const box = renderNumberText();
+    box.type(text);
+    box.type(next);
+    expect(box.now()).toEqual({ text, answer });
+  });
+
+  it("takes whole digits at the decimal limit", () => {
+    const box = renderNumberText();
+    box.type("4.25");
+    box.type("14.25");
+    expect(box.now()).toEqual({ text: "14.25", answer: 14.25 });
+  });
+
+  it("edits a stored answer that is past the limit", () => {
+    const box = renderNumberText(twoPlaces, 4.567);
+    box.type("14.567");
+    expect(box.now()).toEqual({ text: "14.567", answer: 14.57 });
+    box.type("14.5678");
+    expect(box.now().text).toBe("14.567");
+    box.commit();
+    expect(box.now()).toEqual({ text: "14.57", answer: 14.57 });
+  });
 
   it.each([
     [undefined, "4.0001", 4.0001, "4.0001"],

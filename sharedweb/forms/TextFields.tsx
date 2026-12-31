@@ -8,9 +8,11 @@ import type {
 import { groupChatNote } from "@alliance/shared/forms/groupChatNote";
 import { useGroupChatPicker } from "@alliance/shared/forms/groupChatPicks";
 import { useNumberText } from "@alliance/shared/forms/useNumberText";
+import type { KeyboardEvent } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import CharacterLimitNotice from "../ui/CharacterLimitNotice";
 import LargeCheckbox from "../ui/LargeCheckbox";
+import { DecimalInput } from "./DecimalInput";
 import { deviceStorage } from "./deviceStorage";
 import {
   type FieldInputProps,
@@ -185,17 +187,18 @@ export function NumberInputField({
   const labelId = useQuestionLabelId(field);
   const hasError = errorMessage !== null;
   const { text, onType, onCommit } = useNumberText({ field, value, onChange });
-  const numberStep = field.allowDecimals ? "any" : (field.step ?? 1);
-  // The browser checks and steps the box's text, not the answer, so the range
-  // reaches to text just past it whose rounded answer is within it.
-  const roundsUpToMin =
-    field.min !== undefined &&
-    Number(text) < field.min &&
-    Number(value) >= field.min;
-  const roundsDownToMax =
-    field.max !== undefined &&
-    Number(text) > field.max &&
-    Number(value) <= field.max;
+  const inputProps = {
+    "aria-labelledby": labelId,
+    onBlur: onCommit,
+    onKeyDown: (e: KeyboardEvent) => {
+      // Enter submits without a blur.
+      if (e.key === "Enter") onCommit();
+    },
+    required,
+    disabled,
+    "aria-invalid": hasError,
+    className: fieldInputClassName({ base: sharedInputClasses, hasError }),
+  };
   return (
     <div className="space-y-1">
       <RenderLabel
@@ -207,24 +210,24 @@ export function NumberInputField({
         hideLabel={hideLabel}
         required={required}
       />
-      <input
-        aria-labelledby={labelId}
-        type="number"
-        value={text}
-        onChange={onChange ? (e) => onType(e.target.value) : undefined}
-        onBlur={onCommit}
-        onKeyDown={(e) => {
-          // Enter submits without a blur.
-          if (e.key === "Enter") onCommit();
-        }}
-        required={required}
-        disabled={disabled}
-        min={roundsUpToMin ? text : field.min}
-        max={roundsDownToMax ? text : field.max}
-        step={numberStep}
-        aria-invalid={hasError}
-        className={fieldInputClassName({ base: sharedInputClasses, hasError })}
-      />
+      {field.allowDecimals && field.decimalPlaces !== undefined ? (
+        <DecimalInput
+          {...inputProps}
+          text={text}
+          onType={onChange && onType}
+          allowsNegative={field.min !== undefined && field.min < 0}
+        />
+      ) : (
+        <input
+          {...inputProps}
+          type="number"
+          value={text}
+          onChange={onChange ? (e) => onType(e.target.value) : undefined}
+          min={field.min}
+          max={field.max}
+          step={field.allowDecimals ? "any" : (field.step ?? 1)}
+        />
+      )}
       <ValidationMessage message={errorMessage} />
     </div>
   );
