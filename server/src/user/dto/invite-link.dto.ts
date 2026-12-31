@@ -1,6 +1,6 @@
 import { getMemberCount } from "@alliance/common/community";
 import { ApiProperty, PickType } from "@nestjs/swagger";
-import { IsInt, Min, ValidateIf } from "class-validator";
+import { IsInt, Min } from "class-validator";
 import { Community } from "src/community/entities/community.entity";
 
 export class InviteLinkCommunityDto extends PickType(Community, [
@@ -59,15 +59,10 @@ export class InviteLinkDto {
 }
 
 export class GetGroupInviteLinkDto {
-  @ApiProperty({
-    type: Number,
-    nullable: true,
-    description: "The group the link fills, or null for a link into no group.",
-  })
-  @ValidateIf((_object, value) => value !== null)
+  @ApiProperty({ description: "The group the link fills." })
   @IsInt()
   @Min(1)
-  communityId: number | null;
+  communityId: number;
 }
 
 export class GroupInviteLinkDto {

@@ -21,6 +21,7 @@ import { ownerWhere, type ShareUrlOwner } from "./share-url-owner";
 import { shareUrlPublicUrl } from "./share-url-public-url";
 import {
   buildAndSaveShareUrl,
+  getOrCreateLastingInvite,
   getOrCreateShareUrl,
   lockExternalTarget,
   NOT_FOUND_MESSAGE,
@@ -154,15 +155,20 @@ export class ShareUrlsService {
     return shareUrl;
   }
 
-  /** An owner has one lasting link per assignment, and one that names none. */
-  async getOrCreateForInvite(
-    owner: ShareUrlOwner,
-    inviteAssignment?: StoredInviteAssignment,
-  ): Promise<ShareUrl> {
+  async getOrCreateForInvite(owner: ShareUrlOwner): Promise<ShareUrl> {
     return getOrCreateShareUrl(this.shareUrlRepository.manager, {
       kind: ShareUrlKind.Invite,
       owner,
-      inviteAssignment,
+    });
+  }
+
+  async getOrCreateLastingInvite(
+    userId: number,
+    communityId: number,
+  ): Promise<ShareUrl> {
+    return getOrCreateLastingInvite(this.shareUrlRepository.manager, {
+      owner: { type: "user", userId },
+      communityId,
     });
   }
 
@@ -233,9 +239,7 @@ export class ShareUrlsService {
         {
           referredByShareUrl: {
             userId,
-            kind: ShareUrlKind.Invite,
-            duplicate: false,
-            inviteAssignmentKind: Not(IsNull()),
+            lastingInviteCommunityId: Not(IsNull()),
           },
         },
       ],

@@ -134,43 +134,39 @@ const DestinationRow = ({
       />
     );
   }
-  const group = choice.kind === InviteChoiceKind.Group ? choice.group : null;
+  const { group } = choice;
   return (
     <Row
       leading={
-        group ? (
-          <AvatarProfile
-            pfp={group.photo}
-            size="override"
-            className="size-10"
-            alt=""
-          />
-        ) : (
-          <IconTile icon={Users} />
-        )
+        <AvatarProfile
+          pfp={group.photo}
+          size="override"
+          className="size-10"
+          alt=""
+        />
       }
       title={
         <>
           {label}
-          <GroupPicker
-            labelId={labelId}
-            group={group}
-            inviteLink={inviteLink}
-          />
+          {inviteLink.inviteLink?.options.length === 1 ? (
+            <p className="truncate font-medium text-black">{group.name}</p>
+          ) : (
+            <GroupPicker
+              labelId={labelId}
+              group={group}
+              inviteLink={inviteLink}
+            />
+          )}
         </>
       }
       trailing={
-        group && (
-          <p className="text-zinc-500">
-            {withCount(group.memberCount, "member")}
-          </p>
-        )
+        <p className="text-zinc-500">
+          {withCount(group.memberCount, "member")}
+        </p>
       }
     />
   );
 };
-
-const NO_GROUP = "none";
 
 const GroupPicker = ({
   labelId,
@@ -178,21 +174,19 @@ const GroupPicker = ({
   inviteLink: { inviteLink, pick },
 }: {
   labelId: string;
-  group: InviteLinkDto["options"][number] | null;
+  group: InviteLinkDto["options"][number];
   inviteLink: ReturnType<typeof useInviteLink>;
 }) => (
   <div className="relative flex max-w-full items-center gap-x-1 self-start rounded text-black outline-green hover:text-zinc-700 has-focus-visible:outline-2">
     <span aria-hidden className="truncate font-medium">
-      {group?.name ?? inviteLinkCopy.noGroup}
+      {group.name}
     </span>
     <ChevronsUpDown size={16} aria-hidden className="shrink-0 text-zinc-500" />
     {/* Invisible over the name, so the chevrons sit beside it rather than past the longest option. */}
     <select
       aria-labelledby={labelId}
-      value={group?.id ?? NO_GROUP}
-      onChange={({ target: { value } }) =>
-        pick(value === NO_GROUP ? null : Number(value))
-      }
+      value={group.id}
+      onChange={({ target: { value } }) => pick(Number(value))}
       className="absolute inset-0 cursor-pointer appearance-none opacity-0 outline-hidden"
     >
       {inviteLink?.options.map((community) => (
@@ -200,7 +194,6 @@ const GroupPicker = ({
           {community.name}
         </option>
       ))}
-      <option value={NO_GROUP}>{inviteLinkCopy.noGroup}</option>
     </select>
   </div>
 );

@@ -145,8 +145,6 @@ export class ContractService {
             (c) => c.id === inviteAssignment.communityId,
           ) ?? null
         );
-      case StoredInviteAssignmentKind.None:
-        return null;
       case StoredInviteAssignmentKind.Open:
         return REFERRAL_COMMUNITY_SELECTORS[ReferralSource.OnetimeInvite](
           referredBy,

@@ -16,14 +16,12 @@ export type StoredInviteAssignment =
       kind: StoredInviteAssignmentKind.Community;
       communityId: number | null;
     }
-  | { kind: StoredInviteAssignmentKind.Open }
-  | { kind: StoredInviteAssignmentKind.None };
+  | { kind: StoredInviteAssignmentKind.Open };
 
 export enum InviteAssignmentKind {
   Automatic = "automatic",
   Community = "community",
   Open = "open",
-  None = "none",
 }
 
 /**
@@ -49,7 +47,6 @@ export function inviteAssignmentColumns(
         inviteAssignmentCommunityId: assignment.communityId,
       };
     case StoredInviteAssignmentKind.Open:
-    case StoredInviteAssignmentKind.None:
       return {
         inviteAssignmentKind: assignment.kind,
         inviteAssignmentCommunityId: null,
@@ -70,7 +67,6 @@ export function inviteAssignmentFromColumns(
     case StoredInviteAssignmentKind.Community:
       return { kind, communityId: inviteAssignmentCommunityId };
     case StoredInviteAssignmentKind.Open:
-    case StoredInviteAssignmentKind.None:
       return { kind };
     default:
       throw new Error(

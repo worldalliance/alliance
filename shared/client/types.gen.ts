@@ -1496,9 +1496,9 @@ export type InviteLinkDto = {
 
 export type GetGroupInviteLinkDto = {
     /**
-     * The group the link fills, or null for a link into no group.
+     * The group the link fills.
      */
-    communityId: number | null;
+    communityId: number;
 };
 
 export type GroupInviteLinkDto = {
@@ -1856,7 +1856,7 @@ export type ShareLinkDto = {
     url: string;
 };
 
-export type InviteAssignmentKind = 'automatic' | 'community' | 'open' | 'none';
+export type InviteAssignmentKind = 'automatic' | 'community' | 'open';
 
 export type ShareUrlMineDto = {
     id: string;

@@ -40,8 +40,8 @@ serveApi(
         : Response.json({ message: "boom" }, { status: 500 }),
     "POST /user/invite-link/group": async ({ request }) => {
       if (codesFail) return Response.json({ message: "boom" }, { status: 500 });
-      const body: { communityId: number | null } = await request.json();
-      return Response.json({ code: `code-${body.communityId ?? "nogroup"}` });
+      const body: { communityId: number } = await request.json();
+      return Response.json({ code: `code-${body.communityId}` });
     },
   }),
 );
@@ -80,13 +80,20 @@ describe("InviteLinkCard", () => {
     await linkWithCode("code-7");
   });
 
-  it("offers no group, even to a member with a single group", async () => {
+  it("shows a member's only group without a picker", async () => {
     served = serving([ada]);
     renderCard();
-    await pick("none");
-    await linkWithCode("code-nogroup");
-    expect(screen.getByText(inviteLinkCopy.noGroupCaption)).toBeTruthy();
-    expect(await picker()).toHaveProperty("value", "none");
+    await linkWithCode("code-7");
+    expect(screen.getByText(ada.name)).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("offers only the member's groups", async () => {
+    renderCard();
+    await picker();
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual([ada.name, bo.name]);
   });
 
   it("starts on the group the member's personal link fills", async () => {

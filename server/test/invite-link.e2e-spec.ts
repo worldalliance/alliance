@@ -1,7 +1,8 @@
 import { CommunityPlacementService } from "src/community/community-placement.service";
 import { CommunityService } from "src/community/community.service";
-import type { Community } from "src/community/entities/community.entity";
+import { Community } from "src/community/entities/community.entity";
 import { ContractService } from "src/contract/contract.service";
+import { softDeleteCascade } from "src/datasources/soft-delete";
 import { MessagingModule } from "src/messaging/messaging.module";
 import { InviteShareUrlsService } from "src/share-urls/invite-share-urls.service";
 import { ShareUrlsService } from "src/share-urls/share-urls.service";
@@ -53,7 +54,7 @@ describe("A member's invite links (e2e)", () => {
         .expect(200)
     ).body;
 
-  const requestGroupLink = (member: User, communityId: number | null) =>
+  const requestGroupLink = (member: User, communityId: number) =>
     request(ctx.app.getHttpServer())
       .post("/user/invite-link/group")
       .set(...auth(member))
@@ -61,7 +62,7 @@ describe("A member's invite links (e2e)", () => {
 
   const groupLinkCode = async (
     member: User,
-    communityId: number | null,
+    communityId: number,
   ): Promise<string> => {
     const body: GroupInviteLinkDto = (
       await requestGroupLink(member, communityId).expect(201)
@@ -134,11 +135,9 @@ describe("A member's invite links (e2e)", () => {
 
     const ledCode = await groupLinkCode(member, led.id);
     const joinedCode = await groupLinkCode(member, joined.id);
-    const noGroupCode = await groupLinkCode(member, null);
 
-    expect(new Set([ledCode, joinedCode, noGroupCode]).size).toBe(3);
+    expect(ledCode).not.toBe(joinedCode);
     expect(await groupLinkCode(member, led.id)).toBe(ledCode);
-    expect(await groupLinkCode(member, null)).toBe(noGroupCode);
     expect(await groupLinkCode(otherLeader, joined.id)).not.toBe(joinedCode);
   });
 
@@ -161,12 +160,40 @@ describe("A member's invite links (e2e)", () => {
     expect((await getInviteLink(member)).linkSignupCount).toBe(3);
   });
 
-  it("leaves people to staff through the no-group link", async () => {
-    const { member } = await memberOfTwoGroups();
-    expect(await joinThrough(await groupLinkCode(member, null))).toEqual({
-      groups: [],
-      waitingForStaff: true,
+  it("stores a group's link as one a release from before it can serve", async () => {
+    const { member, led } = await memberOfTwoGroups();
+    await groupLinkCode(member, led.id);
+    const shareUrls = ctx.app.get(ShareUrlsService);
+    const [lasting] = await shareUrls.findForUser(member.id);
+    expect(lasting.shareUrl).toMatchObject({
+      duplicate: true,
+      inviteAssignmentKind: "community",
+      inviteAssignmentCommunityId: led.id,
     });
+
+    const plain = await shareUrls.getOrCreateForInvite({
+      type: "user",
+      userId: member.id,
+    });
+    expect(plain.inviteAssignmentKind).toBeNull();
+  });
+
+  it("lets a group with lasting links be deleted", async () => {
+    const { member, led, joined } = await memberOfTwoGroups();
+    const codes = [
+      await groupLinkCode(member, led.id),
+      await groupLinkCode(member, joined.id),
+    ];
+    await softDeleteCascade(ctx.dataSource.manager, {
+      target: Community,
+      ids: [led.id, joined.id],
+    });
+    for (const code of codes) {
+      expect(await joinThrough(code)).toEqual({
+        groups: [],
+        waitingForStaff: true,
+      });
+    }
   });
 
   it("leaves people to staff, not another group, once the link's group can't take them", async () => {
@@ -282,7 +309,7 @@ describe("A member's invite links (e2e)", () => {
       await ctx.app
         .get(ShareUrlsService)
         .findForOwner({ type: "user", userId: member.id })
-    ).find((l) => !l.shareUrl.duplicate)!.shareUrl;
+    ).find((l) => l.shareUrl.lastingInviteCommunityId !== null)!.shareUrl;
     await expect(
       service.updateInviteForUser({
         id: lasting.id,

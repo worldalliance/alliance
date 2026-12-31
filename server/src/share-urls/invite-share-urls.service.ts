@@ -108,12 +108,12 @@ export class InviteShareUrlsService {
 
   /** The member's older links: every one but the lasting per-group links. */
   async findInvitesForUser(userId: number): Promise<ShareUrlMine[]> {
-    const owned = { user: { id: userId }, kind: ShareUrlKind.Invite };
     const shareUrls = await this.shareUrlRepository.find({
-      where: [
-        { ...owned, duplicate: true },
-        { ...owned, inviteAssignmentKind: IsNull() },
-      ],
+      where: {
+        user: { id: userId },
+        kind: ShareUrlKind.Invite,
+        lastingInviteCommunityId: IsNull(),
+      },
       order: { duplicate: "ASC", createdAt: "DESC" },
     });
     return this.withInviteDestinations(shareUrls);
@@ -126,6 +126,7 @@ export class InviteShareUrlsService {
       where: {
         kind: ShareUrlKind.Invite,
         duplicate: true,
+        lastingInviteCommunityId: IsNull(),
         userId: Not(IsNull()),
         createdAt: MoreThanOrEqual(startAt),
       },
@@ -209,7 +210,7 @@ export class InviteShareUrlsService {
     if (!row || row.userId !== userId) {
       throw new NotFoundException("share url not found");
     }
-    if (!row.duplicate && row.inviteAssignmentKind !== null) {
+    if (row.lastingInviteCommunityId !== null) {
       throw new BadRequestException(
         "This link always leads to the same group.",
       );
@@ -225,8 +226,6 @@ export class InviteShareUrlsService {
     if (communityId !== undefined) {
       Object.assign(
         changes,
-        // Naming a group must not make it the owner's lasting link for it.
-        { duplicate: true },
         inviteAssignmentColumns(inviteAssignmentFor(communityId)),
       );
     }
@@ -246,7 +245,7 @@ export class InviteShareUrlsService {
     if (!row || row.userId !== userId) {
       throw new NotFoundException("share url not found");
     }
-    if (!row.duplicate) {
+    if (!row.duplicate || row.lastingInviteCommunityId !== null) {
       throw new BadRequestException(
         "Your primary invite link cannot be deleted.",
       );

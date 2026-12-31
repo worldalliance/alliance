@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import {
   type InviteLinkDto,
@@ -12,26 +12,22 @@ type InviteGroup = InviteLinkDto["options"][number];
 
 export enum InviteChoiceKind {
   Group = "group",
-  NoGroup = "noGroup",
   /** The member can fill no group, so their personal link leaves it to staff. */
   Staff = "staff",
 }
 
 export type InviteChoice =
   | { kind: InviteChoiceKind.Group; group: InviteGroup }
-  | { kind: InviteChoiceKind.NoGroup }
   | { kind: InviteChoiceKind.Staff };
 
 /** What the link on show does: the pick while it still stands, else the start. */
 export function inviteChoice(params: {
   inviteLink: InviteLinkDto;
-  /** A group's id, null for no group, undefined before anything is picked. */
-  picked: number | null | undefined;
+  picked: number | undefined;
 }): InviteChoice {
   const { inviteLink, picked } = params;
   const { destination, options } = inviteLink;
   if (options.length === 0) return { kind: InviteChoiceKind.Staff };
-  if (picked === null) return { kind: InviteChoiceKind.NoGroup };
   return {
     kind: InviteChoiceKind.Group,
     group: options.find(({ id }) => id === picked) ?? destination ?? options[0],
@@ -54,19 +50,17 @@ function useInviteLinkQuery() {
   });
 }
 
-function useGroupInviteCode(params: {
-  communityId: number | null;
-  enabled: boolean;
-}): InviteCode {
-  const { communityId, enabled } = params;
+function useGroupInviteCode(communityId: number | undefined): InviteCode {
   const query = useQuery({
     queryKey: queryKeys.myGroupInviteLink(communityId),
-    queryFn: () =>
-      userInviteLinkGetGroupInviteLink({
-        body: { communityId },
-        throwOnError: true,
-      }).then((r) => r.data),
-    enabled,
+    queryFn:
+      communityId === undefined
+        ? skipToken
+        : () =>
+            userInviteLinkGetGroupInviteLink({
+              body: { communityId },
+              throwOnError: true,
+            }).then((r) => r.data),
     // A group's link never changes.
     staleTime: Infinity,
   });
@@ -81,14 +75,12 @@ function useGroupInviteCode(params: {
 /** The Invites page: where a new member goes, and the link that sends them. */
 export function useInviteLink(personalCode: string | null) {
   const { data, isError, isFetching, refetch } = useInviteLinkQuery();
-  const [picked, setPicked] = useState<number | null>();
+  const [picked, setPicked] = useState<number>();
   const choice = data ? inviteChoice({ inviteLink: data, picked }) : undefined;
   const forStaff = choice?.kind === InviteChoiceKind.Staff;
-  const groupCode = useGroupInviteCode({
-    communityId:
-      choice?.kind === InviteChoiceKind.Group ? choice.group.id : null,
-    enabled: choice !== undefined && !forStaff,
-  });
+  const groupCode = useGroupInviteCode(
+    choice?.kind === InviteChoiceKind.Group ? choice.group.id : undefined,
+  );
 
   const pickNewGroup = useCallback(
     (communityId: number) => {
@@ -118,7 +110,7 @@ export function useInviteLink(personalCode: string | null) {
 export function useCommunityInviteLink(communityId: number) {
   const options = useInviteLinkQuery();
   const canFill = options.data?.options.some(({ id }) => id === communityId);
-  const link = useGroupInviteCode({ communityId, enabled: canFill === true });
+  const link = useGroupInviteCode(canFill ? communityId : undefined);
   return {
     /** The group is full or closed to member invites, so no link can fill it. */
     closed: canFill === false,

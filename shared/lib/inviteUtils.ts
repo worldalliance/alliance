@@ -60,8 +60,6 @@ export function inviteDestinationLabel(link: ShareUrlMineDto): string {
         : `Group: ${link.communityName}`;
     case "open":
       return "Group: Any open group";
-    case "none":
-      return "Group: No group";
     default:
       throw new Error(
         `unknown invite assignment: ${link.assignmentKind satisfies never}`,
@@ -95,7 +93,6 @@ export function inviteDestinationSelection(
 ): number | null | undefined {
   switch (link.assignmentKind) {
     case "automatic":
-    case "none":
       return undefined;
     case "community":
       return link.communityId ?? undefined;

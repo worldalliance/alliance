@@ -12,7 +12,6 @@ import { actionUrl, signupUrl, withRef, withSid } from "src/search/approutes";
 import {
   type EntityManager,
   type FindOptionsWhere,
-  IsNull,
   QueryFailedError,
 } from "typeorm";
 import { ExternalShareTarget } from "./entities/external-share-target.entity";
@@ -70,24 +69,13 @@ type GetOrCreateInput =
 type BuildRowInput = GetOrCreateInput & {
   duplicate: boolean;
   label?: string | null;
+  lastingInviteCommunityId?: number;
 };
-
-function inviteAssignmentWhere(
-  assignment: StoredInviteAssignment | null,
-): FindOptionsWhere<ShareUrl> {
-  const columns = inviteAssignmentColumns(assignment);
-  return {
-    inviteAssignmentKind: columns.inviteAssignmentKind ?? IsNull(),
-    inviteAssignmentCommunityId:
-      columns.inviteAssignmentCommunityId ?? IsNull(),
-  };
-}
 
 export async function getOrCreateShareUrl(
   manager: EntityManager,
   input: GetOrCreateInput,
 ): Promise<ShareUrl> {
-  const repo = manager.getRepository(ShareUrl);
   const where = run((): FindOptionsWhere<ShareUrl> => {
     switch (input.kind) {
       case ShareUrlKind.Action:
@@ -107,7 +95,6 @@ export async function getOrCreateShareUrl(
           ...ownerWhere(input.owner),
           kind: ShareUrlKind.Invite,
           duplicate: false,
-          ...inviteAssignmentWhere(input.inviteAssignment ?? null),
         };
       default:
         throw new Error(
@@ -115,16 +102,43 @@ export async function getOrCreateShareUrl(
         );
     }
   });
+  return findOrBuild(manager, { where, build: { ...input, duplicate: false } });
+}
+
+/** An owner's one lasting link into a group. */
+export async function getOrCreateLastingInvite(
+  manager: EntityManager,
+  params: { owner: ShareUrlOwner; communityId: number },
+): Promise<ShareUrl> {
+  const { owner, communityId } = params;
+  return findOrBuild(manager, {
+    where: { ...ownerWhere(owner), lastingInviteCommunityId: communityId },
+    build: {
+      kind: ShareUrlKind.Invite,
+      owner,
+      inviteAssignment: {
+        kind: StoredInviteAssignmentKind.Community,
+        communityId,
+      },
+      duplicate: true,
+      lastingInviteCommunityId: communityId,
+    },
+  });
+}
+
+async function findOrBuild(
+  manager: EntityManager,
+  params: { where: FindOptionsWhere<ShareUrl>; build: BuildRowInput },
+): Promise<ShareUrl> {
+  const { where, build } = params;
+  const repo = manager.getRepository(ShareUrl);
   const existing = await repo.findOne({ where });
   if (existing) {
     return existing;
   }
 
   try {
-    return await buildAndSaveShareUrl(manager, {
-      ...input,
-      duplicate: false,
-    });
+    return await buildAndSaveShareUrl(manager, build);
   } catch (err) {
     if (err instanceof QueryFailedError) {
       const code = (err as { code?: string }).code;
@@ -235,6 +249,7 @@ export async function buildAndSaveShareUrl(
     ),
     duplicate: input.duplicate,
     label: input.label ?? null,
+    lastingInviteCommunityId: input.lastingInviteCommunityId ?? null,
   });
 
   return repo.save(shareUrl);

@@ -79,20 +79,16 @@ export enum ShareUrlKind {
 )
 @Index("UQ_share_url_user_invite", ["user"], {
   unique: true,
-  where: `"kind" = 'invite' AND "userId" IS NOT NULL AND "inviteAssignmentKind" IS NULL AND "duplicate" = false AND "deletedAt" IS NULL`,
+  where: `"kind" = 'invite' AND "userId" IS NOT NULL AND "duplicate" = false AND "deletedAt" IS NULL`,
 })
 @Index(
-  "UQ_share_url_user_group_invite",
-  ["user", "inviteAssignmentCommunity"],
+  "UQ_share_url_user_lasting_invite",
+  ["user", "lastingInviteCommunityId"],
   {
     unique: true,
-    where: `"inviteAssignmentKind" = 'community' AND "duplicate" = false AND "deletedAt" IS NULL`,
+    where: `"lastingInviteCommunityId" IS NOT NULL AND "deletedAt" IS NULL`,
   },
 )
-@Index("UQ_share_url_user_no_group_invite", ["user"], {
-  unique: true,
-  where: `"inviteAssignmentKind" <> 'community' AND "duplicate" = false AND "deletedAt" IS NULL`,
-})
 @Index("UQ_share_url_campaign_invite", ["campaign"], {
   unique: true,
   where: `"kind" = 'invite' AND "campaignId" IS NOT NULL AND "duplicate" = false AND "deletedAt" IS NULL`,
@@ -187,6 +183,14 @@ export class ShareUrl {
   @ManyToOne(() => Community, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "inviteAssignmentCommunityId" })
   inviteAssignmentCommunity?: Relation<Community> | null;
+
+  /**
+   * Set on the owner's one lasting link into this group. The row is otherwise
+   * an ordinary duplicate, so a release from before this column can serve it
+   * after a rollback. Not a relation: deleting the group must not free the link.
+   */
+  @Column({ type: "int", nullable: true })
+  lastingInviteCommunityId: number | null;
 
   @DeleteDateColumnTz()
   deletedAt: Date | null;

@@ -111,11 +111,6 @@ function inviteAssignmentDetails(
         assignmentKind: InviteAssignmentKind.Open,
         communityId: null,
       };
-    case StoredInviteAssignmentKind.None:
-      return {
-        assignmentKind: InviteAssignmentKind.None,
-        communityId: null,
-      };
     default:
       throw new Error(
         `unknown invite assignment: ${assignment satisfies never}`,

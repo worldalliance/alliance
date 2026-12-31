@@ -31,13 +31,10 @@ describe("inviteChoice", () => {
     });
   });
 
-  it("follows the pick, no group included", () => {
+  it("follows the pick", () => {
     expect(inviteChoice({ inviteLink, picked: 1 })).toEqual({
       kind: InviteChoiceKind.Group,
       group: first,
-    });
-    expect(inviteChoice({ inviteLink, picked: null })).toEqual({
-      kind: InviteChoiceKind.NoGroup,
     });
   });
 

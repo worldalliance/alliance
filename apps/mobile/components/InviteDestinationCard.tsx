@@ -74,9 +74,23 @@ export default function InviteDestinationCard({
       />
     );
   }
+  if (inviteLink.options.length === 1) {
+    return (
+      <InviteRowCard
+        leading={<GroupPhoto group={choice.group} />}
+        title={
+          <>
+            <PickerLabel />
+            <GroupName name={choice.group.name} />
+          </>
+        }
+        trailing={<MemberCount group={choice.group} />}
+      />
+    );
+  }
   return (
     <GroupPicker
-      group={choice.kind === InviteChoiceKind.Group ? choice.group : null}
+      group={choice.group}
       options={inviteLink.options}
       onPick={pick}
     />
@@ -122,14 +136,12 @@ function GroupPicker({
   options,
   onPick,
 }: {
-  /** Null while "No group" is picked. */
-  group: Group | null;
+  group: Group;
   options: Group[];
-  onPick: (communityId: number | null) => void;
+  onPick: (communityId: number) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const name = group?.name ?? inviteLinkCopy.noGroup;
-  const choose = (communityId: number | null) => {
+  const choose = (communityId: number) => {
     setOpen(false);
     onPick(communityId);
   };
@@ -140,25 +152,23 @@ function GroupPicker({
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={[
-          `${inviteLinkCopy.pickerLabel} ${name}`,
-          ...(group ? [withCount(group.memberCount, "member")] : []),
+          `${inviteLinkCopy.pickerLabel} ${group.name}`,
+          withCount(group.memberCount, "member"),
         ].join(", ")}
         accessibilityState={{ expanded: open }}
-        leading={
-          group ? <GroupPhoto group={group} /> : <InviteIconTile icon={Users} />
-        }
+        leading={<GroupPhoto group={group} />}
         title={
           <>
             <PickerLabel />
             <View className="flex-row items-center gap-1">
-              <GroupName name={name} />
+              <GroupName name={group.name} />
               <View className="shrink-0">
                 <ChevronsUpDown size={16} color={colors.text.icon} />
               </View>
             </View>
           </>
         }
-        trailing={group && <MemberCount group={group} />}
+        trailing={<MemberCount group={group} />}
       />
 
       <FormModal visible={open} onClose={() => setOpen(false)}>
@@ -174,17 +184,11 @@ function GroupPicker({
             <PickerOption
               key={option.id}
               name={option.name}
-              selected={option.id === group?.id}
+              selected={option.id === group.id}
               onPress={() => choose(option.id)}
             />
           ))}
         </ScrollView>
-        {/* Outside the scroll so a long list of groups can't hide it. */}
-        <PickerOption
-          name={inviteLinkCopy.noGroup}
-          selected={!group}
-          onPress={() => choose(null)}
-        />
       </FormModal>
     </>
   );

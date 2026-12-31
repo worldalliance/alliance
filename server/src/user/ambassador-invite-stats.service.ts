@@ -239,6 +239,7 @@ export class AmbassadorInviteStatsService {
             AND share_invite."deletedAt" IS NULL
             AND share_invite."kind" = $6
             AND share_invite."duplicate" = TRUE
+            AND share_invite."lastingInviteCommunityId" IS NULL
             AND (selected_windows."startAt" IS NULL OR share_invite."createdAt" >= selected_windows."startAt")
             AND (selected_windows."dueAt" IS NULL OR share_invite."createdAt" <= selected_windows."dueAt")
           GROUP BY selected_windows."ordinal"
