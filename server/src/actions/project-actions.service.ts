@@ -34,6 +34,7 @@ import { assertLaunchAllowed } from "./launch-guards";
 import { assertPrerequisitesValid } from "./prerequisite-validation";
 import { previousProjectStep } from "./project-steps";
 import { sharesSuite } from "./sole-action-suite";
+import { UnreadableCohort } from "./unreadable-cohort";
 
 const ALREADY_SCHEDULED = "This action is already scheduled";
 
@@ -86,6 +87,11 @@ export class ProjectActionsService {
     const cohortExpression = previous
       ? parseAction(previous).cohortExpression
       : { type: "Staff" as const };
+    if (cohortExpression instanceof UnreadableCohort) {
+      throw new BadRequestException(
+        `The new step would copy the cohort of "${previous?.name}", which can't be read. Fix its stored data first.`,
+      );
+    }
     const snapshot = await this.formSnapshotService.findOrCreate(
       emptyTaskFormSchema(),
     );

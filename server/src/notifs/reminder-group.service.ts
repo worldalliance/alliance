@@ -20,6 +20,7 @@ import {
   ReminderGroup,
   ReminderGroupTimingMode,
 } from "src/actions/entities/reminder-group.entity";
+import { readableCohort } from "src/actions/unreadable-cohort";
 import {
   type LiveRow,
   softDeleteWhere,
@@ -127,7 +128,7 @@ export class ReminderGroupService {
     const formIds = new Set<number>();
     for (const scopeAction of scopeActions) {
       const dependencies = collectCohortDependencies(
-        scopeAction.cohortExpression,
+        readableCohort(scopeAction.cohortExpression),
       );
       for (const id of dependencies.actionIds) actionIds.add(id);
       for (const id of dependencies.formIds) formIds.add(id);

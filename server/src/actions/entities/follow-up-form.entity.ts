@@ -1,7 +1,3 @@
-import {
-  cohortExpressionSchema,
-  type CohortExpression,
-} from "@alliance/common/cohort-expression";
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { Allow, IsEmpty, IsOptional } from "class-validator";
@@ -15,6 +11,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
+import { parseStoredCohort, type StoredCohort } from "../unreadable-cohort";
 import { Action } from "./action.entity";
 
 @Entity()
@@ -97,14 +94,11 @@ export class FollowUpForm {
  * works with a typed expression.
  */
 export interface ParsedFollowUpForm extends FollowUpForm {
-  cohortExpression: CohortExpression | null;
+  cohortExpression: StoredCohort;
 }
 
 export function parseFollowUpForm(form: FollowUpForm): ParsedFollowUpForm {
-  form.cohortExpression =
-    form.cohortExpression == null
-      ? null
-      : cohortExpressionSchema.parse(form.cohortExpression);
+  form.cohortExpression = parseStoredCohort(form.cohortExpression);
   // Mutate-and-cast (rather than spread) to keep the entity's prototype; the
   // assignment above just validated the only field the cast narrows.
   return form as ParsedFollowUpForm;

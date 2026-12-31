@@ -4,10 +4,6 @@ import {
   type MemberActionPhase,
 } from "@alliance/common/actionEvent";
 import { ActionTaskKind } from "@alliance/common/actionTask";
-import {
-  cohortExpressionSchema,
-  type CohortExpression,
-} from "@alliance/common/cohort-expression";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Expose, Transform, Type } from "class-transformer";
 import {
@@ -46,6 +42,7 @@ import {
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { ActionCategory } from "../action-category";
+import { parseStoredCohort, type StoredCohort } from "../unreadable-cohort";
 import { ActionActivity } from "./action-activity.entity";
 import { ActionEvent, ActionStatus } from "./action-event.entity";
 import { ActionFormVariant } from "./action-form-variant.entity";
@@ -520,15 +517,12 @@ export class Action {
  * expression.
  */
 export interface ParsedAction extends Action {
-  cohortExpression: CohortExpression | null;
+  cohortExpression: StoredCohort;
   followUpForms?: ParsedFollowUpForm[];
 }
 
 export function parseAction(action: Action): ParsedAction {
-  action.cohortExpression =
-    action.cohortExpression == null
-      ? null
-      : cohortExpressionSchema.parse(action.cohortExpression);
+  action.cohortExpression = parseStoredCohort(action.cohortExpression);
   action.followUpForms = action.followUpForms?.map(parseFollowUpForm);
   // Mutate-and-cast (rather than spread) to keep the entity's getters; the
   // assignments above just validated the only fields the cast narrows.

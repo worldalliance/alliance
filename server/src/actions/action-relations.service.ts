@@ -36,6 +36,7 @@ import { ActionActivity } from "./entities/action-activity.entity";
 import { ActionStatus } from "./entities/action-event.entity";
 import { ActionSuite } from "./entities/action-suite.entity";
 import { type ParsedAction } from "./entities/action.entity";
+import { readableCohort } from "./unreadable-cohort";
 import { resolveUserActionPillStatus } from "./user-action-pill-status";
 
 @Injectable()
@@ -130,7 +131,7 @@ export class ActionRelationsService {
         status: action.status,
         weekNumber: action.deadlineWeekNumber,
         allMembersParticipating: expressionHasLeaf(
-          action.cohortExpression,
+          readableCohort(action.cohortExpression),
           (leaf) => leaf.type === "AllMembers",
         ),
         suiteId: action.suite?.id,

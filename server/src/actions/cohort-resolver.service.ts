@@ -1,5 +1,4 @@
-import type { CohortExpression } from "@alliance/common/cohort-expression";
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Community } from "src/community/entities/community.entity";
 import { resolveUsMembership, UsMembership } from "src/geo/us-membership";
@@ -23,6 +22,7 @@ import {
   evaluateCohortExpression,
   type CohortEvaluationContext,
 } from "./cohort-expression.evaluator";
+import { parseCohortExpressionOrThrow } from "./cohort-reference-validation";
 import {
   CohortResolutionSession,
   type FormResponseAnswerRow,
@@ -33,6 +33,12 @@ import {
   type ParsedAction,
 } from "./entities/action.entity";
 import { PrerequisiteProgressService } from "./prerequisite-progress.service";
+import {
+  orIfUnreadable,
+  UnreadableCohort,
+  UnreadableCohortError,
+  type StoredCohort,
+} from "./unreadable-cohort";
 
 /** How a launched action's cohort counts a member the pass has not decided yet. */
 export enum UndecidedMembers {
@@ -89,13 +95,19 @@ export class CohortResolverService {
    * chain of action ids currently being resolved above this call through
    * `MissedActionDeadline` leaves; a leaf that re-enters an id already on the
    * chain resolves to the empty set, so cyclic expressions terminate.
+   *
+   * Throws {@link UnreadableCohortError} when this cohort, or one it reads, is
+   * unreadable.
    */
   async resolveCohortMemberIds(
-    expression: CohortExpression | null | undefined,
+    expression: StoredCohort | undefined,
     session: CohortResolutionSession = new CohortResolutionSession(),
     resolvingActionIds: ReadonlySet<number> = new Set(),
   ): Promise<Set<number>> {
     if (!expression) return new Set();
+    if (expression instanceof UnreadableCohort) {
+      throw new UnreadableCohortError(expression);
+    }
     // Memo key includes the chain: a sub-resolution reached through an
     // action-referencing leaf must not await a pending ancestor resolution
     // of the same expression (self-deadlock on cycles).
@@ -112,9 +124,24 @@ export class CohortResolverService {
     return pending;
   }
 
+  /** The members an admin's unsaved expression selects. */
+  async previewMemberIds(expression: unknown): Promise<number[]> {
+    const parsed = parseCohortExpressionOrThrow(expression);
+    const result = await orIfUnreadable(
+      this.resolveCohortMemberIds(parsed),
+      null,
+    );
+    if (result === null) {
+      throw new BadRequestException(
+        "This cohort reads another task whose own cohort can't be read. Fix its stored data first.",
+      );
+    }
+    return Array.from(result);
+  }
+
   /**
    * An action's live cohort: the members its expression selects whose
-   * prerequisites have all resolved.
+   * prerequisites have all resolved. Throws as `resolveCohortMemberIds` does.
    */
   async resolveActionCohortMemberIds(params: {
     action: Pick<ParsedAction, "cohortExpression" | "prerequisiteActionIds">;
@@ -140,7 +167,8 @@ export class CohortResolverService {
   /**
    * An action's cohort as its readers see it. From launch on, saved decisions
    * stand in for the live cohort, and a member the pass has not decided yet
-   * reads per `undecided`, outside by default; see `readsSavedDecisions`.
+   * reads per `undecided`, outside by default; see `readsSavedDecisions`. An
+   * unreadable live cohort counts nobody.
    */
   resolveCohort(params: {
     action: ParsedAction;
@@ -156,11 +184,14 @@ export class CohortResolverService {
     } = params;
     const now = new Date();
     if (!readsSavedDecisions(action, now)) {
-      return this.resolveActionCohortMemberIds({
-        action,
-        session,
-        resolvingActionIds,
-      });
+      return orIfUnreadable(
+        this.resolveActionCohortMemberIds({
+          action,
+          session,
+          resolvingActionIds,
+        }),
+        new Set(),
+      );
     }
     if (readsUndecidedLive({ action, now, undecided })) {
       return this.resolveDecidedCohort({ action, session, resolvingActionIds });
@@ -174,19 +205,28 @@ export class CohortResolverService {
   /**
    * An action's cohort taking each member's saved decision where one exists
    * and the live cohort otherwise, for readers that must not count an
-   * undecided member as outside.
+   * undecided member as outside. An unreadable live cohort counts nobody.
    */
   async resolveDecidedCohort(params: {
     action: ParsedAction;
     session: CohortResolutionSession;
     resolvingActionIds?: ReadonlySet<number>;
   }): Promise<Set<number>> {
-    const { action, session, resolvingActionIds } = params;
-    const live = this.resolveActionCohortMemberIds({
-      action,
-      session,
-      resolvingActionIds,
+    return this.mergeSavedDecisions({
+      ...params,
+      live: orIfUnreadable(
+        this.resolveActionCohortMemberIds(params),
+        new Set<number>(),
+      ),
     });
+  }
+
+  private async mergeSavedDecisions(params: {
+    action: ParsedAction;
+    session: CohortResolutionSession;
+    live: Promise<Set<number>>;
+  }): Promise<Set<number>> {
+    const { action, session, live } = params;
     if (!readsSavedDecisions(action, new Date())) {
       return live;
     }
@@ -352,7 +392,17 @@ export class CohortResolverService {
     const [users, cohortMemberIds, terminalUserIds, optionalRows] =
       await Promise.all([
         this.getActiveUsers(session),
-        this.resolveDecidedCohort({ action, session, resolvingActionIds }),
+        // Throws on an unreadable cohort, which a surrounding NOT would
+        // otherwise turn into everyone.
+        this.mergeSavedDecisions({
+          action,
+          session,
+          live: this.resolveActionCohortMemberIds({
+            action,
+            session,
+            resolvingActionIds,
+          }),
+        }),
         this.prerequisiteProgressService.loadTerminalUserIds(action.id),
         this.cohortAdmissionService.loadOptionalRowMemberIds([action.id]),
       ]);

@@ -13,6 +13,11 @@ import {
   loadedActionFollowUpForms,
   parseAction,
 } from "./entities/action.entity";
+import {
+  readableCohort,
+  UnreadableCohort,
+  type StoredCohort,
+} from "./unreadable-cohort";
 
 /**
  * A cohort expression naming a deleted action silently matches nobody. Run
@@ -36,8 +41,20 @@ export async function assertNotInACohort(params: {
       order: { id: "ASC" },
     })
   ).map(parseAction);
-  const names = (expression: CohortExpression | null) =>
-    collectCohortDependencies(expression).actionIds.has(actionId);
+  const names = (cohort: StoredCohort) =>
+    collectCohortDependencies(readableCohort(cohort)).actionIds.has(actionId);
+  const unreadable = actions.filter(
+    (action) =>
+      action.cohortExpression instanceof UnreadableCohort ||
+      loadedActionFollowUpForms(action).some(
+        (form) => form.cohortExpression instanceof UnreadableCohort,
+      ),
+  );
+  if (unreadable.length > 0) {
+    throw new BadRequestException(
+      `A cohort of ${unreadable.map((action) => `"${action.name}"`).join(", ")} can't be read, so it may name this action. Fix its stored data first.`,
+    );
+  }
   const referrers = actions.flatMap((action) => [
     ...(names(action.cohortExpression) ? [`"${action.name}"`] : []),
     ...(loadedActionFollowUpForms(action).some((form) =>

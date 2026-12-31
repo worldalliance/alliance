@@ -36,10 +36,8 @@ import { CohortDecisionStaffService } from "./cohort-decision-staff.service";
 import {
   assertNotInACohort,
   parseCohortExpressionForSaveOrThrow,
-  parseCohortExpressionOrThrow,
 } from "./cohort-reference-validation";
 import { CohortResolutionSession } from "./cohort-resolution-session";
-import { CohortResolverService } from "./cohort-resolver.service";
 import { ActionReviewerDto } from "./dto/action-reviewer.dto";
 import {
   CreateActionDto,
@@ -79,7 +77,6 @@ export class ActionsService {
     @InjectRepository(EditableContent)
     private readonly editableContentRepository: TypedRepository<EditableContent>,
     private userService: UserService,
-    private readonly cohortResolverService: CohortResolverService,
     private readonly cohortDecisionStaffService: CohortDecisionStaffService,
     private readonly actionVisibility: ActionVisibilityService,
     private readonly generalUpdates: GeneralUpdatesService,
@@ -526,12 +523,5 @@ export class ActionsService {
         relations: { reviewers: true, events: true, followUpForms: true },
       }),
     );
-  }
-
-  async evaluateCohortExpressionBatch(expression: unknown): Promise<number[]> {
-    const parsed = parseCohortExpressionOrThrow(expression);
-    const result =
-      await this.cohortResolverService.resolveCohortMemberIds(parsed);
-    return Array.from(result);
   }
 }

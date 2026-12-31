@@ -16,6 +16,7 @@ import {
   VisibilityMode,
 } from "../src/actions/entities/action.entity";
 import { CohortDecisionReason } from "../src/actions/entities/cohort-decision-reason";
+import { UnreadableCohort } from "../src/actions/unreadable-cohort";
 import {
   ContractEvent,
   ContractEventType,
@@ -188,6 +189,7 @@ export function cohortDecisionFixtures(ctx: TestContext) {
     return jest
       .spyOn(cohortResolverService, "resolveCohortMemberIds")
       .mockImplementation((expression, ...rest) =>
+        !(expression instanceof UnreadableCohort) &&
         expression?.type === "Manual"
           ? Promise.reject(new Error("cohort failed"))
           : resolve(expression, ...rest),
