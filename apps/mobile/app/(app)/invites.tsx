@@ -57,7 +57,10 @@ const INVITES_TABS_ORDER: InvitesTab[] = [
 const INVITES_EMPTY_MESSAGE = "Your invites will appear here.";
 
 export default function InvitesScreen() {
-  const tabBarScrollInsets = useTabBarScrollInsets();
+  const tabBarScrollInsets = useTabBarScrollInsets({
+    paddingBottom: 24,
+    flexGrow: 1,
+  });
   const { user } = useAuth();
   const {
     invites,
@@ -242,7 +245,6 @@ export default function InvitesScreen() {
       <SimplePageTitle title="Invites" />
       <KeyboardAwareScrollView
         {...tabBarScrollInsets}
-        contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }

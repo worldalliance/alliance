@@ -59,7 +59,7 @@ const INITIAL_COMMUNITY: CreateCommunityDto = {
 };
 
 export default function GroupManageScreen() {
-  const tabBarScrollInsets = useTabBarScrollInsets();
+  const tabBarScrollInsets = useTabBarScrollInsets({ paddingBottom: 40 });
   const { user, refreshUser } = useAuth();
   const {
     communities,
@@ -259,7 +259,6 @@ export default function GroupManageScreen() {
           <KeyboardAwareScrollView
             {...tabBarScrollInsets}
             className="flex-1"
-            contentContainerStyle={{ paddingBottom: 40 }}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
