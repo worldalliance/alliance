@@ -10,7 +10,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Action } from "src/actions/entities/action.entity";
 import { softDeleteCascade, updateLive } from "src/datasources/soft-delete";
 import { InviteFeedEvents } from "src/invite-feed.events";
-import { User } from "src/user/entities/user.entity";
+import { ReferralSource, User } from "src/user/entities/user.entity";
 import { EntityManager, IsNull, Not, Repository } from "typeorm";
 import { ExternalShareTarget } from "./entities/external-share-target.entity";
 import { ShareUrl, ShareUrlKind } from "./entities/share-url.entity";
@@ -21,6 +21,7 @@ import { ownerWhere, type ShareUrlOwner } from "./share-url-owner";
 import { shareUrlPublicUrl } from "./share-url-public-url";
 import {
   buildAndSaveShareUrl,
+  getOrCreateLastingInvite,
   getOrCreateShareUrl,
   lockExternalTarget,
   NOT_FOUND_MESSAGE,
@@ -161,6 +162,16 @@ export class ShareUrlsService {
     });
   }
 
+  async getOrCreateLastingInvite(
+    userId: number,
+    communityId: number,
+  ): Promise<ShareUrl> {
+    return getOrCreateLastingInvite(this.shareUrlRepository.manager, {
+      owner: { type: "user", userId },
+      communityId,
+    });
+  }
+
   private async createDuplicateForExternalTargetId(
     externalTargetId: number,
     owner: ShareUrlOwner,
@@ -215,6 +226,24 @@ export class ShareUrlsService {
       shareUrl,
       signupCount: countsByShareUrlId.get(shareUrl.id) ?? 0,
     }));
+  }
+
+  /** Signups through the member's personal link and lasting per-group links. */
+  async countLinkSignups(userId: number): Promise<number> {
+    return this.userRepository.count({
+      where: [
+        {
+          referredBy: { id: userId },
+          referralSource: ReferralSource.ReferralLink,
+        },
+        {
+          referredByShareUrl: {
+            userId,
+            lastingInviteCommunityId: Not(IsNull()),
+          },
+        },
+      ],
+    });
   }
 
   async findForOwner(owner: ShareUrlOwner): Promise<ShareUrlWithSignupCount[]> {

@@ -7,10 +7,8 @@ import {
 } from "@tanstack/react-query";
 import { useCallback } from "react";
 import {
-  CreateOnetimeInviteDto,
   OnetimeInviteDto,
   userOnetimeInviteApproveOnetimeInvite,
-  userOnetimeInviteCreateOnetimeInvite,
   userOnetimeInviteDeleteOnetimeInvite,
   userOnetimeInviteRejectOnetimeInvite,
 } from "../client";
@@ -35,7 +33,7 @@ const removingInvite = (inviteId: number) => (old: OnetimeInviteDto[]) =>
   old.filter((invite) => invite.id !== inviteId);
 
 /**
- * Cache helpers and the create/approve/reject/delete mutations shared by every
+ * Cache helpers and the approve/reject/delete mutations shared by every
  * cached list of one-time invites, each writing its result into the list at
  * `queryKey` and updating the other lists, which can hold the same invite.
  */
@@ -103,17 +101,6 @@ export function useOnetimeInviteCache(queryKey: QueryKey) {
     [upsertInvite, updateOtherLists],
   );
 
-  const createMutation = useMutation({
-    mutationFn: (body: CreateOnetimeInviteDto) =>
-      userOnetimeInviteCreateOnetimeInvite({ body, throwOnError: true }).then(
-        (r) => r.data,
-      ),
-    onSuccess: (invite) => {
-      upsertInvite(invite);
-      updateOtherLists();
-    },
-  });
-
   const approveMutation = useMutation({
     mutationFn: (inviteId: number) =>
       userOnetimeInviteApproveOnetimeInvite({
@@ -156,8 +143,6 @@ export function useOnetimeInviteCache(queryKey: QueryKey) {
 
   return {
     applyInvite,
-    createInvite: createMutation.mutateAsync,
-    isCreatingInvite: createMutation.isPending,
     approveInvite: approveMutation.mutateAsync,
     rejectInvite: rejectMutation.mutateAsync,
     deleteInvite: deleteMutation.mutateAsync,

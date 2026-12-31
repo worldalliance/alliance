@@ -106,9 +106,14 @@ export class InviteShareUrlsService {
     });
   }
 
+  /** The member's older links: every one but the lasting per-group links. */
   async findInvitesForUser(userId: number): Promise<ShareUrlMine[]> {
     const shareUrls = await this.shareUrlRepository.find({
-      where: { user: { id: userId }, kind: ShareUrlKind.Invite },
+      where: {
+        user: { id: userId },
+        kind: ShareUrlKind.Invite,
+        lastingInviteCommunityId: IsNull(),
+      },
       order: { duplicate: "ASC", createdAt: "DESC" },
     });
     return this.withInviteDestinations(shareUrls);
@@ -121,6 +126,7 @@ export class InviteShareUrlsService {
       where: {
         kind: ShareUrlKind.Invite,
         duplicate: true,
+        lastingInviteCommunityId: IsNull(),
         userId: Not(IsNull()),
         createdAt: MoreThanOrEqual(startAt),
       },
@@ -204,6 +210,11 @@ export class InviteShareUrlsService {
     if (!row || row.userId !== userId) {
       throw new NotFoundException("share url not found");
     }
+    if (row.lastingInviteCommunityId !== null) {
+      throw new BadRequestException(
+        "This link always leads to the same group.",
+      );
+    }
     if (communityId !== undefined && communityId !== null) {
       await this.assertLeadsCommunity(userId, communityId);
     }
@@ -234,7 +245,7 @@ export class InviteShareUrlsService {
     if (!row || row.userId !== userId) {
       throw new NotFoundException("share url not found");
     }
-    if (!row.duplicate) {
+    if (!row.duplicate || row.lastingInviteCommunityId !== null) {
       throw new BadRequestException(
         "Your primary invite link cannot be deleted.",
       );

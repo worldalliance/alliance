@@ -128,12 +128,24 @@ export function acceptedInviteCountLabel(params: {
   reusableLinks: ShareUrlMineDto[];
   reusableLinksPending: boolean;
   reusableLinksError: boolean;
+  /** Undefined until it loads. */
+  linkSignupCount: number | undefined;
+  linkSignupsError: boolean;
 }): string {
-  if (params.onetimeInvitesError || params.reusableLinksError) return "—";
-  if (params.reusableLinksPending) return "...";
+  if (
+    params.onetimeInvitesError ||
+    params.reusableLinksError ||
+    params.linkSignupsError
+  ) {
+    return "—";
+  }
+  if (params.reusableLinksPending || params.linkSignupCount === undefined) {
+    return "...";
+  }
   return String(
     params.onetimeInvites.filter((invite) => invite.accepted).length +
-      params.reusableLinks.reduce((sum, link) => sum + link.signupCount, 0),
+      params.reusableLinks.reduce((sum, link) => sum + link.signupCount, 0) +
+      params.linkSignupCount,
   );
 }
 

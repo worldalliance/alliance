@@ -194,6 +194,19 @@ export class AmbassadorInviteStatsService {
             AND (selected_windows."dueAt" IS NULL OR invite."createdAt" <= selected_windows."dueAt")
           GROUP BY selected_windows."ordinal"
         ),
+        link_stats AS (
+          SELECT
+            selected_windows."ordinal",
+            COUNT(invited_user."id")::int AS "linkSignups"
+          FROM selected_windows
+          LEFT JOIN "user" invited_user
+            ON invited_user."referredById" = selected_windows."userId"
+            AND invited_user."deletedAt" IS NULL
+            AND invited_user."referralSource"::text = ANY($7::text[])
+            AND (selected_windows."startAt" IS NULL OR invited_user."createdAt" >= selected_windows."startAt")
+            AND (selected_windows."dueAt" IS NULL OR invited_user."createdAt" <= selected_windows."dueAt")
+          GROUP BY selected_windows."ordinal"
+        ),
         successful_stats AS (
           SELECT
             selected_windows."ordinal",
@@ -226,6 +239,7 @@ export class AmbassadorInviteStatsService {
             AND share_invite."deletedAt" IS NULL
             AND share_invite."kind" = $6
             AND share_invite."duplicate" = TRUE
+            AND share_invite."lastingInviteCommunityId" IS NULL
             AND (selected_windows."startAt" IS NULL OR share_invite."createdAt" >= selected_windows."startAt")
             AND (selected_windows."dueAt" IS NULL OR share_invite."createdAt" <= selected_windows."dueAt")
           GROUP BY selected_windows."ordinal"
@@ -235,13 +249,17 @@ export class AmbassadorInviteStatsService {
             COALESCE(invite_stats."totalInvitesSent", 0)
             + COALESCE(share_stats."duplicateInviteLinks", 0)
           )::int AS "totalInvitesSent",
-          COALESCE(invite_stats."totalAcceptedInvites", 0)::int
-            AS "totalAcceptedInvites",
+          (
+            COALESCE(invite_stats."totalAcceptedInvites", 0)
+            + COALESCE(link_stats."linkSignups", 0)
+          )::int AS "totalAcceptedInvites",
           COALESCE(successful_stats."totalSuccessfulRecruits", 0)::int
             AS "totalSuccessfulRecruits"
         FROM selected_windows
         LEFT JOIN invite_stats
           ON invite_stats."ordinal" = selected_windows."ordinal"
+        LEFT JOIN link_stats
+          ON link_stats."ordinal" = selected_windows."ordinal"
         LEFT JOIN successful_stats
           ON successful_stats."ordinal" = selected_windows."ordinal"
         LEFT JOIN share_stats
@@ -255,6 +273,7 @@ export class AmbassadorInviteStatsService {
         AMBASSADOR_REFERRAL_SOURCES,
         ContractEventType.SIGNED,
         ShareUrlKind.Invite,
+        [ReferralSource.ReferralLink, ReferralSource.InviteShareLink],
       ],
     )) as Omit<AmbassadorInviteStats, "goalSuccessfulRecruits">[];
 
