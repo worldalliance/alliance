@@ -79,6 +79,7 @@ function TaskTitle({
     <Text
       family={FontFamily.Serif}
       weight={FontWeight.Semibold}
+      numberOfLines={2}
       className={cn("text-base text-zinc-900", className)}
     >
       {children}
@@ -96,6 +97,7 @@ function CardFace({ next }: { next: NextTask | null }) {
             {next.action.project ? (
               <Text
                 weight={FontWeight.Semibold}
+                numberOfLines={1}
                 className="flex-1 text-sm text-green"
               >
                 {next.action.project.name}

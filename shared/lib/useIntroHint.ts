@@ -6,7 +6,7 @@ export const SWIPE_HINT_KEY = "next-task-swipe-hint";
 export type HintStorage = Pick<FlowPositionStorage, "getItem" | "setItem">;
 
 /** How many times a member sees a hint before it stops showing. */
-const SHOWINGS = 2;
+const SHOWINGS = 3;
 
 export type IntroHint = { showing: boolean; used: () => void };
 

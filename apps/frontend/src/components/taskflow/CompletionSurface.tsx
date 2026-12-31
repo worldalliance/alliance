@@ -49,7 +49,7 @@ export default function CompletionSurface({
   const hint = useIntroHint({
     key: SWIPE_HINT_KEY,
     storage: localFlowStorage,
-    enabled: swipes && drawn,
+    enabled: drawn,
   });
   const offered = typeof next === "object" ? next : null;
   const sweeps = leadsHome(next);

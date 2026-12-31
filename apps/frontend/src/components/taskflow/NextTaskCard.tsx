@@ -43,67 +43,50 @@ const BOB = {
   options: { duration: 2400, iterations: Infinity, easing: "ease-in-out" },
 };
 
-function CardFace({
-  next,
-  swipes,
-}: {
-  next: NextTask | null;
-  swipes: boolean;
-}) {
-  return (
-    <span className={cn(swipes ? FLOW_COLUMN : "px-4", "block")}>
-      {swipes ? (
-        <span
-          aria-hidden
-          className="mx-auto mb-2.5 block h-1 w-9 rounded-full bg-zinc-300"
+function CardFace({ next }: { next: NextTask | null }) {
+  const arrow = (
+    <ArrowRight
+      aria-hidden
+      className="size-5 shrink-0 text-green transition-transform group-hover:translate-x-0.5"
+    />
+  );
+  return next ? (
+    <>
+      <span className="mb-1 flex items-center justify-between gap-x-3">
+        <span className="flex min-w-0 items-baseline gap-x-2">
+          <span className="text-sm font-semibold text-green">
+            {taskFlow.nextTask}
+          </span>
+          <span className="text-xs text-zinc-500">{tasksLeft(next)}</span>
+        </span>
+        {arrow}
+      </span>
+      <span className="font-title line-clamp-2 text-base text-zinc-900">
+        {next.action.name}
+      </span>
+      <span className="mt-3 block">
+        <TaskTimeInfo
+          action={next.action}
+          nextEvent={getNextEvent(next.action)}
         />
-      ) : null}
-      {next ? (
-        <span className="block">
-          <span className="mb-1 flex items-start gap-x-3">
-            <span
-              className={cn(
-                "min-w-0 flex-1",
-                next.action.project
-                  ? "text-sm font-semibold text-green"
-                  : "font-title text-base text-zinc-900",
-              )}
-            >
-              {next.action.project?.name ?? next.action.name}
-            </span>
-            <ArrowRight aria-hidden className="size-5 shrink-0 text-green" />
-          </span>
-          {next.action.project ? (
-            <span className="font-title block text-base text-zinc-900">
-              {next.action.name}
-            </span>
-          ) : null}
-          <span className="mt-3 block">
-            <TaskTimeInfo
-              action={next.action}
-              nextEvent={getNextEvent(next.action)}
-            />
-          </span>
-        </span>
-      ) : (
-        <span className="flex items-center gap-x-2 text-base text-zinc-900">
-          <CheckIcon size={20} aria-hidden />
-          <span className="min-w-0 flex-1">{taskFlow.allTasksCompleted}</span>
-          <span className="flex shrink-0 items-center gap-x-1 text-sm text-green">
-            {taskFlow.exit}
-            <ArrowRight aria-hidden className="size-5" />
-          </span>
-        </span>
-      )}
+      </span>
+    </>
+  ) : (
+    <span className="flex items-center gap-x-2 text-base text-zinc-900">
+      <CheckIcon size={20} aria-hidden />
+      <span className="min-w-0 flex-1">{taskFlow.allTasksCompleted}</span>
+      <span className="flex shrink-0 items-center gap-x-1 text-sm text-green">
+        {taskFlow.exit}
+        {arrow}
+      </span>
     </span>
   );
 }
 
 /**
- * The member's next task, peeking up from the bottom of the completion
- * screen: across its full width where it `swipes`, else as wide as the
- * content column. Below it hangs the next task's first screen, which a drag
- * up reveals. A tap, or a swipe far enough, slides both up over `surface`
+ * The member's next task, a panel at the foot of the completion screen that is
+ * a button as a whole. Below it hangs the next task's first screen, which a
+ * drag up reveals. A tap, or a swipe far enough, slides both up over `surface`
  * until that screen is where the flow panel will show it, the card itself
  * leaving over the top, then calls `onOpen`. With no `next` task it says all
  * are completed, and the drag carries `surface` itself away over the top
@@ -130,7 +113,6 @@ export default function NextTaskCard({
 }) {
   const sweeps = next === null;
   const card = useRef<HTMLDivElement>(null);
-  const face = useRef<HTMLButtonElement>(null);
   const bobber = useRef<HTMLDivElement>(null);
   const drag = useRef<{ startY: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
@@ -140,7 +122,7 @@ export default function NextTaskCard({
   const [dragging, setDragging] = useState(false);
   const [rising, setRising] = useState(false);
   const [frame, setFrame] = useState({ left: 0, width: 0, height: 0 });
-  const hinting = swipes && hint.showing && !dragging && lift === 0;
+  const hinting = hint.showing && !dragging && lift === 0;
 
   // The preview spans the surface, offset so its column lines up with the
   // panel's once it reaches the top. A passive effect, since the
@@ -181,8 +163,8 @@ export default function NextTaskCard({
   const open = async () => {
     if (opening.current) return;
     opening.current = true;
-    if (swipes) hint.used();
-    const element = face.current;
+    hint.used();
+    const element = card.current;
     const over = surface.current;
     if (!element || !over || prefersReducedMotion()) {
       onOpen();
@@ -269,20 +251,6 @@ export default function NextTaskCard({
         className="relative z-10"
         style={sweeps ? undefined : liftStyle}
       >
-        {next ? (
-          <p
-            aria-hidden
-            className={cn(
-              swipes ? FLOW_COLUMN : "px-4",
-              "flex justify-between pb-1.5 text-xs text-zinc-500",
-              lift !== 0 && "opacity-0",
-            )}
-            style={{ transition: transition(flowMotion.fade, "opacity") }}
-          >
-            <span>{taskFlow.nextTask}</span>
-            <span>{tasksLeft(next)}</span>
-          </p>
-        ) : null}
         <div
           className="pointer-events-none absolute inset-x-0 top-full overflow-hidden"
           style={{ height: frame.height }}
@@ -301,16 +269,13 @@ export default function NextTaskCard({
           </div>
         </div>
         <button
-          ref={face}
           type="button"
           aria-label={next ? nextTaskName(next) : END_CARD_NAME}
           aria-describedby={next ? descriptionId : undefined}
           className={cn(
-            swipes
-              ? "touch-none pt-2.5"
-              : "cursor-pointer pt-4 transition-colors",
-            !swipes && !rising && "hover:bg-zinc-50",
-            "relative block w-full rounded-t-2xl bg-white pb-[max(1rem,env(safe-area-inset-bottom))] text-left shadow-[0_-6px_20px_rgba(0,0,0,0.08)] select-none",
+            swipes && "touch-none",
+            !rising && "hover:bg-zinc-50 active:bg-zinc-50",
+            "group peer relative block w-full cursor-pointer rounded-t-2xl bg-white pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-left shadow-[0_-6px_20px_rgba(0,0,0,0.08)] transition-colors select-none",
           )}
           {...swipeHandlers}
           onClick={() => {
@@ -322,7 +287,9 @@ export default function NextTaskCard({
             void open();
           }}
         >
-          <CardFace next={next} swipes={swipes} />
+          <span className={cn(swipes ? FLOW_COLUMN : "px-4", "block")}>
+            <CardFace next={next} />
+          </span>
         </button>
         {next ? (
           <span id={descriptionId} hidden>
@@ -333,7 +300,7 @@ export default function NextTaskCard({
           // Fills in under the bob, so the card grows rather than lifts.
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-full h-4 bg-white"
+            className="pointer-events-none absolute inset-x-0 top-full h-4 bg-white transition-colors peer-hover:bg-zinc-50"
           />
         ) : null}
       </div>

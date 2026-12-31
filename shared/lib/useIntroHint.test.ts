@@ -44,9 +44,9 @@ it("neither shows nor counts until enabled", async () => {
   expect(items.has("hint")).toBe(false);
 });
 
-it("shows on the first two mounts, used or not, and no later one", async () => {
+it("shows on the first three mounts, used or not, and no later one", async () => {
   const { storage } = memoryStorage();
-  for (const showing of [true, true, false]) {
+  for (const showing of [true, true, true, false]) {
     const mount = renderHook(() => useIntroHint({ key: "hint", storage }));
     await act(async () => {});
     expect(mount.result.current.showing).toBe(showing);
@@ -69,7 +69,7 @@ it("stays up, as one showing, when disabled and enabled again", async () => {
 });
 
 it("stays hidden for a member who has had every showing", async () => {
-  const { storage } = memoryStorage({ hint: "2" });
+  const { storage } = memoryStorage({ hint: "3" });
   let reads = 0;
   const counted: HintStorage = {
     ...storage,

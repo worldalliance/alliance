@@ -211,6 +211,21 @@ it("takes no swipe on a wide screen", async () => {
   expect(screen.queryByText(/^at \/actions\/2 /)).toBeNull();
 });
 
+it("wiggles the card on a wide screen too", async () => {
+  const bob = jest.spyOn(Element.prototype, "animate");
+  setServedTasks([action, nextAction]);
+  renderFlow();
+  await submitFlow();
+  await nextButton(nextAction.name);
+  await waitFor(() =>
+    expect(bob).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ iterations: Infinity }),
+    ),
+  );
+  bob.mockRestore();
+});
+
 it("puts the screen back, hint and all, when a task arrives mid-drag on the last card", async () => {
   narrowScreen();
   setServedTasks([action]);
