@@ -1,3 +1,4 @@
+import { isMissedSuiteReminderGroup } from "@alliance/common/missedSuiteNotice";
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { TERMINAL_ACTIVITY_TYPES } from "src/actions/action-activity-status";
@@ -20,7 +21,7 @@ import { CommunityService } from "src/community/community.service";
 import { loadedTagUsers } from "src/user/entities/tag.entity";
 import { computeIsAssignedAndPresent } from "src/utils/action-user";
 import { yieldToEventLoop } from "src/utils/event-loop";
-import { In, type Repository } from "typeorm";
+import { type EntityManager, In, type Repository } from "typeorm";
 import { ActionActivity } from "../actions/entities/action-activity.entity";
 import {
   ActionEvent,
@@ -36,6 +37,49 @@ import { User } from "../user/entities/user.entity";
 import { TagService } from "../user/tag.service";
 import { UserService } from "../user/user.service";
 import { ActionEventNotifType } from "./entities/action-event-notif.entity";
+
+/**
+ * The group with the archived tasks taken out of its suite, or null when every
+ * task it covers is archived. A missed-suite group keeps them: their misses
+ * count toward suspension, which its notice warns of.
+ */
+export function withoutArchivedTasks(
+  group: ReminderGroup,
+): ReminderGroup | null {
+  if (isMissedSuiteReminderGroup(group)) return group;
+  const { actionSuite } = group;
+  if (!actionSuite) {
+    const event = loadedReminderGroupMemberActionEvent(group);
+    return loadedActionEventAction(event).archived ? null : group;
+  }
+  const actions = loadedActionSuiteActions(actionSuite).filter(
+    (action) => !action.archived,
+  );
+  if (actions.length === 0) return null;
+  return {
+    ...group,
+    actionSuite: Object.assign(new ActionSuite(), actionSuite, { actions }),
+  };
+}
+
+/**
+ * Whether every task an ordinary group covered when it was loaded is still
+ * unarchived. Once one is not, the group's recipients and counts are stale.
+ */
+export async function coveredTasksStillUnarchived(
+  manager: EntityManager,
+  group: ReminderGroup,
+): Promise<boolean> {
+  const tasks = group.actionSuite
+    ? loadedActionSuiteActions(group.actionSuite)
+    : [loadedActionEventAction(loadedReminderGroupMemberActionEvent(group))];
+  const ids = tasks.filter((task) => !task.archived).map((task) => task.id);
+  const unarchived = await manager.countBy(Action, {
+    id: In(ids),
+    archived: false,
+  });
+  return unarchived === ids.length;
+}
 
 @Injectable()
 export class ActionEventRecipientService {
@@ -318,7 +362,11 @@ export class ActionEventRecipientService {
         );
   }
 
-  async findReminderGroupCohort(group: ReminderGroup): Promise<User[]> {
+  async findReminderGroupCohort(
+    unfilteredGroup: ReminderGroup,
+  ): Promise<User[]> {
+    const group = withoutArchivedTasks(unfilteredGroup);
+    if (!group) return [];
     const memberActionEvent = loadedReminderGroupMemberActionEvent(group);
     let users: User[];
     switch (group.cohortType) {

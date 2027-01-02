@@ -291,7 +291,7 @@ export function firstOccurrenceInRange(
   return null;
 }
 
-function offsetTimeFromSeconds(time: Date, seconds: number): Date {
+export function offsetTimeFromSeconds(time: Date, seconds: number): Date {
   return new Date(time.getTime() - seconds * millisecondsInSecond);
 }
 
