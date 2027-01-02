@@ -116,6 +116,24 @@ describe("Member-facing reads of cohort decisions (e2e)", () => {
     expect((await decisionsFor(nonUs.id)).get(member.id)?.included).toBe(false);
   });
 
+  it("keeps showing a Participating groups action to admitted members after its cohort is cleared", async () => {
+    const admitted = await createUser({ signedAt });
+    const excluded = await createUser({ signedAt, tagged: false });
+    const action = await createAction({
+      start: addDays(now, -1),
+      deadline: addDays(now, 3),
+    });
+    await service.resolveAll(now);
+    await ctx.dataSource.getRepository(Action).update(action.id, {
+      visibilityMode: VisibilityMode.ParticipatingGroups,
+      cohortExpression: () => "NULL",
+    });
+
+    const ids = async (user: User) => (await feed(user)).map(({ id }) => id);
+    expect(await ids(admitted)).toContain(action.id);
+    expect(await ids(excluded)).not.toContain(action.id);
+  });
+
   it("reads a closed action's saved decisions after the member moves", async () => {
     const member = await createUser({
       signedAt,

@@ -98,7 +98,7 @@ export const VISIBILITY_MODES: Record<
     label: "Participating groups",
     help: "Once launched, only members in the cohort see it.",
     emptyCohort:
-      "No conditions, so no members match, and nobody sees it once launched.",
+      "No conditions, so no members match. Once launched, only members already admitted see it.",
   },
 };
 
